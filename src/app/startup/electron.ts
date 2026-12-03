@@ -7,6 +7,9 @@ import { app, dialog } from "electron";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
+import { openStorage } from "../../storage/entry";
+import { SETTING_KEYS } from "../../config/storage/paths";
+import { isAppearance } from "../../config/settings/appearance";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import { translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
@@ -51,7 +54,13 @@ async function bootstrap() {
   });
   await app.whenReady();
   language = app.getLocale().startsWith("ja") ? "ja" : DEFAULT_APPEARANCE.language;
-  application = createApplication(app.getVersion(), { ...DEFAULT_APPEARANCE, language });
+  const storage = openStorage(userData);
+  app.once("will-quit", () => storage.close());
+  const persisted = storage.settings.read(SETTING_KEYS.appearance);
+  if (persisted !== undefined && !isAppearance(persisted)) throw new ApplicationFailure({ id: "error.storage.settings" });
+  const appearance = persisted ?? { ...DEFAULT_APPEARANCE, language };
+  storage.settings.write(SETTING_KEYS.appearance, appearance);
+  application = createApplication(app.getVersion(), appearance, (value) => storage.settings.write(SETTING_KEYS.appearance, value));
   application.log({ id: "log.started" });
   await startDesktop(application, fail);
 }

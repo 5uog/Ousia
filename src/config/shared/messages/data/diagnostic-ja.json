@@ -23,5 +23,8 @@
   "error.app.renderer": "初期化中にRendererプロセスが終了しました。",
   "error.app.icon.invalid": "カスタムアイコンには有効な切り抜き済みPNG画像を指定してください。",
   "error.app.icon.unavailable": "カスタムアプリケーションアイコンが登録されていません。",
-  "log.app.icon.changed": "アプリケーションアイコンを変更しました。"
+  "log.app.icon.changed": "アプリケーションアイコンを変更しました。",
+  "error.storage.database": "ローカル保存データベースを開くか更新できませんでした。",
+  "error.storage.schema": "ローカル保存データベースのスキーマ又はマイグレーション履歴が不正です。",
+  "error.storage.settings": "アプリケーション設定を読み込むか保存できませんでした。"
 }

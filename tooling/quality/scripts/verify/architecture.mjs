@@ -37,7 +37,7 @@ function connect(file, specifier) {
     if (isProduct) {
       const from = owner(file);
       const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
-      assert.ok((isBuiltin(specifier) && ["app", "event-stream"].includes(from) && !["node:sqlite", "sqlite", "node:child_process", "child_process"].includes(specifier)) || APPLICATION_EXTERNALS[from]?.includes(name), `${file}: ${specifier}`);
+      assert.ok((isBuiltin(specifier) && ["app", "event-stream", "storage"].includes(from) && !["node:sqlite", "sqlite", "node:child_process", "child_process"].includes(specifier)) || APPLICATION_EXTERNALS[from]?.includes(name), `${file}: ${specifier}`);
     }
     return;
   }

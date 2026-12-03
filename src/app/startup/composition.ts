@@ -16,7 +16,7 @@ import type { Level } from "../../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void) {
   let appearance: Appearance = { ...initial };
   let page: Page = DEFAULT_PAGE;
   let visible = false;
@@ -62,6 +62,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     },
     setAppearance(value: Appearance) {
       if (value.language === appearance.language && value.theme === appearance.theme && value.showTaskbar === appearance.showTaskbar && value.showSplash === appearance.showSplash && value.splashMinimumSeconds === appearance.splashMinimumSeconds) return snapshot();
+      persistAppearance?.(value);
       appearance = { ...value };
       return log({ id: "log.appearance" });
     },

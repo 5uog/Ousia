@@ -1,0 +1,12 @@
+{
+  "initialize": "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 5000;",
+  "foreignKeys": "PRAGMA foreign_keys",
+  "checkForeignKeys": "PRAGMA foreign_key_check",
+  "begin": "BEGIN IMMEDIATE",
+  "commit": "COMMIT",
+  "rollback": "ROLLBACK",
+  "history": "SELECT version, sha256 FROM migration_history ORDER BY version",
+  "recordMigration": "INSERT INTO migration_history (version, sha256, applied_at) VALUES (?, ?, ?)",
+  "readSetting": "SELECT value FROM settings WHERE key = ?",
+  "writeSetting": "INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at"
+}

@@ -23,5 +23,8 @@
   "error.app.renderer": "The desktop renderer terminated during initialization.",
   "error.app.icon.invalid": "The custom icon must be a valid cropped PNG image.",
   "error.app.icon.unavailable": "No custom application icon has been registered.",
-  "log.app.icon.changed": "Application icon changed."
+  "log.app.icon.changed": "Application icon changed.",
+  "error.storage.database": "The local storage database could not be opened or updated.",
+  "error.storage.schema": "The local storage schema or migration history is invalid.",
+  "error.storage.settings": "The stored application settings could not be read or saved."
 }
