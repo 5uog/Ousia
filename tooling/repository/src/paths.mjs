@@ -4,12 +4,12 @@
  */
 
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { resolve } from "node:path";
 import { PROJECT_ROOT } from "../config/paths.mjs";
 import messages from "../../messages/index.js";
 
 export function absolute(path) {
-  return join(PROJECT_ROOT, path);
+  return resolve(PROJECT_ROOT, path);
 }
 
 export function requirePath(path) {
