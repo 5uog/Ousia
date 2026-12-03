@@ -47,7 +47,6 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 
-# Local financial data and generated backups
 local-data/
 market-data/
 backups/
@@ -58,3 +57,5 @@ backups/
 *.sqlite-shm
 *.sqlite3-wal
 *.sqlite3-shm
+*.db-wal
+*.db-shm

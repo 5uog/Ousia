@@ -9,26 +9,26 @@
     },
     {
       "type": "npm",
+      "script": "dev",
+      "label": "Ousia: development",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
       "script": "check",
       "label": "Ousia: quality gate",
       "problemMatcher": []
     },
     {
       "type": "npm",
-      "script": "format",
-      "label": "Ousia: format",
+      "script": "build",
+      "label": "Ousia: distribution",
       "problemMatcher": []
     },
     {
       "type": "npm",
-      "script": "format:check",
-      "label": "Ousia: format:check",
-      "problemMatcher": []
-    },
-    {
-      "type": "npm",
-      "script": "export:repository",
-      "label": "Ousia: export:repository",
+      "script": "test:compatibility",
+      "label": "Ousia: runtime compatibility",
       "problemMatcher": []
     }
   ]

@@ -3,6 +3,6 @@
   "language": "en",
   "useGitignore": true,
   "allowCompoundWords": true,
-  "ignorePaths": ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**", "package-lock.json"],
-  "words": ["ASAR", "DuckDB", "JQuants", "NSIS", "Ousia", "Parquet", "SQLite", "Stylelint", "TSX", "commensurate", "expurgated", "markdownlint", "preflight", "requisite"]
+  "ignorePaths": ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**", "package-lock.json", "local-data/**", "market-data/**", "backups/**"],
+  "words": ["ASAR", "commensurate", "DuckDB", "expurgated", "markdownlint", "MSVC", "NISA", "NSIS", "Ousia", "Parquet", "preflight", "requisite", "SemVer", "SQLite", "Stylelint", "TSX"]
 }

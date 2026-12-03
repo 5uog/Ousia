@@ -23,7 +23,7 @@ const sharedRules = {
 
 export default [
   {
-    ignores: ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**", "build-artifacts/**", "quality-gate-logs/**", "local-data/**", "market-data/**", "backups/**", "engine/target/**"]
+    ignores: ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**", "build-artifacts/**", "engine/target/**", "quality-gate-logs/**", "local-data/**", "market-data/**", "backups/**"]
   },
   {
     files: ["**/*.{js,mjs,cjs}"],
@@ -32,7 +32,7 @@ export default [
     rules: { ...js.configs.recommended.rules, ...sharedRules }
   },
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}", "vite.config.ts"],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -52,7 +52,7 @@ export default [
     languageOptions: { sourceType: "commonjs", globals: globals.node }
   },
   {
-    files: ["**/*.{js,mjs,cjs}", "src/**/*.{ts,tsx}"],
+    files: ["**/*.{js,mjs,cjs}", "src/**/*.{ts,tsx}", "vite.config.ts"],
     plugins: { "@stylistic": stylistic },
     rules: {
       "@stylistic/indent": [

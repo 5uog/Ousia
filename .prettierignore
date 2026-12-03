@@ -23,6 +23,7 @@ package-lock.json
 **/*.json
 **/*.jsonc
 .prettierrc
+
 local-data/
 market-data/
 backups/

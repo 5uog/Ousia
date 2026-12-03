@@ -17,13 +17,25 @@
     "**/dist/**": true,
     "**/node_modules/**": true,
     "**/runtime-data/**": true,
-    "**/tooling/exporter/output/**": true
+    "**/tooling/exporter/output/**": true,
+    "**/build-artifacts/**": true,
+    "**/quality-gate-logs/**": true,
+    "**/target/**": true,
+    "**/local-data/**": true,
+    "**/market-data/**": true,
+    "**/backups/**": true
   },
   "search.exclude": {
     "dist": true,
     "node_modules": true,
     "runtime-data": true,
-    "tooling/exporter/output": true
+    "tooling/exporter/output": true,
+    "build-artifacts": true,
+    "quality-gate-logs": true,
+    "engine/target": true,
+    "local-data": true,
+    "market-data": true,
+    "backups": true
   },
   "npm.packageManager": "npm",
   "prettier.requireConfig": true,
@@ -65,5 +77,6 @@
   },
   "[rust]": {
     "editor.defaultFormatter": "rust-lang.rust-analyzer"
-  }
+  },
+  "rust-analyzer.linkedProjects": ["engine/Cargo.toml"]
 }
