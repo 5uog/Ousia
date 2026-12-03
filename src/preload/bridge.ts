@@ -1,0 +1,31 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { contextBridge, ipcRenderer } from "electron";
+import { BRIDGE_KEY, CONTRACT_VERSION, IPC } from "../config/ipc/channels";
+import type { DesktopApi, Input, Operation, Output, Request, Result } from "../config/ipc/contract";
+import { isRecord } from "../config/shared/validation";
+import { ApplicationFailure } from "../config/shared/messages/failure";
+import { subscribe } from "./subscription";
+
+async function invoke<K extends Operation>(operation: K, input: Input[K]): Promise<Result<Output[K]>> {
+  const request: Request<K> = { version: CONTRACT_VERSION, input };
+  const result: unknown = await ipcRenderer.invoke(IPC[operation], request);
+  if (!isRecord(result) || result.version !== CONTRACT_VERSION) throw new ApplicationFailure({ id: "error.ipc.version" });
+  if (result.ok !== true && result.ok !== false) throw new ApplicationFailure({ id: "error.invalid.request" });
+  if (result.ok ? !Object.hasOwn(result, "value") : !isRecord(result.error)) throw new ApplicationFailure({ id: "error.invalid.request" });
+  return result as Result<Output[K]>;
+}
+const api: DesktopApi = {
+  snapshot: () => invoke("snapshot", null),
+  setAppearance: (value) => invoke("appearance", value),
+  navigate: (page) => invoke("navigate", page),
+  restart: () => invoke("restart", null),
+  quit: () => invoke("quit", null),
+  exportLogs: () => invoke("exportLogs", null),
+  reportClientFailure: () => invoke("reportClientFailure", null),
+  subscribe
+};
+contextBridge.exposeInMainWorld(BRIDGE_KEY, api);
