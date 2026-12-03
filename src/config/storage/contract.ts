@@ -16,9 +16,12 @@ export type FileRecord = Readonly<{
 }>;
 export type FileInput = Readonly<{
   kind: string;
-  origin: string;
+  origin: string
+}> & (Readonly<{
   data: Uint8Array
-}>;
+}> | Readonly<{
+  sourcePath: string
+}>);
 export type PendingFile = FileRecord & Readonly<{
   temporary_path: string;
   stage: Exclude<FileState, "committed">

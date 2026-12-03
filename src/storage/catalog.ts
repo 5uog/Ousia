@@ -5,14 +5,14 @@
 
 import { randomUUID, createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 import { FILE_ID_PATTERN, SHA256_PATTERN } from "../config/storage/contract";
 import type { FileInput, FileRecord, PendingFile } from "../config/storage/contract";
 import { STORAGE_PATHS } from "../config/storage/paths";
 import queries from "../config/storage/data/queries.json";
 import { transaction } from "./database";
-import { checkCapacity, flushDirectory, invalidFile, matches, objectPath, stagingPath, verify } from "./filesystem";
+import { checkCapacity, flushDirectory, hashFile, invalidFile, matches, objectPath, stagingPath, verify, verifiedCopy } from "./filesystem";
 import { ApplicationFailure, diagnosticOf } from "../config/shared/messages/failure";
 
 type Row = Record<string, SQLOutputValue>;
@@ -97,8 +97,9 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     const relative_path = objectPath(id);
     const temporary_path = stagingPath(id);
     const temporary = join(base, temporary_path);
-    const size_bytes = input.data.byteLength;
-    const sha256 = createHash("sha256").update(input.data).digest("hex");
+    if ("sourcePath" in input && !isAbsolute(input.sourcePath)) invalidFile(input.sourcePath);
+    const fingerprint = "data" in input ? { size: input.data.byteLength, sha256: createHash("sha256").update(input.data).digest("hex") } : hashFile(input.sourcePath);
+    const { size: size_bytes, sha256 } = fingerprint;
     const existing = database.prepare(queries.findCommittedFile).get(input.kind, input.origin, size_bytes, sha256);
     if (existing) {
       const file = recordOf(existing);
@@ -107,20 +108,19 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     }
     const created_at = new Date().toISOString();
     const file: PendingFile = { id, kind: input.kind, relative_path, size_bytes, sha256, origin: input.origin, created_at, state: "prepared", temporary_path, stage: "prepared" };
-    let prepared = false;
     try {
       checkCapacity(base, BigInt(size_bytes));
-      writeFileSync(temporary, input.data, { flag: "wx", flush: true });
+      if ("data" in input) writeFileSync(temporary, input.data, { flag: "wx", flush: true });
+      else verifiedCopy(input.sourcePath, temporary, file);
       verify(temporary, file);
       flushDirectory(join(base, STORAGE_PATHS.staging));
       transaction(database, () => {
         database.prepare(queries.insertFile).run(id, input.kind, relative_path, size_bytes, sha256, input.origin, created_at);
         database.prepare(queries.insertPending).run(id, temporary_path, created_at);
       });
-      prepared = true;
       return advance(file);
     } catch (error) {
-      if (!prepared) rmSync(temporary, { force: true });
+      // The database commit outcome may be uncertain after an I/O error. Recovery owns staging cleanup.
       if (error instanceof ApplicationFailure) throw error;
       throw new ApplicationFailure({ id: "error.storage.file" }, diagnosticOf(error));
     }
