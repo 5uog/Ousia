@@ -55,8 +55,7 @@ export function App() {
       else reportClientFailure();
     } catch {
       reportClientFailure();
-    }
-    finally {
+    } finally {
       busyRef.current = false;
       setBusy(false);
     }
@@ -81,8 +80,7 @@ export function App() {
       if (!result.ok) reportClientFailure();
     } catch {
       reportClientFailure();
-    }
-    finally {
+    } finally {
       busyRef.current = false;
       setBusy(false);
     }

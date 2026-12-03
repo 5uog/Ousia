@@ -9,8 +9,8 @@ export const VIEWPORT = "width=device-width, initial-scale=1";
 const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'";
 export const DOCUMENTS = [
   {
-  output: files.html,
-  styles: [files.theme, files.chrome, files.controls, files.logs],
-  policy: POLICY
-}
+    output: files.html,
+    styles: [files.theme, files.chrome, files.controls, files.logs],
+    policy: POLICY
+  }
 ] as const;
