@@ -13,26 +13,47 @@ import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/f
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/desktop";
 
-app.setName(PRODUCT.name);
-const userData = join(app.getPath("appData"), PRODUCT.userDataDirectory);
-mkdirSync(userData, { recursive: true });
-app.setPath("userData", userData);
-if (process.platform === "win32") app.setAppUserModelId(PRODUCT.appId);
-if (!app.requestSingleInstanceLock()) app.quit();
-else {
-  app.on("window-all-closed", () => {});
-  const application = createApplication(app.getVersion(), { ...DEFAULT_APPEARANCE, language: app.getLocale().startsWith("ja") ? "ja" : DEFAULT_APPEARANCE.language });
-  app.on("child-process-gone", (_event, details) => {
-    if (details.type === "GPU" && details.reason !== "clean-exit") application.log({ id: "log.chromium.gpu.failed" }, "warning", JSON.stringify(details));
-  });
-  void app.whenReady().then(() => {
-    application.log({ id: "log.started" });
-    startDesktop(application);
-  }).catch((error: unknown) => {
-    const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
-    application.log(message, "error", diagnosticOf(error));
-    console.error(diagnosticOf(error));
-    dialog.showErrorBox(PRODUCT.name, translate(application.snapshot().appearance.language, message));
-    app.exit(1);
-  });
+let language = DEFAULT_APPEARANCE.language;
+let application: ReturnType<typeof createApplication> | undefined;
+
+function fail(error: unknown) {
+  const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
+  const diagnostic = diagnosticOf(error);
+  console.error(diagnostic);
+  try {
+    application?.log(message, "error", diagnostic);
+  } finally {
+    try {
+      dialog.showErrorBox(PRODUCT.name, translate(application?.snapshot().appearance.language ?? language, message));
+    } finally {
+      app.exit(1);
+    }
+  }
 }
+
+async function bootstrap() {
+  app.setName(PRODUCT.name);
+  const userData = join(app.getPath("appData"), PRODUCT.userDataDirectory);
+  mkdirSync(userData, { recursive: true });
+  app.setPath("userData", userData);
+  if (process.platform === "win32") app.setAppUserModelId(PRODUCT.appId);
+  if (!app.requestSingleInstanceLock()) {
+    app.exit(0);
+    return;
+  }
+  app.on("window-all-closed", () => {});
+  app.on("child-process-gone", (_event, details) => {
+    if (details.type !== "GPU" || details.reason === "clean-exit") return;
+    const message = { id: "log.chromium.gpu.failed" } as const;
+    const diagnostic = JSON.stringify(details);
+    console.error(translate(application?.snapshot().appearance.language ?? language, message), diagnostic);
+    application?.log(message, "warning", diagnostic);
+  });
+  await app.whenReady();
+  language = app.getLocale().startsWith("ja") ? "ja" : DEFAULT_APPEARANCE.language;
+  application = createApplication(app.getVersion(), { ...DEFAULT_APPEARANCE, language });
+  application.log({ id: "log.started" });
+  startDesktop(application);
+}
+
+void bootstrap().catch(fail);
