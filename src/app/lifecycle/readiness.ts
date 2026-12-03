@@ -17,7 +17,6 @@ export function deferredSignal() {
 
 export async function waitForStartup(window: BrowserWindow, tasks: () => Promise<unknown>[]) {
   const contents = window.webContents;
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let rejectStartup: (reason: ApplicationFailure) => void = () => undefined;
   const failure = new Promise<never>((_resolve, reject) => {
     rejectStartup = reject;
@@ -29,7 +28,7 @@ export async function waitForStartup(window: BrowserWindow, tasks: () => Promise
   window.once("closed", closed);
   contents.once("preload-error", preloadFailed);
   contents.once("render-process-gone", rendererFailed);
-  timer = setTimeout(timeout, STARTUP_DEADLINE);
+  const timer = setTimeout(timeout, STARTUP_DEADLINE);
   try {
     await Promise.race([Promise.all(tasks()), failure]);
   } catch (error) {
