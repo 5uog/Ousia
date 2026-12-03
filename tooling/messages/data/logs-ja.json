@@ -47,5 +47,6 @@
   "tooling.export.tree": ["## ツリー"],
   "tooling.export.files": ["## ファイル"],
   "tooling.verify.cargo": ["Cargoワークスペースの依存関係を検証しました。"],
-  "tooling.dev.launch": ["", " を起動します。開発コマンドはアプリケーションの終了まで実行状態を維持します。"]
+  "tooling.dev.launch": ["", " を起動します。開発コマンドはアプリケーションの終了まで実行状態を維持します。"],
+  "tooling.dev.rebuild": ["", " を現在の作業ツリーから再構成して再起動します。"]
 }

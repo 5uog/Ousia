@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { fileURLToPath } from "node:url";
+import { DEVELOPMENT_RESTART } from "../config/paths.mjs";
+import { waitForBuildIdle } from "../src/availability.mjs";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
 import { prepareDesktop } from "../src/desktop.mjs";
@@ -10,7 +13,23 @@ import { electronExecutable } from "../src/electron.mjs";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import messages from "../../messages/index.js";
 
-prepareDesktop();
-const executable = electronExecutable();
-console.log(messages.logText("tooling.dev.launch", PRODUCT_NAME));
-run(executable, [PROJECT_ROOT], { windowsHide: false });
+const { sessionArgument, restartArgument, launchArgument, exitCode } = DEVELOPMENT_RESTART;
+const acceptedStatuses = [0, exitCode];
+
+if (process.argv[2] === sessionArgument) {
+  if (process.argv[3] === restartArgument) await waitForBuildIdle();
+  prepareDesktop();
+  const executable = electronExecutable();
+  console.log(messages.logText("tooling.dev.launch", PRODUCT_NAME));
+  const result = run(executable, [PROJECT_ROOT, launchArgument], { windowsHide: false }, acceptedStatuses);
+  process.exitCode = result.status === exitCode ? exitCode : 0;
+} else {
+  const script = fileURLToPath(import.meta.url);
+  let restarting = false;
+  for (;;) {
+    const result = run(process.execPath, [script, sessionArgument, ...(restarting ? [restartArgument] : [])], { windowsHide: false }, acceptedStatuses);
+    if (result.status !== exitCode) break;
+    restarting = true;
+    console.log(messages.logText("tooling.dev.rebuild", PRODUCT_NAME));
+  }
+}

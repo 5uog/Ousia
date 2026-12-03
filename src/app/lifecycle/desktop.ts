@@ -6,7 +6,7 @@
 import { app, BrowserWindow, Menu, nativeImage, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { APP_FILES, ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
+import { APP_FILES, DEVELOPMENT_RESTART, ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
 import { translate } from "../../config/shared/messages/catalog";
 import { COMPOSITOR_SETTLE, SPLASH, WINDOW } from "../../config/app/window";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
@@ -26,6 +26,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   session.defaultSession.setPermissionCheckHandler(() => false);
   let current: BrowserWindow | null = null;
   let quitting = false;
+  let restartDevelopment = false;
   let opening = false;
   let startupSplash: Awaited<ReturnType<typeof showSplash>> | undefined;
   const html = join(__dirname, APP_FILES.html);
@@ -34,7 +35,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
     app.quit();
   }
   function restart() {
-    app.relaunch();
+    if (quitting) return;
+    restartDevelopment = !app.isPackaged && process.argv.includes(DEVELOPMENT_RESTART.launchArgument);
+    if (!restartDevelopment) app.relaunch();
     app.quit();
   }
   async function reveal() {
@@ -160,13 +163,15 @@ export async function startDesktop(application: Application, onFailure: (error: 
   app.on("before-quit", beforeQuit);
   app.on("activate", revealWindow);
   app.on("second-instance", revealWindow);
-  app.once("will-quit", () => {
+  app.once("will-quit", (event) => {
+    if (restartDevelopment) event.preventDefault();
     app.removeListener("before-quit", beforeQuit);
     app.removeListener("activate", revealWindow);
     app.removeListener("second-instance", revealWindow);
     disposeTray();
     if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.destroy();
     if (current && !current.isDestroyed()) current.destroy();
+    if (restartDevelopment) setImmediate(() => app.exit(DEVELOPMENT_RESTART.exitCode));
   });
   await reveal();
 }

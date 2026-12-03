@@ -1,0 +1,6 @@
+{
+  "launchArgument": "--ousia-dev-supervised",
+  "sessionArgument": "--ousia-dev-session",
+  "restartArgument": "--ousia-dev-restart",
+  "exitCode": 75
+}

@@ -4,6 +4,7 @@
  */
 
 import { win32 } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { realpathSync } from "node:fs";
 import { BUILD_PROCESS_POLICY } from "../config/paths.mjs";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
@@ -48,20 +49,30 @@ function activeApplication() {
   return hasActiveApplication(processes, PRODUCT_NAME, executables);
 }
 
-export function requireBuildIdle() {
-  if (process.platform !== "win32") return;
-
-  let active;
-
+function probeActiveApplication() {
   try {
-    active = activeApplication();
+    return activeApplication();
   } catch (error) {
     console.error(messages.errorText("tooling.build.process_probe", PRODUCT_NAME, error instanceof Error ? error.message : String(error)));
     process.exit(1);
   }
+}
 
-  if (active) {
-    console.error(messages.errorText("tooling.build.application_running", PRODUCT_NAME));
-    process.exit(1);
+function rejectActiveApplication() {
+  console.error(messages.errorText("tooling.build.application_running", PRODUCT_NAME));
+  process.exit(1);
+}
+
+export function requireBuildIdle() {
+  if (process.platform === "win32" && probeActiveApplication()) rejectActiveApplication();
+}
+
+export async function waitForBuildIdle() {
+  if (process.platform !== "win32") return;
+  const { restartWaitMs, restartPollMs } = BUILD_PROCESS_POLICY;
+  const deadline = Date.now() + restartWaitMs;
+  while (probeActiveApplication()) {
+    if (Date.now() >= deadline) rejectActiveApplication();
+    await delay(restartPollMs);
   }
 }

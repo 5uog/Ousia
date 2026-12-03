@@ -47,5 +47,6 @@
   "tooling.export.tree": ["## Tree"],
   "tooling.export.files": ["## Files"],
   "tooling.verify.cargo": ["Cargo workspace dependency checks passed."],
-  "tooling.dev.launch": ["Launching ", "; the development command remains attached until the application exits."]
+  "tooling.dev.launch": ["Launching ", "; the development command remains attached until the application exits."],
+  "tooling.dev.rebuild": ["Rebuilding ", " from the current working tree before restarting."]
 }

@@ -12,6 +12,7 @@ import messages from "../../messages/index.js";
  * @param {string} command
  * @param {string[]} args
  * @param {import("node:child_process").SpawnSyncOptionsWithStringEncoding} options
+ * @param {readonly number[]} [acceptedStatuses]
  * @returns {import("node:child_process").SpawnSyncReturns<string>}
  */
 /**
@@ -19,18 +20,20 @@ import messages from "../../messages/index.js";
  * @param {string} command
  * @param {string[]} args
  * @param {import("node:child_process").SpawnSyncOptions} [options]
+ * @param {readonly number[]} [acceptedStatuses]
  * @returns {import("node:child_process").SpawnSyncReturns<string | Buffer>}
  */
 /**
  * @param {string} command
  * @param {string[]} args
  * @param {import("node:child_process").SpawnSyncOptions} [options]
+ * @param {readonly number[]} [acceptedStatuses]
  * @returns {import("node:child_process").SpawnSyncReturns<string | Buffer>}
  */
-export function run(command, args, options = {}) {
+export function run(command, args, options = {}, acceptedStatuses = [0]) {
   const result = spawnSync(command, args, { cwd: PROJECT_ROOT, windowsHide: true, stdio: "inherit", ...options });
 
-  if (result.error || result.status !== 0) {
+  if (result.error || result.status === null || !acceptedStatuses.includes(result.status)) {
     const reason = result.error?.message ?? result.signal ?? result.status;
     throw new Error(messages.errorText("tooling.command", command, reason));
   }
