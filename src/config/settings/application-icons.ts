@@ -44,6 +44,36 @@ export type IconCommand = {
   animation: IconAnimationInput | null
 };
 
+export type IconAnimationDescriptor = Omit<IconAnimationInput, "data"> & Readonly<{
+  byteLength: number
+}>;
+export type IconPreviewDescriptor = Omit<IconPreview, "animation"> & Readonly<{
+  animation: (IconAnimationDescriptor & {
+    metadata: GifMetadata
+  }) | null
+}>;
+export type IconWireCommand = Extract<IconCommand, {
+  action: "select"
+}> | {
+  action: "save";
+  pngDataUrl: string;
+  animation: IconAnimationDescriptor | null
+};
+export type IconUpload = {
+  action: "begin";
+  byteLength: number
+} | {
+  action: "append";
+  offset: number;
+  data: ArrayBuffer
+} | {
+  action: "cancel"
+};
+export type IconRead = Readonly<{
+  revision: number;
+  offset: number
+}>;
+
 export const DEFAULT_ICON: ApplicationIconState = Object.freeze({ selection: "default", customRevision: 0 });
 export const ICON_CROP = Object.freeze({ size: 256, zoomMin: 1, zoomMax: 4, zoomStep: 0.01, rotationMin: -180, rotationMax: 180, rotationStep: 1, maxSourceBytes: 20 * 1024 * 1024, maxSourcePixels: 64 * 1024 * 1024 });
 export const MAX_CUSTOM_ICON_BYTES = 1024 * 1024;
@@ -53,3 +83,4 @@ export const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as
 
 export const GIF_MIME = "image/gif";
 export const GIF_LIMITS = Object.freeze({ maxNameLength: 1024 });
+export const GIF_TRANSFER_CHUNK_BYTES = 4 * 1024 * 1024;

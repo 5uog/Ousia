@@ -14,12 +14,14 @@ import type { Message, ErrorId } from "../../config/shared/messages/types";
 import type { Application } from "../startup/composition";
 import { trustedSender } from "./sender";
 import { exportLogs } from "./log-export";
+import { createIconTransfer } from "./icon-transfer";
 
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
 }
 export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void) {
   const registered: string[] = [];
+  const iconTransfer = createIconTransfer(application.iconPreview);
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
     const channel = IPC[operation];
     ipcMain.handle(channel, async (event: IpcMainInvokeEvent, ...args: unknown[]): Promise<Result<Output[K]>> => {
@@ -51,8 +53,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
   bind("appearance", application.setAppearance);
-  bind("applicationIcon", application.setApplicationIcon);
-  bind("iconPreview", application.iconPreview);
+  bind("applicationIcon", (command) => application.setApplicationIcon(iconTransfer.resolve(command)));
+  bind("iconPreview", iconTransfer.describe);
+  bind("iconUpload", iconTransfer.upload);
+  bind("iconRead", iconTransfer.read);
   bind("navigate", application.navigate);
   bind("exportLogs", () => exportLogs(window, application));
   bind("reportClientFailure", () => {
@@ -75,6 +79,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   });
   return () => {
     unsubscribe();
+    iconTransfer.cancel();
     for (const channel of registered) ipcMain.removeHandler(channel);
   };
 }

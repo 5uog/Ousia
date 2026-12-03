@@ -4,7 +4,7 @@
  */
 
 import type { CONTRACT_VERSION, IPC } from "./channels";
-import type { ApplicationIconState, IconCommand, IconPreview } from "../settings/application-icons";
+import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead } from "../settings/application-icons";
 import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
 import type { Page } from "../ui/navigation";
@@ -35,7 +35,9 @@ export type Input = {
   snapshot: null;
   ready: null;
   appearance: Appearance;
-  applicationIcon: IconCommand;
+  applicationIcon: IconWireCommand;
+  iconUpload: IconUpload;
+  iconRead: IconRead;
   iconPreview: null;
   navigate: Page;
   restart: null;
@@ -48,7 +50,9 @@ export type Output = {
   ready: boolean;
   appearance: Snapshot;
   applicationIcon: Snapshot;
-  iconPreview: IconPreview | null;
+  iconPreview: IconPreviewDescriptor | null;
+  iconUpload: boolean;
+  iconRead: ArrayBuffer;
   navigate: Snapshot;
   restart: boolean;
   quit: boolean;
@@ -67,8 +71,10 @@ export interface DesktopApi {
   snapshot(): Promise<Result<Snapshot>>;
   ready(): Promise<Result<boolean>>;
   setAppearance(value: Appearance): Promise<Result<Snapshot>>;
-  setApplicationIcon(command: IconCommand): Promise<Result<Snapshot>>;
-  iconPreview(): Promise<Result<IconPreview | null>>;
+  setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;
+  iconPreview(): Promise<Result<IconPreviewDescriptor | null>>;
+  iconUpload(value: IconUpload): Promise<Result<boolean>>;
+  iconRead(value: IconRead): Promise<Result<ArrayBuffer>>;
   navigate(page: Page): Promise<Result<Snapshot>>;
   restart(): Promise<Result<boolean>>;
   quit(): Promise<Result<boolean>>;
