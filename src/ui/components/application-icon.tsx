@@ -134,14 +134,12 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
           {ICON_CHOICES.map((choice) => {
             const image = choice === "default" ? LOGO_URL : preview;
             const label = text({ id: choice === "default" ? "ui.icon.default" : "ui.icon.custom" });
-            return (<div key={choice} className="application-icon-choice" data-selected={icon.selection === choice}>
-              <button id={choice === "default" ? UI_TARGETS.applicationIcon : undefined} type="button" className="application-icon-choice-select" aria-label={label} aria-pressed={icon.selection === choice} disabled={disabled || (choice === "custom" && icon.customRevision === 0)} onClick={() => void apply({ action: "select", selection: choice })}>
+            return (<div key={choice} className="application-icon-choice-slot" data-custom={choice === "custom"}>
+              <button id={choice === "default" ? UI_TARGETS.applicationIcon : undefined} type="button" className="application-icon-choice" aria-pressed={icon.selection === choice} disabled={disabled || (choice === "custom" && icon.customRevision === 0)} onClick={() => void apply({ action: "select", selection: choice })}>
                 <span className="application-icon-preview">{image ? (<img src={image} alt="" />) : (<span>{text({ id: "ui.icon.empty" })}</span>)}</span>
-              </button>
-              <div className="application-icon-choice-footer">
                 <strong>{label}</strong>
-                {choice === "custom" && (<button className="quiet-button application-icon-pick" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick" })}</button>)}
-              </div>
+              </button>
+              {choice === "custom" && (<button className="quiet-button application-icon-pick" type="button" aria-label={text({ id: "ui.icon.pick_image" })} disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick" })}</button>)}
             </div>);
           })}
         </div>

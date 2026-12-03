@@ -271,76 +271,72 @@ select:disabled {
 
 .application-icon-choices {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, var(--application-icon-choice-width)));
   gap: var(--settings-action-gap);
+}
+
+.application-icon-choice-slot {
+  position: relative;
+  min-width: 0;
+  display: grid;
 }
 
 .application-icon-choice {
   min-width: 0;
   display: grid;
   gap: 7px;
-  padding: 10px;
+  padding: var(--application-icon-choice-padding);
   border: 1px solid var(--control-edge);
   border-radius: var(--control-radius);
   background: var(--control-raised);
   color: var(--mono-text);
   text-align: start;
+  cursor: pointer;
 }
 
-.application-icon-choice:has(.application-icon-choice-select:hover:not(:disabled)) {
+.application-icon-choice:hover:not(:disabled) {
   background: var(--button-hover-glass);
   border-color: var(--gray-5b);
 }
 
-.application-icon-choice[data-selected="true"] {
+.application-icon-choice[aria-pressed="true"] {
   border-color: var(--mono-accent);
   background: var(--mono-control-selected);
 }
 
-.application-icon-choice-select {
-  min-width: 0;
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--field-radius);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.application-icon-choice-select:disabled {
+.application-icon-choice:disabled {
   opacity: var(--disabled-action-opacity);
   cursor: default;
 }
 
-.application-icon-choice-footer {
+.application-icon-choice strong {
   min-width: 0;
-  min-height: var(--control-height);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--settings-action-gap);
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: var(--application-icon-choice-label-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.application-icon-choice-slot[data-custom="true"] strong {
+  padding-inline-end: calc(var(--application-icon-pick-width) + var(--application-icon-pick-gap));
 }
 
 .application-icon-pick {
-  flex: 0 0 auto;
+  position: absolute;
+  inset-inline-end: calc(var(--application-icon-choice-padding) + 1px);
+  inset-block-end: calc(var(--application-icon-choice-padding) + 1px);
+  width: var(--application-icon-pick-width);
   min-width: 0;
-  padding: 0 8px;
+  padding: 0;
   font-size: 11px;
-}
-
-.application-icon-choice strong {
-  font-size: 11px;
-  font-weight: 600;
 }
 
 .application-icon-preview {
   display: grid;
   place-items: center;
   width: 100%;
-  max-width: var(--application-icon-choice-width);
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid var(--field-edge);

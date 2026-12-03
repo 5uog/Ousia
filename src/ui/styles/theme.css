@@ -57,6 +57,10 @@
   --switch-thumb-size: 14px;
   --switch-thumb-inset: 2px;
   --application-icon-choice-width: 112px;
+  --application-icon-choice-padding: 10px;
+  --application-icon-choice-label-height: var(--control-height);
+  --application-icon-pick-width: 40px;
+  --application-icon-pick-gap: 4px;
   --application-icon-crop-width: 256px;
   --application-icon-crop-radius: 14px;
   --application-icon-checker-size: 18px;
