@@ -448,6 +448,18 @@ select:disabled {
   white-space: nowrap;
 }
 
+.application-icon-controls input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 10px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  color: var(--mono-light-label);
+  box-shadow: var(--mono-field-inset);
+}
+
 .application-icon-controls input[type="range"] {
   width: 100%;
   margin: 0;
