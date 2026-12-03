@@ -5,4 +5,4 @@
 
 import type { Appearance } from "./appearance";
 
-export const DEFAULT_APPEARANCE: Appearance = { language: "en", theme: "dark" };
+export const DEFAULT_APPEARANCE: Appearance = { language: "en", theme: "dark", showTaskbar: false };

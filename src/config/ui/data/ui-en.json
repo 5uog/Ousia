@@ -36,5 +36,6 @@
   "ui.log.source.renderer": "Renderer",
   "ui.version": "Version",
   "ui.cancel": "Cancel",
-  "ui.restart.confirm": "Restart the application?"
+  "ui.restart.confirm": "Restart the application?",
+  "ui.show_taskbar": "Show in taskbar"
 }

@@ -43,6 +43,9 @@ export function Settings({ appearance, version, text, change, busy, restart }: P
       <section className="settings-section">
         <div className="settings-section-title"><span>{String(2).padStart(2, "0")}</span><div><h3>{text({ id: "ui.application" })}</h3></div></div>
         <div className="field-grid">
+          <label className="switch-row"><span>{text({ id: "ui.show_taskbar" })}</span>
+            <input id={UI_TARGETS.showTaskbar} type="checkbox" role="switch" checked={appearance.showTaskbar} disabled={busy} onChange={(event) => change({ ...appearance, showTaskbar: event.currentTarget.checked })} />
+          </label>
           <div className="field"><span>{text({ id: "ui.version" })}</span><span>{version}</span></div>
           <div className="field"><button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button></div>
         </div>

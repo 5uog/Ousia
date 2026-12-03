@@ -36,5 +36,6 @@
   "ui.log.source.renderer": "レンダラー",
   "ui.version": "バージョン",
   "ui.cancel": "取消",
-  "ui.restart.confirm": "アプリケーションを再起動しますか？"
+  "ui.restart.confirm": "アプリケーションを再起動しますか？",
+  "ui.show_taskbar": "タスクバーに表示"
 }

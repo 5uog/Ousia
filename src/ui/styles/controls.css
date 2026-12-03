@@ -173,6 +173,27 @@ select:disabled {
   }
 }
 
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid var(--control-edge);
+  background: var(--control-raised);
+  cursor: pointer;
+  border-radius: var(--control-radius);
+}
+
+.switch-row:has(input:checked) {
+  border-color: var(--mono-checkbox-edge);
+}
+
+.switch-row:has(input:disabled) {
+  cursor: default;
+}
+
 .quiet-button {
   min-height: var(--control-height);
   border: 1px solid var(--control-edge);

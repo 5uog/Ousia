@@ -10,7 +10,7 @@ import { LANGUAGES, THEMES } from "../settings/appearance";
 import { isPage } from "../ui/navigation";
 
 export function isAppearance(value: unknown): boolean {
-  return exactRecord(value, ["language", "theme"]) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
+  return exactRecord(value, ["language", "theme", "showTaskbar"]) && typeof value.showTaskbar === "boolean" && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
 }
 export function isRequest<K extends Operation>(operation: K, value: unknown): value is Request<K> {
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;

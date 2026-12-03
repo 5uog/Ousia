@@ -43,6 +43,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       return;
     }
     if (current && !current.isDestroyed()) {
+      current.setSkipTaskbar(!application.snapshot().appearance.showTaskbar);
       if (current.isMinimized()) current.restore();
       current.show();
       current.focus();
@@ -76,6 +77,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
     let initialized = false;
     const rendererReady = deferredSignal();
     const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify);
+    let showTaskbar = application.snapshot().appearance.showTaskbar;
+    const unsubscribeAppearance = application.subscribe(({ appearance }) => {
+      if (appearance.showTaskbar === showTaskbar) return;
+      showTaskbar = appearance.showTaskbar;
+      if (ready && !window.isDestroyed()) window.setSkipTaskbar(!showTaskbar);
+    });
     const updateVisibility = () => application.setVisible(window.isVisible() && !window.isMinimized());
     window.on("show", updateVisibility);
     window.on("hide", updateVisibility);
@@ -98,6 +105,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       window.hide();
     });
     window.once("closed", () => {
+      unsubscribeAppearance();
       dispose();
       if (current === window) {
         current = null;
@@ -122,6 +130,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       await Promise.all([fade(window, 0, 1, SPLASH.mainFadeIn), fade(splash.window, 1, 0, SPLASH.fadeOut)]);
       if (!canReveal()) return;
       window.setOpacity(1);
+      window.setSkipTaskbar(!showTaskbar);
       window.show();
       window.focus();
       ready = true;

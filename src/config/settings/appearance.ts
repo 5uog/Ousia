@@ -12,4 +12,5 @@ export type Theme = (typeof THEMES)[number];
 export interface Appearance {
   language: Language;
   theme: Theme;
+  showTaskbar: boolean;
 }
