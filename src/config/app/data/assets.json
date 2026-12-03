@@ -4,5 +4,6 @@
   "search": "search",
   "quit": "quit",
   "export": "export",
-  "clear": "delete"
+  "clear": "delete",
+  "undo": "undo"
 }
