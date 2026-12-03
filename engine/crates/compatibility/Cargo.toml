@@ -1,0 +1,15 @@
+[package]
+name = "ousia-compatibility"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+arrow-array = "=56.2.0"
+arrow-schema = "=56.2.0"
+parquet = { version = "=56.2.0", default-features = false, features = ["arrow"] }
+
+[[bin]]
+name = "ousia-compatibility"
+path = "../../../test/native/compatibility.test.rs"
