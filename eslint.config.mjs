@@ -23,7 +23,7 @@ const sharedRules = {
 
 export default [
   {
-    ignores: ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**", "build-artifacts/**"]
+    ignores: ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**", "build-artifacts/**", "quality-gate-logs/**", "local-data/**", "market-data/**", "backups/**", "engine/target/**"]
   },
   {
     files: ["**/*.{js,mjs,cjs}"],
