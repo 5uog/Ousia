@@ -51,6 +51,10 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
   const disabled = busy || decoding;
   const registered = preview?.animation;
   const fileName = source?.name ?? registered?.file.name;
+  const frameCount = source ? source.gif?.metadata.frameCount ?? 1 : registered?.metadata.frameCount ?? (preview ? 1 : 0);
+  const frameNumber = frameCount ? (source?.frame ?? registered?.frame ?? 0) + 1 : 0;
+  const canSelectFrame = Boolean(source?.gif && frameCount > 1);
+  const sidebarAnimated = source ? canSelectFrame && playSidebar : registered?.playSidebar ?? false;
 
   useEffect(() => () => {
     loading.current += 1;
@@ -226,22 +230,21 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
           event.currentTarget.value = "";
           if (file) void load(file);
         }} />
-        <span className="application-icon-file-name" aria-live="polite" title={fileName}>{fileName ?? text({ id: "ui.icon.no_image" })}</span>
-        {!source && registered && (<div className="field"><span>{text({
+        <div className="application-icon-file-row">
+          <span className="application-icon-file-name" aria-live="polite" title={fileName}>{fileName ?? text({ id: "ui.icon.no_image" })}</span>
+          {!source && registered && (<button className="quiet-button application-icon-edit" type="button" disabled={disabled} onClick={() => void load(registered.file, registered)}>{text({ id: "ui.icon.edit_gif" })}</button>)}
+        </div>
+        <label className="field"><span>{text({
           id: "ui.icon.gif_frame",
-          params: { frame: registered.frame + 1, count: registered.metadata.frameCount }
-        })}</span><button className="quiet-button" type="button" disabled={disabled} onClick={() => void load(registered.file, registered)}>{text({ id: "ui.icon.edit_gif" })}</button></div>)}
-        {source?.gif && (<label className="field"><span>{text({
-          id: "ui.icon.gif_frame",
-          params: { frame: source.frame + 1, count: source.gif.metadata.frameCount }
-        })}</span><input key={source.frame} type="number" min={1} max={source.gif.metadata.frameCount} step={1} defaultValue={source.frame + 1} disabled={disabled} onBlur={(event) => {
+          params: { frame: frameNumber, count: frameCount }
+        })}</span><input key={frameNumber} type="number" min={1} max={Math.max(1, frameCount)} step={1} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
           const frame = event.currentTarget.valueAsNumber;
-          event.currentTarget.value = String(source.frame + 1);
+          event.currentTarget.value = frameNumber ? String(frameNumber) : "";
           void selectFrame(frame - 1);
         }} onKeyDown={(event) => {
           if (event.key === "Enter") event.currentTarget.blur();
-        }} /></label>)}
-        {source?.gif && source.gif.metadata.frameCount > 1 && (<div className="field"><span id={UI_TARGETS.animateIconLabel}>{text({ id: "ui.icon.animate_sidebar" })}</span><button className="setting-switch" type="button" role="switch" aria-checked={playSidebar} aria-labelledby={UI_TARGETS.animateIconLabel} disabled={disabled} onClick={() => setPlaySidebar((current) => !current)}><span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: playSidebar ? "ui.enabled" : "ui.disabled" })}</span></button></div>)}
+        }} /></label>
+        <div className="field"><span id={UI_TARGETS.animateIconLabel}>{text({ id: "ui.icon.animate_sidebar" })}</span><button className="setting-switch" type="button" role="switch" aria-checked={sidebarAnimated} aria-labelledby={UI_TARGETS.animateIconLabel} disabled={disabled || !canSelectFrame} onClick={() => setPlaySidebar((current) => !current)}><span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: sidebarAnimated ? "ui.enabled" : "ui.disabled" })}</span></button></div>
         <label className="field"><span>{text({ id: "ui.icon.zoom" })}</span><input type="range" min={ICON_CROP.zoomMin} max={ICON_CROP.zoomMax} step={ICON_CROP.zoomStep} value={crop.zoom} disabled={disabled || !source} onChange={(event) => adjust({ zoom: event.currentTarget.valueAsNumber })} /></label>
         <label className="field"><span>{text({ id: "ui.icon.rotation" })}</span><input type="range" min={ICON_CROP.rotationMin} max={ICON_CROP.rotationMax} step={ICON_CROP.rotationStep} value={crop.rotation} disabled={disabled || !source} onChange={(event) => adjust({ rotation: event.currentTarget.valueAsNumber })} /></label>
         <div className="settings-actions application-icon-actions">

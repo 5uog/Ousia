@@ -443,6 +443,23 @@ select:disabled {
   min-width: 0;
 }
 
+.application-icon-file-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+  min-height: var(--application-icon-choice-label-height);
+}
+
+.application-icon-edit {
+  min-width: 0;
+  min-height: var(--application-icon-choice-label-height);
+  padding: 0 var(--application-icon-pick-gap);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
 .application-icon-file-name {
   display: block;
   min-width: 0;
@@ -463,6 +480,11 @@ select:disabled {
   background: var(--mono-field-glass);
   color: var(--mono-light-label);
   box-shadow: var(--mono-field-inset);
+}
+
+.application-icon-controls input[type="number"]:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
 }
 
 .application-icon-controls input[type="range"] {
