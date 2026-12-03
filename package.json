@@ -58,7 +58,9 @@
     "security:audit:prod": "npm audit --omit=dev --audit-level=high --fetch-retries=0 --fetch-timeout=10000",
     "build:verify": "node tooling/build/scripts/verify.mjs",
     "build:package": "node tooling/build/scripts/package.mjs",
-    "build:native": "node tooling/build/scripts/prepare/rust.mjs"
+    "build:native": "node tooling/build/scripts/prepare/rust.mjs",
+    "test:compatibility": "node test/compatibility.test.mjs",
+    "verify:licenses": "node tooling/build/scripts/dependency-report.mjs"
   },
   "packageManager": "npm@11.17.0",
   "engines": {
