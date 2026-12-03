@@ -513,7 +513,18 @@ select:disabled {
   min-width: 0;
   min-height: 0;
   padding: 0;
-  border-radius: var(--field-radius);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.application-icon-undo:hover:not(:disabled) img {
+  opacity: 0.7;
+}
+
+.application-icon-undo:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
 }
 
 .application-icon-undo img {
