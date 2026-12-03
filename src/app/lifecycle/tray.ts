@@ -8,8 +8,9 @@ import type { NativeImage } from "electron";
 import { translate } from "../../config/shared/messages/catalog";
 import type { Application } from "../startup/composition";
 
-export function createTray(icon: NativeImage, application: Application, reveal: () => void) {
-  const tray = new Tray(icon);
+export function createTray(icon: () => NativeImage, application: Application, reveal: () => void) {
+  let currentIcon = icon();
+  const tray = new Tray(currentIcon);
   const { product } = application.snapshot();
   let currentLanguage = application.snapshot().appearance.language;
 
@@ -32,9 +33,16 @@ export function createTray(icon: NativeImage, application: Application, reveal: 
   update();
 
   const unsubscribe = application.subscribe(({ appearance }) => {
-    if (appearance.language === currentLanguage) return;
-    currentLanguage = appearance.language;
-    update();
+    if (tray.isDestroyed()) return;
+    const nextIcon = icon();
+    if (nextIcon !== currentIcon) {
+      tray.setImage(nextIcon);
+      currentIcon = nextIcon;
+    }
+    if (appearance.language !== currentLanguage) {
+      currentLanguage = appearance.language;
+      update();
+    }
   });
 
   return () => {

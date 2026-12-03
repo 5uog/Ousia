@@ -20,5 +20,8 @@
   "error.app.startup_timeout": "起動期限内にデスクトップ画面の初期化が完了しませんでした。",
   "error.app.startup_closed": "初期化中にデスクトップウィンドウが閉じられました。",
   "error.app.preload": "デスクトップのPreloadを初期化できませんでした。",
-  "error.app.renderer": "初期化中にRendererプロセスが終了しました。"
+  "error.app.renderer": "初期化中にRendererプロセスが終了しました。",
+  "error.app.icon.invalid": "カスタムアイコンには有効な切り抜き済みPNG画像を指定してください。",
+  "error.app.icon.unavailable": "カスタムアプリケーションアイコンが登録されていません。",
+  "log.app.icon.changed": "アプリケーションアイコンを変更しました。"
 }

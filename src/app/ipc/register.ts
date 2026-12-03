@@ -51,6 +51,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
   bind("appearance", application.setAppearance);
+  bind("applicationIcon", application.setApplicationIcon);
+  bind("iconPreview", application.iconPreview);
   bind("navigate", application.navigate);
   bind("exportLogs", () => exportLogs(window, application));
   bind("reportClientFailure", () => {

@@ -5,6 +5,8 @@
 
 import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
+import type { IconCommand } from "../../config/settings/application-icons";
+import { createApplicationIcons } from "../lifecycle/application-icons";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
 import type { Page } from "../../config/ui/navigation";
@@ -20,6 +22,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   let visible = false;
   let revision = 0;
   const stream = createEventStream();
+  const icons = createApplicationIcons();
   const unread = new Set<string>();
   const listeners = new Set<(snapshot: Snapshot) => void>();
   const reading = () => visible && page === LOG_PAGE;
@@ -27,6 +30,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     product: PRODUCT.name,
     version,
     appearance: { ...appearance },
+    applicationIcon: icons.snapshot(),
     page,
     unread: unread.size,
     revision,
@@ -61,6 +65,12 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       appearance = { ...value };
       return log({ id: "log.appearance" });
     },
+    setApplicationIcon(command: IconCommand) {
+      if (!icons.change(command)) return snapshot();
+      return log({ id: "log.app.icon.changed" });
+    },
+    iconPreview: icons.preview,
+    applicationIconImage: icons.image,
     navigate(value: Page) {
       if (page === value) return snapshot();
       page = value;

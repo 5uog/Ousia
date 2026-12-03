@@ -18,8 +18,9 @@ import { showSplash } from "./splash";
 import { delay, fade } from "./animation";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void) {
-  const icon = nativeImage.createFromPath(join(app.getAppPath(), ICON_DIRECTORY, `${PRODUCT.name}.png`));
-  if (icon.isEmpty()) throw new ApplicationFailure({ id: "error.app.icon" });
+  const defaultIcon = nativeImage.createFromPath(join(app.getAppPath(), ICON_DIRECTORY, `${PRODUCT.name}.png`));
+  if (defaultIcon.isEmpty()) throw new ApplicationFailure({ id: "error.app.icon" });
+  const icon = () => application.applicationIconImage() ?? defaultIcon;
   Menu.setApplicationMenu(null);
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
@@ -51,7 +52,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
     opening = true;
     try {
-      startupSplash = await showSplash(icon);
+      startupSplash = await showSplash(icon());
       if (quitting) return;
       await openWindow(startupSplash);
     } catch (error) {
@@ -66,7 +67,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const window = new BrowserWindow({
       ...WINDOW,
       title: PRODUCT.name,
-      icon,
+      icon: icon(),
       show: false,
       opacity: 0,
       skipTaskbar: true,
@@ -78,10 +79,18 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const rendererReady = deferredSignal();
     const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify);
     let showTaskbar = application.snapshot().appearance.showTaskbar;
+    let currentIcon = icon();
     const unsubscribeAppearance = application.subscribe(({ appearance }) => {
-      if (appearance.showTaskbar === showTaskbar) return;
-      showTaskbar = appearance.showTaskbar;
-      if (ready && !window.isDestroyed()) window.setSkipTaskbar(!showTaskbar);
+      if (window.isDestroyed()) return;
+      if (appearance.showTaskbar !== showTaskbar) {
+        showTaskbar = appearance.showTaskbar;
+        if (ready) window.setSkipTaskbar(!showTaskbar);
+      }
+      const nextIcon = icon();
+      if (nextIcon !== currentIcon) {
+        window.setIcon(nextIcon);
+        currentIcon = nextIcon;
+      }
     });
     const updateVisibility = () => application.setVisible(window.isVisible() && !window.isMinimized());
     window.on("show", updateVisibility);
