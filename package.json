@@ -55,7 +55,10 @@
     "precheck": "node tooling/repository/scripts/check-dependencies.mjs",
     "check": "node tooling/quality/scripts/run.mjs check",
     "security:audit": "npm audit --audit-level=high --fetch-retries=0 --fetch-timeout=10000",
-    "security:audit:prod": "npm audit --omit=dev --audit-level=high --fetch-retries=0 --fetch-timeout=10000"
+    "security:audit:prod": "npm audit --omit=dev --audit-level=high --fetch-retries=0 --fetch-timeout=10000",
+    "build:verify": "node tooling/build/scripts/verify.mjs",
+    "build:package": "node tooling/build/scripts/package.mjs",
+    "build:native": "node tooling/build/scripts/prepare/rust.mjs"
   },
   "packageManager": "npm@11.17.0",
   "engines": {
