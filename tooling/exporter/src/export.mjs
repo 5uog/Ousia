@@ -4,7 +4,8 @@
  */
 
 import { existsSync, statSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, open, rename, link, rm } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { EXPORT_TARGETS, OUTPUT_ROOT, PROJECT_ROOT } from "../config/options.mjs";
 import { renderDirectoryMarkdown } from "./renderer.mjs";
@@ -23,7 +24,20 @@ export async function writeExportOutput(outputPath, content, options) {
   }
 
   await mkdir(dirname(resolved), { recursive: true });
-  await writeFile(resolved, content, { encoding: "utf8", flag: options.overwrite ? "w" : "wx" });
+  const temporary = `${resolved}.${randomUUID()}.tmp`;
+  try {
+    const handle = await open(temporary, "wx");
+    try {
+      await handle.writeFile(content, "utf8");
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    if (options.overwrite) await rename(temporary, resolved);
+    else await link(temporary, resolved);
+  } finally {
+    await rm(temporary, { force: true });
+  }
   console.log(formatExportDiagnostic("exportWritten", [resolved], options.language));
 }
 
