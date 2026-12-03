@@ -119,15 +119,6 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
 
   return (<div className="application-icon-settings" aria-labelledby={UI_TARGETS.applicationIconLabel}>
     <h4 id={UI_TARGETS.applicationIconLabel}>{text({ id: "ui.icon" })}</h4>
-    <div className="application-icon-choices">
-      {ICON_CHOICES.map((choice) => {
-        const image = choice === "default" ? LOGO_URL : preview;
-        return (<button key={choice} id={choice === "default" ? UI_TARGETS.applicationIcon : undefined} type="button" className="application-icon-choice" aria-pressed={icon.selection === choice} disabled={disabled || (choice === "custom" && icon.customRevision === 0)} onClick={() => void apply({ action: "select", selection: choice })}>
-          <span className="application-icon-preview">{image ? (<img src={image} alt="" />) : (<span>{text({ id: "ui.icon.empty" })}</span>)}</span>
-          <strong>{text({ id: choice === "default" ? "ui.icon.default" : "ui.icon.custom" })}</strong>
-        </button>);
-      })}
-    </div>
     <div className="application-icon-editor">
       <div className="application-icon-crop-stage" data-empty={!source}>
         <canvas ref={canvas} width={ICON_CROP.size} height={ICON_CROP.size} aria-label={text({ id: "ui.icon.crop_preview" })} onPointerDown={(event) => {
@@ -139,6 +130,15 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
         {source && (<small className="application-icon-crop-hint">{text({ id: "ui.icon.drag" })}</small>)}
       </div>
       <div className="application-icon-controls">
+        <div className="application-icon-choices">
+          {ICON_CHOICES.map((choice) => {
+            const image = choice === "default" ? LOGO_URL : preview;
+            return (<button key={choice} id={choice === "default" ? UI_TARGETS.applicationIcon : undefined} type="button" className="application-icon-choice" aria-pressed={icon.selection === choice} disabled={disabled || (choice === "custom" && icon.customRevision === 0)} onClick={() => void apply({ action: "select", selection: choice })}>
+              <span className="application-icon-preview">{image ? (<img src={image} alt="" />) : (<span>{text({ id: "ui.icon.empty" })}</span>)}</span>
+              <strong>{text({ id: choice === "default" ? "ui.icon.default" : "ui.icon.custom" })}</strong>
+            </button>);
+          })}
+        </div>
         <div className="field">
           <span>{text({ id: "ui.icon.image" })}</span>
           <input ref={input} type="file" accept="image/*" hidden disabled={disabled} onChange={(event) => {
