@@ -254,6 +254,178 @@ select:disabled {
   cursor: default;
 }
 
+.application-icon-settings {
+  display: grid;
+  gap: var(--settings-field-row-gap);
+  margin-top: var(--settings-field-row-gap);
+  padding-top: var(--settings-field-row-gap);
+  border-top: 1px solid var(--chrome-divider);
+}
+
+.application-icon-settings h4 {
+  margin: 0;
+  color: var(--mono-light-label);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.application-icon-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--application-icon-choice-width)));
+  gap: var(--settings-action-gap);
+}
+
+.application-icon-choice {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--control-radius);
+  background: var(--control-raised);
+  color: var(--mono-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.application-icon-choice:hover:not(:disabled) {
+  background: var(--button-hover-glass);
+  border-color: var(--gray-5b);
+}
+
+.application-icon-choice[aria-pressed="true"] {
+  border-color: var(--mono-accent);
+  background: var(--mono-control-selected);
+}
+
+.application-icon-choice:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
+}
+
+.application-icon-choice strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.application-icon-preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  color: var(--mono-muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.application-icon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.application-icon-editor {
+  display: grid;
+  grid-template-columns: minmax(0, var(--application-icon-crop-width)) minmax(0, 1fr);
+  gap: var(--settings-field-column-gap);
+  align-items: start;
+}
+
+.application-icon-crop-stage {
+  position: relative;
+  width: 100%;
+  max-width: var(--application-icon-crop-width);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--application-icon-crop-radius);
+  background:
+    linear-gradient(45deg, var(--mono-control-selected) 25%, transparent 25%) 0 0 / var(--application-icon-checker-size) var(--application-icon-checker-size),
+    linear-gradient(45deg, transparent 75%, var(--mono-control-selected) 75%) 0 0 / var(--application-icon-checker-size) var(--application-icon-checker-size),
+    linear-gradient(45deg, transparent 75%, var(--mono-control-selected) 75%) var(--application-icon-checker-offset) calc(-1 * var(--application-icon-checker-offset)) / var(--application-icon-checker-size) var(--application-icon-checker-size),
+    linear-gradient(45deg, var(--mono-control-selected) 25%, var(--mono-field-glass) 25%) var(--application-icon-checker-offset) calc(-1 * var(--application-icon-checker-offset)) / var(--application-icon-checker-size) var(--application-icon-checker-size);
+}
+
+.application-icon-crop-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.application-icon-crop-stage canvas:active {
+  cursor: grabbing;
+}
+
+.application-icon-crop-stage[data-empty="true"] canvas {
+  visibility: hidden;
+}
+
+.application-icon-crop-empty {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: 20px;
+  background: transparent;
+  color: var(--mono-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.application-icon-crop-empty:focus-visible {
+  outline-offset: -3px;
+}
+
+.application-icon-crop-hint {
+  position: absolute;
+  inset: auto 10px 10px;
+  padding: 5px 8px;
+  border-radius: var(--field-radius);
+  background: var(--mono-popup-glass);
+  color: var(--mono-text);
+  backdrop-filter: var(--chrome-blur);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.application-icon-controls {
+  display: grid;
+  align-content: start;
+  gap: var(--settings-field-row-gap);
+  min-width: 0;
+}
+
+.application-icon-file-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--settings-action-gap);
+}
+
+.application-icon-file-row > span {
+  min-width: 0;
+  color: var(--mono-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.application-icon-controls input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--mono-accent);
+}
+
+.application-icon-error {
+  color: var(--red);
+  font-size: 11px;
+}
+
 @container workspace (max-width: 900px) {
   .field-grid {
     grid-template-columns: repeat(2, minmax(var(--settings-field-min-width), 1fr));
@@ -261,6 +433,10 @@ select:disabled {
 }
 
 @container workspace (max-width: 560px) {
+  .application-icon-editor {
+    grid-template-columns: 1fr;
+  }
+
   .field-grid {
     grid-template-columns: 1fr;
   }

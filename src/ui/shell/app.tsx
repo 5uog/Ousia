@@ -4,6 +4,10 @@
  */
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { DEFAULT_ICON } from "../../config/settings/application-icons";
+import type { IconCommand } from "../../config/settings/application-icons";
+import { LOGO_URL } from "../../config/ui/assets";
+import { useApplicationIconPreview } from "../client/application-icon";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";
@@ -28,6 +32,8 @@ export function App() {
   const [confirmation, setConfirmation] = useState(false);
   const logView = useLogView();
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
+  const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
+  const iconPreview = useApplicationIconPreview(icon.customRevision);
   const page = snapshot?.page ?? DEFAULT_PAGE;
   const text = (message: Message) => translate(appearance.language, message);
 
@@ -62,6 +68,23 @@ export function App() {
       else reportClientFailure();
     } catch {
       reportClientFailure();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+  async function changeIcon(command: IconCommand): Promise<Message | null> {
+    if (busyRef.current) return { id: "ui.unknown" };
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const result = await desktop.setApplicationIcon(command);
+      if (!result.ok) return result.error;
+      state.accept(result.value);
+      return null;
+    } catch {
+      reportClientFailure();
+      return { id: "ui.unknown" };
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -106,9 +129,9 @@ export function App() {
       {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={() => logView.clear(snapshot.logRevision)} exportLogs={() => void exportLogs()} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{`v${snapshot.version}`}</span>)}
     </header>
     <div className="app-shell">
-      <Sidebar product={snapshot.product} page={page} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />
+      <Sidebar logo={icon.selection === "custom" ? iconPreview ?? LOGO_URL : LOGO_URL} product={snapshot.product} page={page} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : (<Settings appearance={appearance} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} />)}
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : (<Settings appearance={appearance} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} />)}
       </main>
     </div>
     {confirmation && (<RestartConfirmation text={text} close={() => setConfirmation(false)} confirm={() => {

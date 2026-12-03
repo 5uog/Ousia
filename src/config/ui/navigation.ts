@@ -17,11 +17,12 @@ export const PAGES = [
 export type Page = (typeof PAGES)[number]["id"];
 export const DEFAULT_PAGE: Page = "settings";
 export const LOG_PAGE: Page = "logs";
-export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", logs: "logSearch", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
+export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", applicationIcon: "applicationIcon", applicationIconLabel: "applicationIconLabel", logs: "logSearch", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
 export const SEARCH_TARGETS = [
   { page: "settings", label: "ui.language", target: UI_TARGETS.language },
   { page: "settings", label: "ui.theme", target: UI_TARGETS.theme },
   { page: "settings", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },
+  { page: "settings", label: "ui.icon", target: UI_TARGETS.applicationIcon },
   { page: "settings", label: "ui.restart", target: UI_TARGETS.restart },
   { page: "logs", label: "ui.logs", target: UI_TARGETS.logs }
 ] as const satisfies readonly {

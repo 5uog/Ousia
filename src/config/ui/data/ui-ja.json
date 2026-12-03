@@ -39,5 +39,20 @@
   "ui.show_taskbar": "タスクバーに表示",
   "ui.debug": "デバッグ",
   "ui.enabled": "オン",
-  "ui.disabled": "オフ"
+  "ui.disabled": "オフ",
+  "ui.icon": "アプリケーションアイコン",
+  "ui.icon.default": "既定",
+  "ui.icon.custom": "カスタム",
+  "ui.icon.empty": "未登録",
+  "ui.icon.image": "カスタム画像",
+  "ui.icon.no_image": "画像未選択",
+  "ui.icon.pick": "画像を選択",
+  "ui.icon.zoom": "切り抜き倍率",
+  "ui.icon.rotation": "回転",
+  "ui.icon.crop_preview": "正方形アイコンの切り抜きプレビュー",
+  "ui.icon.drag": "ドラッグして切り抜き位置を調整",
+  "ui.icon.reset_crop": "切り抜きをリセット",
+  "ui.icon.save": "カスタムアイコンを適用",
+  "ui.icon.decode_failed": "画像のデコード又は切り抜きに失敗しました。",
+  "ui.icon.source_too_large": "選択した画像のファイルサイズ又は画素数が上限を超えています。"
 }

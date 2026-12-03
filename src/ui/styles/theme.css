@@ -56,6 +56,11 @@
   --switch-track-height: 20px;
   --switch-thumb-size: 14px;
   --switch-thumb-inset: 2px;
+  --application-icon-choice-width: 112px;
+  --application-icon-crop-width: 256px;
+  --application-icon-crop-radius: 14px;
+  --application-icon-checker-size: 18px;
+  --application-icon-checker-offset: 9px;
 
   --mono-accent: #d0d0d0;
 

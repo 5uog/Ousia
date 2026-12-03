@@ -7,15 +7,20 @@ import { LANGUAGES, THEMES } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
+import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icons";
+import { ApplicationIcon } from "../components/application-icon";
 
 type Props = {
   appearance: Readonly<Appearance>;
+  icon: ApplicationIconState;
+  iconPreview: string | null;
+  changeIcon: (command: IconCommand) => Promise<Message | null>;
   text: (message: Message) => string;
   change: (value: Appearance) => void;
   busy: boolean;
   restart: () => void
 };
-export function Settings({ appearance, text, change, busy, restart }: Props) {
+export function Settings({ appearance, icon, iconPreview, changeIcon, text, change, busy, restart }: Props) {
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
       <section className="settings-section">
@@ -45,6 +50,7 @@ export function Settings({ appearance, text, change, busy, restart }: Props) {
             </button>
           </div>
         </div>
+        <ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />
       </section>
       <section className="settings-section">
         <div className="settings-section-title"><span>{String(2).padStart(2, "0")}</span><div><h3>{text({ id: "ui.debug" })}</h3></div></div>

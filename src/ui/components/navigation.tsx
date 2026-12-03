@@ -6,13 +6,14 @@
 import { useLayoutEffect, useRef } from "react";
 import { PAGES, LOG_PAGE } from "../../config/ui/navigation";
 import type { Page } from "../../config/ui/navigation";
-import { iconUrl, LOGO_URL } from "../../config/ui/assets";
+import { iconUrl } from "../../config/ui/assets";
 import { BADGE_LIMIT } from "../../config/ui/logs";
 import type { Message } from "../../config/shared/messages/types";
 import { GlobalSearch } from "./search";
 
 type Props = {
   product: string;
+  logo: string;
   page: Page;
   unread: number;
   text: (message: Message) => string;
@@ -21,7 +22,7 @@ type Props = {
   quitting: boolean;
 };
 
-export function Sidebar({ product, page, unread, text, navigate, quit, quitting }: Props) {
+export function Sidebar({ product, logo, page, unread, text, navigate, quit, quitting }: Props) {
   const nav = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -57,7 +58,7 @@ export function Sidebar({ product, page, unread, text, navigate, quit, quitting 
     <nav className="sidebar-container" aria-label={text({ id: "ui.workspace" })}>
       <div className="sidebar-main">
         <div className="nav-logo">
-          <img className="nav-logo-image" src={LOGO_URL} alt="" aria-hidden="true" />
+          <img className="nav-logo-image" src={logo} alt="" aria-hidden="true" />
           <GlobalSearch product={product} text={text} navigate={navigate} />
         </div>
         <div className="nav-list">

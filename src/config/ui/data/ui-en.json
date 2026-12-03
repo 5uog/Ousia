@@ -39,5 +39,20 @@
   "ui.show_taskbar": "Show in taskbar",
   "ui.debug": "Debug",
   "ui.enabled": "On",
-  "ui.disabled": "Off"
+  "ui.disabled": "Off",
+  "ui.icon": "Application Icon",
+  "ui.icon.default": "Default",
+  "ui.icon.custom": "Custom",
+  "ui.icon.empty": "Not registered",
+  "ui.icon.image": "Custom image",
+  "ui.icon.no_image": "No image selected",
+  "ui.icon.pick": "Select an image",
+  "ui.icon.zoom": "Crop zoom",
+  "ui.icon.rotation": "Rotation",
+  "ui.icon.crop_preview": "Square icon crop preview",
+  "ui.icon.drag": "Drag to adjust the crop",
+  "ui.icon.reset_crop": "Reset crop",
+  "ui.icon.save": "Apply custom icon",
+  "ui.icon.decode_failed": "The image could not be decoded or cropped.",
+  "ui.icon.source_too_large": "The selected image exceeds the file size or pixel limit."
 }
