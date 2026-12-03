@@ -1,0 +1,8 @@
+{
+  "settings": "application-settings",
+  "logs": "logs",
+  "search": "search",
+  "quit": "quit",
+  "export": "export",
+  "clear": "delete"
+}
