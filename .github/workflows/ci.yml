@@ -29,5 +29,19 @@ jobs:
         run: npm install --global $(node -p "require('./package.json').packageManager")
 
       - run: npm run deps:ci
+      - run: rustup show
 
-      - run: npm run check
+      - run: npm run ci
+
+      - name: Verify Windows compatibility
+        if: runner.os == 'Windows'
+        run: |
+          rustup target add x86_64-pc-windows-msvc
+          npm run test:compatibility
+          npm run verify:licenses
+
+      - name: Verify Windows distribution
+        if: runner.os == 'Windows' && hashFiles('src/ui/shell/document.tsx') != ''
+        run: |
+          npm run build
+          npm run test:compatibility -- --packaged
