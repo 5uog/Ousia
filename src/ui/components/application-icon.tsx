@@ -81,6 +81,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(synchronize);
     });
+    observer.observe(layout, { box: "border-box" });
     observer.observe(column, { box: "border-box" });
     return () => {
       observer.disconnect();

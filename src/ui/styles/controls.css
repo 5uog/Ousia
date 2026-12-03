@@ -256,6 +256,9 @@ select:disabled {
 
 .application-icon-settings {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  container: application-icon / inline-size;
   gap: var(--settings-field-row-gap);
   margin-top: var(--settings-field-row-gap);
   padding-top: var(--settings-field-row-gap);
@@ -361,11 +364,10 @@ select:disabled {
   --application-icon-preview-size: 0px;
 
   display: grid;
-  grid-template-columns: var(--application-icon-preview-size) minmax(calc(2 * var(--application-icon-choice-width) + var(--settings-action-gap)), 1fr);
+  grid-template-columns: minmax(0, min(var(--application-icon-preview-size), calc(100% - var(--settings-field-column-gap) - 2 * var(--application-icon-choice-width) - var(--settings-action-gap)))) minmax(0, 1fr);
   gap: var(--settings-field-column-gap);
   align-items: start;
   min-width: 0;
-  overflow-x: auto;
 }
 
 .application-icon-crop-stage {
@@ -438,14 +440,19 @@ select:disabled {
 
 .application-icon-controls {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--settings-field-row-gap);
   min-width: 0;
 }
 
+.application-icon-controls > .field {
+  overflow-wrap: anywhere;
+}
+
 .application-icon-file-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
   align-items: center;
   gap: var(--settings-action-gap);
   min-width: 0;
@@ -457,6 +464,9 @@ select:disabled {
   min-height: var(--application-icon-choice-label-height);
   padding: 0 var(--application-icon-pick-gap);
   font-size: 10px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -489,9 +499,10 @@ select:disabled {
 
 .application-icon-slider {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) var(--application-icon-undo-size);
   align-items: center;
   gap: var(--settings-action-gap);
+  min-width: 0;
 }
 
 .application-icon-undo {
@@ -530,14 +541,44 @@ select:disabled {
 
 .application-icon-error {
   grid-column: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--red);
   font-size: 11px;
 }
 
-@container workspace (max-width: 820px) {
+@container application-icon (max-width: 820px) {
   .application-icon-controls {
     gap: var(--settings-action-gap);
+  }
+
+  .application-icon-controls > .field {
+    gap: 5px;
+  }
+}
+
+@container application-icon (max-width: 720px) {
+  .application-icon-controls {
+    gap: 6px;
+  }
+
+  .application-icon-controls > .field {
+    gap: 4px;
+  }
+}
+
+@container application-icon (max-width: 660px) {
+  .application-icon-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .application-icon-crop-stage {
+    width: min(100%, var(--application-icon-preview-size));
+  }
+
+  .application-icon-error {
+    grid-column: 1;
   }
 }
 
