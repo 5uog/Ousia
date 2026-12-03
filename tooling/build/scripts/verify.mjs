@@ -21,8 +21,8 @@ assert.equal(BUILD_CONFIG.nsis.shortcutName, PRODUCT_NAME);
 assert.equal(BUILD_CONFIG.publish, null);
 assert.deepEqual(BUILD_CONFIG.win.target, [
   {
-  target: "nsis",
-  arch: ["x64"]
-}
+    target: "nsis",
+    arch: ["x64"]
+  }
 ]);
 verified("tooling.verify.build");
