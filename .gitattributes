@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.exe binary
+*.zip binary
+*.gz binary
+
+*.jpg binary
+*.webp binary
+*.mp4 binary
+*.safetensors binary
+*.gguf binary
+
+*.parquet binary
+*.duckdb binary
