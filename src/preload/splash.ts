@@ -1,0 +1,15 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { contextBridge, ipcRenderer } from "electron";
+import { SPLASH_IPC, SPLASH_BRIDGE_KEY } from "../config/ipc/channels";
+import type { SplashApi } from "../config/ipc/contract";
+
+const api: SplashApi = {
+  logo: () => ipcRenderer.invoke(SPLASH_IPC.logo),
+  ready: (success) => ipcRenderer.send(SPLASH_IPC.ready, success)
+};
+
+contextBridge.exposeInMainWorld(SPLASH_BRIDGE_KEY, api);

@@ -8,12 +8,14 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { APP_FILES, ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
 import { translate } from "../../config/shared/messages/catalog";
-import { WINDOW } from "../../config/app/window";
+import { COMPOSITOR_SETTLE, SPLASH, WINDOW } from "../../config/app/window";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import type { Application } from "../startup/composition";
 import { registerIpc } from "../ipc/register";
 import { createTray } from "./tray";
 import { deferredSignal, waitForStartup } from "./readiness";
+import { showSplash } from "./splash";
+import { delay, fade } from "./animation";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void) {
   const icon = nativeImage.createFromPath(join(app.getAppPath(), ICON_DIRECTORY, `${PRODUCT.name}.png`));
@@ -23,6 +25,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
   session.defaultSession.setPermissionCheckHandler(() => false);
   let current: BrowserWindow | null = null;
   let quitting = false;
+  let opening = false;
+  let startupSplash: Awaited<ReturnType<typeof showSplash>> | undefined;
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
   function quit() {
@@ -34,21 +38,42 @@ export async function startDesktop(application: Application, onFailure: (error: 
   }
   async function reveal() {
     if (quitting) return;
+    if (opening) {
+      if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.showInactive();
+      return;
+    }
     if (current && !current.isDestroyed()) {
       if (current.isMinimized()) current.restore();
       current.show();
       current.focus();
       return;
     }
+    opening = true;
+    try {
+      startupSplash = await showSplash(icon);
+      if (quitting) return;
+      await openWindow(startupSplash);
+    } catch (error) {
+      if (!quitting) throw error;
+    } finally {
+      if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.destroy();
+      startupSplash = undefined;
+      opening = false;
+    }
+  }
+  async function openWindow(splash: Awaited<ReturnType<typeof showSplash>>) {
     const window = new BrowserWindow({
       ...WINDOW,
       title: PRODUCT.name,
       icon,
       show: false,
+      opacity: 0,
+      skipTaskbar: true,
       webPreferences: { preload: join(__dirname, APP_FILES.preload), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false }
     });
     current = window;
     let ready = false;
+    let initialized = false;
     const rendererReady = deferredSignal();
     const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify);
     const updateVisibility = () => application.setVisible(window.isVisible() && !window.isMinimized());
@@ -65,10 +90,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
       const diagnostic = JSON.stringify(details);
       application.log({ id: "log.renderer.failed" }, "error", diagnostic);
       console.error(translate(application.snapshot().appearance.language, { id: "log.renderer.failed" }), diagnostic);
-      if (ready && !window.isDestroyed()) window.destroy();
+      if (initialized && !window.isDestroyed()) window.destroy();
     });
     window.on("close", (event) => {
-      if (quitting) return;
+      if (quitting || !ready) return;
       event.preventDefault();
       window.hide();
     });
@@ -81,13 +106,24 @@ export async function startDesktop(application: Application, onFailure: (error: 
       }
     });
     application.log({ id: "log.window.open" });
+    function canReveal() {
+      if (quitting) return false;
+      if (window.isDestroyed()) throw new ApplicationFailure({ id: "error.app.startup_closed" });
+      return true;
+    }
     try {
-      await waitForStartup(window, () => {
-        window.show();
-        window.focus();
-        return [window.loadFile(html), rendererReady.promise];
-      });
-      if (quitting || window.isDestroyed()) return;
+      const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
+      await waitForStartup(window, () => [window.loadFile(html), painted, rendererReady.promise, splash.shown]);
+      if (!canReveal()) return;
+      initialized = true;
+      window.showInactive();
+      await delay(COMPOSITOR_SETTLE);
+      if (!canReveal()) return;
+      await Promise.all([fade(window, 0, 1, SPLASH.mainFadeIn), fade(splash.window, 1, 0, SPLASH.fadeOut)]);
+      if (!canReveal()) return;
+      window.setOpacity(1);
+      window.show();
+      window.focus();
       ready = true;
       application.log({ id: "log.window.ready" });
       console.info(translate(application.snapshot().appearance.language, { id: "log.window.ready" }));
@@ -111,6 +147,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     app.removeListener("activate", revealWindow);
     app.removeListener("second-instance", revealWindow);
     disposeTray();
+    if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.destroy();
     if (current && !current.isDestroyed()) current.destroy();
   });
   await reveal();

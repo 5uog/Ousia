@@ -14,6 +14,7 @@ import { npmRun } from "../../repository/src/process.mjs";
 
 const main = requirePath(BUILD_PATHS.main);
 const preload = requirePath(BUILD_PATHS.preload);
+const splashPreload = requirePath(BUILD_PATHS.splashPreload);
 const files = readJson(BUILD_PATHS.desktopFiles);
 npmRun("typecheck");
 const { build } = await import("esbuild");
@@ -26,7 +27,8 @@ for (const directory of [outdir, input]) {
 }
 for (const [entry, name] of [
   [main, files.main],
-  [preload, files.preload]
+  [preload, files.preload],
+  [splashPreload, files.splashPreload]
 ]) {
   await build({
     entryPoints: [entry],
@@ -51,4 +53,4 @@ copyFileSync(requirePath(ICON), join(input, files.brand));
 await buildRenderer({ configFile: requirePath("vite.config.ts") });
 cpSync(join(input, files.assets), join(outdir, files.assets), { recursive: true });
 copyFileSync(join(input, files.brand), join(outdir, files.brand));
-requirePath(`${BUILD_PATHS.appOutput}/${files.html}`);
+for (const file of [files.html, files.splash, files.splashPreload]) requirePath(`${BUILD_PATHS.appOutput}/${file}`);

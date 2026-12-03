@@ -9,10 +9,12 @@ import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/f
 
 export function deferredSignal() {
   let notify: () => void = () => undefined;
-  const promise = new Promise<void>((resolve) => {
+  let fail: () => void = () => undefined;
+  const promise = new Promise<void>((resolve, reject) => {
     notify = resolve;
+    fail = () => reject(new ApplicationFailure({ id: "error.app.readiness" }));
   });
-  return { promise, notify };
+  return { promise, notify, fail };
 }
 
 export async function waitForStartup(window: BrowserWindow, tasks: () => Promise<unknown>[]) {

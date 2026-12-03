@@ -16,7 +16,7 @@ assert.equal(collectFiles(["src"], (file) => file.endsWith(".html")).length, 0, 
 const files = readJson(BUILD_PATHS.desktopFiles);
 const documents = await createDocuments();
 const validator = new HtmlValidate(readJson(".htmlvalidate.json"));
-assert.deepEqual(Object.keys(documents), [files.html]);
+assert.deepEqual(Object.keys(documents).sort(), [files.html, files.splash].sort());
 for (const [file, markup] of Object.entries(documents)) {
   const report = await validator.validateString(markup, file);
   assert.ok(report.valid, JSON.stringify(report.results));

@@ -68,3 +68,8 @@ export interface DesktopApi {
   reportClientFailure(): Promise<Result<boolean>>;
   subscribe(listener: (snapshot: Snapshot) => void): () => void;
 }
+
+export interface SplashApi {
+  logo(): Promise<string>;
+  ready(success: boolean): void;
+}

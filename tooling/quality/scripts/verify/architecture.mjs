@@ -179,7 +179,7 @@ if (CURRENT_STAGE < 4) {
   verifyLayout(root);
 
   reachable.clear();
-  for (const entry of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.renderer, BUILD_PATHS.document]) {
+  for (const entry of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.splashPreload, BUILD_PATHS.renderer, BUILD_PATHS.splashRenderer, BUILD_PATHS.document]) {
     mark(absolute(entry));
   }
 

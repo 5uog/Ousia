@@ -27,9 +27,12 @@ export async function createDocuments() {
       format: "cjs"
     });
     const files = readJson(BUILD_PATHS.desktopFiles);
-    const input = absolute(`${BUILD_PATHS.rendererInput}/${files.html}`);
-    const script = relative(dirname(input), absolute(BUILD_PATHS.renderer)).split(sep).join("/");
-    const documents = await require(output).renderDocuments(PRODUCT_NAME, script);
+    function scriptPath(file, renderer) {
+      const input = absolute(`${BUILD_PATHS.rendererInput}/${file}`);
+      return relative(dirname(input), absolute(renderer)).split(sep).join("/");
+    }
+    const scripts = { desktop: scriptPath(files.html, BUILD_PATHS.renderer), splash: scriptPath(files.splash, BUILD_PATHS.splashRenderer) };
+    const documents = await require(output).renderDocuments(PRODUCT_NAME, scripts);
     const entries = await Promise.all(Object.entries(documents).map(async ([file, markup]) => {
       const filepath = absolute(`${BUILD_PATHS.rendererInput}/${file}`);
       const options = await resolveConfig(filepath);

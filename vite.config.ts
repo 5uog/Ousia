@@ -19,6 +19,6 @@ export default defineConfig({
     target: layout.target,
     modulePreload: false,
     assetsInlineLimit: 0,
-    rollupOptions: { input: resolve(layout.directory, layout.input, files.html) }
+    rollupOptions: { input: [files.html, files.splash].map((file) => resolve(layout.directory, layout.input, file)) }
   }
 });

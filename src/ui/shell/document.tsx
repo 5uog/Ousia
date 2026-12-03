@@ -29,9 +29,9 @@ function Document({ product, surface, script }: {
   </html>);
 }
 
-export async function renderDocuments(product: string, script: string) {
+export async function renderDocuments(product: string, scripts: Readonly<Record<Surface["entry"], string>>) {
   const entries = await Promise.all(DOCUMENTS.map(async (surface) => {
-    const { prelude } = await prerender(<Document product={product} surface={surface} script={script} />);
+    const { prelude } = await prerender(<Document product={product} surface={surface} script={scripts[surface.entry]} />);
     return [surface.output, await new Response(prelude).text()] as const;
   }));
   return Object.fromEntries(entries);

@@ -7,5 +7,8 @@
   "controls": "styles/controls.css",
   "logs": "styles/logs.css",
   "brand": "brand.png",
-  "assets": "assets"
+  "assets": "assets",
+  "splash": "documents/splash.html",
+  "splashStyles": "styles/splash.css",
+  "splashPreload": "splash-preload.cjs"
 }

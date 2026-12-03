@@ -20,7 +20,7 @@ import messages from "../../../messages/index.js";
 
 for (const path of REQUIRED_FILES) requirePath(path);
 if (CURRENT_STAGE >= 4) {
-  for (const path of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.renderer, BUILD_PATHS.document, BUILD_PATHS.assetManifest]) requirePath(path);
+  for (const path of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.splashPreload, BUILD_PATHS.renderer, BUILD_PATHS.splashRenderer, BUILD_PATHS.document, BUILD_PATHS.assetManifest]) requirePath(path);
 }
 
 const result = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { cwd: PROJECT_ROOT, encoding: "utf8" });
