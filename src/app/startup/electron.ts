@@ -53,7 +53,7 @@ async function bootstrap() {
   language = app.getLocale().startsWith("ja") ? "ja" : DEFAULT_APPEARANCE.language;
   application = createApplication(app.getVersion(), { ...DEFAULT_APPEARANCE, language });
   application.log({ id: "log.started" });
-  startDesktop(application);
+  await startDesktop(application, fail);
 }
 
 void bootstrap().catch(fail);

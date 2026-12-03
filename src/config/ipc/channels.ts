@@ -6,4 +6,4 @@
 export const BRIDGE_KEY = "ousia";
 export const CONTRACT_VERSION = 1;
 const channel = (name: string) => `${BRIDGE_KEY}:${name}`;
-export const IPC = Object.freeze({ snapshot: channel("snapshot"), appearance: channel("appearance"), navigate: channel("navigate"), restart: channel("restart"), quit: channel("quit"), exportLogs: channel("logs:export"), reportClientFailure: channel("logs:client-failure"), changed: channel("changed") });
+export const IPC = Object.freeze({ snapshot: channel("snapshot"), ready: channel("ready"), appearance: channel("appearance"), navigate: channel("navigate"), restart: channel("restart"), quit: channel("quit"), exportLogs: channel("logs:export"), reportClientFailure: channel("logs:client-failure"), changed: channel("changed") });

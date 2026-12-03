@@ -21,6 +21,7 @@ import { Logs, LogToolbar } from "../pages/logs";
 export function App() {
   const state = useDesktop();
   const { snapshot } = state;
+  const ready = snapshot !== null;
   const [target, setTarget] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -35,6 +36,12 @@ export function App() {
     document.documentElement.dataset.theme = appearance.theme;
     document.body.dataset.activeTab = page;
   }, [appearance.language, appearance.theme, page]);
+  useLayoutEffect(() => {
+    if (!ready) return;
+    void desktop.ready().then((result) => {
+      if (!result.ok) reportClientFailure();
+    }, reportClientFailure);
+  }, [ready]);
   useLayoutEffect(() => {
     if (!target) return;
     const element = document.getElementById(target);

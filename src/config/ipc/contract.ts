@@ -31,6 +31,7 @@ export type Result<T> = {
 export type Operation = Exclude<keyof typeof IPC, "changed">;
 export type Input = {
   snapshot: null;
+  ready: null;
   appearance: Appearance;
   navigate: Page;
   restart: null;
@@ -40,6 +41,7 @@ export type Input = {
 };
 export type Output = {
   snapshot: Snapshot;
+  ready: boolean;
   appearance: Snapshot;
   navigate: Snapshot;
   restart: boolean;
@@ -57,6 +59,7 @@ export type ChangeEvent = {
 };
 export interface DesktopApi {
   snapshot(): Promise<Result<Snapshot>>;
+  ready(): Promise<Result<boolean>>;
   setAppearance(value: Appearance): Promise<Result<Snapshot>>;
   navigate(page: Page): Promise<Result<Snapshot>>;
   restart(): Promise<Result<boolean>>;

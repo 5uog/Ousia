@@ -18,7 +18,7 @@ import { exportLogs } from "./log-export";
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
 }
-export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void) {
+export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void) {
   const registered: string[] = [];
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
     const channel = IPC[operation];
@@ -46,6 +46,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     registered.push(channel);
   }
   bind("snapshot", () => application.snapshot());
+  bind("ready", () => {
+    notifyReady();
+    return true;
+  });
   bind("appearance", application.setAppearance);
   bind("navigate", application.navigate);
   bind("exportLogs", () => exportLogs(window, application));

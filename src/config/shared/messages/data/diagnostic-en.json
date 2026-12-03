@@ -14,5 +14,11 @@
   "log.window.closed": "Desktop window closed.",
   "error.ipc.denied": "The request sender is not authorized.",
   "error.ipc.version": "The IPC contract version is incompatible.",
-  "log.chromium.gpu.failed": "Chromium GPU process terminated unexpectedly."
+  "log.chromium.gpu.failed": "Chromium GPU process terminated unexpectedly.",
+  "log.window.ready": "Desktop interface is ready.",
+  "error.app.readiness": "The desktop interface failed to initialize.",
+  "error.app.startup_timeout": "The desktop interface did not become ready before the startup deadline.",
+  "error.app.startup_closed": "The desktop window closed before initialization completed.",
+  "error.app.preload": "The desktop preload failed to initialize.",
+  "error.app.renderer": "The desktop renderer terminated during initialization."
 }

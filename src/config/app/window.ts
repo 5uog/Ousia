@@ -4,3 +4,5 @@
  */
 
 export const WINDOW = Object.freeze({ width: 1480, height: 960, minWidth: 1120, minHeight: 960, backgroundColor: "#0b0e11" });
+
+export const STARTUP_DEADLINE = 30000;

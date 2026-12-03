@@ -7,13 +7,15 @@ import { app, BrowserWindow, Menu, nativeImage, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { APP_FILES, ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
+import { translate } from "../../config/shared/messages/catalog";
 import { WINDOW } from "../../config/app/window";
-import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
+import { ApplicationFailure } from "../../config/shared/messages/failure";
 import type { Application } from "../startup/composition";
 import { registerIpc } from "../ipc/register";
 import { createTray } from "./tray";
+import { deferredSignal, waitForStartup } from "./readiness";
 
-export function startDesktop(application: Application) {
+export async function startDesktop(application: Application, onFailure: (error: unknown) => void) {
   const icon = nativeImage.createFromPath(join(app.getAppPath(), ICON_DIRECTORY, `${PRODUCT.name}.png`));
   if (icon.isEmpty()) throw new ApplicationFailure({ id: "error.app.icon" });
   Menu.setApplicationMenu(null);
@@ -30,7 +32,7 @@ export function startDesktop(application: Application) {
     app.relaunch();
     app.quit();
   }
-  function reveal() {
+  async function reveal() {
     if (quitting) return;
     if (current && !current.isDestroyed()) {
       if (current.isMinimized()) current.restore();
@@ -46,7 +48,9 @@ export function startDesktop(application: Application) {
       webPreferences: { preload: join(__dirname, APP_FILES.preload), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false }
     });
     current = window;
-    const dispose = registerIpc(window, url, application, quit, restart);
+    let ready = false;
+    const rendererReady = deferredSignal();
+    const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify);
     const updateVisibility = () => application.setVisible(window.isVisible() && !window.isMinimized());
     window.on("show", updateVisibility);
     window.on("hide", updateVisibility);
@@ -58,8 +62,10 @@ export function startDesktop(application: Application) {
     window.webContents.on("will-attach-webview", (event) => event.preventDefault());
     window.webContents.on("render-process-gone", (_event, details) => {
       if (quitting) return;
-      application.log({ id: "log.renderer.failed" }, "error", JSON.stringify(details));
-      if (!window.isDestroyed()) window.destroy();
+      const diagnostic = JSON.stringify(details);
+      application.log({ id: "log.renderer.failed" }, "error", diagnostic);
+      console.error(translate(application.snapshot().appearance.language, { id: "log.renderer.failed" }), diagnostic);
+      if (ready && !window.isDestroyed()) window.destroy();
     });
     window.on("close", (event) => {
       if (quitting) return;
@@ -74,28 +80,38 @@ export function startDesktop(application: Application) {
         application.log({ id: "log.window.closed" });
       }
     });
-    window.once("ready-to-show", () => {
-      if (!window.isDestroyed()) window.show();
-    });
     application.log({ id: "log.window.open" });
-    void window.loadFile(html).catch((error: unknown) => {
-      application.log({ id: "log.renderer.failed" }, "error", diagnosticOf(error));
+    try {
+      await waitForStartup(window, () => {
+        window.show();
+        window.focus();
+        return [window.loadFile(html), rendererReady.promise];
+      });
+      if (quitting || window.isDestroyed()) return;
+      ready = true;
+      application.log({ id: "log.window.ready" });
+      console.info(translate(application.snapshot().appearance.language, { id: "log.window.ready" }));
+    } catch (error) {
       if (!window.isDestroyed()) window.destroy();
-    });
+      if (!quitting) throw error;
+    }
   }
-  const disposeTray = createTray(icon, application, reveal);
+  const revealWindow = () => {
+    void reveal().catch(onFailure);
+  };
+  const disposeTray = createTray(icon, application, revealWindow);
   const beforeQuit = () => {
     quitting = true;
   };
   app.on("before-quit", beforeQuit);
-  app.on("activate", reveal);
-  app.on("second-instance", reveal);
+  app.on("activate", revealWindow);
+  app.on("second-instance", revealWindow);
   app.once("will-quit", () => {
     app.removeListener("before-quit", beforeQuit);
-    app.removeListener("activate", reveal);
-    app.removeListener("second-instance", reveal);
+    app.removeListener("activate", revealWindow);
+    app.removeListener("second-instance", revealWindow);
     disposeTray();
     if (current && !current.isDestroyed()) current.destroy();
   });
-  reveal();
+  await reveal();
 }
