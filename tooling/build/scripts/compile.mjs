@@ -1,0 +1,54 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { ICON } from "../config/packaging.mjs";
+import { BUILD_PATHS } from "../config/paths.mjs";
+import { absolute, requirePath } from "../../repository/src/paths.mjs";
+import { readJson } from "../../repository/src/manifest.mjs";
+import { createDocuments } from "../src/documents.mjs";
+import { npmRun } from "../../repository/src/process.mjs";
+
+const main = requirePath(BUILD_PATHS.main);
+const preload = requirePath(BUILD_PATHS.preload);
+const files = readJson(BUILD_PATHS.desktopFiles);
+npmRun("typecheck");
+const { build } = await import("esbuild");
+const { build: buildRenderer } = await import("vite");
+const outdir = absolute(BUILD_PATHS.appOutput);
+const input = absolute(BUILD_PATHS.rendererInput);
+for (const directory of [outdir, input]) {
+  rmSync(directory, { recursive: true, force: true });
+  mkdirSync(directory, { recursive: true });
+}
+for (const [entry, name] of [
+  [main, files.main],
+  [preload, files.preload]
+]) {
+  await build({
+    entryPoints: [entry],
+    outfile: join(outdir, name),
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    external: ["electron"],
+    packages: "external",
+    sourcemap: true
+  });
+}
+for (const [file, markup] of Object.entries(await createDocuments())) {
+  const target = join(input, file);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, markup, "utf8");
+}
+cpSync(requirePath(BUILD_PATHS.styles), dirname(join(input, files.theme)), { recursive: true });
+for (const stem of Object.values(readJson(BUILD_PATHS.assetManifest))) requirePath(`${BUILD_PATHS.assets}/${stem}.svg`);
+cpSync(requirePath(BUILD_PATHS.assets), join(input, files.assets), { recursive: true });
+copyFileSync(requirePath(ICON), join(input, files.brand));
+await buildRenderer({ configFile: requirePath("vite.config.ts") });
+cpSync(join(input, files.assets), join(outdir, files.assets), { recursive: true });
+copyFileSync(join(input, files.brand), join(outdir, files.brand));
+requirePath(`${BUILD_PATHS.appOutput}/${files.html}`);
