@@ -1,0 +1,6 @@
+{
+  "directory": "build-artifacts",
+  "input": "renderer",
+  "output": "app",
+  "target": "es2022"
+}

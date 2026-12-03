@@ -1,0 +1,11 @@
+{
+  "main": "main.cjs",
+  "preload": "preload.cjs",
+  "html": "documents/desktop.html",
+  "theme": "styles/theme.css",
+  "chrome": "styles/chrome.css",
+  "controls": "styles/controls.css",
+  "logs": "styles/logs.css",
+  "brand": "brand.png",
+  "assets": "assets"
+}

@@ -115,5 +115,6 @@
     "react-dom": "19.2.7",
     "@duckdb/node-api": "1.4.4-r.1"
   },
-  "description": "Local personal wealth simulation desktop application"
+  "description": "Local personal wealth simulation desktop application",
+  "main": "build-artifacts/app/main.cjs"
 }

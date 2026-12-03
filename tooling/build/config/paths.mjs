@@ -3,7 +3,20 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ASSET_PATHS } from "../../repository/config/paths.mjs";
+import { ASSET_PATHS, SVG_ASSET_PATH } from "../../repository/config/paths.mjs";
+import { readJson } from "../../repository/src/manifest.mjs";
 
-export const BUILD_PATHS = Object.freeze({ source: "src", native: "engine/Cargo.toml", styles: "src/ui/styles", document: "src/ui/index.html", assets: ASSET_PATHS.directory, appOutput: "build-artifacts/app", builderConfiguration: "build-artifacts/electron-builder.json", nativeLock: "engine/Cargo.lock" });
-export const WORKER_LAYOUT = Object.freeze({ cargoCommand: "cargo", cargoEnvironment: "CARGO" });
+const rendererLayout = readJson("tooling/build/config/data/renderer.json");
+const desktopFiles = readJson("src/config/app/data/desktop-files.json");
+const buildDirectory = rendererLayout.directory;
+
+export const WORKER_LAYOUT = Object.freeze({ cargoCommand: "cargo", cargoEnvironment: "CARGO", windowsTarget: "x86_64-pc-windows-msvc", compatibilityExecutable: "ousia-compatibility", compatibilityTimeout: 120000 });
+export const BUILD_PATHS = Object.freeze({ source: "src", config: "tsconfig.json", main: "src/app/startup/electron.ts", preload: "src/preload/bridge.ts", renderer: "src/ui/shell/renderer.tsx", document: "src/ui/shell/document.tsx", styles: "src/ui/styles", desktopFiles: "src/config/app/data/desktop-files.json", assetManifest: "src/config/app/data/assets.json", identity: "src/config/app/data/identity.json", assets: SVG_ASSET_PATH, assetSource: ASSET_PATHS.directory, native: "engine/Cargo.toml", nativeLock: "engine/Cargo.lock", rendererInput: `${buildDirectory}/${rendererLayout.input}`, appOutput: `${buildDirectory}/${rendererLayout.output}`, builderConfiguration: `${buildDirectory}/electron-builder.json`, mainOutput: `${buildDirectory}/${rendererLayout.output}/${desktopFiles.main}`, compatibilityOutput: `${buildDirectory}/compatibility`, distributionReport: `${buildDirectory}/distribution.json`, runtimeTest: "test/runtime.test.cjs" });
+
+export const BUILD_PROCESS_POLICY = Object.freeze({
+  command: "powershell.exe",
+  args: ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"],
+  query: "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); ConvertTo-Json -InputObject @(Get-CimInstance -ClassName Win32_Process | Select-Object Name, ExecutablePath) -Compress",
+  timeoutMs: 10000,
+  electronExecutable: "node_modules/electron/dist/electron.exe"
+});

@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/app/**/*.ts", "src/config/**/*.ts", "src/settings/**/*.ts", "src/event-stream/**/*.ts"]
+}
