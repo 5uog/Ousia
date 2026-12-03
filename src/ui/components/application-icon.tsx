@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { ICON_CHOICES, ICON_CROP } from "../../config/settings/application-icons";
 import type { ApplicationIconState, Crop, IconCommand } from "../../config/settings/application-icons";
-import { LOGO_URL } from "../../config/ui/assets";
+import { iconUrl, LOGO_URL } from "../../config/ui/assets";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
 import { constrainCrop, INITIAL_CROP } from "../../config/settings/icon-crop";
@@ -245,10 +245,21 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
           if (event.key === "Enter") event.currentTarget.blur();
         }} /></label>
         <div className="field"><span id={UI_TARGETS.animateIconLabel}>{text({ id: "ui.icon.animate_sidebar" })}</span><button className="setting-switch" type="button" role="switch" aria-checked={sidebarAnimated} aria-labelledby={UI_TARGETS.animateIconLabel} disabled={disabled || !canSelectFrame} onClick={() => setPlaySidebar((current) => !current)}><span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: sidebarAnimated ? "ui.enabled" : "ui.disabled" })}</span></button></div>
-        <label className="field"><span>{text({ id: "ui.icon.zoom" })}</span><input type="range" min={ICON_CROP.zoomMin} max={ICON_CROP.zoomMax} step={ICON_CROP.zoomStep} value={crop.zoom} disabled={disabled || !source} onChange={(event) => adjust({ zoom: event.currentTarget.valueAsNumber })} /></label>
-        <label className="field"><span>{text({ id: "ui.icon.rotation" })}</span><input type="range" min={ICON_CROP.rotationMin} max={ICON_CROP.rotationMax} step={ICON_CROP.rotationStep} value={crop.rotation} disabled={disabled || !source} onChange={(event) => adjust({ rotation: event.currentTarget.valueAsNumber })} /></label>
+        <div className="field">
+          <label htmlFor={UI_TARGETS.iconZoom}>{text({ id: "ui.icon.zoom" })}</label>
+          <div className="application-icon-slider">
+            <input id={UI_TARGETS.iconZoom} type="range" min={ICON_CROP.zoomMin} max={ICON_CROP.zoomMax} step={ICON_CROP.zoomStep} value={crop.zoom} disabled={disabled || !source} onChange={(event) => adjust({ zoom: event.currentTarget.valueAsNumber })} />
+            <button className="quiet-button application-icon-undo" type="button" aria-label={text({ id: "ui.icon.reset_zoom" })} title={text({ id: "ui.icon.reset_zoom" })} disabled={disabled || !source || crop.zoom === INITIAL_CROP.zoom} onClick={() => adjust({ zoom: INITIAL_CROP.zoom })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor={UI_TARGETS.iconRotation}>{text({ id: "ui.icon.rotation" })}</label>
+          <div className="application-icon-slider">
+            <input id={UI_TARGETS.iconRotation} type="range" min={ICON_CROP.rotationMin} max={ICON_CROP.rotationMax} step={ICON_CROP.rotationStep} value={crop.rotation} disabled={disabled || !source} onChange={(event) => adjust({ rotation: event.currentTarget.valueAsNumber })} />
+            <button className="quiet-button application-icon-undo" type="button" aria-label={text({ id: "ui.icon.reset_rotation" })} title={text({ id: "ui.icon.reset_rotation" })} disabled={disabled || !source || crop.rotation === INITIAL_CROP.rotation} onClick={() => adjust({ rotation: INITIAL_CROP.rotation })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+          </div>
+        </div>
         <div className="settings-actions application-icon-actions">
-          <button className="quiet-button" type="button" disabled={disabled || !source} onClick={() => setCrop(INITIAL_CROP)}>{text({ id: "ui.icon.reset_crop" })}</button>
           <button className="quiet-button" type="button" disabled={disabled || !source} onClick={() => void save()}>{text({ id: "ui.icon.save" })}</button>
         </div>
       </div>
