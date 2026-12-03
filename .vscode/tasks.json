@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "npm",
+      "script": "export:repository",
+      "label": "Ousia: export repository",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "export:verify",
+      "label": "Ousia: verify exporter",
+      "problemMatcher": []
+    }
+  ]
+}

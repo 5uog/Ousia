@@ -1,0 +1,19 @@
+{
+  "prefix": ["エラー: "],
+  "missingValue": ["", " の値が指定されていません。"],
+  "duplicateTarget": ["エクスポート対象が複数回指定されています。"],
+  "unknownOption": ["不明なオプションです: ", ""],
+  "excludeSyntax": ["--exclude は folder:<値>、ext:<値>、file:<値> のいずれかで指定してください: ", ""],
+  "unknownExcludeKind": ["不明な --exclude の種類です: ", ""],
+  "emptyExcludeValue": ["--exclude ", ": 値を空欄にすることはできません。"],
+  "unknownTarget": ["不明なエクスポート対象です: ", ""],
+  "unknownFormat": ["不明なエクスポート形式です: ", ""],
+  "unsupportedLanguage": ["未対応の言語です: ", ""],
+  "invalidMaxBytes": ["--max-bytes は正の整数または unlimited を指定してください: ", ""],
+  "outputExists": ["出力先が既に存在します: ", "。上書きするには --overwrite を指定してください。"],
+  "targetMissing": ["エクスポート対象のディレクトリが存在しません: ", ""],
+  "targetNotDirectory": ["エクスポート対象はディレクトリではありません: ", ""],
+  "unknownDiagnostic": ["不明なエクスポート診断コードです: ", ""],
+  "tooling.requirement": ["必須対象が存在しません: ", ""],
+  "tooling.command": ["コマンド失敗: ", " (", ")"]
+}

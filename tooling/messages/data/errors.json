@@ -1,0 +1,19 @@
+{
+  "prefix": ["Error: "],
+  "missingValue": ["Missing value for ", ""],
+  "duplicateTarget": ["target was specified more than once."],
+  "unknownOption": ["Unknown option: ", ""],
+  "excludeSyntax": ["--exclude must use folder:<value>, ext:<value>, or file:<value>: ", ""],
+  "unknownExcludeKind": ["Unknown --exclude kind: ", ""],
+  "emptyExcludeValue": ["--exclude ", ": value must not be empty."],
+  "unknownTarget": ["Unknown export target: ", ""],
+  "unknownFormat": ["Unknown export format: ", ""],
+  "unsupportedLanguage": ["Unsupported language: ", ""],
+  "invalidMaxBytes": ["--max-bytes must be a positive integer or unlimited: ", ""],
+  "outputExists": ["Output already exists: ", ". Use --overwrite."],
+  "targetMissing": ["Export target directory does not exist: ", ""],
+  "targetNotDirectory": ["Export target is not a directory: ", ""],
+  "unknownDiagnostic": ["Unknown export diagnostic: ", ""],
+  "tooling.requirement": ["Required target is absent: ", ""],
+  "tooling.command": ["Command failed: ", " (", ")"]
+}

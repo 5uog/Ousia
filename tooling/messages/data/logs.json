@@ -1,0 +1,20 @@
+{
+  "exportWritten": ["export written: ", ""],
+  "tooling.verify.exporter": ["Repository exporter verification passed."],
+  "tooling.export.binary": ["Binary file omitted. Size: ", " bytes."],
+  "tooling.export.oversize": ["File omitted because size ", " exceeds max bytes ", "."],
+  "tooling.export.none": ["none"],
+  "tooling.export.title": ["# ", " directory export"],
+  "tooling.export.directory": ["Target directory: `", "`"],
+  "tooling.export.total": ["Total files: ", ""],
+  "tooling.export.format": ["Output format: `", "`"],
+  "tooling.export.limit": ["Max bytes per file: `", "`"],
+  "tooling.export.hidden": ["Include hidden: `", "`"],
+  "tooling.export.excluded_dirs": ["Default excluded directories: `", "`"],
+  "tooling.export.excluded_files": ["Default excluded files: `", "`"],
+  "tooling.export.excluded_ext": ["Default excluded extensions: `", "`"],
+  "tooling.export.excluded_paths": ["Default excluded paths: `", "`"],
+  "tooling.export.additional_rules": ["Additional exclude rules: `", "`"],
+  "tooling.export.tree": ["## Tree"],
+  "tooling.export.files": ["## Files"]
+}

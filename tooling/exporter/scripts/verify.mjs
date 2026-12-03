@@ -1,0 +1,107 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import assert from "node:assert/strict";
+import { readFileSync, rmSync, statSync } from "node:fs";
+import { basename, join } from "node:path";
+import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
+import { collectFiles, relativeToProject } from "../../repository/src/files.mjs";
+import { shouldExcludeFile, shouldRenderAsBinaryFile } from "../../repository/src/file-policy.mjs";
+import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
+import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
+import { run } from "../../repository/src/process.mjs";
+import messages from "../../messages/index.js";
+import { temporaryDirectory } from "../../repository/src/temporary.mjs";
+
+const temp = temporaryDirectory("export");
+const output = join(temp, "root.md");
+
+try {
+  run(process.execPath, [join(PROJECT_ROOT, "tooling/exporter/scripts/run.mjs"), "root", "--include-hidden", "--format", "both", "--fail-on-unreadable", "--output", output]);
+
+  const policy = {
+    includeHidden: true,
+    excludeRules: [],
+    excludedFileNames: GENERATED_EXPORT_FILE_NAMES
+  };
+  const expected = new Map(collectFiles(["."], (path) => !shouldExcludeFile(basename(path), relativeToProject(path), policy)).map((path) => [relativeToProject(path), path]));
+  const lines = readFileSync(output, "utf8").split("\n");
+
+  assert.equal(lines[0], messages.logText("tooling.export.title", PRODUCT_NAME));
+  assert.ok(lines.includes(messages.logText("tooling.export.total", expected.size)), output);
+
+  const treeHeading = lines.indexOf(messages.logText("tooling.export.tree"));
+  const filesHeading = lines.indexOf(messages.logText("tooling.export.files"));
+
+  assert.ok(treeHeading >= 0 && filesHeading > treeHeading, output);
+  assert.equal(lines[treeHeading + 2], "```text", output);
+
+  const treeEnd = lines.indexOf("```", treeHeading + 3);
+
+  assert.ok(treeEnd > treeHeading + 3 && treeEnd < filesHeading, output);
+  assert.equal(lines[treeHeading + 3], "./", output);
+
+  const treeFiles = new Set();
+  const parents = [];
+
+  for (const line of lines.slice(treeHeading + 4, treeEnd)) {
+    const match = /^((?:│ {3}| {4})*)(?:├── |└── )(.+)$/u.exec(line);
+
+    assert.ok(match, line);
+    const depth = match[1].length / 4;
+    assert.ok(depth <= parents.length, line);
+
+    parents.length = depth;
+    const name = match[2];
+    if (name.endsWith("/")) parents.push(name.slice(0, -1));
+    else {
+      const path = [...parents, name].join("/");
+      assert.ok(expected.has(path) && !treeFiles.has(path), path);
+      treeFiles.add(path);
+    }
+  }
+
+  assert.equal(treeFiles.size, expected.size, output);
+
+  const seen = new Set();
+  let index = filesHeading + 1;
+
+  while (index < lines.length) {
+    if (lines[index] === "") {
+      index++;
+      continue;
+    }
+
+    const marker = /^`FILE: ([^`]+)`$/u.exec(lines[index++]);
+    assert.ok(marker, output);
+    const path = marker[1];
+    assert.ok(expected.has(path) && !seen.has(path), path);
+    seen.add(path);
+
+    const source = expected.get(path);
+    const size = statSync(source).size;
+
+    if (shouldRenderAsBinaryFile(source, size)) {
+      assert.equal(lines[index++], "", path);
+      assert.equal(lines[index++], messages.logText("tooling.export.binary", size), path);
+      continue;
+    }
+
+    const opening = /^(`{3,})[a-z0-9]*$/u.exec(lines[index++]);
+    assert.ok(opening, path);
+    const closing = lines.indexOf(opening[1], index);
+    assert.ok(closing >= index, path);
+
+    const text = readFileSync(source, "utf8");
+    assert.equal(lines.slice(index, closing).join("\n"), text.endsWith("\n") ? text.slice(0, -1) : text, path);
+    index = closing + 1;
+  }
+
+  assert.equal(seen.size, expected.size, output);
+
+  console.log(messages.logText("tooling.verify.exporter"));
+} finally {
+  rmSync(temp, { recursive: true, force: true });
+}

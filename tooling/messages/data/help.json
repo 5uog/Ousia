@@ -1,0 +1,17 @@
+{
+  "title": "__PRODUCT_NAME__ directory export",
+  "labels": {
+    "usage": "Usage:",
+    "targets": "Targets:",
+    "options": "Options:",
+    "examples": "Examples:"
+  },
+  "usage": ["npm run export:repository", "npm run export:directory -- [target] [options]", "npm run export:directory -- --target <target> [options]", "node tooling/exporter/scripts/run.mjs [target] [options]"],
+  "targetDescriptions": {
+    "root": "complete repository source",
+    "tooling": "development tooling",
+    "src": "application source"
+  },
+  "options": ["--help, -h", "--lang ja|en", "--target __TARGET_LIST__", "--format tree|code|both", "--output <path>", "--overwrite", "--include-hidden", "--fail-on-unreadable", "--max-bytes <number|unlimited>", "--exclude folder:<name-or-relative-path>[,<name-or-relative-path>...]", "--exclude ext:<extension>[,<extension>...]", "--exclude file:<name-or-relative-path>[,<name-or-relative-path>...]", "Local runtime data, model weights, credentials, dependency and build artifacts are excluded by default. Root exports retain package-lock.json."],
+  "examples": ["npm run export:repository -- --overwrite", "npm run export:directory -- tooling --format code --overwrite", "npm run export:directory -- root --exclude \"file:README.md\" --overwrite"]
+}

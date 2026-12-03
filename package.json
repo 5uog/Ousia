@@ -1,5 +1,12 @@
 {
   "name": "ousia",
   "productName": "Ousia",
-  "private": true
+  "private": true,
+  "scripts": {
+    "export:directory": "node tooling/exporter/scripts/run.mjs",
+    "export:repository": "node tooling/exporter/scripts/run.mjs root --include-hidden --format both --fail-on-unreadable",
+    "export:verify": "node tooling/exporter/scripts/verify.mjs",
+    "export:help": "node tooling/exporter/scripts/run.mjs --help",
+    "export:src": "node tooling/exporter/scripts/run.mjs src --include-hidden --format both --fail-on-unreadable"
+  }
 }

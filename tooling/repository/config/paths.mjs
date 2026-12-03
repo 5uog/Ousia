@@ -1,0 +1,14 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { fileURLToPath } from "node:url";
+
+export const PROJECT_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+export const MANIFEST_PATH = "package.json";
+export const LOCK_PATH = "package-lock.json";
+export const ASSET_PATHS = Object.freeze({ directory: "resources/assets", applicationIcons: "resources/application-icons" });
+export const SVG_ASSET_PATH = `${ASSET_PATHS.directory}/svg`;
+export const TYPESCRIPT_PROJECTS = Object.freeze(["tsconfig.main.json", "tsconfig.preload.json", "tsconfig.ui.json", "tsconfig.tooling.json"]);
+export const EXPORT_OUTPUT_PATH = "tooling/exporter/output";

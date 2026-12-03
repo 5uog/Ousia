@@ -1,0 +1,14 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { readFileSync } from "node:fs";
+import { MANIFEST_PATH } from "../config/paths.mjs";
+import { absolute } from "./paths.mjs";
+
+export function readJson(path) {
+  return JSON.parse(readFileSync(absolute(path), "utf8"));
+}
+
+export const PRODUCT_NAME = readJson(MANIFEST_PATH).productName;

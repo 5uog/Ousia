@@ -1,0 +1,20 @@
+{
+  "exportWritten": ["エクスポートを書き込みました: ", ""],
+  "tooling.verify.exporter": ["リポジトリエクスポーターの検証が成功しました。"],
+  "tooling.export.binary": ["バイナリファイルを省略しました。サイズ: ", " バイト。"],
+  "tooling.export.oversize": ["ファイルサイズ ", " が上限 ", " を超過したため省略しました。"],
+  "tooling.export.none": ["なし"],
+  "tooling.export.title": ["# ", " ディレクトリエクスポート"],
+  "tooling.export.directory": ["対象ディレクトリ: `", "`"],
+  "tooling.export.total": ["ファイル総数: ", ""],
+  "tooling.export.format": ["出力形式: `", "`"],
+  "tooling.export.limit": ["ファイルごとの最大バイト数: `", "`"],
+  "tooling.export.hidden": ["隠しファイルを含める: `", "`"],
+  "tooling.export.excluded_dirs": ["既定の除外ディレクトリ: `", "`"],
+  "tooling.export.excluded_files": ["既定の除外ファイル: `", "`"],
+  "tooling.export.excluded_ext": ["既定の除外拡張子: `", "`"],
+  "tooling.export.excluded_paths": ["既定の除外パス: `", "`"],
+  "tooling.export.additional_rules": ["追加除外規則: `", "`"],
+  "tooling.export.tree": ["## ツリー"],
+  "tooling.export.files": ["## ファイル"]
+}
