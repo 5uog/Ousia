@@ -39,6 +39,8 @@ type Drag = {
 export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
   const loading = useRef(0);
   const drag = useRef<Drag | null>(null);
   const [source, setSource] = useState<Source | null>(null);
@@ -60,6 +62,27 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
   useLayoutEffect(() => {
     if (canvas.current && !drawIconCrop(canvas.current, source?.bitmap ?? null, crop)) setError({ id: "ui.icon.decode_failed" });
   }, [source, crop]);
+
+  useLayoutEffect(() => {
+    const layout = editor.current;
+    const column = controls.current;
+    if (!layout || !column) return;
+    const synchronize = () => {
+      const size = `${column.getBoundingClientRect().height}px`;
+      if (layout.style.getPropertyValue("--application-icon-preview-size") !== size) layout.style.setProperty("--application-icon-preview-size", size);
+    };
+    synchronize();
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(synchronize);
+    });
+    observer.observe(column, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   async function load(file: File, registered?: RegisteredGif) {
     const sequence = ++loading.current;
@@ -177,7 +200,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
 
   return (<div className="application-icon-settings" aria-labelledby={UI_TARGETS.applicationIconLabel}>
     <h4 id={UI_TARGETS.applicationIconLabel}>{text({ id: "ui.icon" })}</h4>
-    <div className="application-icon-editor">
+    <div ref={editor} className="application-icon-editor">
       <div className="application-icon-crop-stage" data-empty={!source}>
         <canvas ref={canvas} width={ICON_CROP.size} height={ICON_CROP.size} aria-label={text({ id: "ui.icon.crop_preview" })} onPointerDown={(event) => {
           if (!source || disabled || drag.current) return;
@@ -187,7 +210,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
         {!source && (<button className="application-icon-crop-empty" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>)}
         {source && (<small className="application-icon-crop-hint">{text({ id: "ui.icon.drag" })}</small>)}
       </div>
-      <div className="application-icon-controls">
+      <div ref={controls} className="application-icon-controls">
         <div className="application-icon-choices">
           {ICON_CHOICES.map((choice) => {
             const image = choice === "default" ? LOGO_URL : preview?.url;

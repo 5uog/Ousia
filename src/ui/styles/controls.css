@@ -358,15 +358,20 @@ select:disabled {
 }
 
 .application-icon-editor {
+  --application-icon-preview-size: 0px;
+
   display: grid;
-  grid-template-columns: minmax(0, var(--application-icon-crop-width)) minmax(min(calc(100% - var(--settings-field-column-gap)), calc(2 * var(--application-icon-choice-width) + var(--settings-action-gap))), 1fr);
+  grid-template-columns: var(--application-icon-preview-size) minmax(calc(2 * var(--application-icon-choice-width) + var(--settings-action-gap)), 1fr);
   gap: var(--settings-field-column-gap);
-  align-items: stretch;
+  align-items: start;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .application-icon-crop-stage {
   position: relative;
   width: 100%;
+  aspect-ratio: 1;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -481,6 +486,12 @@ select:disabled {
   margin: 0;
   color: var(--red);
   font-size: 11px;
+}
+
+@container workspace (max-width: 820px) {
+  .application-icon-controls {
+    gap: var(--settings-action-gap);
+  }
 }
 
 @container workspace (max-width: 900px) {
