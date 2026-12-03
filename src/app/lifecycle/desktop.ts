@@ -136,8 +136,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
     try {
       const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
-      await waitForStartup(window, () => [window.loadFile(html), painted, rendererReady.promise]);
-      await minimumElapsed;
+      await waitForStartup(window, () => [window.loadFile(html), painted, rendererReady.promise, minimumElapsed]);
       if (!canReveal()) return;
       initialized = true;
       window.showInactive();
