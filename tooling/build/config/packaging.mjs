@@ -11,7 +11,7 @@ export const ICON = `${ASSET_PATHS.applicationIcons}/${PRODUCT_NAME}.png`;
 export const MIN_ICON_SIZE = 256;
 
 export const BUILD_CONFIG = Object.freeze({
-  appId: readJson("src/config/app/data/identity.json").appId,
+  appId: readJson(BUILD_PATHS.identity).appId,
   productName: PRODUCT_NAME,
   directories: { output: "dist", buildResources: ASSET_PATHS.applicationIcons },
   asar: true,
@@ -29,7 +29,7 @@ export const BUILD_CONFIG = Object.freeze({
     ],
     artifactName: `${PRODUCT_NAME}-\${version}-Windows-\${arch}.\${ext}`
   },
-  nsis: { oneClick: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: PRODUCT_NAME, readJson },
+  nsis: { oneClick: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: PRODUCT_NAME },
   electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, enableEmbeddedAsarIntegrityValidation: true, onlyLoadAppFromAsar: true },
   publish: null
 });

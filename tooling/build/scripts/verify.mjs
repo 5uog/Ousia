@@ -4,25 +4,51 @@
  */
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { requirePath } from "../../repository/src/paths.mjs";
+import { readFileSync, existsSync } from "node:fs";
+import { CURRENT_STAGE } from "../../repository/config/stage.mjs";
+import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson, PRODUCT_NAME } from "../../repository/src/manifest.mjs";
+import { BUILD_PATHS } from "../config/paths.mjs";
 import { BUILD_CONFIG, ICON, MIN_ICON_SIZE } from "../config/packaging.mjs";
-import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
-import { verified } from "../../messages/src/report.mjs";
+import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
+import { pending, verified } from "../../messages/src/report.mjs";
+
+import messages from "../../messages/index.js";
 
 const manifest = readJson(MANIFEST_PATH);
 const png = readFileSync(requirePath(ICON));
 assert.ok(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));
 assert.ok(png.readUInt32BE(16) >= MIN_ICON_SIZE && png.readUInt32BE(20) >= MIN_ICON_SIZE, ICON);
+assert.equal(typeof manifest.version, "string");
+assert.match(manifest.version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*)?$/u);
 assert.equal(BUILD_CONFIG.productName, manifest.productName);
-assert.equal(BUILD_CONFIG.appId, readJson("src/config/app/data/identity.json").appId);
+assert.equal(manifest.main, BUILD_PATHS.mainOutput);
+assert.equal(BUILD_CONFIG.appId, readJson(BUILD_PATHS.identity).appId);
 assert.equal(BUILD_CONFIG.nsis.shortcutName, PRODUCT_NAME);
 assert.equal(BUILD_CONFIG.publish, null);
+assert.deepEqual(BUILD_CONFIG.fileOptions.files, [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH]);
+for (const key of ["files", "extraResources", "extraFiles"]) assert.ok(!Object.hasOwn(BUILD_CONFIG, key), key);
+assert.equal(BUILD_CONFIG.asar, true);
+assert.equal(BUILD_CONFIG.win.icon, ICON);
+assert.equal(BUILD_CONFIG.electronFuses.runAsNode, false);
+assert.equal(BUILD_CONFIG.electronFuses.enableNodeOptionsEnvironmentVariable, false);
+assert.equal(BUILD_CONFIG.electronFuses.enableNodeCliInspectArguments, false);
+assert.equal(BUILD_CONFIG.electronFuses.enableEmbeddedAsarIntegrityValidation, true);
+assert.equal(BUILD_CONFIG.electronFuses.onlyLoadAppFromAsar, true);
 assert.deepEqual(BUILD_CONFIG.win.target, [
   {
     target: "nsis",
     arch: ["x64"]
   }
 ]);
+if (existsSync(absolute(BUILD_PATHS.main)) || CURRENT_STAGE >= 4) {
+  for (const path of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.renderer, BUILD_PATHS.document, BUILD_PATHS.styles, BUILD_PATHS.desktopFiles, BUILD_PATHS.assetManifest]) requirePath(path);
+  const assets = readJson(BUILD_PATHS.assetManifest);
+  const files = readJson(BUILD_PATHS.desktopFiles);
+  for (const file of [files.theme, files.chrome, files.controls, files.logs]) requirePath(`${BUILD_PATHS.source}/ui/${file}`);
+  for (const stem of Object.values(assets)) requirePath(`${ASSET_PATHS.directory}/${stem}.png`);
+} else {
+  pending(messages.logText("tooling.pending.desktop", BUILD_PATHS.main));
+}
+if (CURRENT_STAGE >= 2) requirePath(BUILD_PATHS.native);
 verified("tooling.verify.build");

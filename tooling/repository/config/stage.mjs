@@ -3,4 +3,4 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const CURRENT_STAGE = 1;
+export const CURRENT_STAGE = 2;
