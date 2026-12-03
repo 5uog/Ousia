@@ -1,0 +1,223 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.settings-form {
+  display: grid;
+  gap: 14px;
+}
+
+.settings-section {
+  padding: 20px;
+  min-width: 0;
+  border: 1px solid var(--settings-glass-edge);
+  border-radius: var(--settings-glass-radius);
+  background: var(--mono-settings-glass);
+  backdrop-filter: blur(26px) saturate(120%);
+  box-shadow: var(--settings-glass-reflection);
+}
+
+.settings-section-title {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.settings-section-title > span {
+  padding-top: 3px;
+  color: var(--mono-muted);
+  font:
+    600 10px/1 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--gray-a0);
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 16px;
+
+  border: 1px solid var(--mono-checkbox-edge);
+  border-radius: 5px;
+  background: var(--mono-checkbox-surface);
+  cursor: pointer;
+}
+
+input[type="checkbox"]::before {
+  width: 7px;
+  height: 4px;
+  border-left: 2px solid var(--mono-checkbox-mark);
+  border-bottom: 2px solid var(--mono-checkbox-mark);
+  transform: translateY(-1px) rotate(-45deg);
+  visibility: hidden;
+  content: "";
+}
+
+input[type="checkbox"]:checked {
+  background: var(--mono-checkbox-selected);
+  border-color: transparent;
+}
+
+input[type="checkbox"]:checked::before {
+  visibility: visible;
+}
+
+input[type="checkbox"]:indeterminate::before {
+  height: 0;
+  transform: none;
+  border-color: var(--mono-checkbox-edge);
+  visibility: visible;
+}
+
+input[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  input[type="checkbox"] {
+    appearance: auto;
+  }
+
+  input[type="checkbox"]::before {
+    display: none;
+  }
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(var(--settings-field-min-width), 1fr));
+  gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
+}
+
+.field {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+}
+
+.field > span:first-child,
+.field > label:first-child {
+  color: var(--gray-c0);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+select {
+  width: 100%;
+  height: var(--control-height);
+
+  border: 1px solid var(--field-edge);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  color: var(--mono-light-label);
+  padding: 0 10px;
+  box-shadow: var(--mono-field-inset);
+  appearance: none;
+  color-scheme: inherit;
+  cursor: pointer;
+  padding-inline-end: 30px;
+
+  background-image: linear-gradient(45deg, transparent 40%, currentcolor 40% 60%, transparent 60%), linear-gradient(135deg, transparent 40%, currentcolor 40% 60%, transparent 60%);
+  background-position:
+    right 17px center,
+    right 12px center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+}
+
+select:hover:not(:disabled) {
+  border-color: var(--gray-5b);
+  background-color: var(--field-hover);
+}
+
+select option,
+select optgroup {
+  background: var(--mono-bg);
+  color: var(--mono-light-label);
+}
+
+select option:checked,
+select option:hover,
+select option:focus-visible {
+  background: var(--mono-control-selected);
+  color: var(--mono-light-label);
+}
+
+select option:disabled {
+  background: var(--mono-bg);
+  color: var(--gray-82);
+}
+
+select:disabled {
+  color: var(--gray-5f);
+  background-color: var(--gray-0e);
+  border-color: var(--gray-23);
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  select {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 10px;
+  }
+}
+
+.quiet-button {
+  min-height: var(--control-height);
+  border: 1px solid var(--control-edge);
+  background: var(--control-raised);
+  color: var(--gray-b3);
+  cursor: pointer;
+  border-radius: var(--control-radius);
+  min-width: var(--quiet-button-width);
+  padding: 0 14px;
+}
+
+.quiet-button:hover:not(:disabled) {
+  background: var(--button-hover-glass);
+}
+
+.quiet-button:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
+}
+
+@container workspace (max-width: 900px) {
+  .field-grid {
+    grid-template-columns: repeat(2, minmax(var(--settings-field-min-width), 1fr));
+  }
+}
+
+@container workspace (max-width: 560px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.confirmation-dialog {
+  color: var(--mono-text);
+  background: var(--mono-popup-glass);
+}
+
+.confirmation-dialog::backdrop {
+  background: var(--mono-log-glass);
+  backdrop-filter: var(--chrome-blur);
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--settings-action-gap);
+  margin-top: var(--settings-field-row-gap);
+}

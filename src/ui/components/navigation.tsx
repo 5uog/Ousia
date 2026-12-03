@@ -1,0 +1,89 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { useLayoutEffect, useRef } from "react";
+import { PAGES, LOG_PAGE } from "../../config/ui/navigation";
+import type { Page } from "../../config/ui/navigation";
+import { iconUrl, LOGO_URL } from "../../config/ui/assets";
+import { BADGE_LIMIT } from "../../config/ui/logs";
+import type { Message } from "../../config/shared/messages/types";
+import { GlobalSearch } from "./search";
+
+type Props = {
+  product: string;
+  page: Page;
+  unread: number;
+  text: (message: Message) => string;
+  navigate: (page: Page, target?: string) => void;
+  quit: () => void;
+  quitting: boolean;
+};
+
+export function Sidebar({ product, page, unread, text, navigate, quit, quitting }: Props) {
+  const nav = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const section = nav.current;
+    if (!section) return;
+
+    function update() {
+      if (!section) return;
+
+      const selected = section.querySelector(".nav-link.active");
+      if (!selected) {
+        section.removeAttribute("data-selection-indicator");
+        return;
+      }
+
+      const bounds = selected.getBoundingClientRect();
+      section.style.setProperty("--selection-offset", `${bounds.top - section.getBoundingClientRect().top}px`);
+      section.style.setProperty("--selection-height", `${bounds.height}px`);
+      section.setAttribute("data-selection-indicator", "");
+    }
+
+    const observer = new ResizeObserver(update);
+    observer.observe(section);
+
+    for (const child of section.children) observer.observe(child);
+
+    update();
+
+    return () => observer.disconnect();
+  }, [page]);
+
+  return (<aside id="sidebar" className="sidebar">
+    <nav className="sidebar-container" aria-label={text({ id: "ui.workspace" })}>
+      <div className="sidebar-main">
+        <div className="nav-logo">
+          <img className="nav-logo-image" src={LOGO_URL} alt="" aria-hidden="true" />
+          <GlobalSearch product={product} text={text} navigate={navigate} />
+        </div>
+        <div className="nav-list">
+          <section className="nav-items" aria-labelledby="workspaceNavTitle" ref={nav}>
+            <h3 id="workspaceNavTitle" className="nav-subtitle">
+              {text({ id: "ui.workspace" })}
+            </h3>
+            {PAGES.map((item) => (<button key={item.id} className={`tab-button nav-link${page === item.id ? " active" : ""}`} type="button" data-tab={item.id} aria-current={page === item.id ? "page" : undefined} onClick={() => navigate(item.id)}>
+              <img className="nav-icon" src={iconUrl(item.icon)} alt="" aria-hidden="true" />
+              <span className="nav-name">{text({ id: item.label })}</span>
+              {item.id === LOG_PAGE && (<span className="nav-log-badge" hidden={unread === 0} aria-label={text({
+                id: "ui.badge",
+                params: { count: unread }
+              })}>
+                {unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}
+              </span>)}
+            </button>))}
+          </section>
+        </div>
+      </div>
+      <div className="sidebar-footer">
+        <button className="nav-link nav-quit" type="button" disabled={quitting} onClick={quit}>
+          <span className="nav-icon nav-quit-icon" aria-hidden="true" />
+          <span className="nav-name">{text({ id: "ui.quit" })}</span>
+        </button>
+      </div>
+    </nav>
+  </aside>);
+}

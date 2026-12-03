@@ -1,0 +1,55 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { useState } from "react";
+import { PAGES, SEARCH_TARGETS, UI_TARGETS } from "../../config/ui/navigation";
+import type { Page, SearchTarget } from "../../config/ui/navigation";
+import type { Message } from "../../config/shared/messages/types";
+import { SearchField } from "./search-field";
+
+type Props = {
+  product: string;
+  text: (message: Message) => string;
+  navigate: (page: Page, target?: string) => void;
+};
+
+export function GlobalSearch({ product, text, navigate }: Props) {
+  const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
+  const normalized = query.trim().toLocaleLowerCase();
+  const results = SEARCH_TARGETS.filter((target) => text({ id: target.label }).toLocaleLowerCase().includes(normalized));
+  const open = focused && normalized.length > 0;
+
+  function select(target: SearchTarget) {
+    setQuery("");
+    setFocused(false);
+    navigate(target.page, target.target);
+  }
+
+  return (<div className={`global-search${open ? " is-open" : ""}`} onBlur={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+  }} onFocus={() => setFocused(true)}>
+    <SearchField id={UI_TARGETS.globalSearch} label={text({
+      id: "ui.global.search",
+      params: { product }
+    })} controls={UI_TARGETS.globalResults} value={query} onChange={(value) => {
+      setQuery(value);
+      setFocused(true);
+    }} onKeyDown={(event) => {
+      if (event.key === "Escape") setFocused(false);
+      if (event.key === "Enter" && open && results[0]) select(results[0]);
+    }} />
+    <div id={UI_TARGETS.globalResults} className="global-search-results" aria-label={text({ id: "ui.search.results" })} aria-hidden={!open}>
+      {results.length === 0 ? (<div className="global-search-status">{text({ id: "ui.search.none" })}</div>) : (<div className="global-search-list">
+        {results.map((target) => (<button className="search-result-button" type="button" key={target.target} tabIndex={open ? 0 : -1} onClick={() => select(target)}>
+          <span className="search-result-label">{text({ id: target.label })}</span>
+          <span className="search-result-path">
+            {text({ id: PAGES.find((page) => page.id === target.page)?.label ?? "ui.workspace" })}
+          </span>
+        </button>))}
+      </div>)}
+    </div>
+  </div>);
+}
