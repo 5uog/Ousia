@@ -126,7 +126,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
           event.currentTarget.setPointerCapture(event.pointerId);
           drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
         }} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
-        {!source && (<span className="application-icon-crop-empty">{text({ id: "ui.icon.no_image" })}</span>)}
+        {!source && (<button className="application-icon-crop-empty" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>)}
         {source && (<small className="application-icon-crop-hint">{text({ id: "ui.icon.drag" })}</small>)}
       </div>
       <div className="application-icon-controls">

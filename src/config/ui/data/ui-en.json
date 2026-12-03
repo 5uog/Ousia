@@ -46,6 +46,7 @@
   "ui.icon.empty": "Not registered",
   "ui.icon.no_image": "No image selected",
   "ui.icon.pick": "Select",
+  "ui.icon.pick_image": "Select an image",
   "ui.icon.zoom": "Crop zoom",
   "ui.icon.rotation": "Rotation",
   "ui.icon.crop_preview": "Square icon crop preview",

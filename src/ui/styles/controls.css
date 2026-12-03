@@ -398,13 +398,21 @@ select:disabled {
 .application-icon-crop-empty {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  width: 100%;
+  border: 0;
   padding: 20px;
+  background: transparent;
   color: var(--mono-muted);
   font-size: 11px;
-  text-align: center;
-  pointer-events: none;
+  cursor: pointer;
+}
+
+.application-icon-crop-empty:focus-visible {
+  outline-offset: -3px;
+}
+
+.application-icon-crop-empty:disabled {
+  cursor: default;
 }
 
 .application-icon-crop-hint {
