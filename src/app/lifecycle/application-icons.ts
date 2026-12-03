@@ -6,7 +6,9 @@
 import { nativeImage } from "electron";
 import type { NativeImage } from "electron";
 import { DEFAULT_ICON, ICON_CROP, MAX_CUSTOM_ICON_BYTES, MAX_PNG_DATA_URL_LENGTH, PNG_DATA_URL_PREFIX, PNG_SIGNATURE } from "../../config/settings/application-icons";
-import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icons";
+import type { ApplicationIconState, IconAnimation, IconAnimationInput, IconCommand, IconPreview } from "../../config/settings/application-icons";
+import { inspectGif } from "../../config/settings/gif";
+import { constrainCrop } from "../../config/settings/icon-crop";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 
 function invalidIcon(): never {
@@ -48,10 +50,17 @@ function decodePng(dataUrl: string): NativeImage {
   return image;
 }
 
+function validateAnimation(input: IconAnimationInput): IconAnimation {
+  const metadata = inspectGif(new Uint8Array(input.data));
+  if (!metadata || input.frame >= metadata.frameCount) invalidIcon();
+  const crop = constrainCrop(metadata, input.crop);
+  return Object.freeze({ ...input, metadata: Object.freeze(metadata), crop: Object.freeze(crop), playSidebar: input.playSidebar && metadata.frameCount > 1 });
+}
+
 export function createApplicationIcons() {
   let state: ApplicationIconState = DEFAULT_ICON;
   let custom: NativeImage | null = null;
-  let preview: string | null = null;
+  let preview: IconPreview | null = null;
 
   return {
     snapshot: () => state,
@@ -67,11 +76,13 @@ export function createApplicationIcons() {
       const next = decodePng(command.pngDataUrl);
       const png = next.toPNG();
       if (!png.length || png.length > MAX_CUSTOM_ICON_BYTES) invalidIcon();
-      const nextPreview = `${PNG_DATA_URL_PREFIX}${png.toString("base64")}`;
-      if (preview === nextPreview && state.selection === "custom") return false;
+      const pngDataUrl = `${PNG_DATA_URL_PREFIX}${png.toString("base64")}`;
+      const animation = command.animation ? validateAnimation(command.animation) : null;
+      if (!animation && preview?.animation === null && preview.pngDataUrl === pngDataUrl && state.selection === "custom") return false;
+      const revision = state.customRevision + 1;
       custom = next;
-      preview = nextPreview;
-      state = Object.freeze({ selection: "custom", customRevision: state.customRevision + 1 });
+      preview = Object.freeze({ revision, pngDataUrl, animation });
+      state = Object.freeze({ selection: "custom", customRevision: revision });
       return true;
     }
   };

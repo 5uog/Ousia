@@ -4,7 +4,7 @@
  */
 
 import type { CONTRACT_VERSION, IPC } from "./channels";
-import type { ApplicationIconState, IconCommand } from "../settings/application-icons";
+import type { ApplicationIconState, IconCommand, IconPreview } from "../settings/application-icons";
 import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
 import type { Page } from "../ui/navigation";
@@ -48,7 +48,7 @@ export type Output = {
   ready: boolean;
   appearance: Snapshot;
   applicationIcon: Snapshot;
-  iconPreview: string | null;
+  iconPreview: IconPreview | null;
   navigate: Snapshot;
   restart: boolean;
   quit: boolean;
@@ -68,7 +68,7 @@ export interface DesktopApi {
   ready(): Promise<Result<boolean>>;
   setAppearance(value: Appearance): Promise<Result<Snapshot>>;
   setApplicationIcon(command: IconCommand): Promise<Result<Snapshot>>;
-  iconPreview(): Promise<Result<string | null>>;
+  iconPreview(): Promise<Result<IconPreview | null>>;
   navigate(page: Page): Promise<Result<Snapshot>>;
   restart(): Promise<Result<boolean>>;
   quit(): Promise<Result<boolean>>;

@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { ICON_CROP } from "../../config/settings/application-icons";
+import { cropGeometry } from "../../config/settings/icon-crop";
+import type { RegisteredGif } from "../client/application-icon";
 import { PAGES, LOG_PAGE } from "../../config/ui/navigation";
 import type { Page } from "../../config/ui/navigation";
 import { iconUrl } from "../../config/ui/assets";
@@ -14,6 +17,7 @@ import { GlobalSearch } from "./search";
 type Props = {
   product: string;
   logo: string;
+  animation: RegisteredGif | null;
   page: Page;
   unread: number;
   text: (message: Message) => string;
@@ -22,7 +26,19 @@ type Props = {
   quitting: boolean;
 };
 
-export function Sidebar({ product, logo, page, unread, text, navigate, quit, quitting }: Props) {
+function AnimatedLogo({ animation, fallback }: {
+  animation: RegisteredGif;
+  fallback: string
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return (<img className="nav-logo-image" src={fallback} alt="" aria-hidden="true" />);
+  const { width, height } = cropGeometry(animation.metadata, animation.crop);
+  const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
+  const style = { width: percent(width), height: percent(height), left: percent(ICON_CROP.size / 2 + animation.crop.offsetX), top: percent(ICON_CROP.size / 2 + animation.crop.offsetY), transform: `translate(-50%, -50%) rotate(${animation.crop.rotation}deg)` };
+  return (<span className="nav-logo-image nav-logo-animation" aria-hidden="true"><img src={animation.url} alt="" style={style} onError={() => setFailed(true)} /></span>);
+}
+
+export function Sidebar({ product, logo, animation, page, unread, text, navigate, quit, quitting }: Props) {
   const nav = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -58,7 +74,7 @@ export function Sidebar({ product, logo, page, unread, text, navigate, quit, qui
     <nav className="sidebar-container" aria-label={text({ id: "ui.workspace" })}>
       <div className="sidebar-main">
         <div className="nav-logo">
-          <img className="nav-logo-image" src={logo} alt="" aria-hidden="true" />
+          {animation?.playSidebar ? (<AnimatedLogo key={animation.url} animation={animation} fallback={logo} />) : (<img className="nav-logo-image" src={logo} alt="" aria-hidden="true" />)}
           <GlobalSearch product={product} text={text} navigate={navigate} />
         </div>
         <div className="nav-list">

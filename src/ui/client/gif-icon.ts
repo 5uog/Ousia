@@ -5,7 +5,7 @@
 
 import { GIF_MIME } from "../../config/settings/application-icons";
 import { inspectGif } from "../../config/settings/gif";
-import type { GifMetadata } from "../../config/settings/gif";
+import type { GifMetadata } from "../../config/settings/application-icons";
 
 export type GifSource = Readonly<{
   file: File;

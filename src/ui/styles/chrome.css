@@ -408,6 +408,18 @@ h3 {
   object-fit: contain;
 }
 
+.nav-logo-animation {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-logo-animation > img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  transform-origin: center;
+}
+
 .nav-list,
 .nav-items {
   display: grid;

@@ -6,19 +6,20 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { GIF_LIMITS, ICON_CHOICES, ICON_CROP } from "../../config/settings/application-icons";
-import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icons";
+import type { ApplicationIconState, Crop, IconCommand } from "../../config/settings/application-icons";
 import { LOGO_URL } from "../../config/ui/assets";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
-import { constrainCrop, drawIconCrop, INITIAL_CROP } from "../client/icon-crop";
-import type { Crop } from "../client/icon-crop";
+import { constrainCrop, INITIAL_CROP } from "../../config/settings/icon-crop";
+import { drawIconCrop } from "../client/icon-crop";
+import type { IconAsset, RegisteredGif } from "../client/application-icon";
 import { isGif } from "../../config/settings/gif";
 import { decodeGifFrame, openGif } from "../client/gif-icon";
 import type { GifSource } from "../client/gif-icon";
 
 type Props = {
   icon: ApplicationIconState;
-  preview: string | null;
+  preview: IconAsset | null;
   text: (message: Message) => string;
   change: (command: IconCommand) => Promise<Message | null>;
   busy: boolean
@@ -43,8 +44,11 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
   const [source, setSource] = useState<Source | null>(null);
   const [crop, setCrop] = useState<Crop>(INITIAL_CROP);
   const [decoding, setDecoding] = useState(false);
+  const [playSidebar, setPlaySidebar] = useState(true);
   const [error, setError] = useState<Message | null>(null);
   const disabled = busy || decoding;
+  const registered = preview?.animation;
+  const fileName = source?.name ?? registered?.file.name;
 
   useEffect(() => () => {
     loading.current += 1;
@@ -57,7 +61,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
     if (canvas.current && !drawIconCrop(canvas.current, source?.bitmap ?? null, crop)) setError({ id: "ui.icon.decode_failed" });
   }, [source, crop]);
 
-  async function load(file: File) {
+  async function load(file: File, registered?: RegisteredGif) {
     const sequence = ++loading.current;
     setError(null);
     setDecoding(true);
@@ -72,9 +76,10 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
         } : { id: "ui.icon.source_too_large" });
         return;
       }
+      const frame = registered?.frame ?? 0;
       if (animated) {
         animation = await openGif(file);
-        if (animation) bitmap = await decodeGifFrame(animation, 0);
+        if (animation) bitmap = await decodeGifFrame(animation, frame);
       } else bitmap = await createImageBitmap(file);
       if (sequence !== loading.current) return;
       if (!bitmap) {
@@ -86,10 +91,11 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
         return;
       }
       drag.current = null;
-      setSource({ bitmap, name: file.name, gif: animation, frame: 0 });
+      setSource({ bitmap, name: file.name, gif: animation, frame });
+      setPlaySidebar(registered?.playSidebar ?? true);
+      setCrop(registered ? constrainCrop(bitmap, registered.crop) : INITIAL_CROP);
       bitmap = null;
       animation = null;
-      setCrop(INITIAL_CROP);
     } catch {
       if (sequence === loading.current) setError({ id: "ui.icon.decode_failed" });
     } finally {
@@ -151,14 +157,21 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
 
   async function save() {
     if (!canvas.current || !source || disabled) return;
+    const sequence = ++loading.current;
+    setDecoding(true);
     try {
       if (!drawIconCrop(canvas.current, source.bitmap, crop)) {
         setError({ id: "ui.icon.decode_failed" });
         return;
       }
-      await apply({ action: "save", pngDataUrl: canvas.current.toDataURL("image/png") });
+      const pngDataUrl = canvas.current.toDataURL("image/png");
+      const animation = source.gif ? { data: await source.gif.file.arrayBuffer(), name: source.name, frame: source.frame, crop, playSidebar } : null;
+      if (sequence !== loading.current) return;
+      await apply({ action: "save", pngDataUrl, animation });
     } catch {
-      setError({ id: "ui.icon.decode_failed" });
+      if (sequence === loading.current) setError({ id: "ui.icon.decode_failed" });
+    } finally {
+      if (sequence === loading.current) setDecoding(false);
     }
   }
 
@@ -177,7 +190,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
       <div className="application-icon-controls">
         <div className="application-icon-choices">
           {ICON_CHOICES.map((choice) => {
-            const image = choice === "default" ? LOGO_URL : preview;
+            const image = choice === "default" ? LOGO_URL : preview?.url;
             const label = text({ id: choice === "default" ? "ui.icon.default" : "ui.icon.custom" });
             return (<div key={choice} className="application-icon-choice-slot" data-custom={choice === "custom"}>
               <button id={choice === "default" ? UI_TARGETS.applicationIcon : undefined} type="button" className="application-icon-choice" aria-pressed={icon.selection === choice} disabled={disabled || (choice === "custom" && icon.customRevision === 0)} onClick={() => void apply({ action: "select", selection: choice })}>
@@ -193,7 +206,11 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
           event.currentTarget.value = "";
           if (file) void load(file);
         }} />
-        <span className="application-icon-file-name" aria-live="polite" title={source?.name}>{source?.name ?? text({ id: "ui.icon.no_image" })}</span>
+        <span className="application-icon-file-name" aria-live="polite" title={fileName}>{fileName ?? text({ id: "ui.icon.no_image" })}</span>
+        {!source && registered && (<div className="field"><span>{text({
+          id: "ui.icon.gif_frame",
+          params: { frame: registered.frame + 1, count: registered.metadata.frameCount }
+        })}</span><button className="quiet-button" type="button" disabled={disabled} onClick={() => void load(registered.file, registered)}>{text({ id: "ui.icon.edit_gif" })}</button></div>)}
         {source?.gif && (<label className="field"><span>{text({
           id: "ui.icon.gif_frame",
           params: { frame: source.frame + 1, count: source.gif.metadata.frameCount }
@@ -204,6 +221,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
         }} onKeyDown={(event) => {
           if (event.key === "Enter") event.currentTarget.blur();
         }} /></label>)}
+        {source?.gif && source.gif.metadata.frameCount > 1 && (<div className="field"><span id={UI_TARGETS.animateIconLabel}>{text({ id: "ui.icon.animate_sidebar" })}</span><button className="setting-switch" type="button" role="switch" aria-checked={playSidebar} aria-labelledby={UI_TARGETS.animateIconLabel} disabled={disabled} onClick={() => setPlaySidebar((current) => !current)}><span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: playSidebar ? "ui.enabled" : "ui.disabled" })}</span></button></div>)}
         <label className="field"><span>{text({ id: "ui.icon.zoom" })}</span><input type="range" min={ICON_CROP.zoomMin} max={ICON_CROP.zoomMax} step={ICON_CROP.zoomStep} value={crop.zoom} disabled={disabled || !source} onChange={(event) => adjust({ zoom: event.currentTarget.valueAsNumber })} /></label>
         <label className="field"><span>{text({ id: "ui.icon.rotation" })}</span><input type="range" min={ICON_CROP.rotationMin} max={ICON_CROP.rotationMax} step={ICON_CROP.rotationStep} value={crop.rotation} disabled={disabled || !source} onChange={(event) => adjust({ rotation: event.currentTarget.valueAsNumber })} /></label>
         <div className="settings-actions application-icon-actions">
