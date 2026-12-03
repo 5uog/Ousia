@@ -150,9 +150,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
           event.currentTarget.value = "";
           if (file) void load(file);
         }} />
-        <div className="application-icon-file-row">
-          <span aria-live="polite">{source?.name ?? text({ id: "ui.icon.no_image" })}</span>
-        </div>
+        <span className="application-icon-file-name" aria-live="polite" title={source?.name}>{source?.name ?? text({ id: "ui.icon.no_image" })}</span>
         <label className="field"><span>{text({ id: "ui.icon.zoom" })}</span><input type="range" min={ICON_CROP.zoomMin} max={ICON_CROP.zoomMax} step={ICON_CROP.zoomStep} value={crop.zoom} disabled={disabled || !source} onChange={(event) => adjust({ zoom: event.currentTarget.valueAsNumber })} /></label>
         <label className="field"><span>{text({ id: "ui.icon.rotation" })}</span><input type="range" min={ICON_CROP.rotationMin} max={ICON_CROP.rotationMax} step={ICON_CROP.rotationStep} value={crop.rotation} disabled={disabled || !source} onChange={(event) => adjust({ rotation: event.currentTarget.valueAsNumber })} /></label>
         <div className="settings-actions">

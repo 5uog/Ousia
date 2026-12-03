@@ -427,18 +427,14 @@ select:disabled {
   min-width: 0;
 }
 
-.application-icon-file-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--settings-action-gap);
-}
-
-.application-icon-file-row > span {
+.application-icon-file-name {
+  display: block;
   min-width: 0;
+  overflow: hidden;
   color: var(--mono-muted);
   font-size: 11px;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .application-icon-controls input[type="range"] {
