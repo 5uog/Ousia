@@ -1,0 +1,18 @@
+{
+  "log.started": "Application started.",
+  "log.appearance": "Appearance settings updated.",
+  "log.request.failed": "An application request failed.",
+  "log.renderer.failed": "Renderer process terminated unexpectedly.",
+  "error.invalid.request": "The request is invalid.",
+  "error.request.failed": "The operation failed.",
+  "error.app.icon": "The application icon could not be loaded.",
+  "error.ui.root": "The renderer document root is missing.",
+  "log.ipc.denied": "An untrusted IPC sender was rejected.",
+  "log.ipc.invalid": "An invalid IPC request was rejected.",
+  "log.app.restart": "Application restart requested.",
+  "log.window.open": "Desktop window opened.",
+  "log.window.closed": "Desktop window closed.",
+  "error.ipc.denied": "The request sender is not authorized.",
+  "error.ipc.version": "The IPC contract version is incompatible.",
+  "log.chromium.gpu.failed": "Chromium GPU process terminated unexpectedly."
+}

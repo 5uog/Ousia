@@ -1,0 +1,18 @@
+{
+  "log.started": "アプリケーションを起動しました。",
+  "log.appearance": "外観設定を更新しました。",
+  "log.request.failed": "アプリケーションの要求処理に失敗しました。",
+  "log.renderer.failed": "画面プロセスが異常終了しました。",
+  "error.invalid.request": "無効な要求です。",
+  "error.request.failed": "操作に失敗しました。",
+  "error.app.icon": "アプリケーションアイコンを読み込めませんでした。",
+  "error.ui.root": "画面のルート要素が見つかりません。",
+  "log.ipc.denied": "信頼できないIPC送信元を拒否しました。",
+  "log.ipc.invalid": "不正なIPC要求を拒否しました。",
+  "log.app.restart": "アプリケーションの再起動が要求されました。",
+  "log.window.open": "デスクトップウィンドウを生成しました。",
+  "log.window.closed": "デスクトップウィンドウを破棄しました。",
+  "error.ipc.denied": "要求の送信元が許可されていません。",
+  "error.ipc.version": "IPC契約のバージョンが適合しません。",
+  "log.chromium.gpu.failed": "ChromiumのGPUプロセスが異常終了しました。"
+}

@@ -1,0 +1,34 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import type { MessageId } from "../shared/messages/types";
+import assets from "../app/data/assets.json";
+
+export const PAGES = [
+  { id: "logs", label: "ui.logs", icon: "logs" },
+  { id: "settings", label: "ui.settings", icon: "settings" }
+] as const satisfies readonly {
+  id: string;
+  label: MessageId;
+  icon: keyof typeof assets
+}[];
+export type Page = (typeof PAGES)[number]["id"];
+export const DEFAULT_PAGE: Page = "settings";
+export const LOG_PAGE: Page = "logs";
+export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", logs: "logSearch", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
+export const SEARCH_TARGETS = [
+  { page: "settings", label: "ui.language", target: UI_TARGETS.language },
+  { page: "settings", label: "ui.theme", target: UI_TARGETS.theme },
+  { page: "settings", label: "ui.restart", target: UI_TARGETS.restart },
+  { page: "logs", label: "ui.logs", target: UI_TARGETS.logs }
+] as const satisfies readonly {
+  page: Page;
+  label: MessageId;
+  target: string
+}[];
+export type SearchTarget = (typeof SEARCH_TARGETS)[number];
+export function isPage(value: unknown): value is Page {
+  return PAGES.some(({ id }) => value === id);
+}
