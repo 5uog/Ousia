@@ -329,8 +329,12 @@ select:disabled {
   inset-block-end: calc(var(--application-icon-choice-padding) + 1px);
   width: var(--application-icon-pick-width);
   min-width: 0;
+  min-height: var(--application-icon-choice-label-height);
+  height: var(--application-icon-choice-label-height);
   padding: 0;
-  font-size: 11px;
+  border-radius: var(--field-radius);
+  font-size: 10px;
+  line-height: 1;
 }
 
 .application-icon-preview {
