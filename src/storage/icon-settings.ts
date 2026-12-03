@@ -34,22 +34,35 @@ export function createIconSettings(settings: Settings, files: Catalog) {
     return files.read(id);
   }
 
-  function load(): IconSnapshot {
+  function readConfiguration() {
     const stored = settings.read(key);
     const references = settings.references(key);
     if (stored === undefined) {
       if (references.size) invalid();
-      return { state: DEFAULT_ICON, preview: null };
+      return { state: DEFAULT_ICON, animation: null, references };
     }
     if (!exactRecord(stored, ["state", "animation"]) || !isState(stored.state) || (stored.animation !== null && !isAnimation(stored.animation))) invalid();
     const { state, animation } = stored;
     if (!state.customRevision) {
       if (references.size || animation) invalid();
-      return { state, preview: null };
-    }
-    if (references.size !== (animation ? 2 : 1)) invalid();
+    } else if (references.size !== (animation ? 2 : 1)) invalid();
+    return { state, animation, references };
+  }
+
+  function readPng(references: ReadonlyMap<string, string>): string {
     const png = readFile(references, ICON_FILES.pngRole, ICON_FILES.pngKind);
-    const pngDataUrl = `${PNG_DATA_URL_PREFIX}${png.toString("base64")}`;
+    return `${PNG_DATA_URL_PREFIX}${png.toString("base64")}`;
+  }
+
+  function selectedPng(): string | null {
+    const { state, references } = readConfiguration();
+    return state.selection === "custom" ? readPng(references) : null;
+  }
+
+  function load(): IconSnapshot {
+    const { state, animation, references } = readConfiguration();
+    if (!state.customRevision) return { state, preview: null };
+    const pngDataUrl = readPng(references);
     if (!animation) return {
       state,
       preview: { revision: state.customRevision, pngDataUrl, animation: null }
@@ -86,5 +99,5 @@ export function createIconSettings(settings: Settings, files: Catalog) {
     settings.writeWithFiles(key, { state, animation }, references);
   }
 
-  return { load, save };
+  return { load, save, selectedPng };
 }

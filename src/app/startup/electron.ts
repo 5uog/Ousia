@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, dialog } from "electron";
+import { app, dialog, session } from "electron";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
@@ -15,6 +15,9 @@ import { translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/desktop";
+import { defaultApplicationIcon, decodePng } from "../lifecycle/application-icons";
+import { showSplash } from "../lifecycle/splash";
+import type { StartupSplash } from "../lifecycle/splash";
 
 let language = DEFAULT_APPEARANCE.language;
 let application: ReturnType<typeof createApplication> | undefined;
@@ -53,16 +56,29 @@ async function bootstrap() {
     application?.log(message, "warning", diagnostic);
   });
   await app.whenReady();
+  session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+  session.defaultSession.setPermissionCheckHandler(() => false);
   language = app.getLocale().startsWith("ja") ? "ja" : DEFAULT_APPEARANCE.language;
-  const storage = openStorage(userData);
+  const storage = openStorage(userData, { deferRecovery: true });
   app.once("will-quit", () => storage.close());
   const persisted = storage.settings.read(SETTING_KEYS.appearance);
   if (persisted !== undefined && !isAppearance(persisted)) throw new ApplicationFailure({ id: "error.storage.settings" });
   const appearance = persisted ?? { ...DEFAULT_APPEARANCE, language };
-  storage.settings.write(SETTING_KEYS.appearance, appearance);
-  application = createApplication(app.getVersion(), appearance, (value) => storage.settings.write(SETTING_KEYS.appearance, value), storage.icons.load(), storage.icons.save);
-  application.log({ id: "log.started" });
-  await startDesktop(application, fail);
+  let splash: StartupSplash | undefined;
+  try {
+    if (appearance.showSplash) {
+      const png = storage.icons.selectedPng();
+      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds);
+      await splash.shown;
+    }
+    storage.recover();
+    storage.settings.write(SETTING_KEYS.appearance, appearance);
+    application = createApplication(app.getVersion(), appearance, (value) => storage.settings.write(SETTING_KEYS.appearance, value), storage.icons.load(), storage.icons.save);
+    application.log({ id: "log.started" });
+    await startDesktop(application, fail, splash);
+  } finally {
+    if (splash && !splash.window.isDestroyed()) splash.window.destroy();
+  }
 }
 
 void bootstrap().catch(fail);

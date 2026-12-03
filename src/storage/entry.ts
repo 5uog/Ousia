@@ -12,7 +12,9 @@ import { createCatalog } from "./catalog";
 import { relocateFiles } from "./relocation";
 import { invalidFile, layout } from "./filesystem";
 
-export function openStorage(directory: string) {
+export function openStorage(directory: string, options: {
+  deferRecovery?: boolean
+} = {}) {
   const database = openDatabase(join(directory, STORAGE_PATHS.database));
   const settings = createSettings(database);
   try {
@@ -20,11 +22,18 @@ export function openStorage(directory: string) {
     if (configured !== undefined && typeof configured !== "string") invalidFile();
     let root = layout(configured ?? join(directory, STORAGE_PATHS.files), configured === undefined);
     const files = createCatalog(database, () => root);
-    files.recover();
-    if (configured === undefined) settings.write(SETTING_KEYS.fileRoot, root);
+    let recovered = false;
+    function recover() {
+      if (recovered) return;
+      files.recover();
+      if (configured === undefined) settings.write(SETTING_KEYS.fileRoot, root);
+      recovered = true;
+    }
+    if (!options.deferRecovery) recover();
     let closed = false;
     return {
       settings,
+      recover,
       files,
       icons: createIconSettings(settings, files),
       fileRoot: () => root,

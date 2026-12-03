@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { nativeImage } from "electron";
+import { app, nativeImage } from "electron";
+import { join } from "node:path";
+import { ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
 import type { NativeImage } from "electron";
 import { DEFAULT_ICON, ICON_CROP, MAX_CUSTOM_ICON_BYTES, MAX_PNG_DATA_URL_LENGTH, PNG_DATA_URL_PREFIX, PNG_SIGNATURE } from "../../config/settings/application-icons";
 import type { ApplicationIconState, IconAnimation, IconAnimationInput, IconCommand, IconPreview, IconSnapshot } from "../../config/settings/application-icons";
@@ -15,7 +17,13 @@ function invalidIcon(): never {
   throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 }
 
-function decodePng(dataUrl: string): NativeImage {
+export function defaultApplicationIcon(): NativeImage {
+  const image = nativeImage.createFromPath(join(app.getAppPath(), ICON_DIRECTORY, `${PRODUCT.name}.png`));
+  if (image.isEmpty()) throw new ApplicationFailure({ id: "error.app.icon" });
+  return image;
+}
+
+export function decodePng(dataUrl: string): NativeImage {
   if (!dataUrl.startsWith(PNG_DATA_URL_PREFIX) || dataUrl.length > MAX_PNG_DATA_URL_LENGTH) invalidIcon();
   const encoded = dataUrl.slice(PNG_DATA_URL_PREFIX.length);
   const buffer = Buffer.from(encoded, "base64");

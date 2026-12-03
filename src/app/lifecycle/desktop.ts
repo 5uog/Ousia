@@ -3,33 +3,31 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, BrowserWindow, Menu, nativeImage, session } from "electron";
+import { app, BrowserWindow, Menu } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { APP_FILES, DEVELOPMENT_RESTART, ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
+import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../config/app/paths";
 import { translate } from "../../config/shared/messages/catalog";
 import { COMPOSITOR_SETTLE, SPLASH, WINDOW } from "../../config/app/window";
-import { SPLASH_DURATION } from "../../config/settings/appearance";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import type { Application } from "../startup/composition";
 import { registerIpc } from "../ipc/register";
 import { createTray } from "./tray";
 import { deferredSignal, waitForStartup } from "./readiness";
 import { showSplash } from "./splash";
+import type { StartupSplash } from "./splash";
+import { defaultApplicationIcon } from "./application-icons";
 import { delay, fade } from "./animation";
 
-export async function startDesktop(application: Application, onFailure: (error: unknown) => void) {
-  const defaultIcon = nativeImage.createFromPath(join(app.getAppPath(), ICON_DIRECTORY, `${PRODUCT.name}.png`));
-  if (defaultIcon.isEmpty()) throw new ApplicationFailure({ id: "error.app.icon" });
+export async function startDesktop(application: Application, onFailure: (error: unknown) => void, initialSplash?: StartupSplash) {
+  const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
   Menu.setApplicationMenu(null);
-  session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
-  session.defaultSession.setPermissionCheckHandler(() => false);
   let current: BrowserWindow | null = null;
   let quitting = false;
   let restartDevelopment = false;
   let opening = false;
-  let startupSplash: Awaited<ReturnType<typeof showSplash>> | undefined;
+  let startupSplash = initialSplash;
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
   function quit() {
@@ -57,10 +55,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
     opening = true;
     try {
       const { showSplash: enabled, splashMinimumSeconds } = application.snapshot().appearance;
-      if (enabled) startupSplash = await showSplash(icon());
-      const minimumElapsed = startupSplash ? startupSplash.shown.then(() => delay(splashMinimumSeconds * SPLASH_DURATION.millisecondsPerSecond)) : Promise.resolve();
+      if (enabled && !startupSplash) startupSplash = await showSplash(icon(), splashMinimumSeconds);
       if (quitting) return;
-      await openWindow(startupSplash, minimumElapsed);
+      await openWindow(startupSplash);
     } catch (error) {
       if (!quitting) throw error;
     } finally {
@@ -69,7 +66,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       opening = false;
     }
   }
-  async function openWindow(splash: Awaited<ReturnType<typeof showSplash>> | undefined, minimumElapsed: Promise<void>) {
+  async function openWindow(splash: StartupSplash | undefined) {
     const window = new BrowserWindow({
       ...WINDOW,
       title: PRODUCT.name,
@@ -98,7 +95,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
         currentIcon = nextIcon;
       }
     });
-    const updateVisibility = () => application.setVisible(window.isVisible() && !window.isMinimized());
+    const updateVisibility = () => application.setVisible(ready && window.isVisible() && !window.isMinimized());
     window.on("show", updateVisibility);
     window.on("hide", updateVisibility);
     window.on("minimize", updateVisibility);
@@ -136,12 +133,15 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
     try {
       const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
-      await waitForStartup(window, () => [window.loadFile(html), painted, rendererReady.promise, minimumElapsed]);
+      async function prepareWindow() {
+        await Promise.all([window.loadFile(html), painted, rendererReady.promise]);
+        if (!canReveal()) return;
+        window.showInactive();
+        await delay(COMPOSITOR_SETTLE);
+      }
+      await waitForStartup(window, () => [prepareWindow(), ...(splash ? [splash.shown, splash.minimumElapsed] : [])]);
       if (!canReveal()) return;
       initialized = true;
-      window.showInactive();
-      await delay(COMPOSITOR_SETTLE);
-      if (!canReveal()) return;
       await Promise.all([fade(window, 0, 1, SPLASH.mainFadeIn), ...(splash ? [fade(splash.window, 1, 0, SPLASH.fadeOut)] : [])]);
       if (!canReveal()) return;
       window.setOpacity(1);
@@ -149,6 +149,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       window.show();
       window.focus();
       ready = true;
+      updateVisibility();
       application.log({ id: "log.window.ready" });
       console.info(translate(application.snapshot().appearance.language, { id: "log.window.ready" }));
     } catch (error) {

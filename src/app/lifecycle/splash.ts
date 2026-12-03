@@ -10,15 +10,19 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { APP_FILES } from "../../config/app/paths";
 import { SPLASH } from "../../config/app/window";
+import { SPLASH_DURATION } from "../../config/settings/appearance";
 import { SPLASH_IPC } from "../../config/ipc/channels";
 import { trustedSender } from "../ipc/sender";
-import { fade } from "./animation";
+import { delay, fade } from "./animation";
 import { deferredSignal, waitForStartup } from "./readiness";
 
-export async function showSplash(icon: NativeImage): Promise<{
+export interface StartupSplash {
   window: BrowserWindow;
-  shown: Promise<void>
-}> {
+  shown: Promise<void>;
+  minimumElapsed: Promise<void>;
+}
+
+export async function showSplash(icon: NativeImage, minimumSeconds: number): Promise<StartupSplash> {
   const bounds = screen.getPrimaryDisplay().bounds;
   const window = new BrowserWindow({
     width: SPLASH.size,
@@ -69,7 +73,8 @@ export async function showSplash(icon: NativeImage): Promise<{
   try {
     await waitForStartup(window, () => [window.loadFile(file), painted, signal.promise]);
     window.showInactive();
-    return { window, shown: fade(window, 0, 1, SPLASH.fadeIn) };
+    const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
+    return { window, shown: fade(window, 0, 1, SPLASH.fadeIn), minimumElapsed };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;
