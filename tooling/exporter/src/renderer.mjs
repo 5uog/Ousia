@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readFileSync } from "node:fs";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../repository/config/exclusions.mjs";
 import { DEFAULT_EXPORT_OPTIONS, EXPORT_FORMAT } from "../config/options.mjs";
@@ -54,11 +53,12 @@ export function renderCodeFiles(files, options) {
       continue;
     }
 
-    const text = readFileSync(file.absolutePath, "utf8");
+    const text = file.text;
     const fence = fenceForContent(text);
     blocks.push(`${fence}${languageFor(file.relativePath)}`);
     blocks.push(text.endsWith("\n") ? text.slice(0, -1) : text);
     blocks.push(fence);
+    if (!text.endsWith("\n")) blocks.push("<!-- ousia-export: final-newline=false -->");
     blocks.push("");
   }
 

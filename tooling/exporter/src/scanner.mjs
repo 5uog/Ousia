@@ -4,7 +4,9 @@
  */
 
 import { relative, resolve } from "node:path";
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync, readFileSync } from "node:fs";
+import { TextDecoder } from "node:util";
+import { containsSecret } from "../../repository/src/secrets.mjs";
 import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
 import { normalizePath, shouldExcludeDirectory, shouldExcludeFile, shouldRenderAsBinaryFile } from "../../repository/src/file-policy.mjs";
 
@@ -47,9 +49,23 @@ export function scanExportFiles(root, targetDirectory, options) {
       if (absolutePath === options.excludedOutputFile) continue;
       if (shouldExcludeFile(entry.name, relativePath, policy)) continue;
 
-      const stat = statSync(absolutePath);
-
-      files.push(Object.freeze({ absolutePath, relativePath, sizeBytes: stat.size, binary: shouldRenderAsBinaryFile(absolutePath, stat.size) }));
+      try {
+        const stat = statSync(absolutePath);
+        let binary = shouldRenderAsBinaryFile(absolutePath, stat.size);
+        let text = null;
+        if (!binary) {
+          const bytes = readFileSync(absolutePath);
+          try {
+            text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+          } catch {
+            binary = true;
+          }
+          if (text !== null && containsSecret(text)) continue;
+        }
+        files.push(Object.freeze({ absolutePath, relativePath, sizeBytes: stat.size, binary, text }));
+      } catch (error) {
+        if (options.failOnUnreadable) throw error;
+      }
     }
   }
 

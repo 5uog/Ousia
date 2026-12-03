@@ -5,6 +5,8 @@
 
 import assert from "node:assert/strict";
 import { readFileSync, rmSync, statSync } from "node:fs";
+import { TextDecoder } from "node:util";
+import { containsSecret } from "../../repository/src/secrets.mjs";
 import { basename, join } from "node:path";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { collectFiles, relativeToProject } from "../../repository/src/files.mjs";
@@ -26,7 +28,19 @@ try {
     excludeRules: [],
     excludedFileNames: GENERATED_EXPORT_FILE_NAMES
   };
-  const expected = new Map(collectFiles(["."], (path) => !shouldExcludeFile(basename(path), relativeToProject(path), policy)).map((path) => [relativeToProject(path), path]));
+  function decoded(path) {
+    if (shouldRenderAsBinaryFile(path, statSync(path).size)) return null;
+    try {
+      return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(path));
+    } catch {
+      return null;
+    }
+  }
+  const expected = new Map(collectFiles(["."], (path) => {
+    if (shouldExcludeFile(basename(path), relativeToProject(path), policy)) return false;
+    const value = decoded(path);
+    return value === null || !containsSecret(value);
+  }).map((path) => [relativeToProject(path), path]));
   const lines = readFileSync(output, "utf8").split("\n");
 
   assert.equal(lines[0], messages.logText("tooling.export.title", PRODUCT_NAME));
@@ -83,7 +97,8 @@ try {
     const source = expected.get(path);
     const size = statSync(source).size;
 
-    if (shouldRenderAsBinaryFile(source, size)) {
+    const text = decoded(source);
+    if (text === null) {
       assert.equal(lines[index++], "", path);
       assert.equal(lines[index++], messages.logText("tooling.export.binary", size), path);
       continue;
@@ -94,9 +109,11 @@ try {
     const closing = lines.indexOf(opening[1], index);
     assert.ok(closing >= index, path);
 
-    const text = readFileSync(source, "utf8");
-    assert.equal(lines.slice(index, closing).join("\n"), text.endsWith("\n") ? text.slice(0, -1) : text, path);
+    const value = lines.slice(index, closing).join("\n");
     index = closing + 1;
+    const lacksNewline = lines[index] === "<!-- ousia-export: final-newline=false -->";
+    if (lacksNewline) index++;
+    assert.equal(value + (lacksNewline ? "" : "\n"), text, path);
   }
 
   assert.equal(seen.size, expected.size, output);
