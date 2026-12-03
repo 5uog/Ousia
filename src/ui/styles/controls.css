@@ -271,7 +271,7 @@ select:disabled {
 
 .application-icon-choices {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, var(--application-icon-choice-width)));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--settings-action-gap);
 }
 
@@ -285,22 +285,50 @@ select:disabled {
   background: var(--control-raised);
   color: var(--mono-text);
   text-align: start;
-  cursor: pointer;
 }
 
-.application-icon-choice:hover:not(:disabled) {
+.application-icon-choice:has(.application-icon-choice-select:hover:not(:disabled)) {
   background: var(--button-hover-glass);
   border-color: var(--gray-5b);
 }
 
-.application-icon-choice[aria-pressed="true"] {
+.application-icon-choice[data-selected="true"] {
   border-color: var(--mono-accent);
   background: var(--mono-control-selected);
 }
 
-.application-icon-choice:disabled {
+.application-icon-choice-select {
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--field-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.application-icon-choice-select:disabled {
   opacity: var(--disabled-action-opacity);
   cursor: default;
+}
+
+.application-icon-choice-footer {
+  min-width: 0;
+  min-height: var(--control-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--settings-action-gap);
+}
+
+.application-icon-pick {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0 8px;
+  font-size: 11px;
 }
 
 .application-icon-choice strong {
@@ -312,6 +340,7 @@ select:disabled {
   display: grid;
   place-items: center;
   width: 100%;
+  max-width: var(--application-icon-choice-width);
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid var(--field-edge);
@@ -369,17 +398,13 @@ select:disabled {
 .application-icon-crop-empty {
   position: absolute;
   inset: 0;
-  width: 100%;
-  border: 0;
+  display: grid;
+  place-items: center;
   padding: 20px;
-  background: transparent;
   color: var(--mono-muted);
   font-size: 11px;
-  cursor: pointer;
-}
-
-.application-icon-crop-empty:focus-visible {
-  outline-offset: -3px;
+  text-align: center;
+  pointer-events: none;
 }
 
 .application-icon-crop-hint {

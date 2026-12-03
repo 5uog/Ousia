@@ -126,30 +126,32 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
           event.currentTarget.setPointerCapture(event.pointerId);
           drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
         }} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
-        {!source && (<button className="application-icon-crop-empty" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick" })}</button>)}
+        {!source && (<span className="application-icon-crop-empty">{text({ id: "ui.icon.no_image" })}</span>)}
         {source && (<small className="application-icon-crop-hint">{text({ id: "ui.icon.drag" })}</small>)}
       </div>
       <div className="application-icon-controls">
         <div className="application-icon-choices">
           {ICON_CHOICES.map((choice) => {
             const image = choice === "default" ? LOGO_URL : preview;
-            return (<button key={choice} id={choice === "default" ? UI_TARGETS.applicationIcon : undefined} type="button" className="application-icon-choice" aria-pressed={icon.selection === choice} disabled={disabled || (choice === "custom" && icon.customRevision === 0)} onClick={() => void apply({ action: "select", selection: choice })}>
-              <span className="application-icon-preview">{image ? (<img src={image} alt="" />) : (<span>{text({ id: "ui.icon.empty" })}</span>)}</span>
-              <strong>{text({ id: choice === "default" ? "ui.icon.default" : "ui.icon.custom" })}</strong>
-            </button>);
+            const label = text({ id: choice === "default" ? "ui.icon.default" : "ui.icon.custom" });
+            return (<div key={choice} className="application-icon-choice" data-selected={icon.selection === choice}>
+              <button id={choice === "default" ? UI_TARGETS.applicationIcon : undefined} type="button" className="application-icon-choice-select" aria-label={label} aria-pressed={icon.selection === choice} disabled={disabled || (choice === "custom" && icon.customRevision === 0)} onClick={() => void apply({ action: "select", selection: choice })}>
+                <span className="application-icon-preview">{image ? (<img src={image} alt="" />) : (<span>{text({ id: "ui.icon.empty" })}</span>)}</span>
+              </button>
+              <div className="application-icon-choice-footer">
+                <strong>{label}</strong>
+                {choice === "custom" && (<button className="quiet-button application-icon-pick" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick" })}</button>)}
+              </div>
+            </div>);
           })}
         </div>
-        <div className="field">
-          <span>{text({ id: "ui.icon.image" })}</span>
-          <input ref={input} type="file" accept="image/*" hidden disabled={disabled} onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            event.currentTarget.value = "";
-            if (file) void load(file);
-          }} />
-          <div className="application-icon-file-row">
-            <button className="quiet-button" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick" })}</button>
-            <span aria-live="polite">{source?.name ?? text({ id: "ui.icon.no_image" })}</span>
-          </div>
+        <input ref={input} type="file" accept="image/*" hidden disabled={disabled} onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (file) void load(file);
+        }} />
+        <div className="application-icon-file-row">
+          <span aria-live="polite">{source?.name ?? text({ id: "ui.icon.no_image" })}</span>
         </div>
         <label className="field"><span>{text({ id: "ui.icon.zoom" })}</span><input type="range" min={ICON_CROP.zoomMin} max={ICON_CROP.zoomMax} step={ICON_CROP.zoomStep} value={crop.zoom} disabled={disabled || !source} onChange={(event) => adjust({ zoom: event.currentTarget.valueAsNumber })} /></label>
         <label className="field"><span>{text({ id: "ui.icon.rotation" })}</span><input type="range" min={ICON_CROP.rotationMin} max={ICON_CROP.rotationMax} step={ICON_CROP.rotationStep} value={crop.rotation} disabled={disabled || !source} onChange={(event) => adjust({ rotation: event.currentTarget.valueAsNumber })} /></label>
