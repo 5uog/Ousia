@@ -37,6 +37,8 @@
   "ui.cancel": "取消",
   "ui.restart.confirm": "アプリケーションを再起動しますか？",
   "ui.show_taskbar": "タスクバーに表示",
+  "ui.show_splash": "スプラッシュ画面を表示",
+  "ui.splash_minimum_seconds": "スプラッシュ画面の最短表示時間（秒）",
   "ui.debug": "デバッグ",
   "ui.enabled": "オン",
   "ui.disabled": "オフ",

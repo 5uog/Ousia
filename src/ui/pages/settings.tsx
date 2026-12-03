@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { LANGUAGES, THEMES } from "../../config/settings/appearance";
+import { LANGUAGES, SPLASH_DURATION, THEMES } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
@@ -50,6 +50,19 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
               <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
             </button>
           </div>
+          <label className="field"><span>{text({ id: "ui.show_splash" })}</span>
+            <span className="setting-checkbox"><input id={UI_TARGETS.showSplash} type="checkbox" checked={appearance.showSplash} disabled={busy} onChange={(event) => change({ ...appearance, showSplash: event.currentTarget.checked })} /><span>{text({ id: appearance.showSplash ? "ui.enabled" : "ui.disabled" })}</span></span>
+          </label>
+          <label className="field"><span>{text({ id: "ui.splash_minimum_seconds" })}</span>
+            <input key={appearance.splashMinimumSeconds} id={UI_TARGETS.splashMinimumSeconds} type="number" min={SPLASH_DURATION.minimum} max={SPLASH_DURATION.maximum} step={SPLASH_DURATION.step} defaultValue={appearance.splashMinimumSeconds} disabled={busy || !appearance.showSplash} onBlur={(event) => {
+              const entered = event.currentTarget.valueAsNumber;
+              const seconds = Number.isFinite(entered) ? Math.min(SPLASH_DURATION.maximum, Math.max(SPLASH_DURATION.minimum, Math.round(entered))) : appearance.splashMinimumSeconds;
+              event.currentTarget.value = String(appearance.splashMinimumSeconds);
+              if (seconds !== appearance.splashMinimumSeconds) change({ ...appearance, splashMinimumSeconds: seconds });
+            }} onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }} />
+          </label>
         </div>
         <ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />
       </section>

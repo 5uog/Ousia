@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { Appearance } from "./appearance";
+import { SPLASH_DURATION } from "./appearance";
+import type { Appearance, SplashPreferences } from "./appearance";
 
-export const DEFAULT_APPEARANCE: Appearance = { language: "en", theme: "dark", showTaskbar: false };
+export const DEFAULT_SPLASH_PREFERENCES: Readonly<SplashPreferences> = Object.freeze({ showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial });
+export const DEFAULT_APPEARANCE: Appearance = { language: "en", theme: "dark", showTaskbar: false, ...DEFAULT_SPLASH_PREFERENCES };

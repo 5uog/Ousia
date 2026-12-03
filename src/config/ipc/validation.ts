@@ -6,13 +6,13 @@
 import { CONTRACT_VERSION } from "./channels";
 import type { Operation, Request } from "./contract";
 import { exactRecord } from "../shared/validation";
-import { LANGUAGES, THEMES } from "../settings/appearance";
+import { isSplashMinimumSeconds, LANGUAGES, THEMES } from "../settings/appearance";
 import { GIF_LIMITS, GIF_TRANSFER_CHUNK_BYTES, ICON_CHOICES, MAX_PNG_DATA_URL_LENGTH, PNG_DATA_URL_PREFIX } from "../settings/application-icons";
 import { isCrop } from "../settings/icon-crop";
 import { isPage } from "../ui/navigation";
 
 export function isAppearance(value: unknown): boolean {
-  return exactRecord(value, ["language", "theme", "showTaskbar"]) && typeof value.showTaskbar === "boolean" && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
+  return exactRecord(value, ["language", "theme", "showTaskbar", "showSplash", "splashMinimumSeconds"]) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
 }
 function isNonnegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;

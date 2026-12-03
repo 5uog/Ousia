@@ -61,7 +61,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       };
     },
     setAppearance(value: Appearance) {
-      if (value.language === appearance.language && value.theme === appearance.theme && value.showTaskbar === appearance.showTaskbar) return snapshot();
+      if (value.language === appearance.language && value.theme === appearance.theme && value.showTaskbar === appearance.showTaskbar && value.showSplash === appearance.showSplash && value.splashMinimumSeconds === appearance.splashMinimumSeconds) return snapshot();
       appearance = { ...value };
       return log({ id: "log.appearance" });
     },
