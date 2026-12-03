@@ -26,5 +26,7 @@
   "log.app.icon.changed": "アプリケーションアイコンを変更しました。",
   "error.storage.database": "ローカル保存データベースを開くか更新できませんでした。",
   "error.storage.schema": "ローカル保存データベースのスキーマ又はマイグレーション履歴が不正です。",
-  "error.storage.settings": "アプリケーション設定を読み込むか保存できませんでした。"
+  "error.storage.settings": "アプリケーション設定を読み込むか保存できませんでした。",
+  "error.storage.file": "ローカルファイルの確定又は整合性検証に失敗しました。",
+  "error.storage.capacity": "選択した保存先の空き容量が不足しています。"
 }
