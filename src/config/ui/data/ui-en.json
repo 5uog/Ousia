@@ -52,7 +52,7 @@
   "ui.icon.crop_preview": "Square icon crop preview",
   "ui.icon.drag": "Drag to adjust the crop",
   "ui.icon.reset_crop": "Reset crop",
-  "ui.icon.save": "Apply custom icon",
+  "ui.icon.save": "Save",
   "ui.icon.decode_failed": "The image could not be decoded or cropped.",
   "ui.icon.source_too_large": "The selected image exceeds the file size or pixel limit.",
   "ui.icon.gif_frame": "Fixed frame: {frame} / {count}",

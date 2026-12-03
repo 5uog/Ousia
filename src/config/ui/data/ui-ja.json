@@ -52,7 +52,7 @@
   "ui.icon.crop_preview": "正方形アイコンの切り抜きプレビュー",
   "ui.icon.drag": "ドラッグして切り抜き位置を調整",
   "ui.icon.reset_crop": "切り抜きをリセット",
-  "ui.icon.save": "カスタムアイコンを適用",
+  "ui.icon.save": "保存",
   "ui.icon.decode_failed": "画像のデコード又は切り抜きに失敗しました。",
   "ui.icon.source_too_large": "選択した画像のファイルサイズ又は画素数が上限を超えています。",
   "ui.icon.gif_frame": "固定フレーム：{frame} / {count}",
