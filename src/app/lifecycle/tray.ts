@@ -1,0 +1,44 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { app, Menu, Tray } from "electron";
+import type { NativeImage } from "electron";
+import { translate } from "../../config/shared/messages/catalog";
+import type { Application } from "../startup/composition";
+
+export function createTray(icon: NativeImage, application: Application, reveal: () => void) {
+  const tray = new Tray(icon);
+  const { product } = application.snapshot();
+  let currentLanguage = application.snapshot().appearance.language;
+
+  function update() {
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: translate(currentLanguage, {
+        id: "ui.open",
+        params: { product }
+      }), click: reveal },
+      { type: "separator" },
+      {
+        label: translate(currentLanguage, { id: "ui.quit" }),
+        click: () => app.quit()
+      }
+    ]));
+  }
+
+  tray.setToolTip(product);
+  tray.on("click", reveal);
+  update();
+
+  const unsubscribe = application.subscribe(({ appearance }) => {
+    if (appearance.language === currentLanguage) return;
+    currentLanguage = appearance.language;
+    update();
+  });
+
+  return () => {
+    unsubscribe();
+    if (!tray.isDestroyed()) tray.destroy();
+  };
+}
