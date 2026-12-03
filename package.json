@@ -7,6 +7,59 @@
     "export:repository": "node tooling/exporter/scripts/run.mjs root --include-hidden --format both --fail-on-unreadable",
     "export:verify": "node tooling/exporter/scripts/verify.mjs",
     "export:help": "node tooling/exporter/scripts/run.mjs --help",
-    "export:src": "node tooling/exporter/scripts/run.mjs src --include-hidden --format both --fail-on-unreadable"
+    "export:src": "node tooling/exporter/scripts/run.mjs src --include-hidden --format both --fail-on-unreadable",
+    "deps:ci": "node tooling/build/scripts/install-dependencies.mjs"
+  },
+  "packageManager": "npm@11.17.0",
+  "engines": {
+    "node": "24.18.0",
+    "npm": "11.17.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@stylistic/eslint-plugin": "5.10.0",
+    "@stylistic/stylelint-plugin": "5.3.1",
+    "@types/node": "24.19.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
+    "cspell": "10.3.2",
+    "electron": "44.9.1",
+    "electron-builder": "27.0.0-alpha.15",
+    "esbuild": "0.25.5",
+    "eslint": "10.10.0",
+    "globals": "17.12.0",
+    "html-validate": "11.15.0",
+    "markdownlint-cli2": "0.23.2",
+    "prettier": "3.9.9",
+    "stylelint": "17.15.0",
+    "stylelint-config-standard": "40.0.0",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "markdownlint-cli2": {
+      "smol-toml": "1.9.0",
+      "js-yaml": "5.4.1",
+      "markdown-it": "14.3.3"
+    },
+    "markdown-it": "14.3.3",
+    "minimatch@^10": "11.0.10",
+    "minimatch@^11": "11.0.10",
+    "tar": "8.0.4",
+    "glob@^14": "14.0.6",
+    "cross-spawn@^7": "7.1.1",
+    "fast-uri": "3.1.9",
+    "katex": "0.18.7",
+    "undici@^7": "7.30.2",
+    "undici@^6": "6.29.1",
+    "brace-expansion@2": "2.1.7"
+  },
+  "allowScripts": {
+    "esbuild@0.25.5": true
+  },
+  "dependencies": {
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
   }
 }
