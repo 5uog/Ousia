@@ -87,7 +87,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
     const previous = drag.current;
     if (disabled || !source || !previous || previous.pointerId !== event.pointerId) return;
     const bounds = event.currentTarget.getBoundingClientRect();
-    const factor = ICON_CROP.size / Math.max(1, bounds.width);
+    const factor = ICON_CROP.size / Math.max(1, Math.min(bounds.width, bounds.height));
     const x = (event.clientX - previous.x) * factor;
     const y = (event.clientY - previous.y) * factor;
     drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
@@ -155,8 +155,8 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
           <button className="quiet-button" type="button" disabled={disabled || !source} onClick={() => setCrop(INITIAL_CROP)}>{text({ id: "ui.icon.reset_crop" })}</button>
           <button className="quiet-button" type="button" disabled={disabled || !source} onClick={() => void save()}>{text({ id: "ui.icon.save" })}</button>
         </div>
-        {error && (<p className="application-icon-error" role="alert">{text(error)}</p>)}
       </div>
+      {error && (<p className="application-icon-error" role="alert">{text(error)}</p>)}
     </div>
   </div>);
 }
