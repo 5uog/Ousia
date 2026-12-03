@@ -24,7 +24,9 @@
     "format:css": "node tooling/repository/scripts/run-cli.mjs stylelint \"src/**/*.css\" --fix",
     "format:rust": "node tooling/repository/scripts/format/native.mjs rust",
     "format:rust:check": "node tooling/repository/scripts/format/native.mjs rust check",
-    "lint:js": "node tooling/repository/scripts/run-cli.mjs eslint tooling eslint.config.mjs \"src/**/*.{ts,tsx,js,mjs,cjs}\" \"tests/**/*.mjs\" --no-error-on-unmatched-pattern --max-warnings 0"
+    "lint:js": "node tooling/repository/scripts/run-cli.mjs eslint tooling eslint.config.mjs \"src/**/*.{ts,tsx,js,mjs,cjs}\" \"tests/**/*.mjs\" --no-error-on-unmatched-pattern --max-warnings 0",
+    "assets:svg": "node tooling/png-to-svg/scripts/run.mjs",
+    "verify:assets:svg": "node tooling/png-to-svg/scripts/verify/assets.mjs"
   },
   "packageManager": "npm@11.17.0",
   "engines": {
