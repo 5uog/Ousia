@@ -46,5 +46,6 @@
   "tooling.export.additional_rules": ["追加除外規則: `", "`"],
   "tooling.export.tree": ["## ツリー"],
   "tooling.export.files": ["## ファイル"],
-  "tooling.verify.cargo": ["Cargoワークスペースの依存関係を検証しました。"]
+  "tooling.verify.cargo": ["Cargoワークスペースの依存関係を検証しました。"],
+  "tooling.dev.launch": ["", " を起動します。開発コマンドはアプリケーションの終了まで実行状態を維持します。"]
 }
