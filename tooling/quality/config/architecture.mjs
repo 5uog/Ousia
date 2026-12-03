@@ -16,4 +16,23 @@ export const SCRIPT_CONFIG_DEPENDENCIES = Object.freeze({
   repository: ["build", "exporter"]
 });
 
-export const CANONICAL_DEFINITIONS = Object.freeze({ CURRENT_STAGE: "tooling/repository/config/stage.mjs", PROJECT_ROOT: "tooling/repository/config/paths.mjs", PRODUCT_NAME: "tooling/repository/src/manifest.mjs", MANIFEST_PATH: "tooling/repository/config/paths.mjs", LOCK_PATH: "tooling/repository/config/paths.mjs", ASSET_PATHS: "tooling/repository/config/paths.mjs", SVG_ASSET_PATH: "tooling/repository/config/paths.mjs", TYPESCRIPT_PROJECTS: "tooling/repository/config/paths.mjs", BUILD_PATHS: "tooling/build/config/paths.mjs", WORKER_LAYOUT: "tooling/build/config/paths.mjs", BUILD_CONFIG: "tooling/build/config/packaging.mjs", GATES: "tooling/quality/config/gates.mjs", DEFAULT_EXCLUDED_DIRECTORY_NAMES: "tooling/repository/config/exclusions.mjs", DEFAULT_EXCLUDED_RELATIVE_PREFIXES: "tooling/repository/config/exclusions.mjs" });
+export const RUST_OWNERS = Object.freeze({
+  "ousia-compatibility": []
+});
+
+export const APPLICATION_OWNERS = Object.freeze({
+  app: ["app", "config", "event-stream"],
+  preload: ["preload", "config"],
+  ui: ["ui", "config"],
+  config: ["config"],
+  "event-stream": ["event-stream", "config"]
+});
+export const APPLICATION_EXTERNALS = Object.freeze({
+  app: ["electron"],
+  preload: ["electron"],
+  ui: ["react", "react-dom"],
+  config: [],
+  "event-stream": []
+});
+
+export const CANONICAL_DEFINITIONS = Object.freeze({ CURRENT_STAGE: "tooling/repository/config/stage.mjs", SOURCE_ROOTS: "tooling/repository/config/paths.mjs", RUST_OWNERS: "tooling/quality/config/architecture.mjs", APPLICATION_OWNERS: "tooling/quality/config/architecture.mjs", PROJECT_ROOT: "tooling/repository/config/paths.mjs", PRODUCT_NAME: "tooling/repository/src/manifest.mjs", MANIFEST_PATH: "tooling/repository/config/paths.mjs", LOCK_PATH: "tooling/repository/config/paths.mjs", ASSET_PATHS: "tooling/repository/config/paths.mjs", SVG_ASSET_PATH: "tooling/repository/config/paths.mjs", TYPESCRIPT_PROJECTS: "tooling/repository/config/paths.mjs", BUILD_PATHS: "tooling/build/config/paths.mjs", BUILD_PROCESS_POLICY: "tooling/build/config/paths.mjs", WORKER_LAYOUT: "tooling/build/config/paths.mjs", BUILD_CONFIG: "tooling/build/config/packaging.mjs", GATES: "tooling/quality/config/gates.mjs", DEFAULT_EXCLUDED_DIRECTORY_NAMES: "tooling/repository/config/exclusions.mjs", DEFAULT_EXCLUDED_RELATIVE_PREFIXES: "tooling/repository/config/exclusions.mjs" });

@@ -5,29 +5,76 @@
 
 import assert from "node:assert/strict";
 import { moduleSpecifiers } from "../../src/modules.mjs";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { createRequire } from "node:module";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { resolve, relative, sep, dirname } from "node:path";
+import { createRequire, isBuiltin } from "node:module";
+import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { absolute } from "../../../repository/src/paths.mjs";
-import { verified } from "../../../messages/src/report.mjs";
-import { SOURCE_PATTERN } from "../../config/policy.mjs";
-import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS } from "../../config/architecture.mjs";
+import { pending, verified } from "../../../messages/src/report.mjs";
+import { PUBLIC_ENTRY, SOURCE_PATTERN, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/policy.mjs";
+import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
+import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
+import { CURRENT_STAGE } from "../../../repository/config/stage.mjs";
 import { readJson } from "../../../repository/src/manifest.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/files.mjs";
 import messages from "../../../messages/index.js";
-import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import ts from "typescript";
+import { MANIFEST_PATH, SOURCE_ROOTS } from "../../../repository/config/paths.mjs";
 
-const paths = collectFiles(["tooling", "eslint.config.mjs"], (file) => SOURCE_PATTERN.test(file));
+const ts = (await import("typescript")).default;
+const root = absolute(BUILD_PATHS.source);
+const paths = collectFiles([...SOURCE_ROOTS], (file) => SOURCE_PATTERN.test(file));
+const raw = ts.readConfigFile(absolute(BUILD_PATHS.config), ts.sys.readFile);
+
+assert.ok(!raw.error, messages.errorText("tooling.architecture.typescript"));
+
+const parsed = ts.parseJsonConfigFileContent(raw.config, ts.sys, absolute("."));
 const graph = new Map(paths.map((file) => [file, new Set()]));
+const owner = (file) => relative(root, file).split(sep)[0];
 
 function connect(file, specifier) {
-  if (!specifier.startsWith(".")) return;
-  const target = resolve(createRequire(file).resolve(specifier));
+  const isProduct = relativeToProject(file).startsWith("src/");
+  if (!specifier.startsWith(".")) {
+    if (isProduct) {
+      const from = owner(file);
+      const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
+      assert.ok((isBuiltin(specifier) && ["app", "event-stream"].includes(from) && !["node:sqlite", "sqlite", "node:child_process", "child_process"].includes(specifier)) || APPLICATION_EXTERNALS[from]?.includes(name), `${file}: ${specifier}`);
+    }
+    return;
+  }
+
+  const resolution = ts.resolveModuleName(specifier, file, parsed.options, ts.sys).resolvedModule;
+  let target = resolution?.resolvedFileName;
+  if (!target && /\.[cm]?js$/u.test(file)) {
+    try {
+      target = createRequire(file).resolve(specifier);
+    } catch {
+      /* resolution fails below */
+    }
+  }
+
+  if (!target && existsSync(resolve(dirname(file), specifier))) target = resolve(dirname(file), specifier);
+  assert.ok(target, `${file}: ${specifier}`);
+  target = resolve(target);
+
+  if (isProduct) {
+    if (owner(file) === "config" && relativeToProject(target) === MANIFEST_PATH) return;
+    assert.ok(relativeToProject(target).startsWith("src/"), `${file}: ${target}`);
+    const from = owner(file),
+      to = owner(target);
+    assert.ok(APPLICATION_OWNERS[from]?.includes(to), `${from} -> ${to}`);
+    if (from === "ui" && to === "ui") {
+      const fromLayer = relative(root, file).split(sep)[1];
+      const toLayer = relative(root, target).split(sep)[1];
+      assert.ok(UI_OWNERS[fromLayer]?.includes(toLayer), `${file}: ${target}`);
+    }
+
+    if (from !== to && to !== "config") assert.ok(PUBLIC_ENTRY.test(relativeToProject(target)), `${file}: ${target}`);
+  }
+
   const fromPath = relativeToProject(file);
   const toPath = relativeToProject(target);
-  if (fromPath.startsWith("tests/")) {
-    assert.ok(/^(?:tests|tooling|src)\//u.test(toPath), `${fromPath}: ${toPath}`);
+  if (fromPath.startsWith("test/")) {
+    assert.ok(/^(?:test|tooling|src)\//u.test(toPath), `${fromPath}: ${toPath}`);
   }
   if (fromPath.startsWith("tooling/")) {
     assert.ok(toPath.startsWith("tooling/"), `${fromPath}: ${toPath}`);
@@ -42,6 +89,15 @@ function connect(file, specifier) {
 }
 
 for (const file of paths) {
+  const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+  if (relativeToProject(file).startsWith("src/")) {
+    function inspectSql(node) {
+      if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) assert.ok(!SQL_LITERAL_PATTERN.test(node.text), messages.errorText("tooling.architecture.embedded_sql", file));
+      ts.forEachChild(node, inspectSql);
+    }
+    inspectSql(source);
+  }
+
   for (const specifier of moduleSpecifiers(file)) {
     connect(file, specifier);
   }
@@ -79,7 +135,7 @@ for (const script of Object.values(scripts)) {
   for (const match of script.matchAll(/(?:^|\s)node\s+([^\s]+\.[cm]?js)(?=\s|$)/gu)) mark(absolute(match[1]));
 }
 
-for (const file of paths.filter((file) => /^tests\/[^/]+\.test\.mjs$/u.test(relativeToProject(file)))) mark(file);
+for (const file of paths.filter((file) => /^test\/(?:[^/]+\/)*[^/]+\.test\.[cm]js$/u.test(relativeToProject(file)))) mark(file);
 
 const definitions = new Map(Object.keys(CANONICAL_DEFINITIONS).map((name) => [
   name,
@@ -103,6 +159,33 @@ for (const file of paths.filter((file) => relativeToProject(file).startsWith("to
 
 for (const [name, expected] of Object.entries(CANONICAL_DEFINITIONS)) {
   assert.deepEqual(definitions.get(name), [expected], name);
+}
+
+if (CURRENT_STAGE < 4) {
+  pending(messages.logText("tooling.pending.architecture"));
+} else {
+  function verifyLayout(directory) {
+    const entries = readdirSync(directory, { withFileTypes: true });
+    const files = entries.filter((entry) => entry.isFile());
+    const folders = entries.filter((entry) => entry.isDirectory() && !DEFAULT_EXCLUDED_DIRECTORY_NAMES.includes(entry.name));
+    assert.ok(files.length !== 1 || folders.length > 0, messages.errorText("tooling.architecture.singleton", relativeToProject(directory)));
+    assert.ok(!files.some((entry) => entry.name.endsWith(".json")) || files.every((entry) => entry.name.endsWith(".json")), messages.errorText("tooling.architecture.mixed_config", relativeToProject(directory)));
+    assert.ok(!files.some((entry) => entry.name.endsWith(".tsx")) || !files.some((entry) => entry.name.endsWith(".ts")), messages.errorText("tooling.architecture.mixed_tsx", relativeToProject(directory)));
+
+    for (const folder of folders) verifyLayout(resolve(directory, folder.name));
+  }
+
+  assert.ok(existsSync(root), messages.errorText("tooling.architecture.source_missing"));
+  verifyLayout(root);
+
+  reachable.clear();
+  for (const entry of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.renderer, BUILD_PATHS.document]) {
+    mark(absolute(entry));
+  }
+
+  for (const file of paths.filter((file) => relativeToProject(file).startsWith("src/") && !file.endsWith(".d.ts"))) {
+    assert.ok(reachable.has(file), messages.errorText("tooling.architecture.unreachable", file));
+  }
 }
 
 verified("tooling.verify.architecture");

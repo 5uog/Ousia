@@ -67,7 +67,8 @@
     "prebuild:preflight": "node tooling/repository/scripts/check-dependencies.mjs",
     "build:preflight": "node tooling/build/scripts/preflight.mjs",
     "prebuild:compile": "node tooling/repository/scripts/check-dependencies.mjs",
-    "build:compile": "node tooling/build/scripts/compile.mjs"
+    "build:compile": "node tooling/build/scripts/compile.mjs",
+    "verify:cargo": "node tooling/quality/scripts/verify/cargo.mjs"
   },
   "packageManager": "npm@11.17.0",
   "engines": {
