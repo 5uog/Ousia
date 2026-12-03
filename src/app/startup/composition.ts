@@ -1,0 +1,76 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { PRODUCT } from "../../config/app/paths";
+import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
+import type { Appearance } from "../../config/settings/appearance";
+import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
+import type { Page } from "../../config/ui/navigation";
+import type { Snapshot } from "../../config/ipc/contract";
+import type { LogDiagnostic, LogSource } from "../../config/event-stream/entry";
+import type { Level } from "../../config/event-stream/logging";
+import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
+import { createEventStream } from "../../event-stream/stream";
+
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE) {
+  let appearance: Appearance = { ...initial };
+  let page: Page = DEFAULT_PAGE;
+  let visible = false;
+  let revision = 0;
+  const stream = createEventStream();
+  const unread = new Set<string>();
+  const listeners = new Set<(snapshot: Snapshot) => void>();
+  const reading = () => visible && page === LOG_PAGE;
+  const snapshot = (): Snapshot => ({
+    product: PRODUCT.name,
+    version,
+    appearance: { ...appearance },
+    page,
+    unread: unread.size,
+    revision,
+    ...stream.read()
+  });
+
+  function publish() {
+    revision += 1;
+    if (reading()) unread.clear();
+    const value = snapshot();
+    for (const listener of listeners) listener(value);
+    return value;
+  }
+  function log(message: Message<LogId | ErrorId>, level: Level = "info", diagnostic?: LogDiagnostic, source: LogSource = "main") {
+    const entry = stream.append(message, level, diagnostic, source);
+    if (!reading()) unread.add(entry.id);
+    const retained = new Set(stream.read().logs.map(({ id }) => id));
+    for (const id of unread) if (!retained.has(id)) unread.delete(id);
+    return publish();
+  }
+  return {
+    snapshot,
+    log,
+    subscribe(listener: (value: Snapshot) => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    setAppearance(value: Appearance) {
+      if (value.language === appearance.language && value.theme === appearance.theme) return snapshot();
+      appearance = { ...value };
+      return log({ id: "log.appearance" });
+    },
+    navigate(value: Page) {
+      if (page === value) return snapshot();
+      page = value;
+      return publish();
+    },
+    setVisible(value: boolean) {
+      if (visible === value) return;
+      visible = value;
+      publish();
+    }
+  };
+}
+export type Application = ReturnType<typeof createApplication>;

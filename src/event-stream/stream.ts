@@ -1,0 +1,29 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { LOG_LIMIT } from "../config/event-stream/logging";
+import type { Level } from "../config/event-stream/logging";
+import type { LogDiagnostic, LogEntry, LogSource } from "../config/event-stream/entry";
+import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
+import { updateEntry } from "./entry";
+
+export function createEventStream() {
+  let revision = 0;
+  const entries: LogEntry[] = [];
+
+  return {
+    append(message: Message<LogId | ErrorId>, level: Level = "info", diagnostic?: LogDiagnostic, source: LogSource = "main") {
+      revision += 1;
+      const previous = entries.at(-1);
+      const entry = updateEntry(previous, message, level, revision, diagnostic, source);
+      if (entry.id === previous?.id) entries[entries.length - 1] = entry;
+      else entries.push(entry);
+      if (entries.length > LOG_LIMIT) entries.splice(0, entries.length - LOG_LIMIT);
+      return entry;
+    },
+
+    read: () => ({ logs: entries.slice(), logRevision: revision })
+  };
+}
