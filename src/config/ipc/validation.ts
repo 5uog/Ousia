@@ -19,7 +19,7 @@ function isIconCommand(input: unknown): boolean {
   if (!exactRecord(input, ["action", "pngDataUrl", "animation"]) || input.action !== "save" || typeof input.pngDataUrl !== "string" || input.pngDataUrl.length > MAX_PNG_DATA_URL_LENGTH || !input.pngDataUrl.startsWith(PNG_DATA_URL_PREFIX)) return false;
   const animation = input.animation;
   if (animation === null) return true;
-  return exactRecord(animation, ["data", "name", "frame", "crop", "playSidebar"]) && animation.data instanceof ArrayBuffer && animation.data.byteLength > 0 && animation.data.byteLength <= GIF_LIMITS.maxSourceBytes && typeof animation.name === "string" && animation.name.length > 0 && animation.name.length <= GIF_LIMITS.maxNameLength && typeof animation.frame === "number" && Number.isSafeInteger(animation.frame) && animation.frame >= 0 && isCrop(animation.crop) && typeof animation.playSidebar === "boolean";
+  return exactRecord(animation, ["data", "name", "frame", "crop", "playSidebar"]) && animation.data instanceof ArrayBuffer && animation.data.byteLength > 0 && typeof animation.name === "string" && animation.name.length > 0 && animation.name.length <= GIF_LIMITS.maxNameLength && typeof animation.frame === "number" && Number.isSafeInteger(animation.frame) && animation.frame >= 0 && isCrop(animation.crop) && typeof animation.playSidebar === "boolean";
 }
 export function isRequest<K extends Operation>(operation: K, value: unknown): value is Request<K> {
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_LIMITS, ICON_CROP } from "./application-icons";
+import { ICON_CROP } from "./application-icons";
 
 import type { GifMetadata } from "./application-icons";
 
@@ -12,7 +12,7 @@ export function isGif(bytes: Uint8Array): boolean {
 }
 
 export function inspectGif(bytes: Uint8Array): GifMetadata | null {
-  if (!isGif(bytes) || bytes.length < 14 || bytes.length > GIF_LIMITS.maxSourceBytes) return null;
+  if (!isGif(bytes) || bytes.length < 14) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const width = view.getUint16(6, true);
   const height = view.getUint16(8, true);

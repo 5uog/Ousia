@@ -5,7 +5,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { GIF_LIMITS, ICON_CHOICES, ICON_CROP } from "../../config/settings/application-icons";
+import { ICON_CHOICES, ICON_CROP } from "../../config/settings/application-icons";
 import type { ApplicationIconState, Crop, IconCommand } from "../../config/settings/application-icons";
 import { LOGO_URL } from "../../config/ui/assets";
 import { UI_TARGETS } from "../../config/ui/navigation";
@@ -92,11 +92,8 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
     let bitmap: ImageBitmap | null = null;
     try {
       const animated = isGif(new Uint8Array(await file.slice(0, 6).arrayBuffer()));
-      if (file.size > (animated ? GIF_LIMITS.maxSourceBytes : ICON_CROP.maxSourceBytes)) {
-        if (sequence === loading.current) setError(animated ? {
-          id: "ui.icon.gif_too_large",
-          params: { limit: GIF_LIMITS.maxSourceBytes / (1024 * 1024) }
-        } : { id: "ui.icon.source_too_large" });
+      if (!animated && file.size > ICON_CROP.maxSourceBytes) {
+        if (sequence === loading.current) setError({ id: "ui.icon.source_too_large" });
         return;
       }
       const frame = registered?.frame ?? 0;

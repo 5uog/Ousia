@@ -52,4 +52,4 @@ export const MAX_PNG_DATA_URL_LENGTH = PNG_DATA_URL_PREFIX.length + Math.ceil(MA
 export const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
 
 export const GIF_MIME = "image/gif";
-export const GIF_LIMITS = Object.freeze({ maxSourceBytes: 64 * 1024 * 1024, maxNameLength: 1024 });
+export const GIF_LIMITS = Object.freeze({ maxNameLength: 1024 });
