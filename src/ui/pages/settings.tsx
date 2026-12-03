@@ -10,13 +10,12 @@ import type { Message } from "../../config/shared/messages/types";
 
 type Props = {
   appearance: Readonly<Appearance>;
-  version: string;
   text: (message: Message) => string;
   change: (value: Appearance) => void;
   busy: boolean;
   restart: () => void
 };
-export function Settings({ appearance, version, text, change, busy, restart }: Props) {
+export function Settings({ appearance, text, change, busy, restart }: Props) {
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
       <section className="settings-section">
@@ -38,17 +37,18 @@ export function Settings({ appearance, version, text, change, busy, restart }: P
               {THEMES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
             </select>
           </label>
+          <div className="field">
+            <span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span>
+            <button id={UI_TARGETS.showTaskbar} className="setting-switch" type="button" role="switch" aria-checked={appearance.showTaskbar} aria-labelledby={UI_TARGETS.showTaskbarLabel} disabled={busy} onClick={() => change({ ...appearance, showTaskbar: !appearance.showTaskbar })}>
+              <span className="setting-switch-track" aria-hidden="true" />
+              <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
+            </button>
+          </div>
         </div>
       </section>
       <section className="settings-section">
-        <div className="settings-section-title"><span>{String(2).padStart(2, "0")}</span><div><h3>{text({ id: "ui.application" })}</h3></div></div>
-        <div className="field-grid">
-          <label className="switch-row"><span>{text({ id: "ui.show_taskbar" })}</span>
-            <input id={UI_TARGETS.showTaskbar} type="checkbox" role="switch" checked={appearance.showTaskbar} disabled={busy} onChange={(event) => change({ ...appearance, showTaskbar: event.currentTarget.checked })} />
-          </label>
-          <div className="field"><span>{text({ id: "ui.version" })}</span><span>{version}</span></div>
-          <div className="field"><button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button></div>
-        </div>
+        <div className="settings-section-title"><span>{String(2).padStart(2, "0")}</span><div><h3>{text({ id: "ui.debug" })}</h3></div></div>
+        <div className="settings-actions"><button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button></div>
       </section>
     </div>
   </section>);

@@ -173,25 +173,65 @@ select:disabled {
   }
 }
 
-.switch-row {
+.setting-switch {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
-  min-height: 52px;
-  padding: 10px 12px;
-  border: 1px solid var(--control-edge);
-  background: var(--control-raised);
+  gap: var(--settings-action-gap);
+  justify-content: space-between;
+  min-height: var(--control-height);
+  width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  color: var(--mono-light-label);
+  box-shadow: var(--mono-field-inset);
   cursor: pointer;
-  border-radius: var(--control-radius);
 }
 
-.switch-row:has(input:checked) {
-  border-color: var(--mono-checkbox-edge);
+.setting-switch:hover:not(:disabled) {
+  background: var(--field-hover);
 }
 
-.switch-row:has(input:disabled) {
+.setting-switch:disabled {
+  opacity: var(--disabled-action-opacity);
   cursor: default;
+}
+
+.setting-switch-track {
+  position: relative;
+  flex: 0 0 var(--switch-track-width);
+  height: var(--switch-track-height);
+  border: 1px solid var(--mono-checkbox-edge);
+  border-radius: var(--switch-track-height);
+  background: var(--mono-checkbox-surface);
+}
+
+.setting-switch-track::before {
+  position: absolute;
+  inset-block-start: var(--switch-thumb-inset);
+  inset-inline-start: var(--switch-thumb-inset);
+  width: var(--switch-thumb-size);
+  height: var(--switch-thumb-size);
+  border-radius: 50%;
+  background: var(--mono-muted);
+  transition: transform 150ms ease;
+  content: "";
+}
+
+.setting-switch[aria-checked="true"] .setting-switch-track {
+  background: var(--mono-checkbox-selected);
+}
+
+.setting-switch[aria-checked="true"] .setting-switch-track::before {
+  background: var(--mono-checkbox-mark);
+  transform: translateX(calc(var(--switch-track-width) - var(--switch-thumb-size) - 2 * var(--switch-thumb-inset) - 2px));
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--settings-action-gap);
 }
 
 .quiet-button {

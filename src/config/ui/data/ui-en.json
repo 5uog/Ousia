@@ -31,11 +31,13 @@
   "ui.log.source.main": "Main",
   "ui.log.source.native": "Rust",
   "ui.restart": "Restart",
-  "ui.application": "Application",
   "ui.log.source.ipc": "IPC",
   "ui.log.source.renderer": "Renderer",
   "ui.version": "Version",
   "ui.cancel": "Cancel",
   "ui.restart.confirm": "Restart the application?",
-  "ui.show_taskbar": "Show in taskbar"
+  "ui.show_taskbar": "Show in taskbar",
+  "ui.debug": "Debug",
+  "ui.enabled": "On",
+  "ui.disabled": "Off"
 }

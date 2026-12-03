@@ -52,6 +52,10 @@
   --settings-field-column-gap: 14px;
   --settings-field-row-gap: 18px;
   --settings-action-gap: 8px;
+  --switch-track-width: 36px;
+  --switch-track-height: 20px;
+  --switch-thumb-size: 14px;
+  --switch-thumb-inset: 2px;
 
   --mono-accent: #d0d0d0;
 

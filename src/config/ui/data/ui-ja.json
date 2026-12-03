@@ -31,11 +31,13 @@
   "ui.log.source.main": "メイン",
   "ui.log.source.native": "Rust",
   "ui.restart": "再起動",
-  "ui.application": "アプリケーション",
   "ui.log.source.ipc": "IPC",
   "ui.log.source.renderer": "レンダラー",
   "ui.version": "バージョン",
   "ui.cancel": "取消",
   "ui.restart.confirm": "アプリケーションを再起動しますか？",
-  "ui.show_taskbar": "タスクバーに表示"
+  "ui.show_taskbar": "タスクバーに表示",
+  "ui.debug": "デバッグ",
+  "ui.enabled": "オン",
+  "ui.disabled": "オフ"
 }
