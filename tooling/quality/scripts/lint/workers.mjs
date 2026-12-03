@@ -10,5 +10,5 @@ import messages from "../../../messages/index.js";
 
 const language = process.argv[2];
 if (language === "rust") {
-  run(process.env[WORKER_LAYOUT.cargoEnvironment] || WORKER_LAYOUT.cargoCommand, ["clippy", "--locked", "--manifest-path", requirePath(BUILD_PATHS.native), "--", "-D", "warnings"]);
+  run(process.env[WORKER_LAYOUT.cargoEnvironment] || WORKER_LAYOUT.cargoCommand, ["clippy", "--locked", "--workspace", "--all-targets", "--manifest-path", requirePath(BUILD_PATHS.native), "--", "-D", "warnings"]);
 } else throw new RangeError(messages.errorText("tooling.invalid", language));

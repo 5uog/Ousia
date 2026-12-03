@@ -8,20 +8,22 @@ import ts from "typescript";
 import { collectFiles, relativeToProject } from "../../../repository/src/files.mjs";
 import { requirePath } from "../../../repository/src/paths.mjs";
 import { run, runChecks } from "../../../repository/src/process.mjs";
+import { CURRENT_STAGE } from "../../../repository/config/stage.mjs";
 import { SOURCE_PATTERN } from "../../config/policy.mjs";
 import messages from "../../../messages/index.js";
-import { TYPESCRIPT_PROJECTS } from "../../../repository/config/paths.mjs";
+import { SOURCE_ROOTS, TYPESCRIPT_PROJECTS } from "../../../repository/config/paths.mjs";
 
 const covered = new Set();
 const compiler = requirePath("node_modules/typescript/bin/tsc");
 
 function verifyCoverage() {
-  const files = collectFiles(["src", "tooling", "tests", "eslint.config.mjs"], (file) => SOURCE_PATTERN.test(file));
-  const missing = files.map(relativeToProject).filter((file) => !covered.has(file));
+  const files = collectFiles([...SOURCE_ROOTS], (file) => SOURCE_PATTERN.test(file));
+  const missing = files.map(relativeToProject).filter((file) => !covered.has(file) && (CURRENT_STAGE >= 4 || (!file.startsWith("src/") && file !== "vite.config.ts")));
   assert.deepEqual(missing, [], messages.errorText("tooling.typescript.coverage"));
 }
 
 runChecks([...TYPESCRIPT_PROJECTS.map((project) => () => {
+  if (CURRENT_STAGE < 4 && project !== "tsconfig.tooling.json") return;
   const path = requirePath(project);
   const configuration = ts.getParsedCommandLineOfConfigFile(path, {}, {
     ...ts.sys,

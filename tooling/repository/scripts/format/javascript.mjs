@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
 import { collectFiles, relativeToProject } from "../../src/files.mjs";
+import { SOURCE_ROOTS } from "../../config/paths.mjs";
 import messages from "../../../messages/index.js";
 
 const K = ts.SyntaxKind;
@@ -185,7 +186,7 @@ function compact(file, text) {
 const check = process.argv[2] === "check";
 const changes = [];
 
-for (const file of collectFiles(["tooling", "eslint.config.mjs", "src", "tests"], (name) => /\.(?:[cm]?js|[cm]?ts|tsx)$/u.test(name))) {
+for (const file of collectFiles([...SOURCE_ROOTS], (name) => /\.(?:[cm]?js|[cm]?ts|tsx)$/u.test(name))) {
   const original = readFileSync(file, "utf8");
   const formatted = compact(file, original);
   if (original === formatted) continue;

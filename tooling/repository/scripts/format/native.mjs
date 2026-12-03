@@ -12,5 +12,5 @@ const [language, mode] = process.argv.slice(2);
 
 if (language === "rust") {
   const manifest = requirePath(BUILD_PATHS.native);
-  run(process.env[WORKER_LAYOUT.cargoEnvironment] || WORKER_LAYOUT.cargoCommand, ["fmt", "--manifest-path", manifest, ...(mode === "check" ? ["--", "--check"] : [])]);
+  run(process.env[WORKER_LAYOUT.cargoEnvironment] || WORKER_LAYOUT.cargoCommand, ["fmt", "--all", "--manifest-path", manifest, ...(mode === "check" ? ["--", "--check"] : [])]);
 } else throw new RangeError(messages.errorText("tooling.invalid", language));

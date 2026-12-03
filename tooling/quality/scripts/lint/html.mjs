@@ -5,16 +5,23 @@
 
 import assert from "node:assert/strict";
 import { HtmlValidate } from "html-validate";
-import { readJson } from "../../../repository/src/manifest.mjs";
-import { collectFiles } from "../../../repository/src/files.mjs";
-import { requirePath } from "../../../repository/src/paths.mjs";
+import { readJson, PRODUCT_NAME } from "../../../repository/src/manifest.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
+import { createDocuments } from "../../../build/src/documents.mjs";
+import { collectFiles } from "../../../repository/src/files.mjs";
 import { verified } from "../../../messages/src/report.mjs";
+import messages from "../../../messages/index.js";
 
-requirePath(BUILD_PATHS.document);
+assert.equal(collectFiles(["src"], (file) => file.endsWith(".html")).length, 0, messages.errorText("tooling.html.handwritten"));
+const files = readJson(BUILD_PATHS.desktopFiles);
+const documents = await createDocuments();
 const validator = new HtmlValidate(readJson(".htmlvalidate.json"));
-for (const file of collectFiles(["src/ui"], (name) => name.endsWith(".html"))) {
-  const report = await validator.validateFile(file);
+assert.deepEqual(Object.keys(documents), [files.html]);
+for (const [file, markup] of Object.entries(documents)) {
+  const report = await validator.validateString(markup, file);
   assert.ok(report.valid, JSON.stringify(report.results));
+  assert.match(markup, /<!doctype html>/iu, file);
+  assert.ok(markup.includes(`<title>${PRODUCT_NAME}</title>`), file);
+  assert.doesNotMatch(markup, /\son[a-z]+\s*=|javascript:/iu, file);
 }
 verified("tooling.verify.html");
