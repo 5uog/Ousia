@@ -1,0 +1,19 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+export const TOOLING_OWNERS = Object.freeze({
+  build: ["build", "repository", "messages"],
+  exporter: ["exporter", "repository", "messages"],
+  "png-to-svg": ["png-to-svg", "repository", "messages"],
+  quality: ["quality", "repository", "build", "messages"],
+  repository: ["repository", "messages"],
+  messages: ["messages"]
+});
+
+export const SCRIPT_CONFIG_DEPENDENCIES = Object.freeze({
+  repository: ["build", "exporter"]
+});
+
+export const CANONICAL_DEFINITIONS = Object.freeze({ CURRENT_STAGE: "tooling/repository/config/stage.mjs", PROJECT_ROOT: "tooling/repository/config/paths.mjs", PRODUCT_NAME: "tooling/repository/src/manifest.mjs", MANIFEST_PATH: "tooling/repository/config/paths.mjs", LOCK_PATH: "tooling/repository/config/paths.mjs", ASSET_PATHS: "tooling/repository/config/paths.mjs", SVG_ASSET_PATH: "tooling/repository/config/paths.mjs", TYPESCRIPT_PROJECTS: "tooling/repository/config/paths.mjs", BUILD_PATHS: "tooling/build/config/paths.mjs", WORKER_LAYOUT: "tooling/build/config/paths.mjs", GATES: "tooling/quality/config/gates.mjs", DEFAULT_EXCLUDED_DIRECTORY_NAMES: "tooling/repository/config/exclusions.mjs", DEFAULT_EXCLUDED_RELATIVE_PREFIXES: "tooling/repository/config/exclusions.mjs" });

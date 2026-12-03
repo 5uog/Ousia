@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 {
-  "globs": ["README.md", "SECURITY.md", "docs/releases/*.md"],
+  "globs": ["README.md", "SECURITY.md", "docs/releases/*.md", ".github/**/*.md"],
   "ignores": ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**"]
 }

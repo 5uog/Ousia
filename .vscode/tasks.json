@@ -2,15 +2,33 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "type": "npm",
-      "script": "export:repository",
-      "label": "Ousia: export repository",
+      "type": "shell",
+      "command": "npm run deps:ci",
+      "label": "dependencies: install",
       "problemMatcher": []
     },
     {
       "type": "npm",
-      "script": "export:verify",
-      "label": "Ousia: verify exporter",
+      "script": "check",
+      "label": "Ousia: quality gate",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "format",
+      "label": "Ousia: format",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "format:check",
+      "label": "Ousia: format:check",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "export:repository",
+      "label": "Ousia: export:repository",
       "problemMatcher": []
     }
   ]

@@ -4,5 +4,5 @@
   "useGitignore": true,
   "allowCompoundWords": true,
   "ignorePaths": ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**", "package-lock.json"],
-  "words": ["ASAR", "commensurate", "expurgated", "markdownlint", "NSIS", "preflight", "requisite", "Ousia", "Parquet", "DuckDB", "JQuants", "SQLite", "Stylelint", "TSX"]
+  "words": ["ASAR", "DuckDB", "JQuants", "NSIS", "Ousia", "Parquet", "SQLite", "Stylelint", "TSX", "commensurate", "expurgated", "markdownlint", "preflight", "requisite"]
 }

@@ -1,0 +1,21 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { BUILD_PATHS } from "../../build/config/paths.mjs";
+
+const step = (name, target = null, requiredFrom = 1) => Object.freeze({ name, target, requiredFrom });
+const css = [step("lint:css:style", BUILD_PATHS.styles, 4), step("lint:css:structure", BUILD_PATHS.styles, 4)];
+const lint = [step("lint:js"), ...css, step("lint:html", BUILD_PATHS.document, 4), step("lint:md"), step("lint:spell"), step("typecheck"), step("lint:rust", BUILD_PATHS.native, 2)];
+const verify = [step("verify:package"), step("verify:dependencies"), step("verify:repository"), step("verify:architecture"), step("verify:messages"), step("verify:assets:svg", BUILD_PATHS.assets, 4), step("export:verify")];
+const format = [step("format:line-endings:check"), step("format:prettier:check"), step("format:json:check"), step("format:js:check"), step("format:rust:check", BUILD_PATHS.native, 2)];
+const check = [...format, ...lint, ...verify, step("security:audit")];
+
+export const GATES = Object.freeze({
+  lint,
+  "lint:css": css,
+  "format:check": [...format, step("lint:js"), ...css],
+  verify,
+  check
+});
