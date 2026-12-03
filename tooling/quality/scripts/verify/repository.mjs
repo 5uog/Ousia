@@ -7,17 +7,22 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync, lstatSync, existsSync } from "node:fs";
 import { TextDecoder } from "node:util";
-import { fileURLToPath } from "node:url";
+import { containsSecret } from "../../../repository/src/secrets.mjs";
 import { PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/manifest.mjs";
 import { absolute, requirePath } from "../../../repository/src/paths.mjs";
 import { verified } from "../../../messages/src/report.mjs";
+import { CURRENT_STAGE } from "../../../repository/config/stage.mjs";
+import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS } from "../../config/policy.mjs";
 import { isBinaryFile } from "../../../repository/src/file-policy.mjs";
 import { relativeToProject } from "../../../repository/src/files.mjs";
 import messages from "../../../messages/index.js";
 
 for (const path of REQUIRED_FILES) requirePath(path);
+if (CURRENT_STAGE >= 4) {
+  for (const path of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.renderer, BUILD_PATHS.document, BUILD_PATHS.assetManifest]) requirePath(path);
+}
 
 const result = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { cwd: PROJECT_ROOT, encoding: "utf8" });
 
@@ -31,6 +36,8 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
   assert.ok(lstatSync(absolutePath).isFile(), path);
   const language = SOURCE_LOCATIONS.find(({ pattern }) => pattern.test(path));
   if (language) {
+    const testName = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs)$/u.test(path);
+    assert.equal(testName, path.startsWith("test/"), path);
     assert.ok(language.files.some((file) => file === path) || language.roots.some((root) => path.startsWith(`${root}/`)), messages.errorText("tooling.repository.misplaced", path));
 
     for (const other of SOURCE_LOCATIONS) {
@@ -44,10 +51,13 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
   const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   assert.ok(!text.includes("\r") && !bytes.subarray(0, 3).equals(Buffer.from([239, 187, 191])), path);
   assert.ok(!text.length || text.endsWith("\n"), path);
-  assert.ok(!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/u.test(text.replaceAll("\\", "")) || path === relativeToProject(fileURLToPath(import.meta.url)), path);
+  assert.ok(!containsSecret(text), path);
+  if (language && /\.(?:[cm]?js|[cm]?ts|tsx)$/u.test(path)) assert.match(text, /SPDX-FileCopyrightText:/u, path);
 }
 
 assert.match(readFileSync(absolute(".github/workflows/ci.yml"), "utf8"), /permissions:\s*\n\s*contents: read/u);
+const editorSettings = readJson(".vscode/settings.json");
+assert.deepEqual(editorSettings["rust-analyzer.linkedProjects"], [BUILD_PATHS.native]);
 const editorTasks = readJson(".vscode/tasks.json");
 const gateTasks = editorTasks.tasks.filter((task) => task.type === "npm" && task.script === "check");
 assert.equal(gateTasks.length, 1);

@@ -14,7 +14,7 @@ import { SOURCE_PATTERN } from "../../config/policy.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { npmCommand } from "../../../repository/src/process.mjs";
 import messages from "../../../messages/index.js";
-import { MANIFEST_PATH, LOCK_PATH } from "../../../repository/config/paths.mjs";
+import { MANIFEST_PATH, LOCK_PATH, SOURCE_ROOTS } from "../../../repository/config/paths.mjs";
 
 const manifest = readJson(MANIFEST_PATH);
 const lock = readJson(LOCK_PATH);
@@ -47,7 +47,7 @@ function inspect(file, specifier) {
   createRequire(file).resolve(specifier);
 }
 
-for (const file of collectFiles(["src", "tooling", "tests", "eslint.config.mjs"], (name) => SOURCE_PATTERN.test(name))) {
+for (const file of collectFiles([...SOURCE_ROOTS], (name) => SOURCE_PATTERN.test(name))) {
   for (const specifier of moduleSpecifiers(file)) {
     inspect(file, specifier);
   }

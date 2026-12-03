@@ -30,9 +30,11 @@ for (const steps of Object.values(GATES)) {
   for (const step of steps) assert.ok(Object.hasOwn(manifest.scripts, step.name), step.name);
 }
 
+assert.equal(typeof manifest.version, "string");
 assert.match(manifest.version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*)?$/u);
 
-for (const script of Object.values(manifest.scripts)) {
+for (const [name, script] of Object.entries(manifest.scripts)) {
+  if (/^(?:pre|post)(?:format|lint|verify|check|dev|build|typecheck)/u.test(name)) assert.ok(Object.hasOwn(manifest.scripts, name.replace(/^(?:pre|post)/u, "")), name);
   for (const match of script.matchAll(/(?:^|\s)node\s+([^\s]+\.[cm]?js)(?=\s|$)/gu)) requirePath(match[1]);
 
   for (const match of script.matchAll(/npm run ([\w:-]+)/gu))

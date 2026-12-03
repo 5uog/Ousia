@@ -3,28 +3,43 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { BUILD_PATHS } from "../../build/config/paths.mjs";
+import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS } from "../../repository/config/paths.mjs";
+
 export const SOURCE_PATTERN = /\.(?:[cm]?js|[cm]?ts|tsx)$/u;
 export const SOURCE_LOCATIONS = Object.freeze([
   {
     pattern: /\.[cm]?js$/u,
-    roots: ["tooling", "tests"],
+    roots: ["tooling", "test"],
     files: ["eslint.config.mjs"],
     exclusive: false
   },
   {
     pattern: /\.(?:[cm]?ts|tsx)$/u,
-    roots: ["src"],
+    roots: [BUILD_PATHS.source, "test"],
     files: ["vite.config.ts"],
     exclusive: false
   },
   {
     pattern: /\.rs$/u,
-    roots: ["engine"],
+    roots: ["engine", "test/native"],
     files: [],
     exclusive: true
+  },
+  {
+    pattern: /\.jsx$/u,
+    roots: [],
+    files: [],
+    exclusive: false
+  },
+  {
+    pattern: /\.pyi?$/u,
+    roots: [],
+    files: [],
+    exclusive: false
   }
 ]);
-export const REQUIRED_FILES = Object.freeze(["package.json", "package-lock.json", ".editorconfig", ".gitattributes", ".gitignore", ".npmrc", ".nvmrc", ".prettierrc", ".prettierignore", "eslint.config.mjs", ".stylelintrc.json", ".htmlvalidate.json", ".markdownlint.jsonc", ".markdownlint-cli2.jsonc", "cspell.json", ".vscode/extensions.json", ".vscode/settings.json", ".vscode/tasks.json", ".vscode/launch.json", ".github/dependabot.yml", ".github/workflows/ci.yml", "tsconfig.tooling.json", "rust-toolchain.toml", "rustfmt.toml"]);
+export const REQUIRED_FILES = Object.freeze([MANIFEST_PATH, LOCK_PATH, ".editorconfig", ".gitattributes", ".gitignore", ".npmrc", ".nvmrc", ".prettierrc", ".prettierignore", "eslint.config.mjs", ".stylelintrc.json", ".htmlvalidate.json", ".markdownlint.jsonc", ".markdownlint-cli2.jsonc", "cspell.json", ".vscode/extensions.json", ".vscode/settings.json", ".vscode/tasks.json", ".vscode/launch.json", ".github/dependabot.yml", ".github/workflows/ci.yml", "tsconfig.json", ...TYPESCRIPT_PROJECTS, "vite.config.ts", BUILD_PATHS.desktopFiles, BUILD_PATHS.native, BUILD_PATHS.nativeLock, "rust-toolchain.toml", "rustfmt.toml", "README.md"]);
 export const FORBIDDEN_TRACKED = /(?:^|\/)(?:node_modules|dist|build-artifacts|runtime-data|quality-gate-logs|target|local-data|market-data|backups|\.env(?:\..*)?)(?:\/|$)|(?:^|\/).*\.(?:key|pem|pfx|sqlite3?|db|parquet|duckdb)(?:-wal|-shm|\.wal)?$/u;
 
 export const DIAGNOSTIC_POLICY = Object.freeze({
@@ -39,3 +54,12 @@ export const DIAGNOSTIC_POLICY = Object.freeze({
     exportIssue: { kind: "errors", index: 0 }
   }
 });
+
+export const UI_OWNERS = Object.freeze({
+  client: ["client"],
+  components: ["components", "client"],
+  pages: ["pages", "components", "client"],
+  shell: ["shell", "pages", "components", "client"]
+});
+export const PUBLIC_ENTRY = /^src\/event-stream\/stream\.ts$/u;
+export const SQL_LITERAL_PATTERN = /^\s*(?:SELECT\s+(?:.+\bFROM\b|\d+\b|['"*?])|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b|(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|PRAGMA\s+\w+|BEGIN\s+(?:IMMEDIATE|TRANSACTION)\b|(?:COMMIT|ROLLBACK)\s*;?\s*$)/isu;
