@@ -1,0 +1,114 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { useLayoutEffect, useRef, useState } from "react";
+import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
+import type { Appearance } from "../../config/settings/appearance";
+import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";
+import type { Page } from "../../config/ui/navigation";
+import { translate } from "../../config/shared/messages/catalog";
+import type { Message } from "../../config/shared/messages/types";
+import { useDesktop } from "../client/desktop-state";
+import { desktop, reportClientFailure } from "../client/transport";
+import { useLogView } from "../client/log-state";
+import { Sidebar } from "../components/navigation";
+import { RestartConfirmation } from "../components/confirmation";
+import { Settings } from "../pages/settings";
+import { Logs, LogToolbar } from "../pages/logs";
+
+export function App() {
+  const state = useDesktop();
+  const { snapshot } = state;
+  const [target, setTarget] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [confirmation, setConfirmation] = useState(false);
+  const logView = useLogView();
+  const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
+  const page = snapshot?.page ?? DEFAULT_PAGE;
+  const text = (message: Message) => translate(appearance.language, message);
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = appearance.language;
+    document.documentElement.dataset.theme = appearance.theme;
+    document.body.dataset.activeTab = page;
+  }, [appearance.language, appearance.theme, page]);
+  useLayoutEffect(() => {
+    if (!target) return;
+    const element = document.getElementById(target);
+    if (element) {
+      element.scrollIntoView({ block: "center" });
+      element.focus();
+      setTarget(null);
+    }
+  }, [page, target]);
+
+  async function change(value: Appearance) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const result = await desktop.setAppearance(value);
+      if (result.ok) state.accept(result.value);
+      else reportClientFailure();
+    } catch {
+      reportClientFailure();
+    }
+    finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+  async function navigate(next: Page, focusTarget?: string) {
+    try {
+      const result = await desktop.navigate(next);
+      if (result.ok) {
+        state.accept(result.value);
+        setTarget(focusTarget ?? null);
+      } else reportClientFailure();
+    } catch {
+      reportClientFailure();
+    }
+  }
+  async function exit(restart: boolean) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const result = await (restart ? desktop.restart() : desktop.quit());
+      if (!result.ok) reportClientFailure();
+    } catch {
+      reportClientFailure();
+    }
+    finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+  async function exportLogs() {
+    try {
+      const result = await desktop.exportLogs();
+      if (!result.ok) reportClientFailure();
+    } catch {
+      reportClientFailure();
+    }
+  }
+  if (!snapshot) return (<main className="initial-loading"><section className="settings-section"><p role="status">{text(state.error ?? { id: "ui.loading" })}</p>{state.error && (<button className="quiet-button" type="button" onClick={state.retry}>{text({ id: "ui.retry" })}</button>)}</section></main>);
+  return (<>
+    <header className="topbar"><div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2></div>
+      {page === LOG_PAGE && (<LogToolbar view={logView} text={text} clear={() => logView.clear(snapshot.logRevision)} exportLogs={() => void exportLogs()} />)}
+    </header>
+    <div className="app-shell">
+      <Sidebar product={snapshot.product} page={page} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />
+      <main className="workspace">
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : (<Settings appearance={appearance} version={snapshot.version} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} />)}
+      </main>
+    </div>
+    {confirmation && (<RestartConfirmation text={text} close={() => setConfirmation(false)} confirm={() => {
+      setConfirmation(false);
+      void exit(true);
+    }} />)}
+  </>);
+}

@@ -1,0 +1,86 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { useLayoutEffect, useRef } from "react";
+import { UI_TARGETS } from "../../config/ui/navigation";
+import { LEVELS } from "../../config/event-stream/logging";
+import { SCROLL_TAIL_TOLERANCE } from "../../config/ui/logs";
+import type { Snapshot } from "../../config/ipc/contract";
+import type { Message } from "../../config/shared/messages/types";
+import { iconUrl } from "../../config/ui/assets";
+import { SearchField } from "../components/search-field";
+import { diagnosticLines } from "../client/log-state";
+import type { LogView } from "../client/log-state";
+
+type ToolbarProps = {
+  view: LogView;
+  text: (message: Message) => string;
+  clear: () => void;
+  exportLogs: () => void;
+};
+
+export function LogToolbar({ view, text, clear, exportLogs }: ToolbarProps) {
+  return (<div className="log-toolbar">
+    <div className="log-level-filters">
+      {LEVELS.map((level) => (<label key={level} className={`log-filter ${level === "warning" ? "warn" : level}`}>
+        <input type="checkbox" checked={view.levels.includes(level)} onChange={(event) => view.toggle(level, event.target.checked)} />
+        <span>{text({ id: `ui.level.${level}` })}</span>
+      </label>))}
+    </div>
+    <SearchField id={UI_TARGETS.logs} label={text({ id: "ui.search" })} value={view.query} onChange={view.setQuery} compact />
+    <div className="log-actions">
+      <button className="log-icon-action" type="button" title={text({ id: "ui.log.export" })} aria-label={text({ id: "ui.log.export" })} onClick={exportLogs}>
+        <img src={iconUrl("export")} alt="" aria-hidden="true" />
+      </button>
+      <button className="log-icon-action" type="button" title={text({ id: "ui.log.clear" })} aria-label={text({ id: "ui.log.clear" })} onClick={clear}>
+        <img src={iconUrl("clear")} alt="" aria-hidden="true" />
+      </button>
+    </div>
+  </div>);
+}
+
+type LogsProps = {
+  snapshot: Snapshot;
+  view: LogView;
+  text: (message: Message) => string
+};
+
+export function Logs({ snapshot, view, text }: LogsProps) {
+  const list = useRef<HTMLElement>(null);
+  const follow = useRef(true);
+  const visible = view.visible(snapshot, text);
+
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (follow.current && element) element.scrollTop = element.scrollHeight;
+  }, [snapshot.logRevision, snapshot.appearance.language, view.query, view.levels]);
+
+  return (<section id="logs" className="tab-panel log-view" data-panel="logs" role="log" aria-live="polite" aria-relevant="additions text" ref={list} onScroll={(event) => {
+    const element = event.currentTarget;
+    follow.current = element.scrollHeight - element.clientHeight - element.scrollTop <= SCROLL_TAIL_TOLERANCE;
+  }}>
+    {visible.length === 0 && (<div className="log-empty" role="status">
+      {text({ id: view.filtered ? "ui.empty.filtered" : "ui.empty.logs" })}
+    </div>)}
+    {visible.map((entry) => (<div key={entry.id} className={`log-entry log-${entry.level === "warning" ? "warn" : entry.level}`}>
+      <time className="log-time" dateTime={new Date(entry.timestamp).toISOString()}>
+        {new Date(entry.timestamp).toLocaleTimeString(snapshot.appearance.language, { hour12: false })}
+      </time>
+      <span className="log-level">{text({ id: `ui.level.${entry.level}` })}</span>
+      <span className="log-repeat">{entry.count > 1 ? `×${entry.count}` : ""}</span>
+      <span className="log-source">{text({ id: `ui.log.source.${entry.source}` })}</span>
+      <div className="log-message">
+        {entry.diagnostic && entry.diagnosticParts ? (<details className="diagnostic">
+          <summary>{text(entry.message)}</summary>
+          <pre>
+            {diagnosticLines(entry.diagnosticParts).map((line, index) => (<span key={index} className={`diagnostic-${line.level}`}>
+              {line.text}
+            </span>))}
+          </pre>
+        </details>) : (text(entry.message))}
+      </div>
+    </div>))}
+  </section>);
+}
