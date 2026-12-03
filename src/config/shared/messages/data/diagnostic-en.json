@@ -28,5 +28,6 @@
   "error.storage.schema": "The local storage schema or migration history is invalid.",
   "error.storage.settings": "The stored application settings could not be read or saved.",
   "error.storage.file": "A local file could not be committed or verified.",
-  "error.storage.capacity": "The selected storage location has insufficient free space."
+  "error.storage.capacity": "The selected storage location has insufficient free space.",
+  "error.storage.relocation": "The file storage location could not be changed. The previous location was preserved."
 }

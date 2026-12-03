@@ -9,6 +9,7 @@ import { openDatabase } from "./database";
 import { createSettings } from "./settings";
 import { createIconSettings } from "./icon-settings";
 import { createCatalog } from "./catalog";
+import { relocateFiles } from "./relocation";
 import { invalidFile, layout } from "./filesystem";
 
 export function openStorage(directory: string) {
@@ -17,7 +18,7 @@ export function openStorage(directory: string) {
   try {
     const configured = settings.read(SETTING_KEYS.fileRoot);
     if (configured !== undefined && typeof configured !== "string") invalidFile();
-    const root = layout(configured ?? join(directory, STORAGE_PATHS.files), configured === undefined);
+    let root = layout(configured ?? join(directory, STORAGE_PATHS.files), configured === undefined);
     const files = createCatalog(database, () => root);
     files.recover();
     if (configured === undefined) settings.write(SETTING_KEYS.fileRoot, root);
@@ -26,6 +27,13 @@ export function openStorage(directory: string) {
       settings,
       files,
       icons: createIconSettings(settings, files),
+      fileRoot: () => root,
+      relocate(selectedParent: string) {
+        return relocateFiles(files, root, selectedParent, (destination) => {
+          settings.write(SETTING_KEYS.fileRoot, destination);
+          root = destination;
+        });
+      },
       close() {
         if (closed) return;
         database.close();

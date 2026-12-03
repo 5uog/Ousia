@@ -28,5 +28,6 @@
   "error.storage.schema": "ローカル保存データベースのスキーマ又はマイグレーション履歴が不正です。",
   "error.storage.settings": "アプリケーション設定を読み込むか保存できませんでした。",
   "error.storage.file": "ローカルファイルの確定又は整合性検証に失敗しました。",
-  "error.storage.capacity": "選択した保存先の空き容量が不足しています。"
+  "error.storage.capacity": "選択した保存先の空き容量が不足しています。",
+  "error.storage.relocation": "ファイル保存先を変更できませんでした。従前の保存先は維持されています。"
 }
