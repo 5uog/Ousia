@@ -6,7 +6,7 @@
 import { nativeImage } from "electron";
 import type { NativeImage } from "electron";
 import { DEFAULT_ICON, ICON_CROP, MAX_CUSTOM_ICON_BYTES, MAX_PNG_DATA_URL_LENGTH, PNG_DATA_URL_PREFIX, PNG_SIGNATURE } from "../../config/settings/application-icons";
-import type { ApplicationIconState, IconAnimation, IconAnimationInput, IconCommand, IconPreview } from "../../config/settings/application-icons";
+import type { ApplicationIconState, IconAnimation, IconAnimationInput, IconCommand, IconPreview, IconSnapshot } from "../../config/settings/application-icons";
 import { inspectGif } from "../../config/settings/gif";
 import { constrainCrop } from "../../config/settings/icon-crop";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
@@ -57,10 +57,11 @@ function validateAnimation(input: IconAnimationInput): IconAnimation {
   return Object.freeze({ ...input, metadata: Object.freeze(metadata), crop: Object.freeze(crop), playSidebar: input.playSidebar && metadata.frameCount > 1 });
 }
 
-export function createApplicationIcons() {
-  let state: ApplicationIconState = DEFAULT_ICON;
-  let custom: NativeImage | null = null;
-  let preview: IconPreview | null = null;
+export function createApplicationIcons(initial?: IconSnapshot, persist?: (value: IconSnapshot) => void) {
+  let state: ApplicationIconState = initial?.state ?? DEFAULT_ICON;
+  let preview: IconPreview | null = initial?.preview ?? null;
+  let custom: NativeImage | null = preview ? decodePng(preview.pngDataUrl) : null;
+  if (preview?.animation) preview = Object.freeze({ ...preview, animation: validateAnimation(preview.animation) });
 
   return {
     snapshot: () => state,
@@ -70,7 +71,9 @@ export function createApplicationIcons() {
       if (command.action === "select") {
         if (command.selection === "custom" && !custom) throw new ApplicationFailure({ id: "error.app.icon.unavailable" });
         if (state.selection === command.selection) return false;
-        state = Object.freeze({ ...state, selection: command.selection });
+        const next = Object.freeze({ ...state, selection: command.selection });
+        persist?.({ state: next, preview });
+        state = next;
         return true;
       }
       const next = decodePng(command.pngDataUrl);
@@ -80,9 +83,12 @@ export function createApplicationIcons() {
       const animation = command.animation ? validateAnimation(command.animation) : null;
       if (!animation && preview?.animation === null && preview.pngDataUrl === pngDataUrl && state.selection === "custom") return false;
       const revision = state.customRevision + 1;
+      const nextPreview = Object.freeze({ revision, pngDataUrl, animation });
+      const nextState: ApplicationIconState = Object.freeze({ selection: "custom", customRevision: revision });
+      persist?.({ state: nextState, preview: nextPreview });
       custom = next;
-      preview = Object.freeze({ revision, pngDataUrl, animation });
-      state = Object.freeze({ selection: "custom", customRevision: revision });
+      preview = nextPreview;
+      state = nextState;
       return true;
     }
   };

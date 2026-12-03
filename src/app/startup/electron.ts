@@ -60,7 +60,7 @@ async function bootstrap() {
   if (persisted !== undefined && !isAppearance(persisted)) throw new ApplicationFailure({ id: "error.storage.settings" });
   const appearance = persisted ?? { ...DEFAULT_APPEARANCE, language };
   storage.settings.write(SETTING_KEYS.appearance, appearance);
-  application = createApplication(app.getVersion(), appearance, (value) => storage.settings.write(SETTING_KEYS.appearance, value));
+  application = createApplication(app.getVersion(), appearance, (value) => storage.settings.write(SETTING_KEYS.appearance, value), storage.icons.load(), storage.icons.save);
   application.log({ id: "log.started" });
   await startDesktop(application, fail);
 }

@@ -35,6 +35,10 @@ export type ApplicationIconState = Readonly<{
   selection: IconChoice;
   customRevision: number
 }>;
+export type IconSnapshot = Readonly<{
+  state: ApplicationIconState;
+  preview: IconPreview | null
+}>;
 export type IconCommand = {
   action: "select";
   selection: IconChoice

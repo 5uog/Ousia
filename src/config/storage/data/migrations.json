@@ -4,6 +4,10 @@
     {
       "version": 1,
       "statements": ["CREATE TABLE settings (key TEXT PRIMARY KEY NOT NULL CHECK (length(key) > 0), value TEXT NOT NULL CHECK (json_valid(value)), updated_at TEXT NOT NULL) STRICT;", "CREATE TABLE file_catalog (id TEXT PRIMARY KEY NOT NULL CHECK (length(id) > 0), kind TEXT NOT NULL CHECK (length(kind) > 0), relative_path TEXT NOT NULL UNIQUE, size_bytes INTEGER NOT NULL CHECK (size_bytes >= 0), sha256 TEXT NOT NULL CHECK (length(sha256) = 64 AND sha256 NOT GLOB '*[^0-9a-f]*'), origin TEXT NOT NULL CHECK (length(origin) > 0), created_at TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('prepared', 'moved', 'committed'))) STRICT;", "CREATE TABLE pending_file_commit (file_id TEXT PRIMARY KEY NOT NULL REFERENCES file_catalog(id) ON DELETE RESTRICT, temporary_path TEXT NOT NULL UNIQUE, stage TEXT NOT NULL CHECK (stage IN ('prepared', 'moved')), updated_at TEXT NOT NULL) STRICT;", "CREATE INDEX file_catalog_state ON file_catalog(state);"]
+    },
+    {
+      "version": 2,
+      "statements": ["CREATE TABLE setting_file_reference (setting_key TEXT NOT NULL REFERENCES settings(key) ON DELETE CASCADE, role TEXT NOT NULL CHECK (length(role) > 0), file_id TEXT NOT NULL REFERENCES file_catalog(id) ON DELETE RESTRICT, PRIMARY KEY (setting_key, role)) STRICT;", "CREATE INDEX setting_file_reference_file ON setting_file_reference(file_id);", "CREATE TRIGGER setting_file_reference_insert BEFORE INSERT ON setting_file_reference WHEN (SELECT state FROM file_catalog WHERE id = NEW.file_id) IS NOT 'committed' BEGIN SELECT RAISE(ABORT, 'file_not_committed'); END;", "CREATE TRIGGER setting_file_reference_update BEFORE UPDATE ON setting_file_reference WHEN (SELECT state FROM file_catalog WHERE id = NEW.file_id) IS NOT 'committed' BEGIN SELECT RAISE(ABORT, 'file_not_committed'); END;"]
     }
   ]
 }

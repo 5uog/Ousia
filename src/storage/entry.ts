@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { SETTING_KEYS, STORAGE_PATHS } from "../config/storage/paths";
 import { openDatabase } from "./database";
 import { createSettings } from "./settings";
+import { createIconSettings } from "./icon-settings";
 import { createCatalog } from "./catalog";
 import { invalidFile, layout } from "./filesystem";
 
@@ -24,6 +25,7 @@ export function openStorage(directory: string) {
     return {
       settings,
       files,
+      icons: createIconSettings(settings, files),
       close() {
         if (closed) return;
         database.close();

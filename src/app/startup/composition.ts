@@ -5,7 +5,7 @@
 
 import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
-import type { IconCommand } from "../../config/settings/application-icons";
+import type { IconCommand, IconSnapshot } from "../../config/settings/application-icons";
 import { createApplicationIcons } from "../lifecycle/application-icons";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
@@ -16,13 +16,13 @@ import type { Level } from "../../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void) {
   let appearance: Appearance = { ...initial };
   let page: Page = DEFAULT_PAGE;
   let visible = false;
   let revision = 0;
   const stream = createEventStream();
-  const icons = createApplicationIcons();
+  const icons = createApplicationIcons(initialIcon, persistIcon);
   const unread = new Set<string>();
   const listeners = new Set<(snapshot: Snapshot) => void>();
   const reading = () => visible && page === LOG_PAGE;

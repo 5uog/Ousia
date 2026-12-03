@@ -99,6 +99,12 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     const temporary = join(base, temporary_path);
     const size_bytes = input.data.byteLength;
     const sha256 = createHash("sha256").update(input.data).digest("hex");
+    const existing = database.prepare(queries.findCommittedFile).get(input.kind, input.origin, size_bytes, sha256);
+    if (existing) {
+      const file = recordOf(existing);
+      verify(join(base, file.relative_path), file);
+      return file;
+    }
     const created_at = new Date().toISOString();
     const file: PendingFile = { id, kind: input.kind, relative_path, size_bytes, sha256, origin: input.origin, created_at, state: "prepared", temporary_path, stage: "prepared" };
     let prepared = false;
@@ -120,19 +126,26 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     }
   }
 
-  function locate(id: string): string {
+  function get(id: string): FileRecord {
     const row = database.prepare(queries.committedFile).get(id);
     if (!row) invalidFile(id);
-    const file = recordOf(row);
+    return recordOf(row);
+  }
+
+  function locate(id: string): string {
+    const file = get(id);
     const path = join(root(), file.relative_path);
     verify(path, file);
     return path;
   }
 
   function read(id: string): Buffer {
-    return readFileSync(locate(id));
+    const file = get(id);
+    const bytes = readFileSync(locate(id));
+    if (bytes.length !== file.size_bytes || createHash("sha256").update(bytes).digest("hex") !== file.sha256) invalidFile(id);
+    return bytes;
   }
 
-  return { recover, commit, locate, read, list, pending };
+  return { recover, commit, get, locate, read, list, pending };
 }
 export type Catalog = ReturnType<typeof createCatalog>;

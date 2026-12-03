@@ -19,5 +19,9 @@
   "deletePending": "DELETE FROM pending_file_commit WHERE file_id = ?",
   "abortFile": "DELETE FROM file_catalog WHERE id = ? AND state <> 'committed'",
   "committedFile": "SELECT * FROM file_catalog WHERE id = ? AND state = 'committed'",
-  "committedFiles": "SELECT * FROM file_catalog WHERE state = 'committed' ORDER BY id"
+  "committedFiles": "SELECT * FROM file_catalog WHERE state = 'committed' ORDER BY id",
+  "readReferences": "SELECT role, file_id FROM setting_file_reference WHERE setting_key = ? ORDER BY role",
+  "deleteReferences": "DELETE FROM setting_file_reference WHERE setting_key = ?",
+  "writeReference": "INSERT INTO setting_file_reference (setting_key, role, file_id) VALUES (?, ?, ?)",
+  "findCommittedFile": "SELECT * FROM file_catalog WHERE kind = ? AND origin = ? AND size_bytes = ? AND sha256 = ? AND state = 'committed' ORDER BY id LIMIT 1"
 }
