@@ -384,7 +384,8 @@ select:disabled {
 
 .application-icon-crop-hint {
   position: absolute;
-  inset: auto 10px 10px;
+  inset: auto auto 10px 10px;
+  max-width: calc(100% - 20px);
   padding: 5px 8px;
   border-radius: var(--field-radius);
   background: var(--mono-popup-glass);
