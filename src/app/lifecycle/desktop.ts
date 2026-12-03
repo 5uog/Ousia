@@ -9,6 +9,7 @@ import { pathToFileURL } from "node:url";
 import { APP_FILES, DEVELOPMENT_RESTART, ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
 import { translate } from "../../config/shared/messages/catalog";
 import { COMPOSITOR_SETTLE, SPLASH, WINDOW } from "../../config/app/window";
+import { SPLASH_DURATION } from "../../config/settings/appearance";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import type { Application } from "../startup/composition";
 import { registerIpc } from "../ipc/register";
@@ -55,9 +56,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
     opening = true;
     try {
-      startupSplash = await showSplash(icon());
+      const { showSplash: enabled, splashMinimumSeconds } = application.snapshot().appearance;
+      if (enabled) startupSplash = await showSplash(icon());
+      const minimumElapsed = startupSplash ? startupSplash.shown.then(() => delay(splashMinimumSeconds * SPLASH_DURATION.millisecondsPerSecond)) : Promise.resolve();
       if (quitting) return;
-      await openWindow(startupSplash);
+      await openWindow(startupSplash, minimumElapsed);
     } catch (error) {
       if (!quitting) throw error;
     } finally {
@@ -66,7 +69,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       opening = false;
     }
   }
-  async function openWindow(splash: Awaited<ReturnType<typeof showSplash>>) {
+  async function openWindow(splash: Awaited<ReturnType<typeof showSplash>> | undefined, minimumElapsed: Promise<void>) {
     const window = new BrowserWindow({
       ...WINDOW,
       title: PRODUCT.name,
@@ -133,13 +136,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
     try {
       const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
-      await waitForStartup(window, () => [window.loadFile(html), painted, rendererReady.promise, splash.shown]);
+      await waitForStartup(window, () => [window.loadFile(html), painted, rendererReady.promise]);
+      await minimumElapsed;
       if (!canReveal()) return;
       initialized = true;
       window.showInactive();
       await delay(COMPOSITOR_SETTLE);
       if (!canReveal()) return;
-      await Promise.all([fade(window, 0, 1, SPLASH.mainFadeIn), fade(splash.window, 1, 0, SPLASH.fadeOut)]);
+      await Promise.all([fade(window, 0, 1, SPLASH.mainFadeIn), ...(splash ? [fade(splash.window, 1, 0, SPLASH.fadeOut)] : [])]);
       if (!canReveal()) return;
       window.setOpacity(1);
       window.setSkipTaskbar(!showTaskbar);
