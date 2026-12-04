@@ -5,6 +5,7 @@
 
 import type { CONTRACT_VERSION, IPC } from "./channels";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/application-icon";
+import type { BuildInfo } from "../app/build-info";
 import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
@@ -39,6 +40,8 @@ export type Operation = Exclude<keyof typeof IPC, "changed">;
 
 export type Input = {
   clearCache: null;
+  buildInfo: null;
+  copyBuildInfo: null;
   snapshot: null;
   ready: null;
   appearance: Appearance;
@@ -61,6 +64,8 @@ export type Input = {
 
 export type Output = {
   clearCache: boolean;
+  buildInfo: BuildInfo;
+  copyBuildInfo: boolean;
   snapshot: Snapshot;
   ready: boolean;
   appearance: Snapshot;
@@ -93,6 +98,8 @@ export type ChangeEvent = {
 
 export interface DesktopApi {
   clearCache(): Promise<Result<boolean>>;
+  buildInfo(): Promise<Result<BuildInfo>>;
+  copyBuildInfo(): Promise<Result<boolean>>;
   snapshot(): Promise<Result<Snapshot>>;
   ready(): Promise<Result<boolean>>;
   setAppearance(value: Appearance): Promise<Result<Snapshot>>;

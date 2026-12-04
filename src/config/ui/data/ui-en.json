@@ -117,5 +117,22 @@
   "ui.jobs.nominal_gross": "Nominal, before tax and fees",
   "ui.debug.outline": "Show element boundaries",
   "ui.debug.grid": "Show CSS grid tracks",
-  "ui.debug.cache": "Clear browser caches"
+  "ui.debug.cache": "Clear browser caches",
+  "ui.debug.info": "Build information",
+  "ui.debug.copy": "Copy build information",
+  "ui.debug.unavailable": "Unavailable",
+  "ui.debug.info.version": "Application version",
+  "ui.debug.info.number": "Build number",
+  "ui.debug.info.commit": "Git commit",
+  "ui.debug.info.os": "OS version",
+  "ui.debug.info.model": "Device model",
+  "ui.debug.info.architecture": "Architecture",
+  "ui.debug.info.electron": "Electron",
+  "ui.debug.info.node": "Node.js",
+  "ui.debug.info.chromium": "Chromium",
+  "ui.debug.info.packaged": "Packaged build",
+  "ui.debug.info.source_dirty": "Uncommitted source changes",
+  "ui.debug.info.compiled_at": "Compilation time (UTC)",
+  "ui.debug.yes": "Yes",
+  "ui.debug.no": "No"
 }

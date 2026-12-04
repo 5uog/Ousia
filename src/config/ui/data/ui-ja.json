@@ -117,5 +117,22 @@
   "ui.jobs.nominal_gross": "名目・税費用控除前",
   "ui.debug.outline": "要素の境界線を表示",
   "ui.debug.grid": "CSSグリッドの行・列を表示",
-  "ui.debug.cache": "ブラウザーキャッシュを削除"
+  "ui.debug.cache": "ブラウザーキャッシュを削除",
+  "ui.debug.info": "ビルド情報",
+  "ui.debug.copy": "ビルド情報をコピー",
+  "ui.debug.unavailable": "取得不可",
+  "ui.debug.info.version": "アプリバージョン",
+  "ui.debug.info.number": "ビルド番号",
+  "ui.debug.info.commit": "Gitコミットハッシュ",
+  "ui.debug.info.os": "OSバージョン",
+  "ui.debug.info.model": "端末モデル",
+  "ui.debug.info.architecture": "アーキテクチャ",
+  "ui.debug.info.electron": "Electron",
+  "ui.debug.info.node": "Node.js",
+  "ui.debug.info.chromium": "Chromium",
+  "ui.debug.info.packaged": "配布ビルド",
+  "ui.debug.info.source_dirty": "未コミットのソース変更",
+  "ui.debug.info.compiled_at": "コンパイル日時（UTC）",
+  "ui.debug.yes": "はい",
+  "ui.debug.no": "いいえ"
 }

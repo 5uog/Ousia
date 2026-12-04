@@ -833,3 +833,20 @@ select:disabled {
   color: var(--debug-grid-color);
   pointer-events: none;
 }
+
+.debug-build-info {
+  display: grid;
+  gap: var(--settings-field-row-gap);
+  margin: 0;
+}
+
+.debug-build-info > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--settings-field-column-gap);
+}
+
+.debug-build-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

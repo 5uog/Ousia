@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { buildInfoRows } from "../../config/app/build-info";
+import type { BuildInfo } from "../../config/app/build-info";
 import { desktop, reportClientFailure } from "../client/transport";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
@@ -21,6 +23,37 @@ type Props = {
 export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
   const [working, setWorking] = useState(false);
   const disabled = busy || working;
+  const [info, setInfo] = useState<BuildInfo | null>(null);
+  const [infoLoading, setInfoLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    void desktop.buildInfo().then((result) => {
+      if (!active) return;
+
+      if (result.ok) setInfo(result.value);
+      setInfoLoading(false);
+    }).catch(() => {
+      reportClientFailure();
+      if (active) setInfoLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function copyInfo() {
+    setWorking(true);
+
+    try {
+      await desktop.copyBuildInfo();
+    } catch {
+      reportClientFailure();
+    } finally {
+      setWorking(false);
+    }
+  }
 
   async function clearCache() {
     setWorking(true);
@@ -44,6 +77,16 @@ export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, to
       <div className="debug-settings-options">
         <label className="setting-checkbox"><input type="checkbox" checked={debugOutline} disabled={disabled} onChange={toggleOutline} /><span>{text({ id: "ui.debug.outline" })}</span></label>
         <label className="setting-checkbox"><input type="checkbox" checked={debugGrid} disabled={disabled} onChange={toggleGrid} /><span>{text({ id: "ui.debug.grid" })}</span></label>
+      </div>
+      <div className="field">
+        <span>{text({ id: "ui.debug.info" })}</span>
+        {info ? (<dl className="debug-build-info">
+          {buildInfoRows(info, text).map(({ key, label, value }) => (<div key={key}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>))}
+        </dl>) : (<p>{text({ id: infoLoading ? "ui.loading" : "ui.debug.unavailable" })}</p>)}
+        <button className="quiet-button" type="button" disabled={disabled || !info} onClick={() => void copyInfo()}>{text({ id: "ui.debug.copy" })}</button>
       </div>
     </div>
   </section>);

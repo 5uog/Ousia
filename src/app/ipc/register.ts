@@ -16,6 +16,7 @@ import type { Storage } from "../../storage/entry";
 import type { Application } from "../startup/composition";
 import { trustedSender } from "./sender";
 import { exportLogs } from "./log-export";
+import { readBuildInfo, copyBuildInfo } from "./build-info";
 import { createIconTransfer } from "./icon-transfer";
 
 function failure(error: Message<ErrorId>): Result<never> {
@@ -76,6 +77,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     await browserSession.clearCodeCaches({});
     application.log({ id: "log.debug.cache.code" });
     return true;
+  });
+  bind("buildInfo", readBuildInfo);
+  bind("copyBuildInfo", async () => {
+    const copied = await copyBuildInfo(application.snapshot().appearance.language);
+    if (copied) application.log({ id: "log.debug.info.copied" });
+    return copied;
   });
   bind("snapshot", () => application.snapshot());
   bind("ready", () => {
