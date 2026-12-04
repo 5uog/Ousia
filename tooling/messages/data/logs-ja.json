@@ -14,7 +14,6 @@
   "tooling.pending": ["実装待ち: ", ""],
   "tooling.verified": ["検証済み: ", ""],
   "tooling.command.header": ["\n> ", "@", " ", "\n> ", "\n"],
-  "tooling.command.log": ["実行中: ", "。診断ログ: ", ""],
   "tooling.quality.step_passed": ["成功: ", ""],
   "tooling.quality.step_failed": ["失敗: ", " → ", ""],
   "tooling.quality.step_deferred": ["適用前: ", " (開始パッチ ", "、未配置: ", ")"],

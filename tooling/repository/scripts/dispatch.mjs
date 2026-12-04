@@ -31,7 +31,6 @@ async function runLoggedCommand() {
     mkdirSync(directory, { recursive: true });
     fd = openSync(path, "w");
     logAvailable = true;
-    console.log(messages.logText("tooling.command.log", name, path));
 
     if (errors.length) {
       writeLanguageErrors(fd);
@@ -65,8 +64,7 @@ async function runLoggedCommand() {
     return 1;
   }
 
-  if (status === 0) console.log(messages.logText("tooling.quality.step_passed", name));
-  else console.error(messages.logText("tooling.quality.step_failed", name, path));
+  if (status !== 0) console.error(messages.logText("tooling.quality.step_failed", name, path));
 
   return status;
 }
