@@ -1,4 +1,4 @@
 {
   "protocolVersion": "1",
-  "maxFrameBytes": 8192
+  "maxFrameBytes": 131072
 }

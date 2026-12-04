@@ -255,6 +255,42 @@ test("projection frames and stored artefacts preserve principal, interval and cu
   storage.close();
 });
 
+test("monthly projection frames retain exact observations and accept historical checkpoints", () => {
+  const id = randomUUID();
+  const monthly = {
+    ...projectionResult,
+    points: [
+    { month: 0, amount: "10000" },
+    { month: 1, amount: "11100" },
+    { month: 2, amount: "12211" }
+  ]
+  };
+  const frame = [WORKER.protocolVersion, id, "result", "projection", "JPY", "12000", "211", "0", "10000", "1", "11100", "2", "12211"];
+  assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: "result", value: monthly });
+  const invalid = [...frame];
+  invalid[9] = "2";
+  assert.throws(() => decodeEvent(JSON.stringify(invalid), id, projection));
+  const directory = fresh();
+  let storage = openStorage(directory);
+  const jobs = [projectionResult, monthly].map((result) => {
+    const job = storage.jobs.insert({ ...manifest(storage), input: projection });
+    storage.jobs.begin(job.id, randomUUID());
+    storage.jobs.progress(job.id, { processed: 2, total: 2, stage: "calculation" });
+    storage.jobs.commitResult(job.id, result);
+    return job.id;
+  });
+  storage.close();
+  storage = openStorage(directory);
+  assert.deepEqual(storage.jobs.result(jobs[0]).result, projectionResult);
+  assert.deepEqual(storage.jobs.result(jobs[1]).result, monthly);
+  storage.close();
+  const long = { ...projection, initial: "0", contribution: "1", monthlyRate: "0", months: 1200 };
+  const points = Array.from({ length: 1201 }, (_, month) => ({ month, amount: String(month) }));
+  const longFrame = JSON.stringify([WORKER.protocolVersion, id, "result", "projection", "JPY", "1200", "0", ...points.flatMap(({ month, amount }) => [String(month), amount])]);
+  assert.ok(Buffer.byteLength(longFrame) + 1 < WORKER.maxFrameBytes);
+  assert.deepEqual(decodeEvent(longFrame, id, long).value.points, points);
+});
+
 test("terminal job deletion removes only its own files and survives restart", () => {
   const directory = fresh();
   let storage = openStorage(directory);
@@ -317,23 +353,20 @@ test("native worker executes arithmetic and numerical reference contracts", asyn
     assert.deepEqual(await execute(input), result);
     const progress = [];
     const calculated = await runtime.execute(randomUUID(), projection, runtime.identity(), (value) => progress.push(value)).promise;
-    assert.deepEqual(calculated, projectionResult);
+    assert.deepEqual(calculated, {
+      ...projectionResult,
+      points: [
+      { month: 0, amount: "10000" },
+      { month: 1, amount: "11100" },
+      { month: 2, amount: "12211" }
+    ]
+    });
     assert.deepEqual(progress.map(({ processed, total }) => [processed, total]), [
       [0, 2],
       [2, 2]
     ]);
     const zero = await execute({ ...projection, monthlyRate: "0", months: 13 });
-    assert.deepEqual(zero, {
-      kind: "projection",
-      currency: "JPY",
-      contributed: "23000",
-      gain: "0",
-      points: [
-      { month: 0, amount: "10000" },
-      { month: 12, amount: "22000" },
-      { month: 13, amount: "23000" }
-    ]
-    });
+    assert.deepEqual(zero, { kind: "projection", currency: "JPY", contributed: "23000", gain: "0", points: Array.from({ length: 14 }, (_, month) => ({ month, amount: String(10000 + month * 1000) })) });
     const loss = await execute({ ...projection, monthlyRate: "-100", months: 1 });
     assert.deepEqual(loss, {
       kind: "projection",
@@ -357,7 +390,7 @@ test("native worker executes arithmetic and numerical reference contracts", asyn
     ]
     });
     const horizon = await execute({ ...projection, initial: "0", contribution: "1", monthlyRate: "0", months: 1200 });
-    assert.equal(horizon.points.length, 101);
+    assert.equal(horizon.points.length, 1201);
     assert.deepEqual(horizon.points.at(-1), { month: 1200, amount: "1200" });
     assert.deepEqual(await execute({ kind: "multiply", currency: "JPY", amount: "2.5", quantity: "1", scale: 0, rounding: "half_even" }), { kind: "money", currency: "JPY", amount: "2" });
     await assert.rejects(execute({ ...input, otherCurrency: "USD" }));

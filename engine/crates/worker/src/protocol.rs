@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 pub const VERSION: &str = "1";
-pub const MAX_FRAME: u64 = 8192;
+pub const MAX_FRAME: u64 = 131072;
 
 // The wire grammar is a JSON array of canonical ASCII strings. All tokens are
 // identifiers or decimal literals, so escaping and arbitrary JSON objects are excluded.

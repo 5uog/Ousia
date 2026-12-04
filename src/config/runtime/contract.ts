@@ -9,7 +9,7 @@ import layout from "./data/layout.json";
 export const WORKER = Object.freeze({ ...protocol, ...layout });
 export const ROUNDING_MODES = ["half_even", "toward_zero", "floor", "ceiling"] as const;
 export type Rounding = (typeof ROUNDING_MODES)[number];
-export const PROJECTION = Object.freeze({ minimumMonths: 1, maximumMonths: 1200, checkpointInterval: 12, maximumScale: 18, maximumRateScale: 16 });
+export const PROJECTION = Object.freeze({ minimumMonths: 1, maximumMonths: 1200, legacyCheckpointInterval: 12, maximumScale: 18, maximumRateScale: 16 });
 export type ProjectionInput = Readonly<{
   kind: "projection";
   currency: string;

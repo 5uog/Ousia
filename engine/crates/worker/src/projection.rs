@@ -4,7 +4,7 @@
 use ousia_domain::{Currency, Decimal, Rounding};
 
 const MAX_MONTHS: u32 = 1200;
-const CHECKPOINT_INTERVAL: u32 = 12;
+const PROGRESS_INTERVAL: u32 = 12;
 
 pub fn calculate(fields: &[&str], mut progress: impl FnMut(u32, u32) -> Result<(), &'static str>) -> Result<Vec<String>, &'static str> {
   let [currency, initial, contribution, rate, months, scale] = fields else {
@@ -37,8 +37,8 @@ pub fn calculate(fields: &[&str], mut progress: impl FnMut(u32, u32) -> Result<(
   for month in 1..=months {
     balance = balance.checked_mul(factor, scale, Rounding::HalfEven).and_then(|value| value.checked_add(contribution)).map_err(|error| error.code())?;
     contributed = contributed.checked_add(contribution).map_err(|error| error.code())?;
-    if month % CHECKPOINT_INTERVAL == 0 || month == months {
-      series.extend([month.to_string(), balance.to_string()]);
+    series.extend([month.to_string(), balance.to_string()]);
+    if month % PROGRESS_INTERVAL == 0 || month == months {
       progress(month, months)?;
     }
   }

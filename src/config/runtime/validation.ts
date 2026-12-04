@@ -37,7 +37,7 @@ function finitePositive(value: unknown): value is string {
 }
 export function isCalculationResult(value: unknown): value is CalculationResult {
   if (exactRecord(value, ["kind", "currency", "contributed", "gain", "points"])) {
-    return value.kind === "projection" && isCurrency(value.currency) && nonnegativeDecimal(value.contributed) && isDecimal(value.gain) && Array.isArray(value.points) && value.points.length >= 2 && value.points.length <= Math.ceil(PROJECTION.maximumMonths / PROJECTION.checkpointInterval) + 1 && value.points.every((point: unknown) => exactRecord(point, ["month", "amount"]) && isNonnegativeInteger(point.month) && point.month <= PROJECTION.maximumMonths && nonnegativeDecimal(point.amount));
+    return value.kind === "projection" && isCurrency(value.currency) && nonnegativeDecimal(value.contributed) && isDecimal(value.gain) && Array.isArray(value.points) && value.points.length >= 2 && value.points.length <= PROJECTION.maximumMonths + 1 && value.points.every((point: unknown) => exactRecord(point, ["month", "amount"]) && isNonnegativeInteger(point.month) && point.month <= PROJECTION.maximumMonths && nonnegativeDecimal(point.amount));
   }
   if (exactRecord(value, ["kind", "currency", "amount"])) return value.kind === "money" && isCurrency(value.currency) && isDecimal(value.amount);
   return exactRecord(value, ["kind", "expectedPrice", "thirdPeriodVariance"]) && value.kind === "reference" && finitePositive(value.expectedPrice) && finitePositive(value.thirdPeriodVariance);
@@ -47,7 +47,8 @@ export function matchesCalculationResult(input: CalculationInput, result: Calcul
   if (input.kind !== "projection") return result.kind === "money" && result.currency === input.currency;
   if (result.kind !== "projection" || result.currency !== input.currency) return false;
   const { points, contributed, gain } = result;
-  const months = Array.from({ length: Math.ceil(input.months / PROJECTION.checkpointInterval) + 1 }, (_, index) => Math.min(index * PROJECTION.checkpointInterval, input.months));
+  const interval = points.length === input.months + 1 ? 1 : PROJECTION.legacyCheckpointInterval;
+  const months = Array.from({ length: Math.ceil(input.months / interval) + 1 }, (_, index) => Math.min(index * interval, input.months));
   const first = points[0], last = points.at(-1);
   if (!first || !last || points.length !== months.length || points.some((point, index) => point.month !== months[index] || decimalScale(point.amount) !== input.scale) || decimalScale(contributed) !== input.scale || decimalScale(gain) !== input.scale) return false;
   const principal = scaledInteger(input.initial, input.scale), deposits = scaledInteger(input.contribution, input.scale) * BigInt(input.months);
