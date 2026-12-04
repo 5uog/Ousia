@@ -1,9 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
+const ABSOLUTE_TOLERANCE: f64 = 1e-12;
+const RELATIVE_TOLERANCE: f64 = 1e-10;
+const MIXTURE_SAMPLE_COUNT: usize = 200_000;
+const MIXTURE_SEED: u64 = 0x5a17_12d4;
+const MIXTURE_TOLERANCE: f64 = 0.01;
+
 fn close(actual: f64, expected: f64) {
   assert!(
-    actual.is_finite() && (actual - expected).abs() <= 1e-12_f64.max(expected.abs() * 1e-10),
+    actual.is_finite() && (actual - expected).abs() <= ABSOLUTE_TOLERANCE.max(expected.abs() * RELATIVE_TOLERANCE),
     "{actual} != {expected}"
   );
 }
@@ -51,10 +57,9 @@ fn verify_mixture() {
   let exact: [f64; 8] = std::array::from_fn(weight);
   let normalizer: f64 = exact.iter().sum();
   let mut totals = [0.0; 8];
-  let mut state = 0x5a17_12d4_u64;
-  let n = 200_000;
+  let mut state = MIXTURE_SEED;
 
-  for _ in 0..n {
+  for _ in 0..MIXTURE_SAMPLE_COUNT {
     state ^= state << 13;
     state ^= state >> 7;
     state ^= state << 17;
@@ -64,7 +69,7 @@ fn verify_mixture() {
 
   let total: f64 = totals.iter().sum();
   for (sample, expected) in totals.iter().zip(exact.iter()) {
-    assert!((sample / total - expected / normalizer).abs() < 0.01);
+    assert!((sample / total - expected / normalizer).abs() < MIXTURE_TOLERANCE);
   }
 
   let posterior = [0.25_f64, 0.75];
