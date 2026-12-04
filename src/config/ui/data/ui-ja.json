@@ -117,6 +117,5 @@
   "ui.jobs.nominal_gross": "名目・税費用控除前",
   "ui.debug.outline": "要素の境界線を表示",
   "ui.debug.grid": "CSSグリッドの行・列を表示",
-  "ui.debug.cache": "ブラウザーキャッシュを削除",
-  "ui.debug.cache.done": "ブラウザーキャッシュを削除しました。"
+  "ui.debug.cache": "ブラウザーキャッシュを削除"
 }

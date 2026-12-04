@@ -117,6 +117,5 @@
   "ui.jobs.nominal_gross": "Nominal, before tax and fees",
   "ui.debug.outline": "Show element boundaries",
   "ui.debug.grid": "Show CSS grid tracks",
-  "ui.debug.cache": "Clear browser caches",
-  "ui.debug.cache.done": "Browser caches cleared."
+  "ui.debug.cache": "Clear browser caches"
 }

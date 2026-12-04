@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { desktop } from "../client/transport";
+import { desktop, reportClientFailure } from "../client/transport";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
 
@@ -20,22 +20,15 @@ type Props = {
 
 export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
   const [working, setWorking] = useState(false);
-  const [status, setStatus] = useState<Message | null>(null);
-  const [failed, setFailed] = useState(false);
   const disabled = busy || working;
 
   async function clearCache() {
     setWorking(true);
-    setStatus(null);
-    setFailed(false);
 
     try {
-      const result = await desktop.clearCache();
-      setFailed(!result.ok);
-      setStatus(result.ok ? { id: "ui.debug.cache.done" } : result.error);
+      await desktop.clearCache();
     } catch {
-      setFailed(true);
-      setStatus({ id: "error.request.failed" });
+      reportClientFailure();
     } finally {
       setWorking(false);
     }
@@ -52,7 +45,6 @@ export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, to
         <label className="setting-checkbox"><input type="checkbox" checked={debugOutline} disabled={disabled} onChange={toggleOutline} /><span>{text({ id: "ui.debug.outline" })}</span></label>
         <label className="setting-checkbox"><input type="checkbox" checked={debugGrid} disabled={disabled} onChange={toggleGrid} /><span>{text({ id: "ui.debug.grid" })}</span></label>
       </div>
-      {status && (<p role={failed ? "alert" : "status"}>{text(status)}</p>)}
     </div>
   </section>);
 }
