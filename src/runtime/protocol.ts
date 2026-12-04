@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { WORKER, WORKER_ERRORS } from "../config/runtime/contract";
+import { WORKER, WORKER_ERRORS, WORKER_FIELDS } from "../config/runtime/contract";
 import type { CalculationInput, CalculationResult, WorkerErrorCode, WorkerProgress } from "../config/runtime/contract";
 import { isCalculationResult, isWorkerProgress, matchesCalculationResult } from "../config/runtime/validation";
 import { ApplicationFailure } from "../config/shared/messages/failure";
@@ -40,22 +40,22 @@ export function decodeEvent(line: string, requestId: string, input: CalculationI
   const [version, id, kind, ...values] = parsed as string[];
   if (version !== WORKER.protocolVersion || id !== requestId) invalid();
 
-  if (kind === "error" && values.length === 1) {
+  if (kind === "error" && values.length === WORKER_FIELDS.error) {
     const code = WORKER_ERRORS.find((value) => value === values[0]);
     if (code) return { kind, code };
   }
 
-  if (kind === "progress" && values.length === 3) {
+  if (kind === "progress" && values.length === WORKER_FIELDS.progress) {
     const [processed, total, stage] = values;
     if (!processed || !/^(?:0|[1-9][0-9]*)$/u.test(processed) || (total !== "unknown" && (!total || !/^[1-9][0-9]*$/u.test(total)))) invalid();
     const value = { processed: Number(processed), total: total === "unknown" ? null : Number(total), stage };
     if (isWorkerProgress(value) && (input.kind !== "projection" || value.total === input.months)) return { kind, value };
   }
 
-  if (kind === "result" && values[0] === "projection" && values.length >= 8 && values.length % 2 === 0) {
+  if (kind === "result" && values[0] === "projection" && values.length >= WORKER_FIELDS.projectionHeader + WORKER_FIELDS.minimumProjectionPoints * WORKER_FIELDS.projectionPoint && (values.length - WORKER_FIELDS.projectionHeader) % WORKER_FIELDS.projectionPoint === 0) {
     const [, currency, contributed, gain, ...series] = values;
     const points = [];
-    for (let index = 0; index < series.length; index += 2) {
+    for (let index = 0; index < series.length; index += WORKER_FIELDS.projectionPoint) {
       const month = series[index];
       if (month === undefined || !/^(?:0|[1-9][0-9]*)$/u.test(month)) invalid();
       points.push({ month: Number(month), amount: series[index + 1] });
@@ -66,7 +66,7 @@ export function decodeEvent(line: string, requestId: string, input: CalculationI
     return invalid();
   }
 
-  if (kind === "result" && values.length === 3) {
+  if (kind === "result" && values.length === WORKER_FIELDS.scalarResult) {
     const [type, first, second] = values;
     const value = type === "money" ? { kind: type, currency: first, amount: second } : { kind: type, expectedPrice: first, thirdPeriodVariance: second };
     if (isCalculationResult(value) && matchesCalculationResult(input, value)) return { kind, value };

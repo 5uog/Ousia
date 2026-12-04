@@ -4,6 +4,9 @@
 pub const VERSION: &str = "1";
 pub const MAX_FRAME: u64 = 131072;
 
+const UUID_LENGTH: usize = 36;
+const UUID_SEPARATOR_POSITIONS: [usize; 4] = [8, 13, 18, 23];
+
 // The wire grammar is a JSON array of canonical ASCII strings. All tokens are
 // identifiers or decimal literals, so escaping and arbitrary JSON objects are excluded.
 fn token(value: &str) -> bool {
@@ -48,9 +51,9 @@ pub fn encode(fields: &[&str]) -> String {
 }
 
 pub fn valid_id(id: &str) -> bool {
-  id.len() == 36
+  id.len() == UUID_LENGTH
     && id.bytes().enumerate().all(|(index, byte)| {
-      if [8, 13, 18, 23].contains(&index) {
+      if UUID_SEPARATOR_POSITIONS.contains(&index) {
         byte == b'-'
       } else {
         byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()

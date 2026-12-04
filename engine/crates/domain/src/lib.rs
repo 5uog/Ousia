@@ -4,5 +4,5 @@
 mod decimal;
 mod values;
 
-pub use decimal::{Decimal, DecimalError, Rounding};
+pub use decimal::{MAX_SCALE, Decimal, DecimalError, Rounding};
 pub use values::{Currency, Date, KnownValue, Money, Quantity};

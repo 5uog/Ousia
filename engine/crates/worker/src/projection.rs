@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use ousia_domain::{Currency, Decimal, Rounding};
+use ousia_domain::{Currency, Decimal, MAX_SCALE, Rounding};
 
 const MAX_MONTHS: u32 = 1200;
 const PROGRESS_INTERVAL: u32 = 12;
+const MAX_RATE_SCALE: u32 = MAX_SCALE - 2;
 
 pub fn calculate(
   fields: &[&str],
@@ -16,7 +17,7 @@ pub fn calculate(
   let currency = Currency::new(currency).map_err(|error| error.code())?;
   let months = months.parse::<u32>().map_err(|_| "invalid_decimal")?;
   let scale = scale.parse::<u32>().map_err(|_| "invalid_decimal")?;
-  if !(1..=MAX_MONTHS).contains(&months) || scale > 18 {
+  if !(1..=MAX_MONTHS).contains(&months) || scale > MAX_SCALE {
     return Err("invalid_decimal");
   }
 
@@ -28,7 +29,7 @@ pub fn calculate(
     || contribution.is_negative()
     || initial.scale() > scale
     || contribution.scale() > scale
-    || rate.scale() > 16
+    || rate.scale() > MAX_RATE_SCALE
   {
     return Err("invalid_decimal");
   }
