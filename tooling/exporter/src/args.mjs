@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_TARGET, DEFAULT_EXPORT_OPTIONS, EXPORT_TARGETS, EXPORT_FORMATS, EXPORT_LANGUAGES, EXPORT_EXCLUDE_KINDS } from "../config/options.mjs";
+import { DEFAULT_TARGET, DEFAULT_EXPORT_OPTIONS, EXPORT_TARGETS, EXPORT_FORMATS, EXPORT_LANGUAGES } from "../config/options.mjs";
 import languageConfig from "../../messages/config/language.cjs";
+import { parseExcludeRules } from "./exclusions.mjs";
 import { exportIssue } from "./help.mjs";
 
 function readOptionValue(argv, index, optionName, parsed) {
@@ -140,62 +141,6 @@ export function parseExportArgs(argv = []) {
 
 const FORMATS = new Set(EXPORT_FORMATS);
 const LANGUAGES = new Set(EXPORT_LANGUAGES);
-const EXCLUDE_KINDS = new Set(EXPORT_EXCLUDE_KINDS);
-
-function normalizePathValue(value) {
-  return String(value || "").trim().replace(/\\/g, "/").replace(/^\.\//u, "").replace(/\/+/g, "/").replace(/\/$/u, "");
-}
-
-function normalizeExtensionValue(value) {
-  const normalized = String(value || "").trim().toLowerCase();
-
-  if (!normalized) return "";
-  return normalized.startsWith(".") ? normalized : `.${normalized}`;
-}
-
-function parseExcludeRules(rawRule, errors) {
-  const raw = String(rawRule || "").trim();
-  const separatorIndex = raw.indexOf(":");
-
-  if (separatorIndex <= 0) {
-    errors.push(exportIssue("excludeSyntax", raw));
-    return [];
-  }
-
-  const kind = raw.slice(0, separatorIndex).trim().toLowerCase();
-  const rawValue = raw.slice(separatorIndex + 1).trim();
-
-  if (!EXCLUDE_KINDS.has(kind)) {
-    errors.push(exportIssue("unknownExcludeKind", kind));
-    return [];
-  }
-
-  if (!rawValue) {
-    errors.push(exportIssue("emptyExcludeValue", kind));
-    return [];
-  }
-
-  const rules = [];
-  const seen = new Set();
-
-  for (const rawPart of rawValue.split(",")) {
-    const value = kind === "ext" ? normalizeExtensionValue(rawPart) : normalizePathValue(rawPart);
-
-    if (!value) {
-      errors.push(exportIssue("emptyExcludeValue", kind));
-      continue;
-    }
-
-    const key = `${kind}:${value}`;
-    if (seen.has(key)) continue;
-
-    seen.add(key);
-    rules.push(Object.freeze({ kind, value, raw: key }));
-  }
-
-  return rules;
-}
-
 export function validateExportArgs(parsed) {
   const errors = [...parsed.errors];
 

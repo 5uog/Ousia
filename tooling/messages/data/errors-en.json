@@ -108,5 +108,8 @@
   "tooling.messages.arguments": ["Incorrect diagnostic argument count at ", ": ", ""],
   "tooling.format.json.invalid": ["Invalid JSON in ", ": ", ""],
   "tooling.format.json.syntax": ["JSON token sequence changed: ", ""],
-  "tooling.format.json.layout": ["JSON layout differs: ", ""]
+  "tooling.format.json.layout": ["JSON layout differs: ", ""],
+  "tooling.export.read_directory": ["Cannot read export directory ", ": ", ""],
+  "tooling.export.read_file": ["Cannot read export file ", ": ", ""],
+  "tooling.export.write_failed": ["Cannot write export output ", ": ", ""]
 }

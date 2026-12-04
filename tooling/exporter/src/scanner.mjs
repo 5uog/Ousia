@@ -4,11 +4,12 @@
  */
 
 import { relative, resolve } from "node:path";
-import { readdirSync, statSync, readFileSync } from "node:fs";
-import { TextDecoder } from "node:util";
+import { readdirSync, statSync } from "node:fs";
+import { formatExportDiagnostic } from "./help.mjs";
+import { readExportSource } from "./source-file.mjs";
 import { containsSecret } from "../../repository/src/secrets.mjs";
 import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
-import { normalizePath, shouldExcludeDirectory, shouldExcludeFile, shouldRenderAsBinaryFile } from "../../repository/src/file-policy.mjs";
+import { normalizePath, shouldExcludeDirectory, shouldExcludeFile } from "../../repository/src/file-policy.mjs";
 
 export function scanExportFiles(root, targetDirectory, options) {
   const policy = { ...options, excludedFileNames: GENERATED_EXPORT_FILE_NAMES };
@@ -23,7 +24,7 @@ export function scanExportFiles(root, targetDirectory, options) {
     try {
       entries = readdirSync(current, { withFileTypes: true });
     } catch (error) {
-      if (options.failOnUnreadable) throw error;
+      if (options.failOnUnreadable) throw new Error(formatExportDiagnostic("tooling.export.read_directory", [current, error instanceof Error ? error.message : String(error)], options.language), { cause: error });
       continue;
     }
 
@@ -51,20 +52,12 @@ export function scanExportFiles(root, targetDirectory, options) {
 
       try {
         const stat = statSync(absolutePath);
-        let binary = shouldRenderAsBinaryFile(absolutePath, stat.size);
-        let text = null;
-        if (!binary) {
-          const bytes = readFileSync(absolutePath);
-          try {
-            text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-          } catch {
-            binary = true;
-          }
-          if (text !== null && containsSecret(text)) continue;
-        }
+        const text = readExportSource(absolutePath, stat.size);
+        const binary = text === null;
+        if (text !== null && containsSecret(text)) continue;
         files.push(Object.freeze({ absolutePath, relativePath, sizeBytes: stat.size, binary, text }));
       } catch (error) {
-        if (options.failOnUnreadable) throw error;
+        if (options.failOnUnreadable) throw new Error(formatExportDiagnostic("tooling.export.read_file", [absolutePath, error instanceof Error ? error.message : String(error)], options.language), { cause: error });
       }
     }
   }

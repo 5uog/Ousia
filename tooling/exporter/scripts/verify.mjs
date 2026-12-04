@@ -7,12 +7,12 @@ import "../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { readFileSync, rmSync, statSync } from "node:fs";
-import { TextDecoder } from "node:util";
+import { readExportSource } from "../src/source-file.mjs";
 import { containsSecret } from "../../repository/src/secrets.mjs";
 import { basename, join } from "node:path";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { collectFiles, relativeToProject } from "../../repository/src/files.mjs";
-import { shouldExcludeFile, shouldRenderAsBinaryFile } from "../../repository/src/file-policy.mjs";
+import { shouldExcludeFile } from "../../repository/src/file-policy.mjs";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
 import { run } from "../../repository/src/process.mjs";
@@ -30,14 +30,7 @@ try {
     excludeRules: [],
     excludedFileNames: GENERATED_EXPORT_FILE_NAMES
   };
-  function decoded(path) {
-    if (shouldRenderAsBinaryFile(path, statSync(path).size)) return null;
-    try {
-      return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(path));
-    } catch {
-      return null;
-    }
-  }
+  const decoded = (path) => readExportSource(path, statSync(path).size);
   const expected = new Map(collectFiles(["."], (path) => {
     if (shouldExcludeFile(basename(path), relativeToProject(path), policy)) return false;
     const value = decoded(path);

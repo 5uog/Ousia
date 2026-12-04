@@ -23,20 +23,24 @@ export async function writeExportOutput(outputPath, content, options) {
     throw new Error(formatExportDiagnostic("outputExists", [resolved], options.language));
   }
 
-  await mkdir(dirname(resolved), { recursive: true });
   const temporary = `${resolved}.${randomUUID()}.tmp`;
   try {
-    const handle = await open(temporary, "wx");
+    await mkdir(dirname(resolved), { recursive: true });
     try {
-      await handle.writeFile(content, "utf8");
-      await handle.sync();
+      const handle = await open(temporary, "wx");
+      try {
+        await handle.writeFile(content, "utf8");
+        await handle.sync();
+      } finally {
+        await handle.close();
+      }
+      if (options.overwrite) await rename(temporary, resolved);
+      else await link(temporary, resolved);
     } finally {
-      await handle.close();
+      await rm(temporary, { force: true });
     }
-    if (options.overwrite) await rename(temporary, resolved);
-    else await link(temporary, resolved);
-  } finally {
-    await rm(temporary, { force: true });
+  } catch (error) {
+    throw new Error(formatExportDiagnostic("tooling.export.write_failed", [resolved, error instanceof Error ? error.message : String(error)], options.language), { cause: error });
   }
   console.log(formatExportDiagnostic("exportWritten", [resolved], options.language));
 }
