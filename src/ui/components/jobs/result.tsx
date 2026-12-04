@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobArtifact, JobRecord } from "../../../config/jobs/contract";
 import type { Language } from "../../../config/settings/appearance";
 import type { Message } from "../../../config/shared/messages/types";
@@ -13,10 +14,12 @@ import { formatDecimal, ProjectionResult } from "./projection-result";
 
 type Props = {
   job: JobRecord;
+  cancelling: boolean;
+  cancel: (id: string) => void;
   language: Language;
   text: (message: Message) => string
 };
-export function JobResult({ job, language, text }: Props) {
+export function JobResult({ job, cancelling, cancel, language, text }: Props) {
   const [artifact, setArtifact] = useState<JobArtifact | null>(null);
   const [error, setError] = useState<Message | null>(null);
   const [reload, setReload] = useState(0);
@@ -47,6 +50,10 @@ export function JobResult({ job, language, text }: Props) {
       <div><dt>{text({ id: "ui.jobs.monthly_rate" })}</dt><dd>{formatDecimal(input.monthlyRate, language)}{"%"}</dd></div>
       <div><dt>{text({ id: "ui.jobs.months" })}</dt><dd>{input.months}</dd></div>
     </dl>}
+    {isActiveJob(job.state) && <>
+      {job.state !== "queued" && <div className="calculation-progress"><progress className="runtime-progress" aria-label={text({ id: "ui.jobs.progress" })} max={job.progress?.total ?? 1} value={job.progress?.total === null || !job.progress ? undefined : job.progress.processed} /><span>{job.progress?.total === null || !job.progress ? text({ id: "ui.jobs.stage.calculation" }) : `${job.progress.processed} / ${job.progress.total}`}</span></div>}
+      <div className="settings-actions"><button className="quiet-button" type="button" disabled={job.state === "cancel_requested" || cancelling} onClick={() => cancel(job.id)}>{text({ id: "ui.cancel" })}</button></div>
+    </>}
     {job.error && <p className="calculation-error" role="alert">{text({ id: job.error })}</p>}
     {job.state === "completed" && !result && !error && <p role="status" className="calculation-empty">{text({ id: "ui.loading" })}</p>}
     {error && <div role="alert" className="calculation-error"><p>{text(error)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></div>}

@@ -95,11 +95,11 @@ export function JobsPage({ revision, language, text }: {
         </div>
         <section className="calculation-panel calculation-right">
           <h3>{text({ id: "ui.jobs.result" })}</h3>
-          {selected ? <JobResult key={selected.id} job={selected} language={language} text={text} /> : <p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p>}
+          {selected ? <JobResult key={selected.id} job={selected} cancelling={cancelling.includes(selected.id)} cancel={(id) => void cancel(id)} language={language} text={text} /> : <p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p>}
         </section>
       </div>
       {loadError && <section className="settings-section calculation-error" role="alert"><p>{text(loadError)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></section>}
-      {!loading && <JobHistory jobs={jobs} selected={selection} cancelling={cancelling} language={language} text={text} select={setSelection} cancel={(id) => void cancel(id)} />}
+      {!loading && <JobHistory jobs={jobs} selected={selection} language={language} text={text} select={setSelection} />}
     </div>
   </section>);
 }

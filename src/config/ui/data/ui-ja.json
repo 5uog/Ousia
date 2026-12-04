@@ -107,8 +107,6 @@
   "ui.jobs.principal": "累積元本",
   "ui.jobs.gain": "運用損益",
   "ui.jobs.trajectory": "資産推移",
-  "ui.jobs.queue": "実行キュー",
-  "ui.jobs.queue_empty": "待機・実行中の計算はありません",
   "ui.jobs.no_result": "計算結果はありません",
   "ui.jobs.expected_price": "期待価格",
   "ui.jobs.variance": "第3期の期待分散",

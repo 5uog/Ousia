@@ -107,8 +107,6 @@
   "ui.jobs.principal": "Contributed principal",
   "ui.jobs.gain": "Investment gain / loss",
   "ui.jobs.trajectory": "Asset trajectory",
-  "ui.jobs.queue": "Execution queue",
-  "ui.jobs.queue_empty": "No queued or running calculations",
   "ui.jobs.no_result": "No calculation result",
   "ui.jobs.expected_price": "Expected price",
   "ui.jobs.variance": "Third-period expected variance",
