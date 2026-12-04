@@ -29,7 +29,7 @@ export function CalculationDiagnostics({ text, busy, submit }: Props) {
       event.preventDefault();
       void submit(input);
     }}>
-      <fieldset className="field-grid" disabled={busy}>
+      <fieldset className="field-grid diagnostic-fields" data-kind={kind} disabled={busy}>
         <label className="field"><span>{text({ id: "ui.jobs.operation" })}</span><select value={kind} onChange={(event) => {
           const value = event.target.value;
           if (value === "add" || value === "multiply" || value === "reference") setKind(value);
@@ -40,7 +40,7 @@ export function CalculationDiagnostics({ text, busy, submit }: Props) {
         </>)}
         {kind === "add" && (<>
           <label className="field"><span>{text({ id: "ui.jobs.other_currency" })}</span><input type="text" value={otherCurrency} onChange={(event) => setOtherCurrency(event.target.value.toUpperCase())} /></label>
-          <div className="field calculation-action-field"><label htmlFor="diagnosticOtherAmount">{text({ id: "ui.jobs.other_amount" })}</label><div className="field-action-row"><input id="diagnosticOtherAmount" type="text" inputMode="decimal" value={otherAmount} onChange={(event) => setOtherAmount(event.target.value)} /><button className="quiet-button" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div></div>
+          <div className="field"><label htmlFor="diagnosticOtherAmount">{text({ id: "ui.jobs.other_amount" })}</label><input id="diagnosticOtherAmount" type="text" inputMode="decimal" value={otherAmount} onChange={(event) => setOtherAmount(event.target.value)} /></div>
         </>)}
         {kind === "multiply" && (<>
           <label className="field"><span>{text({ id: "ui.jobs.quantity" })}</span><input type="text" inputMode="decimal" value={quantity} onChange={(event) => setQuantity(event.target.value)} /></label>
@@ -48,10 +48,10 @@ export function CalculationDiagnostics({ text, busy, submit }: Props) {
             const value = ROUNDING_MODES.find((mode) => mode === event.target.value);
             if (value) setRounding(value);
           }}>{ROUNDING_MODES.map((mode) => (<option key={mode} value={mode}>{text({ id: `ui.jobs.rounding.${mode}` })}</option>))}</select></label>
-          <div className="field calculation-action-field"><label htmlFor="diagnosticScale">{text({ id: "ui.jobs.scale" })}</label><div className="field-action-row"><input id="diagnosticScale" type="number" min={0} max={18} step={1} value={scale} onChange={(event) => setScale(event.target.value)} /><button className="quiet-button" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div></div>
+          <div className="field"><label htmlFor="diagnosticScale">{text({ id: "ui.jobs.scale" })}</label><input id="diagnosticScale" type="number" min={0} max={18} step={1} value={scale} onChange={(event) => setScale(event.target.value)} /></div>
         </>)}
+        <button className="quiet-button" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button>
       </fieldset>
-      {kind === "reference" && <div className="settings-actions"><button className="quiet-button" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div>}
     </form>
   </details>);
 }

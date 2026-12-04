@@ -26,11 +26,11 @@
 
 .calculation-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 1fr);
   padding: 0;
 }
 
-.calculation-left {
+.calculation-inputs {
   min-width: 0;
   display: grid;
   align-content: start;
@@ -46,8 +46,8 @@
   overflow-wrap: anywhere;
 }
 
-.calculation-right {
-  border-inline-start: 1px solid var(--settings-glass-edge);
+.calculation-results {
+  border-block-start: 1px solid var(--settings-glass-edge);
 }
 
 .calculation-form {
@@ -63,21 +63,24 @@
   min-width: 0;
 }
 
-.calculation-fields,
-.calculation-diagnostics .field-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+.calculation-form .calculation-fields,
+.calculation-diagnostics .diagnostic-fields {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calculation-diagnostics .diagnostic-fields[data-kind="add"] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.calculation-diagnostics .diagnostic-fields[data-kind="reference"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .calculation-fields > .field,
 .calculation-fields > .field:nth-child(-n+2),
-.calculation-diagnostics .field-grid > .field,
-.calculation-diagnostics .field-grid > .field:nth-child(-n+2) {
+.diagnostic-fields > .field,
+.diagnostic-fields > .field:nth-child(-n+2) {
   grid-column: auto;
-}
-
-.calculation-fields > .calculation-action-field,
-.calculation-diagnostics .field-grid > .calculation-action-field {
-  grid-column: 1 / -1;
 }
 
 .calculation-submit {
@@ -91,7 +94,7 @@
   font-size: 11px;
 }
 
-.calculation-left > .calculation-diagnostics {
+.calculation-inputs > .calculation-diagnostics {
   padding: 12px 20px;
   border-block-start: 1px solid var(--settings-glass-edge);
 }
@@ -122,7 +125,7 @@
   overflow-wrap: anywhere;
 }
 
-.calculation-left > .calculation-error {
+.calculation-inputs > .calculation-error {
   padding: 0 20px 14px;
 }
 
@@ -371,15 +374,10 @@
 }
 
 @container workspace (max-width: 760px) {
-  .calculation-layout,
   .calculation-history {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .calculation-right {
-    border-inline-start: 0;
-    border-block-start: 1px solid var(--settings-glass-edge);
-  }
 }
 
 .runtime-progress {
