@@ -800,3 +800,26 @@ select:disabled {
   pointer-events: auto;
   backdrop-filter: blur(24px) saturate(150%);
 }
+
+.debug-settings-body,
+.debug-settings-actions,
+.debug-settings-options {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--settings-field-row-gap);
+}
+
+.debug-settings-actions,
+.debug-settings-options {
+  gap: var(--settings-action-gap);
+}
+
+.debug-settings-options {
+  grid-auto-rows: 1fr;
+}
+
+.debug-settings-actions > .quiet-button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
