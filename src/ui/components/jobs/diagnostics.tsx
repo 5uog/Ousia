@@ -50,7 +50,7 @@ export function CalculationDiagnostics({ text, busy, submit }: Props) {
           }}>{ROUNDING_MODES.map((mode) => (<option key={mode} value={mode}>{text({ id: `ui.jobs.rounding.${mode}` })}</option>))}</select></label>
           <div className="field"><label htmlFor="diagnosticScale">{text({ id: "ui.jobs.scale" })}</label><input id="diagnosticScale" type="number" min={0} max={18} step={1} value={scale} onChange={(event) => setScale(event.target.value)} /></div>
         </>)}
-        <button className="quiet-button" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button>
+        <div className="field calculation-action"><span aria-hidden="true">{text({ id: "ui.jobs.submit" })}</span><button className="quiet-button calculation-submit" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div>
       </fieldset>
     </form>
   </section>);

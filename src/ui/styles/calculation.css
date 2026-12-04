@@ -80,12 +80,13 @@
   container: calculation-form / inline-size;
 }
 
-.calculation-fields > .quiet-button,
-.diagnostic-fields > .quiet-button {
+.calculation-fields > .field.calculation-action,
+.diagnostic-fields > .field.calculation-action {
   grid-column: 1 / -1;
-  min-width: 0;
-  height: var(--control-height);
-  white-space: nowrap;
+}
+
+.calculation-action > span {
+  visibility: hidden;
 }
 
 @container calculation-form (min-width: 360px) {
@@ -94,9 +95,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .diagnostic-fields[data-kind="add"] > .quiet-button,
-  .diagnostic-fields[data-kind="reference"] > .quiet-button {
+  .diagnostic-fields[data-kind="add"] > .field.calculation-action,
+  .diagnostic-fields[data-kind="reference"] > .field.calculation-action {
     grid-column: auto;
+  }
+
+  .diagnostic-fields[data-kind="add"] > .calculation-action > span,
+  .diagnostic-fields[data-kind="reference"] > .calculation-action > span {
+    display: none;
   }
 }
 
@@ -106,15 +112,20 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .calculation-fields > .quiet-button,
-  .diagnostic-fields[data-kind="multiply"] > .quiet-button,
-  .diagnostic-fields[data-kind="reference"] > .quiet-button,
+  .calculation-fields > .field.calculation-action,
+  .diagnostic-fields[data-kind="multiply"] > .field.calculation-action,
+  .diagnostic-fields[data-kind="reference"] > .field.calculation-action,
   .diagnostic-fields[data-kind="reference"] > .field:nth-child(-n+2) {
     grid-column: span 2;
   }
 
-  .diagnostic-fields[data-kind="add"] > .quiet-button {
+  .diagnostic-fields[data-kind="add"] > .field.calculation-action {
     grid-column: span 3;
+  }
+
+  .calculation-fields > .calculation-action > span,
+  .diagnostic-fields > .calculation-action > span {
+    display: none;
   }
 }
 

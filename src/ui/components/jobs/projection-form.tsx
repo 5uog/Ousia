@@ -49,7 +49,7 @@ export function ProjectionForm({ text, busy, submit }: Props) {
             {control}
           </div>);
         })}
-        <button className="quiet-button calculation-submit" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button>
+        <div className="field calculation-action"><span aria-hidden="true">{text({ id: "ui.jobs.submit" })}</span><button className="quiet-button calculation-submit" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div>
       </fieldset>
     </form>
   </section>);
