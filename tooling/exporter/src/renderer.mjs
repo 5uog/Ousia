@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createHash } from "node:crypto";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../repository/config/exclusions.mjs";
 import { DEFAULT_EXPORT_OPTIONS, EXPORT_FORMAT } from "../config/options.mjs";
@@ -60,6 +61,8 @@ export function renderCodeFiles(files, options) {
     blocks.push(text.endsWith("\n") ? text.slice(0, -1) : text);
     blocks.push(fence);
     if (!text.endsWith("\n")) blocks.push("<!-- ousia-export: final-newline=false -->");
+    const bytes = Buffer.from(text, "utf8");
+    blocks.push(`<!-- ousia-export: bytes=${bytes.length}; sha256=${createHash("sha256").update(bytes).digest("hex")} -->`);
     blocks.push("");
   }
 
