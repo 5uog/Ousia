@@ -29,7 +29,7 @@
   "error.storage.settings": "アプリケーション設定を読み込むか保存できませんでした。",
   "error.storage.file": "ローカルファイルの確定又は整合性検証に失敗しました。",
   "error.storage.capacity": "選択した保存先の空き容量が不足しています。",
-  "error.storage.relocation": "ファイル保存先を変更できませんでした。従前の保存先は維持されています。",
+  "error.storage.relocation": "データファイル保存先を変更できませんでした。従前の保存先は維持されています。",
   "error.runtime.closed": "計算ランタイムは終了しています。",
   "error.runtime.protocol": "計算ワーカーから不正な通信フレームが返されました。",
   "error.runtime.process": "計算ワーカーが終了したか、起動できませんでした。",
@@ -45,6 +45,6 @@
   "error.job.state": "計算ジョブの状態又は状態遷移が不正です。",
   "error.job.output": "計算成果物が存在しないか、完全性検証に失敗しました。",
   "error.job.interrupted": "成果物の確定前に計算が異常終了しました。",
-  "error.job.relocation": "未完了の計算が存在する間はファイル保存先を変更できません。",
+  "error.job.relocation": "未完了の計算が存在する間はデータファイル保存先を変更できません。",
   "error.job.engine": "記録された入力マニフェストと計算ワーカーが一致しません。"
 }
