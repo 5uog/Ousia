@@ -19,6 +19,7 @@ const dependencyCheck = "tooling/repository/scripts/check-dependencies.mjs";
 const outputMarker = "quality-fixture-stdout";
 const errorMarker = "quality-fixture-stderr";
 const failedStep = "lint:js";
+const formatSteps = GATES.format;
 const fixtureSteps = GATES.ci.filter(({ name }) => ["format:line-endings:check", failedStep, "test:calculation", "security:audit"].includes(name));
 
 function fixture(t) {
@@ -36,7 +37,7 @@ function fixture(t) {
     writeFileSync(file, content);
   }
 
-  for (const { target } of fixtureSteps) {
+  for (const { target } of [...fixtureSteps, ...formatSteps]) {
     if (target) {
       if (target.endsWith(".mjs") || target.endsWith(".tsx") || target.endsWith(".toml") || target.endsWith(".json")) write(target, "");
       else mkdirSync(join(directory, target), { recursive: true });
@@ -50,8 +51,8 @@ function fixture(t) {
   write(dependencyCheck, `import { writeSync } from "node:fs"; writeSync(2, ${JSON.stringify(errorMarker)}); process.exitCode = 9;`);
 
   const commands = {};
-  const gates = { ci: fixtureSteps, "deps:check": GATES["deps:check"] };
-  for (const step of fixtureSteps) {
+  const gates = { ci: fixtureSteps, format: formatSteps, "deps:check": GATES["deps:check"] };
+  for (const step of [...fixtureSteps, ...formatSteps]) {
     commands[step.name] = [
       ["node", "fixture.mjs", step.name]
     ];
@@ -145,4 +146,34 @@ test("standalone diagnostics and runner initialization failures remain in files"
   const broken = run(["ci"]);
   assert.equal(broken.result.status, 1);
   assert.match(readFileSync(join(broken.latest, "runner.log"), "utf8"), /SyntaxError/u);
+});
+
+test("format executes all six formatters in order and records incomplete runs", (t) => {
+  const { run, write, commands } = fixture(t);
+  const names = ["deps:check", "format:line-endings", "format:prettier", "format:json", "format:js", "format:css", "format:rust"];
+  assert.deepEqual(formatSteps.map(({ name }) => name), names);
+  write(dependencyCheck, `process.exitCode = 0;`);
+
+  const success = run(["format"]);
+  const report = JSON.parse(readFileSync(join(success.latest, "summary.json"), "utf8"));
+  assert.equal(success.result.status, 0);
+  assert.equal(report.complete, true);
+  assert.equal(report.passed, names.length);
+  assert.deepEqual(report.results.map(({ name }) => name), names);
+  assert.deepEqual(report.remaining, []);
+  for (const name of names) assert.ok(success.result.stdout.includes(`PASS ${name}\n`));
+  for (const entry of report.results.slice(1)) assert.ok(readFileSync(entry.log, "utf8").includes(outputMarker));
+
+  commands["format:json"] = [
+    ["cli", "eslint"]
+  ];
+  write(commandFile, JSON.stringify(commands));
+  const failure = run(["format"]);
+  const incomplete = JSON.parse(readFileSync(join(failure.latest, "summary.json"), "utf8"));
+  assert.equal(failure.result.status, 1);
+  assert.equal(incomplete.complete, false);
+  assert.equal(incomplete.failed, 1);
+  assert.deepEqual(incomplete.remaining, names.slice(4));
+  assert.equal(incomplete.results.at(-1).exitCode, 7);
+  assert.ok(readFileSync(incomplete.results.at(-1).log, "utf8").includes(errorMarker));
 });
