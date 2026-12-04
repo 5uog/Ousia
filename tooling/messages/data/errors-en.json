@@ -107,6 +107,8 @@
   "tooling.format.python.layout": ["", ": noncanonical expression layout or block indentation"],
   "tooling.format.text.layout": ["Noncanonical UTF-8 encoding or line ending: ", ""],
   "tooling.messages.literal": ["Hardcoded diagnostic text: ", ""],
+  "tooling.messages.presentation": ["Uncatalogued presentation text at ", ""],
+  "tooling.messages.parameter_mismatch": ["Mismatched product message parameters at ", ": ", ""],
   "tooling.messages.unknown": ["Unknown diagnostic identifier at ", ": ", ""],
   "tooling.messages.arguments": ["Incorrect diagnostic argument count at ", ": ", ""],
   "tooling.format.json.invalid": ["Invalid JSON in ", ": ", ""],

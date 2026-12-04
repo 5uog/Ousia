@@ -62,6 +62,13 @@ assert.deepEqual(languageConfig.parseLanguageOptions(["--", "--lang", "ja"], "en
 
 function hasLiteralProse(node) {
   if (!node) return false;
+  if (ts.isParenthesizedExpression(node)) return hasLiteralProse(node.expression);
+  if (ts.isConditionalExpression(node)) return hasLiteralProse(node.whenTrue) || hasLiteralProse(node.whenFalse);
+  if (ts.isBinaryExpression(node)) {
+    if (node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) return hasLiteralProse(node.right);
+    if ([ts.SyntaxKind.PlusToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(node.operatorToken.kind)) return hasLiteralProse(node.left) || hasLiteralProse(node.right);
+  }
+
   const parts = ts.isStringLiteralLike(node) ? [node.text] : ts.isTemplateExpression(node) ? [node.head.text, ...node.templateSpans.map((span) => span.literal.text)] : [];
   return parts.some((text) => /\p{L}/u.test(text));
 }
@@ -104,7 +111,7 @@ for (const file of collectFiles(["tooling"], (path) => SOURCE_PATTERN.test(path)
 if (CURRENT_STAGE < STAGES.desktop) pending(messages.logText("tooling.pending.messages"));
 else {
   const catalogs = collectFiles(["src/config"], (file) => /-(?:en|ja)\.json$/u.test(file));
-  const ids = new Set();
+  const ids = new Map();
 
   for (const file of catalogs) {
     const relative = relativeToProject(file);
@@ -119,7 +126,7 @@ else {
 
     for (const id of Object.keys(en)) {
       assert.ok(!ids.has(id), id);
-      ids.add(id);
+      ids.set(id, (en[id].match(/\{\w+\}/gu) ?? []).map((parameter) => parameter.slice(1, -1)));
       assert.deepEqual((en[id].match(/\{\w+\}/gu) ?? []).sort(), (ja[id].match(/\{\w+\}/gu) ?? []).sort(), id);
     }
   }
@@ -134,9 +141,23 @@ else {
         assert.ok(!DIAGNOSTIC_POLICY.exceptions.includes(node.expression.text), messages.errorText("tooling.quality.unstructured_exception", relativeToProject(file)));
       }
 
-      if (ts.isPropertyAssignment(node) && node.name.getText(ast) === "id" && ts.isStringLiteral(node.initializer)) {
-        const id = node.initializer.text;
-        if (/^(?:error|log|ui)\./u.test(id)) assert.ok(ids.has(id), `${relativeToProject(file)}: ${id}`);
+      if (ts.isStringLiteralLike(node) && DIAGNOSTIC_POLICY.productIdentifier.test(node.text)) {
+        const location = `${relativeToProject(file)}:${ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1}`;
+        assert.ok(ids.has(node.text), messages.errorText("tooling.messages.unknown", location, node.text));
+      }
+
+      if (ts.isObjectLiteralExpression(node)) {
+        const properties = node.properties.filter(ts.isPropertyAssignment);
+        const id = properties.find((property) => property.name.getText(ast) === "id")?.initializer;
+        const params = properties.find((property) => property.name.getText(ast) === "params")?.initializer;
+
+        if (id && ts.isStringLiteralLike(id) && ids.has(id.text) && (!params || ts.isObjectLiteralExpression(params))) {
+          const names = params && ts.isObjectLiteralExpression(params) ? params.properties.map((property) => property.name?.getText(ast)) : [];
+          if (!names.includes(undefined)) {
+            const location = `${relativeToProject(file)}:${ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1}`;
+            assert.deepEqual([...new Set(names)].sort(), [...new Set(ids.get(id.text))].sort(), messages.errorText("tooling.messages.parameter_mismatch", location, id.text));
+          }
+        }
       }
 
       ts.forEachChild(node, verifyError);
@@ -149,14 +170,16 @@ else {
     const ast = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
 
     function visit(node) {
-      if (ts.isJsxText(node)) assert.ok(!node.text.trim(), `${file}: ${node.text}`);
+      const location = () => `${relativeToProject(file)}:${ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1}`;
+      if (ts.isJsxText(node)) assert.ok(!node.text.trim(), messages.errorText("tooling.messages.presentation", location()));
 
-      if (ts.isJsxAttribute(node) && node.initializer && ts.isStringLiteral(node.initializer)) {
-        const localizedAttribute = /^(?:title|aria-label|alt|placeholder)$/u.test(node.name.getText(ast));
+      if (ts.isJsxAttribute(node) && node.initializer && DIAGNOSTIC_POLICY.presentationAttributes.includes(node.name.getText(ast))) {
+        const value = ts.isJsxExpression(node.initializer) ? node.initializer.expression : node.initializer;
+        assert.ok(!hasLiteralProse(value), messages.errorText("tooling.messages.presentation", location()));
+      }
 
-        if (localizedAttribute) {
-          assert.ok(!node.initializer.text.trim(), `${file}: ${node.initializer.text}`);
-        }
+      if (ts.isJsxExpression(node) && (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))) {
+        assert.ok(!hasLiteralProse(node.expression), messages.errorText("tooling.messages.presentation", location()));
       }
 
       ts.forEachChild(node, visit);

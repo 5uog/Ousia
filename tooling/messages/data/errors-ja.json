@@ -107,6 +107,8 @@
   "tooling.format.python.layout": ["", ": 式の配置又はブロックインデントが書式規律に違反しています"],
   "tooling.format.text.layout": ["UTF-8エンコード又は改行規律に違反しています: ", ""],
   "tooling.messages.literal": ["診断文の直接記述: ", ""],
+  "tooling.messages.presentation": ["文言カタログを経由しない表示文言: ", ""],
+  "tooling.messages.parameter_mismatch": ["製品文言のパラメーター不一致: ", ": ", ""],
   "tooling.messages.unknown": ["未登録の診断識別子: ", ": ", ""],
   "tooling.messages.arguments": ["診断パラメーター数の不整合: ", ": ", ""],
   "tooling.format.json.invalid": ["JSON が不正です: ", ": ", ""],

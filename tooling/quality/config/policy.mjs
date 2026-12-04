@@ -46,7 +46,9 @@ export const FORBIDDEN_TRACKED = /(?:^|\/)(?:node_modules|dist|build-artifacts|r
 
 export const DIAGNOSTIC_POLICY = Object.freeze({
   exceptions: ["Error", "TypeError", "RangeError", "SyntaxError", "ReferenceError", "AggregateError"],
-  consoleMethods: ["log", "error", "warn", "info", "debug"],
+  consoleMethods: ["log", "error", "warn", "info", "debug", "trace"],
+  presentationAttributes: ["title", "aria-label", "aria-description", "aria-valuetext", "alt", "placeholder", "label"],
+  productIdentifier: /^(?:error|log|ui)\.[a-z0-9_]+(?:\.[a-z0-9_]+)*$/u,
   assertMessageIndex: { ok: 1, equal: 2, strictEqual: 2, notEqual: 2, notStrictEqual: 2, deepEqual: 2, deepStrictEqual: 2, notDeepEqual: 2, notDeepStrictEqual: 2, match: 2, doesNotMatch: 2, throws: 2, rejects: 2, doesNotThrow: 2, doesNotReject: 2, fail: 0 },
   catalogueCalls: {
     errorText: { kind: "errors", index: 0 },
