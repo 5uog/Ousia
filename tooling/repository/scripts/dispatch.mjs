@@ -71,17 +71,21 @@ async function runLoggedCommand() {
   return status;
 }
 
-if (LOGGED_REPOSITORY_COMMANDS.includes(name)) {
-  process.exitCode = await runLoggedCommand();
-} else if (errors.length) {
-  for (const { code, values } of errors) console.error(messages.formatExportDiagnostic(code, values, language));
-  process.exitCode = 2;
-} else {
+async function main() {
+  if (LOGGED_REPOSITORY_COMMANDS.includes(name)) return runLoggedCommand();
+
+  if (errors.length) {
+    for (const { code, values } of errors) console.error(messages.formatExportDiagnostic(code, values, language));
+    return 2;
+  }
+
   try {
     const { executeCommand } = await import("../src/commands.mjs");
-    process.exitCode = executeCommand(name, forwarded);
+    return executeCommand(name, forwarded);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
+    return 1;
   }
 }
+
+process.exitCode = await main();
