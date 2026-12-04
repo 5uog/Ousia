@@ -15,8 +15,7 @@ import { createRuntime } from "../../runtime/entry";
 import { WORKER } from "../../config/runtime/contract";
 import { openStorage } from "../../storage/entry";
 import { SETTING_KEYS } from "../../config/storage/paths";
-import { isAppearance } from "../../config/settings/appearance";
-import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
+import { DEFAULT_APPEARANCE, restoreAppearance } from "../../config/settings/defaults";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
 import { translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
@@ -86,8 +85,8 @@ async function bootstrap() {
   });
   app.once("will-quit", () => storage.close());
   const persisted = storage.settings.read(SETTING_KEYS.appearance);
-  if (persisted !== undefined && !isAppearance(persisted)) throw new ApplicationFailure({ id: "error.storage.settings" });
-  const appearance = persisted ?? { ...DEFAULT_APPEARANCE, language };
+  const appearance = persisted === undefined ? { ...DEFAULT_APPEARANCE, language } : restoreAppearance(persisted);
+  if (!appearance) throw new ApplicationFailure({ id: "error.storage.settings" });
   await setDockVisibility(appearance.showTaskbar);
   let splash: StartupSplash | undefined;
   try {
