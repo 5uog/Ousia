@@ -1,0 +1,28 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import type { Appearance } from "./appearance";
+import type { LogId, Message } from "../shared/messages/types";
+import { DESKTOP_PLATFORMS } from "../app/platform";
+
+export function appearanceMessages(previous: Appearance, value: Appearance, platform: string): Message<LogId>[] {
+  const messages: Message<LogId>[] = [];
+  if (previous.language !== value.language) messages.push({ id: `log.appearance.language.${value.language}` });
+  if (previous.theme !== value.theme) messages.push({ id: `log.appearance.theme.${value.theme}` });
+
+  if (previous.showTaskbar !== value.showTaskbar) {
+    const presence = platform === DESKTOP_PLATFORMS.mac ? "dock" : platform === DESKTOP_PLATFORMS.linux ? "minimized" : "taskbar";
+    messages.push({ id: `log.appearance.${presence}.${value.showTaskbar ? "enabled" : "disabled"}` });
+  }
+
+  if (previous.showSplash !== value.showSplash) messages.push({ id: `log.appearance.splash.${value.showSplash ? "enabled" : "disabled"}` });
+  if (previous.splashMinimumSeconds !== value.splashMinimumSeconds) messages.push({
+    id: "log.appearance.duration",
+    params: { previous: previous.splashMinimumSeconds, current: value.splashMinimumSeconds }
+  });
+  if (previous.playSplashGif !== value.playSplashGif) messages.push({ id: `log.appearance.gif.${value.playSplashGif ? "enabled" : "disabled"}` });
+
+  return messages;
+}

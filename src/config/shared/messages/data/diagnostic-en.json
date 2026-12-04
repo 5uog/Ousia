@@ -1,6 +1,5 @@
 {
   "log.started": "Application started.",
-  "log.appearance": "Appearance settings updated.",
   "log.request.failed": "An application request failed.",
   "log.renderer.failed": "Renderer process terminated unexpectedly.",
   "error.invalid.request": "The request is invalid.",
@@ -46,5 +45,20 @@
   "error.job.output": "The calculation artifact is unavailable or failed integrity verification.",
   "error.job.interrupted": "The calculation was interrupted before its result was committed.",
   "error.job.relocation": "The data file location cannot be changed while calculations are pending.",
-  "error.job.engine": "The calculation worker differs from the recorded input manifest."
+  "error.job.engine": "The calculation worker differs from the recorded input manifest.",
+  "log.appearance.language.en": "Interface language changed from Japanese to English.",
+  "log.appearance.language.ja": "Interface language changed from English to Japanese.",
+  "log.appearance.theme.dark": "Theme changed from light to dark.",
+  "log.appearance.theme.light": "Theme changed from dark to light.",
+  "log.appearance.taskbar.enabled": "Taskbar presence was enabled.",
+  "log.appearance.taskbar.disabled": "Taskbar presence was disabled.",
+  "log.appearance.dock.enabled": "Dock presence was enabled.",
+  "log.appearance.dock.disabled": "Dock presence was disabled.",
+  "log.appearance.minimized.enabled": "Minimized window taskbar presence was enabled.",
+  "log.appearance.minimized.disabled": "Minimized window taskbar presence was disabled.",
+  "log.appearance.splash.enabled": "Startup splash screen was enabled.",
+  "log.appearance.splash.disabled": "Startup splash screen was disabled.",
+  "log.appearance.gif.enabled": "Splash GIF playback was enabled.",
+  "log.appearance.gif.disabled": "Splash GIF playback was disabled.",
+  "log.appearance.duration": "Minimum splash duration changed from {previous} to {current} seconds."
 }

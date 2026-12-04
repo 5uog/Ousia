@@ -10,6 +10,10 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "log.appearance.duration": {
+    previous: number;
+    current: number
+  };
   "ui.version.short": {
     version: string
   };

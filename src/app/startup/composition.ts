@@ -8,6 +8,7 @@ import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { IconCommand, IconSnapshot } from "../../config/settings/application-icon";
 import { createApplicationIcons } from "../icons/state";
+import { appearanceMessages } from "../../config/settings/appearance-log";
 import { sameAppearance } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
@@ -52,11 +53,15 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     return value;
   }
 
-  function log(message: Message<LogId | ErrorId>, level: Level = DEFAULT_LOG_LEVEL, diagnostic?: LogDiagnostic, source: LogSource = DEFAULT_LOG_SOURCE) {
+  function append(message: Message<LogId | ErrorId>, level: Level = DEFAULT_LOG_LEVEL, diagnostic?: LogDiagnostic, source: LogSource = DEFAULT_LOG_SOURCE) {
     const entry = stream.append(message, level, diagnostic, source);
     if (!reading()) unread.add(entry.id);
     const retained = new Set(stream.read().logs.map(({ id }) => id));
     for (const id of unread) if (!retained.has(id)) unread.delete(id);
+  }
+
+  function log(message: Message<LogId | ErrorId>, level: Level = DEFAULT_LOG_LEVEL, diagnostic?: LogDiagnostic, source: LogSource = DEFAULT_LOG_SOURCE) {
+    append(message, level, diagnostic, source);
     return publish();
   }
 
@@ -78,8 +83,10 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (sameAppearance(value, appearance)) return snapshot();
 
       persistAppearance?.(value);
+      const changes = appearanceMessages(appearance, value, process.platform);
       appearance = { ...value };
-      return log({ id: "log.appearance" });
+      for (const message of changes) append(message);
+      return publish();
     },
     setApplicationIcon(command: IconCommand) {
       if (!icons.change(command)) return snapshot();
