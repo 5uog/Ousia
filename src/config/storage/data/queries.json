@@ -33,5 +33,12 @@
   "progressJob": "UPDATE calculation_job SET progress = ?, updated_at = ? WHERE id = ? AND state = 'running'",
   "finishJob": "UPDATE calculation_job SET state = ?, error_id = ?, updated_at = ? WHERE id = ? AND state = ?",
   "completeJob": "UPDATE calculation_job SET state = 'completed', artifact_id = ?, updated_at = ? WHERE id = ? AND state = 'running'",
-  "jobFiles": "SELECT * FROM file_catalog WHERE kind = ? AND origin = ? AND state = 'committed' ORDER BY id"
+  "jobFiles": "SELECT * FROM file_catalog WHERE kind = ? AND origin = ? AND state = 'committed' ORDER BY id",
+  "deleteJob": "DELETE FROM calculation_job WHERE id = ? AND state IN ('completed', 'failed', 'cancelled')",
+  "allJobFiles": "SELECT * FROM file_catalog WHERE kind = ? AND origin = ? ORDER BY id",
+  "insertFileDeletion": "INSERT INTO pending_file_delete (file_id) VALUES (?)",
+  "pendingFileDeletions": "SELECT file_id FROM pending_file_delete ORDER BY file_id",
+  "deleteFileDeletion": "DELETE FROM pending_file_delete WHERE file_id = ?",
+  "deleteCatalogFile": "DELETE FROM file_catalog WHERE id = ?",
+  "catalogFile": "SELECT id FROM file_catalog WHERE id = ?"
 }

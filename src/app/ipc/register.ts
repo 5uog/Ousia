@@ -53,6 +53,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("jobSubmit", jobs.submit);
   bind("jobCancel", jobs.cancel);
   bind("jobResult", jobs.result);
+  bind("jobRemove", jobs.remove);
   bind("storageRoot", storage.fileRoot);
   bind("relocateStorage", async () => {
     const selected = await dialog.showOpenDialog(window, {

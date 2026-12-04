@@ -37,6 +37,7 @@ const api: DesktopApi = {
   jobSubmit: (input) => invoke("jobSubmit", input),
   jobCancel: (id) => invoke("jobCancel", id),
   jobResult: (id) => invoke("jobResult", id),
+  jobRemove: (id) => invoke("jobRemove", id),
   subscribe
 };
 contextBridge.exposeInMainWorld(BRIDGE_KEY, api);

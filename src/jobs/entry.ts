@@ -118,12 +118,21 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     }
     return job;
   }
+  function remove(id: string): boolean {
+    if (active?.id === id) throw new ApplicationFailure({ id: "error.job.state" });
+    try {
+      return store.remove(id);
+    } finally {
+      notify();
+    }
+  }
   return {
     start: schedule,
     list: store.list,
     result: store.result,
     submit,
     cancel,
+    remove,
     async close() {
     closed = true;
     const running = active;

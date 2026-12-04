@@ -56,7 +56,32 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     });
   }
 
+  function recoverDeletions(): void {
+    for (const row of database.prepare(queries.pendingFileDeletions).all()) {
+      const id = row.file_id;
+      if (typeof id !== "string" || !FILE_ID_PATTERN.test(id) || database.prepare(queries.catalogFile).get(id)) invalidFile();
+      try {
+        rmSync(join(root(), objectPath(id)), { force: true });
+        rmSync(join(root(), stagingPath(id)), { force: true });
+        flushDirectory(join(root(), STORAGE_PATHS.objects));
+        flushDirectory(join(root(), STORAGE_PATHS.staging));
+        exactChange(database.prepare(queries.deleteFileDeletion).run(id).changes, id);
+      } catch (error) {
+        if (error instanceof ApplicationFailure) throw error;
+        throw new ApplicationFailure({ id: "error.storage.file" }, diagnosticOf(error));
+      }
+    }
+  }
+
+  // Called inside the owner's transaction, after dependent references have been removed.
+  function scheduleDeletion(file: FileRecord): void {
+    database.prepare(queries.insertFileDeletion).run(file.id);
+    if (file.state !== "committed") exactChange(database.prepare(queries.deletePending).run(file.id).changes, file.id);
+    exactChange(database.prepare(queries.deleteCatalogFile).run(file.id).changes, file.id);
+  }
+
   function recover(): void {
+    recoverDeletions();
     if (database.prepare(queries.unfinishedFiles).all().length) invalidFile();
     for (const file of pending()) {
       const base = root();
@@ -129,6 +154,6 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     return bytes;
   }
 
-  return { recover, commit, get, locate, read, list, pending };
+  return { recover, recoverDeletions, scheduleDeletion, commit, get, locate, read, list, pending };
 }
 export type Catalog = ReturnType<typeof createCatalog>;

@@ -53,7 +53,8 @@ export type Input = {
   jobList: null;
   jobSubmit: CalculationInput;
   jobCancel: string;
-  jobResult: string
+  jobResult: string;
+  jobRemove: string
 };
 export type Output = {
   snapshot: Snapshot;
@@ -73,7 +74,8 @@ export type Output = {
   jobList: JobRecord[];
   jobSubmit: JobRecord;
   jobCancel: JobRecord;
-  jobResult: JobArtifact
+  jobResult: JobArtifact;
+  jobRemove: boolean
 };
 export type Request<K extends Operation> = {
   version: typeof CONTRACT_VERSION;
@@ -102,6 +104,7 @@ export interface DesktopApi {
   jobSubmit(input: CalculationInput): Promise<Result<JobRecord>>;
   jobCancel(id: string): Promise<Result<JobRecord>>;
   jobResult(id: string): Promise<Result<JobArtifact>>;
+  jobRemove(id: string): Promise<Result<boolean>>;
   subscribe(listener: (snapshot: Snapshot) => void): () => void;
 }
 

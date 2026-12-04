@@ -36,6 +36,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "iconUpload": return isIconUpload(value.input);
     case "iconRead": return isIconRead(value.input);
     case "jobSubmit": return isCalculationInput(value.input);
+    case "jobRemove":
     case "jobCancel":
     case "jobResult": return isJobId(value.input);
     case "navigate": return isPage(value.input);

@@ -255,6 +255,60 @@ test("projection frames and stored artefacts preserve principal, interval and cu
   storage.close();
 });
 
+test("terminal job deletion removes only its own files and survives restart", () => {
+  const directory = fresh();
+  let storage = openStorage(directory);
+  const job = storage.jobs.insert(manifest(storage));
+  const retained = storage.jobs.insert(manifest(storage));
+  assert.throws(() => storage.jobs.remove(retained.id));
+  storage.jobs.begin(job.id, randomUUID());
+  assert.throws(() => storage.jobs.remove(job.id));
+  const completed = storage.jobs.commitResult(job.id, result);
+  const artifact = storage.files.get(completed.artifact.id);
+  const unrelated = storage.files.commit({ kind: "fixture", origin: job.id, data: Buffer.from("unrelated") });
+  const file = join(storage.fileRoot(), artifact.relative_path);
+  assert.equal(storage.jobs.remove(job.id), true);
+  assert.equal(existsSync(file), false);
+  assert.throws(() => storage.jobs.get(job.id));
+  assert.throws(() => storage.jobs.result(job.id));
+  assert.throws(() => storage.files.get(artifact.id));
+  assert.equal(storage.jobs.get(retained.id).state, "queued");
+  storage.jobs.transition(retained.id, "queued", "cancelled");
+  assert.equal(storage.jobs.remove(retained.id), true);
+  storage.close();
+  storage = openStorage(directory);
+  assert.deepEqual(storage.jobs.list(), []);
+  assert.deepEqual(storage.files.read(unrelated.id), Buffer.from("unrelated"));
+  storage.close();
+});
+
+test("file deletion recovery completes a committed deletion intent", () => {
+  const directory = fresh();
+  let storage = openStorage(directory);
+  const job = storage.jobs.insert(manifest(storage));
+  storage.jobs.begin(job.id, randomUUID());
+  const completed = storage.jobs.commitResult(job.id, result);
+  const id = completed.artifact.id;
+  const path = storage.files.locate(id);
+  storage.close();
+  const db = new DatabaseSync(join(directory, STORAGE_PATHS.database));
+  db.exec(queries.initialize);
+  db.exec(queries.begin);
+  db.prepare(queries.deleteJob).run(job.id);
+  db.prepare(queries.insertFileDeletion).run(id);
+  db.prepare(queries.deleteCatalogFile).run(id);
+  db.exec(queries.commit);
+  db.close();
+  assert.equal(existsSync(path), true);
+  storage = openStorage(directory);
+  assert.equal(existsSync(path), false);
+  assert.deepEqual(storage.jobs.list(), []);
+  storage.close();
+  storage = openStorage(directory);
+  assert.deepEqual(storage.jobs.list(), []);
+  storage.close();
+});
+
 test("native worker executes arithmetic and numerical reference contracts", async () => {
   run(cargoCommand(), ["test", "--locked", "--workspace", "--manifest-path", requirePath(BUILD_PATHS.native)]);
   const runtime = createRuntime(buildWorker());

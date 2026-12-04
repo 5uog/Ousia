@@ -4,13 +4,15 @@
  */
 
 import type { DatabaseSync } from "node:sqlite";
-import { JOB_ARTIFACT } from "../../config/jobs/contract";
+import { JOB_ARTIFACT, isActiveJob } from "../../config/jobs/contract";
 import type { JobArtifact, JobManifest, JobRecord, JobState } from "../../config/jobs/contract";
 import { isJobArtifact, isJobId } from "../../config/jobs/validation";
 import type { CalculationResult, WorkerProgress } from "../../config/runtime/contract";
 import type { ErrorId } from "../../config/shared/messages/types";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import queries from "../../config/storage/data/queries.json";
+import { transaction } from "../database/transaction";
+import { recordOf } from "../files/records";
 import type { Catalog } from "../files/catalog";
 import { jobOf, invalidJob } from "./records";
 
@@ -74,6 +76,18 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
     if (job.state !== "completed" || !job.artifact) throw new ApplicationFailure({ id: "error.job.output" });
     return readArtifact(job, job.artifact.id);
   }
+  function remove(id: string): boolean {
+    transaction(database, () => {
+      const job = get(id);
+      if (isActiveJob(job.state)) invalidJob();
+      const records = database.prepare(queries.allJobFiles).all(JOB_ARTIFACT.kind, id).map(recordOf);
+      if (job.artifact && !records.some((file) => file.id === job.artifact?.id)) invalidJob();
+      if (Number(database.prepare(queries.deleteJob).run(id).changes) !== 1) invalidJob();
+      for (const file of records) files.scheduleDeletion(file);
+    });
+    files.recoverDeletions();
+    return true;
+  }
   function recover() {
     for (const job of active()) {
       if (job.state === "queued") continue;
@@ -94,5 +108,5 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
       } else transition(job.id, "running", "failed", candidates.length ? "error.job.output" : "error.job.interrupted");
     }
   }
-  return { get, list, active, insert, next, begin, progress, transition, commitResult, result, recover };
+  return { get, list, active, insert, next, begin, progress, transition, commitResult, result, remove, recover };
 }
