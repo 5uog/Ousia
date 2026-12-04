@@ -81,7 +81,7 @@ body[data-active-tab="logs"] .workspace {
   margin: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  background: var(--mono-log-glass);
+  background: var(--mono-translucent-glass);
   font:
     12px/1.55 ui-monospace,
     SFMono-Regular,

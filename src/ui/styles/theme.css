@@ -70,10 +70,8 @@
   --application-icon-crop-hint-inset: 10px;
   --application-icon-crop-hint-padding: 5px 8px;
   --application-icon-crop-hint-radius: 6px;
-  --application-icon-crop-hint-blur: blur(6px);
   --application-icon-crop-hint-font-size: 10px;
-  --application-icon-crop-hint-background: rgb(0 0 0 / 65%);
-  --application-icon-crop-hint-text: var(--mono-text);
+  --application-icon-crop-hint-background: color-mix(in srgb, var(--mono-translucent-glass), var(--mono-bg) 20%);
   --application-icon-checker-size: 18px;
   --application-icon-checker-offset: 9px;
 
@@ -108,7 +106,7 @@
   --mono-field-glass: rgb(12 12 12 / 29%);
   --mono-field-inset: inset 0 1px 3px rgb(9 9 9 / 15%);
   --mono-light-label: #e3e3e3;
-  --mono-log-glass: rgb(11 11 11 / 55%);
+  --mono-translucent-glass: rgb(11 11 11 / 55%);
   --mono-muted: #cacaca;
   --mono-nav-selected: rgb(176 176 176 / 18%);
   --mono-nested-surface: #1b1b1b;
@@ -140,9 +138,8 @@
   --mono-settings-glass: rgb(255 255 255 / 48%);
   --mono-nav-selected: rgb(60 60 60 / 12%);
   --mono-field-glass: rgb(255 255 255 / 60%);
-  --mono-log-glass: rgb(255 255 255 / 55%);
+  --mono-translucent-glass: rgb(255 255 255 / 55%);
   --mono-popup-glass: rgb(244 244 244 / 94%);
-  --application-icon-crop-hint-background: var(--mono-popup-glass);
 
   --chrome-divider: rgb(0 0 0 / 15%);
   --settings-glass-edge: rgb(0 0 0 / 17%);

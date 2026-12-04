@@ -443,10 +443,13 @@ select:disabled {
   left: var(--application-icon-crop-hint-inset);
   max-width: calc(100% - 2 * var(--application-icon-crop-hint-inset));
   padding: var(--application-icon-crop-hint-padding);
+
+  border: 1px solid var(--popup-edge);
   border-radius: var(--application-icon-crop-hint-radius);
   background: var(--application-icon-crop-hint-background);
-  color: var(--application-icon-crop-hint-text);
-  backdrop-filter: var(--application-icon-crop-hint-blur);
+  color: var(--mono-text);
+  box-shadow: var(--popup-shadow);
+  backdrop-filter: var(--chrome-blur);
   font-size: var(--application-icon-crop-hint-font-size);
   overflow-wrap: anywhere;
   pointer-events: none;
@@ -696,7 +699,7 @@ select:disabled {
 }
 
 .confirmation-dialog::backdrop {
-  background: var(--mono-log-glass);
+  background: var(--mono-translucent-glass);
   backdrop-filter: var(--chrome-blur);
 }
 
