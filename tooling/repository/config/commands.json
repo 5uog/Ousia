@@ -87,7 +87,7 @@
     ["cli", "markdownlint-cli2"]
   ],
   "lint:spell": [
-    ["cli", "cspell", "--no-progress", "--no-summary", "README.md"]
+    ["cli", "cspell", "--no-progress", "--no-summary", "README.md", "SECURITY.md"]
   ],
   "lint:rust": [
     ["node", "tooling/quality/scripts/lint/workers.mjs", "rust"]
