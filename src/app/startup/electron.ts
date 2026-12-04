@@ -7,6 +7,8 @@ import { app, dialog, session } from "electron";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
+import { DESKTOP_PLATFORMS } from "../../config/app/platform";
+import { setDockVisibility } from "../lifecycle/windows/presence";
 import { openStorage } from "../../storage/entry";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { isAppearance } from "../../config/settings/appearance";
@@ -43,7 +45,7 @@ async function bootstrap() {
   const userData = join(app.getPath("appData"), PRODUCT.userDataDirectory);
   mkdirSync(userData, { recursive: true });
   app.setPath("userData", userData);
-  if (process.platform === "win32") app.setAppUserModelId(PRODUCT.appId);
+  if (process.platform === DESKTOP_PLATFORMS.windows) app.setAppUserModelId(PRODUCT.appId);
   if (!app.requestSingleInstanceLock()) {
     app.exit(0);
     return;
@@ -65,6 +67,7 @@ async function bootstrap() {
   const persisted = storage.settings.read(SETTING_KEYS.appearance);
   if (persisted !== undefined && !isAppearance(persisted)) throw new ApplicationFailure({ id: "error.storage.settings" });
   const appearance = persisted ?? { ...DEFAULT_APPEARANCE, language };
+  await setDockVisibility(appearance.showTaskbar);
   let splash: StartupSplash | undefined;
   try {
     if (appearance.showSplash) {

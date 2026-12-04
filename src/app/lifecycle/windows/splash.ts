@@ -8,6 +8,7 @@ import { BrowserWindow, ipcMain, screen } from "electron";
 import type { IpcMainEvent, NativeImage } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 import { APP_FILES } from "../../../config/app/paths";
 import { SPLASH, SPLASH_WINDOW, WINDOW_SECURITY } from "../../../config/app/window";
 import { SPLASH_DURATION } from "../../../config/settings/appearance";
@@ -32,6 +33,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number): Pro
     y: Math.round(bounds.y + (bounds.height - SPLASH.size) / 2),
     show: false,
     ...SPLASH_WINDOW,
+    skipTaskbar: process.platform === DESKTOP_PLATFORMS.windows,
     webPreferences: { preload: join(__dirname, APP_FILES.splashPreload), ...WINDOW_SECURITY }
   });
 

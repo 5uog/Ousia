@@ -37,6 +37,8 @@
   "ui.cancel": "Cancel",
   "ui.restart.confirm": "Restart the application?",
   "ui.show_taskbar": "Show in taskbar",
+  "ui.show_dock": "Show in Dock",
+  "ui.keep_minimized_window": "Keep minimized window in taskbar",
   "ui.show_splash": "Show splash screen",
   "ui.splash_minimum_seconds": "Minimum splash display (seconds)",
   "ui.debug": "Debug",

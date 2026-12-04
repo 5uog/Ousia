@@ -20,11 +20,17 @@ import type { StartupSplash } from "./splash";
 import { defaultApplicationIcon } from "../../icons/native-image";
 import { protectWindow } from "./security";
 import { delay, fade } from "./animation";
+import { setDesktopIcon, setWindowPresence } from "./presence";
+import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, initialSplash?: StartupSplash) {
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
-  Menu.setApplicationMenu(null);
+  Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
+    { role: "appMenu" },
+    { role: "editMenu" },
+    { role: "windowMenu" }
+  ]) : null);
   let current: BrowserWindow | null = null;
   let quitting = false;
   let restartDevelopment = false;
@@ -48,10 +54,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
       return;
     }
     if (current && !current.isDestroyed()) {
-      current.setSkipTaskbar(!application.snapshot().appearance.showTaskbar);
-      if (current.isMinimized()) current.restore();
-      current.show();
-      current.focus();
+      const window = current;
+      await setWindowPresence(window, application.snapshot().appearance.showTaskbar);
+      if (quitting || window.isDestroyed()) return;
+      if (window.isMinimized()) window.restore();
+      window.show();
+      window.focus();
       return;
     }
     opening = true;
@@ -75,7 +83,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       icon: icon(),
       show: false,
       opacity: 0,
-      skipTaskbar: true,
+      skipTaskbar: process.platform === DESKTOP_PLATFORMS.windows,
       webPreferences: { preload: join(__dirname, APP_FILES.preload), ...WINDOW_SECURITY }
     });
     current = window;
@@ -85,15 +93,16 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify);
     let showTaskbar = application.snapshot().appearance.showTaskbar;
     let currentIcon = icon();
+    setDesktopIcon(window, currentIcon);
     const unsubscribeAppearance = application.subscribe(({ appearance }) => {
       if (window.isDestroyed()) return;
       if (appearance.showTaskbar !== showTaskbar) {
         showTaskbar = appearance.showTaskbar;
-        if (ready) window.setSkipTaskbar(!showTaskbar);
+        void setWindowPresence(window, showTaskbar).catch(onFailure);
       }
       const nextIcon = icon();
       if (nextIcon !== currentIcon) {
-        window.setIcon(nextIcon);
+        setDesktopIcon(window, nextIcon);
         currentIcon = nextIcon;
       }
     });
@@ -147,7 +156,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
       await Promise.all([fade(window, 0, 1, SPLASH.mainFadeIn), ...(splash ? [fade(splash.window, 1, 0, SPLASH.fadeOut)] : [])]);
       if (!canReveal()) return;
       window.setOpacity(1);
-      window.setSkipTaskbar(!showTaskbar);
+      await setWindowPresence(window, showTaskbar);
+      if (!canReveal()) return;
       window.show();
       window.focus();
       ready = true;

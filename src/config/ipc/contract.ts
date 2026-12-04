@@ -12,6 +12,7 @@ import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
   product: string;
+  presenceLabel: "ui.show_taskbar" | "ui.show_dock" | "ui.keep_minimized_window";
   version: string;
   appearance: Readonly<Appearance>;
   applicationIcon: ApplicationIconState;

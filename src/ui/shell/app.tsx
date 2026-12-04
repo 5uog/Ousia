@@ -35,7 +35,7 @@ export function App() {
   const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
   const iconPreview = useApplicationIconPreview(icon.customRevision);
   const page = snapshot?.page ?? DEFAULT_PAGE;
-  const text = (message: Message) => translate(appearance.language, message);
+  const text = (message: Message) => translate(appearance.language, message.id === "ui.show_taskbar" && snapshot ? { id: snapshot.presenceLabel } : message);
 
   useLayoutEffect(() => {
     document.documentElement.lang = appearance.language;

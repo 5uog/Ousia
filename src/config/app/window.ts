@@ -11,4 +11,4 @@ export const COMPOSITOR_SETTLE = SPLASH.frameInterval * 2;
 export const STARTUP_DEADLINE = SPLASH.startupDeadline;
 
 export const WINDOW_SECURITY = Object.freeze({ contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false });
-export const SPLASH_WINDOW = Object.freeze({ frame: false, transparent: true, backgroundColor: "#00000000", hasShadow: false, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, focusable: false, alwaysOnTop: true });
+export const SPLASH_WINDOW = Object.freeze({ frame: false, transparent: true, backgroundColor: "#00000000", hasShadow: false, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, focusable: false, alwaysOnTop: true });

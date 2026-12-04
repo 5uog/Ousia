@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DESKTOP_PLATFORMS } from "../../config/app/platform";
 import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { IconCommand, IconSnapshot } from "../../config/settings/application-icon";
@@ -31,6 +32,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   const reading = () => visible && page === LOG_PAGE;
   const snapshot = (): Snapshot => ({
     product: PRODUCT.name,
+    presenceLabel: process.platform === DESKTOP_PLATFORMS.mac ? "ui.show_dock" : process.platform === DESKTOP_PLATFORMS.linux ? "ui.keep_minimized_window" : "ui.show_taskbar",
     version,
     appearance: { ...appearance },
     applicationIcon: icons.snapshot(),
