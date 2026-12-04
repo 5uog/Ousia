@@ -43,13 +43,7 @@ export function JobResult({ job, cancelling, cancel, language, text }: Props) {
   const input = job.manifest.input;
   const result = artifact?.result;
   return (<>
-    <div className="calculation-result-heading"><strong>{text({ id: `ui.jobs.kind.${input.kind}` })}</strong><span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span></div>
-    {input.kind === "projection" && <dl className="calculation-input-summary">
-      <div><dt>{text({ id: "ui.jobs.initial" })}</dt><dd>{formatDecimal(input.initial, language)}{` ${input.currency}`}</dd></div>
-      <div><dt>{text({ id: "ui.jobs.contribution" })}</dt><dd>{formatDecimal(input.contribution, language)}{` ${input.currency}`}</dd></div>
-      <div><dt>{text({ id: "ui.jobs.monthly_rate" })}</dt><dd>{formatDecimal(input.monthlyRate, language)}{"%"}</dd></div>
-      <div><dt>{text({ id: "ui.jobs.months" })}</dt><dd>{input.months}</dd></div>
-    </dl>}
+    {job.state !== "completed" && <div className="calculation-result-heading"><span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span></div>}
     {isActiveJob(job.state) && <>
       {job.state !== "queued" && <div className="calculation-progress"><progress className="runtime-progress" aria-label={text({ id: "ui.jobs.progress" })} max={job.progress?.total ?? 1} value={job.progress?.total === null || !job.progress ? undefined : job.progress.processed} /><span>{job.progress?.total === null || !job.progress ? text({ id: "ui.jobs.stage.calculation" }) : `${job.progress.processed} / ${job.progress.total}`}</span></div>}
       <div className="settings-actions"><button className="quiet-button" type="button" disabled={job.state === "cancel_requested" || cancelling} onClick={() => cancel(job.id)}>{text({ id: "ui.cancel" })}</button></div>

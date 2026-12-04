@@ -103,6 +103,7 @@
   "ui.jobs.help.rate": "Effective monthly return in percent. An input of 0.5 means 0.5% per month. Negative returns down to −100% are supported.",
   "ui.jobs.help.months": "From 1 to 1,200 months. Annual checkpoints and the terminal balance are retained.",
   "ui.jobs.help.scale": "Monetary decimal places. Each monthly revaluation uses half-even rounding. Initial assets and contributions must fit the selected precision.",
+  "ui.jobs.projection_result": "Constant-rate accumulation results",
   "ui.jobs.result": "Results",
   "ui.jobs.final_balance": "Terminal assets",
   "ui.jobs.balance": "Assets",

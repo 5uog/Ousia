@@ -129,7 +129,7 @@ export function JobsPage({ revision, language, text }: {
           {error && <p className="calculation-error" role="alert">{text(error)}</p>}
         </div>
         <section className="calculation-panel calculation-right">
-          <h3>{text({ id: "ui.jobs.result" })}</h3>
+          <h3>{text({ id: !selected || selected.manifest.input.kind === "projection" ? "ui.jobs.projection_result" : "ui.jobs.result" })}</h3>
           {selected ? <JobResult key={selected.id} job={selected} cancelling={cancelling.includes(selected.id)} cancel={(id) => void cancel(id)} language={language} text={text} /> : <EmptyProjectionResult loading={loading} text={text} />}
         </section>
       </div>

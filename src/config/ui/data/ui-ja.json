@@ -103,6 +103,7 @@
   "ui.jobs.help.rate": "月次の実効収益率を百分率で指定します。0.5 は月当たり0.5%を意味します。−100%までの負の収益率も指定できます。",
   "ui.jobs.help.months": "1〜1,200か月。年次の残高及び最終月の残高を保存します。",
   "ui.jobs.help.scale": "金額の小数桁数です。毎月の収益反映時に最近接偶数丸めを適用します。初期資産と積立額は指定桁数以内で入力してください。",
+  "ui.jobs.projection_result": "定率積立計算の結果",
   "ui.jobs.result": "計算結果",
   "ui.jobs.final_balance": "最終資産額",
   "ui.jobs.balance": "資産額",
