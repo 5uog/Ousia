@@ -32,6 +32,7 @@
 .calculation-form {
   display: grid;
   gap: var(--settings-field-row-gap);
+  container: calculation-form / inline-size;
 }
 
 .calculation-form fieldset {
@@ -48,10 +49,6 @@
 .calculation-fields > .field,
 .calculation-fields > .field:nth-child(-n+2) {
   grid-column: auto;
-}
-
-.calculation-form {
-  container: calculation-form / inline-size;
 }
 
 .calculation-fields > .field.calculation-action {
