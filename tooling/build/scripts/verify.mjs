@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../messages/src/cli-language.mjs";
+
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { CURRENT_STAGE } from "../../repository/config/stage.mjs";
@@ -13,7 +15,7 @@ import { BUILD_CONFIG, ICON, MIN_ICON_SIZE } from "../config/packaging.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 import { pending, verified } from "../../messages/src/report.mjs";
 
-import messages from "../../messages/index.js";
+import messages from "../../messages/src/catalog.cjs";
 
 const manifest = readJson(MANIFEST_PATH);
 const png = readFileSync(requirePath(ICON));

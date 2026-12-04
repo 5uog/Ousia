@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
 import { collectFiles, relativeToProject } from "../../src/files.mjs";
 import { SOURCE_ROOTS } from "../../config/paths.mjs";
-import messages from "../../../messages/index.js";
+import messages from "../../../messages/src/catalog.cjs";
 
 const K = ts.SyntaxKind;
 const listOwners = new Set([K.ArrayLiteralExpression, K.ArrayBindingPattern, K.ObjectLiteralExpression, K.ObjectBindingPattern, K.NamedImports, K.NamedExports, K.CallExpression, K.NewExpression, K.FunctionDeclaration, K.FunctionExpression, K.ArrowFunction, K.MethodDeclaration, K.MethodSignature, K.Constructor, K.GetAccessor, K.SetAccessor, K.FunctionType, K.ConstructorType, K.CallSignature, K.ConstructSignature, K.TypeReference, K.TupleType, K.TypeAliasDeclaration, K.InterfaceDeclaration, K.ClassDeclaration, K.ClassExpression]);

@@ -10,7 +10,7 @@ import { BUILD_PROCESS_POLICY } from "../config/paths.mjs";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
-import messages from "../../messages/index.js";
+import messages from "../../messages/src/catalog.cjs";
 
 const windowsPath = (path) => win32.normalize(path).toLowerCase();
 

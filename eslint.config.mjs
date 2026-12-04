@@ -48,7 +48,7 @@ export default [
     languageOptions: { globals: globals.browser }
   },
   {
-    files: ["**/*.cjs", "tooling/messages/**/*.js"],
+    files: ["**/*.cjs"],
     languageOptions: { sourceType: "commonjs", globals: globals.node }
   },
   {

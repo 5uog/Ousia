@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../messages/src/cli-language.mjs";
+
 import { mkdirSync, writeFileSync, readFileSync, createReadStream, statSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
@@ -15,7 +17,7 @@ import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { run } from "../../repository/src/process.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
-import messages from "../../messages/index.js";
+import messages from "../../messages/src/catalog.cjs";
 
 const { main } = readJson(MANIFEST_PATH);
 if (typeof main !== "string" || !main.startsWith(`${BUILD_PATHS.appOutput}/`)) throw new Error(messages.errorText("tooling.requirement", "package.json main"));

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../messages/src/cli-language.mjs";
+
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,7 +15,7 @@ import { isBinaryFile, shouldExcludeFile, shouldExcludeDirectory } from "../src/
 import { GENERATED_EXPORT_FILE_NAMES } from "../../exporter/config/options.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText, logText } = require("../../messages/index.js");
+const { errorText, logText } = require("../../messages/src/catalog.cjs");
 
 const options = {
   includeHidden: true,

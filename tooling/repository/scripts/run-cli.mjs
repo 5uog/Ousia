@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../messages/src/cli-language.mjs";
+
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { readJson } from "../src/manifest.mjs";
@@ -10,7 +12,7 @@ import { absolute } from "../src/paths.mjs";
 import { run } from "../src/process.mjs";
 import { requireDevelopmentDependencies } from "../src/dependencies.mjs";
 import { MANIFEST_PATH } from "../config/paths.mjs";
-import messages from "../../messages/index.js";
+import messages from "../../messages/src/catalog.cjs";
 
 try {
   requireDevelopmentDependencies();

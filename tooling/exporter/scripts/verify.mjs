@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../messages/src/cli-language.mjs";
+
 import assert from "node:assert/strict";
 import { readFileSync, rmSync, statSync } from "node:fs";
 import { TextDecoder } from "node:util";
@@ -14,7 +16,7 @@ import { shouldExcludeFile, shouldRenderAsBinaryFile } from "../../repository/sr
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
 import { run } from "../../repository/src/process.mjs";
-import messages from "../../messages/index.js";
+import messages from "../../messages/src/catalog.cjs";
 import { temporaryDirectory } from "../../repository/src/temporary.mjs";
 
 const temp = temporaryDirectory("export");

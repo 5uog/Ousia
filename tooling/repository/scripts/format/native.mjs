@@ -3,10 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import { BUILD_PATHS, WORKER_LAYOUT } from "../../../build/config/paths.mjs";
 import { run } from "../../src/process.mjs";
 import { requirePath } from "../../src/paths.mjs";
-import messages from "../../../messages/index.js";
+import messages from "../../../messages/src/catalog.cjs";
 
 const [language, mode] = process.argv.slice(2);
 

@@ -5,7 +5,16 @@
 
 import { spawnSync } from "node:child_process";
 import { PROJECT_ROOT } from "../config/paths.mjs";
-import messages from "../../messages/index.js";
+import messages from "../../messages/src/catalog.cjs";
+
+/**
+ * @param {string} command
+ * @param {string[]} args
+ * @param {import("node:child_process").SpawnSyncOptions} [options]
+ */
+export function spawnCommand(command, args, options = {}) {
+  return spawnSync(command, args, { cwd: PROJECT_ROOT, windowsHide: true, stdio: "inherit", ...options });
+}
 
 /**
  * @overload
@@ -31,7 +40,7 @@ import messages from "../../messages/index.js";
  * @returns {import("node:child_process").SpawnSyncReturns<string | Buffer>}
  */
 export function run(command, args, options = {}, acceptedStatuses = [0]) {
-  const result = spawnSync(command, args, { cwd: PROJECT_ROOT, windowsHide: true, stdio: "inherit", ...options });
+  const result = spawnCommand(command, args, options);
 
   if (result.error || result.status === null || !acceptedStatuses.includes(result.status)) {
     const reason = result.error?.message ?? result.signal ?? result.status;

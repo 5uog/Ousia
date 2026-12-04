@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../messages/src/cli-language.mjs";
+
 import { requireDevelopmentDependencies } from "../src/dependencies.mjs";
 
 try {

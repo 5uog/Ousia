@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import assert from "node:assert/strict";
 import { cargoMetadata } from "../../../build/src/rust.mjs";
 import { verified } from "../../../messages/src/report.mjs";

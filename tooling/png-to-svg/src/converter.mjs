@@ -13,8 +13,8 @@ import { renderSvg } from "./svg-renderer.mjs";
 import { checkOutputs, outputNameFor, writeOutputs } from "./output-writer.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/index.js");
-const { logText } = require("../../messages/index.js");
+const { errorText } = require("../../messages/src/catalog.cjs");
+const { logText } = require("../../messages/src/catalog.cjs");
 
 function sourceNames(sourceRoot) {
   return readdirSync(sourceRoot, { withFileTypes: true }).filter((entry) => entry.isFile() && extname(entry.name).toLowerCase() === PNG_TO_SVG_PROFILE.sourceExtension).map((entry) => entry.name).sort((left, right) => left.localeCompare(right));

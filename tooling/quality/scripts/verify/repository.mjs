@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync, lstatSync, existsSync } from "node:fs";
@@ -16,7 +18,7 @@ import { CURRENT_STAGE } from "../../../repository/config/stage.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS } from "../../config/policy.mjs";
 import { isBinaryFile } from "../../../repository/src/file-policy.mjs";
-import messages from "../../../messages/index.js";
+import messages from "../../../messages/src/catalog.cjs";
 
 for (const path of REQUIRED_FILES) requirePath(path);
 if (CURRENT_STAGE >= 4) {

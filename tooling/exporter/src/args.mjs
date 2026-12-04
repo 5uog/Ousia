@@ -4,6 +4,7 @@
  */
 
 import { DEFAULT_TARGET, DEFAULT_EXPORT_OPTIONS, EXPORT_TARGETS, EXPORT_FORMATS, EXPORT_LANGUAGES, EXPORT_EXCLUDE_KINDS } from "../config/options.mjs";
+import languageConfig from "../../messages/config/language.cjs";
 import { exportIssue } from "./help.mjs";
 
 function readOptionValue(argv, index, optionName, parsed) {
@@ -31,6 +32,8 @@ function readInlineOrNextValue(argv, index, optionName, parsed) {
 }
 
 export function parseExportArgs(argv = []) {
+  const locale = languageConfig.parseLanguageOptions(argv);
+  argv = locale.args;
   const parsed = {
     target: DEFAULT_TARGET,
     format: DEFAULT_EXPORT_OPTIONS.format,
@@ -41,8 +44,8 @@ export function parseExportArgs(argv = []) {
     maxBytes: DEFAULT_EXPORT_OPTIONS.maxBytes,
     exclude: [],
     help: false,
-    language: DEFAULT_EXPORT_OPTIONS.language,
-    errors: []
+    language: locale.language,
+    errors: [...locale.errors]
   };
 
   let targetWasSpecified = false;
@@ -121,20 +124,6 @@ export function parseExportArgs(argv = []) {
       const result = readInlineOrNextValue(argv, index, "--max-bytes", parsed);
       parsed.maxBytes = result.value;
       index = result.nextIndex;
-      continue;
-    }
-
-    if (arg === "--lang" || arg === "--language" || arg === "--locale") {
-      const result = readOptionValue(argv, index, arg, parsed);
-      parsed.language = result.value;
-      index = result.nextIndex;
-      continue;
-    }
-
-    if (arg.startsWith("--lang=") || arg.startsWith("--language=") || arg.startsWith("--locale=")) {
-      const optionName = arg.slice(0, arg.indexOf("="));
-      const result = readInlineOrNextValue(argv, index, optionName, parsed);
-      parsed.language = result.value;
       continue;
     }
 

@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { inflateSync } from "node:zlib";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/index.js");
+const { errorText } = require("../../messages/src/catalog.cjs");
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 

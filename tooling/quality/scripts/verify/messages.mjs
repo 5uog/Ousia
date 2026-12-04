@@ -3,9 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import assert from "node:assert/strict";
-import messages from "../../../messages/index.js";
-import { readJson } from "../../../repository/src/manifest.mjs";
+import languageConfig from "../../../messages/config/language.cjs";
+import messages from "../../../messages/src/catalog.cjs";
+import { PRODUCT_NAME, readJson } from "../../../repository/src/manifest.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { absolute } from "../../../repository/src/paths.mjs";
 import { CURRENT_STAGE } from "../../../repository/config/stage.mjs";
@@ -17,7 +20,7 @@ import ts from "typescript";
 const toolingCatalogues = new Map();
 
 for (const kind of ["errors", "logs"]) {
-  const base = readJson(`tooling/messages/data/${kind}.json`),
+  const base = readJson(`tooling/messages/data/${kind}-en.json`),
     translated = readJson(`tooling/messages/data/${kind}-ja.json`);
   toolingCatalogues.set(kind, base);
   assert.deepEqual(Object.keys(base).sort(), Object.keys(translated).sort());
@@ -28,6 +31,34 @@ for (const kind of ["errors", "logs"]) {
     assert.ok(base[id].length > 0 && [...base[id], ...translated[id]].every((part) => typeof part === "string"), id);
   }
 }
+
+const helpEn = readJson("tooling/messages/data/help-en.json");
+const helpJa = readJson("tooling/messages/data/help-ja.json");
+assert.deepEqual(Object.keys(helpEn).sort(), Object.keys(helpJa).sort());
+for (const key of ["labels", "targetDescriptions"]) {
+  assert.deepEqual(Object.keys(helpEn[key]).sort(), Object.keys(helpJa[key]).sort());
+  assert.ok(Object.values(helpEn[key]).every((value) => typeof value === "string" && value.length > 0));
+  assert.ok(Object.values(helpJa[key]).every((value) => typeof value === "string" && value.length > 0));
+}
+for (const key of ["usage", "options", "examples"]) {
+  assert.equal(helpEn[key].length, helpJa[key].length);
+  assert.ok([...helpEn[key], ...helpJa[key]].every((value) => typeof value === "string" && value.length > 0));
+}
+for (const language of languageConfig.LANGUAGES) {
+  const parsed = languageConfig.parseLanguageOptions(["--lang", language, "root", "--overwrite"], "en");
+  assert.equal(parsed.language, language);
+  assert.deepEqual(parsed.args, ["root", "--overwrite"]);
+  assert.deepEqual(parsed.errors, []);
+  const help = messages.helpMessagesFor(language, "root", PRODUCT_NAME);
+  assert.ok(help.title.includes(PRODUCT_NAME) && !help.title.includes("__PRODUCT_NAME__"));
+  assert.ok(help.options.some((option) => option.includes("--target root")));
+}
+assert.equal(languageConfig.parseLanguageOptions(["--locale=ja"], "en").language, "ja");
+assert.equal(languageConfig.parseLanguageOptions([], "ja").language, "ja");
+assert.equal(languageConfig.parseLanguageOptions(["--lang", "--help"], "en").errors[0].code, "missingValue");
+assert.equal(languageConfig.parseLanguageOptions(["--lang=fr"], "en").errors[0].code, "unsupportedLanguage");
+assert.equal(languageConfig.parseLanguageOptions([], "fr").errors[0].code, "unsupportedLanguage");
+assert.deepEqual(languageConfig.parseLanguageOptions(["--", "--lang", "ja"], "en").args, ["--", "--lang", "ja"]);
 
 function hasLiteralProse(node) {
   if (!node) return false;

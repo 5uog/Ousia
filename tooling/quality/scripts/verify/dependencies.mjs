@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import assert from "node:assert/strict";
 import { readJson } from "../../../repository/src/manifest.mjs";
 import { moduleSpecifiers } from "../../src/modules.mjs";
@@ -13,7 +15,7 @@ import { collectFiles, relativeToProject } from "../../../repository/src/files.m
 import { SOURCE_PATTERN } from "../../config/policy.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { npmCommand } from "../../../repository/src/process.mjs";
-import messages from "../../../messages/index.js";
+import messages from "../../../messages/src/catalog.cjs";
 import { MANIFEST_PATH, LOCK_PATH, SOURCE_ROOTS } from "../../../repository/config/paths.mjs";
 
 const manifest = readJson(MANIFEST_PATH);

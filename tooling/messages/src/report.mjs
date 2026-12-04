@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import messages from "../index.js";
+import messages from "./catalog.cjs";
 
 export function pending(path) {
   console.log(messages.logText("tooling.pending", path));

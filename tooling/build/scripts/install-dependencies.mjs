@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../messages/src/cli-language.mjs";
+
 import { requireBuildIdle } from "../src/availability.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { npmCommand } from "../../repository/src/process.mjs";
-import messages from "../../messages/index.js";
+import messages from "../../messages/src/catalog.cjs";
 
 requireBuildIdle();
 try {

@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import { basename, extname, join } from "node:path";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/index.js");
+const { errorText } = require("../../messages/src/catalog.cjs");
 
 export function outputNameFor(sourceName) {
   return `${basename(sourceName, extname(sourceName))}.svg`;

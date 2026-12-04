@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import assert from "node:assert/strict";
 import { moduleSpecifiers } from "../../src/modules.mjs";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
@@ -15,9 +17,9 @@ import { PUBLIC_ENTRY, SOURCE_PATTERN, UI_OWNERS, SQL_LITERAL_PATTERN } from "..
 import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
 import { CURRENT_STAGE } from "../../../repository/config/stage.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/files.mjs";
-import messages from "../../../messages/index.js";
+import messages from "../../../messages/src/catalog.cjs";
+import { commandEntrypoints } from "../../../repository/src/commands.mjs";
 import { MANIFEST_PATH, SOURCE_ROOTS } from "../../../repository/config/paths.mjs";
 
 const ts = (await import("typescript")).default;
@@ -129,11 +131,7 @@ function mark(file) {
   for (const target of graph.get(file)) mark(target);
 }
 
-const scripts = readJson(MANIFEST_PATH).scripts;
-
-for (const script of Object.values(scripts)) {
-  for (const match of script.matchAll(/(?:^|\s)node\s+([^\s]+\.[cm]?js)(?=\s|$)/gu)) mark(absolute(match[1]));
-}
+for (const entry of commandEntrypoints()) mark(absolute(entry));
 
 for (const file of paths.filter((file) => /^test\/(?:[^/]+\/)*[^/]+\.test\.[cm]js$/u.test(relativeToProject(file)))) mark(file);
 

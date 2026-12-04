@@ -6,7 +6,7 @@
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/index.js");
+const { errorText } = require("../../messages/src/catalog.cjs");
 
 function formatNumber(value) {
   const normalized = Math.abs(value) < 0.0000005 ? 0 : value;

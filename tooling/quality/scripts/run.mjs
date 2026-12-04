@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../messages/src/cli-language.mjs";
+
 import { mkdirSync, existsSync, openSync, closeSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -14,7 +16,7 @@ import { CURRENT_STAGE } from "../../repository/config/stage.mjs";
 import { GATES } from "../config/gates.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText, logText } = require("../../messages/index.js");
+const { errorText, logText } = require("../../messages/src/catalog.cjs");
 
 function runStep(step, directory, npm) {
   const { name, target, requiredFrom } = step;

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../messages/src/cli-language.mjs";
+
 import { OUTPUT_ROOT, SOURCE_ROOT } from "../config/profile.mjs";
 import { syncSvgAssets } from "../src/converter.mjs";
 

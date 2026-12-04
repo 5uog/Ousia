@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import assert from "node:assert/strict";
+import { COMMANDS, DISPATCHER } from "../../../repository/src/commands.mjs";
 import { readJson } from "../../../repository/src/manifest.mjs";
 import { requirePath } from "../../../repository/src/paths.mjs";
 import { readFileSync } from "node:fs";
@@ -33,12 +36,20 @@ for (const steps of Object.values(GATES)) {
 assert.equal(typeof manifest.version, "string");
 assert.match(manifest.version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*)?$/u);
 
-for (const [name, script] of Object.entries(manifest.scripts)) {
-  if (/^(?:pre|post)(?:format|lint|verify|check|dev|build|typecheck)/u.test(name)) assert.ok(Object.hasOwn(manifest.scripts, name.replace(/^(?:pre|post)/u, "")), name);
-  for (const match of script.matchAll(/(?:^|\s)node\s+([^\s]+\.[cm]?js)(?=\s|$)/gu)) requirePath(match[1]);
-
-  for (const match of script.matchAll(/npm run ([\w:-]+)/gu))
-    assert.ok(Object.hasOwn(manifest.scripts, match[1]), match[1]);
+assert.deepEqual(Object.keys(manifest.scripts).sort(), Object.keys(COMMANDS).sort());
+requirePath(DISPATCHER);
+for (const [name, steps] of Object.entries(COMMANDS)) {
+  assert.equal(manifest.scripts[name], `node ${DISPATCHER} ${name}`);
+  assert.ok(Array.isArray(steps) && steps.length > 0, name);
+  for (const [command, ...args] of steps) {
+    assert.ok(args.every((arg) => typeof arg === "string"), name);
+    if (command === "node") requirePath(args[0]);
+    else {
+      assert.equal(command, "npm", name);
+      if (args[0] === "run") assert.ok(Object.hasOwn(COMMANDS, args[1]), name);
+      else assert.equal(args[0], "audit", name);
+    }
+  }
 }
 
 verified("tooling.verify.package");

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import { existsSync } from "node:fs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { absolute } from "../../src/paths.mjs";

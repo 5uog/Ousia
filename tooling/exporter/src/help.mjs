@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 
 const require = createRequire(import.meta.url);
-const { formatExportDiagnostic, helpMessagesFor } = require("../../messages/index.js");
+const { formatExportDiagnostic, helpMessagesFor } = require("../../messages/src/catalog.cjs");
 
 export { formatExportDiagnostic };
 

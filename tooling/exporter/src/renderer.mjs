@@ -6,7 +6,7 @@
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../repository/config/exclusions.mjs";
 import { DEFAULT_EXPORT_OPTIONS, EXPORT_FORMAT } from "../config/options.mjs";
-import messages from "../../messages/index.js";
+import messages from "../../messages/src/catalog.cjs";
 
 function languageFor(path) {
   if (path.endsWith(".js") || path.endsWith(".mjs") || path.endsWith(".cjs")) return "js";
@@ -34,6 +34,7 @@ function fenceForContent(text) {
 }
 
 export function renderCodeFiles(files, options) {
+  const { logText } = messages.forLanguage(options.language);
   const blocks = [];
 
   for (const file of files) {
@@ -41,14 +42,14 @@ export function renderCodeFiles(files, options) {
 
     if (file.binary) {
       blocks.push("");
-      blocks.push(messages.logText("tooling.export.binary", file.sizeBytes));
+      blocks.push(logText("tooling.export.binary", file.sizeBytes));
       blocks.push("");
       continue;
     }
 
     if (options.maxBytes !== DEFAULT_EXPORT_OPTIONS.maxBytes && file.sizeBytes > Number(options.maxBytes)) {
       blocks.push("");
-      blocks.push(messages.logText("tooling.export.oversize", file.sizeBytes, options.maxBytes));
+      blocks.push(logText("tooling.export.oversize", file.sizeBytes, options.maxBytes));
       blocks.push("");
       continue;
     }
@@ -111,25 +112,26 @@ export function renderTree(files, targetDirectory) {
   return [`${targetDirectory}/`, ...renderNode(root)].join("\n");
 }
 
-function formatValues(values) {
-  return values.length === 0 ? messages.logText("tooling.export.none") : values.join(", ");
+function formatValues(values, logText) {
+  return values.length === 0 ? logText("tooling.export.none") : values.join(", ");
 }
 
-function formatAdditionalExcludeRules(options) {
+function formatAdditionalExcludeRules(options, logText) {
   const rules = options.excludeRules || [];
-  if (rules.length === 0) return messages.logText("tooling.export.none");
+  if (rules.length === 0) return logText("tooling.export.none");
   return rules.map((rule) => rule.raw).join(", ");
 }
 
 export function renderDirectoryMarkdown({ target, files, options }) {
-  const sections = [messages.logText("tooling.export.title", PRODUCT_NAME), "", messages.logText("tooling.export.directory", target.directory), messages.logText("tooling.export.total", files.length), messages.logText("tooling.export.format", options.format), messages.logText("tooling.export.limit", options.maxBytes), messages.logText("tooling.export.hidden", options.includeHidden), messages.logText("tooling.export.excluded_dirs", formatValues(DEFAULT_EXCLUDED_DIRECTORY_NAMES)), messages.logText("tooling.export.excluded_files", formatValues(DEFAULT_EXCLUDED_FILE_NAMES)), messages.logText("tooling.export.excluded_ext", formatValues(DEFAULT_EXCLUDED_EXTENSIONS)), messages.logText("tooling.export.excluded_paths", formatValues(DEFAULT_EXCLUDED_RELATIVE_PREFIXES)), messages.logText("tooling.export.additional_rules", formatAdditionalExcludeRules(options)), ""];
+  const { logText } = messages.forLanguage(options.language);
+  const sections = [logText("tooling.export.title", PRODUCT_NAME), "", logText("tooling.export.directory", target.directory), logText("tooling.export.total", files.length), logText("tooling.export.format", options.format), logText("tooling.export.limit", options.maxBytes), logText("tooling.export.hidden", options.includeHidden), logText("tooling.export.excluded_dirs", formatValues(DEFAULT_EXCLUDED_DIRECTORY_NAMES, logText)), logText("tooling.export.excluded_files", formatValues(DEFAULT_EXCLUDED_FILE_NAMES, logText)), logText("tooling.export.excluded_ext", formatValues(DEFAULT_EXCLUDED_EXTENSIONS, logText)), logText("tooling.export.excluded_paths", formatValues(DEFAULT_EXCLUDED_RELATIVE_PREFIXES, logText)), logText("tooling.export.additional_rules", formatAdditionalExcludeRules(options, logText)), ""];
 
   if (options.format === EXPORT_FORMAT.tree || options.format === EXPORT_FORMAT.both) {
-    sections.push(messages.logText("tooling.export.tree"), "", "```text", renderTree(files, target.directory), "```", "");
+    sections.push(logText("tooling.export.tree"), "", "```text", renderTree(files, target.directory), "```", "");
   }
 
   if (options.format === EXPORT_FORMAT.code || options.format === EXPORT_FORMAT.both) {
-    sections.push(messages.logText("tooling.export.files"), "", renderCodeFiles(files, options));
+    sections.push(logText("tooling.export.files"), "", renderCodeFiles(files, options));
   }
 
   return sections.join("\n").replace(/\n+$/u, "\n");

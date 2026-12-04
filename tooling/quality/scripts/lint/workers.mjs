@@ -3,10 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import "../../../messages/src/cli-language.mjs";
+
 import { BUILD_PATHS, WORKER_LAYOUT } from "../../../build/config/paths.mjs";
 import { requirePath } from "../../../repository/src/paths.mjs";
 import { run } from "../../../repository/src/process.mjs";
-import messages from "../../../messages/index.js";
+import messages from "../../../messages/src/catalog.cjs";
 
 const language = process.argv[2];
 if (language === "rust") {

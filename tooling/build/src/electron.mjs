@@ -8,7 +8,7 @@ import { existsSync } from "node:fs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { requirePath } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
-import messages from "../../messages/index.js";
+import messages from "../../messages/src/catalog.cjs";
 
 const require = createRequire(import.meta.url);
 function installed() {
