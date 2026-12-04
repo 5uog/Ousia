@@ -8,7 +8,7 @@ publish = false
 [dependencies]
 ousia-market = { path = "../market" }
 arrow-array = "=56.2.0"
-arrow-schema = "=56.2.0"
+arrow-schema = "=60.2.0"
 parquet = { version = "=56.2.0", default-features = false, features = ["arrow"] }
 
 [[bin]]
