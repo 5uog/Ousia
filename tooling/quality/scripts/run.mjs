@@ -5,7 +5,7 @@
 
 import "../../messages/src/cli-language.mjs";
 
-import { mkdirSync, existsSync, openSync, closeSync, writeFileSync, writeSync } from "node:fs";
+import { mkdirSync, existsSync, openSync, closeSync, writeFileSync, writeSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -18,6 +18,11 @@ import { GATES } from "../config/gates.mjs";
 const require = createRequire(import.meta.url);
 const { errorText, logText } = require("../../messages/src/catalog.cjs");
 
+function reportFailure(name, path) {
+  console.error(logText("tooling.quality.step_failed", name, path));
+  process.stderr.write(readFileSync(path));
+}
+
 function runStep(step, directory, npm) {
   const { name, target, requiredFrom } = step;
   const path = join(directory, `${name.replaceAll(":", "-")}.log`);
@@ -29,7 +34,7 @@ function runStep(step, directory, npm) {
     }
 
     writeFileSync(path, `${errorText("tooling.requirement", target)}\n`);
-    console.error(logText("tooling.quality.step_failed", name, path));
+    reportFailure(name, path);
 
     return { name, status: "failed", target, requiredFrom, log: path };
   }
@@ -56,7 +61,7 @@ function runStep(step, directory, npm) {
   const status = result.status === 0 && !result.error ? "passed" : "failed";
 
   if (status === "passed") console.log(logText("tooling.quality.step_passed", name));
-  else console.error(logText("tooling.quality.step_failed", name, path));
+  else reportFailure(name, path);
 
   return { name, status, exitCode: result.status, signal: result.signal, ...(result.error ? { error: result.error.message } : {}), log: path };
 }
