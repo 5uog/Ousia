@@ -14,7 +14,7 @@ import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { absolute } from "../../../repository/src/paths.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
 import { PUBLIC_ENTRY, SOURCE_PATTERN, SOURCE_NAME_PATTERN, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/policy.mjs";
-import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS, APPLICATION_FILE_EXTERNALS } from "../../config/architecture.mjs";
+import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/files.mjs";
@@ -39,7 +39,7 @@ function connect(file, specifier) {
     if (isProduct) {
       const from = owner(file);
       const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
-      assert.ok((isBuiltin(specifier) && ["app", "event-stream", "storage"].includes(from) && !["node:sqlite", "sqlite", "node:child_process", "child_process"].includes(specifier)) || APPLICATION_EXTERNALS[from]?.includes(name) || APPLICATION_FILE_EXTERNALS[relativeToProject(file)]?.includes(name), `${file}: ${specifier}`);
+      assert.ok((isBuiltin(specifier) && ["app", "event-stream", "storage"].includes(from) && !["node:sqlite", "sqlite", "node:child_process", "child_process"].includes(specifier)) || APPLICATION_EXTERNALS[from]?.includes(name), `${file}: ${specifier}`);
     }
     return;
   }

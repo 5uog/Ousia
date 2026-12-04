@@ -12,11 +12,6 @@ const GIT = Object.freeze({
   status: ["status", "--porcelain"],
   timeout: 5000
 });
-const BUILD_NUMBER_ENVIRONMENTS = ["BUILD_NUMBER", "TRAVIS_BUILD_NUMBER", "APPVEYOR_BUILD_NUMBER", "CIRCLE_BUILD_NUM", "BUILD_BUILDNUMBER", "CI_PIPELINE_IID"];
-
-export function buildNumber() {
-  return BUILD_NUMBER_ENVIRONMENTS.map((name) => process.env[name]?.trim()).find(Boolean) ?? null;
-}
 
 export function buildMetadata() {
   const git = (args) => execFileSync(GIT.command, args, {
@@ -34,5 +29,5 @@ export function buildMetadata() {
     // Source archives need not include Git metadata.
   }
 
-  return { number: buildNumber(), gitCommit, sourceDirty, compiledAt: new Date().toISOString() };
+  return { gitCommit, sourceDirty, compiledAt: new Date().toISOString() };
 }

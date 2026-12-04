@@ -45,8 +45,4 @@ export const APPLICATION_EXTERNALS = Object.freeze({
   "event-stream": []
 });
 
-export const APPLICATION_FILE_EXTERNALS = Object.freeze({
-  "src/app/ipc/build-info.ts": ["node:child_process"]
-});
-
 export const CANONICAL_DEFINITIONS = Object.freeze({ CURRENT_STAGE: "tooling/repository/config/stage.mjs", SOURCE_ROOTS: "tooling/repository/config/paths.mjs", RUST_OWNERS: "tooling/quality/config/architecture.mjs", APPLICATION_OWNERS: "tooling/quality/config/architecture.mjs", PROJECT_ROOT: "tooling/repository/config/paths.mjs", PRODUCT_NAME: "tooling/repository/src/manifest.mjs", MANIFEST_PATH: "tooling/repository/config/paths.mjs", LOCK_PATH: "tooling/repository/config/paths.mjs", ASSET_PATHS: "tooling/repository/config/paths.mjs", SVG_ASSET_PATH: "tooling/repository/config/paths.mjs", TYPESCRIPT_PROJECTS: "tooling/repository/config/paths.mjs", BUILD_PATHS: "tooling/build/config/paths.mjs", BUILD_PROCESS_POLICY: "tooling/build/config/paths.mjs", WORKER_LAYOUT: "tooling/build/config/paths.mjs", BUILD_CONFIG: "tooling/build/config/packaging.mjs", GATES: "tooling/quality/config/gates.mjs", DEFAULT_EXCLUDED_DIRECTORY_NAMES: "tooling/repository/config/exclusions.mjs", DEFAULT_EXCLUDED_RELATIVE_PREFIXES: "tooling/repository/config/exclusions.mjs" });
