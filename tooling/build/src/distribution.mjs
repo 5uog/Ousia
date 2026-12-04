@@ -4,6 +4,7 @@
  */
 
 import { join } from "node:path";
+import { WORKER_LAYOUT } from "../config/paths.mjs";
 import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS } from "../config/packaging.mjs";
 import { PRODUCT_NAME, readJson } from "../../repository/src/manifest.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
@@ -37,6 +38,7 @@ export function distribution(platform = process.platform, arch = process.arch) {
     installers,
     directory,
     resources,
+    worker: join(resources, WORKER_LAYOUT.resourceDirectory, `${WORKER_LAYOUT.executable}${platform === "win32" ? ".exe" : ""}`),
     executable,
     configuration,
     args: [`--${spec.key}`, `--${arch}`, "--publish", "never"]

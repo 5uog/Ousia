@@ -29,5 +29,17 @@
   "error.storage.settings": "The stored application settings could not be read or saved.",
   "error.storage.file": "A local file could not be committed or verified.",
   "error.storage.capacity": "The selected storage location has insufficient free space.",
-  "error.storage.relocation": "The file storage location could not be changed. The previous location was preserved."
+  "error.storage.relocation": "The file storage location could not be changed. The previous location was preserved.",
+  "error.runtime.closed": "The calculation runtime is closed.",
+  "error.runtime.protocol": "The calculation worker returned an invalid protocol frame.",
+  "error.runtime.process": "The calculation worker terminated or could not be started.",
+  "error.runtime.cancelled": "The calculation was cancelled.",
+  "error.runtime.malformed": "The calculation request was malformed.",
+  "error.runtime.version": "The worker protocol version is incompatible.",
+  "error.runtime.unknown_operation": "The calculation operation is unknown.",
+  "error.runtime.invalid_decimal": "The decimal input or its scale is invalid.",
+  "error.runtime.overflow": "The accounting representation overflowed.",
+  "error.runtime.currency_mismatch": "Amounts in different currencies cannot be added.",
+  "error.runtime.non_finite": "The numerical result is not finite.",
+  "error.runtime.reference_mismatch": "The numerical reference calculation failed."
 }

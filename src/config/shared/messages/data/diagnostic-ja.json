@@ -29,5 +29,17 @@
   "error.storage.settings": "アプリケーション設定を読み込むか保存できませんでした。",
   "error.storage.file": "ローカルファイルの確定又は整合性検証に失敗しました。",
   "error.storage.capacity": "選択した保存先の空き容量が不足しています。",
-  "error.storage.relocation": "ファイル保存先を変更できませんでした。従前の保存先は維持されています。"
+  "error.storage.relocation": "ファイル保存先を変更できませんでした。従前の保存先は維持されています。",
+  "error.runtime.closed": "計算ランタイムは終了しています。",
+  "error.runtime.protocol": "計算ワーカーから不正な通信フレームが返されました。",
+  "error.runtime.process": "計算ワーカーが終了したか、起動できませんでした。",
+  "error.runtime.cancelled": "計算は中断されました。",
+  "error.runtime.malformed": "計算要求の形式が不正です。",
+  "error.runtime.version": "ワーカーの通信契約版が一致しません。",
+  "error.runtime.unknown_operation": "未定義の計算操作です。",
+  "error.runtime.invalid_decimal": "十進数の入力又は尺度が不正です。",
+  "error.runtime.overflow": "会計数値の表現可能範囲を超過しました。",
+  "error.runtime.currency_mismatch": "異なる通貨の金額は加算できません。",
+  "error.runtime.non_finite": "数値計算の結果が有限値ではありません。",
+  "error.runtime.reference_mismatch": "数理参照計算が不一致となりました。"
 }

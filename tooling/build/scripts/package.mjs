@@ -40,7 +40,7 @@ run(process.execPath, builderArguments(executable, ["--projectDir", PROJECT_ROOT
 
 const manifest = readJson(MANIFEST_PATH);
 const files = [];
-for (const file of [...target.installers, target.executable, join(target.resources, "app.asar")]) {
+for (const file of [...target.installers, target.executable, join(target.resources, "app.asar"), target.worker]) {
   const path = requirePath(file);
   const stats = statSync(path);
   assert.ok(stats.isFile() && stats.size > 0, path);

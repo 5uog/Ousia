@@ -4,7 +4,8 @@
  */
 
 import { BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
-import { requirePath } from "../../repository/src/paths.mjs";
+import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
 import { join } from "node:path";
 import { distribution } from "./distribution.mjs";
@@ -23,10 +24,24 @@ export function cargoMetadata(options = []) {
   return JSON.parse(result.stdout);
 }
 
-export function buildCompatibility() {
+function buildNative(name) {
   const { rustTarget } = distribution();
   const { target_directory: directory } = cargoMetadata(["--no-deps"]);
-  run(cargoCommand(), ["build", "--locked", "--release", "--package", WORKER_LAYOUT.compatibilityExecutable, "--target", rustTarget, "--manifest-path", requirePath(BUILD_PATHS.native)]);
-  const executable = `${WORKER_LAYOUT.compatibilityExecutable}${process.platform === "win32" ? ".exe" : ""}`;
+  run(cargoCommand(), ["build", "--locked", "--release", "--package", name, "--target", rustTarget, "--manifest-path", requirePath(BUILD_PATHS.native)]);
+  const executable = `${name}${process.platform === "win32" ? ".exe" : ""}`;
   return requirePath(join(directory, rustTarget, "release", executable));
+}
+
+export function buildCompatibility() {
+  return buildNative(WORKER_LAYOUT.compatibilityExecutable);
+}
+
+export function buildWorker() {
+  const source = buildNative(WORKER_LAYOUT.executable);
+  const directory = absolute(BUILD_PATHS.workerOutput);
+  rmSync(directory, { recursive: true, force: true });
+  mkdirSync(directory, { recursive: true });
+  const destination = join(directory, `${WORKER_LAYOUT.executable}${process.platform === "win32" ? ".exe" : ""}`);
+  copyFileSync(source, destination);
+  return destination;
 }

@@ -9,6 +9,8 @@ import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
 import { DESKTOP_PLATFORMS } from "../../config/app/platform";
 import { setDockVisibility } from "../lifecycle/windows/presence";
+import { createRuntime } from "../../runtime/entry";
+import { WORKER } from "../../config/runtime/contract";
 import { openStorage } from "../../storage/entry";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { isAppearance } from "../../config/settings/appearance";
@@ -63,7 +65,12 @@ async function bootstrap() {
   session.defaultSession.setPermissionCheckHandler(() => false);
   language = app.getLocale().startsWith("ja") ? "ja" : DEFAULT_APPEARANCE.language;
   const storage = openStorage(userData, { deferRecovery: true });
-  app.once("will-quit", () => storage.close());
+  const workerName = `${WORKER.executable}${process.platform === DESKTOP_PLATFORMS.windows ? ".exe" : ""}`;
+  const runtime = createRuntime(join(app.isPackaged ? process.resourcesPath : join(__dirname, ".."), WORKER.directory, workerName));
+  app.once("will-quit", () => {
+    runtime.close();
+    storage.close();
+  });
   const persisted = storage.settings.read(SETTING_KEYS.appearance);
   if (persisted !== undefined && !isAppearance(persisted)) throw new ApplicationFailure({ id: "error.storage.settings" });
   const appearance = persisted ?? { ...DEFAULT_APPEARANCE, language };

@@ -1,0 +1,6 @@
+{
+  "protocolVersion": "1",
+  "executable": "ousia-worker",
+  "directory": "worker",
+  "maxFrameBytes": 8192
+}

@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["src/app/**/*.ts", "src/config/**/*.ts", "src/storage/**/*.ts", "src/event-stream/**/*.ts"]
+  "include": ["src/app/**/*.ts", "src/config/**/*.ts", "src/storage/**/*.ts", "src/event-stream/**/*.ts", "src/runtime/**/*.ts"]
 }

@@ -4,7 +4,7 @@
  */
 
 import { PRODUCT_NAME, readJson } from "../../repository/src/manifest.mjs";
-import { BUILD_PATHS } from "./paths.mjs";
+import { BUILD_PATHS, WORKER_LAYOUT } from "./paths.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 
 export const ICON = `${ASSET_PATHS.applicationIcons}/${PRODUCT_NAME}.png`;
@@ -55,7 +55,8 @@ export const BUILD_CONFIG = Object.freeze({
   asar: true,
   toolsets: { nsis: "2.0.4" },
   fileOptions: {
-    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH]
+    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH],
+    extraResources: [{ from: BUILD_PATHS.workerOutput, to: WORKER_LAYOUT.resourceDirectory, filter: [WORKER_LAYOUT.executable, `${WORKER_LAYOUT.executable}.exe`] }]
   },
   win: platformConfiguration(DISTRIBUTION_PLATFORMS.win32),
   mac: { ...platformConfiguration(DISTRIBUTION_PLATFORMS.darwin), category: "public.app-category.finance", ...macSigning },

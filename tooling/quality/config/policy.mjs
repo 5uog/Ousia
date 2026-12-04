@@ -63,5 +63,5 @@ export const UI_OWNERS = Object.freeze({
   pages: ["pages", "components", "client"],
   shell: ["shell", "pages", "components", "client"]
 });
-export const PUBLIC_ENTRY = /^src\/(?:event-stream\/stream|storage\/entry)\.ts$/u;
+export const PUBLIC_ENTRY = /^src\/(?:event-stream\/stream|storage\/entry|runtime\/entry)\.ts$/u;
 export const SQL_LITERAL_PATTERN = /^\s*(?:SELECT\s+(?:.+\bFROM\b|\d+\b|['"*?])|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b|(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|PRAGMA\s+\w+|BEGIN\s+(?:IMMEDIATE|TRANSACTION)\b|(?:COMMIT|ROLLBACK)\s*;?\s*$)/isu;
