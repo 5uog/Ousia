@@ -26,11 +26,14 @@ export function JobsPage({ revision, language, text }: {
     input: ProjectionInput
   } | null>(null);
   const [selection, setSelection] = useState<string | null>(null);
+
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
+
   const [removalError, setRemovalError] = useState<Message | null>(null);
   const removalLock = useRef(new Set<string>());
   const [removing, setRemoving] = useState<readonly string[]>([]);
+
   const [error, setError] = useState<Message | null>(null);
   const [loadError, setLoadError] = useState<Message | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,6 +43,7 @@ export function JobsPage({ revision, language, text }: {
     let active = true;
     void desktop.jobList().then((result) => {
       if (!active) return;
+
       if (result.ok) {
         setJobs(result.value);
         setSelection((current) => result.value.some((job) => job.id === current) ? current : result.value[0]?.id ?? null);
@@ -50,10 +54,12 @@ export function JobsPage({ revision, language, text }: {
     }).finally(() => {
       if (active) setLoading(false);
     });
+
     return () => {
       active = false;
     };
   }, [revision, reload]);
+
   const selected = jobs.find((job) => job.id === selection);
 
   function selectHistory(id: string) {
@@ -61,6 +67,7 @@ export function JobsPage({ revision, language, text }: {
     if (!job) return;
 
     setSelection(id);
+
     if (job.manifest.input.kind === "projection") {
       const input = job.manifest.input;
       setRestored((current) => ({ revision: (current?.revision ?? 0) + 1, input }));
@@ -96,6 +103,7 @@ export function JobsPage({ revision, language, text }: {
 
   async function remove(id: string) {
     if (removalLock.current.has(id)) return;
+
     removalLock.current.add(id);
     setRemoving([...removalLock.current]);
     setRemovalError(null);
@@ -116,7 +124,8 @@ export function JobsPage({ revision, language, text }: {
   return (<section className="tab-panel application-panel" data-panel="jobs">
     <div className="settings-form">
       <div className="settings-section calculation-layout">
-        <div className="calculation-left"><ProjectionForm language={language} key={restored?.revision ?? 0} restored={restored?.input} text={text} busy={busy} submit={submit} />
+        <div className="calculation-left">
+          <ProjectionForm language={language} key={restored?.revision ?? 0} restored={restored?.input} text={text} busy={busy} submit={submit} />
           {error && <p className="calculation-error" role="alert">{text(error)}</p>}
         </div>
         <section className="calculation-panel calculation-right">
@@ -124,7 +133,10 @@ export function JobsPage({ revision, language, text }: {
           {selected ? <JobResult key={selected.id} job={selected} language={language} text={text} /> : <EmptyProjectionResult loading={loading} text={text} />}
         </section>
       </div>
-      {loadError && <section className="settings-section calculation-error" role="alert"><p>{text(loadError)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></section>}
+      {loadError && <section className="settings-section calculation-error" role="alert">
+        <p>{text(loadError)}</p>
+        <button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button>
+      </section>}
       {!loading && <JobHistory jobs={jobs} selected={selection} language={language} text={text} select={selectHistory} removing={removing} removalError={removalError} remove={(id) => void remove(id)} />}
     </div>
   </section>);

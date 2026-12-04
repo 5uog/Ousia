@@ -28,6 +28,7 @@ function RemovalConfirmation({ text, close, confirm }: {
   confirm: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -41,13 +42,17 @@ function RemovalConfirmation({ text, close, confirm }: {
       confirm();
     }}>
       <h3>{text({ id: "ui.jobs.remove_confirm" })}</h3>
-      <div className="confirmation-actions"><button className="quiet-button" type="button" onClick={close}>{text({ id: "ui.cancel" })}</button><button className="quiet-button" type="submit">{text({ id: "ui.jobs.remove" })}</button></div>
+      <div className="confirmation-actions">
+        <button className="quiet-button" type="button" onClick={close}>{text({ id: "ui.cancel" })}</button>
+        <button className="quiet-button" type="submit">{text({ id: "ui.jobs.remove" })}</button>
+      </div>
     </form>
   </dialog>);
 }
 
 export function JobHistory({ jobs, selected, language, text, select, removing, removalError, remove }: Props) {
   const [confirmation, setConfirmation] = useState<string | null>(null);
+
   const records = jobs.filter((job) => !isActiveJob(job.state));
   const target = records.find((job) => job.id === confirmation);
 
@@ -57,6 +62,7 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
     {removalError && <p className="calculation-error" role="alert">{text(removalError)}</p>}
     {records.map((job) => {
       const input = job.manifest.input;
+
       return (<div className="calculation-history-entry" key={job.id}>
         <button className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
           <time dateTime={job.manifest.createdAt}>{new Date(job.manifest.createdAt).toLocaleString(language)}</time>

@@ -41,6 +41,7 @@ export function ContextualHelp({ label, description }: {
     }
 
     window.addEventListener(HELP_LAYOUT.event, other);
+
     return () => {
       window.removeEventListener(HELP_LAYOUT.event, other);
       window.clearTimeout(timer.current);
@@ -53,9 +54,11 @@ export function ContextualHelp({ label, description }: {
     function position() {
       const anchor = trigger.current;
       const element = popup.current;
+
       if (!anchor || !element) return;
 
       const rect = anchor.getBoundingClientRect();
+
       if (rect.bottom <= 0 || rect.top >= window.innerHeight || rect.right <= 0 || rect.left >= window.innerWidth) {
         close();
         return;
@@ -79,6 +82,7 @@ export function ContextualHelp({ label, description }: {
 
       const offsets: Record<string, number> = { ArrowDown: HELP_LAYOUT.scrollStep, ArrowUp: -HELP_LAYOUT.scrollStep, PageDown: popup.current.clientHeight, PageUp: -popup.current.clientHeight, Home: -popup.current.scrollHeight, End: popup.current.scrollHeight };
       const offset = offsets[event.key];
+
       if (offset !== undefined && popup.current.scrollHeight > popup.current.clientHeight) {
         event.preventDefault();
         popup.current.scrollTop += offset;

@@ -31,12 +31,14 @@ export function JobResult({ job, language, text }: Props) {
     if (job.state === "completed") {
       void desktop.jobResult(job.id).then((result) => {
         if (!active) return;
+
         if (result.ok) setArtifact(result.value);
         else setError(result.error);
       }).catch(() => {
         if (active) setError({ id: "error.request.failed" });
       });
     }
+
     return () => {
       active = false;
     };
@@ -44,14 +46,32 @@ export function JobResult({ job, language, text }: Props) {
 
   const input = job.manifest.input;
   const result = artifact?.result;
+
   if (input.kind === "projection" && !result && !error && !job.error) return <EmptyProjectionResult loading={isActiveJob(job.state) || job.state === "completed"} text={text} />;
 
   return (<>
     {job.error && <p className="calculation-error" role="alert">{text({ id: job.error })}</p>}
     {job.state === "completed" && !result && !error && <p role="status" className="calculation-empty">{text({ id: "ui.loading" })}</p>}
-    {error && <div role="alert" className="calculation-error"><p>{text(error)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></div>}
+    {error && <div role="alert" className="calculation-error">
+      <p>{text(error)}</p>
+      <button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button>
+    </div>}
     {input.kind === "projection" && result?.kind === "projection" && <ProjectionResult input={input} result={result} language={language} text={text} />}
-    {result?.kind === "money" && <dl className="calculation-metrics"><div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.result" })}</dt><dd>{formatDecimal(result.amount, language)}<small>{result.currency}</small></dd></div></dl>}
-    {result?.kind === "reference" && <dl className="calculation-input-summary"><div><dt className="contextual-help-anchor">{text({ id: "ui.jobs.expected_price" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.reference" })} /></dt><dd>{result.expectedPrice}</dd></div><div><dt>{text({ id: "ui.jobs.variance" })}</dt><dd>{result.thirdPeriodVariance}</dd></div></dl>}
+    {result?.kind === "money" && <dl className="calculation-metrics">
+      <div className="calculation-metric calculation-metric-primary">
+        <dt>{text({ id: "ui.jobs.result" })}</dt>
+        <dd>{formatDecimal(result.amount, language)}<small>{result.currency}</small></dd>
+      </div>
+    </dl>}
+    {result?.kind === "reference" && <dl className="calculation-input-summary">
+      <div>
+        <dt className="contextual-help-anchor">{text({ id: "ui.jobs.expected_price" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.reference" })} /></dt>
+        <dd>{result.expectedPrice}</dd>
+      </div>
+      <div>
+        <dt>{text({ id: "ui.jobs.variance" })}</dt>
+        <dd>{result.thirdPeriodVariance}</dd>
+      </div>
+    </dl>}
   </>);
 }

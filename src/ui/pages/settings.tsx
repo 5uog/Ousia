@@ -34,11 +34,13 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
     let active = true;
     void desktop.storageRoot().then((result) => {
       if (!active) return;
+
       if (result.ok) setRoot(result.value);
       else setError(result.error);
     }).catch(() => {
       if (active) setError({ id: "error.request.failed" });
     });
+
     return () => {
       active = false;
     };
@@ -47,6 +49,7 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
   async function relocate() {
     setChanging(true);
     setError(null);
+
     try {
       const result = await desktop.relocateStorage();
       if (result.ok) setRoot(result.value);
@@ -59,8 +62,15 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
   }
 
   return (<section className="settings-section">
-    <div className="settings-section-title"><h3 className="contextual-help-anchor">{text({ id: "ui.storage.location" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.storage.preserve" })} /></h3></div>
-    <div className="field"><div className="field-action-row"><input type="text" readOnly aria-label={text({ id: "ui.storage.location" })} value={root ?? text({ id: "ui.loading" })} /><button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button></div></div>
+    <div className="settings-section-title">
+      <h3 className="contextual-help-anchor">{text({ id: "ui.storage.location" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.storage.preserve" })} /></h3>
+    </div>
+    <div className="field">
+      <div className="field-action-row">
+        <input type="text" readOnly aria-label={text({ id: "ui.storage.location" })} value={root ?? text({ id: "ui.loading" })} />
+        <button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button>
+      </div>
+    </div>
     {error && (<p role="alert">{text(error)}</p>)}
   </section>);
 }
@@ -68,13 +78,15 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
 export function Settings({ appearance, icon, iconPreview, changeIcon, text, change, busy, restart }: Props) {
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
+
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
       <section className="settings-section">
         <div className="settings-section-title"><h3>{text({ id: "ui.appearance" })}</h3></div>
         <div className="appearance-fields">
           <div className="appearance-general">
-            <label className="field"><span>{text({ id: "ui.language" })}</span>
+            <label className="field">
+              <span>{text({ id: "ui.language" })}</span>
               <select id={UI_TARGETS.language} value={appearance.language} disabled={busy} onChange={(event) => {
                 const language = LANGUAGES.find((value) => value === event.target.value);
                 if (language) change({ ...appearance, language });
@@ -82,7 +94,8 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
                 {LANGUAGES.map((language) => (<option key={language} value={language}>{text({ id: `ui.language.${language}` })}</option>))}
               </select>
             </label>
-            <label className="field"><span>{text({ id: "ui.theme" })}</span>
+            <label className="field">
+              <span>{text({ id: "ui.theme" })}</span>
               <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
                 const theme = THEMES.find((value) => value === event.target.value);
                 if (theme) change({ ...appearance, theme });
@@ -106,7 +119,8 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
                 <span>{text({ id: appearance.showSplash ? "ui.enabled" : "ui.disabled" })}</span>
               </button>
             </div>
-            <div className="field"><span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashMinimumSeconds}>{text({ id: "ui.splash_minimum_seconds" })}</label><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.help.splash_minimum" })} /></span>
+            <div className="field">
+              <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashMinimumSeconds}>{text({ id: "ui.splash_minimum_seconds" })}</label><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.help.splash_minimum" })} /></span>
               <input key={appearance.splashMinimumSeconds} id={UI_TARGETS.splashMinimumSeconds} type="number" min={SPLASH_DURATION.minimum} max={SPLASH_DURATION.maximum} step={SPLASH_DURATION.step} defaultValue={appearance.splashMinimumSeconds} disabled={busy || !appearance.showSplash} onBlur={(event) => {
                 const entered = event.currentTarget.valueAsNumber;
                 const seconds = normalizeSplashMinimumSeconds(entered, appearance.splashMinimumSeconds);

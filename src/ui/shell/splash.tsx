@@ -37,9 +37,12 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
   }
 
   let url: string | undefined;
+
   try {
     if (!Number.isSafeInteger(animation.byteLength) || animation.byteLength <= 0 || animation.byteLength > ICON_CROP.maxSourceBytes) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
+
     const chunks: ArrayBuffer[] = [];
+
     for (let offset = 0; offset < animation.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
       const chunk = await splash.read(offset);
       if (chunk.byteLength !== Math.min(GIF_TRANSFER_CHUNK_BYTES, animation.byteLength - offset)) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
@@ -49,13 +52,16 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
     const source = URL.createObjectURL(new Blob(chunks, { type: GIF_MIME }));
     url = source;
     window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });
+
     const { width, height } = cropGeometry(animation.metadata, animation.crop);
     const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
     const style = { width: percent(width), height: percent(height), left: percent(ICON_CROP.size / 2 + animation.crop.offsetX), top: percent(ICON_CROP.size / 2 + animation.crop.offsetY), transform: `translate(-50%, -50%) rotate(${animation.crop.rotation}deg)` };
+
     const useFallback = () => {
       URL.revokeObjectURL(source);
       renderStatic(fallback);
     };
+
     renderer.render(<div key="animated" className="splash-animation" style={{ width: SPLASH.logoSize, height: SPLASH.logoSize }}><img src={source} alt="" style={style} onLoad={(event) => {
       void event.currentTarget.decode().then(() => splash.ready(true), useFallback);
     }} onError={useFallback} /></div>);

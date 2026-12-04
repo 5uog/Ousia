@@ -27,10 +27,12 @@ export function App() {
   const state = useDesktop();
   const { snapshot } = state;
   const ready = snapshot !== null;
+
   const [target, setTarget] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [confirmation, setConfirmation] = useState(false);
+
   const logView = useLogView();
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
   const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
@@ -46,6 +48,7 @@ export function App() {
 
   useLayoutEffect(() => {
     if (!ready) return;
+
     void desktop.ready().then((result) => {
       if (!result.ok) reportClientFailure();
     }, reportClientFailure);
@@ -53,6 +56,7 @@ export function App() {
 
   useLayoutEffect(() => {
     if (!target) return;
+
     const element = document.getElementById(target);
     if (element) {
       element.scrollIntoView({ block: "center" });
@@ -63,6 +67,7 @@ export function App() {
 
   async function change(value: Appearance) {
     if (busyRef.current) return;
+
     busyRef.current = true;
     setBusy(true);
 
@@ -80,12 +85,14 @@ export function App() {
 
   async function changeIcon(command: IconCommand): Promise<Message | null> {
     if (busyRef.current) return { id: "ui.unknown" };
+
     busyRef.current = true;
     setBusy(true);
 
     try {
       const result = await sendApplicationIcon(command);
       if (!result.ok) return result.error;
+
       state.accept(result.value);
       return null;
     } catch {
@@ -111,6 +118,7 @@ export function App() {
 
   async function exit(restart: boolean) {
     if (busyRef.current) return;
+
     busyRef.current = true;
     setBusy(true);
 
@@ -134,9 +142,16 @@ export function App() {
     }
   }
 
-  if (!snapshot) return (<main className="initial-loading"><section className="settings-section"><p role="status">{text(state.error ?? { id: "ui.loading" })}</p>{state.error && (<button className="quiet-button" type="button" onClick={state.retry}>{text({ id: "ui.retry" })}</button>)}</section></main>);
+  if (!snapshot) return (<main className="initial-loading">
+    <section className="settings-section">
+      <p role="status">{text(state.error ?? { id: "ui.loading" })}</p>
+      {state.error && (<button className="quiet-button" type="button" onClick={state.retry}>{text({ id: "ui.retry" })}</button>)}
+    </section>
+  </main>);
+
   return (<>
-    <header className="topbar"><div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2></div>
+    <header className="topbar">
+      <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2></div>
       {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={() => logView.clear(snapshot.logRevision)} exportLogs={() => void exportLogs()} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({
         id: "ui.version.short",
         params: { version: snapshot.version }

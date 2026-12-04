@@ -34,5 +34,6 @@ export async function renderDocuments(product: string, scripts: Readonly<Record<
     const { prelude } = await prerender(<Document product={product} surface={surface} script={scripts[surface.entry]} />);
     return [surface.output, await new Response(prelude).text()] as const;
   }));
+
   return Object.fromEntries(entries);
 }

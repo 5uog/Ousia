@@ -5,6 +5,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Message } from "../../config/shared/messages/types";
+
 type Props = {
   text: (message: Message) => string;
   close: () => void;
@@ -13,6 +14,7 @@ type Props = {
 
 export function RestartConfirmation({ text, close, confirm }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -26,7 +28,10 @@ export function RestartConfirmation({ text, close, confirm }: Props) {
       confirm();
     }}>
       <h3>{text({ id: "ui.restart.confirm" })}</h3>
-      <div className="confirmation-actions"><button className="quiet-button" type="button" onClick={close}>{text({ id: "ui.cancel" })}</button><button className="quiet-button" type="submit">{text({ id: "ui.restart" })}</button></div>
+      <div className="confirmation-actions">
+        <button className="quiet-button" type="button" onClick={close}>{text({ id: "ui.cancel" })}</button>
+        <button className="quiet-button" type="submit">{text({ id: "ui.restart" })}</button>
+      </div>
     </form>
   </dialog>);
 }

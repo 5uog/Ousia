@@ -19,6 +19,7 @@ type Props = {
 export function formatDecimal(value: string, language: Language): string {
   const [whole = "0", fraction] = value.replace(/^-/, "").split(".");
   const number = new Intl.NumberFormat(language).format(BigInt(whole));
+
   return `${value.startsWith("-") ? "−" : ""}${number}${fraction === undefined ? "" : `.${fraction}`}`;
 }
 
@@ -28,9 +29,18 @@ export function EmptyProjectionResult({ loading, text }: {
 }) {
   return (<>
     <dl className="calculation-metrics">
-      <div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.final_balance" })}</dt><dd>{text({ id: "ui.jobs.unavailable_value" })}</dd></div>
-      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.principal" })}</dt><dd>{text({ id: "ui.jobs.unavailable_value" })}</dd></div>
-      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.gain" })}</dt><dd>{text({ id: "ui.jobs.unavailable_value" })}</dd></div>
+      <div className="calculation-metric calculation-metric-primary">
+        <dt>{text({ id: "ui.jobs.final_balance" })}</dt>
+        <dd>{text({ id: "ui.jobs.unavailable_value" })}</dd>
+      </div>
+      <div className="calculation-metric">
+        <dt>{text({ id: "ui.jobs.principal" })}</dt>
+        <dd>{text({ id: "ui.jobs.unavailable_value" })}</dd>
+      </div>
+      <div className="calculation-metric">
+        <dt>{text({ id: "ui.jobs.gain" })}</dt>
+        <dd>{text({ id: "ui.jobs.unavailable_value" })}</dd>
+      </div>
     </dl>
     <div className="calculation-empty-plot"><p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p></div>
   </>);
@@ -48,11 +58,13 @@ function principalAt(input: ProjectionInput, month: number): string {
 
 function closestPoint(points: Result["points"], month: number): number {
   let low = 0, high = points.length - 1;
+
   while (low < high) {
     const middle = Math.floor((low + high) / 2);
     if (points[middle]!.month < month) low = middle + 1;
     else high = middle;
   }
+
   return low > 0 && month - points[low - 1]!.month <= points[low]!.month - month ? low - 1 : low;
 }
 
@@ -60,6 +72,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
   const tooltip = useId();
+
   const final = result.points.at(-1);
 
   if (!final) return null;
@@ -67,6 +80,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
   const assetValues = result.points.map((point) => Number(point.amount));
   const principalValues = result.points.map((point) => Number(input.initial) + Number(input.contribution) * point.month);
   const maximum = Math.max(...assetValues, ...principalValues) || 1;
+
   const chartX = (month: number) => month / input.months * PROJECTION_CHART.width;
   const chartY = (amount: number) => PROJECTION_CHART.bottom - amount / maximum * PROJECTION_CHART.plotHeight;
   const plot = (values: readonly number[]) => result.points.map((point, index) => `${chartX(point.month)},${chartY(values[index] ?? 0)}`).join(" ");
@@ -89,15 +103,28 @@ export function ProjectionResult({ input, result, language, text }: Props) {
 
   return (<>
     <dl className="calculation-metrics">
-      <div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.final_balance" })}</dt><dd>{formatDecimal(final.amount, language)}<small>{result.currency}</small></dd></div>
-      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.principal" })}</dt><dd>{formatDecimal(result.contributed, language)}<small>{result.currency}</small></dd></div>
-      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.gain" })}</dt><dd>{formatDecimal(result.gain, language)}<small>{result.currency}</small></dd></div>
+      <div className="calculation-metric calculation-metric-primary">
+        <dt>{text({ id: "ui.jobs.final_balance" })}</dt>
+        <dd>{formatDecimal(final.amount, language)}<small>{result.currency}</small></dd>
+      </div>
+      <div className="calculation-metric">
+        <dt>{text({ id: "ui.jobs.principal" })}</dt>
+        <dd>{formatDecimal(result.contributed, language)}<small>{result.currency}</small></dd>
+      </div>
+      <div className="calculation-metric">
+        <dt>{text({ id: "ui.jobs.gain" })}</dt>
+        <dd>{formatDecimal(result.gain, language)}<small>{result.currency}</small></dd>
+      </div>
     </dl>
     <figure className="calculation-figure">
       <div className="calculation-plot">
-        <div className="calculation-axis"><span>{tick}</span><span>{"0"}</span></div>
+        <div className="calculation-axis">
+          <span>{tick}</span>
+          <span>{"0"}</span>
+        </div>
         <div className="calculation-plot-surface" tabIndex={0} role="group" aria-label={text({ id: "ui.jobs.trajectory" })} aria-describedby={point ? tooltip : undefined} onPointerMove={(event) => {
           if (pinned !== null) return;
+
           const index = pointAt(event.clientX, event.currentTarget);
           if (index !== null) setActive(index);
         }} onClick={(event) => {
@@ -106,6 +133,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
         }} onPointerLeave={() => setActive(null)} onFocus={() => setActive((current) => current ?? 0)} onBlur={() => setActive(null)} onKeyDown={(event) => {
           const last = result.points.length - 1;
           const key = event.key;
+
           if (key === "Escape") {
             setPinned(null);
             setActive(null);
@@ -135,9 +163,16 @@ export function ProjectionResult({ input, result, language, text }: Props) {
             </div>
           </>}
         </div>
-        <div className="calculation-axis-time"><span>{"0"}</span><span>{input.months}{" "}{text({ id: "ui.jobs.month_unit" })}</span></div>
+        <div className="calculation-axis-time">
+          <span>{"0"}</span>
+          <span>{input.months}{" "}{text({ id: "ui.jobs.month_unit" })}</span>
+        </div>
       </div>
-      <figcaption className="calculation-legend"><span className="calculation-legend-balance">{text({ id: "ui.jobs.balance" })}</span><span className="calculation-legend-principal">{text({ id: "ui.jobs.principal" })}</span><span>{result.currency}{" · "}{text({ id: "ui.jobs.nominal_gross" })}</span></figcaption>
+      <figcaption className="calculation-legend">
+        <span className="calculation-legend-balance">{text({ id: "ui.jobs.balance" })}</span>
+        <span className="calculation-legend-principal">{text({ id: "ui.jobs.principal" })}</span>
+        <span>{result.currency}{" · "}{text({ id: "ui.jobs.nominal_gross" })}</span>
+      </figcaption>
     </figure>
   </>);
 }

@@ -24,7 +24,9 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
   const { input, canvas, editor, controls, source, crop, disabled, registered, fileName, frameCount, frameNumber, canSelectFrame, sidebarAnimated, error, load, selectFrame, adjust, beginDrag, move, finish, apply, save, toggleSidebar } = useIconEditor(preview, change, busy);
 
   return (<section className="settings-section" aria-labelledby={UI_TARGETS.applicationIconLabel}>
-    <div className="settings-section-title"><h3 id={UI_TARGETS.applicationIconLabel} className="contextual-help-anchor">{text({ id: "ui.icon" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.icon.drag" })} /></h3></div>
+    <div className="settings-section-title">
+      <h3 id={UI_TARGETS.applicationIconLabel} className="contextual-help-anchor">{text({ id: "ui.icon" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.icon.drag" })} /></h3>
+    </div>
     <div className="application-icon-settings">
       <div ref={editor} className="application-icon-editor">
         <div className="application-icon-crop-stage" data-empty={!source}>
@@ -37,6 +39,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
             {ICON_CHOICES.map((choice) => {
               const image = choice === "default" ? LOGO_URL : preview?.url;
               const label = text({ id: choice === "default" ? "ui.icon.default" : "ui.icon.custom" });
+
               return (<div key={choice} className="application-icon-choice-slot" data-custom={choice === "custom"}>
                 <button id={choice === "default" ? UI_TARGETS.applicationIcon : undefined} type="button" className="application-icon-choice" aria-pressed={icon.selection === choice} disabled={disabled || (choice === "custom" && icon.customRevision === 0)} onClick={() => void apply({ action: "select", selection: choice })}>
                   <span className="application-icon-preview">{image ? (<img src={image} alt="" />) : (<span>{text({ id: "ui.icon.empty" })}</span>)}</span>
@@ -49,23 +52,34 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
           <input ref={input} type="file" accept="image/*" hidden disabled={disabled} onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = "";
+
             if (file) void load(file);
           }} />
           <div className="application-icon-file-row">
             <span className="application-icon-file-name" aria-live="polite" title={fileName}>{fileName ?? text({ id: "ui.icon.no_image" })}</span>
             {!source && registered && (<button className="quiet-button application-icon-edit" type="button" disabled={disabled} onClick={() => void load(registered.file, registered)}>{text({ id: "ui.icon.edit_gif" })}</button>)}
           </div>
-          <label className="field"><span>{text({
-            id: "ui.icon.gif_frame",
-            params: { frame: frameNumber, count: frameCount }
-          })}</span><input key={frameNumber} type="number" min={1} max={Math.max(1, frameCount)} step={1} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
-            const frame = event.currentTarget.valueAsNumber;
-            event.currentTarget.value = frameNumber ? String(frameNumber) : "";
-            void selectFrame(frame - 1);
-          }} onKeyDown={(event) => {
-            if (event.key === "Enter") event.currentTarget.blur();
-          }} /></label>
-          <div className="field"><span id={UI_TARGETS.animateIconLabel}>{text({ id: "ui.icon.animate_sidebar" })}</span><button className="setting-switch" type="button" role="switch" aria-checked={sidebarAnimated} aria-labelledby={UI_TARGETS.animateIconLabel} disabled={disabled || !canSelectFrame} onClick={toggleSidebar}><span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: sidebarAnimated ? "ui.enabled" : "ui.disabled" })}</span></button></div>
+          <label className="field">
+            <span>{text({
+              id: "ui.icon.gif_frame",
+              params: { frame: frameNumber, count: frameCount }
+            })}</span>
+            <input key={frameNumber} type="number" min={1} max={Math.max(1, frameCount)} step={1} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
+              const frame = event.currentTarget.valueAsNumber;
+              event.currentTarget.value = frameNumber ? String(frameNumber) : "";
+
+              void selectFrame(frame - 1);
+            }} onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }} />
+          </label>
+          <div className="field">
+            <span id={UI_TARGETS.animateIconLabel}>{text({ id: "ui.icon.animate_sidebar" })}</span>
+            <button className="setting-switch" type="button" role="switch" aria-checked={sidebarAnimated} aria-labelledby={UI_TARGETS.animateIconLabel} disabled={disabled || !canSelectFrame} onClick={toggleSidebar}>
+              <span className="setting-switch-track" aria-hidden="true" />
+              <span>{text({ id: sidebarAnimated ? "ui.enabled" : "ui.disabled" })}</span>
+            </button>
+          </div>
           <div className="field">
             <label htmlFor={UI_TARGETS.iconZoom}>{text({ id: "ui.icon.zoom" })}</label>
             <div className="application-icon-slider">

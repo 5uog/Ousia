@@ -18,6 +18,7 @@ type Props = {
 export function GlobalSearch({ product, text, navigate }: Props) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
+
   const normalized = query.trim().toLocaleLowerCase();
   const results = SEARCH_TARGETS.filter((target) => text({ id: target.label }).toLocaleLowerCase().includes(normalized));
   const open = focused && normalized.length > 0;
