@@ -50,6 +50,20 @@ impl Decimal {
     Ok(Self { coefficient, scale })
   }
 
+  pub fn scale(self) -> u32 {
+    self.scale
+  }
+
+  pub fn percent(self) -> Result<Self, DecimalError> {
+    Self::new(self.coefficient, self.scale + 2)
+  }
+
+  pub fn checked_sub(self, other: Self) -> Result<Self, DecimalError> {
+    let scale = self.scale.max(other.scale);
+    let coefficient = self.rescale(scale)?.checked_sub(other.rescale(scale)?).ok_or(DecimalError::Overflow)?;
+    Self::new(coefficient, scale)
+  }
+
   pub fn is_negative(self) -> bool {
     self.coefficient < 0
   }

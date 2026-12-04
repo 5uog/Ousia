@@ -104,5 +104,6 @@
   "ui.jobs.request": "Request ID",
   "ui.jobs.artifact": "Committed artifact",
   "ui.help.info": "More information",
-  "ui.help.splash_minimum": "Minimum time the splash screen remains visible. It stays open until the application is ready."
+  "ui.help.splash_minimum": "Minimum time the splash screen remains visible. It stays open until the application is ready.",
+  "ui.jobs.kind.projection": "Constant-rate projection"
 }

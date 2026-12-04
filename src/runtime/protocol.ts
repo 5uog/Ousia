@@ -5,7 +5,7 @@
 
 import { WORKER, WORKER_ERRORS } from "../config/runtime/contract";
 import type { CalculationInput, CalculationResult, WorkerErrorCode, WorkerProgress } from "../config/runtime/contract";
-import { isCalculationResult, isWorkerProgress } from "../config/runtime/validation";
+import { isCalculationResult, isWorkerProgress, matchesCalculationResult } from "../config/runtime/validation";
 import { ApplicationFailure } from "../config/shared/messages/failure";
 
 export type WorkerEvent = {
@@ -22,7 +22,7 @@ function invalid(): never {
   throw new ApplicationFailure({ id: "error.runtime.protocol" });
 }
 export function encodeRequest(id: string, input: CalculationInput): string {
-  const fields = input.kind === "reference" ? [] : input.kind === "add" ? [input.currency, input.amount, input.otherCurrency, input.otherAmount] : [input.currency, input.amount, input.quantity, String(input.scale), input.rounding];
+  const fields = input.kind === "projection" ? [input.currency, input.initial, input.contribution, input.monthlyRate, String(input.months), String(input.scale)] : input.kind === "reference" ? [] : input.kind === "add" ? [input.currency, input.amount, input.otherCurrency, input.otherAmount] : [input.currency, input.amount, input.quantity, String(input.scale), input.rounding];
   return `${JSON.stringify([WORKER.protocolVersion, id, input.kind, ...fields])}\n`;
 }
 export function decodeEvent(line: string, requestId: string, input: CalculationInput): WorkerEvent {
@@ -43,12 +43,24 @@ export function decodeEvent(line: string, requestId: string, input: CalculationI
     const [processed, total, stage] = values;
     if (!processed || !/^(?:0|[1-9][0-9]*)$/u.test(processed) || (total !== "unknown" && (!total || !/^[1-9][0-9]*$/u.test(total)))) invalid();
     const value = { processed: Number(processed), total: total === "unknown" ? null : Number(total), stage };
-    if (isWorkerProgress(value)) return { kind, value };
+    if (isWorkerProgress(value) && (input.kind !== "projection" || value.total === input.months)) return { kind, value };
+  }
+  if (kind === "result" && values[0] === "projection" && values.length >= 8 && values.length % 2 === 0) {
+    const [, currency, contributed, gain, ...series] = values;
+    const points = [];
+    for (let index = 0; index < series.length; index += 2) {
+      const month = series[index];
+      if (month === undefined || !/^(?:0|[1-9][0-9]*)$/u.test(month)) invalid();
+      points.push({ month: Number(month), amount: series[index + 1] });
+    }
+    const value = { kind: "projection", currency, contributed, gain, points };
+    if (isCalculationResult(value) && matchesCalculationResult(input, value)) return { kind, value };
+    return invalid();
   }
   if (kind === "result" && values.length === 3) {
     const [type, first, second] = values;
     const value = type === "money" ? { kind: type, currency: first, amount: second } : { kind: type, expectedPrice: first, thirdPeriodVariance: second };
-    if (isCalculationResult(value) && (input.kind === "reference" ? value.kind === "reference" : value.kind === "money" && value.currency === input.currency)) return { kind, value };
+    if (isCalculationResult(value) && matchesCalculationResult(input, value)) return { kind, value };
   }
   return invalid();
 }

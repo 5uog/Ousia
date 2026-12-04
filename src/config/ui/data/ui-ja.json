@@ -104,5 +104,6 @@
   "ui.jobs.request": "要求ID",
   "ui.jobs.artifact": "確定済み成果物",
   "ui.help.info": "詳細情報",
-  "ui.help.splash_minimum": "起動時にスプラッシュ画面を表示する最短時間です。アプリケーションの準備が完了するまで表示は継続します。"
+  "ui.help.splash_minimum": "起動時にスプラッシュ画面を表示する最短時間です。アプリケーションの準備が完了するまで表示は継続します。",
+  "ui.jobs.kind.projection": "定率積立計算"
 }

@@ -5,7 +5,7 @@
 
 import { exactRecord } from "../shared/validation";
 import { FILE_ID_PATTERN, SHA256_PATTERN } from "../storage/contract";
-import { isCalculationInput, isCalculationResult } from "../runtime/validation";
+import { isCalculationInput, isCalculationResult, matchesCalculationResult } from "../runtime/validation";
 import { JOB_ARTIFACT } from "./contract";
 import type { JobManifest, JobArtifact } from "./contract";
 import diagnostic from "../shared/messages/data/diagnostic-en.json";
@@ -23,5 +23,5 @@ export function isJobManifest(value: unknown): value is JobManifest {
 export function isJobArtifact(value: unknown): value is JobArtifact {
   if (!exactRecord(value, ["manifest", "result"]) || !isJobManifest(value.manifest) || !isCalculationResult(value.result)) return false;
   const { input } = value.manifest;
-  return input.kind === "reference" ? value.result.kind === "reference" : value.result.kind === "money" && input.currency === value.result.currency;
+  return matchesCalculationResult(input, value.result);
 }

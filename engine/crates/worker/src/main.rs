@@ -3,6 +3,7 @@
 
 mod protocol;
 mod operations;
+mod projection;
 
 use std::io::{self, BufRead, Read, Write};
 use protocol::{MAX_FRAME, VERSION, decode, encode, valid_id};
@@ -26,10 +27,22 @@ fn main() -> io::Result<()> {
   if fields.first().copied() != Some(VERSION) {
     return send(&[VERSION, id, "error", "version"]);
   }
-  send(&[VERSION, id, "progress", "0", "1", "calculation"])?;
-  match std::panic::catch_unwind(|| operations::calculate(&fields[2..])) {
+  let is_projection = fields.get(2).copied() == Some("projection");
+  let mut progress = |processed: u32, total: u32| {
+    send(&[VERSION, id, "progress", &processed.to_string(), &total.to_string(), "calculation"]).map_err(|_| "reference_mismatch")
+  };
+  let calculation = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+    if is_projection {
+      projection::calculate(&fields[3..], &mut progress)
+    } else {
+      progress(0, 1)?;
+      let result = operations::calculate(&fields[2..])?;
+      progress(1, 1)?;
+      Ok(result)
+    }
+  }));
+  match calculation {
     Ok(Ok(result)) => {
-      send(&[VERSION, id, "progress", "1", "1", "calculation"])?;
       let mut response = vec![VERSION, id, "result"];
       response.extend(result.iter().map(String::as_str));
       send(&response)

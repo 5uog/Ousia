@@ -9,6 +9,26 @@ import layout from "./data/layout.json";
 export const WORKER = Object.freeze({ ...protocol, ...layout });
 export const ROUNDING_MODES = ["half_even", "toward_zero", "floor", "ceiling"] as const;
 export type Rounding = (typeof ROUNDING_MODES)[number];
+export const PROJECTION = Object.freeze({ minimumMonths: 1, maximumMonths: 1200, checkpointInterval: 12, maximumScale: 18, maximumRateScale: 16 });
+export type ProjectionInput = Readonly<{
+  kind: "projection";
+  currency: string;
+  initial: string;
+  contribution: string;
+  monthlyRate: string;
+  months: number;
+  scale: number
+}>;
+export type ProjectionResult = Readonly<{
+  kind: "projection";
+  currency: string;
+  contributed: string;
+  gain: string;
+  points: readonly Readonly<{
+    month: number;
+    amount: string
+  }>[]
+}>;
 export type CalculationInput = Readonly<{
   kind: "add";
   currency: string;
@@ -24,7 +44,7 @@ export type CalculationInput = Readonly<{
   rounding: Rounding
 }> | Readonly<{
   kind: "reference"
-}>;
+}> | ProjectionInput;
 export type CalculationResult = Readonly<{
   kind: "money";
   currency: string;
@@ -33,7 +53,7 @@ export type CalculationResult = Readonly<{
   kind: "reference";
   expectedPrice: string;
   thirdPeriodVariance: string
-}>;
+}> | ProjectionResult;
 export type WorkerProgress = Readonly<{
   processed: number;
   total: number | null;

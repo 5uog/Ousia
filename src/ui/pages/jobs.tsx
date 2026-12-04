@@ -54,7 +54,7 @@ export function JobsPage({ revision, text }: {
   revision: number;
   text: (message: Message) => string
 }) {
-  const [kind, setKind] = useState<CalculationInput["kind"]>("add");
+  const [kind, setKind] = useState<Exclude<CalculationInput["kind"], "projection">>("add");
   const [currency, setCurrency] = useState("JPY");
   const [otherCurrency, setOtherCurrency] = useState("JPY");
   const [amount, setAmount] = useState("100.00");

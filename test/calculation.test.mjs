@@ -201,12 +201,110 @@ test("protocol rejects malformed frames and mismatched identities", () => {
   assert.deepEqual(decodeEvent(JSON.stringify([WORKER.protocolVersion, id, "result", "money", "JPY", "1.5"]), id, input), { kind: "result", value: result });
 });
 
+const projection = { kind: "projection", currency: "JPY", initial: "10000", contribution: "1000", monthlyRate: "1", months: 2, scale: 0 };
+const projectionResult = {
+  kind: "projection",
+  currency: "JPY",
+  contributed: "12000",
+  gain: "211",
+  points: [
+  { month: 0, amount: "10000" },
+  { month: 2, amount: "12211" }
+]
+};
+
+test("projection frames and stored artefacts preserve principal, interval and currency", () => {
+  const id = randomUUID();
+  const { isCalculationInput } = load("config/runtime/validation.js");
+  assert.equal(isCalculationInput(projection), true);
+  for (const invalid of [
+    { ...projection, months: 1201 },
+    { ...projection, months: 0 },
+    { ...projection, monthlyRate: "-100.0000000000000001" },
+    { ...projection, initial: "1.1" },
+    { ...projection, contribution: "-1" }
+  ]) assert.equal(isCalculationInput(invalid), false);
+  assert.equal(isCalculationInput({ ...projection, months: 1200, monthlyRate: "-100" }), true);
+  assert.deepEqual(JSON.parse(encodeRequest(id, projection)), [WORKER.protocolVersion, id, "projection", "JPY", "10000", "1000", "1", "2", "0"]);
+  const frame = [WORKER.protocolVersion, id, "result", "projection", "JPY", "12000", "211", "0", "10000", "2", "12211"];
+  assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: "result", value: projectionResult });
+  for (const [index, replacement] of [
+    [4, "USD"],
+    [5, "12001"],
+    [6, "212"],
+    [7, "1"],
+    [8, "9999"],
+    [9, "3"],
+    [10, "12210"]
+  ]) {
+    const corrupt = [...frame];
+    corrupt[index] = replacement;
+    assert.throws(() => decodeEvent(JSON.stringify(corrupt), id, projection));
+  }
+  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, id, "progress", "1", "3", "calculation"]), id, projection));
+  const directory = fresh();
+  let storage = openStorage(directory);
+  const job = storage.jobs.insert({ ...manifest(storage), input: projection });
+  storage.jobs.begin(job.id, id);
+  storage.jobs.progress(job.id, { processed: 2, total: 2, stage: "calculation" });
+  assert.throws(() => storage.jobs.commitResult(job.id, { ...projectionResult, gain: "212" }));
+  storage.jobs.commitResult(job.id, projectionResult);
+  storage.close();
+  storage = openStorage(directory);
+  assert.deepEqual(storage.jobs.result(job.id).result, projectionResult);
+  storage.close();
+});
+
 test("native worker executes arithmetic and numerical reference contracts", async () => {
   run(cargoCommand(), ["test", "--locked", "--workspace", "--manifest-path", requirePath(BUILD_PATHS.native)]);
   const runtime = createRuntime(buildWorker());
   const execute = (value) => runtime.execute(randomUUID(), value, runtime.identity(), () => {}).promise;
   try {
     assert.deepEqual(await execute(input), result);
+    const progress = [];
+    const calculated = await runtime.execute(randomUUID(), projection, runtime.identity(), (value) => progress.push(value)).promise;
+    assert.deepEqual(calculated, projectionResult);
+    assert.deepEqual(progress.map(({ processed, total }) => [processed, total]), [
+      [0, 2],
+      [2, 2]
+    ]);
+    const zero = await execute({ ...projection, monthlyRate: "0", months: 13 });
+    assert.deepEqual(zero, {
+      kind: "projection",
+      currency: "JPY",
+      contributed: "23000",
+      gain: "0",
+      points: [
+      { month: 0, amount: "10000" },
+      { month: 12, amount: "22000" },
+      { month: 13, amount: "23000" }
+    ]
+    });
+    const loss = await execute({ ...projection, monthlyRate: "-100", months: 1 });
+    assert.deepEqual(loss, {
+      kind: "projection",
+      currency: "JPY",
+      contributed: "11000",
+      gain: "-10000",
+      points: [
+      { month: 0, amount: "10000" },
+      { month: 1, amount: "1000" }
+    ]
+    });
+    const rounding = await execute({ ...projection, currency: "USD", initial: "1.00", contribution: "0.00", monthlyRate: "0.5", months: 1, scale: 2 });
+    assert.deepEqual(rounding, {
+      kind: "projection",
+      currency: "USD",
+      contributed: "1.00",
+      gain: "0.00",
+      points: [
+      { month: 0, amount: "1.00" },
+      { month: 1, amount: "1.00" }
+    ]
+    });
+    const horizon = await execute({ ...projection, initial: "0", contribution: "1", monthlyRate: "0", months: 1200 });
+    assert.equal(horizon.points.length, 101);
+    assert.deepEqual(horizon.points.at(-1), { month: 1200, amount: "1200" });
     assert.deepEqual(await execute({ kind: "multiply", currency: "JPY", amount: "2.5", quantity: "1", scale: 0, rounding: "half_even" }), { kind: "money", currency: "JPY", amount: "2" });
     await assert.rejects(execute({ ...input, otherCurrency: "USD" }));
     const reference = await execute({ kind: "reference" });
