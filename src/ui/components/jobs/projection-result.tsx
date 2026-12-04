@@ -51,6 +51,7 @@ function closestPoint(points: Result["points"], month: number): number {
 }
 export function ProjectionResult({ input, result, language, text }: Props) {
   const [active, setActive] = useState<number | null>(null);
+  const [pinned, setPinned] = useState<number | null>(null);
   const tooltip = useId();
   const final = result.points.at(-1);
   if (!final) return null;
@@ -59,9 +60,18 @@ export function ProjectionResult({ input, result, language, text }: Props) {
   const maximum = Math.max(...assetValues, ...principalValues) || 1;
   const plot = (values: readonly number[]) => result.points.map((point, index) => `${point.month / input.months * 1000},${210 - (values[index] ?? 0) / maximum * 200}`).join(" ");
   const tick = new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: 1 }).format(maximum);
-  const point = active === null ? undefined : result.points[active];
+  const selected = pinned ?? active;
+  const point = selected === null ? undefined : result.points[selected];
   const position = point ? point.month / input.months * 100 : 0;
   const legacy = result.points.length !== input.months + 1;
+  function pointAt(clientX: number, surface: HTMLDivElement): number | null {
+    const rect = surface.getBoundingClientRect();
+    return rect.width > 0 ? closestPoint(result.points, Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * input.months) : null;
+  }
+  function togglePin(index: number) {
+    setActive(index);
+    setPinned((current) => current === index ? null : index);
+  }
   return (<>
     <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.final_balance" })}</dt><dd>{formatDecimal(final.amount, language)}<small>{result.currency}</small></dd></div>
@@ -72,15 +82,26 @@ export function ProjectionResult({ input, result, language, text }: Props) {
       <div className="calculation-plot">
         <div className="calculation-axis"><span>{tick}</span><span>{"0"}</span></div>
         <div className="calculation-plot-surface" tabIndex={0} role="group" aria-label={text({ id: "ui.jobs.trajectory" })} aria-describedby={point ? tooltip : undefined} onPointerMove={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          if (rect.width > 0) setActive(closestPoint(result.points, Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * input.months));
+          if (pinned !== null) return;
+          const index = pointAt(event.clientX, event.currentTarget);
+          if (index !== null) setActive(index);
+        }} onClick={(event) => {
+          const index = pointAt(event.clientX, event.currentTarget);
+          if (index !== null) togglePin(index);
         }} onPointerLeave={() => setActive(null)} onFocus={() => setActive((current) => current ?? 0)} onBlur={() => setActive(null)} onKeyDown={(event) => {
           const last = result.points.length - 1;
           const key = event.key;
-          if (key === "Escape") setActive(null);
-          else if (key === "Home" || key === "End" || key === "ArrowLeft" || key === "ArrowRight") {
+          if (key === "Escape") {
+            setPinned(null);
+            setActive(null);
+          } else if (key === "Enter" || key === " ") {
             event.preventDefault();
-            setActive((current) => key === "Home" ? 0 : key === "End" ? last : Math.max(0, Math.min(last, (current ?? 0) + (key === "ArrowLeft" ? -1 : 1))));
+            togglePin(selected ?? 0);
+          } else if (key === "Home" || key === "End" || key === "ArrowLeft" || key === "ArrowRight") {
+            event.preventDefault();
+            const next = key === "Home" ? 0 : key === "End" ? last : Math.max(0, Math.min(last, (selected ?? 0) + (key === "ArrowLeft" ? -1 : 1)));
+            setActive(next);
+            if (pinned !== null) setPinned(next);
           }
         }}>
           <svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
