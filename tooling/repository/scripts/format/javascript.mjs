@@ -200,8 +200,9 @@ function compact(file, text) {
 
 const check = process.argv[2] === "check";
 const changes = [];
+const files = collectFiles([...SOURCE_ROOTS], (name) => /\.(?:[cm]?js|[cm]?ts|tsx)$/u.test(name));
 
-for (const file of collectFiles([...SOURCE_ROOTS], (name) => /\.(?:[cm]?js|[cm]?ts|tsx)$/u.test(name))) {
+for (const file of files) {
   const original = readFileSync(file, "utf8");
   const formatted = compact(file, original);
   if (original === formatted) continue;
@@ -212,7 +213,12 @@ for (const file of collectFiles([...SOURCE_ROOTS], (name) => /\.(?:[cm]?js|[cm]?
 // Validate every candidate before modifying any file.
 for (const { file, formatted } of changes) {
   if (check) console.error(messages.errorText("tooling.format.js.layout", relativeToProject(file)));
-  else writeFileSync(file, formatted, "utf8");
+  else {
+    writeFileSync(file, formatted, "utf8");
+    console.log(messages.logText("tooling.format.rewritten", relativeToProject(file)));
+  }
 }
 
-if (check && changes.length) process.exitCode = 1;
+if (check) {
+  if (changes.length) process.exitCode = 1;
+} else console.log(messages.logText("tooling.format.completed", files.length, changes.length));

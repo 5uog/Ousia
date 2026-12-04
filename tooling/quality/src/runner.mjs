@@ -66,7 +66,8 @@ export function runGate(argv, directory) {
   const counts = { passed: 0, failed: 0, deferred: 0, total: GATES[gate].length };
 
   function saveReport(complete = false) {
-    writeFileSync(report, `${JSON.stringify({ gate, stage: CURRENT_STAGE, complete, ...counts, results }, null, 2)}\n`);
+    const remaining = gate === "format" ? { remaining: steps.slice(results.length).map(({ name }) => name) } : {};
+    writeFileSync(report, `${JSON.stringify({ gate, stage: CURRENT_STAGE, complete, ...counts, results, ...remaining }, null, 2)}\n`);
   }
 
   saveReport();
@@ -75,10 +76,12 @@ export function runGate(argv, directory) {
     results.push(result);
     counts[result.status]++;
     saveReport();
+    if (gate === "format" && result.status === "failed") break;
   }
 
-  saveReport(true);
+  saveReport(results.length === steps.length);
   console.log(messages.logText("tooling.quality.summary", gate, counts.passed, counts.failed, counts.deferred, counts.total));
+  if (gate === "format" && results.length < steps.length) console.log(messages.logText("tooling.format.remaining", steps.length - results.length));
   console.log(messages.logText("tooling.quality.report", report));
   if (counts.failed === 0) return 0;
   return aggregate ? 1 : results[0].exitCode ?? 1;

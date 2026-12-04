@@ -42,8 +42,7 @@
     ["cli", "cspell", "--no-progress", "--no-summary", "README.md"]
   ],
   "format": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/repository/scripts/format/project.mjs"]
+    ["node", "tooling/quality/scripts/run.mjs", "format"]
   ],
   "format:rust": [
     ["node", "tooling/repository/scripts/format/native.mjs", "rust"]

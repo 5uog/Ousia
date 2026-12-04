@@ -106,8 +106,9 @@ function format(text, relative) {
 
 const check = process.argv[2] === "check";
 const changes = [];
+const files = collectFiles(["."], (name) => /\.jsonc?$/u.test(name) || relativeToProject(name) === ".prettierrc");
 
-for (const file of collectFiles(["."], (name) => /\.jsonc?$/u.test(name) || relativeToProject(name) === ".prettierrc")) {
+for (const file of files) {
   const relative = relativeToProject(file);
   const original = decoder.decode(readFileSync(file));
   let formatted;
@@ -123,7 +124,12 @@ for (const file of collectFiles(["."], (name) => /\.jsonc?$/u.test(name) || rela
 
 for (const { file, relative, formatted } of changes) {
   if (check) console.error(messages.errorText("tooling.format.json.layout", relative));
-  else writeFileSync(file, formatted, "utf8");
+  else {
+    writeFileSync(file, formatted, "utf8");
+    console.log(messages.logText("tooling.format.rewritten", relative));
+  }
 }
 
-if (check && changes.length) process.exitCode = 1;
+if (check) {
+  if (changes.length) process.exitCode = 1;
+} else console.log(messages.logText("tooling.format.completed", files.length, changes.length));
