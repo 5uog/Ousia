@@ -2,7 +2,7 @@
 
 A local desktop application for personal asset simulation.
 
-The name derives from the Ancient Greek οὐσία (*ousia*), which denoted property, wealth or an estate in ordinary usage. In the Greek New Testament, the word occurs in Luke 15:12–13 in reference to the estate apportioned to the younger son and subsequently squandered. This proprietary sense informs the name of the application. See [Liddell–Scott–Jones, *A Greek–English Lexicon*, s.v. οὐσία](https://atlas.perseus.tufts.edu/dictionaries/entry/urn%3Acite2%3Ascaife-viewer%3Adictionaries.v1%3Alsj-n76029/) and the [Greek New Testament Dictionary](https://www.billmounce.com/greek-dictionary/ousia).
+The name derives from the Ancient Greek οὐσία (_ousia_), which denoted property, wealth or an estate in ordinary usage. In the Greek New Testament, the word occurs in Luke 15:12–13 in reference to the estate apportioned to the younger son and subsequently squandered. This proprietary sense informs the name of the application. See [Liddell–Scott–Jones, _A Greek–English Lexicon_, s.v. οὐσία](https://atlas.perseus.tufts.edu/dictionaries/entry/urn%3Acite2%3Ascaife-viewer%3Adictionaries.v1%3Alsj-n76029/) and the [Greek New Testament Dictionary](https://www.billmounce.com/greek-dictionary/ousia).
 
 ## Development requirements
 
