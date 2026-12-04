@@ -74,7 +74,6 @@
   "ui.jobs.currency": "通貨",
   "ui.jobs.scale": "小数桁数",
   "ui.jobs.submit": "計算を実行",
-  "ui.jobs.reuse": "計算条件を再利用",
   "ui.jobs.remove": "削除",
   "ui.jobs.remove_confirm": "この計算履歴と保存済みの計算結果を削除しますか？",
   "ui.jobs.history": "計算履歴",

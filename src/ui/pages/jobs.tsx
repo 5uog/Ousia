@@ -56,6 +56,16 @@ export function JobsPage({ revision, language, text }: {
     };
   }, [revision, reload]);
   const selected = jobs.find((job) => job.id === selection);
+  function selectHistory(id: string) {
+    const job = jobs.find((record) => record.id === id);
+    if (!job) return;
+    setSelection(id);
+    if (job.manifest.input.kind === "projection") {
+      const input = job.manifest.input;
+      setRestored((current) => ({ revision: (current?.revision ?? 0) + 1, input }));
+      setError(null);
+    }
+  }
   async function submit(input: CalculationInput) {
     if (submitting.current) return;
     if (!isCalculationInput(input)) {
@@ -120,14 +130,11 @@ export function JobsPage({ revision, language, text }: {
         </div>
         <section className="calculation-panel calculation-right">
           <h3>{text({ id: "ui.jobs.result" })}</h3>
-          {selected ? <JobResult key={selected.id} job={selected} cancelling={cancelling.includes(selected.id)} cancel={(id) => void cancel(id)} reuse={(input) => {
-            setRestored((current) => ({ revision: (current?.revision ?? 0) + 1, input }));
-            setError(null);
-          }} language={language} text={text} /> : <EmptyProjectionResult loading={loading} text={text} />}
+          {selected ? <JobResult key={selected.id} job={selected} cancelling={cancelling.includes(selected.id)} cancel={(id) => void cancel(id)} language={language} text={text} /> : <EmptyProjectionResult loading={loading} text={text} />}
         </section>
       </div>
       {loadError && <section className="settings-section calculation-error" role="alert"><p>{text(loadError)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></section>}
-      {!loading && <JobHistory jobs={jobs} selected={selection} language={language} text={text} select={setSelection} removing={removing} removalError={removalError} remove={(id) => void remove(id)} />}
+      {!loading && <JobHistory jobs={jobs} selected={selection} language={language} text={text} select={selectHistory} removing={removing} removalError={removalError} remove={(id) => void remove(id)} />}
     </div>
   </section>);
 }
