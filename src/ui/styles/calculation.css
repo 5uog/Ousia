@@ -313,50 +313,42 @@
   grid-column: 1 / -1;
 }
 
-.calculation-history-entry > .calculation-history-remove {
-  min-width: 0;
-  white-space: nowrap;
+.calculation-history-remove:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .calculation-history-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px var(--settings-action-gap);
+  width: 100%;
   min-width: 0;
+  min-height: var(--control-height);
   border: 0;
   background: transparent;
   color: var(--mono-light-label);
   cursor: pointer;
   text-align: start;
   border-radius: 6px;
-  padding: 7px 9px;
+  padding: 4px 9px;
   font-size: 12px;
-}
-
-.calculation-history-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--settings-action-gap);
-  width: 100%;
-}
-
-.calculation-history-row > span:first-child {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
 }
 
 .calculation-history-conditions {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   gap: 3px var(--settings-action-gap);
-  color: var(--mono-muted);
-  font-size: 11px;
+  min-width: 0;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .calculation-history-row time {
   color: var(--mono-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
