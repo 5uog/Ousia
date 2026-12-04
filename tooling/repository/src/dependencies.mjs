@@ -4,7 +4,7 @@
  */
 
 import { readJson } from "./manifest.mjs";
-import { MANIFEST_PATH } from "../config/paths.mjs";
+import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../config/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 export function requireDevelopmentDependencies() {
@@ -14,7 +14,7 @@ export function requireDevelopmentDependencies() {
 
   for (const [name, version] of Object.entries(dependencies)) {
     try {
-      const installed = readJson(`node_modules/${name}/package.json`);
+      const installed = readJson(`${DEPENDENCY_DIRECTORY}/${name}/package.json`);
       if (installed.version !== version) unavailable.push(`${name}@${version}`);
     } catch {
       unavailable.push(`${name}@${version}`);

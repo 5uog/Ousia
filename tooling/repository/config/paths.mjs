@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 export const PROJECT_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 export const MANIFEST_PATH = "package.json";
+export const DEPENDENCY_DIRECTORY = "node_modules";
 export const LOCK_PATH = "package-lock.json";
 export const ASSET_PATHS = Object.freeze({ directory: "resources/assets", applicationIcons: "resources/application-icons" });
 export const SVG_ASSET_PATH = `${ASSET_PATHS.directory}/svg`;

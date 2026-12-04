@@ -5,13 +5,13 @@
 
 import "../../messages/src/cli-language.mjs";
 
-import { requireBuildIdle } from "../src/availability.mjs";
+import { requireDependencyIdle } from "../src/availability.mjs";
 import { PRODUCT_NAME, readJson } from "../../repository/src/manifest.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { npmCommand } from "../../repository/src/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
-requireBuildIdle();
+requireDependencyIdle();
 try {
   const { engines } = readJson(MANIFEST_PATH);
   const npm = npmCommand(["--version"], { encoding: "utf8", stdio: "pipe" }).stdout.trim();

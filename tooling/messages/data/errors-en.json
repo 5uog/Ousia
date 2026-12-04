@@ -54,6 +54,8 @@
   "tooling.build.application_running": ["", " or its worker is still running. Quit the application, including any tray instance, and retry."],
   "tooling.build.process_probe": ["Could not determine whether ", " is running. No build changes were started: ", ""],
   "tooling.build.process_inventory": ["The process inventory has an invalid format."],
+  "tooling.dependencies.active_processes": ["Executable processes are running inside ", ". Exit these processes before retrying:\n", ""],
+  "tooling.dependencies.preflight_failed": ["Dependency installation was not started: ", ""],
   "tooling.dependencies.install_failed": ["Dependency installation failed. The existing dependency tree may be incomplete. Close ", " and any other process holding files in node_modules, resolve the npm error above, then retry npm run deps:ci. Cause: ", ""],
   "tooling.dependencies.incomplete": ["The development dependency tree is missing or inconsistent: ", ". Quit Ousia completely and run npm run deps:ci before retrying this command."],
   "tooling.dependencies.missing": ["Missing installed dependencies: ", ""],

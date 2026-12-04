@@ -8,6 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { readdirSync, readlinkSync, realpathSync } from "node:fs";
 import { BUILD_PROCESS_POLICY } from "../config/paths.mjs";
 import { distribution } from "./distribution.mjs";
+import { DEPENDENCY_DIRECTORY } from "../../repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
@@ -26,19 +27,22 @@ export function hasActiveApplication(processes, product, executables) {
   return processes.some(({ Name, ExecutablePath }) => Name.toLowerCase() === productExecutable || (ExecutablePath && expected.has(windowsPath(ExecutablePath))));
 }
 
+/** @param {string} path */
+function pathAliases(path) {
+  try {
+    return [path, realpathSync.native(path)];
+  } catch {
+    return [path];
+  }
+}
+
 function executablePaths() {
   const electron = absolute(BUILD_PROCESS_POLICY.electronExecutables[process.platform]);
   const paths = [electron, absolute(distribution().executable)];
-  return paths.flatMap((path) => {
-    try {
-      return [path, realpathSync.native(path)];
-    } catch {
-      return [path];
-    }
-  });
+  return paths.flatMap(pathAliases);
 }
 
-function activeWindowsApplication(executables) {
+function windowsProcesses() {
   const policy = BUILD_PROCESS_POLICY;
   const result = run(policy.command, [...policy.args, policy.query], { encoding: "utf8", stdio: "pipe", timeout: policy.timeoutMs });
   let processes;
@@ -50,7 +54,7 @@ function activeWindowsApplication(executables) {
   }
 
   if (!Array.isArray(processes) || !processes.every((entry) => entry && typeof entry.Name === "string" && (entry.ExecutablePath === null || entry.ExecutablePath === undefined || typeof entry.ExecutablePath === "string"))) throw new Error(messages.errorText("tooling.build.process_inventory"));
-  return hasActiveApplication(processes, PRODUCT_NAME, executables);
+  return processes;
 }
 
 /**
@@ -82,8 +86,21 @@ function posixProcesses() {
 
 function activeApplication() {
   const executables = executablePaths();
-  if (process.platform === "win32") return activeWindowsApplication(executables);
+  if (process.platform === "win32") return hasActiveApplication(windowsProcesses(), PRODUCT_NAME, executables);
   return hasActivePosixApplication(posixProcesses(), executables, process.platform);
+}
+
+/**
+ * @param {string[]} executables
+ * @param {string[]} roots
+ * @param {string} platform
+ */
+export function dependencyExecutables(executables, roots, platform) {
+  const path = platform === "win32" ? win32 : posix;
+  return [...new Set(executables.filter((executable) => roots.some((root) => {
+    const relative = path.relative(root, executable);
+    return relative !== "" && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+  })))];
 }
 
 function probeActiveApplication() {
@@ -102,6 +119,18 @@ function rejectActiveApplication() {
 
 export function requireBuildIdle() {
   if (probeActiveApplication()) rejectActiveApplication();
+}
+
+export function requireDependencyIdle() {
+  requireBuildIdle();
+  try {
+    const executables = process.platform === "win32" ? windowsProcesses().flatMap(({ ExecutablePath }) => typeof ExecutablePath === "string" && ExecutablePath ? [ExecutablePath] : []) : posixProcesses();
+    const active = dependencyExecutables(executables, pathAliases(absolute(DEPENDENCY_DIRECTORY)), process.platform);
+    if (active.length) throw new Error(messages.errorText("tooling.dependencies.active_processes", DEPENDENCY_DIRECTORY, active.join("\n")));
+  } catch (error) {
+    console.error(messages.errorText("tooling.dependencies.preflight_failed", error instanceof Error ? error.message : String(error)));
+    process.exit(1);
+  }
 }
 
 export async function waitForBuildIdle() {
