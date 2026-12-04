@@ -27,6 +27,8 @@
 
   --nav-hover-subtle: rgb(255 255 255 / 5%);
   --nav-selected-edge: rgb(255 255 255 / 21%);
+  --nav-quit-hover-background: #1a1416;
+  --nav-quit-hover-text: #f1b0b0;
 
   --field-edge: rgb(255 255 255 / 19%);
   --field-radius: 9px;
@@ -119,9 +121,7 @@
   --mono-scrollbar-thumb: #3f3f3f;
   --mono-settings-glass: rgb(15 15 15 / 35%);
   --mono-text: #ebebeb;
-  --ui-tone-016: #1a1416;
   --ui-tone-105: #d7e4ea;
-  --ui-tone-116: #f1b0b0;
 
   --badge-background: #dc2626;
   --badge-foreground: #fff;
@@ -153,6 +153,8 @@
   --settings-glass-edge: rgb(0 0 0 / 17%);
   --nav-selected-edge: rgb(0 0 0 / 21%);
   --nav-hover-subtle: rgb(0 0 0 / 5%);
+  --nav-quit-hover-background: color-mix(in srgb, var(--red) 8%, transparent);
+  --nav-quit-hover-text: var(--red);
   --button-hover-glass: rgb(0 0 0 / 8%);
   --field-edge: rgb(0 0 0 / 19%);
   --field-hover: rgb(255 255 255 / 85%);

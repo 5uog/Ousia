@@ -583,8 +583,8 @@ h3 {
 }
 
 .nav-quit:hover {
-  color: var(--ui-tone-116);
-  background: var(--ui-tone-016);
+  color: var(--nav-quit-hover-text);
+  background: var(--nav-quit-hover-background);
 }
 
 .workspace {
