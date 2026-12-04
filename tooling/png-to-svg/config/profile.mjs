@@ -15,4 +15,10 @@ export const OUTPUT_ROOT = resolve(PROJECT_ROOT, SVG_ASSET_PATH);
 
 export const PNG_TO_SVG_PROFILE = Object.freeze({ sourceExtension: ".png", outputExtension: ".svg", targetSize: 24, maxExtent: 20, alphaThreshold: 128, minimumDominantColorRatio: 0.97, coordinatePrecision: 5, coordinateZeroTolerance: 0.0000005 });
 
+export const PNG_COLOR = Object.freeze({ grayscale: 0, truecolor: 2, indexed: 3, grayscaleAlpha: 4, truecolorAlpha: 6 });
+export const PNG_FILTER = Object.freeze({ none: 0, sub: 1, up: 2, average: 3, paeth: 4 });
+export const PNG_SAMPLE = Object.freeze({ bitsPerByte: 8, wideBitDepth: 16, wideSampleBytes: 2, maxByte: 255, paletteChannels: 3, outputChannels: 4, alphaIndex: 3, histogramQuantizationShift: 4, ratioDiagnosticPrecision: 4, hexadecimalRadix: 16, hexadecimalDigits: 2 });
+export const PNG_METHOD = Object.freeze({ deflate: 0, adaptiveFiltering: 0, nonInterlaced: 0 });
+export const CONTOUR = Object.freeze({ directionCount: 4, minimumVertices: 3, east: 0, south: 1, west: 2, north: 3, rightTurn: 1, straight: 0, leftTurn: 3, reverse: 2 });
+
 export const ASSET_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;

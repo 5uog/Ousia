@@ -4,6 +4,7 @@
  */
 
 import { createRequire } from "node:module";
+import { PNG_SAMPLE, CONTOUR } from "../config/profile.mjs";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../../messages/src/catalog.cjs");
@@ -19,10 +20,10 @@ function edgeKey(x1, y1, x2, y2) {
 function directionIndex(x1, y1, x2, y2) {
   const dx = x2 - x1;
   const dy = y2 - y1;
-  if (dx === 1 && dy === 0) return 0;
-  if (dx === 0 && dy === 1) return 1;
-  if (dx === -1 && dy === 0) return 2;
-  if (dx === 0 && dy === -1) return 3;
+  if (dx === 1 && dy === 0) return CONTOUR.east;
+  if (dx === 0 && dy === 1) return CONTOUR.south;
+  if (dx === -1 && dy === 0) return CONTOUR.west;
+  if (dx === 0 && dy === -1) return CONTOUR.north;
   throw new Error(errorText("tooling.png_to_svg.nonorthogonal_edge", () => x1, () => y1, () => x2, () => y2));
 }
 
@@ -32,21 +33,21 @@ function nextEdge(currentX, currentY, previousDirection, outgoing, remaining) {
   if (candidates.length === 1) return candidates[0];
 
   const turnPriority = new Map([
-    [1, 0],
-    [0, 1],
-    [3, 2],
-    [2, 3]
+    [CONTOUR.rightTurn, 0],
+    [CONTOUR.straight, 1],
+    [CONTOUR.leftTurn, 2],
+    [CONTOUR.reverse, 3]
   ]);
 
   return candidates.map((point) => {
     const direction = directionIndex(currentX, currentY, point[0], point[1]);
-    const turn = (direction - previousDirection + 4) % 4;
-    return { point, rank: turnPriority.get(turn) ?? 4, direction };
+    const turn = (direction - previousDirection + CONTOUR.directionCount) % CONTOUR.directionCount;
+    return { point, rank: turnPriority.get(turn) ?? CONTOUR.directionCount, direction };
   }).sort((left, right) => left.rank - right.rank || left.direction - right.direction)[0].point;
 }
 
 function removeCollinear(points) {
-  if (points.length <= 3) return points;
+  if (points.length <= CONTOUR.minimumVertices) return points;
 
   const result = [];
 
@@ -67,7 +68,7 @@ export function alphaMask(image, alphaThreshold) {
   let occupied = 0;
 
   for (let index = 0; index < mask.length; index += 1) {
-    if (image.pixels[index * 4 + 3] >= alphaThreshold) {
+    if (image.pixels[index * PNG_SAMPLE.outputChannels + PNG_SAMPLE.alphaIndex] >= alphaThreshold) {
       mask[index] = 1;
       occupied += 1;
     }
@@ -85,12 +86,12 @@ export function representativeColor(image, mask, minimumDominantColorRatio) {
     if (!mask[index]) continue;
 
     occupied += 1;
-    const offset = index * 4;
+    const offset = index * PNG_SAMPLE.outputChannels;
     const red = image.pixels[offset];
     const green = image.pixels[offset + 1];
     const blue = image.pixels[offset + 2];
-    const alpha = image.pixels[offset + 3];
-    const key = `${red >> 4},${green >> 4},${blue >> 4}`;
+    const alpha = image.pixels[offset + PNG_SAMPLE.alphaIndex];
+    const key = `${red >> PNG_SAMPLE.histogramQuantizationShift},${green >> PNG_SAMPLE.histogramQuantizationShift},${blue >> PNG_SAMPLE.histogramQuantizationShift}`;
     const bucket = buckets.get(key) || { count: 0, weight: 0, red: 0, green: 0, blue: 0 };
 
     bucket.count += 1;
@@ -104,13 +105,13 @@ export function representativeColor(image, mask, minimumDominantColorRatio) {
   const dominant = [...buckets.values()].sort((left, right) => right.count - left.count || right.weight - left.weight)[0];
   const ratio = dominant.count / occupied;
   if (ratio < minimumDominantColorRatio) {
-    throw new Error(errorText("tooling.png_to_svg.insufficient_monochrome", () => ratio.toFixed(4), () => minimumDominantColorRatio.toFixed(4)));
+    throw new Error(errorText("tooling.png_to_svg.insufficient_monochrome", () => ratio.toFixed(PNG_SAMPLE.ratioDiagnosticPrecision), () => minimumDominantColorRatio.toFixed(PNG_SAMPLE.ratioDiagnosticPrecision)));
   }
 
   const red = Math.round(dominant.red / dominant.weight);
   const green = Math.round(dominant.green / dominant.weight);
   const blue = Math.round(dominant.blue / dominant.weight);
-  return `#${[red, green, blue].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+  return `#${[red, green, blue].map((value) => value.toString(PNG_SAMPLE.hexadecimalRadix).padStart(PNG_SAMPLE.hexadecimalDigits, "0")).join("")}`;
 }
 
 export function traceMask(mask, width, height) {
@@ -182,7 +183,7 @@ export function traceMask(mask, width, height) {
     }
 
     const simplified = removeCollinear(points);
-    if (simplified.length < 3) throw new Error(errorText("tooling.png_to_svg.contour_degenerate"));
+    if (simplified.length < CONTOUR.minimumVertices) throw new Error(errorText("tooling.png_to_svg.contour_degenerate"));
 
     loops.push(simplified);
   }

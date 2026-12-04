@@ -5,6 +5,7 @@
 
 import { createRequire } from "node:module";
 import { inflateSync } from "node:zlib";
+import { PNG_COLOR, PNG_FILTER, PNG_SAMPLE, PNG_METHOD } from "../config/profile.mjs";
 import { PNG_STRUCTURE } from "../../repository/config/image-formats.mjs";
 
 const require = createRequire(import.meta.url);
@@ -13,19 +14,19 @@ const { errorText } = require("../../messages/src/catalog.cjs");
 const PNG_SIGNATURE = Buffer.from(PNG_STRUCTURE.signature);
 
 const CHANNELS_BY_COLOR_TYPE = new Map([
-  [0, 1],
-  [2, 3],
-  [3, 1],
-  [4, 2],
-  [6, 4]
+  [PNG_COLOR.grayscale, 1],
+  [PNG_COLOR.truecolor, 3],
+  [PNG_COLOR.indexed, 1],
+  [PNG_COLOR.grayscaleAlpha, 2],
+  [PNG_COLOR.truecolorAlpha, 4]
 ]);
 
 const ALLOWED_BIT_DEPTHS = new Map([
-  [0, new Set([1, 2, 4, 8, 16])],
-  [2, new Set([8, 16])],
-  [3, new Set([1, 2, 4, 8])],
-  [4, new Set([8, 16])],
-  [6, new Set([8, 16])]
+  [PNG_COLOR.grayscale, new Set([1, 2, 4, 8, 16])],
+  [PNG_COLOR.truecolor, new Set([8, 16])],
+  [PNG_COLOR.indexed, new Set([1, 2, 4, 8])],
+  [PNG_COLOR.grayscaleAlpha, new Set([8, 16])],
+  [PNG_COLOR.truecolorAlpha, new Set([8, 16])]
 ]);
 
 function assertPng(condition, id, ...values) {
@@ -66,8 +67,8 @@ function paethPredictor(left, above, upperLeft) {
 }
 
 function unfilterScanlines(raw, width, height, channels, bitDepth) {
-  const rowBytes = Math.ceil((width * channels * bitDepth) / 8);
-  const bytesPerPixel = Math.max(1, Math.ceil((channels * bitDepth) / 8));
+  const rowBytes = Math.ceil((width * channels * bitDepth) / PNG_SAMPLE.bitsPerByte);
+  const bytesPerPixel = Math.max(1, Math.ceil((channels * bitDepth) / PNG_SAMPLE.bitsPerByte));
   const expectedBytes = height * (rowBytes + 1);
   assertPng(raw.length === expectedBytes, "tooling.png_to_svg.png.length", raw.length, expectedBytes);
 
@@ -87,14 +88,14 @@ function unfilterScanlines(raw, width, height, channels, bitDepth) {
       const above = previous[x];
       const upperLeft = x >= bytesPerPixel ? previous[x - bytesPerPixel] : 0;
       let predictor;
-      if (filter === 0) predictor = 0;
-      else if (filter === 1) predictor = left;
-      else if (filter === 2) predictor = above;
-      else if (filter === 3) predictor = Math.floor((left + above) / 2);
-      else if (filter === 4) predictor = paethPredictor(left, above, upperLeft);
+      if (filter === PNG_FILTER.none) predictor = 0;
+      else if (filter === PNG_FILTER.sub) predictor = left;
+      else if (filter === PNG_FILTER.up) predictor = above;
+      else if (filter === PNG_FILTER.average) predictor = Math.floor((left + above) / 2);
+      else if (filter === PNG_FILTER.paeth) predictor = paethPredictor(left, above, upperLeft);
       else throw new Error(errorText("tooling.png_to_svg.unsupported_png_filter", () => filter));
 
-      current[x] = (filtered[x] + predictor) & 0xff;
+      current[x] = (filtered[x] + predictor) & PNG_SAMPLE.maxByte;
     }
 
     rows.push(current);
@@ -105,33 +106,33 @@ function unfilterScanlines(raw, width, height, channels, bitDepth) {
 }
 
 function sampleAt(row, sampleIndex, bitDepth) {
-  if (bitDepth === 8) return row[sampleIndex];
-  if (bitDepth === 16) return row.readUInt16BE(sampleIndex * 2);
+  if (bitDepth === PNG_SAMPLE.bitsPerByte) return row[sampleIndex];
+  if (bitDepth === PNG_SAMPLE.wideBitDepth) return row.readUInt16BE(sampleIndex * PNG_SAMPLE.wideSampleBytes);
 
   const bitIndex = sampleIndex * bitDepth;
-  const byteIndex = Math.floor(bitIndex / 8);
-  const shift = 8 - bitDepth - (bitIndex % 8);
+  const byteIndex = Math.floor(bitIndex / PNG_SAMPLE.bitsPerByte);
+  const shift = PNG_SAMPLE.bitsPerByte - bitDepth - (bitIndex % PNG_SAMPLE.bitsPerByte);
   return (row[byteIndex] >> shift) & ((1 << bitDepth) - 1);
 }
 
 function toByte(sample, bitDepth) {
-  if (bitDepth === 8) return sample;
-  if (bitDepth === 16) return Math.round(sample / 257);
+  if (bitDepth === PNG_SAMPLE.bitsPerByte) return sample;
+  if (bitDepth === PNG_SAMPLE.wideBitDepth) return Math.round(sample / ((2 ** PNG_SAMPLE.wideBitDepth - 1) / PNG_SAMPLE.maxByte));
 
   const maxSample = (1 << bitDepth) - 1;
-  return Math.round((sample * 255) / maxSample);
+  return Math.round((sample * PNG_SAMPLE.maxByte) / maxSample);
 }
 
 function transparentSample(chunk, colorType) {
   if (!chunk) return null;
-  if (colorType === 0) {
-    assertPng(chunk.length === 2, "tooling.png_to_svg.png.grayscale_trns");
+  if (colorType === PNG_COLOR.grayscale) {
+    assertPng(chunk.length === PNG_SAMPLE.wideSampleBytes, "tooling.png_to_svg.png.grayscale_trns");
     return [chunk.readUInt16BE(0)];
   }
 
-  if (colorType === 2) {
-    assertPng(chunk.length === 6, "tooling.png_to_svg.png.truecolor_trns");
-    return [chunk.readUInt16BE(0), chunk.readUInt16BE(2), chunk.readUInt16BE(4)];
+  if (colorType === PNG_COLOR.truecolor) {
+    assertPng(chunk.length === PNG_SAMPLE.paletteChannels * PNG_SAMPLE.wideSampleBytes, "tooling.png_to_svg.png.truecolor_trns");
+    return [chunk.readUInt16BE(0), chunk.readUInt16BE(PNG_SAMPLE.wideSampleBytes), chunk.readUInt16BE(2 * PNG_SAMPLE.wideSampleBytes)];
   }
 
   return null;
@@ -154,9 +155,9 @@ export function decodePng(bytes) {
   assertPng(width > 0 && height > 0, "tooling.png_to_svg.png.dimensions");
   assertPng(channels, "tooling.png_to_svg.png.color", colorType);
   assertPng(ALLOWED_BIT_DEPTHS.get(colorType)?.has(bitDepth), "tooling.png_to_svg.png.depth", bitDepth, colorType);
-  assertPng(compression === 0, "tooling.png_to_svg.png.compression", compression);
-  assertPng(filterMethod === 0, "tooling.png_to_svg.png.filter", filterMethod);
-  assertPng(interlace === 0, "tooling.png_to_svg.png.interlace");
+  assertPng(compression === PNG_METHOD.deflate, "tooling.png_to_svg.png.compression", compression);
+  assertPng(filterMethod === PNG_METHOD.adaptiveFiltering, "tooling.png_to_svg.png.filter", filterMethod);
+  assertPng(interlace === PNG_METHOD.nonInterlaced, "tooling.png_to_svg.png.interlace");
 
   const compressedParts = chunks.filter((chunk) => chunk.type === PNG_STRUCTURE.types.data).map((chunk) => chunk.data);
   assertPng(compressedParts.length > 0, "tooling.png_to_svg.png.idat");
@@ -166,16 +167,16 @@ export function decodePng(bytes) {
   const transparencyChunk = chunks.find((chunk) => chunk.type === PNG_STRUCTURE.types.transparency)?.data || null;
   const transparent = transparentSample(transparencyChunk, colorType);
   let palette = null;
-  if (colorType === 3) {
-    assertPng(paletteChunk && paletteChunk.length > 0 && paletteChunk.length % 3 === 0, "tooling.png_to_svg.png.plte");
+  if (colorType === PNG_COLOR.indexed) {
+    assertPng(paletteChunk && paletteChunk.length > 0 && paletteChunk.length % PNG_SAMPLE.paletteChannels === 0, "tooling.png_to_svg.png.plte");
     palette = [];
 
-    for (let offset = 0; offset < paletteChunk.length; offset += 3) {
-      palette.push([paletteChunk[offset], paletteChunk[offset + 1], paletteChunk[offset + 2], transparencyChunk?.[offset / 3] ?? 255]);
+    for (let offset = 0; offset < paletteChunk.length; offset += PNG_SAMPLE.paletteChannels) {
+      palette.push([paletteChunk[offset], paletteChunk[offset + 1], paletteChunk[offset + 2], transparencyChunk?.[offset / PNG_SAMPLE.paletteChannels] ?? PNG_SAMPLE.maxByte]);
     }
   }
 
-  const pixels = new Uint8Array(width * height * 4);
+  const pixels = new Uint8Array(width * height * PNG_SAMPLE.outputChannels);
   let outputOffset = 0;
 
   for (const row of rows) {
@@ -184,13 +185,13 @@ export function decodePng(bytes) {
       let red;
       let green;
       let blue;
-      let alpha = 255;
+      let alpha = PNG_SAMPLE.maxByte;
 
-      if (colorType === 0) {
+      if (colorType === PNG_COLOR.grayscale) {
         const graySample = sampleAt(row, base, bitDepth);
         red = green = blue = toByte(graySample, bitDepth);
         if (transparent && graySample === transparent[0]) alpha = 0;
-      } else if (colorType === 2) {
+      } else if (colorType === PNG_COLOR.truecolor) {
         const redSample = sampleAt(row, base, bitDepth);
         const greenSample = sampleAt(row, base + 1, bitDepth);
         const blueSample = sampleAt(row, base + 2, bitDepth);
@@ -199,11 +200,11 @@ export function decodePng(bytes) {
         blue = toByte(blueSample, bitDepth);
         if (transparent && redSample === transparent[0] && greenSample === transparent[1] && blueSample === transparent[2])
           alpha = 0;
-      } else if (colorType === 3) {
+      } else if (colorType === PNG_COLOR.indexed) {
         const index = sampleAt(row, base, bitDepth);
         assertPng(index < palette.length, "tooling.png_to_svg.png.palette", index);
         [red, green, blue, alpha] = palette[index];
-      } else if (colorType === 4) {
+      } else if (colorType === PNG_COLOR.grayscaleAlpha) {
         const graySample = sampleAt(row, base, bitDepth);
         red = green = blue = toByte(graySample, bitDepth);
         alpha = toByte(sampleAt(row, base + 1, bitDepth), bitDepth);
@@ -217,8 +218,8 @@ export function decodePng(bytes) {
       pixels[outputOffset] = red;
       pixels[outputOffset + 1] = green;
       pixels[outputOffset + 2] = blue;
-      pixels[outputOffset + 3] = alpha;
-      outputOffset += 4;
+      pixels[outputOffset + PNG_SAMPLE.alphaIndex] = alpha;
+      outputOffset += PNG_SAMPLE.outputChannels;
     }
   }
 
