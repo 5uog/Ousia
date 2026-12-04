@@ -181,7 +181,7 @@ h3 {
     background 150ms ease;
   border-radius: 10px;
   backdrop-filter: blur(20px) saturate(125%);
-  box-shadow: var(--search-glass-reflection);
+  box-shadow: var(--mono-field-inset);
 }
 
 .global-search-box:hover {
