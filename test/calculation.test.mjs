@@ -51,7 +51,7 @@ const { JOB_ARTIFACT } = load("config/jobs/contract.js");
 const { WORKER } = load("config/runtime/contract.js");
 const queries = load("config/storage/data/queries.json");
 const migrations = load("config/storage/data/migrations.json");
-const { STORAGE_PATHS } = load("config/storage/paths.js");
+const { SETTING_KEYS, STORAGE_PATHS } = load("config/storage/paths.js");
 const fresh = () => mkdtempSync(join(root, "state-"));
 const input = { kind: "add", currency: "JPY", amount: "1.2", otherCurrency: "JPY", otherAmount: "0.3" };
 const result = { kind: "money", currency: "JPY", amount: "1.5" };
@@ -396,6 +396,51 @@ test("appearance changes preserve independent log identities and duration parame
   assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: false }, DESKTOP_PLATFORMS.linux), [
     { id: "log.appearance.minimized.disabled" }
   ]);
+});
+
+test("local reset preserves external copies and recovers registered deletions on restart", () => {
+  const directory = fresh();
+  let storage = openStorage(directory);
+  const original = storage.fileRoot();
+  const file = storage.files.commit({ kind: "fixture", origin: "reset", data: Buffer.from("registered") });
+  storage.settings.writeWithFiles("probe", { retained: true }, new Map([
+    ["fixture", file.id]
+  ]));
+  const queued = storage.jobs.insert(manifest(storage));
+  assert.throws(() => storage.reset(), { message: "error.debug.reset.active" });
+  assert.deepEqual(storage.settings.read("probe"), { retained: true });
+  storage.jobs.transition(queued.id, "queued", "cancelled");
+  const completed = storage.jobs.insert(manifest(storage));
+  storage.jobs.begin(completed.id, randomUUID());
+  storage.jobs.commitResult(completed.id, result);
+  storage.relocate(fresh());
+
+  const relocated = storage.fileRoot();
+  const registered = join(relocated, file.relative_path);
+  const historical = join(original, file.relative_path);
+  const sentinel = join(relocated, "sentinel");
+  writeFileSync(sentinel, "external");
+  writeFileSync(registered, "corrupt");
+  storage.reset();
+  assert.equal(storage.settings.read(SETTING_KEYS.resetPending), true);
+  assert.equal(storage.settings.read("probe"), undefined);
+  assert.equal(storage.files.list().length, 0);
+  assert.equal(storage.jobs.list().length, 0);
+  assert.equal(existsSync(registered), true);
+  storage.close();
+
+  storage = openStorage(directory);
+  assert.equal(storage.settings.read(SETTING_KEYS.resetPending), undefined);
+  assert.equal(storage.fileRoot(), original);
+  assert.equal(existsSync(registered), false);
+  assert.equal(existsSync(historical), true);
+  assert.equal(readFileSync(sentinel, "utf8"), "external");
+  storage.close();
+
+  storage = openStorage(directory);
+  assert.equal(storage.fileRoot(), original);
+  assert.equal(storage.files.list().length, 0);
+  storage.close();
 });
 
 test("native worker executes arithmetic and numerical reference contracts", async () => {
