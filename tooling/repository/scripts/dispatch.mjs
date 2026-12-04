@@ -5,7 +5,7 @@
 
 import { closeSync, mkdirSync, openSync, writeSync } from "node:fs";
 import { join } from "node:path";
-import { LOGGED_REPOSITORY_COMMANDS, QUALITY_REPORT, qualityRunDirectory } from "../config/paths.mjs";
+import { QUALITY_REPORT, qualityRunDirectory, qualityRunLabel } from "../config/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import languageConfig from "../../messages/config/language.cjs";
 
@@ -22,7 +22,7 @@ function writeLanguageErrors(fd) {
 
 async function runLoggedCommand() {
   const directory = qualityRunDirectory(name);
-  const path = join(directory, `${name.replaceAll(":", "-")}${QUALITY_REPORT.stepLogExtension}`);
+  const path = join(directory, `${qualityRunLabel(name)}${QUALITY_REPORT.stepLogExtension}`);
   let fd;
   let status = 1;
   let logAvailable = false;
@@ -69,21 +69,4 @@ async function runLoggedCommand() {
   return status;
 }
 
-async function main() {
-  if (LOGGED_REPOSITORY_COMMANDS.includes(name)) return runLoggedCommand();
-
-  if (errors.length) {
-    for (const { code, values } of errors) console.error(messages.formatExportDiagnostic(code, values, language));
-    return 2;
-  }
-
-  try {
-    const { executeCommand } = await import("../src/commands.mjs");
-    return executeCommand(name, forwarded);
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    return 1;
-  }
-}
-
-process.exitCode = await main();
+process.exitCode = await runLoggedCommand();
