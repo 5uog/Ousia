@@ -39,6 +39,7 @@ function parse(file, text) {
     types: []
   };
   const host = ts.createCompilerHost(options);
+
   host.getSourceFile = () => source;
   const program = ts.createProgram([file], options, host);
   const diagnostics = program.getSyntacticDiagnostics(source);
@@ -69,13 +70,25 @@ function compact(file, text) {
     edits.set(start, { start, end, replacement });
   }
 
-  function split(left, right, indent) {
+  function declarationBoundary(left, right) {
+    if ((ts.isFunctionDeclaration(left) && !left.body) || (ts.isFunctionDeclaration(right) && !right.body)) return false;
+
+    return [left, right].some((node) => (ts.isFunctionDeclaration(node) && Boolean(node.body)) || ts.isClassDeclaration(node));
+  }
+
+  function split(left, right, indent, separate = false) {
     const start = left.end;
     const end = right.getStart(source);
     const gap = text.slice(start, end);
-    if (end < start || gap.includes("\n") || !/^[\t ]*$/u.test(gap)) return;
 
-    edits.set(start, { start, end, replacement: `\n${indent}` });
+    if (end < start) return;
+    if (gap.includes("\n")) {
+      if (separate && /^\n[ \t]*$/u.test(gap)) edits.set(start, { start, end, replacement: `\n${gap}` });
+      return;
+    }
+    if (!/^[\t ]*$/u.test(gap)) return;
+
+    edits.set(start, { start, end, replacement: `${separate ? "\n\n" : "\n"}${indent}` });
   }
 
   function structuredCollection(node, list) {
@@ -103,7 +116,7 @@ function compact(file, text) {
       const next = sequence[index];
       if (next === right) split(previous, next, indent);
       else if (next.kind === K.CommaToken) join(previous, next);
-      else split(previous, next, `${indent}  `);
+      else split(previous, next, `${indent}  `, previous !== left && declarationBoundary(previous, next));
     }
   }
 
@@ -147,7 +160,7 @@ function compact(file, text) {
     if (node.kind === K.SourceFile) {
       const statements = node.statements;
 
-      for (let index = 1; index < statements.length; index++) split(statements[index - 1], statements[index], "");
+      for (let index = 1; index < statements.length; index++) split(statements[index - 1], statements[index], "", declarationBoundary(statements[index - 1], statements[index]));
     }
 
     if (expressionOwners.has(node.kind)) {
