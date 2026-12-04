@@ -63,7 +63,7 @@ The Windows distribution build generates both installer formats in one invocatio
 
 ## Linux (Ubuntu 24.04 LTS)
 
-Ousia can be built on native Linux, in a virtual machine or under WSL 2. WSLg supplies the display server for interactive Electron sessions on Windows. A full Linux desktop session provides the window manager and notification area used for desktop integration testing.
+Ousia can be built on native Linux, in a virtual machine or under WSL 2. WSLg supplies the display server for interactive Electron sessions on Windows. Ubuntu Desktop in a virtual machine also supports testing within a complete Linux desktop session.
 
 ### WSL 2
 
@@ -138,78 +138,6 @@ cd ~/Ousia
 ```
 
 Complete the [Unix toolchain setup](#unix-toolchains) in the Linux checkout.
-
-### WSL graphics and desktop integration
-
-WSLg integrates Linux application windows with the Windows desktop. Linux taskbar membership and tray behavior depend on the display server and the available desktop services. Test these operations in a full Linux desktop session with a functioning notification area; an X11 session provides a suitable environment for testing minimization independently of Wayland's window management restrictions.
-
-#### Graphics diagnostics
-
-WSLg exposes the host GPU through `/dev/dxg`. Mesa uses the D3D12 driver for accelerated OpenGL rendering. Inspect the display environment and renderer from Ubuntu:
-
-```bash
-printf 'DISPLAY=%s\nWAYLAND_DISPLAY=%s\n' "$DISPLAY" "$WAYLAND_DISPLAY"
-ls -l /dev/dxg
-sudo apt install -y mesa-utils
-glxinfo -B
-```
-
-The `OpenGL renderer string` identifies the Mesa rendering backend. `llvmpipe` accompanied by `Accelerated: no` denotes software rendering; a D3D12 renderer with acceleration enabled uses the host GPU. WSL GPU support requires a compatible Windows graphics driver; see the [WSLg graphics architecture](https://github.com/microsoft/wslg#opengl-accelerated-rendering-in-wslg).
-
-Electron selects its Chromium graphics backend at runtime. To inspect the active Ousia process, first complete [dependency installation and development execution](#development-and-build), quit the application, and launch a diagnostic instance from the repository root with a loopback DevTools endpoint:
-
-```bash
-npm run build:preflight && ./node_modules/.bin/electron . --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222
-```
-
-In a second Ubuntu terminal, retrieve the browser GPU information through the Chromium DevTools Protocol's [`SystemInfo.getInfo`](https://chromedevtools.github.io/devtools-protocol/tot/SystemInfo/#method-getInfo) method:
-
-```bash
-node --input-type=module <<'JS'
-const response = await fetch("http://127.0.0.1:9222/json/version", {
-  signal: AbortSignal.timeout(5000)
-});
-if (!response.ok) throw new Error(`HTTP ${response.status}`);
-const { webSocketDebuggerUrl } = await response.json();
-const socket = new WebSocket(webSocketDebuggerUrl);
-const timeout = setTimeout(() => {
-  console.error("GPU information request timed out");
-  process.exit(1);
-}, 10000);
-socket.addEventListener("open", () => {
-  socket.send(JSON.stringify({ id: 1, method: "SystemInfo.getInfo" }));
-});
-socket.addEventListener("message", ({ data }) => {
-  const message = JSON.parse(data);
-  if (message.id !== 1) return;
-  clearTimeout(timeout);
-  if (message.error) {
-    console.error(message.error);
-    process.exitCode = 1;
-  } else {
-    console.log(JSON.stringify(message.result.gpu, null, 2));
-  }
-  socket.close();
-});
-socket.addEventListener("error", () => {
-  clearTimeout(timeout);
-  console.error("DevTools connection failed");
-  process.exit(1);
-});
-JS
-```
-
-The `auxAttributes.glRenderer` field identifies the Chromium renderer. The `gpu_compositing` and `rasterization` fields under `featureStatus` report the availability of those operations; `disabled_software` denotes software fallback. SwiftShader and llvmpipe are software renderers. Close the diagnostic instance to terminate the DevTools endpoint.
-
-For software rendering caused by an unavailable WSL GPU, update the Windows graphics driver and WSL. Close running WSL applications and containers before restarting the subsystem from PowerShell:
-
-```powershell
-wsl --update
-wsl --shutdown
-wsl -d Ubuntu-24.04
-```
-
-Repeat the Mesa and Chromium diagnostics to inspect the updated rendering configuration.
 
 ## macOS
 
@@ -374,10 +302,6 @@ On Linux, the test can run with a virtual display supplied by Xvfb:
 xvfb-run -a npm run test:compatibility -- --packaged
 ```
 
-## Desktop integration
-
-Ousia exposes a tray icon for restoring its window. Native window closure and the Quit commands terminate the application. On Windows, the appearance preference controls taskbar membership; on macOS, it controls Dock visibility and the tray icon resides in the menu bar. With the preference disabled, a minimization event hides the window for restoration through the tray. Linux support for this behavior depends on minimization events and tray services provided by the desktop session. Packaged Linux launcher association uses the desktop identity declared in `package.json`.
-
 ## Distribution artifacts
 
 The build writes installers to `dist/`. Each filename includes the product version from `package.json` and the target operating system and architecture. In the paths below, `<version>` denotes that manifest version.
@@ -455,5 +379,75 @@ arch=$(node -p process.arch)
 mkdir -p /mnt/c/Projects/Ousia/dist
 cp -p "dist/Ousia-$version-Linux-$arch.AppImage" /mnt/c/Projects/Ousia/dist/
 ```
+
+## Troubleshooting
+
+### WSL graphics
+
+WSLg exposes the host GPU through `/dev/dxg`. Mesa uses the D3D12 driver for accelerated OpenGL rendering. Inspect the display environment and renderer from Ubuntu:
+
+```bash
+printf 'DISPLAY=%s\nWAYLAND_DISPLAY=%s\n' "$DISPLAY" "$WAYLAND_DISPLAY"
+ls -l /dev/dxg
+sudo apt install -y mesa-utils
+glxinfo -B
+```
+
+The `OpenGL renderer string` identifies the Mesa rendering backend. `llvmpipe` accompanied by `Accelerated: no` denotes software rendering; a D3D12 renderer with acceleration enabled uses the host GPU. WSL GPU support requires a compatible Windows graphics driver; see the [WSLg graphics architecture](https://github.com/microsoft/wslg#opengl-accelerated-rendering-in-wslg).
+
+Electron selects its Chromium graphics backend at runtime. To inspect the active Ousia process, first complete [dependency installation and development execution](#development-and-build), quit the application, and launch a diagnostic instance from the repository root with a loopback DevTools endpoint:
+
+```bash
+npm run build:preflight && ./node_modules/.bin/electron . --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222
+```
+
+In a second Ubuntu terminal, retrieve the browser GPU information through the Chromium DevTools Protocol's [`SystemInfo.getInfo`](https://chromedevtools.github.io/devtools-protocol/tot/SystemInfo/#method-getInfo) method:
+
+```bash
+node --input-type=module <<'JS'
+const response = await fetch("http://127.0.0.1:9222/json/version", {
+  signal: AbortSignal.timeout(5000)
+});
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const { webSocketDebuggerUrl } = await response.json();
+const socket = new WebSocket(webSocketDebuggerUrl);
+const timeout = setTimeout(() => {
+  console.error("GPU information request timed out");
+  process.exit(1);
+}, 10000);
+socket.addEventListener("open", () => {
+  socket.send(JSON.stringify({ id: 1, method: "SystemInfo.getInfo" }));
+});
+socket.addEventListener("message", ({ data }) => {
+  const message = JSON.parse(data);
+  if (message.id !== 1) return;
+  clearTimeout(timeout);
+  if (message.error) {
+    console.error(message.error);
+    process.exitCode = 1;
+  } else {
+    console.log(JSON.stringify(message.result.gpu, null, 2));
+  }
+  socket.close();
+});
+socket.addEventListener("error", () => {
+  clearTimeout(timeout);
+  console.error("DevTools connection failed");
+  process.exit(1);
+});
+JS
+```
+
+The `auxAttributes.glRenderer` field identifies the Chromium renderer. The `gpu_compositing` and `rasterization` fields under `featureStatus` report the availability of those operations; `disabled_software` denotes software fallback. SwiftShader and llvmpipe are software renderers. Close the diagnostic instance to terminate the DevTools endpoint.
+
+For software rendering caused by an unavailable WSL GPU, update the Windows graphics driver and WSL. Close running WSL applications and containers before restarting the subsystem from PowerShell:
+
+```powershell
+wsl --update
+wsl --shutdown
+wsl -d Ubuntu-24.04
+```
+
+Repeat the Mesa and Chromium diagnostics to inspect the updated rendering configuration.
 
 <!-- cspell:words WSLg rustup rustc rustfmt toolchain toolchains nvm nvmrc npmrc globalconfig clippy xauth xvfb FUSE libgtk libnss libasound libgbm libnotify libxss libxtst libfuse xdg llvmpipe glxinfo Wayland OpenGL zsh zshrc CSC_LINK CSC_NAME sha256sum shasum pkg xcode localhost ff D3D SwiftShader DevTools compositing rasterization dxg dirname rev-list bashrc keychain -->
