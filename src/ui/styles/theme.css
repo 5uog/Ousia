@@ -52,6 +52,9 @@
   --settings-field-column-gap: 14px;
   --settings-field-row-gap: 18px;
   --settings-action-gap: 8px;
+  --help-trigger-size: 14px;
+  --help-icon-size: 12px;
+  --help-popup-radius: 8px;
   --switch-track-width: 36px;
   --switch-track-height: 20px;
   --switch-thumb-size: 14px;

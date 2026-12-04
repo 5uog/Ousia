@@ -442,18 +442,6 @@ select:disabled {
   cursor: default;
 }
 
-.application-icon-crop-hint {
-  position: absolute;
-  inset: auto auto 10px 10px;
-  max-width: calc(100% - 20px);
-  padding: 5px 8px;
-  border-radius: var(--field-radius);
-  background: var(--mono-popup-glass);
-  color: var(--mono-text);
-  backdrop-filter: var(--chrome-blur);
-  font-size: 10px;
-  pointer-events: none;
-}
 
 .application-icon-controls {
   display: grid;
@@ -686,4 +674,84 @@ select:disabled {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   color: var(--mono-light-label);
+}
+
+.contextual-help-anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+}
+
+.contextual-help-trigger {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 var(--help-trigger-size);
+  place-items: center;
+  width: var(--help-trigger-size);
+  height: var(--help-trigger-size);
+  padding: 0;
+
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mono-muted);
+  cursor: help;
+}
+
+.contextual-help-trigger:hover,
+.contextual-help-trigger[aria-expanded="true"] {
+  color: var(--mono-light-label);
+  background: var(--mono-nested-surface);
+}
+
+.contextual-help-trigger:focus-visible {
+  outline: 1px solid var(--mono-accent);
+  outline-offset: 2px;
+}
+
+.contextual-help-icon {
+  width: var(--help-icon-size);
+  height: var(--help-icon-size);
+}
+
+.contextual-help-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+}
+
+.contextual-help-tooltip {
+  position: fixed;
+  width: max-content;
+  padding: 7px 9px;
+
+  border: 1px solid var(--popup-edge);
+  border-radius: var(--help-popup-radius);
+  background: var(--mono-popup-glass);
+  color: var(--mono-light-label);
+  box-shadow: var(--popup-shadow);
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto;
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+.storage-path {
+  display: block;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  color: var(--mono-light-label);
+  overflow-wrap: anywhere;
+  user-select: text;
 }

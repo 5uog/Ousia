@@ -11,6 +11,7 @@ import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
 import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icon";
 import type { IconAsset } from "../client/icons/preview";
+import { ContextualHelp } from "../components/contextual-help";
 import { ApplicationIcon } from "../components/icons/editor";
 
 type Props = {
@@ -54,9 +55,8 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
     }
   }
   return (<section className="settings-section">
-    <div className="settings-section-title"><span>{String(3).padStart(2, "0")}</span><div><h3>{text({ id: "ui.storage.location" })}</h3></div></div>
-    <p className="field">{root ?? text({ id: "ui.loading" })}</p>
-    <p>{text({ id: "ui.storage.preserve" })}</p>
+    <div className="settings-section-title"><span>{String(3).padStart(2, "0")}</span><div><h3 className="contextual-help-anchor">{text({ id: "ui.storage.location" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.storage.preserve" })} /></h3></div></div>
+    <div className="field"><output className="storage-path" aria-live="polite">{root ?? text({ id: "ui.loading" })}</output></div>
     <div className="settings-actions"><button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button></div>
     {error && (<p role="alert">{text(error)}</p>)}
   </section>);
@@ -93,7 +93,7 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
           <label className="field"><span>{text({ id: "ui.show_splash" })}</span>
             <span className="setting-checkbox"><input id={UI_TARGETS.showSplash} type="checkbox" checked={appearance.showSplash} disabled={busy} onChange={(event) => change({ ...appearance, showSplash: event.currentTarget.checked })} /><span>{text({ id: appearance.showSplash ? "ui.enabled" : "ui.disabled" })}</span></span>
           </label>
-          <label className="field"><span>{text({ id: "ui.splash_minimum_seconds" })}</span>
+          <div className="field"><span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashMinimumSeconds}>{text({ id: "ui.splash_minimum_seconds" })}</label><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.help.splash_minimum" })} /></span>
             <input key={appearance.splashMinimumSeconds} id={UI_TARGETS.splashMinimumSeconds} type="number" min={SPLASH_DURATION.minimum} max={SPLASH_DURATION.maximum} step={SPLASH_DURATION.step} defaultValue={appearance.splashMinimumSeconds} disabled={busy || !appearance.showSplash} onBlur={(event) => {
               const entered = event.currentTarget.valueAsNumber;
               const seconds = normalizeSplashMinimumSeconds(entered, appearance.splashMinimumSeconds);
@@ -102,7 +102,7 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
             }} onKeyDown={(event) => {
               if (event.key === "Enter") event.currentTarget.blur();
             }} />
-          </label>
+          </div>
         </div>
         <ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />
       </section>

@@ -9,6 +9,7 @@ import { UI_TARGETS } from "../../../config/ui/navigation";
 import type { Message } from "../../../config/shared/messages/types";
 import { INITIAL_CROP } from "../../../config/settings/icon-crop";
 import type { IconAsset } from "../../client/icons/preview";
+import { ContextualHelp } from "../contextual-help";
 import { useIconEditor } from "../../client/icons/editor";
 
 type Props = {
@@ -21,12 +22,11 @@ type Props = {
 export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
   const { input, canvas, editor, controls, source, crop, disabled, registered, fileName, frameCount, frameNumber, canSelectFrame, sidebarAnimated, error, load, selectFrame, adjust, beginDrag, move, finish, apply, save, toggleSidebar } = useIconEditor(preview, change, busy);
   return (<div className="application-icon-settings" aria-labelledby={UI_TARGETS.applicationIconLabel}>
-    <h4 id={UI_TARGETS.applicationIconLabel}>{text({ id: "ui.icon" })}</h4>
+    <h4 id={UI_TARGETS.applicationIconLabel} className="contextual-help-anchor">{text({ id: "ui.icon" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.icon.drag" })} /></h4>
     <div ref={editor} className="application-icon-editor">
       <div className="application-icon-crop-stage" data-empty={!source}>
         <canvas ref={canvas} width={ICON_CROP.size} height={ICON_CROP.size} aria-label={text({ id: "ui.icon.crop_preview" })} onPointerDown={beginDrag} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
         {!source && (<button className="application-icon-crop-empty" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>)}
-        {source && (<small className="application-icon-crop-hint">{text({ id: "ui.icon.drag" })}</small>)}
       </div>
       <div ref={controls} className="application-icon-controls">
         <div className="application-icon-choices">

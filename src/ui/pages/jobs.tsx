@@ -10,6 +10,7 @@ import type { CalculationInput, Rounding } from "../../config/runtime/contract";
 import { isCalculationInput } from "../../config/runtime/validation";
 import type { Message } from "../../config/shared/messages/types";
 import { UI_TARGETS } from "../../config/ui/navigation";
+import { ContextualHelp } from "../components/contextual-help";
 import { desktop } from "../client/transport";
 
 function JobDetails({ job, text }: {
@@ -116,8 +117,7 @@ export function JobsPage({ revision, text }: {
   return (<section className="tab-panel application-panel" data-panel="jobs">
     <div className="settings-form">
       <section className="settings-section">
-        <h3>{text({ id: "ui.jobs.new" })}</h3>
-        <p>{text({ id: "ui.jobs.scope" })}</p>
+        <h3 className="contextual-help-anchor">{text({ id: "ui.jobs.new" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.scope" })} /></h3>
         <form onSubmit={(event) => {
           event.preventDefault();
           void submit();
