@@ -28,7 +28,9 @@ pub fn calculate(fields: &[&str]) -> Result<Vec<String>, &'static str> {
       Ok(result(value))
     }
     ["multiply", currency, amount, quantity, scale, mode] => {
-      let scale = scale.parse::<u32>().map_err(|_| DecimalError::Invalid.code())?;
+      let scale = scale
+        .parse::<u32>()
+        .map_err(|_| DecimalError::Invalid.code())?;
       let rounding = match *mode {
         "half_even" => Rounding::HalfEven,
         "toward_zero" => Rounding::TowardZero,
@@ -49,8 +51,8 @@ pub fn calculate(fields: &[&str]) -> Result<Vec<String>, &'static str> {
     }
     ["reference"] => {
       ousia_market::verify();
-      let expected = ousia_market::expected_price(100.0, 0.04, 0.04)
-        .ok_or(DecimalError::NonFinite.code())?;
+      let expected =
+        ousia_market::expected_price(100.0, 0.04, 0.04).ok_or(DecimalError::NonFinite.code())?;
       let variance = ousia_market::garch_expected(0.01, 0.1, 0.8, 0.25, 3)
         .ok_or(DecimalError::NonFinite.code())?;
       Ok(vec![

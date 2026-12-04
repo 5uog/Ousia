@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 use crate::protocol::MALFORMED;
-use ousia_domain::{MAX_SCALE, Currency, Decimal, DecimalError, Rounding};
+use ousia_domain::{Currency, Decimal, DecimalError, MAX_SCALE, Rounding};
 
 const MAX_MONTHS: u32 = 1200;
 const PROGRESS_INTERVAL: u32 = 12;
@@ -16,8 +16,12 @@ pub fn calculate(
     return Err(MALFORMED);
   };
   let currency = Currency::new(currency).map_err(|error| error.code())?;
-  let months = months.parse::<u32>().map_err(|_| DecimalError::Invalid.code())?;
-  let scale = scale.parse::<u32>().map_err(|_| DecimalError::Invalid.code())?;
+  let months = months
+    .parse::<u32>()
+    .map_err(|_| DecimalError::Invalid.code())?;
+  let scale = scale
+    .parse::<u32>()
+    .map_err(|_| DecimalError::Invalid.code())?;
   if !(1..=MAX_MONTHS).contains(&months) || scale > MAX_SCALE {
     return Err(DecimalError::Invalid.code());
   }
