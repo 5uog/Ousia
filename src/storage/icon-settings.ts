@@ -74,10 +74,10 @@ export function createIconSettings(settings: Settings, files: Catalog) {
     return {
       state,
       preview: {
-      revision: state.customRevision,
-      pngDataUrl,
-      animation: { ...animation, data, metadata }
-    }
+        revision: state.customRevision,
+        pngDataUrl,
+        animation: { ...animation, data, metadata }
+      }
     };
   }
 
