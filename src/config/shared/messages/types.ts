@@ -22,12 +22,14 @@ type Parameters = {
     count: number
   }
 };
-export type Message<I extends MessageId = MessageId> = I extends keyof Parameters ? {
+type ParameterizedMessage<I extends keyof Parameters> = I extends keyof Parameters ? {
   id: I;
   params: Parameters[I]
-} : {
+} : never;
+type ParameterlessMessage<I extends MessageId> = [I] extends [never] ? never : {
   id: I;
   params?: never
 };
+export type Message<I extends MessageId = MessageId> = ParameterizedMessage<Extract<I, keyof Parameters>> | ParameterlessMessage<Exclude<I, keyof Parameters>>;
 export type ErrorId = Extract<MessageId, `error.${string}`>;
 export type LogId = Extract<MessageId, `log.${string}`>;
