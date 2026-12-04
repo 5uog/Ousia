@@ -372,6 +372,32 @@ test("file deletion recovery completes a committed deletion intent", () => {
   storage.close();
 });
 
+test("appearance changes preserve independent log identities and duration parameters", () => {
+  const { appearanceMessages } = load("config/settings/appearance-log.js");
+  const { SPLASH_DURATION } = load("config/settings/appearance.js");
+  const { DESKTOP_PLATFORMS } = load("config/app/platform.js");
+  const previous = { language: "ja", theme: "light", showTaskbar: true, showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: true };
+  const value = { language: "en", theme: "dark", showTaskbar: false, showSplash: false, splashMinimumSeconds: SPLASH_DURATION.initial + SPLASH_DURATION.step, playSplashGif: false };
+  assert.deepEqual(appearanceMessages(previous, previous, DESKTOP_PLATFORMS.windows), []);
+  assert.deepEqual(appearanceMessages(previous, value, DESKTOP_PLATFORMS.windows), [
+    { id: "log.appearance.language.en" },
+    { id: "log.appearance.theme.dark" },
+    { id: "log.appearance.taskbar.disabled" },
+    { id: "log.appearance.splash.disabled" },
+    {
+      id: "log.appearance.duration",
+      params: { previous: previous.splashMinimumSeconds, current: value.splashMinimumSeconds }
+    },
+    { id: "log.appearance.gif.disabled" }
+  ]);
+  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: false }, DESKTOP_PLATFORMS.mac), [
+    { id: "log.appearance.dock.disabled" }
+  ]);
+  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: false }, DESKTOP_PLATFORMS.linux), [
+    { id: "log.appearance.minimized.disabled" }
+  ]);
+});
+
 test("native worker executes arithmetic and numerical reference contracts", async () => {
   run(cargoCommand(), ["test", "--locked", "--workspace", "--manifest-path", requirePath(BUILD_PATHS.native)]);
   const runtime = createRuntime(buildWorker());
