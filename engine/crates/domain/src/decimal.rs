@@ -47,6 +47,7 @@ impl Decimal {
     if scale > MAX_SCALE {
       return Err(DecimalError::Invalid);
     }
+
     Ok(Self { coefficient, scale })
   }
 
@@ -125,6 +126,7 @@ impl Decimal {
       };
       quotient.checked_add(step).ok_or(DecimalError::Overflow)?
     };
+
     Self::new(result, scale)
   }
 
@@ -186,10 +188,12 @@ impl fmt::Display for Decimal {
     if self.coefficient < 0 {
       formatter.write_str("-")?;
     }
+
     let digits = self.coefficient.unsigned_abs();
     if self.scale == 0 {
       return write!(formatter, "{digits}");
     }
+
     let divisor = 10_u128.pow(self.scale);
     write!(
       formatter,

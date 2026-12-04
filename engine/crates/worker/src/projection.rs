@@ -15,6 +15,7 @@ pub fn calculate(
   let [currency, initial, contribution, rate, months, scale] = fields else {
     return Err(MALFORMED);
   };
+
   let currency = Currency::new(currency).map_err(|error| error.code())?;
   let months = months
     .parse::<u32>()
@@ -22,6 +23,7 @@ pub fn calculate(
   let scale = scale
     .parse::<u32>()
     .map_err(|_| DecimalError::Invalid.code())?;
+
   if !(1..=MAX_MONTHS).contains(&months) || scale > MAX_SCALE {
     return Err(DecimalError::Invalid.code());
   }
@@ -30,6 +32,7 @@ pub fn calculate(
   let initial = parse(initial)?;
   let contribution = parse(contribution)?;
   let rate = parse(rate)?;
+
   if initial.is_negative()
     || contribution.is_negative()
     || initial.scale() > scale
@@ -43,6 +46,7 @@ pub fn calculate(
   let factor = one
     .checked_add(rate.percent().map_err(|error| error.code())?)
     .map_err(|error| error.code())?;
+
   if factor.is_negative() {
     return Err(DecimalError::Invalid.code());
   }
@@ -52,6 +56,7 @@ pub fn calculate(
       .checked_mul(one, scale, Rounding::HalfEven)
       .map_err(|error| error.code())
   };
+
   let mut balance = quantize(initial)?;
   let contribution = quantize(contribution)?;
   let mut contributed = balance;

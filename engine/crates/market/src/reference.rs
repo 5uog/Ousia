@@ -22,6 +22,7 @@ fn condition(
   noise: f64,
 ) -> Option<([f64; 2], [[f64; 2]; 2])> {
   let variance = covariance[1][1] + noise;
+
   if variance <= 0.0 || !variance.is_finite() || noise < 0.0 {
     return None;
   }
@@ -69,6 +70,7 @@ fn verify_mixture() {
   }
 
   let total: f64 = totals.iter().sum();
+
   for (sample, expected) in totals.iter().zip(exact.iter()) {
     assert!((sample / total - expected / normalizer).abs() < MIXTURE_TOLERANCE);
   }
@@ -104,6 +106,7 @@ pub fn expected_price(initial: f64, mean: f64, variance: f64) -> Option<f64> {
 
 pub fn garch_expected(omega: f64, alpha: f64, beta: f64, initial: f64, period: u32) -> Option<f64> {
   let persistence = alpha + beta;
+
   if ![omega, alpha, beta, initial]
     .iter()
     .all(|value| value.is_finite())

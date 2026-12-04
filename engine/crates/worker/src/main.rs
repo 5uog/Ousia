@@ -29,12 +29,14 @@ fn main() -> io::Result<()> {
   } else {
     None
   };
+
   let Some(fields) = request else {
     return send(&[VERSION, "", "error", MALFORMED]);
   };
   let Some(id) = fields.get(1).filter(|id| valid_id(id)) else {
     return send(&[VERSION, "", "error", MALFORMED]);
   };
+
   if fields.first().copied() != Some(VERSION) {
     return send(&[VERSION, id, "error", VERSION_MISMATCH]);
   }

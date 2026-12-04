@@ -23,6 +23,7 @@ fn token(value: &str) -> bool {
 pub fn decode(input: &str) -> Option<Vec<&str>> {
   let mut rest = input.trim().strip_prefix('[')?.trim_start();
   let mut fields = Vec::new();
+
   if rest == "]" {
     return Some(fields);
   }
@@ -30,6 +31,7 @@ pub fn decode(input: &str) -> Option<Vec<&str>> {
   loop {
     rest = rest.strip_prefix('"')?;
     let (value, tail) = rest.split_once('"')?;
+
     if !token(value) {
       return None;
     }

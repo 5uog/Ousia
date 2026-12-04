@@ -11,6 +11,7 @@ impl Currency {
     if code.len() != 3 || !code.bytes().all(|byte| byte.is_ascii_uppercase()) {
       return Err(DecimalError::Invalid);
     }
+
     Ok(Self(code.to_owned()))
   }
 
@@ -30,6 +31,7 @@ impl Money {
     if self.currency != other.currency {
       return Err(DecimalError::CurrencyMismatch);
     }
+
     Ok(Self {
       currency: self.currency.clone(),
       amount: self.amount.checked_add(other.amount)?,
@@ -60,6 +62,7 @@ impl Quantity {
     if instrument.is_empty() || amount.is_negative() {
       return Err(DecimalError::Invalid);
     }
+
     Ok(Self { instrument, amount })
   }
 
@@ -89,6 +92,7 @@ impl Date {
     if year == 0 || year > 9999 || day == 0 || day > days {
       return Err(DecimalError::Invalid);
     }
+
     Ok(Self { year, month, day })
   }
 
