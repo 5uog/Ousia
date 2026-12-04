@@ -73,7 +73,7 @@
   --application-icon-crop-hint-blur: blur(6px);
   --application-icon-crop-hint-font-size: 10px;
   --application-icon-crop-hint-background: rgb(0 0 0 / 65%);
-  --application-icon-crop-hint-text: #ffffff;
+  --application-icon-crop-hint-text: var(--mono-text);
   --application-icon-checker-size: 18px;
   --application-icon-checker-offset: 9px;
 
@@ -142,6 +142,7 @@
   --mono-field-glass: rgb(255 255 255 / 60%);
   --mono-log-glass: rgb(255 255 255 / 55%);
   --mono-popup-glass: rgb(244 244 244 / 94%);
+  --application-icon-crop-hint-background: var(--mono-popup-glass);
 
   --chrome-divider: rgb(0 0 0 / 15%);
   --settings-glass-edge: rgb(0 0 0 / 17%);
