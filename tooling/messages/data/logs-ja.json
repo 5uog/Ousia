@@ -13,6 +13,7 @@
   "tooling.normalize_text_files.log_01": ["テキスト正規化が完了しました: ", " ファイルを LF 改行と末尾改行ありに書き換えました。"],
   "tooling.pending": ["実装待ち: ", ""],
   "tooling.verified": ["検証済み: ", ""],
+  "tooling.command.log": ["実行中: ", "。出力先: ", ""],
   "tooling.quality.step_passed": ["成功: ", ""],
   "tooling.quality.step_failed": ["失敗: ", " → ", ""],
   "tooling.quality.step_deferred": ["適用前: ", " (開始パッチ ", "、未配置: ", ")"],

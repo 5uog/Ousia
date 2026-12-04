@@ -49,6 +49,7 @@
   "tooling.quality.lint_css.issue_09": ["", ": カスタムプロパティ ", " は参照されていますが定義されていません。"],
   "tooling.quality.lint_css.issue_10": ["src/ 以下に CSS ファイルがありません。"],
   "tooling.requirement": ["必須対象が存在しません: ", ""],
+  "tooling.command.log_unavailable": ["診断記録を保存できません: ", " -> ", ""],
   "tooling.command": ["コマンド失敗: ", " (", ")"],
   "tooling.invalid": ["検証失敗: ", ""],
   "tooling.build.application_running": ["", " またはそのワーカーが実行中です。トレイに常駐している場合も含めてアプリケーションを終了し、再実行してください。"],

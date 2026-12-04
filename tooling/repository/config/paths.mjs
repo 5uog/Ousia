@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PROJECT_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -13,6 +14,15 @@ export const ASSET_PATHS = Object.freeze({ directory: "resources/assets", applic
 export const SVG_ASSET_PATH = `${ASSET_PATHS.directory}/svg`;
 export const TYPESCRIPT_PROJECTS = Object.freeze(["tsconfig.main.json", "tsconfig.preload.json", "tsconfig.ui.json", "tsconfig.tooling.json"]);
 export const QUALITY_LOG_PATH = "quality-gate-logs";
+export const QUALITY_REPORT = Object.freeze({ summary: "summary.json", initializationLog: "runner.log", stepLogExtension: ".log", fallbackRunLabel: "quality", indentation: 2 });
+export const LOGGED_REPOSITORY_COMMANDS = Object.freeze(["dev", "build", "build:preflight", "build:compile", "build:native", "assets:svg", "deps:ci"]);
 export const EXPORT_OUTPUT_PATH = "tooling/exporter/output";
 
 export const SOURCE_ROOTS = Object.freeze(["tooling", "src", "test", "eslint.config.mjs", "vite.config.ts"]);
+
+/** @param {string} label */
+export function qualityRunDirectory(label = QUALITY_REPORT.fallbackRunLabel) {
+  const safeLabel = label.replace(/[^a-z0-9-]/giu, "-");
+  const runId = `${new Date().toISOString().replace(/[:.]/gu, "-")}-${safeLabel}-${process.pid}`;
+  return join(PROJECT_ROOT, QUALITY_LOG_PATH, runId);
+}

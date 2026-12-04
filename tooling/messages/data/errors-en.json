@@ -49,6 +49,7 @@
   "tooling.quality.lint_css.issue_09": ["", ": custom property ", " is referenced but never defined"],
   "tooling.quality.lint_css.issue_10": ["No CSS files were found under src/"],
   "tooling.requirement": ["Required target is absent: ", ""],
+  "tooling.command.log_unavailable": ["Unable to preserve diagnostics for ", ": ", ""],
   "tooling.command": ["Command failed: ", " (", ")"],
   "tooling.invalid": ["Validation failed: ", ""],
   "tooling.build.application_running": ["", " or its worker is still running. Quit the application, including any tray instance, and retry."],
