@@ -48,6 +48,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
   function restart() {
     if (quitting) return;
+
     restartDevelopment = !app.isPackaged && process.argv.includes(DEVELOPMENT_RESTART.launchArgument);
     if (!restartDevelopment) app.relaunch();
     app.quit();
@@ -71,6 +72,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
 
     opening = true;
+
     try {
       const { appearance, applicationIcon } = application.snapshot();
       if (appearance.showSplash && !startupSplash) {
@@ -110,6 +112,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     setDesktopIcon(window, currentIcon);
     const unsubscribeAppearance = application.subscribe(({ appearance }) => {
       if (window.isDestroyed()) return;
+
       if (appearance.showTaskbar !== showTaskbar) {
         showTaskbar = appearance.showTaskbar;
         void setWindowPresence(window, showTaskbar).catch(onFailure);
@@ -134,6 +137,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     window.webContents.on("render-process-gone", (_event, details) => {
       if (quitting) return;
+
       const diagnostic = JSON.stringify(details);
       application.log({ id: "log.renderer.failed" }, "error", diagnostic);
       console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application.snapshot().appearance.language), { id: "log.renderer.failed" }), diagnostic);
@@ -142,6 +146,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     window.on("close", (event) => {
       if (quitting) return;
+
       event.preventDefault();
       setImmediate(quit);
     });
@@ -169,6 +174,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       async function prepareWindow() {
         await Promise.all([window.loadFile(html), painted, rendererReady.promise]);
         if (!canReveal()) return;
+
         window.showInactive();
         await delay(COMPOSITOR_SETTLE);
       }

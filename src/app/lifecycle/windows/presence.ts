@@ -13,10 +13,12 @@ let pendingDock = Promise.resolve();
 export function setDockVisibility(visible: boolean) {
   const dock = app.dock;
   if (!mac || !dock) return Promise.resolve();
+
   pendingDock = pendingDock.then(async () => {
     if (visible && !dock.isVisible()) await dock.show();
     if (!visible && dock.isVisible()) dock.hide();
   });
+
   return pendingDock;
 }
 

@@ -36,6 +36,7 @@ export function createIconTransfer(preview: () => IconPreview | null) {
         cancel();
         invalidTransfer();
       }
+
       pending.chunks.push(value.data);
       pending.received += value.data.byteLength;
     } else cancel();
@@ -72,6 +73,7 @@ export function createIconTransfer(preview: () => IconPreview | null) {
     if (!animation) return { revision, pngDataUrl, animation: null };
 
     const { data, ...descriptor } = animation;
+
     return {
       revision,
       pngDataUrl,

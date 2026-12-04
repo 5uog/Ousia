@@ -98,6 +98,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
 
   const unsubscribe = application.subscribe((value) => {
     if (window.isDestroyed() || window.webContents.isDestroyed() || window.webContents.isCrashed() || window.webContents.getURL() !== url) return;
+
     const event: ChangeEvent = { version: CONTRACT_VERSION, value };
     window.webContents.send(IPC.changed, event);
   });

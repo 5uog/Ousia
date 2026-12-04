@@ -36,6 +36,7 @@ export function createTray(icon: () => NativeImage, application: Application, re
 
   const unsubscribe = application.subscribe(({ appearance }) => {
     if (tray.isDestroyed()) return;
+
     const nextIcon = icon();
     if (nextIcon !== currentIcon) {
       tray.setImage(trayImage(nextIcon));

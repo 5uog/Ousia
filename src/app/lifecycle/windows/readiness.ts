@@ -14,6 +14,7 @@ export function deferredSignal() {
     notify = resolve;
     fail = () => reject(new ApplicationFailure({ id: "error.app.readiness" }));
   });
+
   return { promise, notify, fail };
 }
 

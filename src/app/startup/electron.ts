@@ -59,6 +59,7 @@ async function bootstrap() {
   app.on("window-all-closed", () => {});
   app.on("child-process-gone", (_event, details) => {
     if (details.type !== "GPU" || details.reason === "clean-exit") return;
+
     const message = { id: "log.chromium.gpu.failed" } as const;
     const diagnostic = JSON.stringify(details);
     console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application?.snapshot().appearance.language ?? language), message), diagnostic);
@@ -78,6 +79,7 @@ async function bootstrap() {
 
   app.on("before-quit", (event) => {
     if (shutdownComplete) return;
+
     event.preventDefault();
     if (shutdownStarted) return;
 

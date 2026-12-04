@@ -12,6 +12,7 @@ export function subscribe(listener: (value: Snapshot) => void): () => void {
     if (event.version === CONTRACT_VERSION) listener(event.value);
   };
   ipcRenderer.on(IPC.changed, handler);
+
   return () => {
     ipcRenderer.removeListener(IPC.changed, handler);
   };

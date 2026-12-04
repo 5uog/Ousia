@@ -52,6 +52,7 @@ export function decodePng(dataUrl: string): NativeImage {
       end = true;
       break;
     }
+
     offset = next;
   }
 

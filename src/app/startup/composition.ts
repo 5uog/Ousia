@@ -69,12 +69,14 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     log,
     subscribe(listener: (value: Snapshot) => void) {
       listeners.add(listener);
+
       return () => {
         listeners.delete(listener);
       };
     },
     setAppearance(value: Appearance) {
       if (sameAppearance(value, appearance)) return snapshot();
+
       persistAppearance?.(value);
       appearance = { ...value };
       return log({ id: "log.appearance" });
@@ -87,11 +89,13 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     applicationIconImage: icons.image,
     navigate(value: Page) {
       if (page === value) return snapshot();
+
       page = value;
       return publish();
     },
     setVisible(value: boolean) {
       if (visible === value) return;
+
       visible = value;
       publish();
     }

@@ -31,6 +31,7 @@ export function createApplicationIcons(initial?: IconSnapshot, persist?: (value:
       if (command.action === "select") {
         if (command.selection === "custom" && !custom) throw new ApplicationFailure({ id: "error.app.icon.unavailable" });
         if (state.selection === command.selection) return false;
+
         const next = Object.freeze({ ...state, selection: command.selection });
         persist?.({ state: next, preview });
         state = next;
