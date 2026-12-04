@@ -43,6 +43,7 @@ function parse(file, text) {
   host.getSourceFile = () => source;
   const program = ts.createProgram([file], options, host);
   const diagnostics = program.getSyntacticDiagnostics(source);
+
   if (diagnostics.length) throw new Error(messages.errorText("tooling.format.js.invalid", file, diagnostics.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n")).join("\n")));
   return source;
 }
@@ -62,6 +63,7 @@ function compact(file, text) {
     const start = left.end;
     const end = right.getStart(source);
     const gap = text.slice(start, end);
+
     if (end <= start || !gap.includes("\n") || !/^[\t\r\n ]+$/u.test(gap)) return;
     // A blank line is an authored group boundary, even inside a collection.
     if (/\n[\t ]*\r?\n/u.test(gap)) return;
@@ -82,10 +84,12 @@ function compact(file, text) {
     const gap = text.slice(start, end);
 
     if (end < start) return;
+
     if (gap.includes("\n")) {
       if (separate && /^\n[ \t]*$/u.test(gap)) edits.set(start, { start, end, replacement: `\n${gap}` });
       return;
     }
+
     if (!/^[\t ]*$/u.test(gap)) return;
 
     edits.set(start, { start, end, replacement: `${separate ? "\n\n" : "\n"}${indent}` });
@@ -103,6 +107,7 @@ function compact(file, text) {
 
   function arrangeBlock(list, left, right) {
     const items = list.getChildren(source);
+
     if (!items.length) {
       join(left, right);
       return;
@@ -122,6 +127,7 @@ function compact(file, text) {
 
   function arrangeCollection(node, list, left, right) {
     const items = list.getChildren(source);
+
     if (!items.length || !structuredCollection(node, list)) {
       joinSequence([left, ...items, right]);
       return;
@@ -152,6 +158,7 @@ function compact(file, text) {
       const list = children[index];
       const left = children[index - 1];
       const right = children[index + 1];
+
       if (list.kind !== K.SyntaxList || opening.get(left.kind) !== right.kind) continue;
       if (left.kind === K.OpenBraceToken && blockOwners.has(node.kind)) arrangeBlock(list, left, right);
       else if (listOwners.has(node.kind)) arrangeCollection(node, list, left, right);
@@ -181,11 +188,13 @@ function compact(file, text) {
   }
 
   visit(source);
+
   let result = text;
   let boundary = text.length;
 
   for (const { start, end, replacement } of [...edits.values()].sort((left, right) => right.start - left.start)) {
     if (end > boundary) throw new Error(messages.errorText("tooling.format.js.overlap", file));
+
     result = result.slice(0, start) + replacement + result.slice(end);
     boundary = start;
   }
@@ -205,8 +214,8 @@ const files = collectFiles([...SOURCE_ROOTS], (name) => /\.(?:[cm]?js|[cm]?ts|ts
 for (const file of files) {
   const original = readFileSync(file, "utf8");
   const formatted = compact(file, original);
-  if (original === formatted) continue;
 
+  if (original === formatted) continue;
   changes.push({ file, formatted });
 }
 
