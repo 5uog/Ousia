@@ -29,3 +29,5 @@ export type LogEntry = Readonly<{
   diagnostic?: string;
   diagnosticParts?: readonly DiagnosticPart[];
 }>;
+
+export const DEFAULT_LOG_SOURCE: LogSource = "main";

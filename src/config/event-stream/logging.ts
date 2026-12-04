@@ -12,3 +12,5 @@ export type Level = (typeof LEVELS)[number];
 export function highestLevel(left: Level, right: Level): Level {
   return LEVELS.indexOf(left) >= LEVELS.indexOf(right) ? left : right;
 }
+
+export const DEFAULT_LOG_LEVEL: Level = "info";

@@ -4,6 +4,8 @@
  */
 
 import { LOG_LIMIT } from "../config/event-stream/logging";
+import { DEFAULT_LOG_LEVEL } from "../config/event-stream/logging";
+import { DEFAULT_LOG_SOURCE } from "../config/event-stream/entry";
 import type { Level } from "../config/event-stream/logging";
 import type { LogDiagnostic, LogEntry, LogSource } from "../config/event-stream/entry";
 import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
@@ -14,7 +16,7 @@ export function createEventStream() {
   const entries: LogEntry[] = [];
 
   return {
-    append(message: Message<LogId | ErrorId>, level: Level = "info", diagnostic?: LogDiagnostic, source: LogSource = "main") {
+    append(message: Message<LogId | ErrorId>, level: Level = DEFAULT_LOG_LEVEL, diagnostic?: LogDiagnostic, source: LogSource = DEFAULT_LOG_SOURCE) {
       revision += 1;
       const previous = entries.at(-1);
       const entry = updateEntry(previous, message, level, revision, diagnostic, source);

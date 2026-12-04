@@ -28,6 +28,16 @@ export interface Appearance extends SplashPreferences {
   showTaskbar: boolean;
 }
 
+export const APPEARANCE_FIELDS = ["language", "theme", "showTaskbar", "showSplash", "splashMinimumSeconds"] as const satisfies readonly (keyof Appearance)[];
+
+export function sameAppearance(left: Appearance, right: Appearance): boolean {
+  return APPEARANCE_FIELDS.every((field) => left[field] === right[field]);
+}
+
+export function normalizeSplashMinimumSeconds(value: number, fallback: number): number {
+  return Number.isFinite(value) ? Math.min(SPLASH_DURATION.maximum, Math.max(SPLASH_DURATION.minimum, Math.round(value))) : fallback;
+}
+
 export function isAppearance(value: unknown): value is Appearance {
-  return exactRecord(value, ["language", "theme", "showTaskbar", "showSplash", "splashMinimumSeconds"]) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
+  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
 }

@@ -7,11 +7,14 @@ import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { IconCommand, IconSnapshot } from "../../config/settings/application-icon";
 import { createApplicationIcons } from "../icons/state";
+import { sameAppearance } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
 import type { Page } from "../../config/ui/navigation";
 import type { Snapshot } from "../../config/ipc/contract";
 import type { LogDiagnostic, LogSource } from "../../config/event-stream/entry";
+import { DEFAULT_LOG_LEVEL } from "../../config/event-stream/logging";
+import { DEFAULT_LOG_SOURCE } from "../../config/event-stream/entry";
 import type { Level } from "../../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
 import { createEventStream } from "../../event-stream/stream";
@@ -44,7 +47,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     for (const listener of listeners) listener(value);
     return value;
   }
-  function log(message: Message<LogId | ErrorId>, level: Level = "info", diagnostic?: LogDiagnostic, source: LogSource = "main") {
+  function log(message: Message<LogId | ErrorId>, level: Level = DEFAULT_LOG_LEVEL, diagnostic?: LogDiagnostic, source: LogSource = DEFAULT_LOG_SOURCE) {
     const entry = stream.append(message, level, diagnostic, source);
     if (!reading()) unread.add(entry.id);
     const retained = new Set(stream.read().logs.map(({ id }) => id));
@@ -61,7 +64,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       };
     },
     setAppearance(value: Appearance) {
-      if (value.language === appearance.language && value.theme === appearance.theme && value.showTaskbar === appearance.showTaskbar && value.showSplash === appearance.showSplash && value.splashMinimumSeconds === appearance.splashMinimumSeconds) return snapshot();
+      if (sameAppearance(value, appearance)) return snapshot();
       persistAppearance?.(value);
       appearance = { ...value };
       return log({ id: "log.appearance" });
