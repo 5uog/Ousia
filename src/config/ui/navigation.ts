@@ -18,7 +18,7 @@ export const PAGES = [
 export type Page = (typeof PAGES)[number]["id"];
 export const DEFAULT_PAGE: Page = "settings";
 export const LOG_PAGE: Page = "logs";
-export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", splashMinimumSeconds: "applicationSplashMinimumSeconds", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", logs: "logSearch", storage: "fileStorageLocation", jobs: "projectionInitial", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
+export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", showSplashLabel: "applicationShowSplashLabel", playSplashGif: "applicationPlaySplashGif", playSplashGifLabel: "applicationPlaySplashGifLabel", splashMinimumSeconds: "applicationSplashMinimumSeconds", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", logs: "logSearch", storage: "fileStorageLocation", jobs: "projectionInitial", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
 export const SEARCH_TARGETS = [
   { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
   { page: "settings", label: "ui.language", target: UI_TARGETS.language },
@@ -26,6 +26,7 @@ export const SEARCH_TARGETS = [
   { page: "settings", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },
   { page: "settings", label: "ui.show_splash", target: UI_TARGETS.showSplash },
   { page: "settings", label: "ui.splash_minimum_seconds", target: UI_TARGETS.splashMinimumSeconds },
+  { page: "settings", label: "ui.play_splash_gif", target: UI_TARGETS.playSplashGif },
   { page: "settings", label: "ui.icon", target: UI_TARGETS.applicationIcon },
   { page: "settings", label: "ui.storage.location", target: UI_TARGETS.storage },
   { page: "settings", label: "ui.restart", target: UI_TARGETS.restart },

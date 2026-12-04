@@ -100,6 +100,22 @@ input[type="checkbox"]:disabled {
   gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
 }
 
+.appearance-fields {
+  align-items: start;
+}
+
+.splash-settings {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--settings-action-gap);
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--settings-glass-edge);
+  border-radius: var(--control-radius);
+  background: var(--control-raised);
+}
+
 .field {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -634,6 +650,10 @@ select:disabled {
   .field-grid > .field:nth-child(-n+2) {
     grid-column: span 3;
   }
+
+  .splash-settings {
+    grid-column: span 4;
+  }
 }
 
 @container workspace (max-width: 560px) {
@@ -642,7 +662,8 @@ select:disabled {
   }
 
   .field-grid > .field,
-  .field-grid > .field:nth-child(-n+2) {
+  .field-grid > .field:nth-child(-n+2),
+  .splash-settings {
     grid-column: 1;
   }
 }
