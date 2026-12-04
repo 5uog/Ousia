@@ -33,7 +33,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
   function quit() {
-    app.quit();
+    if (!quitting) app.quit();
   }
   function restart() {
     if (quitting) return;
@@ -111,9 +111,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (initialized && !window.isDestroyed()) window.destroy();
     });
     window.on("close", (event) => {
-      if (quitting || !ready) return;
+      if (quitting) return;
       event.preventDefault();
-      window.hide();
+      setImmediate(quit);
     });
     window.once("closed", () => {
       unsubscribeAppearance();
@@ -159,7 +159,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const revealWindow = () => {
     void reveal().catch(onFailure);
   };
-  const disposeTray = createTray(icon, application, revealWindow);
+  const disposeTray = createTray(icon, application, revealWindow, quit);
   const beforeQuit = () => {
     quitting = true;
   };

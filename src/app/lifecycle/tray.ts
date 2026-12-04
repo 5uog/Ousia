@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, Menu, Tray } from "electron";
+import { Menu, Tray } from "electron";
 import type { NativeImage } from "electron";
 import { translate } from "../../config/shared/messages/catalog";
 import type { Application } from "../startup/composition";
 
-export function createTray(icon: () => NativeImage, application: Application, reveal: () => void) {
+export function createTray(icon: () => NativeImage, application: Application, reveal: () => void, quit: () => void) {
   let currentIcon = icon();
   const tray = new Tray(currentIcon);
   const { product } = application.snapshot();
@@ -23,7 +23,7 @@ export function createTray(icon: () => NativeImage, application: Application, re
       { type: "separator" },
       {
         label: translate(currentLanguage, { id: "ui.quit" }),
-        click: () => app.quit()
+        click: quit
       }
     ]));
   }
