@@ -74,6 +74,7 @@ function render(node, depth = 0, arrayMember = false) {
   const object = node.kind === "object";
   const open = object ? "{" : "[";
   const close = object ? "}" : "]";
+
   if (!node.entries.length) return open + close;
 
   const indent = "  ".repeat(depth);
@@ -88,6 +89,7 @@ function render(node, depth = 0, arrayMember = false) {
 
 function format(text, relative) {
   const tokens = tokenize(text);
+
   if (relative.endsWith(".jsonc")) {
     // JSONC is an authored, comment-bearing configuration format.
     validateJsonc(tokens);
@@ -95,12 +97,15 @@ function format(text, relative) {
   }
 
   JSON.parse(text);
+
   // npm owns the generated lockfile layout.
   if (relative === LOCK_PATH) return text;
 
   const result = `${render(parse(tokens))}\n`;
+
   JSON.parse(result);
   if (JSON.stringify(tokenize(result)) !== JSON.stringify(tokens)) throw new Error(messages.errorText("tooling.format.json.syntax", relative));
+
   return result;
 }
 
