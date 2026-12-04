@@ -113,7 +113,7 @@ async function bootstrap() {
     const currentApplication = application;
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id) => currentApplication.log({ id }, "error", undefined, "native"));
     application.log({ id: "log.started" });
-    await startDesktop(application, fail, storage, jobs, splash);
+    await startDesktop(application, fail, storage, jobs, runtime, splash);
     jobs.start();
   } finally {
     if (splash && !splash.window.isDestroyed()) splash.window.destroy();

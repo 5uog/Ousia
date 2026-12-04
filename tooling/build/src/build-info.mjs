@@ -4,12 +4,14 @@
  */
 
 import { execFileSync } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 
 const GIT = Object.freeze({
   command: "git",
+  root: ["rev-parse", "--show-toplevel"],
   revision: ["rev-parse", "HEAD"],
-  status: ["status", "--porcelain"],
+  status: ["status", "--porcelain", "--untracked-files=normal"],
   timeout: 5000
 });
 
@@ -23,8 +25,10 @@ export function buildMetadata() {
   let gitCommit = null;
   let sourceDirty = null;
   try {
-    gitCommit = git(GIT.revision) || null;
-    sourceDirty = git(GIT.status).length > 0;
+    if (realpathSync(git(GIT.root)) === realpathSync(PROJECT_ROOT)) {
+      gitCommit = git(GIT.revision) || null;
+      sourceDirty = git(GIT.status).length > 0;
+    }
   } catch {
     // Source archives need not include Git metadata.
   }

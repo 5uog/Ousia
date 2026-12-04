@@ -4,6 +4,9 @@
  */
 
 import type { Message, MessageId } from "../shared/messages/types";
+import { isRecord } from "../shared/validation";
+
+const GIT_REVISION_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
 
 export type BuildMetadata = Readonly<{
   gitCommit: string | null;
@@ -18,6 +21,11 @@ export type BuildInfo = BuildMetadata & Readonly<{
   electron: string | null;
   node: string;
   chromium: string | null;
+  v8: string | null;
+  sqlite: string | null;
+  workerSha256: string | null;
+  workerProtocol: string;
+  ipcVersion: string;
   packaged: boolean;
 }>;
 
@@ -31,11 +39,26 @@ export const BUILD_INFO_FIELDS = [
   { key: "electron", label: "ui.debug.info.electron" },
   { key: "node", label: "ui.debug.info.node" },
   { key: "chromium", label: "ui.debug.info.chromium" },
+  { key: "v8", label: "ui.debug.info.v8" },
+  { key: "sqlite", label: "ui.debug.info.sqlite" },
+  { key: "workerSha256", label: "ui.debug.info.worker_sha256" },
+  { key: "workerProtocol", label: "ui.debug.info.worker_protocol" },
+  { key: "ipcVersion", label: "ui.debug.info.ipc_version" },
   { key: "packaged", label: "ui.debug.info.packaged" }
 ] as const satisfies readonly {
   key: keyof BuildInfo;
   label: MessageId
 }[];
+
+export function parseBuildMetadata(data: unknown): BuildMetadata {
+  const empty = { gitCommit: null, sourceDirty: null, compiledAt: null };
+  if (!isRecord(data)) return empty;
+
+  const gitCommit = typeof data.gitCommit === "string" && GIT_REVISION_PATTERN.test(data.gitCommit) ? data.gitCommit : null;
+  const sourceDirty = gitCommit !== null && typeof data.sourceDirty === "boolean" ? data.sourceDirty : null;
+  const compiledAt = typeof data.compiledAt === "string" && Number.isFinite(Date.parse(data.compiledAt)) && new Date(data.compiledAt).toISOString() === data.compiledAt ? data.compiledAt : null;
+  return { gitCommit, sourceDirty, compiledAt };
+}
 
 export function buildInfoRows(info: BuildInfo, text: (message: Message) => string) {
   return BUILD_INFO_FIELDS.flatMap(({ key, label }) => {

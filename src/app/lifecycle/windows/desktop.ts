@@ -12,6 +12,7 @@ import { translate } from "../../../config/shared/messages/catalog";
 import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_SECURITY } from "../../../config/app/window";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import type { Jobs } from "../../../jobs/entry";
+import type { Runtime } from "../../../runtime/entry";
 import type { Storage } from "../../../storage/entry";
 import type { Application } from "../../startup/composition";
 import { registerIpc } from "../../ipc/register";
@@ -25,7 +26,7 @@ import { delay, fade } from "./animation";
 import { setDesktopIcon, setWindowPresence } from "./presence";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 
-export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, initialSplash?: StartupSplash) {
+export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash?: StartupSplash) {
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
   Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
@@ -105,7 +106,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     let ready = false;
     let initialized = false;
     const rendererReady = deferredSignal();
-    const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify, storage, jobs);
+    const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify, storage, jobs, runtime);
     let showTaskbar = application.snapshot().appearance.showTaskbar;
     let currentIcon = icon();
 

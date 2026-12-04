@@ -17,7 +17,8 @@ import type { Storage } from "../../storage/entry";
 import type { Application } from "../startup/composition";
 import { trustedSender } from "./sender";
 import { exportLogs } from "./log-export";
-import { readBuildInfo, copyBuildInfo } from "./build-info";
+import { createBuildInfo } from "./build-info";
+import type { Runtime } from "../../runtime/entry";
 import { createIconTransfer } from "./icon-transfer";
 
 const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
@@ -26,11 +27,12 @@ function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
 }
 
-export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs) {
+export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs, runtime: Runtime) {
   const registered: string[] = [];
   let resetPending = false;
   let disposed = false;
   const iconTransfer = createIconTransfer(application.iconPreview);
+  const buildInfo = createBuildInfo(runtime.identity);
 
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
     const channel = IPC[operation];
@@ -90,9 +92,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     application.log({ id: "log.debug.cache.code" });
     return true;
   });
-  bind("buildInfo", readBuildInfo);
+  bind("buildInfo", buildInfo.read);
   bind("copyBuildInfo", async () => {
-    const copied = await copyBuildInfo(application.snapshot().appearance.language);
+    const copied = await buildInfo.copy(application.snapshot().appearance.language);
     if (copied) application.log({ id: "log.debug.info.copied" });
     return copied;
   });
