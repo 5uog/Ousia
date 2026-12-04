@@ -9,11 +9,12 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
-import { PROJECT_ROOT } from "../tooling/repository/config/paths.mjs";
+import { MANIFEST_PATH, PROJECT_ROOT } from "../tooling/repository/config/paths.mjs";
 import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../tooling/quality/config/paths.mjs";
 import { STAGES, STAGE_NUMBER_WIDTH } from "../tooling/repository/config/stage.mjs";
 import { GATES } from "../tooling/quality/config/gates.mjs";
 import languageConfig from "../tooling/messages/config/language.cjs";
+import messages from "../tooling/messages/src/catalog.cjs";
 
 const runner = "tooling/quality/scripts/run.mjs";
 const commandFile = "tooling/repository/config/commands.json";
@@ -208,4 +209,131 @@ test("format executes all six formatters in order and records incomplete runs", 
   assert.equal(incomplete.results.at(-1).exitCode, 7);
   assert.ok(readFileSync(incomplete.results.at(-1).log, "utf8").includes(errorMarker));
   assert.ok(!failure.result.stdout.includes(`${outputMarker}x`));
+});
+
+function dependencyInstallationFixture(t) {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-dependency-installation-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+
+  const installer = "tooling/build/scripts/install-dependencies.mjs";
+  const availability = "tooling/build/src/availability.mjs";
+  const npm = "npm-fixture.mjs";
+  const calls = "calls.jsonl";
+  const scenario = "scenario.json";
+
+  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/messages", "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
+    const destination = join(directory, path);
+    mkdirSync(dirname(destination), { recursive: true });
+    cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
+  }
+
+  const manifest = JSON.parse(readFileSync(join(directory, MANIFEST_PATH), "utf8"));
+  const npmVersion = manifest.engines.npm;
+  const npmFailure = 7;
+  const guardCall = ["requireDependencyIdle"];
+
+  function write(path, content) {
+    const destination = join(directory, path);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, content);
+  }
+
+  write(availability, `import { appendFileSync } from "node:fs";
+export function requireDependencyIdle() {
+  appendFileSync(${JSON.stringify(calls)}, JSON.stringify(${JSON.stringify(guardCall)}) + "\\n");
+}
+`);
+  write(npm, `import { appendFileSync, readFileSync } from "node:fs";
+const args = process.argv.slice(2);
+const scenario = JSON.parse(readFileSync(${JSON.stringify(scenario)}, "utf8"));
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args) + "\\n");
+if (args[0] === "--version") {
+  if (scenario.versionFails) process.exitCode = ${npmFailure};
+  else process.stdout.write(scenario.npmVersion + "\\n");
+} else if (scenario.installFails) process.exitCode = ${npmFailure};
+`);
+
+  function run({ language = "en", requiredNode = process.versions.node, detectedNpm = npmVersion, versionFails = false, installFails = false, missingNpm = false, missingManifest = false } = {}) {
+    write(MANIFEST_PATH, JSON.stringify({
+      ...manifest,
+      engines: { ...manifest.engines, node: requiredNode }
+    }));
+    if (missingManifest) rmSync(join(directory, MANIFEST_PATH));
+    write(scenario, JSON.stringify({ npmVersion: detectedNpm, versionFails, installFails }));
+    write(calls, "");
+
+    const env = { ...process.env, npm_execpath: join(directory, npm), [languageConfig.LANGUAGE_ENVIRONMENT]: language };
+    if (missingNpm) delete env.npm_execpath;
+
+    const result = spawnSync(process.execPath, [installer], { cwd: directory, env, encoding: "utf8" });
+    assert.ifError(result.error);
+
+    const invocations = readFileSync(join(directory, calls), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+    return { result, invocations };
+  }
+
+  return { run, npmVersion, npmFailure, guardCall };
+}
+
+test("dependency installation rejects mismatched toolchains before probing processes or installing packages", (t) => {
+  const { run, npmVersion } = dependencyInstallationFixture(t);
+  const mismatch = "0.0.0";
+
+  for (const language of languageConfig.LANGUAGES) {
+    const catalog = messages.forLanguage(language);
+    const nodeMismatch = run({ language, requiredNode: mismatch });
+    assert.equal(nodeMismatch.result.status, 1);
+    assert.deepEqual(nodeMismatch.invocations, []);
+    assert.equal(nodeMismatch.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.node_version_mismatch", mismatch, process.versions.node)));
+
+    const npmMismatch = run({ language, detectedNpm: mismatch });
+    assert.equal(npmMismatch.result.status, 1);
+    assert.deepEqual(npmMismatch.invocations, [
+      ["--version"]
+    ]);
+    assert.equal(npmMismatch.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.npm_version_mismatch", npmVersion, mismatch)));
+  }
+});
+
+test("dependency installation distinguishes unavailable version checks from failed installation commands", (t) => {
+  const { run, npmFailure, guardCall } = dependencyInstallationFixture(t);
+
+  for (const language of languageConfig.LANGUAGES) {
+    const catalog = messages.forLanguage(language);
+    const npmError = catalog.errorText("tooling.command", process.execPath, npmFailure);
+    const versionFailure = run({ language, versionFails: true });
+    assert.equal(versionFailure.result.status, 1);
+    assert.deepEqual(versionFailure.invocations, [
+      ["--version"]
+    ]);
+    assert.equal(versionFailure.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.npm_version_failed", npmError)));
+
+    const missing = run({ language, missingNpm: true });
+    assert.equal(missing.result.status, 1);
+    assert.deepEqual(missing.invocations, []);
+    assert.equal(missing.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.npm_version_failed", catalog.errorText("tooling.requirement", "npm_execpath"))));
+
+    const broken = run({ language, missingManifest: true });
+    assert.equal(broken.result.status, 1);
+    assert.deepEqual(broken.invocations, []);
+    assert.ok(broken.result.stderr.startsWith(catalog.errorText("tooling.dependencies.preflight_failed", "")));
+
+    const failedInstall = run({ language, installFails: true });
+    assert.equal(failedInstall.result.status, 1);
+    assert.deepEqual(failedInstall.invocations, [
+      ["--version"],
+      guardCall,
+      ["ci", "--include=dev"]
+    ]);
+    assert.equal(failedInstall.result.stderr.trim(), catalog.errorText("tooling.dependencies.install_failed", npmError));
+
+    const success = run({ language });
+    assert.equal(success.result.status, 0);
+    assert.deepEqual(success.invocations, [
+      ["--version"],
+      guardCall,
+      ["ci", "--include=dev"]
+    ]);
+    assert.equal(success.result.stderr, "");
+  }
 });

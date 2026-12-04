@@ -5,20 +5,37 @@
 
 import "../../messages/src/cli-language.mjs";
 
-import { requireDependencyIdle } from "../src/availability.mjs";
-import { PRODUCT_NAME, readJson } from "../../repository/src/manifest.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { npmCommand } from "../../repository/src/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
-requireDependencyIdle();
-try {
-  const { engines } = readJson(MANIFEST_PATH);
-  const npm = npmCommand(["--version"], { encoding: "utf8", stdio: "pipe" }).stdout.trim();
-  if (process.versions.node !== engines.node || npm !== engines.npm) throw new Error(messages.errorText("tooling.requirement", `Node ${engines.node} / npm ${engines.npm}`));
+function npmVersion() {
+  try {
+    return npmCommand(["--version"], { encoding: "utf8", stdio: "pipe" }).stdout.trim();
+  } catch (error) {
+    throw new Error(messages.errorText("tooling.dependencies.npm_version_failed", error instanceof Error ? error.message : String(error)), { cause: error });
+  }
+}
 
+try {
+  const { readJson } = await import("../../repository/src/manifest.mjs");
+  const { engines } = readJson(MANIFEST_PATH);
+  const node = process.versions.node;
+  if (node !== engines.node) throw new Error(messages.errorText("tooling.dependencies.node_version_mismatch", engines.node, node));
+
+  const npm = npmVersion();
+  if (npm !== engines.npm) throw new Error(messages.errorText("tooling.dependencies.npm_version_mismatch", engines.npm, npm));
+
+  const { requireDependencyIdle } = await import("../src/availability.mjs");
+  requireDependencyIdle();
+} catch (error) {
+  console.error(messages.errorText("tooling.dependencies.preflight_failed", error instanceof Error ? error.message : String(error)));
+  process.exit(1);
+}
+
+try {
   npmCommand(["ci", "--include=dev"]);
 } catch (error) {
-  console.error(messages.errorText("tooling.dependencies.install_failed", PRODUCT_NAME, error instanceof Error ? error.message : String(error)));
+  console.error(messages.errorText("tooling.dependencies.install_failed", error instanceof Error ? error.message : String(error)));
   process.exitCode = 1;
 }
