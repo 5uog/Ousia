@@ -1,0 +1,119 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { randomUUID } from "node:crypto";
+import { JOB_ARTIFACT } from "../config/jobs/contract";
+import type { JobManifest, JobRecord } from "../config/jobs/contract";
+import { WORKER } from "../config/runtime/contract";
+import type { CalculationInput, CalculationResult } from "../config/runtime/contract";
+import { isCalculationInput } from "../config/runtime/validation";
+import { ApplicationFailure } from "../config/shared/messages/failure";
+import type { ErrorId } from "../config/shared/messages/types";
+import type { Runtime } from "../runtime/entry";
+import type { Storage } from "../storage/entry";
+import { failureId } from "./failure";
+
+export function createJobs(storage: Storage, runtime: Runtime, notify: () => void, report: (id: ErrorId) => void) {
+  const store = storage.jobs;
+  let active: { id: string; execution: ReturnType<Runtime["execute"]>; finished: Promise<void> } | null = null;
+  let closed = false;
+  let scheduled = false;
+  function failed(job: JobRecord, error: unknown) {
+    const id = failureId(error);
+    if (job.state === "queued" || job.state === "running") store.transition(job.id, job.state, "failed", id);
+    report(id);
+    notify();
+  }
+  function settle(id: string, result: CalculationResult | null, error?: unknown) {
+    const job = store.get(id);
+    if (job.state === "cancel_requested") {
+      store.transition(id, job.state, "cancelled");
+      notify();
+    } else if (job.state === "running") {
+      try {
+        if (result === null) throw error;
+        store.commitResult(id, result);
+        notify();
+      } catch (failure) {
+        failed(store.get(id), failure);
+      }
+    }
+  }
+  function pump() {
+    scheduled = false;
+    if (closed || active) return;
+    const job = store.next();
+    if (!job) return;
+    const id = job.id;
+    try {
+      if (job.manifest.outputRoot !== storage.fileRoot()) throw new ApplicationFailure({ id: "error.job.output" });
+      if (job.manifest.protocolVersion !== WORKER.protocolVersion) throw new ApplicationFailure({ id: "error.runtime.version" });
+      const requestId = randomUUID();
+      store.begin(id, requestId);
+      notify();
+      const execution = runtime.execute(requestId, job.manifest.input, job.manifest.engineSha256, (value) => {
+        if (store.get(id).state !== "running") return;
+        store.progress(id, value);
+        notify();
+      });
+      const finished = execution.promise.then((result) => settle(id, result), (error: unknown) => settle(id, null, error)).catch((error: unknown) => {
+        report(failureId(error));
+      }).finally(() => {
+        active = null;
+        schedule();
+      });
+      active = { id, execution, finished };
+    } catch (error) {
+      failed(store.get(id), error);
+      schedule();
+    }
+  }
+  function schedule() {
+    if (closed || scheduled || active) return;
+    scheduled = true;
+    queueMicrotask(() => {
+      try {
+        pump();
+      } catch (error) {
+        report(failureId(error));
+      }
+    });
+  }
+  function submit(input: CalculationInput): JobRecord {
+    if (closed) throw new ApplicationFailure({ id: "error.runtime.closed" });
+    if (!isCalculationInput(input)) throw new ApplicationFailure({ id: "error.invalid.request" });
+    const manifest: JobManifest = { schema: JOB_ARTIFACT.schema, jobId: randomUUID(), createdAt: new Date().toISOString(), input: { ...input }, outputRoot: storage.fileRoot(), engineSha256: runtime.identity(), protocolVersion: WORKER.protocolVersion, resources: { processes: 1 } };
+    const job = store.insert(manifest);
+    notify();
+    schedule();
+    return job;
+  }
+  function cancel(id: string): JobRecord {
+    const job = store.get(id);
+    if (job.state === "queued") {
+      const result = store.transition(id, job.state, "cancelled");
+      notify();
+      return result;
+    }
+    if (job.state === "running") {
+      const result = store.transition(id, job.state, "cancel_requested");
+      if (active?.id === id) active.execution.cancel();
+      notify();
+      return result;
+    }
+    return job;
+  }
+  return { start: schedule, list: store.list, result: store.result, submit, cancel, async close() {
+    closed = true;
+    const running = active;
+    try {
+      if (running) cancel(running.id);
+    } finally {
+      await runtime.close();
+      if (running) await running.finished;
+    }
+  } };
+}
+export type Jobs = ReturnType<typeof createJobs>;

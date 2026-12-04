@@ -25,6 +25,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   let page: Page = DEFAULT_PAGE;
   let visible = false;
   let revision = 0;
+  let jobRevision = 0;
   const stream = createEventStream();
   const icons = createApplicationIcons(initialIcon, persistIcon);
   const unread = new Set<string>();
@@ -39,6 +40,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     page,
     unread: unread.size,
     revision,
+    jobRevision,
     ...stream.read()
   });
 
@@ -58,6 +60,10 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   }
   return {
     snapshot,
+    jobsChanged() {
+      jobRevision += 1;
+      return publish();
+    },
     log,
     subscribe(listener: (value: Snapshot) => void) {
       listeners.add(listener);

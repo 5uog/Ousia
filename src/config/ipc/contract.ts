@@ -7,6 +7,8 @@ import type { CONTRACT_VERSION, IPC } from "./channels";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead } from "../settings/application-icon";
 import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
+import type { CalculationInput } from "../runtime/contract";
+import type { JobRecord, JobArtifact } from "../jobs/contract";
 import type { Page } from "../ui/navigation";
 import type { ErrorId, Message } from "../shared/messages/types";
 
@@ -20,7 +22,8 @@ export type Snapshot = Readonly<{
   unread: number;
   revision: number;
   logs: readonly LogEntry[];
-  logRevision: number
+  logRevision: number;
+  jobRevision: number
 }>;
 export type Result<T> = {
   version: typeof CONTRACT_VERSION;
@@ -46,7 +49,11 @@ export type Input = {
   exportLogs: null;
   reportClientFailure: null;
   storageRoot: null;
-  relocateStorage: null
+  relocateStorage: null;
+  jobList: null;
+  jobSubmit: CalculationInput;
+  jobCancel: string;
+  jobResult: string
 };
 export type Output = {
   snapshot: Snapshot;
@@ -62,7 +69,11 @@ export type Output = {
   exportLogs: boolean;
   reportClientFailure: boolean;
   storageRoot: string;
-  relocateStorage: string
+  relocateStorage: string;
+  jobList: JobRecord[];
+  jobSubmit: JobRecord;
+  jobCancel: JobRecord;
+  jobResult: JobArtifact
 };
 export type Request<K extends Operation> = {
   version: typeof CONTRACT_VERSION;
@@ -87,6 +98,10 @@ export interface DesktopApi {
   reportClientFailure(): Promise<Result<boolean>>;
   storageRoot(): Promise<Result<string>>;
   relocateStorage(): Promise<Result<string>>;
+  jobList(): Promise<Result<JobRecord[]>>;
+  jobSubmit(input: CalculationInput): Promise<Result<JobRecord>>;
+  jobCancel(id: string): Promise<Result<JobRecord>>;
+  jobResult(id: string): Promise<Result<JobArtifact>>;
   subscribe(listener: (snapshot: Snapshot) => void): () => void;
 }
 

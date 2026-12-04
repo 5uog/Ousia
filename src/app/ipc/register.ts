@@ -11,6 +11,7 @@ import { isRequest } from "../../config/ipc/validation";
 import { exactRecord } from "../../config/shared/validation";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import type { Message, ErrorId } from "../../config/shared/messages/types";
+import type { Jobs } from "../../jobs/entry";
 import type { Storage } from "../../storage/entry";
 import type { Application } from "../startup/composition";
 import { trustedSender } from "./sender";
@@ -20,7 +21,7 @@ import { createIconTransfer } from "./icon-transfer";
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
 }
-export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage) {
+export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs) {
   const registered: string[] = [];
   const iconTransfer = createIconTransfer(application.iconPreview);
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
@@ -48,6 +49,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     });
     registered.push(channel);
   }
+  bind("jobList", jobs.list);
+  bind("jobSubmit", jobs.submit);
+  bind("jobCancel", jobs.cancel);
+  bind("jobResult", jobs.result);
   bind("storageRoot", storage.fileRoot);
   bind("relocateStorage", async () => {
     const selected = await dialog.showOpenDialog(window, { properties: ["openDirectory", "createDirectory"] });

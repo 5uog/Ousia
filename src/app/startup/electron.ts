@@ -9,6 +9,8 @@ import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
 import { DESKTOP_PLATFORMS } from "../../config/app/platform";
 import { setDockVisibility } from "../lifecycle/windows/presence";
+import { createJobs } from "../../jobs/entry";
+import type { Jobs } from "../../jobs/entry";
 import { createRuntime } from "../../runtime/entry";
 import { WORKER } from "../../config/runtime/contract";
 import { openStorage } from "../../storage/entry";
@@ -67,10 +69,22 @@ async function bootstrap() {
   const storage = openStorage(userData, { deferRecovery: true });
   const workerName = `${WORKER.executable}${process.platform === DESKTOP_PLATFORMS.windows ? ".exe" : ""}`;
   const runtime = createRuntime(join(app.isPackaged ? process.resourcesPath : join(__dirname, ".."), WORKER.directory, workerName));
-  app.once("will-quit", () => {
-    runtime.close();
-    storage.close();
+  let jobs: Jobs | undefined;
+  let shutdownStarted = false;
+  let shutdownComplete = false;
+  app.on("before-quit", (event) => {
+    if (shutdownComplete) return;
+    event.preventDefault();
+    if (shutdownStarted) return;
+    shutdownStarted = true;
+    void (jobs ? jobs.close() : runtime.close()).catch((error: unknown) => {
+      application?.log({ id: "error.runtime.process" }, "error", diagnosticOf(error), "native");
+    }).finally(() => {
+      shutdownComplete = true;
+      app.quit();
+    });
   });
+  app.once("will-quit", () => storage.close());
   const persisted = storage.settings.read(SETTING_KEYS.appearance);
   if (persisted !== undefined && !isAppearance(persisted)) throw new ApplicationFailure({ id: "error.storage.settings" });
   const appearance = persisted ?? { ...DEFAULT_APPEARANCE, language };
@@ -85,8 +99,11 @@ async function bootstrap() {
     storage.recover();
     storage.settings.write(SETTING_KEYS.appearance, appearance);
     application = createApplication(app.getVersion(), appearance, (value) => storage.settings.write(SETTING_KEYS.appearance, value), storage.icons.load(), storage.icons.save);
+    const currentApplication = application;
+    jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id) => currentApplication.log({ id }, "error", undefined, "native"));
     application.log({ id: "log.started" });
-    await startDesktop(application, fail, storage, splash);
+    await startDesktop(application, fail, storage, jobs, splash);
+    jobs.start();
   } finally {
     if (splash && !splash.window.isDestroyed()) splash.window.destroy();
   }

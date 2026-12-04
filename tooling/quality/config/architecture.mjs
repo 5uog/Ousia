@@ -24,8 +24,9 @@ export const RUST_OWNERS = Object.freeze({
 });
 
 export const APPLICATION_OWNERS = Object.freeze({
-  app: ["app", "config", "event-stream", "storage", "runtime"],
+  app: ["app", "config", "event-stream", "storage", "runtime", "jobs"],
   runtime: ["runtime", "config"],
+  jobs: ["jobs", "config", "runtime", "storage"],
   storage: ["storage", "config"],
   preload: ["preload", "config"],
   ui: ["ui", "config"],
@@ -34,7 +35,8 @@ export const APPLICATION_OWNERS = Object.freeze({
 });
 export const APPLICATION_EXTERNALS = Object.freeze({
   app: ["electron"],
-  runtime: ["node:child_process", "node:crypto"],
+  runtime: ["node:child_process", "node:crypto", "node:fs"],
+  jobs: ["node:crypto"],
   storage: ["node:sqlite"],
   preload: ["electron"],
   ui: ["react", "react-dom"],

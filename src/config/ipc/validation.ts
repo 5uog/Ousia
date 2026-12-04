@@ -9,6 +9,8 @@ import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import { isAppearance } from "../settings/appearance";
 import { GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/icon-validation";
+import { isJobId } from "../jobs/validation";
+import { isCalculationInput } from "../runtime/validation";
 import { isPage } from "../ui/navigation";
 
 function isIconUpload(input: unknown): boolean {
@@ -33,6 +35,9 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "applicationIcon": return isIconCommand(value.input);
     case "iconUpload": return isIconUpload(value.input);
     case "iconRead": return isIconRead(value.input);
+    case "jobSubmit": return isCalculationInput(value.input);
+    case "jobCancel":
+    case "jobResult": return isJobId(value.input);
     case "navigate": return isPage(value.input);
     default: return value.input === null;
   }

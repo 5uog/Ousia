@@ -4,19 +4,26 @@
  */
 
 import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { WORKER } from "../config/runtime/contract";
 import type { CalculationInput, CalculationResult, WorkerProgress } from "../config/runtime/contract";
 import { ApplicationFailure } from "../config/shared/messages/failure";
-import type { ErrorId } from "../config/shared/messages/types";
 import { decodeEvent, encodeRequest } from "./protocol";
 
 export function createRuntime(executable: string) {
-  const active = new Set<() => void>();
+  const active = new Map<() => void, Promise<CalculationResult>>();
   let closed = false;
-  function execute(input: CalculationInput, progress: (value: WorkerProgress) => void) {
+  function identity(): string {
+    try {
+      return createHash("sha256").update(readFileSync(executable)).digest("hex");
+    } catch {
+      throw new ApplicationFailure({ id: "error.runtime.process" });
+    }
+  }
+  function execute(id: string, input: CalculationInput, expectedIdentity: string, progress: (value: WorkerProgress) => void) {
     if (closed) throw new ApplicationFailure({ id: "error.runtime.closed" });
-    const id = randomUUID();
+    if (identity() !== expectedIdentity) throw new ApplicationFailure({ id: "error.job.engine" });
     const child = spawn(executable, [], { shell: false, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
     let cancelled = false;
     let finished = false;
@@ -29,7 +36,6 @@ export function createRuntime(executable: string) {
       cancelled = true;
       child.kill();
     };
-    active.add(cancel);
     const promise = new Promise<CalculationResult>((resolve, reject) => {
       function fail(error: ApplicationFailure) {
         failure ??= error;
@@ -50,7 +56,7 @@ export function createRuntime(executable: string) {
             if (Buffer.byteLength(line) + 1 > WORKER.maxFrameBytes || result) throw new ApplicationFailure({ id: "error.runtime.protocol" });
             const event = decodeEvent(line, id, input);
             if (event.kind === "error") {
-              fail(new ApplicationFailure({ id: `error.runtime.${event.code}` as ErrorId }));
+              fail(new ApplicationFailure({ id: `error.runtime.${event.code}` as const }));
               return;
             }
             if (event.kind === "result") {
@@ -79,11 +85,14 @@ export function createRuntime(executable: string) {
       });
       child.stdin.end(encodeRequest(id, input), "utf8");
     });
+    active.set(cancel, promise);
     return { requestId: id, promise, cancel };
   }
-  return { execute, close() {
+  return { identity, execute, async close() {
     closed = true;
-    for (const cancel of active) cancel();
+    const handles = [...active.entries()];
+    for (const [cancel] of handles) cancel();
+    await Promise.allSettled(handles.map(([, promise]) => promise));
   } };
 }
 export type Runtime = ReturnType<typeof createRuntime>;
