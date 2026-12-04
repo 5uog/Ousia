@@ -26,6 +26,7 @@ assert.match(manifest.version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(
 assert.equal(BUILD_CONFIG.productName, manifest.productName);
 assert.equal(manifest.main, BUILD_PATHS.mainOutput);
 assert.equal(BUILD_CONFIG.appId, readJson(BUILD_PATHS.identity).appId);
+assert.equal(manifest.desktopName, BUILD_CONFIG.appId);
 assert.equal(BUILD_CONFIG.nsis.shortcutName, PRODUCT_NAME);
 assert.equal(BUILD_CONFIG.publish, null);
 assert.deepEqual(BUILD_CONFIG.fileOptions.files, [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH]);
