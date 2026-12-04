@@ -49,8 +49,10 @@ export async function sendApplicationIcon(command: IconCommand) {
 
 export function useApplicationIconPreview(revision: number): IconAsset | null {
   const [preview, setPreview] = useState<IconAsset | null>(null);
+
   useEffect(() => {
     if (revision === 0) return;
+
     let active = true;
     const urls: string[] = [];
 
@@ -89,9 +91,11 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
           }
           chunks.push(chunk.value);
         }
+
         const file = new File(chunks, name, { type: GIF_MIME });
         gif = { file, url: objectUrl(file), metadata, frame, crop, playSidebar };
       }
+
       const url = objectUrl(new Blob([bytes], { type: PNG_MIME }));
       setPreview({ revision, url, animation: gif });
     }).catch(() => {
@@ -103,5 +107,6 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
       for (const url of urls) URL.revokeObjectURL(url);
     };
   }, [revision]);
+
   return preview?.revision === revision ? preview : null;
 }

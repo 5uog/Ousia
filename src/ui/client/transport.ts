@@ -5,6 +5,7 @@
 
 import { BRIDGE_KEY } from "../../config/ipc/channels";
 import type { DesktopApi } from "../../config/ipc/contract";
+
 declare global {
   interface Window {
     [BRIDGE_KEY]: DesktopApi;

@@ -35,6 +35,7 @@ export async function openGif(file: File): Promise<GifSource | null> {
 
 export async function decodeGifFrame(source: GifSource, frameIndex: number): Promise<ImageBitmap | null> {
   if (!Number.isInteger(frameIndex) || frameIndex < 0 || frameIndex >= source.metadata.frameCount) return null;
+
   const { image, complete } = await source.decoder.decode({ frameIndex, completeFramesOnly: true });
   try {
     if (!complete || image.displayWidth !== source.metadata.width || image.displayHeight !== source.metadata.height) return null;

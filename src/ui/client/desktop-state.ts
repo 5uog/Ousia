@@ -29,6 +29,7 @@ export function useDesktop() {
 
     void desktop.snapshot().then((result) => {
       if (!active) return;
+
       if (result.ok) receive(result.value);
       else setStartupError(result.error);
     }).catch(() => {

@@ -51,6 +51,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   useEffect(() => () => {
     loading.current += 1;
   }, []);
+
   const bitmap = source?.bitmap;
   const gif = source?.gif;
 
@@ -131,6 +132,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
 
   async function selectFrame(frame: number) {
     if (!source?.gif || disabled || frame === source.frame || !Number.isInteger(frame) || frame < 0 || frame >= source.gif.metadata.frameCount) return;
+
     const sequence = ++loading.current;
     setError(null);
     setDecoding(true);
@@ -146,6 +148,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
         setError({ id: "ui.icon.decode_failed" });
         return;
       }
+
       drag.current = null;
       setSource({ ...source, bitmap: next, frame });
     } catch {
@@ -162,6 +165,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
 
   function beginDrag(event: PointerEvent<HTMLCanvasElement>) {
     if (!source || disabled || drag.current) return;
+
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
   }
@@ -190,6 +194,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
 
   async function save() {
     if (!canvas.current || !source || disabled) return;
+
     const sequence = ++loading.current;
     setDecoding(true);
 
@@ -202,6 +207,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
       const pngDataUrl = canvas.current.toDataURL(PNG_MIME);
       const animation = source.gif ? { data: await source.gif.file.arrayBuffer(), name: source.name, frame: source.frame, crop, playSidebar } : null;
       if (sequence !== loading.current) return;
+
       await apply({ action: "save", pngDataUrl, animation });
     } catch {
       if (sequence === loading.current) setError({ id: "ui.icon.decode_failed" });
