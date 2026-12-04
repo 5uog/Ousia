@@ -58,6 +58,7 @@ async function verify() {
   } finally {
     connection.disconnectSync();
   }
+
   native("read", target);
   process.stdout.write(`${JSON.stringify({ electron: process.versions.electron, node: process.versions.node, sqlite: process.versions.sqlite })}\n`);
 }

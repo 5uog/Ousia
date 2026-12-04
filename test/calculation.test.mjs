@@ -29,6 +29,7 @@ function emit(relative) {
     else if (/\.(?:ts|json)$/u.test(path)) {
       const output = join(compiled, path.replace(/\.ts$/u, ".js"));
       mkdirSync(dirname(output), { recursive: true });
+
       if (path.endsWith(".json")) copyFileSync(requirePath(path), output);
       else writeFileSync(output, ts.transpileModule(readFileSync(requirePath(path), "utf8"), {
         compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true }
@@ -170,6 +171,7 @@ test("queue cancellation discards late results and continues following jobs", as
       const control = { id, resolve, reject, cancelled: false };
 
       controls.push(control);
+
       return {
         requestId: id,
         promise,

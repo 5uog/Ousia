@@ -93,5 +93,6 @@ test("dependency installation detects only executables inside its own dependency
     const native = "/real/project/node_modules/@esbuild/native/bin/esbuild";
     assert.deepEqual(dependencyExecutables([native, "/project/node_modules-other/bin/esbuild", "/elsewhere/node_modules/bin/esbuild"], ["/project/node_modules", "/real/project/node_modules"], platform), [native]);
   }
+
   assert.deepEqual(dependencyExecutables([], [root], "win32"), []);
 });

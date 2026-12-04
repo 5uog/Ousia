@@ -43,9 +43,11 @@ fn exact_accounting() {
     Decimal::from_f64(2_f64.powi(127), 0, Rounding::HalfEven),
     Err(DecimalError::Overflow)
   );
+
   assert!("1e3".parse::<Decimal>().is_err());
   assert!("00.1".parse::<Decimal>().is_err());
   assert!(Quantity::new("test".into(), "-1".parse().unwrap()).is_err());
+
   assert_eq!(Date::new(2024, 2, 29).unwrap().iso(), "2024-02-29");
   assert!(Date::new(2025, 2, 29).is_err());
 

@@ -28,6 +28,7 @@ pub fn read(path: &str) -> Result<()> {
   let mut reader = ParquetRecordBatchReaderBuilder::try_new(File::open(path)?)?.build()?;
   let batch = reader.next().ok_or("parquet.empty")??;
   assert_eq!(batch.num_rows(), 3);
+
   let amounts = batch
     .column(0)
     .as_any()
