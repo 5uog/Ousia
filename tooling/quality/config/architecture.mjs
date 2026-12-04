@@ -17,7 +17,10 @@ export const SCRIPT_CONFIG_DEPENDENCIES = Object.freeze({
 });
 
 export const RUST_OWNERS = Object.freeze({
-  "ousia-compatibility": []
+  "ousia-compatibility": ["ousia-market"],
+  "ousia-domain": [],
+  "ousia-market": ["ousia-domain"],
+  "ousia-worker": ["ousia-domain", "ousia-market"]
 });
 
 export const APPLICATION_OWNERS = Object.freeze({

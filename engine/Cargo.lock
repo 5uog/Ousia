@@ -502,7 +502,27 @@ version = "0.0.0"
 dependencies = [
  "arrow-array",
  "arrow-schema",
+ "ousia-market",
  "parquet",
+]
+
+[[package]]
+name = "ousia-domain"
+version = "0.0.0"
+
+[[package]]
+name = "ousia-market"
+version = "0.0.0"
+dependencies = [
+ "ousia-domain",
+]
+
+[[package]]
+name = "ousia-worker"
+version = "0.0.0"
+dependencies = [
+ "ousia-domain",
+ "ousia-market",
 ]
 
 [[package]]

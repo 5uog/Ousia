@@ -1,0 +1,14 @@
+[package]
+name = "ousia-worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+ousia-domain = { path = "../domain" }
+ousia-market = { path = "../market" }
+
+[[test]]
+name = "domain"
+path = "../../../test/native/domain.test.rs"
