@@ -1,0 +1,425 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.job-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.job-document {
+  max-width: 100%;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--mono-light-label);
+}
+
+.job-table th,
+.job-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--settings-glass-edge);
+  vertical-align: top;
+}
+
+.calculation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  padding: 0;
+}
+
+.calculation-left {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+}
+
+.calculation-panel {
+  display: grid;
+  align-content: start;
+  align-items: start;
+  gap: var(--settings-field-row-gap);
+  min-width: 0;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+
+.calculation-right {
+  border-inline-start: 1px solid var(--settings-glass-edge);
+}
+
+.calculation-form {
+  display: grid;
+  gap: var(--settings-field-row-gap);
+}
+
+.calculation-form fieldset,
+.calculation-diagnostics fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.calculation-fields,
+.calculation-diagnostics .field-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+}
+
+.calculation-fields > .field,
+.calculation-fields > .field:nth-child(-n+2),
+.calculation-diagnostics .field-grid > .field,
+.calculation-diagnostics .field-grid > .field:nth-child(-n+2) {
+  grid-column: auto;
+}
+
+.calculation-submit {
+  width: 100%;
+  color: var(--mono-light-label);
+  background: var(--mono-control-selected);
+}
+
+.calculation-diagnostics {
+  min-width: 0;
+  color: var(--mono-muted);
+  font-size: 11px;
+}
+
+.calculation-left > .calculation-diagnostics {
+  padding: 12px 20px;
+  border-block-start: 1px solid var(--settings-glass-edge);
+}
+
+.calculation-diagnostics > summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.calculation-diagnostics[open] > summary {
+  margin-block-end: var(--settings-field-row-gap);
+}
+
+.calculation-diagnostics form {
+  display: grid;
+  gap: var(--settings-field-row-gap);
+}
+
+.calculation-empty {
+  color: var(--mono-muted);
+  font-size: 12px;
+}
+
+.calculation-error {
+  color: var(--red);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.calculation-left > .calculation-error {
+  padding: 0 20px 14px;
+}
+
+.calculation-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+  font-size: 12px;
+}
+
+.calculation-state {
+  font-size: 11px;
+  color: var(--mono-muted);
+  flex-shrink: 0;
+}
+
+.calculation-state[data-state="failed"] {
+  color: var(--red);
+}
+
+.calculation-state[data-state="running"],
+.calculation-state[data-state="cancel_requested"] {
+  color: var(--yellow);
+}
+
+.calculation-input-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--settings-glass-edge);
+  font-size: 11px;
+}
+
+.calculation-input-summary div,
+.calculation-metric {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.calculation-input-summary dt,
+.calculation-metric dt {
+  color: var(--mono-muted);
+}
+
+.calculation-input-summary dd,
+.calculation-metric dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--mono-light-label);
+  overflow-wrap: anywhere;
+}
+
+.calculation-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin: 0;
+}
+
+.calculation-metric {
+  font-size: 11px;
+}
+
+.calculation-metric-primary {
+  grid-column: 1 / -1;
+}
+
+.calculation-metric dd {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.calculation-metric-primary dd {
+  font-size: clamp(20px, 3vw, 32px);
+  letter-spacing: -0.035em;
+}
+
+.calculation-metric small {
+  margin-inline-start: 6px;
+  color: var(--mono-muted);
+  font-size: 10px;
+  letter-spacing: normal;
+}
+
+.calculation-figure {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  margin: 0;
+  font-size: 10px;
+  color: var(--mono-muted);
+}
+
+.calculation-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.calculation-plot svg {
+  display: block;
+  width: 100%;
+  height: 180px;
+  overflow: visible;
+}
+
+.calculation-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: 4px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.calculation-gridlines {
+  fill: none;
+  stroke: var(--chrome-divider);
+  stroke-width: 1px;
+}
+
+.calculation-balance-line,
+.calculation-principal-line {
+  fill: none;
+  stroke: var(--mono-accent);
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+.calculation-principal-line {
+  stroke: var(--mono-muted);
+  stroke-width: 1px;
+  stroke-dasharray: 4 4;
+}
+
+.calculation-axis-time {
+  grid-column: 2;
+}
+
+.calculation-axis-time,
+.calculation-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--settings-action-gap);
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.calculation-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.calculation-legend-balance::before,
+.calculation-legend-principal::before {
+  content: "";
+  width: 14px;
+  border-block-start: 2px solid var(--mono-accent);
+}
+
+.calculation-legend-principal::before {
+  border-block-start: 1px dashed var(--mono-muted);
+}
+
+.calculation-series {
+  max-height: 280px;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.calculation-series th:last-child,
+.calculation-series td:last-child {
+  text-align: end;
+}
+
+.calculation-history {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.calculation-record {
+  display: grid;
+  gap: var(--settings-action-gap);
+  padding-block-start: var(--settings-field-row-gap);
+  border-block-start: 1px solid var(--settings-glass-edge);
+  min-width: 0;
+}
+
+.calculation-record-link,
+.calculation-history-row {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mono-light-label);
+  cursor: pointer;
+  text-align: start;
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+.calculation-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  width: 100%;
+}
+
+.calculation-history-row > span:first-child {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.calculation-history-row time {
+  color: var(--mono-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.calculation-record-link:hover,
+.calculation-history-row:hover,
+.calculation-record-link[aria-pressed="true"],
+.calculation-history-row[aria-pressed="true"] {
+  background: var(--mono-control-selected);
+}
+
+.calculation-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: var(--mono-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+@container workspace (max-width: 760px) {
+  .calculation-layout,
+  .calculation-history {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calculation-right {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--settings-glass-edge);
+  }
+}
+
+.runtime-progress {
+  width: 100%;
+  height: var(--progress-height);
+  display: block;
+  appearance: none;
+  border: 0;
+  border-radius: var(--progress-height);
+  background: var(--control-edge);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.runtime-progress::-webkit-progress-bar {
+  background: var(--control-edge);
+  border-radius: var(--progress-height);
+}
+
+.runtime-progress::-webkit-progress-value {
+  background: var(--mono-accent);
+  border-radius: var(--progress-height);
+}
+
+.runtime-progress:indeterminate::-webkit-progress-bar {
+  background-image: linear-gradient(90deg, transparent, var(--mono-accent), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: runtime-progress-sweep 1.6s linear infinite;
+}
+
+@keyframes runtime-progress-sweep {
+  from {
+    background-position: -100% 0;
+  }
+
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runtime-progress:indeterminate::-webkit-progress-bar {
+    animation: none;
+    background-position: center;
+  }
+}

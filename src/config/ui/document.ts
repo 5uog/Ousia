@@ -12,7 +12,7 @@ export const DOCUMENTS = [
   {
     entry: "desktop",
     output: files.html,
-    styles: [files.theme, files.chrome, files.controls, files.logs],
+    styles: [files.theme, files.chrome, files.controls, files.logs, files.calculation],
     policy: POLICY
   },
   {

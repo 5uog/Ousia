@@ -442,7 +442,6 @@ select:disabled {
   cursor: default;
 }
 
-
 .application-icon-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -640,40 +639,6 @@ select:disabled {
   justify-content: flex-end;
   gap: var(--settings-action-gap);
   margin-top: var(--settings-field-row-gap);
-}
-
-.job-table-container {
-  overflow-x: auto;
-}
-
-.job-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: start;
-}
-
-.job-table th,
-.job-table td {
-  padding: 8px;
-  border-bottom: 1px solid var(--settings-glass-edge);
-  vertical-align: top;
-}
-
-.job-table td > span,
-.job-table td > progress {
-  display: block;
-}
-
-.job-table td > button {
-  margin: 2px;
-}
-
-.job-document {
-  max-width: 100%;
-  overflow: auto;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  color: var(--mono-light-label);
 }
 
 .contextual-help-anchor {

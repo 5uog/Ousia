@@ -6,6 +6,7 @@
   "chrome": "styles/chrome.css",
   "controls": "styles/controls.css",
   "logs": "styles/logs.css",
+  "calculation": "styles/calculation.css",
   "brand": "brand.png",
   "assets": "assets",
   "splash": "documents/splash.html",

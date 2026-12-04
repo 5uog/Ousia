@@ -75,7 +75,7 @@ if (existsSync(absolute(BUILD_PATHS.main)) || CURRENT_STAGE >= 4) {
   for (const path of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.splashPreload, BUILD_PATHS.renderer, BUILD_PATHS.splashRenderer, BUILD_PATHS.document, BUILD_PATHS.styles, BUILD_PATHS.desktopFiles, BUILD_PATHS.assetManifest]) requirePath(path);
   const assets = readJson(BUILD_PATHS.assetManifest);
   const files = readJson(BUILD_PATHS.desktopFiles);
-  for (const file of [files.theme, files.chrome, files.controls, files.logs, files.splashStyles]) requirePath(`${BUILD_PATHS.source}/ui/${file}`);
+  for (const file of [files.theme, files.chrome, files.controls, files.logs, files.calculation, files.splashStyles]) requirePath(`${BUILD_PATHS.source}/ui/${file}`);
   for (const stem of Object.values(assets)) requirePath(`${ASSET_PATHS.directory}/${stem}.png`);
 } else {
   pending(messages.logText("tooling.pending.desktop", BUILD_PATHS.main));
