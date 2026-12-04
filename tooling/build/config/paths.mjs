@@ -22,5 +22,10 @@ export const BUILD_PROCESS_POLICY = Object.freeze({
   timeoutMs: 10000,
   restartWaitMs: 15000,
   restartPollMs: 250,
-  electronExecutable: "node_modules/electron/dist/electron.exe"
+  electronExecutables: { win32: "node_modules/electron/dist/electron.exe", darwin: "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron", linux: "node_modules/electron/dist/electron" },
+  macInventory: {
+    command: "ps",
+    args: ["-ww", "-axo", "comm="]
+  },
+  linuxInventory: "/proc"
 });
