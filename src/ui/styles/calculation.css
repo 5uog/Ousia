@@ -102,15 +102,6 @@
   padding: 0 20px 14px;
 }
 
-.calculation-result-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--settings-action-gap);
-  min-width: 0;
-  font-size: 12px;
-}
-
 .calculation-state {
   font-size: 11px;
   color: var(--mono-muted);
@@ -119,11 +110,6 @@
 
 .calculation-state[data-state="failed"] {
   color: var(--red);
-}
-
-.calculation-state[data-state="running"],
-.calculation-state[data-state="cancel_requested"] {
-  color: var(--yellow);
 }
 
 .calculation-input-summary {
@@ -392,16 +378,6 @@
   background: var(--mono-control-selected);
 }
 
-.calculation-progress {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  color: var(--mono-muted);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-}
-
 @container workspace (max-width: 760px) {
   .calculation-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -410,51 +386,5 @@
   .calculation-right {
     border-inline-start: 0;
     border-block-start: 1px solid var(--settings-glass-edge);
-  }
-}
-
-.runtime-progress {
-  width: 100%;
-  height: var(--progress-height);
-  display: block;
-  appearance: none;
-  border: 0;
-  border-radius: var(--progress-height);
-  background: var(--control-edge);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.runtime-progress::-webkit-progress-bar {
-  background: var(--control-edge);
-  border-radius: var(--progress-height);
-}
-
-.runtime-progress::-webkit-progress-value {
-  background: var(--mono-accent);
-  border-radius: var(--progress-height);
-}
-
-.runtime-progress:indeterminate::-webkit-progress-bar {
-  background-image: linear-gradient(90deg, transparent, var(--mono-accent), transparent);
-  background-size: 50% 100%;
-  background-repeat: no-repeat;
-  animation: runtime-progress-sweep 1.6s linear infinite;
-}
-
-@keyframes runtime-progress-sweep {
-  from {
-    background-position: -100% 0;
-  }
-
-  to {
-    background-position: 200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .runtime-progress:indeterminate::-webkit-progress-bar {
-    animation: none;
-    background-position: center;
   }
 }

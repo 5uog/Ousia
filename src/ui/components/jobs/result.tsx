@@ -10,7 +10,7 @@ import type { Language } from "../../../config/settings/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 import { desktop } from "../../client/transport";
 import { ContextualHelp } from "../contextual-help";
-import { formatDecimal, ProjectionResult } from "./projection-result";
+import { EmptyProjectionResult, formatDecimal, ProjectionResult } from "./projection-result";
 
 type Props = {
   job: JobRecord;
@@ -40,11 +40,8 @@ export function JobResult({ job, language, text }: Props) {
   }, [job.id, job.state, reload]);
   const input = job.manifest.input;
   const result = artifact?.result;
+  if (input.kind === "projection" && !result && !error && !job.error) return <EmptyProjectionResult loading={isActiveJob(job.state) || job.state === "completed"} text={text} />;
   return (<>
-    {job.state !== "completed" && <div className="calculation-result-heading"><span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span></div>}
-    {isActiveJob(job.state) && <>
-      {job.state !== "queued" && <div className="calculation-progress"><progress className="runtime-progress" aria-label={text({ id: "ui.jobs.progress" })} max={job.progress?.total ?? 1} value={job.progress?.total === null || !job.progress ? undefined : job.progress.processed} /><span>{job.progress?.total === null || !job.progress ? text({ id: "ui.jobs.stage.calculation" }) : `${job.progress.processed} / ${job.progress.total}`}</span></div>}
-    </>}
     {job.error && <p className="calculation-error" role="alert">{text({ id: job.error })}</p>}
     {job.state === "completed" && !result && !error && <p role="status" className="calculation-empty">{text({ id: "ui.loading" })}</p>}
     {error && <div role="alert" className="calculation-error"><p>{text(error)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></div>}

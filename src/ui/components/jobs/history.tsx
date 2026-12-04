@@ -45,12 +45,13 @@ function RemovalConfirmation({ text, close, confirm }: {
 }
 export function JobHistory({ jobs, selected, language, text, select, removing, removalError, remove }: Props) {
   const [confirmation, setConfirmation] = useState<string | null>(null);
-  const target = jobs.find((job) => job.id === confirmation && !isActiveJob(job.state));
+  const records = jobs.filter((job) => !isActiveJob(job.state));
+  const target = records.find((job) => job.id === confirmation);
   return (<section className="settings-section calculation-panel">
     <h3>{text({ id: "ui.jobs.history" })}</h3>
-    {!jobs.length && <p className="calculation-empty">{text({ id: "ui.jobs.empty" })}</p>}
+    {!records.length && <p className="calculation-empty">{text({ id: "ui.jobs.empty" })}</p>}
     {removalError && <p className="calculation-error" role="alert">{text(removalError)}</p>}
-    {jobs.map((job) => {
+    {records.map((job) => {
       const input = job.manifest.input;
       return (<div className="calculation-history-entry" key={job.id}>
         <button className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
@@ -61,9 +62,9 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
             <span title={text({ id: "ui.jobs.monthly_rate" })}>{formatDecimal(input.monthlyRate, language)}{"%"}</span>
             <span title={text({ id: "ui.jobs.months" })}>{input.months}{" "}{text({ id: "ui.jobs.month_unit" })}</span>
           </span> : <span>{text({ id: `ui.jobs.kind.${input.kind}` })}</span>}
-          {job.state !== "completed" && <span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span>}
+          {(job.state === "failed" || job.state === "cancelled") && <span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span>}
         </button>
-        {!isActiveJob(job.state) && <button className="log-icon-action calculation-history-remove" type="button" title={text({ id: "ui.jobs.remove" })} aria-label={text({ id: "ui.jobs.remove" })} disabled={removing.includes(job.id)} onClick={() => setConfirmation(job.id)}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></button>}
+        <button className="log-icon-action calculation-history-remove" type="button" title={text({ id: "ui.jobs.remove" })} aria-label={text({ id: "ui.jobs.remove" })} disabled={removing.includes(job.id)} onClick={() => setConfirmation(job.id)}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></button>
       </div>);
     })}
     {target && <RemovalConfirmation text={text} close={() => setConfirmation(null)} confirm={() => {
