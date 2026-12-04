@@ -116,5 +116,7 @@
   "ui.jobs.help.reference": "A numerical reference value from fixed synthetic inputs. It is not a forecast of any instrument.",
   "ui.jobs.nominal_gross": "Nominal, before tax and fees",
   "ui.debug.outline": "Show element boundaries",
-  "ui.debug.grid": "Show CSS grid tracks"
+  "ui.debug.grid": "Show CSS grid tracks",
+  "ui.debug.cache": "Clear browser caches",
+  "ui.debug.cache.done": "Browser caches cleared."
 }

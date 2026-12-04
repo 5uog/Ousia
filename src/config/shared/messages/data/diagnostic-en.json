@@ -60,5 +60,7 @@
   "log.appearance.splash.disabled": "Startup splash screen was disabled.",
   "log.appearance.gif.enabled": "Splash GIF playback was enabled.",
   "log.appearance.gif.disabled": "Splash GIF playback was disabled.",
-  "log.appearance.duration": "Minimum splash duration changed from {previous} to {current} seconds."
+  "log.appearance.duration": "Minimum splash duration changed from {previous} to {current} seconds.",
+  "log.debug.cache.http": "Chromium HTTP cache was cleared.",
+  "log.debug.cache.code": "Chromium code cache was cleared."
 }

@@ -69,6 +69,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return selected.canceled || !destination ? storage.fileRoot() : storage.relocate(destination);
   });
 
+  bind("clearCache", async () => {
+    const browserSession = window.webContents.session;
+    await browserSession.clearCache();
+    application.log({ id: "log.debug.cache.http" });
+    await browserSession.clearCodeCaches({});
+    application.log({ id: "log.debug.cache.code" });
+    return true;
+  });
   bind("snapshot", () => application.snapshot());
   bind("ready", () => {
     notifyReady();

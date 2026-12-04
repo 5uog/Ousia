@@ -60,5 +60,7 @@
   "log.appearance.splash.disabled": "起動画面を無効にしました。",
   "log.appearance.gif.enabled": "起動画面のGIF再生を有効にしました。",
   "log.appearance.gif.disabled": "起動画面のGIF再生を無効にしました。",
-  "log.appearance.duration": "起動画面の最小表示時間を{previous}秒から{current}秒に変更しました。"
+  "log.appearance.duration": "起動画面の最小表示時間を{previous}秒から{current}秒に変更しました。",
+  "log.debug.cache.http": "ChromiumのHTTPキャッシュを削除しました。",
+  "log.debug.cache.code": "Chromiumのコードキャッシュを削除しました。"
 }

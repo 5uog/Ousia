@@ -20,6 +20,7 @@ async function invoke<K extends Operation>(operation: K, input: Input[K]): Promi
 }
 
 const api: DesktopApi = {
+  clearCache: () => invoke("clearCache", null),
   snapshot: () => invoke("snapshot", null),
   ready: () => invoke("ready", null),
   setAppearance: (value) => invoke("appearance", value),

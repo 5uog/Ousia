@@ -116,5 +116,7 @@
   "ui.jobs.help.reference": "固定された合成入力に対する検算値です。実在銘柄の価格予測には使用できません。",
   "ui.jobs.nominal_gross": "名目・税費用控除前",
   "ui.debug.outline": "要素の境界線を表示",
-  "ui.debug.grid": "CSSグリッドの行・列を表示"
+  "ui.debug.grid": "CSSグリッドの行・列を表示",
+  "ui.debug.cache": "ブラウザーキャッシュを削除",
+  "ui.debug.cache.done": "ブラウザーキャッシュを削除しました。"
 }
