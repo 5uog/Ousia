@@ -19,6 +19,7 @@ import { desktop, reportClientFailure } from "../client/transport";
 import { useLogView } from "../client/log-state";
 import { Sidebar } from "../components/navigation";
 import { RestartConfirmation } from "../components/confirmation";
+import { LayoutGridOverlay } from "../components/layout-grid-overlay";
 import { JobsPage } from "../pages/jobs";
 import { Settings } from "../pages/settings";
 import { Logs, LogToolbar } from "../pages/logs";
@@ -50,12 +51,11 @@ export function App() {
 
   useLayoutEffect(() => {
     document.body.classList.toggle("debug-outline", debugOutline);
-    document.body.classList.toggle("debug-grid", debugGrid);
 
     return () => {
-      document.body.classList.remove("debug-outline", "debug-grid");
+      document.body.classList.remove("debug-outline");
     };
-  }, [debugOutline, debugGrid]);
+  }, [debugOutline]);
 
   useLayoutEffect(() => {
     if (!ready) return;
@@ -174,6 +174,7 @@ export function App() {
         {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings appearance={appearance} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
     </div>
+    {debugGrid && (<LayoutGridOverlay />)}
     {confirmation && (<RestartConfirmation text={text} close={() => setConfirmation(false)} confirm={() => {
       setConfirmation(false);
       void exit(true);

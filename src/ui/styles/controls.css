@@ -823,3 +823,13 @@ select:disabled {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.debug-grid-overlay {
+  position: fixed;
+  z-index: var(--debug-grid-layer);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--debug-grid-color);
+  pointer-events: none;
+}
