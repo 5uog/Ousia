@@ -6,6 +6,7 @@
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS } from "../../repository/config/paths.mjs";
 
+export const SOURCE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
 export const SOURCE_PATTERN = /\.(?:[cm]?js|[cm]?ts|tsx)$/u;
 export const SOURCE_LOCATIONS = Object.freeze([
   {

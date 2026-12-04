@@ -13,7 +13,7 @@ import { createRequire, isBuiltin } from "node:module";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { absolute } from "../../../repository/src/paths.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
-import { PUBLIC_ENTRY, SOURCE_PATTERN, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/policy.mjs";
+import { PUBLIC_ENTRY, SOURCE_PATTERN, SOURCE_NAME_PATTERN, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/policy.mjs";
 import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
 import { CURRENT_STAGE } from "../../../repository/config/stage.mjs";
@@ -91,8 +91,10 @@ function connect(file, specifier) {
 }
 
 for (const file of paths) {
+  const path = relativeToProject(file);
+  if (path.startsWith("src/") || path.startsWith("tooling/")) assert.ok(path.split("/").every((segment) => SOURCE_NAME_PATTERN.test(segment)), messages.errorText("tooling.architecture.source_name", path));
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
-  if (relativeToProject(file).startsWith("src/")) {
+  if (path.startsWith("src/")) {
     function inspectSql(node) {
       if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) assert.ok(!SQL_LITERAL_PATTERN.test(node.text), messages.errorText("tooling.architecture.embedded_sql", file));
       ts.forEachChild(node, inspectSql);

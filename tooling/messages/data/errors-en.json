@@ -68,6 +68,7 @@
   "tooling.architecture.cycle": ["Cyclic dependency: ", ""],
   "tooling.architecture.unreachable_tool": ["Unreachable tooling module: ", ""],
   "tooling.architecture.source_missing": ["Missing product source"],
+  "tooling.architecture.source_name": ["Source path violates the kebab-case naming policy: ", ""],
   "tooling.architecture.singleton": ["Singleton source directory: ", ""],
   "tooling.architecture.mixed_config": ["Mixed configuration data and implementation: ", ""],
   "tooling.architecture.mixed_tsx": ["Mixed TypeScript and JSX source: ", ""],
