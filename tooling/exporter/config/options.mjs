@@ -28,3 +28,5 @@ export const GENERATED_EXPORT_FILE_NAMES = Object.freeze(Object.values(EXPORT_TA
 export const EXPORT_LANGUAGES = languageConfig.LANGUAGES;
 export const EXPORT_EXCLUDE_KINDS = Object.freeze(["folder", "ext", "file"]);
 export const DEFAULT_EXPORT_OPTIONS = Object.freeze({ format: EXPORT_FORMAT.both, language: languageConfig.DEFAULT_LANGUAGE, maxBytes: "unlimited" });
+
+export const EXPORT_LAYOUT = Object.freeze({ targetLabelWidth: 8, minimumFenceLength: 3 });

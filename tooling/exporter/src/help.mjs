@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { EXPORT_TARGETS, DEFAULT_EXPORT_OPTIONS } from "../config/options.mjs";
+import { EXPORT_TARGETS, DEFAULT_EXPORT_OPTIONS , EXPORT_LAYOUT } from "../config/options.mjs";
 import { createRequire } from "node:module";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 
@@ -32,7 +32,7 @@ function renderIndentedLines(values) {
 export function renderExportHelp(language = DEFAULT_EXPORT_OPTIONS.language) {
   const messages = exportHelpMessagesFor(language);
 
-  return [messages.title, "", messages.labels.usage, ...renderIndentedLines(messages.usage), "", messages.labels.targets, ...Object.values(EXPORT_TARGETS).map((target) => `  ${target.name.padEnd(8)} ${targetDescription(target, messages)}`), "", messages.labels.options, ...renderIndentedLines(messages.options), "", messages.labels.examples, ...renderIndentedLines(messages.examples), ""].join("\n");
+  return [messages.title, "", messages.labels.usage, ...renderIndentedLines(messages.usage), "", messages.labels.targets, ...Object.values(EXPORT_TARGETS).map((target) => `  ${target.name.padEnd(EXPORT_LAYOUT.targetLabelWidth)} ${targetDescription(target, messages)}`), "", messages.labels.options, ...renderIndentedLines(messages.options), "", messages.labels.examples, ...renderIndentedLines(messages.examples), ""].join("\n");
 }
 
 /**
