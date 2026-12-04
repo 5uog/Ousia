@@ -75,8 +75,12 @@
   grid-column: auto;
 }
 
+.calculation-fields > .calculation-action-field,
+.calculation-diagnostics .field-grid > .calculation-action-field {
+  grid-column: 1 / -1;
+}
+
 .calculation-submit {
-  width: 100%;
   color: var(--mono-light-label);
   background: var(--mono-control-selected);
 }

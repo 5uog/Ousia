@@ -40,18 +40,18 @@ export function CalculationDiagnostics({ text, busy, submit }: Props) {
         </>)}
         {kind === "add" && (<>
           <label className="field"><span>{text({ id: "ui.jobs.other_currency" })}</span><input type="text" value={otherCurrency} onChange={(event) => setOtherCurrency(event.target.value.toUpperCase())} /></label>
-          <label className="field"><span>{text({ id: "ui.jobs.other_amount" })}</span><input type="text" inputMode="decimal" value={otherAmount} onChange={(event) => setOtherAmount(event.target.value)} /></label>
+          <div className="field calculation-action-field"><label htmlFor="diagnosticOtherAmount">{text({ id: "ui.jobs.other_amount" })}</label><div className="field-action-row"><input id="diagnosticOtherAmount" type="text" inputMode="decimal" value={otherAmount} onChange={(event) => setOtherAmount(event.target.value)} /><button className="quiet-button" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div></div>
         </>)}
         {kind === "multiply" && (<>
           <label className="field"><span>{text({ id: "ui.jobs.quantity" })}</span><input type="text" inputMode="decimal" value={quantity} onChange={(event) => setQuantity(event.target.value)} /></label>
-          <label className="field"><span>{text({ id: "ui.jobs.scale" })}</span><input type="number" min={0} max={18} step={1} value={scale} onChange={(event) => setScale(event.target.value)} /></label>
           <label className="field"><span>{text({ id: "ui.jobs.rounding" })}</span><select value={rounding} onChange={(event) => {
             const value = ROUNDING_MODES.find((mode) => mode === event.target.value);
             if (value) setRounding(value);
           }}>{ROUNDING_MODES.map((mode) => (<option key={mode} value={mode}>{text({ id: `ui.jobs.rounding.${mode}` })}</option>))}</select></label>
+          <div className="field calculation-action-field"><label htmlFor="diagnosticScale">{text({ id: "ui.jobs.scale" })}</label><div className="field-action-row"><input id="diagnosticScale" type="number" min={0} max={18} step={1} value={scale} onChange={(event) => setScale(event.target.value)} /><button className="quiet-button" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div></div>
         </>)}
       </fieldset>
-      <div className="settings-actions"><button className="quiet-button" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div>
+      {kind === "reference" && <div className="settings-actions"><button className="quiet-button" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div>}
     </form>
   </details>);
 }
