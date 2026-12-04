@@ -30,7 +30,7 @@ function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "ousia-quality-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/quality/config", "tooling/quality/src/runner.mjs", runner, "tooling/messages", "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", "src/config/app/data", "src/config/runtime/data/layout.json", "package.json"]) {
+  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/quality/config", "tooling/quality/src/runner.mjs", runner, "tooling/messages", "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", "src/config/app/data", "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", "package.json"]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });

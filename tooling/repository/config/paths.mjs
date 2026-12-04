@@ -12,6 +12,7 @@ export const LOCK_PATH = "package-lock.json";
 export const ASSET_PATHS = Object.freeze({ directory: "resources/assets", applicationIcons: "resources/application-icons" });
 export const SVG_ASSET_PATH = `${ASSET_PATHS.directory}/svg`;
 export const TYPESCRIPT_PROJECTS = Object.freeze(["tsconfig.main.json", "tsconfig.preload.json", "tsconfig.ui.json", "tsconfig.tooling.json"]);
+export const QUALITY_LOG_PATH = "quality-gate-logs";
 export const EXPORT_OUTPUT_PATH = "tooling/exporter/output";
 
 export const SOURCE_ROOTS = Object.freeze(["tooling", "src", "test", "eslint.config.mjs", "vite.config.ts"]);

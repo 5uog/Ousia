@@ -3,11 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { EXPORT_OUTPUT_PATH } from "./paths.mjs";
+import { EXPORT_OUTPUT_PATH, QUALITY_LOG_PATH } from "./paths.mjs";
+import { readJson } from "../src/manifest.mjs";
 
-export const DEFAULT_EXCLUDED_DIRECTORY_NAMES = Object.freeze([".git", ".venv", "venv", "__pycache__", "target", "models-cache", "generated-media", ".pytest_cache", ".ruff_cache", ".mypy_cache", ".cache", ".gradle", ".next", ".nyc_output", ".parcel-cache", ".turbo", "build-artifacts", "coverage", "dist", "node_modules", "quality-gate-logs", "release", "runtime-data", "test-results", "local-data", "market-data", "backups"]);
+export const DEFAULT_EXCLUDED_DIRECTORY_NAMES = Object.freeze([".git", ".venv", "venv", "__pycache__", "target", "models-cache", "generated-media", ".pytest_cache", ".ruff_cache", ".mypy_cache", ".cache", ".gradle", ".next", ".nyc_output", ".parcel-cache", ".turbo", "build-artifacts", "coverage", "dist", "node_modules", QUALITY_LOG_PATH, "release", "runtime-data", "test-results", "local-data", "market-data", "backups"]);
 
-export const RELOCATED_STORAGE_DIRECTORY = /^Ousia-files-/u;
+const { relocationPrefix } = readJson("src/config/storage/data/paths.json");
+const escapedPrefix = relocationPrefix.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+export const RELOCATED_STORAGE_DIRECTORY = new RegExp(`^${escapedPrefix}`, "u");
 
 export const DEFAULT_EXCLUDED_RELATIVE_PREFIXES = Object.freeze([EXPORT_OUTPUT_PATH]);
 

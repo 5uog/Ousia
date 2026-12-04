@@ -1,0 +1,8 @@
+{
+  "database": "ousia.sqlite",
+  "files": "files",
+  "objects": "objects",
+  "staging": ".staging",
+  "relocationPrefix": "Ousia-files-",
+  "hashBufferBytes": 1048576
+}
