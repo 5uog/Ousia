@@ -1,24 +1,32 @@
 {
-  "deps:ci": [
-    ["node", "tooling/build/scripts/install-dependencies.mjs"]
+  "dev": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/build/scripts/dev.mjs"]
   ],
-  "export:directory": [
-    ["node", "tooling/exporter/scripts/run.mjs"]
+  "build": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["script", "build:preflight"],
+    ["node", "tooling/build/scripts/package.mjs"]
   ],
-  "export:repository": [
-    ["node", "tooling/exporter/scripts/run.mjs", "root", "--include-hidden", "--format", "both", "--fail-on-unreadable"]
+  "build:preflight": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/build/scripts/preflight.mjs"]
   ],
-  "export:verify": [
-    ["node", "tooling/exporter/scripts/verify.mjs"]
+  "build:compile": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/build/scripts/compile.mjs"]
   ],
-  "export:help": [
-    ["node", "tooling/exporter/scripts/run.mjs", "--help"]
+  "build:native": [
+    ["node", "tooling/build/scripts/prepare/rust.mjs"]
   ],
-  "assets:svg": [
-    ["node", "tooling/png-to-svg/scripts/run.mjs"]
+  "build:verify": [
+    ["node", "tooling/build/scripts/verify.mjs"]
   ],
-  "verify:assets:svg": [
-    ["node", "tooling/png-to-svg/scripts/verify/assets.mjs"]
+  "format": [
+    ["node", "tooling/quality/scripts/run.mjs", "format"]
+  ],
+  "format:check": [
+    ["node", "tooling/quality/scripts/run.mjs", "format:check"]
   ],
   "format:line-endings": [
     ["node", "tooling/repository/scripts/normalize.mjs"]
@@ -26,23 +34,29 @@
   "format:line-endings:check": [
     ["node", "tooling/repository/scripts/normalize.mjs", "check"]
   ],
-  "format:check": [
-    ["node", "tooling/quality/scripts/run.mjs", "format:check"]
+  "format:prettier": [
+    ["cli", "prettier", "--write", "."]
   ],
   "format:prettier:check": [
     ["cli", "prettier", "--check", "."]
   ],
-  "lint:js": [
-    ["cli", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "test", "--max-warnings", "0"]
+  "format:json": [
+    ["node", "tooling/repository/scripts/format/json.mjs"]
   ],
-  "lint:md": [
-    ["cli", "markdownlint-cli2"]
+  "format:json:check": [
+    ["node", "tooling/repository/scripts/format/json.mjs", "check"]
   ],
-  "lint:spell": [
-    ["cli", "cspell", "--no-progress", "--no-summary", "README.md"]
+  "format:js": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/repository/scripts/format/javascript.mjs"],
+    ["cli", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "test", "--fix", "--fix-type", "layout"]
   ],
-  "format": [
-    ["node", "tooling/quality/scripts/run.mjs", "format"]
+  "format:js:check": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/repository/scripts/format/javascript.mjs", "check"]
+  ],
+  "format:css": [
+    ["cli", "stylelint", "src/**/*.css", "--fix"]
   ],
   "format:rust": [
     ["node", "tooling/repository/scripts/format/native.mjs", "rust"]
@@ -52,6 +66,9 @@
   ],
   "lint": [
     ["node", "tooling/quality/scripts/run.mjs", "lint"]
+  ],
+  "lint:js": [
+    ["cli", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "test", "--max-warnings", "0"]
   ],
   "lint:css": [
     ["node", "tooling/quality/scripts/run.mjs", "lint:css"]
@@ -65,6 +82,12 @@
   "lint:html": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/quality/scripts/lint/html.mjs"]
+  ],
+  "lint:md": [
+    ["cli", "markdownlint-cli2"]
+  ],
+  "lint:spell": [
+    ["cli", "cspell", "--no-progress", "--no-summary", "README.md"]
   ],
   "lint:rust": [
     ["node", "tooling/quality/scripts/lint/workers.mjs", "rust"]
@@ -95,61 +118,14 @@
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/quality/scripts/verify/messages.mjs"]
   ],
-  "check": [
-    ["node", "tooling/quality/scripts/run.mjs", "check"]
+  "verify:cargo": [
+    ["node", "tooling/quality/scripts/verify/cargo.mjs"]
   ],
-  "security:audit": [
-    ["npm", "audit", "--audit-level=high", "--fetch-retries=0", "--fetch-timeout=10000"]
+  "verify:assets:svg": [
+    ["node", "tooling/png-to-svg/scripts/verify/assets.mjs"]
   ],
-  "security:audit:prod": [
-    ["npm", "audit", "--omit=dev", "--audit-level=high", "--fetch-retries=0", "--fetch-timeout=10000"]
-  ],
-  "dev": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/build/scripts/dev.mjs"]
-  ],
-  "build": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["script", "build:preflight"],
-    ["node", "tooling/build/scripts/package.mjs"]
-  ],
-  "build:preflight": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/build/scripts/preflight.mjs"]
-  ],
-  "build:verify": [
-    ["node", "tooling/build/scripts/verify.mjs"]
-  ],
-  "build:compile": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/build/scripts/compile.mjs"]
-  ],
-  "build:native": [
-    ["node", "tooling/build/scripts/prepare/rust.mjs"]
-  ],
-  "format:prettier": [
-    ["cli", "prettier", "--write", "."]
-  ],
-  "format:js": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/repository/scripts/format/javascript.mjs"],
-    ["cli", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "test", "--fix", "--fix-type", "layout"]
-  ],
-  "format:json": [
-    ["node", "tooling/repository/scripts/format/json.mjs"]
-  ],
-  "format:json:check": [
-    ["node", "tooling/repository/scripts/format/json.mjs", "check"]
-  ],
-  "format:js:check": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/repository/scripts/format/javascript.mjs", "check"]
-  ],
-  "format:css": [
-    ["cli", "stylelint", "src/**/*.css", "--fix"]
-  ],
-  "export:src": [
-    ["node", "tooling/exporter/scripts/run.mjs", "src", "--include-hidden", "--format", "both", "--fail-on-unreadable"]
+  "verify:licenses": [
+    ["node", "tooling/build/scripts/dependency-report.mjs"]
   ],
   "test:calculation": [
     ["node", "test/calculation.test.mjs"]
@@ -157,16 +133,40 @@
   "test:compatibility": [
     ["node", "test/compatibility.test.mjs"]
   ],
-  "verify:cargo": [
-    ["node", "tooling/quality/scripts/verify/cargo.mjs"]
-  ],
-  "verify:licenses": [
-    ["node", "tooling/build/scripts/dependency-report.mjs"]
+  "check": [
+    ["node", "tooling/quality/scripts/run.mjs", "check"]
   ],
   "ci": [
     ["node", "tooling/quality/scripts/run.mjs", "ci"]
   ],
+  "security:audit": [
+    ["npm", "audit", "--audit-level=high", "--fetch-retries=0", "--fetch-timeout=10000"]
+  ],
+  "security:audit:prod": [
+    ["npm", "audit", "--omit=dev", "--audit-level=high", "--fetch-retries=0", "--fetch-timeout=10000"]
+  ],
+  "deps:ci": [
+    ["node", "tooling/build/scripts/install-dependencies.mjs"]
+  ],
   "deps:check": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"]
+  ],
+  "assets:svg": [
+    ["node", "tooling/png-to-svg/scripts/run.mjs"]
+  ],
+  "export:directory": [
+    ["node", "tooling/exporter/scripts/run.mjs"]
+  ],
+  "export:repository": [
+    ["node", "tooling/exporter/scripts/run.mjs", "root", "--include-hidden", "--format", "both", "--fail-on-unreadable"]
+  ],
+  "export:src": [
+    ["node", "tooling/exporter/scripts/run.mjs", "src", "--include-hidden", "--format", "both", "--fail-on-unreadable"]
+  ],
+  "export:verify": [
+    ["node", "tooling/exporter/scripts/verify.mjs"]
+  ],
+  "export:help": [
+    ["node", "tooling/exporter/scripts/run.mjs", "--help"]
   ]
 }
