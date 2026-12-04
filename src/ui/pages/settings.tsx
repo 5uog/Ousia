@@ -107,7 +107,7 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
       </section>
       <section className="settings-section">
         <div className="settings-section-title"><span>{String(2).padStart(2, "0")}</span><div><h3>{text({ id: "ui.debug" })}</h3></div></div>
-        <div className="settings-actions"><button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button></div>
+        <div className="field-grid"><div className="field"><button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button></div></div>
       </section>
       <StorageSettings text={text} busy={busy} />
     </div>

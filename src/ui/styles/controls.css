@@ -110,15 +110,22 @@ input[type="checkbox"]:disabled {
 
 .field-action-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
   align-items: center;
-  gap: var(--settings-action-gap);
+  gap: var(--settings-field-column-gap);
   min-width: 0;
 }
 
-.field-action-row > .quiet-button {
+.field-action-row > .quiet-button,
+.field-grid > .field > .quiet-button,
+.field-grid > .quiet-button {
+  width: 100%;
+  min-width: 0;
   height: var(--control-height);
-  white-space: nowrap;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .field > span:first-child,
