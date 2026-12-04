@@ -26,11 +26,11 @@
 
 .calculation-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   padding: 0;
 }
 
-.calculation-inputs {
+.calculation-left {
   min-width: 0;
   display: grid;
   align-content: start;
@@ -46,8 +46,8 @@
   overflow-wrap: anywhere;
 }
 
-.calculation-results {
-  border-block-start: 1px solid var(--settings-glass-edge);
+.calculation-right {
+  border-inline-start: 1px solid var(--settings-glass-edge);
 }
 
 .calculation-form {
@@ -65,15 +65,7 @@
 
 .calculation-form .calculation-fields,
 .calculation-diagnostics .diagnostic-fields {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-
-.calculation-diagnostics .diagnostic-fields[data-kind="add"] {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.calculation-diagnostics .diagnostic-fields[data-kind="reference"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
 }
 
 .calculation-fields > .field,
@@ -83,30 +75,44 @@
   grid-column: auto;
 }
 
+.calculation-fields > .calculation-action-field,
+.calculation-fields > .calculation-action-field:nth-child(-n+2),
+.diagnostic-fields > .calculation-action-field,
+.diagnostic-fields > .calculation-action-field:nth-child(-n+2) {
+  grid-column: span 2;
+}
+
+.calculation-form,
+.calculation-diagnostics form {
+  container: calculation-form / inline-size;
+}
+
+@container calculation-form (width < 284px) {
+  .calculation-fields > .calculation-action-field,
+  .calculation-fields > .calculation-action-field:nth-child(-n+2),
+  .diagnostic-fields > .calculation-action-field,
+  .diagnostic-fields > .calculation-action-field:nth-child(-n+2) {
+    grid-column: 1;
+  }
+}
+
+.calculation-diagnostics .diagnostic-fields[data-kind="reference"] {
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+
+.diagnostic-fields > .quiet-button {
+  min-width: 0;
+  height: var(--control-height);
+  white-space: nowrap;
+}
+
 .calculation-submit {
   color: var(--mono-light-label);
   background: var(--mono-control-selected);
 }
 
-.calculation-diagnostics {
-  min-width: 0;
-  color: var(--mono-muted);
-  font-size: 11px;
-}
-
-.calculation-inputs > .calculation-diagnostics {
-  padding: 12px 20px;
+.calculation-left > .calculation-diagnostics {
   border-block-start: 1px solid var(--settings-glass-edge);
-}
-
-.calculation-diagnostics > summary {
-  width: fit-content;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.calculation-diagnostics[open] > summary {
-  margin-block-end: var(--settings-field-row-gap);
 }
 
 .calculation-diagnostics form {
@@ -125,7 +131,7 @@
   overflow-wrap: anywhere;
 }
 
-.calculation-inputs > .calculation-error {
+.calculation-left > .calculation-error {
   padding: 0 20px 14px;
 }
 
@@ -374,10 +380,15 @@
 }
 
 @container workspace (max-width: 760px) {
+  .calculation-layout,
   .calculation-history {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .calculation-right {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--settings-glass-edge);
+  }
 }
 
 .runtime-progress {

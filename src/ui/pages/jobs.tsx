@@ -91,11 +91,11 @@ export function JobsPage({ revision, language, text }: {
   return (<section className="tab-panel application-panel" data-panel="jobs">
     <div className="settings-form">
       <div className="settings-section calculation-layout">
-        <div className="calculation-inputs"><ProjectionForm text={text} busy={busy} submit={submit} />
+        <div className="calculation-left"><ProjectionForm text={text} busy={busy} submit={submit} />
           {error && <p className="calculation-error" role="alert">{text(error)}</p>}
           <CalculationDiagnostics text={text} busy={busy} submit={submit} />
         </div>
-        <section className="calculation-panel calculation-results">
+        <section className="calculation-panel calculation-right">
           <h3>{text({ id: "ui.jobs.result" })}</h3>
           {selected ? <JobResult key={selected.id} job={selected} language={language} text={text} /> : <p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p>}
         </section>
