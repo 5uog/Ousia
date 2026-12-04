@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { GIF_MIME, GIF_TRANSFER_CHUNK_BYTES, PNG_DATA_URL_PREFIX } from "../../config/settings/application-icons";
+import { GIF_MIME, GIF_TRANSFER_CHUNK_BYTES, PNG_DATA_URL_PREFIX, PNG_MIME } from "../../config/settings/application-icons";
 import type { Crop, GifMetadata, IconCommand } from "../../config/settings/application-icons";
 import { desktop, reportClientFailure } from "./transport";
 
@@ -84,7 +84,7 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
         const file = new File(chunks, name, { type: GIF_MIME });
         gif = { file, url: objectUrl(file), metadata, frame, crop, playSidebar };
       }
-      const url = objectUrl(new Blob([bytes], { type: "image/png" }));
+      const url = objectUrl(new Blob([bytes], { type: PNG_MIME }));
       setPreview({ revision, url, animation: gif });
     }).catch(() => {
       if (active) reportClientFailure();

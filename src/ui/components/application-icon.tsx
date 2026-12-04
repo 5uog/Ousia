@@ -5,7 +5,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { ICON_CHOICES, ICON_CROP } from "../../config/settings/application-icons";
+import { ICON_CHOICES, ICON_CROP, PNG_MIME } from "../../config/settings/application-icons";
 import type { ApplicationIconState, Crop, IconCommand } from "../../config/settings/application-icons";
 import { iconUrl, LOGO_URL } from "../../config/ui/assets";
 import { UI_TARGETS } from "../../config/ui/navigation";
@@ -189,7 +189,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
         setError({ id: "ui.icon.decode_failed" });
         return;
       }
-      const pngDataUrl = canvas.current.toDataURL("image/png");
+      const pngDataUrl = canvas.current.toDataURL(PNG_MIME);
       const animation = source.gif ? { data: await source.gif.file.arrayBuffer(), name: source.name, frame: source.frame, crop, playSidebar } : null;
       if (sequence !== loading.current) return;
       await apply({ action: "save", pngDataUrl, animation });

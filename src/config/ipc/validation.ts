@@ -5,15 +5,12 @@
 
 import { CONTRACT_VERSION } from "./channels";
 import type { Operation, Request } from "./contract";
-import { exactRecord } from "../shared/validation";
+import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import { isAppearance } from "../settings/appearance";
-import { GIF_LIMITS, GIF_TRANSFER_CHUNK_BYTES, ICON_CHOICES, MAX_PNG_DATA_URL_LENGTH, PNG_DATA_URL_PREFIX } from "../settings/application-icons";
-import { isCrop } from "../settings/icon-crop";
+import { GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icons";
+import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/icon-validation";
 import { isPage } from "../ui/navigation";
 
-function isNonnegativeInteger(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
 function isIconUpload(input: unknown): boolean {
   if (exactRecord(input, ["action"])) return input.action === "cancel";
   if (exactRecord(input, ["action", "byteLength"])) return input.action === "begin" && isNonnegativeInteger(input.byteLength) && input.byteLength > 0;
@@ -23,11 +20,11 @@ function isIconRead(input: unknown): boolean {
   return exactRecord(input, ["revision", "offset"]) && isNonnegativeInteger(input.revision) && input.revision > 0 && isNonnegativeInteger(input.offset);
 }
 function isIconCommand(input: unknown): boolean {
-  if (exactRecord(input, ["action", "selection"]) && input.action === "select") return ICON_CHOICES.some((choice) => choice === input.selection);
-  if (!exactRecord(input, ["action", "pngDataUrl", "animation"]) || input.action !== "save" || typeof input.pngDataUrl !== "string" || input.pngDataUrl.length > MAX_PNG_DATA_URL_LENGTH || !input.pngDataUrl.startsWith(PNG_DATA_URL_PREFIX)) return false;
+  if (exactRecord(input, ["action", "selection"]) && input.action === "select") return isIconChoice(input.selection);
+  if (!exactRecord(input, ["action", "pngDataUrl", "animation"]) || input.action !== "save" || !isPngDataUrl(input.pngDataUrl)) return false;
   const animation = input.animation;
   if (animation === null) return true;
-  return exactRecord(animation, ["byteLength", "name", "frame", "crop", "playSidebar"]) && isNonnegativeInteger(animation.byteLength) && animation.byteLength > 0 && typeof animation.name === "string" && animation.name.length > 0 && animation.name.length <= GIF_LIMITS.maxNameLength && isNonnegativeInteger(animation.frame) && isCrop(animation.crop) && typeof animation.playSidebar === "boolean";
+  return isAnimationDescriptor(animation);
 }
 export function isRequest<K extends Operation>(operation: K, value: unknown): value is Request<K> {
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;

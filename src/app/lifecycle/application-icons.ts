@@ -7,9 +7,10 @@ import { app, nativeImage } from "electron";
 import { join } from "node:path";
 import { ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
 import type { NativeImage } from "electron";
-import { DEFAULT_ICON, ICON_CROP, MAX_CUSTOM_ICON_BYTES, MAX_PNG_DATA_URL_LENGTH, PNG_DATA_URL_PREFIX, PNG_SIGNATURE } from "../../config/settings/application-icons";
+import { DEFAULT_ICON, ICON_CROP, MAX_CUSTOM_ICON_BYTES, PNG_DATA_URL_PREFIX, PNG_SIGNATURE } from "../../config/settings/application-icons";
 import type { ApplicationIconState, IconAnimation, IconAnimationInput, IconCommand, IconPreview, IconSnapshot } from "../../config/settings/application-icons";
 import { inspectGif } from "../../config/settings/gif";
+import { isPngDataUrl } from "../../config/settings/icon-validation";
 import { constrainCrop } from "../../config/settings/icon-crop";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 
@@ -24,7 +25,7 @@ export function defaultApplicationIcon(): NativeImage {
 }
 
 export function decodePng(dataUrl: string): NativeImage {
-  if (!dataUrl.startsWith(PNG_DATA_URL_PREFIX) || dataUrl.length > MAX_PNG_DATA_URL_LENGTH) invalidIcon();
+  if (!isPngDataUrl(dataUrl)) invalidIcon();
   const encoded = dataUrl.slice(PNG_DATA_URL_PREFIX.length);
   const buffer = Buffer.from(encoded, "base64");
   const signature = Buffer.from(PNG_SIGNATURE);

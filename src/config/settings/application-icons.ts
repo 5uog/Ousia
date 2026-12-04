@@ -48,7 +48,8 @@ export type IconCommand = {
   animation: IconAnimationInput | null
 };
 
-export type IconAnimationDescriptor = Omit<IconAnimationInput, "data"> & Readonly<{
+export type IconAnimationSettings = Omit<IconAnimationInput, "data">;
+export type IconAnimationDescriptor = IconAnimationSettings & Readonly<{
   byteLength: number
 }>;
 export type IconPreviewDescriptor = Omit<IconPreview, "animation"> & Readonly<{
@@ -81,7 +82,8 @@ export type IconRead = Readonly<{
 export const DEFAULT_ICON: ApplicationIconState = Object.freeze({ selection: "default", customRevision: 0 });
 export const ICON_CROP = Object.freeze({ size: 256, zoomMin: 1, zoomMax: 4, zoomStep: 0.01, rotationMin: -180, rotationMax: 180, rotationStep: 1, maxSourceBytes: 20 * 1024 * 1024, maxSourcePixels: 64 * 1024 * 1024 });
 export const MAX_CUSTOM_ICON_BYTES = 1024 * 1024;
-export const PNG_DATA_URL_PREFIX = "data:image/png;base64,";
+export const PNG_MIME = "image/png";
+export const PNG_DATA_URL_PREFIX = `data:${PNG_MIME};base64,`;
 export const MAX_PNG_DATA_URL_LENGTH = PNG_DATA_URL_PREFIX.length + Math.ceil(MAX_CUSTOM_ICON_BYTES / 3) * 4;
 export const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
 
