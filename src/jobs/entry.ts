@@ -134,15 +134,15 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     cancel,
     remove,
     async close() {
-    closed = true;
-    const running = active;
-    try {
-      if (running) cancel(running.id);
-    } finally {
-      await runtime.close();
-      if (running) await running.finished;
+      closed = true;
+      const running = active;
+      try {
+        if (running) cancel(running.id);
+      } finally {
+        await runtime.close();
+        if (running) await running.finished;
+      }
     }
-  }
   };
 }
 export type Jobs = ReturnType<typeof createJobs>;

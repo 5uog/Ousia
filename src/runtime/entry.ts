@@ -96,11 +96,11 @@ export function createRuntime(executable: string) {
     identity,
     execute,
     async close() {
-    closed = true;
-    const handles = [...active.entries()];
-    for (const [cancel] of handles) cancel();
-    await Promise.allSettled(handles.map(([, promise]) => promise));
-  }
+      closed = true;
+      const handles = [...active.entries()];
+      for (const [cancel] of handles) cancel();
+      await Promise.allSettled(handles.map(([, promise]) => promise));
+    }
   };
 }
 export type Runtime = ReturnType<typeof createRuntime>;

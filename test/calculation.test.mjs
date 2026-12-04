@@ -149,21 +149,21 @@ test("queue cancellation discards late results and continues following jobs", as
   const runtime = {
     identity: () => identity,
     execute(id) {
-    let resolve, reject;
-    const promise = new Promise((yes, no) => {
-      resolve = yes;
-      reject = no;
-    });
-    const control = { id, resolve, reject, cancelled: false };
-    controls.push(control);
-    return {
-      requestId: id,
-      promise,
-      cancel() {
-      control.cancelled = true;
-    }
-    };
-  },
+      let resolve, reject;
+      const promise = new Promise((yes, no) => {
+        resolve = yes;
+        reject = no;
+      });
+      const control = { id, resolve, reject, cancelled: false };
+      controls.push(control);
+      return {
+        requestId: id,
+        promise,
+        cancel() {
+          control.cancelled = true;
+        }
+      };
+    },
     async close() {}
   };
   const jobs = createJobs(storage, runtime, () => {}, (id) => errors.push(id));
@@ -208,9 +208,9 @@ const projectionResult = {
   contributed: "12000",
   gain: "211",
   points: [
-  { month: 0, amount: "10000" },
-  { month: 2, amount: "12211" }
-]
+    { month: 0, amount: "10000" },
+    { month: 2, amount: "12211" }
+  ]
 };
 
 test("projection frames and stored artefacts preserve principal, interval and currency", () => {
@@ -260,10 +260,10 @@ test("monthly projection frames retain exact observations and accept historical 
   const monthly = {
     ...projectionResult,
     points: [
-    { month: 0, amount: "10000" },
-    { month: 1, amount: "11100" },
-    { month: 2, amount: "12211" }
-  ]
+      { month: 0, amount: "10000" },
+      { month: 1, amount: "11100" },
+      { month: 2, amount: "12211" }
+    ]
   };
   const frame = [WORKER.protocolVersion, id, "result", "projection", "JPY", "12000", "211", "0", "10000", "1", "11100", "2", "12211"];
   assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: "result", value: monthly });
@@ -356,10 +356,10 @@ test("native worker executes arithmetic and numerical reference contracts", asyn
     assert.deepEqual(calculated, {
       ...projectionResult,
       points: [
-      { month: 0, amount: "10000" },
-      { month: 1, amount: "11100" },
-      { month: 2, amount: "12211" }
-    ]
+        { month: 0, amount: "10000" },
+        { month: 1, amount: "11100" },
+        { month: 2, amount: "12211" }
+      ]
     });
     assert.deepEqual(progress.map(({ processed, total }) => [processed, total]), [
       [0, 2],
@@ -374,9 +374,9 @@ test("native worker executes arithmetic and numerical reference contracts", asyn
       contributed: "11000",
       gain: "-10000",
       points: [
-      { month: 0, amount: "10000" },
-      { month: 1, amount: "1000" }
-    ]
+        { month: 0, amount: "10000" },
+        { month: 1, amount: "1000" }
+      ]
     });
     const rounding = await execute({ ...projection, currency: "USD", initial: "1.00", contribution: "0.00", monthlyRate: "0.5", months: 1, scale: 2 });
     assert.deepEqual(rounding, {
@@ -385,9 +385,9 @@ test("native worker executes arithmetic and numerical reference contracts", asyn
       contributed: "1.00",
       gain: "0.00",
       points: [
-      { month: 0, amount: "1.00" },
-      { month: 1, amount: "1.00" }
-    ]
+        { month: 0, amount: "1.00" },
+        { month: 1, amount: "1.00" }
+      ]
     });
     const horizon = await execute({ ...projection, initial: "0", contribution: "1", monthlyRate: "0", months: 1200 });
     assert.equal(horizon.points.length, 1201);

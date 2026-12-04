@@ -32,10 +32,10 @@ assert.equal(BUILD_CONFIG.publish, null);
 assert.deepEqual(BUILD_CONFIG.fileOptions.files, [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH]);
 assert.deepEqual(BUILD_CONFIG.fileOptions.extraResources, [
   {
-  from: BUILD_PATHS.workerOutput,
-  to: WORKER_LAYOUT.resourceDirectory,
-  filter: [WORKER_LAYOUT.executable, `${WORKER_LAYOUT.executable}.exe`]
-}
+    from: BUILD_PATHS.workerOutput,
+    to: WORKER_LAYOUT.resourceDirectory,
+    filter: [WORKER_LAYOUT.executable, `${WORKER_LAYOUT.executable}.exe`]
+  }
 ]);
 for (const key of ["files", "extraResources", "extraFiles"]) assert.ok(!Object.hasOwn(BUILD_CONFIG, key), key);
 assert.equal(BUILD_CONFIG.asar, true);

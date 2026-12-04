@@ -58,10 +58,10 @@ export const BUILD_CONFIG = Object.freeze({
     files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH],
     extraResources: [
       {
-      from: BUILD_PATHS.workerOutput,
-      to: WORKER_LAYOUT.resourceDirectory,
-      filter: [WORKER_LAYOUT.executable, `${WORKER_LAYOUT.executable}.exe`]
-    }
+        from: BUILD_PATHS.workerOutput,
+        to: WORKER_LAYOUT.resourceDirectory,
+        filter: [WORKER_LAYOUT.executable, `${WORKER_LAYOUT.executable}.exe`]
+      }
     ]
   },
   win: platformConfiguration(DISTRIBUTION_PLATFORMS.win32),

@@ -18,8 +18,8 @@ export type JobManifest = Readonly<{
   engineSha256: string;
   protocolVersion: string;
   resources: Readonly<{
-  processes: 1
-}>
+    processes: 1
+  }>
 }>;
 export type JobArtifact = Readonly<{
   manifest: JobManifest;
