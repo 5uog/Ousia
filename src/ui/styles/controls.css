@@ -107,8 +107,8 @@ input[type="checkbox"]:disabled {
 }
 
 .appearance-general {
-  padding-block: 10px;
-  border-block: 1px solid transparent;
+  padding-block: var(--settings-group-padding);
+  border-block: var(--settings-group-border-width) solid transparent;
 }
 
 .appearance-fields .field {
@@ -116,9 +116,10 @@ input[type="checkbox"]:disabled {
   align-content: stretch;
 }
 
-.splash-settings {
-  padding: 10px;
-  border: 1px solid var(--settings-glass-edge);
+.splash-settings,
+.debug-build-info-group {
+  padding: var(--settings-group-padding);
+  border: var(--settings-group-border-width) solid var(--settings-glass-edge);
   border-radius: var(--control-radius);
   background: var(--control-raised);
   box-shadow: var(--control-raised-shadow);
@@ -834,10 +835,23 @@ select:disabled {
   pointer-events: none;
 }
 
+.debug-build-info-group,
 .debug-build-info {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--settings-field-row-gap);
+  overflow-wrap: anywhere;
+}
+
+.debug-build-info,
+.debug-build-info-group > p {
   margin: 0;
+}
+
+.debug-build-info-group > .quiet-button {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .debug-build-info > div {

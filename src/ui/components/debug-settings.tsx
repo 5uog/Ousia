@@ -93,8 +93,7 @@ export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, to
         <label className="setting-checkbox"><input type="checkbox" checked={debugOutline} disabled={disabled} onChange={toggleOutline} /><span>{text({ id: "ui.debug.outline" })}</span></label>
         <label className="setting-checkbox"><input type="checkbox" checked={debugGrid} disabled={disabled} onChange={toggleGrid} /><span>{text({ id: "ui.debug.grid" })}</span></label>
       </div>
-      <div className="field">
-        <span>{text({ id: "ui.debug.info" })}</span>
+      <div className="debug-build-info-group" role="group" aria-label={text({ id: "ui.debug.info" })}>
         {info ? (<dl className="debug-build-info">
           {buildInfoRows(info, text).map(({ key, label, value }) => (<div key={key}>
             <dt>{label}</dt>

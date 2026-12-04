@@ -78,6 +78,8 @@
   --settings-field-column-gap: 14px;
   --settings-field-row-gap: 18px;
   --settings-action-gap: 8px;
+  --settings-group-padding: 10px;
+  --settings-group-border-width: 1px;
   --help-trigger-size: 14px;
   --help-icon-size: 12px;
   --help-popup-radius: 8px;
