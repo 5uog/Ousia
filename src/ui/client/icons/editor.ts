@@ -37,7 +37,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   const [source, setSource] = useState<Source | null>(null);
   const [crop, setCrop] = useState<Crop>(INITIAL_CROP);
   const [decoding, setDecoding] = useState(false);
-  const [playSidebar, setPlaySidebar] = useState(DEFAULT_SIDEBAR_ANIMATION);
+  const [playSidebar, setPlaySidebar] = useState<boolean>(DEFAULT_SIDEBAR_ANIMATION);
   const [error, setError] = useState<Message | null>(null);
   const disabled = busy || decoding;
   const registered = preview?.animation;
