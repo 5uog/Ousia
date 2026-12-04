@@ -6,6 +6,7 @@
 import { STAGES } from "../../repository/config/stage.mjs";
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
 
+/** @param {string} name @param {string | null} target @param {number} requiredFrom */
 const step = (name, target = null, requiredFrom = STAGES.tooling) => Object.freeze({ name, target, requiredFrom });
 
 const css = [step("lint:css:style", BUILD_PATHS.styles, STAGES.desktop), step("lint:css:structure", BUILD_PATHS.styles, STAGES.desktop)];
