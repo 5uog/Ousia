@@ -22,6 +22,7 @@ type Props = {
 
 export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
   const { input, canvas, editor, controls, source, crop, disabled, registered, fileName, frameCount, frameNumber, canSelectFrame, sidebarAnimated, error, load, selectFrame, adjust, beginDrag, move, finish, apply, save, toggleSidebar } = useIconEditor(preview, change, busy);
+
   return (<section className="settings-section" aria-labelledby={UI_TARGETS.applicationIconLabel}>
     <div className="settings-section-title"><h3 id={UI_TARGETS.applicationIconLabel} className="contextual-help-anchor">{text({ id: "ui.icon" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.icon.drag" })} /></h3></div>
     <div className="application-icon-settings">
@@ -29,6 +30,7 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
         <div className="application-icon-crop-stage" data-empty={!source}>
           <canvas ref={canvas} width={ICON_CROP.size} height={ICON_CROP.size} aria-label={text({ id: "ui.icon.crop_preview" })} onPointerDown={beginDrag} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
           {!source && (<button className="application-icon-crop-empty" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>)}
+          {source && (<small className="application-icon-crop-hint">{text({ id: "ui.icon.drag" })}</small>)}
         </div>
         <div ref={controls} className="application-icon-controls">
           <div className="application-icon-choices">

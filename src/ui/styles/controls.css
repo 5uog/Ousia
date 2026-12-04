@@ -437,6 +437,21 @@ select:disabled {
     linear-gradient(45deg, var(--mono-control-selected) 25%, var(--mono-field-glass) 25%) var(--application-icon-checker-offset) calc(-1 * var(--application-icon-checker-offset)) / var(--application-icon-checker-size) var(--application-icon-checker-size);
 }
 
+.application-icon-crop-hint {
+  position: absolute;
+  bottom: var(--application-icon-crop-hint-inset);
+  left: var(--application-icon-crop-hint-inset);
+  max-width: calc(100% - 2 * var(--application-icon-crop-hint-inset));
+  padding: var(--application-icon-crop-hint-padding);
+  border-radius: var(--application-icon-crop-hint-radius);
+  background: var(--application-icon-crop-hint-background);
+  color: var(--application-icon-crop-hint-text);
+  backdrop-filter: var(--application-icon-crop-hint-blur);
+  font-size: var(--application-icon-crop-hint-font-size);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
 .application-icon-crop-stage canvas {
   position: absolute;
   inset: 0;
