@@ -98,6 +98,7 @@
   "ui.jobs.contribution": "Monthly contribution",
   "ui.jobs.monthly_rate": "Monthly return (%)",
   "ui.jobs.months": "Horizon (months)",
+  "ui.jobs.legacy_checkpoints": "Historical record: saved checkpoints only",
   "ui.jobs.elapsed_months": "Elapsed months",
   "ui.jobs.help.projection": "Initial assets accrue a constant monthly return, with a fixed contribution at each month-end. This nominal baseline excludes tax, fees and inflation. It is not a market forecast.",
   "ui.jobs.help.rate": "Effective monthly return in percent. An input of 0.5 means 0.5% per month. Negative returns down to −100% are supported. The initial value is an illustrative assumption converted from a 5% effective annual return.",

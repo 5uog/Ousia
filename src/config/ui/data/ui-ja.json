@@ -98,6 +98,7 @@
   "ui.jobs.contribution": "毎月の積立額",
   "ui.jobs.monthly_rate": "月次収益率（%）",
   "ui.jobs.months": "計算期間（月）",
+  "ui.jobs.legacy_checkpoints": "旧履歴：保存済みの残高のみ表示",
   "ui.jobs.elapsed_months": "経過月数",
   "ui.jobs.help.projection": "一定の月次収益率で初期資産を運用し、各月末に一定額を追加します。税・手数料・物価変動を含まない名目資産の基準計算です。実際の市場予測ではありません。",
   "ui.jobs.help.rate": "月次の実効収益率を百分率で指定します。0.5 は月当たり0.5%を意味します。−100%までの負の収益率も指定できます。初期値は実効年率5%を月次複利に換算した参考仮定です。",

@@ -3,19 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-.job-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: start;
-}
-
-.job-table th,
-.job-table td {
-  padding: 8px;
-  border-bottom: 1px solid var(--settings-glass-edge);
-  vertical-align: top;
-}
-
 .calculation-layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -231,6 +218,65 @@
   overflow: visible;
 }
 
+.calculation-plot-surface {
+  position: relative;
+  min-width: 0;
+  cursor: crosshair;
+}
+
+.calculation-plot-surface:focus-visible {
+  outline: 1px solid var(--mono-accent);
+  outline-offset: 2px;
+}
+
+.calculation-crosshair {
+  stroke: var(--mono-muted);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+}
+
+.calculation-point-marker {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mono-accent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.calculation-chart-tooltip {
+  position: absolute;
+  inset-block-start: 8px;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 7px 9px;
+  border: 1px solid var(--popup-edge);
+  border-radius: var(--help-popup-radius);
+  background: var(--mono-popup-glass);
+  color: var(--mono-light-label);
+  box-shadow: var(--popup-shadow);
+  backdrop-filter: blur(24px) saturate(150%);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.calculation-chart-tooltip[data-side="start"] {
+  inset-inline-start: 8px;
+}
+
+.calculation-chart-tooltip[data-side="end"] {
+  inset-inline-end: 8px;
+}
+
+.calculation-chart-note {
+  color: var(--mono-muted);
+}
+
 .calculation-axis {
   display: flex;
   flex-direction: column;
@@ -288,17 +334,6 @@
 
 .calculation-legend-principal::before {
   border-block-start: 1px dashed var(--mono-muted);
-}
-
-.calculation-series {
-  max-height: 280px;
-  overflow: auto;
-  font-variant-numeric: tabular-nums;
-}
-
-.calculation-series th:last-child,
-.calculation-series td:last-child {
-  text-align: end;
 }
 
 .calculation-history-entry {

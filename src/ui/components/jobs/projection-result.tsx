@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useId, useState } from "react";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
 import type { Language } from "../../../config/settings/appearance";
 import type { Message } from "../../../config/shared/messages/types";
@@ -31,7 +32,26 @@ export function EmptyProjectionResult({ loading, text }: {
     <div className="calculation-empty-plot"><p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p></div>
   </>);
 }
+function principalAt(input: ProjectionInput, month: number): string {
+  function units(value: string) {
+    const [whole = "0", fraction = ""] = value.split(".");
+    return BigInt(whole + fraction.padEnd(input.scale, "0"));
+  }
+  const digits = String(units(input.initial) + units(input.contribution) * BigInt(month)).padStart(input.scale + 1, "0");
+  return input.scale ? `${digits.slice(0, -input.scale)}.${digits.slice(-input.scale)}` : digits;
+}
+function closestPoint(points: Result["points"], month: number): number {
+  let low = 0, high = points.length - 1;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (points[middle]!.month < month) low = middle + 1;
+    else high = middle;
+  }
+  return low > 0 && month - points[low - 1]!.month <= points[low]!.month - month ? low - 1 : low;
+}
 export function ProjectionResult({ input, result, language, text }: Props) {
+  const [active, setActive] = useState<number | null>(null);
+  const tooltip = useId();
   const final = result.points.at(-1);
   if (!final) return null;
   const assetValues = result.points.map((point) => Number(point.amount));
@@ -39,6 +59,9 @@ export function ProjectionResult({ input, result, language, text }: Props) {
   const maximum = Math.max(...assetValues, ...principalValues) || 1;
   const plot = (values: readonly number[]) => result.points.map((point, index) => `${point.month / input.months * 1000},${210 - (values[index] ?? 0) / maximum * 200}`).join(" ");
   const tick = new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: 1 }).format(maximum);
+  const point = active === null ? undefined : result.points[active];
+  const position = point ? point.month / input.months * 100 : 0;
+  const legacy = result.points.length !== input.months + 1;
   return (<>
     <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.final_balance" })}</dt><dd>{formatDecimal(final.amount, language)}<small>{result.currency}</small></dd></div>
@@ -48,18 +71,37 @@ export function ProjectionResult({ input, result, language, text }: Props) {
     <figure className="calculation-figure">
       <div className="calculation-plot">
         <div className="calculation-axis"><span>{tick}</span><span>{"0"}</span></div>
-        <svg viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label={text({ id: "ui.jobs.trajectory" })}>
-          <path className="calculation-gridlines" d="M0 10H1000 M0 110H1000 M0 210H1000" vectorEffect="non-scaling-stroke" />
-          <polyline className="calculation-principal-line" points={plot(principalValues)} vectorEffect="non-scaling-stroke" />
-          <polyline className="calculation-balance-line" points={plot(assetValues)} vectorEffect="non-scaling-stroke" />
-        </svg>
+        <div className="calculation-plot-surface" tabIndex={0} role="group" aria-label={text({ id: "ui.jobs.trajectory" })} aria-describedby={point ? tooltip : undefined} onPointerMove={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          if (rect.width > 0) setActive(closestPoint(result.points, Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * input.months));
+        }} onPointerLeave={() => setActive(null)} onFocus={() => setActive((current) => current ?? 0)} onBlur={() => setActive(null)} onKeyDown={(event) => {
+          const last = result.points.length - 1;
+          const key = event.key;
+          if (key === "Escape") setActive(null);
+          else if (key === "Home" || key === "End" || key === "ArrowLeft" || key === "ArrowRight") {
+            event.preventDefault();
+            setActive((current) => key === "Home" ? 0 : key === "End" ? last : Math.max(0, Math.min(last, (current ?? 0) + (key === "ArrowLeft" ? -1 : 1))));
+          }
+        }}>
+          <svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+            <path className="calculation-gridlines" d="M0 10H1000 M0 110H1000 M0 210H1000" vectorEffect="non-scaling-stroke" />
+            <polyline className="calculation-principal-line" points={plot(principalValues)} vectorEffect="non-scaling-stroke" />
+            <polyline className="calculation-balance-line" points={plot(assetValues)} vectorEffect="non-scaling-stroke" />
+            {point && <line className="calculation-crosshair" x1={position * 10} x2={position * 10} y1={10} y2={210} vectorEffect="non-scaling-stroke" />}
+          </svg>
+          {point && <>
+            <span className="calculation-point-marker" aria-hidden="true" style={{ left: `${position}%`, top: `${(210 - Number(point.amount) / maximum * 200) / 220 * 100}%` }} />
+            <div className="calculation-chart-tooltip" id={tooltip} role="tooltip" data-side={position < 50 ? "end" : "start"}>
+              <strong>{text({ id: "ui.jobs.elapsed_months" })}{": "}{point.month}</strong>
+              <span>{text({ id: "ui.jobs.balance" })}{": "}{formatDecimal(point.amount, language)}{` ${result.currency}`}</span>
+              <span>{text({ id: "ui.jobs.principal" })}{": "}{formatDecimal(principalAt(input, point.month), language)}{` ${result.currency}`}</span>
+              {legacy && <span className="calculation-chart-note">{text({ id: "ui.jobs.legacy_checkpoints" })}</span>}
+            </div>
+          </>}
+        </div>
         <div className="calculation-axis-time"><span>{"0"}</span><span>{input.months}{" "}{text({ id: "ui.jobs.month_unit" })}</span></div>
       </div>
       <figcaption className="calculation-legend"><span className="calculation-legend-balance">{text({ id: "ui.jobs.balance" })}</span><span className="calculation-legend-principal">{text({ id: "ui.jobs.principal" })}</span><span>{result.currency}{" · "}{text({ id: "ui.jobs.nominal_gross" })}</span></figcaption>
     </figure>
-    <details className="calculation-diagnostics">
-      <summary>{text({ id: "ui.jobs.trajectory" })}</summary>
-      <div className="calculation-series"><table className="job-table"><thead><tr><th scope="col">{text({ id: "ui.jobs.elapsed_months" })}</th><th scope="col">{text({ id: "ui.jobs.balance" })}{` (${result.currency})`}</th></tr></thead><tbody>{result.points.map((point) => (<tr key={point.month}><td>{point.month}</td><td>{formatDecimal(point.amount, language)}</td></tr>))}</tbody></table></div>
-    </details>
   </>);
 }
