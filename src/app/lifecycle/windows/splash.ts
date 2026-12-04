@@ -13,6 +13,10 @@ import { APP_FILES } from "../../../config/app/paths";
 import { SPLASH, SPLASH_WINDOW, WINDOW_SECURITY } from "../../../config/app/window";
 import { SPLASH_DURATION } from "../../../config/settings/appearance";
 import { SPLASH_IPC } from "../../../config/ipc/channels";
+import type { SplashLogo } from "../../../config/ipc/contract";
+import { GIF_TRANSFER_CHUNK_BYTES, ICON_CROP } from "../../../config/settings/application-icon";
+import type { IconAnimation } from "../../../config/settings/application-icon";
+import { constrainCrop } from "../../../config/settings/icon-crop";
 import { trustedSender } from "../../ipc/sender";
 import { protectWindow } from "./security";
 import { delay, fade } from "./animation";
@@ -24,7 +28,7 @@ export interface StartupSplash {
   minimumElapsed: Promise<void>;
 }
 
-export async function showSplash(icon: NativeImage, minimumSeconds: number): Promise<StartupSplash> {
+export async function showSplash(icon: NativeImage, minimumSeconds: number, animation: IconAnimation | null = null): Promise<StartupSplash> {
   const bounds = screen.getPrimaryDisplay().bounds;
   const window = new BrowserWindow({
     width: SPLASH.size,
@@ -44,11 +48,18 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number): Pro
   const url = pathToFileURL(file).href;
   const signal = deferredSignal();
   const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
-  const logo = icon.resize({ width: SPLASH.logoSize, height: SPLASH.logoSize, quality: "best" }).toDataURL();
+  const gif = animation && animation.metadata.frameCount > 1 && animation.data.byteLength > 0 && animation.data.byteLength <= ICON_CROP.maxSourceBytes ? animation : null;
+  const logo: SplashLogo = { fallback: icon.resize({ width: SPLASH.logoSize, height: SPLASH.logoSize, quality: "best" }).toDataURL(), animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null };
   ipcMain.handle(SPLASH_IPC.logo, (event, ...args: unknown[]) => {
     if (!trustedSender(window, url, event) || args.length !== 0)
       throw new ApplicationFailure({ id: "error.invalid.request" });
     return logo;
+  });
+  ipcMain.handle(SPLASH_IPC.read, (event, ...args: unknown[]) => {
+    const offset = args[0];
+    if (!trustedSender(window, url, event) || args.length !== 1 || !gif || typeof offset !== "number" || !Number.isSafeInteger(offset) || offset < 0 || offset >= gif.data.byteLength || offset % GIF_TRANSFER_CHUNK_BYTES !== 0)
+      throw new ApplicationFailure({ id: "error.invalid.request" });
+    return gif.data.slice(offset, Math.min(offset + GIF_TRANSFER_CHUNK_BYTES, gif.data.byteLength));
   });
 
   function ready(event: IpcMainEvent, ...args: unknown[]) {
@@ -69,6 +80,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number): Pro
     throw error;
   } finally {
     ipcMain.removeHandler(SPLASH_IPC.logo);
+    ipcMain.removeHandler(SPLASH_IPC.read);
     ipcMain.removeListener(SPLASH_IPC.ready, ready);
   }
 }

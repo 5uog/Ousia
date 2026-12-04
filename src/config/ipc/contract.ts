@@ -4,7 +4,7 @@
  */
 
 import type { CONTRACT_VERSION, IPC } from "./channels";
-import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead } from "../settings/application-icon";
+import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/application-icon";
 import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
@@ -108,7 +108,17 @@ export interface DesktopApi {
   subscribe(listener: (snapshot: Snapshot) => void): () => void;
 }
 
+export type SplashLogo = Readonly<{
+  fallback: string;
+  animation: Readonly<{
+    byteLength: number;
+    metadata: GifMetadata;
+    crop: Readonly<Crop>
+  }> | null
+}>;
+
 export interface SplashApi {
-  logo(): Promise<string>;
+  logo(): Promise<SplashLogo>;
+  read(offset: number): Promise<ArrayBuffer>;
   ready(success: boolean): void;
 }

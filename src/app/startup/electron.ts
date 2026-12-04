@@ -92,7 +92,8 @@ async function bootstrap() {
   try {
     if (appearance.showSplash) {
       const png = storage.icons.selectedPng();
-      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds);
+      const animation = png && appearance.playSplashGif ? storage.icons.load().preview?.animation ?? null : null;
+      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, animation);
       await splash.shown;
     }
     storage.recover();

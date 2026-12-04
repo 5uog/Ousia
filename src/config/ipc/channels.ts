@@ -9,4 +9,4 @@ const channel = (name: string) => `${BRIDGE_KEY}:${name}`;
 export const IPC = Object.freeze({ snapshot: channel("snapshot"), ready: channel("ready"), appearance: channel("appearance"), applicationIcon: channel("application-icon"), iconPreview: channel("application-icon:preview"), iconUpload: channel("application-icon:upload"), iconRead: channel("application-icon:read"), navigate: channel("navigate"), restart: channel("restart"), quit: channel("quit"), exportLogs: channel("logs:export"), reportClientFailure: channel("logs:client-failure"), storageRoot: channel("storage:root"), relocateStorage: channel("storage:relocate"), jobList: channel("jobs:list"), jobSubmit: channel("jobs:submit"), jobCancel: channel("jobs:cancel"), jobResult: channel("jobs:result"), jobRemove: channel("jobs:remove"), changed: channel("changed") });
 
 export const SPLASH_BRIDGE_KEY = `${BRIDGE_KEY}Splash` as const;
-export const SPLASH_IPC = Object.freeze({ logo: channel("splash:logo"), ready: channel("splash:ready") });
+export const SPLASH_IPC = Object.freeze({ logo: channel("splash:logo"), read: channel("splash:read"), ready: channel("splash:ready") });

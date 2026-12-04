@@ -66,8 +66,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
     opening = true;
     try {
-      const { showSplash: enabled, splashMinimumSeconds } = application.snapshot().appearance;
-      if (enabled && !startupSplash) startupSplash = await showSplash(icon(), splashMinimumSeconds);
+      const { appearance, applicationIcon } = application.snapshot();
+      if (appearance.showSplash && !startupSplash) {
+        const animation = appearance.playSplashGif && applicationIcon.selection === "custom" ? application.iconPreview()?.animation ?? null : null;
+        startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, animation);
+      }
       if (quitting) return;
       await openWindow(startupSplash);
     } catch (error) {

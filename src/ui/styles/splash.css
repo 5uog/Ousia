@@ -21,3 +21,15 @@ img {
   display: block;
   object-fit: contain;
 }
+
+.splash-animation {
+  position: relative;
+  overflow: hidden;
+}
+
+.splash-animation > img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  transform-origin: center;
+}
