@@ -185,6 +185,7 @@ export function decodePng(bytes) {
       let red;
       let green;
       let blue;
+      /** @type {number} */
       let alpha = PNG_SAMPLE.maxByte;
 
       if (colorType === PNG_COLOR.grayscale) {

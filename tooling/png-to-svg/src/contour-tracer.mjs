@@ -32,6 +32,7 @@ function nextEdge(currentX, currentY, previousDirection, outgoing, remaining) {
   if (candidates.length === 0) return null;
   if (candidates.length === 1) return candidates[0];
 
+  /** @type {Map<number, number>} */
   const turnPriority = new Map([
     [CONTOUR.rightTurn, 0],
     [CONTOUR.straight, 1],
