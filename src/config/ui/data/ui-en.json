@@ -114,5 +114,7 @@
   "ui.jobs.variance": "Third-period expected variance",
   "ui.jobs.month_unit": "months",
   "ui.jobs.help.reference": "A numerical reference value from fixed synthetic inputs. It is not a forecast of any instrument.",
-  "ui.jobs.nominal_gross": "Nominal, before tax and fees"
+  "ui.jobs.nominal_gross": "Nominal, before tax and fees",
+  "ui.debug.outline": "Show element boundaries",
+  "ui.debug.grid": "Show layout grid"
 }

@@ -22,6 +22,12 @@
   --chrome-blur: blur(28px) saturate(150%);
   --chrome-divider: rgb(255 255 255 / 15%);
 
+  --debug-outline-color: var(--yellow);
+  --debug-grid-color: color-mix(in srgb, var(--yellow), transparent 78%);
+  --debug-line-width: 1px;
+  --debug-grid-size: 16px;
+  --debug-grid-layer: 101;
+
   --log-actions-gap: 8px;
   --log-action-size: 38px;
   --log-toolbar-gap: 14px;
@@ -208,4 +214,19 @@
   --red: #a01a20;
 
   --icon-filter: brightness(0.25);
+}
+
+.debug-outline :is(header, main, aside, nav, section, form, div, label, button, input, select):not(:focus-visible) {
+  outline: var(--debug-line-width) solid var(--debug-outline-color);
+  outline-offset: calc(-1 * var(--debug-line-width));
+}
+
+.debug-grid::after {
+  position: fixed;
+  z-index: var(--debug-grid-layer);
+  inset: 0;
+  background-image: linear-gradient(to right, var(--debug-grid-color) var(--debug-line-width), transparent var(--debug-line-width)), linear-gradient(to bottom, var(--debug-grid-color) var(--debug-line-width), transparent var(--debug-line-width));
+  background-size: var(--debug-grid-size) var(--debug-grid-size);
+  pointer-events: none;
+  content: "";
 }

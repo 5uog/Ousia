@@ -13,6 +13,7 @@ import type { ApplicationIconState, IconCommand } from "../../config/settings/ap
 import type { IconAsset } from "../client/icons/preview";
 import { ContextualHelp } from "../components/contextual-help";
 import { ApplicationIcon } from "../components/icons/editor";
+import { DebugSettings } from "../components/debug-settings";
 
 type Props = {
   appearance: Readonly<Appearance>;
@@ -22,7 +23,11 @@ type Props = {
   text: (message: Message) => string;
   change: (value: Appearance) => void;
   busy: boolean;
-  restart: () => void
+  restart: () => void;
+  debugOutline: boolean;
+  debugGrid: boolean;
+  toggleOutline: () => void;
+  toggleGrid: () => void
 };
 
 function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
@@ -75,7 +80,7 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
   </section>);
 }
 
-export function Settings({ appearance, icon, iconPreview, changeIcon, text, change, busy, restart }: Props) {
+export function Settings({ appearance, icon, iconPreview, changeIcon, text, change, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
 
@@ -142,10 +147,7 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
       </section>
       <ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />
       <StorageSettings text={text} busy={busy} />
-      <section className="settings-section">
-        <div className="settings-section-title"><h3>{text({ id: "ui.debug" })}</h3></div>
-        <div className="field-grid"><div className="field"><button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button></div></div>
-      </section>
+      <DebugSettings text={text} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />
     </div>
   </section>);
 }
