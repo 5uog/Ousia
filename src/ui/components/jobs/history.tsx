@@ -8,6 +8,7 @@ import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobRecord } from "../../../config/jobs/contract";
 import type { Language } from "../../../config/settings/appearance";
 import type { Message } from "../../../config/shared/messages/types";
+import { formatDecimal } from "./projection-result";
 
 type Props = {
   jobs: readonly JobRecord[];
@@ -48,7 +49,10 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
     <h3>{text({ id: "ui.jobs.history" })}</h3>
     {!jobs.length && <p className="calculation-empty">{text({ id: "ui.jobs.empty" })}</p>}
     {removalError && <p className="calculation-error" role="alert">{text(removalError)}</p>}
-    {jobs.map((job) => (<div className="calculation-history-entry" key={job.id}><button className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}><span><strong>{text({ id: `ui.jobs.kind.${job.manifest.input.kind}` })}</strong><time dateTime={job.manifest.createdAt}>{new Date(job.manifest.createdAt).toLocaleString(language)}</time></span><span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span></button>{!isActiveJob(job.state) && <button className="quiet-button calculation-history-remove" type="button" disabled={removing.includes(job.id)} onClick={() => setConfirmation(job.id)}>{text({ id: "ui.jobs.remove" })}</button>}</div>))}
+    {jobs.map((job) => {
+      const input = job.manifest.input;
+      return (<div className="calculation-history-entry" key={job.id}><button className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}><span><strong>{text({ id: `ui.jobs.kind.${job.manifest.input.kind}` })}</strong>{input.kind === "projection" && <span className="calculation-history-conditions"><span>{text({ id: "ui.jobs.initial" })}{": "}{formatDecimal(input.initial, language)}{` ${input.currency}`}</span><span>{text({ id: "ui.jobs.contribution" })}{": "}{formatDecimal(input.contribution, language)}{` ${input.currency}`}</span><span>{text({ id: "ui.jobs.monthly_rate" })}{": "}{formatDecimal(input.monthlyRate, language)}</span><span>{text({ id: "ui.jobs.months" })}{": "}{input.months}</span></span>}<time dateTime={job.manifest.createdAt}>{new Date(job.manifest.createdAt).toLocaleString(language)}</time></span>{job.state !== "completed" && <span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span>}</button>{!isActiveJob(job.state) && <button className="quiet-button calculation-history-remove" type="button" disabled={removing.includes(job.id)} onClick={() => setConfirmation(job.id)}>{text({ id: "ui.jobs.remove" })}</button>}</div>);
+    })}
     {target && <RemovalConfirmation text={text} close={() => setConfirmation(null)} confirm={() => {
       setConfirmation(null);
       remove(target.id);

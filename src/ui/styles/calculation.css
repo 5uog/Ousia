@@ -337,6 +337,16 @@
   min-width: 0;
 }
 
+.calculation-history-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px var(--settings-action-gap);
+  color: var(--mono-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 .calculation-history-row time {
   color: var(--mono-muted);
   font-size: 10px;
