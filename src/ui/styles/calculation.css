@@ -9,14 +9,6 @@
   text-align: start;
 }
 
-.job-document {
-  max-width: 100%;
-  overflow: auto;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  color: var(--mono-light-label);
-}
-
 .job-table th,
 .job-table td {
   padding: 8px;

@@ -53,13 +53,5 @@ export function JobResult({ job, language, text }: Props) {
     {input.kind === "projection" && result?.kind === "projection" && <ProjectionResult input={input} result={result} language={language} text={text} />}
     {result?.kind === "money" && <dl className="calculation-metrics"><div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.result" })}</dt><dd>{formatDecimal(result.amount, language)}<small>{result.currency}</small></dd></div></dl>}
     {result?.kind === "reference" && <dl className="calculation-input-summary"><div><dt className="contextual-help-anchor">{text({ id: "ui.jobs.expected_price" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.reference" })} /></dt><dd>{result.expectedPrice}</dd></div><div><dt>{text({ id: "ui.jobs.variance" })}</dt><dd>{result.thirdPeriodVariance}</dd></div></dl>}
-    <details className="calculation-diagnostics">
-      <summary>{text({ id: "ui.jobs.execution_info" })}</summary>
-      <h4 className="contextual-help-anchor">{text({ id: "ui.jobs.manifest" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.manifest" })} /></h4>
-      <pre className="job-document">{JSON.stringify(job.manifest, null, 2)}</pre>
-      {job.requestId && <p className="field">{text({ id: "ui.jobs.request" })}{`: ${job.requestId}`}</p>}
-      {job.artifact && <><h4>{text({ id: "ui.jobs.artifact" })}</h4><pre className="job-document">{JSON.stringify(job.artifact, null, 2)}</pre></>}
-      {result && <pre className="job-document">{JSON.stringify(result, null, 2)}</pre>}
-    </details>
   </>);
 }
