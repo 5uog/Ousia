@@ -22,6 +22,7 @@ function sourceNames(sourceRoot) {
 
 function validateSourceNames(names) {
   if (names.length === 0) throw new Error(errorText("tooling.png_to_svg.source_assets_missing"));
+
   const folded = new Set();
 
   for (const name of names) {
@@ -40,6 +41,7 @@ function validateSourceNames(names) {
 export function generateSvgAssets(sourceRoot) {
   const names = sourceNames(sourceRoot);
   validateSourceNames(names);
+
   return names.map((sourceName) => {
     const image = decodePng(readFileSync(join(sourceRoot, sourceName)));
     const mask = alphaMask(image, PNG_TO_SVG_PROFILE.alphaThreshold);

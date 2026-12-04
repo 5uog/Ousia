@@ -26,6 +26,7 @@ function verifyCoverage() {
 
 runChecks([...TYPESCRIPT_PROJECTS.map((project) => () => {
   if (CURRENT_STAGE < STAGES.desktop && project !== "tsconfig.tooling.json") return;
+
   const path = requirePath(project);
   const configuration = ts.getParsedCommandLineOfConfigFile(path, {}, {
     ...ts.sys,
@@ -33,6 +34,7 @@ runChecks([...TYPESCRIPT_PROJECTS.map((project) => () => {
       throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
     }
   });
+
   assert.ok(configuration, path);
 
   for (const file of configuration.fileNames) covered.add(relativeToProject(file));

@@ -64,6 +64,7 @@ function hasLiteralProse(node) {
   if (!node) return false;
   if (ts.isParenthesizedExpression(node)) return hasLiteralProse(node.expression);
   if (ts.isConditionalExpression(node)) return hasLiteralProse(node.whenTrue) || hasLiteralProse(node.whenFalse);
+
   if (ts.isBinaryExpression(node)) {
     if (node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) return hasLiteralProse(node.right);
     if ([ts.SyntaxKind.PlusToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(node.operatorToken.kind)) return hasLiteralProse(node.left) || hasLiteralProse(node.right);

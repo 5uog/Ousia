@@ -41,6 +41,7 @@ requirePath(DISPATCHER);
 for (const [name, steps] of Object.entries(COMMANDS)) {
   assert.equal(manifest.scripts[name], scriptDefinition(name, Object.hasOwn(GATES, name)));
   assert.ok(Array.isArray(steps) && steps.length > 0, name);
+
   for (const [command, ...args] of steps) {
     assert.ok(args.every((arg) => typeof arg === "string"), name);
     if (command === "node") requirePath(args[0]);

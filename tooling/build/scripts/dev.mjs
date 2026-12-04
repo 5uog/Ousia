@@ -31,6 +31,7 @@ if (process.argv[2] === sessionArgument) {
   for (;;) {
     const result = run(process.execPath, [script, sessionArgument, ...(restarting ? [restartArgument] : [])], { windowsHide: false }, acceptedStatuses);
     if (result.status !== exitCode) break;
+
     restarting = true;
     console.log(messages.logText("tooling.dev.rebuild", PRODUCT_NAME));
   }

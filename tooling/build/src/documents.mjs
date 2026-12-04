@@ -26,6 +26,7 @@ export async function createDocuments() {
       platform: "node",
       format: "cjs"
     });
+
     const files = readJson(BUILD_PATHS.desktopFiles);
 
     function scriptPath(file, renderer) {

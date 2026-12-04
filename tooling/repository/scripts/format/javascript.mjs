@@ -160,6 +160,7 @@ function compact(file, text) {
       const right = children[index + 1];
 
       if (list.kind !== K.SyntaxList || opening.get(left.kind) !== right.kind) continue;
+
       if (left.kind === K.OpenBraceToken && blockOwners.has(node.kind)) arrangeBlock(list, left, right);
       else if (listOwners.has(node.kind)) arrangeCollection(node, list, left, right);
     }

@@ -26,6 +26,7 @@ export async function writeExportOutput(outputPath, content, options) {
   const temporary = `${resolved}.${randomUUID()}.tmp`;
   try {
     await mkdir(dirname(resolved), { recursive: true });
+
     try {
       const handle = await open(temporary, "wx");
       try {
@@ -42,6 +43,7 @@ export async function writeExportOutput(outputPath, content, options) {
   } catch (error) {
     throw new Error(formatExportDiagnostic("tooling.export.write_failed", [resolved, error instanceof Error ? error.message : String(error)], options.language), { cause: error });
   }
+
   console.log(formatExportDiagnostic("exportWritten", [resolved], options.language));
 }
 

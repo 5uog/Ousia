@@ -38,6 +38,7 @@ try {
 
   const expected = new Map(collectFiles(["."], (path) => {
     if (shouldExcludeFile(basename(path), relativeToProject(path), policy)) return false;
+
     const value = decoded(path);
     return value === null || !containsSecret(value);
   }).map((path) => [relativeToProject(path), path]));

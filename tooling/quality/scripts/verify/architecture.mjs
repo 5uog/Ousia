@@ -60,6 +60,7 @@ function connect(file, specifier) {
 
   if (isProduct) {
     if (owner(file) === "config" && relativeToProject(target) === MANIFEST_PATH) return;
+
     assert.ok(relativeToProject(target).startsWith("src/"), `${file}: ${target}`);
     const from = owner(file),
       to = owner(target);
@@ -131,6 +132,7 @@ const reachable = new Set();
 
 function mark(file) {
   if (reachable.has(file) || !graph.has(file)) return;
+
   reachable.add(file);
 
   for (const target of graph.get(file)) mark(target);

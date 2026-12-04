@@ -8,6 +8,7 @@ import { shouldRenderAsBinaryFile } from "../../repository/src/file-policy.mjs";
 
 export function readExportSource(path, size) {
   if (shouldRenderAsBinaryFile(path, size)) return null;
+
   const bytes = readFileSync(path);
   try {
     return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);

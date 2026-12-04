@@ -58,6 +58,7 @@ function parseLanguageOptions(argv, inherited = process.env[LANGUAGE_ENVIRONMENT
     });
     language = DEFAULT_LANGUAGE;
   }
+
   return { args, language, errors };
 }
 

@@ -66,6 +66,7 @@ function runStep(step, directory, forwarded, aggregate, showOutput) {
       if (stdout !== undefined) copyOutput(stdout, fd, exitCode === 0);
     } finally {
       closeSync(fd);
+
       if (stdout !== undefined) {
         closeSync(stdout);
         rmSync(stdoutPath, { force: true });

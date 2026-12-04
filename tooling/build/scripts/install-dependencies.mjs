@@ -16,6 +16,7 @@ try {
   const { engines } = readJson(MANIFEST_PATH);
   const npm = npmCommand(["--version"], { encoding: "utf8", stdio: "pipe" }).stdout.trim();
   if (process.versions.node !== engines.node || npm !== engines.npm) throw new Error(messages.errorText("tooling.requirement", `Node ${engines.node} / npm ${engines.npm}`));
+
   npmCommand(["ci", "--include=dev"]);
 } catch (error) {
   console.error(messages.errorText("tooling.dependencies.install_failed", PRODUCT_NAME, error instanceof Error ? error.message : String(error)));

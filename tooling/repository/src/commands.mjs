@@ -32,6 +32,7 @@ export function reportRepositoryCommand(name) {
 function cliPath(name) {
   const { devDependencies } = readJson(MANIFEST_PATH);
   if (!Object.hasOwn(devDependencies, name)) throw new Error(messages.errorText("tooling.invalid", name));
+
   const directory = join(DEPENDENCY_DIRECTORY, name);
   const manifest = readJson(join(directory, "package.json"));
   const bin = typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.[name];
@@ -57,6 +58,7 @@ export class CommandLaunchError extends Error {
  */
 export function executeCommand(name, forwarded = [], options = {}, skipDependencyCheck = false, onCommand = () => {}, ancestors = []) {
   if (!Object.hasOwn(COMMANDS, name) || ancestors.includes(name)) throw new Error(messages.errorText("tooling.invalid", name));
+
   const steps = COMMANDS[name];
   for (let index = 0; index < steps.length; index += 1) {
     const [command, ...args] = steps[index];
@@ -82,6 +84,7 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
     if (result.error || result.status === null) throw new CommandLaunchError(command, result);
     if (result.status !== 0) return result.status;
   }
+
   return 0;
 }
 
@@ -94,6 +97,7 @@ export function runRepositoryCommand(name, quality = false) {
     if (result.status !== 0) throw new Error(messages.errorText("tooling.command", name, result.status));
     return;
   }
+
   const status = executeCommand(name);
   if (status !== 0) throw new Error(messages.errorText("tooling.command", name, status));
 }

@@ -24,6 +24,7 @@ export function compilerInvocation(command, options, platform = process.platform
   assert.ok(statSync(executable).isFile(), executable);
 
   const env = Object.fromEntries(Object.entries(options?.env ?? process.env).filter(([name]) => name.toUpperCase() !== "NSISDIR"));
+
   return {
     command: executable,
     options: {

@@ -55,6 +55,7 @@ export function scanExportFiles(root, targetDirectory, options) {
         const text = readExportSource(absolutePath, stat.size);
         const binary = text === null;
         if (text !== null && containsSecret(text)) continue;
+
         files.push(Object.freeze({ absolutePath, relativePath, sizeBytes: stat.size, binary, text }));
       } catch (error) {
         if (options.failOnUnreadable) throw new Error(formatExportDiagnostic("tooling.export.read_file", [absolutePath, error instanceof Error ? error.message : String(error)], options.language), { cause: error });

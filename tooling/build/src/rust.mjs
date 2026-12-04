@@ -21,6 +21,7 @@ export function cargoMetadata(options = []) {
     stdio: ["ignore", "pipe", "inherit"],
     maxBuffer: WORKER_LAYOUT.metadataMaxBufferBytes
   });
+
   return JSON.parse(result.stdout);
 }
 

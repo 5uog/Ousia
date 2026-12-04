@@ -26,6 +26,7 @@ export function electronExecutable() {
     const manifest = readJson("node_modules/electron/package.json");
     const bin = manifest.bin?.["install-electron"];
     if (typeof bin !== "string") throw new Error(messages.errorText("tooling.requirement", "electron install-electron"));
+
     run(process.execPath, [requirePath(`node_modules/electron/${bin}`)]);
   }
   if (!installed()) throw new Error(messages.errorText("tooling.requirement", "electron executable"));

@@ -76,6 +76,7 @@ function posixProcesses() {
   }
 
   const root = BUILD_PROCESS_POLICY.linuxInventory;
+
   return readdirSync(root).filter((entry) => /^\d+$/u.test(entry)).flatMap((entry) => {
     try {
       return [readlinkSync(join(root, entry, "exe"))];
@@ -98,6 +99,7 @@ function activeApplication() {
  */
 export function dependencyExecutables(executables, roots, platform) {
   const path = platform === "win32" ? win32 : posix;
+
   return [...new Set(executables.filter((executable) => roots.some((root) => {
     const relative = path.relative(root, executable);
     return relative !== "" && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
@@ -124,6 +126,7 @@ export function requireBuildIdle() {
 
 export function requireDependencyIdle() {
   requireBuildIdle();
+
   try {
     const executables = process.platform === "win32" ? windowsProcesses().flatMap(({ ExecutablePath }) => typeof ExecutablePath === "string" && ExecutablePath ? [ExecutablePath] : []) : posixProcesses();
     const active = dependencyExecutables(executables, pathAliases(absolute(DEPENDENCY_DIRECTORY)), process.platform);

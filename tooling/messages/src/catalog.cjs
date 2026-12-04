@@ -27,6 +27,7 @@ function formatMessage(catalog, key, values) {
 function createMessageCatalog({ errors, logs }) {
   const ERROR_TEXT = freezeCatalog(errors);
   const LOG_TEXT = freezeCatalog(logs);
+
   return {
     ERROR_TEXT,
     LOG_TEXT,
