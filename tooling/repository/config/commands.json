@@ -78,7 +78,8 @@
     ["node", "tooling/quality/scripts/run.mjs", "verify"]
   ],
   "verify:package": [
-    ["node", "tooling/quality/scripts/verify/package.mjs"]
+    ["node", "tooling/quality/scripts/verify/package.mjs"],
+    ["node", "test/quality-gate.test.mjs"]
   ],
   "verify:dependencies": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
