@@ -25,6 +25,9 @@ export function JobsPage({ revision, language, text }: {
   const submitting = useRef(false);
   const cancelLock = useRef(new Set<string>());
   const [cancelling, setCancelling] = useState<readonly string[]>([]);
+  const [removalError, setRemovalError] = useState<Message | null>(null);
+  const removalLock = useRef(new Set<string>());
+  const [removing, setRemoving] = useState<readonly string[]>([]);
   const [error, setError] = useState<Message | null>(null);
   const [loadError, setLoadError] = useState<Message | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,7 +38,7 @@ export function JobsPage({ revision, language, text }: {
       if (!active) return;
       if (result.ok) {
         setJobs(result.value);
-        setSelection((current) => current ?? result.value[0]?.id ?? null);
+        setSelection((current) => result.value.some((job) => job.id === current) ? current : result.value[0]?.id ?? null);
         setLoadError(null);
       } else setLoadError(result.error);
     }).catch(() => {
@@ -87,6 +90,23 @@ export function JobsPage({ revision, language, text }: {
       setCancelling([...cancelLock.current]);
     }
   }
+  async function remove(id: string) {
+    if (removalLock.current.has(id)) return;
+    removalLock.current.add(id);
+    setRemoving([...removalLock.current]);
+    setRemovalError(null);
+    try {
+      const result = await desktop.jobRemove(id);
+      if (!result.ok) setRemovalError(result.error);
+      else setJobs((current) => current.filter((job) => job.id !== id));
+    } catch {
+      setRemovalError({ id: "error.request.failed" });
+    } finally {
+      removalLock.current.delete(id);
+      setRemoving([...removalLock.current]);
+      setReload((value) => value + 1);
+    }
+  }
   return (<section className="tab-panel application-panel" data-panel="jobs">
     <div className="settings-form">
       <div className="settings-section calculation-layout">
@@ -99,7 +119,7 @@ export function JobsPage({ revision, language, text }: {
         </section>
       </div>
       {loadError && <section className="settings-section calculation-error" role="alert"><p>{text(loadError)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></section>}
-      {!loading && <JobHistory jobs={jobs} selected={selection} language={language} text={text} select={setSelection} />}
+      {!loading && <JobHistory jobs={jobs} selected={selection} language={language} text={text} select={setSelection} removing={removing} removalError={removalError} remove={(id) => void remove(id)} />}
     </div>
   </section>);
 }

@@ -74,6 +74,8 @@
   "ui.jobs.currency": "Currency",
   "ui.jobs.scale": "Decimal places",
   "ui.jobs.submit": "Submit calculation",
+  "ui.jobs.remove": "Delete",
+  "ui.jobs.remove_confirm": "Delete this calculation and its saved result?",
   "ui.jobs.history": "Calculation history",
   "ui.jobs.empty": "No calculation history",
   "ui.jobs.created": "Created (UTC)",

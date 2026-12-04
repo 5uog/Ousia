@@ -294,6 +294,23 @@
   text-align: end;
 }
 
+.calculation-history-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+}
+
+.calculation-history-entry > .calculation-history-row:only-child {
+  grid-column: 1 / -1;
+}
+
+.calculation-history-entry > .calculation-history-remove {
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .calculation-history-row {
   min-width: 0;
   border: 0;
