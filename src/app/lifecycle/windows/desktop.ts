@@ -6,18 +6,19 @@
 import { app, BrowserWindow, Menu } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../config/app/paths";
-import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
-import { translate } from "../../config/shared/messages/catalog";
-import { COMPOSITOR_SETTLE, SPLASH, WINDOW } from "../../config/app/window";
-import { ApplicationFailure } from "../../config/shared/messages/failure";
-import type { Application } from "../startup/composition";
-import { registerIpc } from "../ipc/register";
-import { createTray } from "./tray";
+import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
+import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
+import { translate } from "../../../config/shared/messages/catalog";
+import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_SECURITY } from "../../../config/app/window";
+import { ApplicationFailure } from "../../../config/shared/messages/failure";
+import type { Application } from "../../startup/composition";
+import { registerIpc } from "../../ipc/register";
+import { createTray } from "../tray";
 import { deferredSignal, waitForStartup } from "./readiness";
 import { showSplash } from "./splash";
 import type { StartupSplash } from "./splash";
-import { defaultApplicationIcon } from "./application-icons";
+import { defaultApplicationIcon } from "../../icons/native-image";
+import { protectWindow } from "./security";
 import { delay, fade } from "./animation";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, initialSplash?: StartupSplash) {
@@ -75,7 +76,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       show: false,
       opacity: 0,
       skipTaskbar: true,
-      webPreferences: { preload: join(__dirname, APP_FILES.preload), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false }
+      webPreferences: { preload: join(__dirname, APP_FILES.preload), ...WINDOW_SECURITY }
     });
     current = window;
     let ready = false;
@@ -101,10 +102,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     window.on("hide", updateVisibility);
     window.on("minimize", updateVisibility);
     window.on("restore", updateVisibility);
-    window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-    window.webContents.on("will-navigate", (event) => event.preventDefault());
-    window.webContents.on("will-redirect", (event) => event.preventDefault());
-    window.webContents.on("will-attach-webview", (event) => event.preventDefault());
+    protectWindow(window);
     window.webContents.on("render-process-gone", (_event, details) => {
       if (quitting) return;
       const diagnostic = JSON.stringify(details);

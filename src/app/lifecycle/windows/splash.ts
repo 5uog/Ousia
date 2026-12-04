@@ -3,16 +3,17 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ApplicationFailure } from "../../config/shared/messages/failure";
+import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import { BrowserWindow, ipcMain, screen } from "electron";
 import type { IpcMainEvent, NativeImage } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { APP_FILES } from "../../config/app/paths";
-import { SPLASH } from "../../config/app/window";
-import { SPLASH_DURATION } from "../../config/settings/appearance";
-import { SPLASH_IPC } from "../../config/ipc/channels";
-import { trustedSender } from "../ipc/sender";
+import { APP_FILES } from "../../../config/app/paths";
+import { SPLASH, SPLASH_WINDOW, WINDOW_SECURITY } from "../../../config/app/window";
+import { SPLASH_DURATION } from "../../../config/settings/appearance";
+import { SPLASH_IPC } from "../../../config/ipc/channels";
+import { trustedSender } from "../../ipc/sender";
+import { protectWindow } from "./security";
 import { delay, fade } from "./animation";
 import { deferredSignal, waitForStartup } from "./readiness";
 
@@ -30,26 +31,12 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number): Pro
     x: Math.round(bounds.x + (bounds.width - SPLASH.size) / 2),
     y: Math.round(bounds.y + (bounds.height - SPLASH.size) / 2),
     show: false,
-    frame: false,
-    transparent: true,
-    backgroundColor: "#00000000",
-    hasShadow: false,
-    resizable: false,
-    movable: false,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    skipTaskbar: true,
-    focusable: false,
-    alwaysOnTop: true,
-    webPreferences: { preload: join(__dirname, APP_FILES.splashPreload), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false }
+    ...SPLASH_WINDOW,
+    webPreferences: { preload: join(__dirname, APP_FILES.splashPreload), ...WINDOW_SECURITY }
   });
 
   window.setOpacity(0);
-  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-  window.webContents.on("will-navigate", (event) => event.preventDefault());
-  window.webContents.on("will-redirect", (event) => event.preventDefault());
-  window.webContents.on("will-attach-webview", (event) => event.preventDefault());
+  protectWindow(window);
 
   const file = join(__dirname, APP_FILES.splash);
   const url = pathToFileURL(file).href;

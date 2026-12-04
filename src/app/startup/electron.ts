@@ -15,10 +15,10 @@ import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/ap
 import { translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import { createApplication } from "./composition";
-import { startDesktop } from "../lifecycle/desktop";
-import { defaultApplicationIcon, decodePng } from "../lifecycle/application-icons";
-import { showSplash } from "../lifecycle/splash";
-import type { StartupSplash } from "../lifecycle/splash";
+import { startDesktop } from "../lifecycle/windows/desktop";
+import { defaultApplicationIcon, decodePng } from "../icons/native-image";
+import { showSplash } from "../lifecycle/windows/splash";
+import type { StartupSplash } from "../lifecycle/windows/splash";
 
 let language = DEFAULT_APPEARANCE.language;
 let application: ReturnType<typeof createApplication> | undefined;
