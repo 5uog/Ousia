@@ -1,23 +1,30 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-mod protocol;
 mod operations;
 mod projection;
+mod protocol;
 
-use std::io::{self, BufRead, Read, Write};
 use protocol::{MAX_FRAME, VERSION, decode, encode, valid_id};
+use std::io::{self, BufRead, Read, Write};
 
 fn main() -> io::Result<()> {
   let mut input = String::new();
-  io::stdin().lock().take(MAX_FRAME + 1).read_line(&mut input)?;
+  io::stdin()
+    .lock()
+    .take(MAX_FRAME + 1)
+    .read_line(&mut input)?;
   let stdout = io::stdout();
   let mut output = stdout.lock();
   let mut send = |fields: &[&str]| -> io::Result<()> {
     writeln!(output, "{}", encode(fields))?;
     output.flush()
   };
-  let request = if input.len() as u64 <= MAX_FRAME && input.ends_with('\n') { decode(&input) } else { None };
+  let request = if input.len() as u64 <= MAX_FRAME && input.ends_with('\n') {
+    decode(&input)
+  } else {
+    None
+  };
   let Some(fields) = request else {
     return send(&[VERSION, "", "error", "malformed"]);
   };
@@ -29,7 +36,15 @@ fn main() -> io::Result<()> {
   }
   let is_projection = fields.get(2).copied() == Some("projection");
   let mut progress = |processed: u32, total: u32| {
-    send(&[VERSION, id, "progress", &processed.to_string(), &total.to_string(), "calculation"]).map_err(|_| "reference_mismatch")
+    send(&[
+      VERSION,
+      id,
+      "progress",
+      &processed.to_string(),
+      &total.to_string(),
+      "calculation",
+    ])
+    .map_err(|_| "reference_mismatch")
   };
   let calculation = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
     if is_projection {

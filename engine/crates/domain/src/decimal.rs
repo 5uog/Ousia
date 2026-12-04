@@ -60,7 +60,10 @@ impl Decimal {
 
   pub fn checked_sub(self, other: Self) -> Result<Self, DecimalError> {
     let scale = self.scale.max(other.scale);
-    let coefficient = self.rescale(scale)?.checked_sub(other.rescale(scale)?).ok_or(DecimalError::Overflow)?;
+    let coefficient = self
+      .rescale(scale)?
+      .checked_sub(other.rescale(scale)?)
+      .ok_or(DecimalError::Overflow)?;
     Self::new(coefficient, scale)
   }
 
@@ -69,7 +72,8 @@ impl Decimal {
   }
 
   fn rescale(self, scale: u32) -> Result<i128, DecimalError> {
-    self.coefficient
+    self
+      .coefficient
       .checked_mul(power(scale - self.scale)?)
       .ok_or(DecimalError::Overflow)
   }
@@ -83,14 +87,24 @@ impl Decimal {
     Self::new(coefficient, scale)
   }
 
-  pub fn checked_mul(self, other: Self, scale: u32, rounding: Rounding) -> Result<Self, DecimalError> {
+  pub fn checked_mul(
+    self,
+    other: Self,
+    scale: u32,
+    rounding: Rounding,
+  ) -> Result<Self, DecimalError> {
     if scale > MAX_SCALE {
       return Err(DecimalError::Invalid);
     }
-    let coefficient = self.coefficient.checked_mul(other.coefficient).ok_or(DecimalError::Overflow)?;
+    let coefficient = self
+      .coefficient
+      .checked_mul(other.coefficient)
+      .ok_or(DecimalError::Overflow)?;
     let source_scale = self.scale + other.scale;
     let result = if scale >= source_scale {
-      coefficient.checked_mul(power(scale - source_scale)?).ok_or(DecimalError::Overflow)?
+      coefficient
+        .checked_mul(power(scale - source_scale)?)
+        .ok_or(DecimalError::Overflow)?
     } else {
       let divisor = power(source_scale - scale)?;
       let quotient = coefficient / divisor;
@@ -99,7 +113,12 @@ impl Decimal {
         Rounding::TowardZero => 0,
         Rounding::Floor if remainder < 0 => -1,
         Rounding::Ceiling if remainder > 0 => 1,
-        Rounding::HalfEven if remainder.abs() > divisor / 2 || (remainder.abs() == divisor / 2 && quotient % 2 != 0) => coefficient.signum(),
+        Rounding::HalfEven
+          if remainder.abs() > divisor / 2
+            || (remainder.abs() == divisor / 2 && quotient % 2 != 0) =>
+        {
+          coefficient.signum()
+        }
         _ => 0,
       };
       quotient.checked_add(step).ok_or(DecimalError::Overflow)?
@@ -136,10 +155,21 @@ impl FromStr for Decimal {
   fn from_str(value: &str) -> Result<Self, Self::Err> {
     let unsigned = value.strip_prefix('-').unwrap_or(value);
     let (whole, fraction) = unsigned.split_once('.').unwrap_or((unsigned, ""));
-    if whole.is_empty() || (whole.len() > 1 && whole.starts_with('0')) || !whole.bytes().all(|c| c.is_ascii_digit()) || !fraction.bytes().all(|c| c.is_ascii_digit()) || (unsigned.contains('.') && fraction.is_empty()) || fraction.len() > MAX_SCALE as usize {
+    if whole.is_empty()
+      || (whole.len() > 1 && whole.starts_with('0'))
+      || !whole.bytes().all(|c| c.is_ascii_digit())
+      || !fraction.bytes().all(|c| c.is_ascii_digit())
+      || (unsigned.contains('.') && fraction.is_empty())
+      || fraction.len() > MAX_SCALE as usize
+    {
       return Err(DecimalError::Invalid);
     }
-    let signed = format!("{}{}{}", if value.starts_with('-') { "-" } else { "" }, whole, fraction);
+    let signed = format!(
+      "{}{}{}",
+      if value.starts_with('-') { "-" } else { "" },
+      whole,
+      fraction
+    );
     let coefficient = signed.parse::<i128>().map_err(|_| DecimalError::Overflow)?;
     Self::new(coefficient, fraction.len() as u32)
   }
@@ -155,6 +185,12 @@ impl fmt::Display for Decimal {
       return write!(formatter, "{digits}");
     }
     let divisor = 10_u128.pow(self.scale);
-    write!(formatter, "{}.{:0width$}", digits / divisor, digits % divisor, width = self.scale as usize)
+    write!(
+      formatter,
+      "{}.{:0width$}",
+      digits / divisor,
+      digits % divisor,
+      width = self.scale as usize
+    )
   }
 }

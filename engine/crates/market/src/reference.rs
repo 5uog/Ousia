@@ -77,7 +77,12 @@ fn verify_mixture() {
 }
 
 pub fn expected_price(initial: f64, mean: f64, variance: f64) -> Option<f64> {
-  if !initial.is_finite() || initial <= 0.0 || !mean.is_finite() || !variance.is_finite() || variance < 0.0 {
+  if !initial.is_finite()
+    || initial <= 0.0
+    || !mean.is_finite()
+    || !variance.is_finite()
+    || variance < 0.0
+  {
     return None;
   }
   let result = initial * (mean + variance / 2.0).exp();
@@ -86,7 +91,16 @@ pub fn expected_price(initial: f64, mean: f64, variance: f64) -> Option<f64> {
 
 pub fn garch_expected(omega: f64, alpha: f64, beta: f64, initial: f64, period: u32) -> Option<f64> {
   let persistence = alpha + beta;
-  if ![omega, alpha, beta, initial].iter().all(|value| value.is_finite()) || omega <= 0.0 || alpha < 0.0 || beta < 0.0 || persistence >= 1.0 || initial <= 0.0 || period == 0 {
+  if ![omega, alpha, beta, initial]
+    .iter()
+    .all(|value| value.is_finite())
+    || omega <= 0.0
+    || alpha < 0.0
+    || beta < 0.0
+    || persistence >= 1.0
+    || initial <= 0.0
+    || period == 0
+  {
     return None;
   }
   let long_run = omega / (1.0 - persistence);
@@ -95,7 +109,10 @@ pub fn garch_expected(omega: f64, alpha: f64, beta: f64, initial: f64, period: u
 }
 
 pub fn verify() {
-  close(expected_price(100.0, 0.04, 0.04).unwrap(), 106.18365465453596);
+  close(
+    expected_price(100.0, 0.04, 0.04).unwrap(),
+    106.18365465453596,
+  );
   assert!(expected_price(100.0, 0.04, -0.04).is_none());
   assert!(garch_expected(0.01, 0.2, 0.8, 0.25, 2).is_none());
   close(garch_expected(0.01, 0.1, 0.8, 0.25, 2).unwrap(), 0.235);

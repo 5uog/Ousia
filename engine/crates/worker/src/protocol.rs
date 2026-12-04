@@ -7,7 +7,9 @@ pub const MAX_FRAME: u64 = 131072;
 // The wire grammar is a JSON array of canonical ASCII strings. All tokens are
 // identifiers or decimal literals, so escaping and arbitrary JSON objects are excluded.
 fn token(value: &str) -> bool {
-  value.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'+'))
+  value
+    .bytes()
+    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'+'))
 }
 
 pub fn decode(input: &str) -> Option<Vec<&str>> {
@@ -33,11 +35,23 @@ pub fn decode(input: &str) -> Option<Vec<&str>> {
 
 pub fn encode(fields: &[&str]) -> String {
   debug_assert!(fields.iter().all(|field| token(field)));
-  format!("[{}]", fields.iter().map(|field| format!("\"{field}\"")).collect::<Vec<_>>().join(","))
+  format!(
+    "[{}]",
+    fields
+      .iter()
+      .map(|field| format!("\"{field}\""))
+      .collect::<Vec<_>>()
+      .join(",")
+  )
 }
 
 pub fn valid_id(id: &str) -> bool {
-  id.len() == 36 && id.bytes().enumerate().all(|(index, byte)| {
-    if [8, 13, 18, 23].contains(&index) { byte == b'-' } else { byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase() }
-  })
+  id.len() == 36
+    && id.bytes().enumerate().all(|(index, byte)| {
+      if [8, 13, 18, 23].contains(&index) {
+        byte == b'-'
+      } else {
+        byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()
+      }
+    })
 }

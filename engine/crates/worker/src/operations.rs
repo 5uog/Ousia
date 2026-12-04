@@ -11,13 +11,19 @@ fn money(currency: &str, amount: &str) -> Result<Money, &'static str> {
 }
 
 fn result(value: Money) -> Vec<String> {
-  vec!["money".into(), value.currency.code().into(), value.amount.to_string()]
+  vec![
+    "money".into(),
+    value.currency.code().into(),
+    value.amount.to_string(),
+  ]
 }
 
 pub fn calculate(fields: &[&str]) -> Result<Vec<String>, &'static str> {
   match fields {
     ["add", currency, amount, other_currency, other_amount] => {
-      let value = money(currency, amount)?.checked_add(&money(other_currency, other_amount)?).map_err(|error| error.code())?;
+      let value = money(currency, amount)?
+        .checked_add(&money(other_currency, other_amount)?)
+        .map_err(|error| error.code())?;
       Ok(result(value))
     }
     ["multiply", currency, amount, quantity, scale, mode] => {
@@ -29,15 +35,25 @@ pub fn calculate(fields: &[&str]) -> Result<Vec<String>, &'static str> {
         "ceiling" => Rounding::Ceiling,
         _ => return Err("invalid_decimal"),
       };
-      let quantity = Quantity::new("reference".into(), quantity.parse::<Decimal>().map_err(|error| error.code())?).map_err(|error| error.code())?;
-      let value = money(currency, amount)?.price_times(&quantity, scale, rounding).map_err(|error| error.code())?;
+      let quantity = Quantity::new(
+        "reference".into(),
+        quantity.parse::<Decimal>().map_err(|error| error.code())?,
+      )
+      .map_err(|error| error.code())?;
+      let value = money(currency, amount)?
+        .price_times(&quantity, scale, rounding)
+        .map_err(|error| error.code())?;
       Ok(result(value))
     }
     ["reference"] => {
       ousia_market::verify();
       let expected = ousia_market::expected_price(100.0, 0.04, 0.04).ok_or("non_finite")?;
       let variance = ousia_market::garch_expected(0.01, 0.1, 0.8, 0.25, 3).ok_or("non_finite")?;
-      Ok(vec!["reference".into(), expected.to_string(), variance.to_string()])
+      Ok(vec![
+        "reference".into(),
+        expected.to_string(),
+        variance.to_string(),
+      ])
     }
     _ => Err("unknown_operation"),
   }

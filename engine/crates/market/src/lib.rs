@@ -4,5 +4,7 @@
 mod contract;
 mod reference;
 
-pub use contract::{CalculationDiagnostic, FittedModel, MarketObservation, MarketPath, ModelSpec, StateVariable};
+pub use contract::{
+  CalculationDiagnostic, FittedModel, MarketObservation, MarketPath, ModelSpec, StateVariable,
+};
 pub use reference::{expected_price, garch_expected, verify};
