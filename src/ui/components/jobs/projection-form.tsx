@@ -7,6 +7,7 @@ import { useState } from "react";
 import { PROJECTION } from "../../../config/runtime/contract";
 import type { CalculationInput, ProjectionInput } from "../../../config/runtime/contract";
 import type { Message } from "../../../config/shared/messages/types";
+import { PROJECTION_DEFAULT_MONTHLY_RATE } from "../../../config/ui/projection";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { ContextualHelp } from "../contextual-help";
 
@@ -20,7 +21,7 @@ export function ProjectionForm({ text, busy, restored, submit }: Props) {
   const [currency, setCurrency] = useState(restored?.currency ?? "JPY");
   const [initial, setInitial] = useState(restored?.initial ?? "0");
   const [contribution, setContribution] = useState(restored?.contribution ?? "0");
-  const [monthlyRate, setMonthlyRate] = useState(restored?.monthlyRate ?? "");
+  const [monthlyRate, setMonthlyRate] = useState(restored?.monthlyRate ?? PROJECTION_DEFAULT_MONTHLY_RATE);
   const [months, setMonths] = useState(restored ? String(restored.months) : "360");
   const [scale, setScale] = useState(restored ? String(restored.scale) : "0");
   const fields = [
