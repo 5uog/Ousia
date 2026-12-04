@@ -137,7 +137,10 @@ export function App() {
   if (!snapshot) return (<main className="initial-loading"><section className="settings-section"><p role="status">{text(state.error ?? { id: "ui.loading" })}</p>{state.error && (<button className="quiet-button" type="button" onClick={state.retry}>{text({ id: "ui.retry" })}</button>)}</section></main>);
   return (<>
     <header className="topbar"><div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2></div>
-      {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={() => logView.clear(snapshot.logRevision)} exportLogs={() => void exportLogs()} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{`v${snapshot.version}`}</span>)}
+      {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={() => logView.clear(snapshot.logRevision)} exportLogs={() => void exportLogs()} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({
+        id: "ui.version.short",
+        params: { version: snapshot.version }
+      })}</span>)}
     </header>
     <div className="app-shell">
       <Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} page={page} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />

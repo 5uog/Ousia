@@ -4,6 +4,7 @@
  */
 
 import { useId, useState } from "react";
+import { PROJECTION_CHART } from "../../../config/ui/projection";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
 import type { Language } from "../../../config/settings/appearance";
 import type { Message } from "../../../config/shared/messages/types";
@@ -27,9 +28,9 @@ export function EmptyProjectionResult({ loading, text }: {
 }) {
   return (<>
     <dl className="calculation-metrics">
-      <div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.final_balance" })}</dt><dd>{"—"}</dd></div>
-      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.principal" })}</dt><dd>{"—"}</dd></div>
-      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.gain" })}</dt><dd>{"—"}</dd></div>
+      <div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.final_balance" })}</dt><dd>{text({ id: "ui.jobs.unavailable_value" })}</dd></div>
+      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.principal" })}</dt><dd>{text({ id: "ui.jobs.unavailable_value" })}</dd></div>
+      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.gain" })}</dt><dd>{text({ id: "ui.jobs.unavailable_value" })}</dd></div>
     </dl>
     <div className="calculation-empty-plot"><p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p></div>
   </>);
@@ -60,13 +61,17 @@ export function ProjectionResult({ input, result, language, text }: Props) {
   const [pinned, setPinned] = useState<number | null>(null);
   const tooltip = useId();
   const final = result.points.at(-1);
+
   if (!final) return null;
 
   const assetValues = result.points.map((point) => Number(point.amount));
   const principalValues = result.points.map((point) => Number(input.initial) + Number(input.contribution) * point.month);
   const maximum = Math.max(...assetValues, ...principalValues) || 1;
-  const plot = (values: readonly number[]) => result.points.map((point, index) => `${point.month / input.months * 1000},${210 - (values[index] ?? 0) / maximum * 200}`).join(" ");
-  const tick = new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: 1 }).format(maximum);
+  const chartX = (month: number) => month / input.months * PROJECTION_CHART.width;
+  const chartY = (amount: number) => PROJECTION_CHART.bottom - amount / maximum * PROJECTION_CHART.plotHeight;
+  const plot = (values: readonly number[]) => result.points.map((point, index) => `${chartX(point.month)},${chartY(values[index] ?? 0)}`).join(" ");
+  const tick = new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: PROJECTION_CHART.tickPrecision }).format(maximum);
+
   const selected = pinned ?? active;
   const point = selected === null ? undefined : result.points[selected];
   const position = point ? point.month / input.months * 100 : 0;
@@ -114,15 +119,15 @@ export function ProjectionResult({ input, result, language, text }: Props) {
             if (pinned !== null) setPinned(next);
           }
         }}>
-          <svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
-            <path className="calculation-gridlines" d="M0 10H1000 M0 110H1000 M0 210H1000" vectorEffect="non-scaling-stroke" />
+          <svg viewBox={`0 0 ${PROJECTION_CHART.width} ${PROJECTION_CHART.height}`} preserveAspectRatio="none" aria-hidden="true">
+            <path className="calculation-gridlines" d={[PROJECTION_CHART.top, PROJECTION_CHART.midpoint, PROJECTION_CHART.bottom].map((y) => `M0 ${y}H${PROJECTION_CHART.width}`).join(" ")} vectorEffect="non-scaling-stroke" />
             <polyline className="calculation-principal-line" points={plot(principalValues)} vectorEffect="non-scaling-stroke" />
             <polyline className="calculation-balance-line" points={plot(assetValues)} vectorEffect="non-scaling-stroke" />
-            {point && <line className="calculation-crosshair" x1={position * 10} x2={position * 10} y1={10} y2={210} vectorEffect="non-scaling-stroke" />}
+            {point && <line className="calculation-crosshair" x1={chartX(point.month)} x2={chartX(point.month)} y1={PROJECTION_CHART.top} y2={PROJECTION_CHART.bottom} vectorEffect="non-scaling-stroke" />}
           </svg>
           {point && <>
-            <span className="calculation-point-marker" aria-hidden="true" style={{ left: `${position}%`, top: `${(210 - Number(point.amount) / maximum * 200) / 220 * 100}%` }} />
-            <div className="calculation-chart-tooltip" id={tooltip} role="tooltip" data-side={position < 50 ? "end" : "start"}>
+            <span className="calculation-point-marker" aria-hidden="true" style={{ left: `${position}%`, top: `${chartY(Number(point.amount)) / PROJECTION_CHART.height * 100}%` }} />
+            <div className="calculation-chart-tooltip" id={tooltip} role="tooltip" data-side={point.month < input.months / 2 ? "end" : "start"}>
               <strong>{text({ id: "ui.jobs.elapsed_months" })}{": "}{point.month}</strong>
               <span>{text({ id: "ui.jobs.balance" })}{": "}{formatDecimal(point.amount, language)}{` ${result.currency}`}</span>
               <span>{text({ id: "ui.jobs.principal" })}{": "}{formatDecimal(principalAt(input, point.month), language)}{` ${result.currency}`}</span>

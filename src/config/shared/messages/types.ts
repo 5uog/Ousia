@@ -9,6 +9,17 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "ui.version.short": {
+    version: string
+  };
+  "ui.jobs.help.rate": {
+    minimumRate: string;
+    annualRate: string
+  };
+  "ui.jobs.help.months": {
+    minimum: string;
+    maximum: string
+  };
   "ui.icon.gif_frame": {
     frame: number;
     count: number

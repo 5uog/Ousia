@@ -6,50 +6,60 @@
 import { useState } from "react";
 import { PROJECTION } from "../../../config/runtime/contract";
 import type { CalculationInput, ProjectionInput } from "../../../config/runtime/contract";
+import type { Language } from "../../../config/settings/appearance";
 import type { Message } from "../../../config/shared/messages/types";
-import { PROJECTION_DEFAULT_MONTHLY_RATE } from "../../../config/ui/projection";
+import { PROJECTION_DEFAULT_MONTHLY_RATE, PROJECTION_DEFAULTS, INVALID_PROJECTION_INTEGER, DEFAULT_ANNUAL_RETURN, PERCENT_FACTOR } from "../../../config/ui/projection";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { ContextualHelp } from "../contextual-help";
 
 type Props = {
   text: (message: Message) => string;
+  language: Language;
   busy: boolean;
   restored: ProjectionInput | undefined;
   submit: (input: CalculationInput) => Promise<void>
 };
 
-export function ProjectionForm({ text, busy, restored, submit }: Props) {
-  const [currency, setCurrency] = useState(restored?.currency ?? "JPY");
-  const [initial, setInitial] = useState(restored?.initial ?? "0");
-  const [contribution, setContribution] = useState(restored?.contribution ?? "0");
+export function ProjectionForm({ text, language, busy, restored, submit }: Props) {
+  const [currency, setCurrency] = useState(restored?.currency ?? PROJECTION_DEFAULTS.currency);
+  const [initial, setInitial] = useState(restored?.initial ?? PROJECTION_DEFAULTS.initial);
+  const [contribution, setContribution] = useState(restored?.contribution ?? PROJECTION_DEFAULTS.contribution);
   const [monthlyRate, setMonthlyRate] = useState(restored?.monthlyRate ?? PROJECTION_DEFAULT_MONTHLY_RATE);
-  const [months, setMonths] = useState(restored ? String(restored.months) : "360");
-  const [scale, setScale] = useState(restored ? String(restored.scale) : "0");
+  const [months, setMonths] = useState(String(restored?.months ?? PROJECTION_DEFAULTS.months));
+  const [scale, setScale] = useState(String(restored?.scale ?? PROJECTION_DEFAULTS.scale));
+
   const fields = [
     { id: UI_TARGETS.jobs, label: "ui.jobs.initial", value: initial, change: setInitial },
-    { id: "projectionContribution", label: "ui.jobs.contribution", value: contribution, change: setContribution },
-    { id: "projectionRate", label: "ui.jobs.monthly_rate", value: monthlyRate, change: setMonthlyRate, help: "ui.jobs.help.rate" },
-    { id: "projectionMonths", label: "ui.jobs.months", value: months, change: setMonths, help: "ui.jobs.help.months" },
+    { id: UI_TARGETS.projectionContribution, label: "ui.jobs.contribution", value: contribution, change: setContribution },
+    { id: UI_TARGETS.projectionRate, label: "ui.jobs.monthly_rate", value: monthlyRate, change: setMonthlyRate, help: text({
+      id: "ui.jobs.help.rate",
+      params: { minimumRate: `−${-PROJECTION.minimumRatePercent}`, annualRate: String(DEFAULT_ANNUAL_RETURN * PERCENT_FACTOR) }
+    }) },
+    { id: UI_TARGETS.projectionMonths, label: "ui.jobs.months", value: months, change: setMonths, help: text({
+      id: "ui.jobs.help.months",
+      params: { minimum: String(PROJECTION.minimumMonths), maximum: new Intl.NumberFormat(language).format(PROJECTION.maximumMonths) }
+    }) },
     {
-      id: "projectionCurrency",
+      id: UI_TARGETS.projectionCurrency,
       label: "ui.jobs.currency",
       value: currency,
       change: (value: string) => setCurrency(value.toUpperCase())
     },
-    { id: "projectionScale", label: "ui.jobs.scale", value: scale, change: setScale, help: "ui.jobs.help.scale" }
+    { id: UI_TARGETS.projectionScale, label: "ui.jobs.scale", value: scale, change: setScale, help: text({ id: "ui.jobs.help.scale" }) }
   ] as const;
 
   return (<section className="calculation-panel">
     <h3 className="contextual-help-anchor">{text({ id: "ui.jobs.kind.projection" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.projection" })} /></h3>
     <form className="calculation-form" onSubmit={(event) => {
       event.preventDefault();
-      void submit({ kind: "projection", currency, initial, contribution, monthlyRate, months: months === "" ? -1 : Number(months), scale: scale === "" ? -1 : Number(scale) });
+      void submit({ kind: "projection", currency, initial, contribution, monthlyRate, months: months === "" ? INVALID_PROJECTION_INTEGER : Number(months), scale: scale === "" ? INVALID_PROJECTION_INTEGER : Number(scale) });
     }}>
       <fieldset className="field-grid calculation-fields" disabled={busy}>
         {fields.map((field) => {
-          const control = (<input id={field.id} required type={field.id === "projectionMonths" || field.id === "projectionScale" ? "number" : "text"} inputMode={field.id === "projectionCurrency" ? "text" : field.id === "projectionMonths" || field.id === "projectionScale" ? "numeric" : "decimal"} min={field.id === "projectionMonths" ? PROJECTION.minimumMonths : field.id === "projectionScale" ? 0 : undefined} max={field.id === "projectionMonths" ? PROJECTION.maximumMonths : field.id === "projectionScale" ? PROJECTION.maximumScale : undefined} step={field.id === "projectionMonths" || field.id === "projectionScale" ? 1 : undefined} value={field.value} onChange={(event) => field.change(event.currentTarget.value)} />);
+          const control = (<input id={field.id} required type={field.id === UI_TARGETS.projectionMonths || field.id === UI_TARGETS.projectionScale ? "number" : "text"} inputMode={field.id === UI_TARGETS.projectionCurrency ? "text" : field.id === UI_TARGETS.projectionMonths || field.id === UI_TARGETS.projectionScale ? "numeric" : "decimal"} min={field.id === UI_TARGETS.projectionMonths ? PROJECTION.minimumMonths : field.id === UI_TARGETS.projectionScale ? 0 : undefined} max={field.id === UI_TARGETS.projectionMonths ? PROJECTION.maximumMonths : field.id === UI_TARGETS.projectionScale ? PROJECTION.maximumScale : undefined} step={field.id === UI_TARGETS.projectionMonths || field.id === UI_TARGETS.projectionScale ? 1 : undefined} value={field.value} onChange={(event) => field.change(event.currentTarget.value)} />);
+
           return (<div className="field" key={field.id}>
-            <span className="contextual-help-anchor"><label htmlFor={field.id}>{text({ id: field.label })}</label>{"help" in field && <ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: field.help })} />}</span>
+            <span className="contextual-help-anchor"><label htmlFor={field.id}>{text({ id: field.label })}</label>{"help" in field && <ContextualHelp label={text({ id: "ui.help.info" })} description={field.help} />}</span>
             {control}
           </div>);
         })}

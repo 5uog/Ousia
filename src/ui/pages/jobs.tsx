@@ -116,7 +116,7 @@ export function JobsPage({ revision, language, text }: {
   return (<section className="tab-panel application-panel" data-panel="jobs">
     <div className="settings-form">
       <div className="settings-section calculation-layout">
-        <div className="calculation-left"><ProjectionForm key={restored?.revision ?? 0} restored={restored?.input} text={text} busy={busy} submit={submit} />
+        <div className="calculation-left"><ProjectionForm language={language} key={restored?.revision ?? 0} restored={restored?.input} text={text} busy={busy} submit={submit} />
           {error && <p className="calculation-error" role="alert">{text(error)}</p>}
         </div>
         <section className="calculation-panel calculation-right">
