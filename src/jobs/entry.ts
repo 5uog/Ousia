@@ -4,7 +4,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { JOB_ARTIFACT } from "../config/jobs/contract";
+import { JOB_ARTIFACT, JOB_RESOURCES } from "../config/jobs/contract";
 import type { JobManifest, JobRecord } from "../config/jobs/contract";
 import { WORKER } from "../config/runtime/contract";
 import type { CalculationInput, CalculationResult } from "../config/runtime/contract";
@@ -107,7 +107,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       outputRoot: storage.fileRoot(),
       engineSha256: runtime.identity(),
       protocolVersion: WORKER.protocolVersion,
-      resources: { processes: 1 }
+      resources: { ...JOB_RESOURCES }
     };
     const job = store.insert(manifest);
 

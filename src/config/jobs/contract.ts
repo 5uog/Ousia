@@ -9,6 +9,8 @@ import type { ErrorId } from "../shared/messages/types";
 export const JOB_STATES = ["queued", "running", "cancel_requested", "completed", "failed", "cancelled"] as const;
 export type JobState = (typeof JOB_STATES)[number];
 
+export const JOB_RESOURCES = Object.freeze({ processes: 1 } as const);
+
 export const JOB_ARTIFACT = Object.freeze({ schema: 1, kind: "calculation-result" } as const);
 export type JobManifest = Readonly<{
   schema: typeof JOB_ARTIFACT.schema;
@@ -18,9 +20,7 @@ export type JobManifest = Readonly<{
   outputRoot: string;
   engineSha256: string;
   protocolVersion: string;
-  resources: Readonly<{
-    processes: 1
-  }>
+  resources: typeof JOB_RESOURCES
 }>;
 
 export type JobArtifact = Readonly<{

@@ -6,7 +6,7 @@
 import { exactRecord } from "../shared/validation";
 import { FILE_ID_PATTERN, SHA256_PATTERN } from "../storage/contract";
 import { isCalculationInput, isCalculationResult, matchesCalculationResult } from "../runtime/validation";
-import { JOB_ARTIFACT } from "./contract";
+import { JOB_ARTIFACT, JOB_RESOURCES } from "./contract";
 import type { JobManifest, JobArtifact } from "./contract";
 import diagnostic from "../shared/messages/data/diagnostic-en.json";
 import type { ErrorId } from "../shared/messages/types";
@@ -20,7 +20,7 @@ export function isErrorId(value: unknown): value is ErrorId {
 }
 
 export function isJobManifest(value: unknown): value is JobManifest {
-  return exactRecord(value, ["schema", "jobId", "createdAt", "input", "outputRoot", "engineSha256", "protocolVersion", "resources"]) && value.schema === JOB_ARTIFACT.schema && isJobId(value.jobId) && typeof value.createdAt === "string" && Number.isFinite(Date.parse(value.createdAt)) && isCalculationInput(value.input) && typeof value.outputRoot === "string" && value.outputRoot.length > 0 && typeof value.engineSha256 === "string" && SHA256_PATTERN.test(value.engineSha256) && typeof value.protocolVersion === "string" && /^[1-9][0-9]*$/u.test(value.protocolVersion) && exactRecord(value.resources, ["processes"]) && value.resources.processes === 1;
+  return exactRecord(value, ["schema", "jobId", "createdAt", "input", "outputRoot", "engineSha256", "protocolVersion", "resources"]) && value.schema === JOB_ARTIFACT.schema && isJobId(value.jobId) && typeof value.createdAt === "string" && Number.isFinite(Date.parse(value.createdAt)) && isCalculationInput(value.input) && typeof value.outputRoot === "string" && value.outputRoot.length > 0 && typeof value.engineSha256 === "string" && SHA256_PATTERN.test(value.engineSha256) && typeof value.protocolVersion === "string" && /^[1-9][0-9]*$/u.test(value.protocolVersion) && exactRecord(value.resources, ["processes"]) && value.resources.processes === JOB_RESOURCES.processes;
 }
 
 export function isJobArtifact(value: unknown): value is JobArtifact {
