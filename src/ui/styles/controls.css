@@ -35,6 +35,7 @@ input[type="checkbox"] {
   border: 1px solid var(--mono-checkbox-edge);
   border-radius: 5px;
   background: var(--mono-checkbox-surface);
+  box-shadow: var(--mono-field-inset);
   cursor: pointer;
 }
 
@@ -51,6 +52,7 @@ input[type="checkbox"]::before {
 input[type="checkbox"]:checked {
   background: var(--mono-checkbox-selected);
   border-color: transparent;
+  box-shadow: none;
 }
 
 input[type="checkbox"]:checked::before {
@@ -119,6 +121,7 @@ input[type="checkbox"]:disabled {
   border: 1px solid var(--settings-glass-edge);
   border-radius: var(--control-radius);
   background: var(--control-raised);
+  box-shadow: var(--control-raised-shadow);
 }
 
 .field {
@@ -206,9 +209,9 @@ select option:disabled {
 }
 
 select:disabled {
-  color: var(--gray-5f);
-  background-color: var(--gray-0e);
-  border-color: var(--gray-23);
+  color: var(--mono-muted);
+  background-color: var(--mono-recessed-surface);
+  border-color: var(--field-edge);
   cursor: not-allowed;
 }
 
@@ -266,6 +269,7 @@ select:disabled {
   border: 1px solid var(--mono-checkbox-edge);
   border-radius: var(--switch-track-height);
   background: var(--mono-checkbox-surface);
+  box-shadow: var(--mono-field-inset);
 }
 
 .setting-switch-track::before {
@@ -276,12 +280,14 @@ select:disabled {
   height: var(--switch-thumb-size);
   border-radius: 50%;
   background: var(--mono-muted);
+  box-shadow: var(--switch-thumb-shadow);
   transition: transform 150ms ease;
   content: "";
 }
 
 .setting-switch[aria-checked="true"] .setting-switch-track {
   background: var(--mono-checkbox-selected);
+  box-shadow: none;
 }
 
 .setting-switch[aria-checked="true"] .setting-switch-track::before {
@@ -299,6 +305,7 @@ select:disabled {
   min-height: var(--control-height);
   border: 1px solid var(--control-edge);
   background: var(--control-raised);
+  box-shadow: var(--control-raised-shadow);
   color: var(--gray-b3);
   cursor: pointer;
   border-radius: var(--control-radius);
@@ -308,6 +315,10 @@ select:disabled {
 
 .quiet-button:hover:not(:disabled) {
   background: var(--button-hover-glass);
+}
+
+.quiet-button:active:not(:disabled) {
+  box-shadow: var(--mono-field-inset);
 }
 
 .quiet-button:disabled {
@@ -343,6 +354,7 @@ select:disabled {
   border: 1px solid var(--control-edge);
   border-radius: var(--control-radius);
   background: var(--control-raised);
+  box-shadow: var(--control-raised-shadow);
   color: var(--mono-text);
   text-align: start;
   cursor: pointer;
@@ -356,6 +368,11 @@ select:disabled {
 .application-icon-choice[aria-pressed="true"] {
   border-color: var(--mono-accent);
   background: var(--mono-control-selected);
+  box-shadow: var(--mono-field-inset);
+}
+
+.application-icon-choice:active:not(:disabled) {
+  box-shadow: var(--mono-field-inset);
 }
 
 .application-icon-choice:disabled {
@@ -400,6 +417,7 @@ select:disabled {
   border: 1px solid var(--field-edge);
   border-radius: var(--field-radius);
   background: var(--mono-field-glass);
+  box-shadow: var(--mono-field-inset);
   color: var(--mono-muted);
   font-size: 10px;
   text-align: center;

@@ -452,6 +452,7 @@ h3 {
   border: 1px solid var(--nav-selected-edge);
   border-radius: 10px;
   background: var(--mono-nav-selected);
+  box-shadow: var(--mono-field-inset);
 
   transform: translateY(var(--selection-offset));
   transition:
@@ -539,11 +540,13 @@ h3 {
   background: var(--mono-nav-selected);
   color: var(--mono-text);
   border-color: var(--nav-selected-edge);
+  box-shadow: var(--mono-field-inset);
 }
 
 .nav-list .nav-items[data-selection-indicator] .nav-link.active {
   background: transparent;
   border-color: transparent;
+  box-shadow: none;
 }
 
 .nav-icon,
