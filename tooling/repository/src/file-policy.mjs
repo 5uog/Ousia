@@ -6,7 +6,7 @@
 import { basename, extname } from "node:path";
 import { Buffer } from "node:buffer";
 import { closeSync, openSync, readSync } from "node:fs";
-import { DEFAULT_BINARY_EXTENSIONS, DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES, BINARY_CONTENT_PROBE } from "../config/exclusions.mjs";
+import { DEFAULT_BINARY_EXTENSIONS, DEFAULT_EXCLUDED_DIRECTORY_NAMES, RELOCATED_STORAGE_DIRECTORY, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES, BINARY_CONTENT_PROBE } from "../config/exclusions.mjs";
 
 export function normalizePath(value) {
   return String(value || "").replace(/\\/g, "/").replace(/^\.\//u, "").replace(/\/+/g, "/").replace(/\/$/u, "");
@@ -40,7 +40,7 @@ function shouldExcludeByExtensionRule(relativePath, rules) {
 
 export function shouldExcludeDirectory(entryName, relativePath, options) {
   if (!options.includeHidden && entryName.startsWith(".")) return true;
-  if (DEFAULT_EXCLUDED_DIRECTORY_NAMES.includes(entryName)) return true;
+  if (DEFAULT_EXCLUDED_DIRECTORY_NAMES.includes(entryName) || RELOCATED_STORAGE_DIRECTORY.test(entryName)) return true;
   if (matchesDefaultRelativePrefix(relativePath)) return true;
 
   return shouldExcludeByFolderRule(entryName, relativePath, options.excludeRules || []);

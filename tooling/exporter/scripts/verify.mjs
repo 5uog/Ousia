@@ -8,8 +8,9 @@ import "../../messages/src/cli-language.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { scanExportFiles } from "../src/scanner.mjs";
 import { renderCodeFiles } from "../src/renderer.mjs";
-import { readFileSync, rmSync, statSync } from "node:fs";
+import { readFileSync, rmSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import { readExportSource } from "../src/source-file.mjs";
 import { containsSecret } from "../../repository/src/secrets.mjs";
 import { basename, join } from "node:path";
@@ -137,6 +138,10 @@ try {
   assert.ok(block.includes("````````md\n"));
   assert.ok(block.includes("<!-- ousia-export: final-newline=false -->"));
   assert.ok(block.includes(`sha256=${createHash("sha256").update(fixture).digest("hex")}`));
+  const relocated = join(temp, "Ousia-files-fixture");
+  mkdirSync(join(relocated, "objects"), { recursive: true });
+  writeFileSync(join(relocated, "objects", "record"), "private data");
+  assert.ok(scanExportFiles(temp, ".", { ...policy, language: "en", failOnUnreadable: true }).every((file) => !file.relativePath.startsWith("Ousia-files-")));
   console.log(messages.logText("tooling.verify.exporter"));
 } finally {
   rmSync(temp, { recursive: true, force: true });

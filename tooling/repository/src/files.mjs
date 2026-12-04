@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PROJECT_ROOT } from "../config/paths.mjs";
-import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../config/exclusions.mjs";
+import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, RELOCATED_STORAGE_DIRECTORY, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../config/exclusions.mjs";
 
 export { PROJECT_ROOT };
 
@@ -23,7 +23,7 @@ export function relativeToProject(filePath) {
 
 function shouldSkipDirectory(directoryPath) {
   const name = path.basename(directoryPath);
-  if (IGNORED_DIRECTORY_NAMES.has(name)) {
+  if (IGNORED_DIRECTORY_NAMES.has(name) || RELOCATED_STORAGE_DIRECTORY.test(name)) {
     return true;
   }
 
