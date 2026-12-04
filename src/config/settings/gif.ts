@@ -3,23 +3,23 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_SIGNATURE_LENGTH, ICON_CROP } from "./application-icon";
+import { GIF_SIGNATURE_LENGTH, GIF_SIGNATURES, GIF_STRUCTURE, ICON_CROP } from "./application-icon";
 
 import type { GifMetadata } from "./application-icon";
 
 export function isGif(bytes: Uint8Array): boolean {
-  return bytes.length >= GIF_SIGNATURE_LENGTH && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38 && (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61;
+  return bytes.length >= GIF_SIGNATURE_LENGTH && GIF_SIGNATURES.some((signature) => [...signature].every((character, index) => bytes[index] === character.charCodeAt(0)));
 }
 
 export function inspectGif(bytes: Uint8Array): GifMetadata | null {
-  if (!isGif(bytes) || bytes.length < 14) return null;
+  if (!isGif(bytes) || bytes.length < GIF_STRUCTURE.screen.minimumFileBytes) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const width = view.getUint16(6, true);
-  const height = view.getUint16(8, true);
+  const width = view.getUint16(GIF_STRUCTURE.screen.widthOffset, true);
+  const height = view.getUint16(GIF_STRUCTURE.screen.heightOffset, true);
   if (!width || !height || width * height > ICON_CROP.maxSourcePixels) return null;
 
-  const colorTableSize = (packed: number) => (packed & 0x80) === 0 ? 0 : 3 * (2 ** ((packed & 7) + 1));
-  let offset = 13 + colorTableSize(view.getUint8(10));
+  const colorTableSize = (packed: number) => (packed & GIF_STRUCTURE.colorTable.presentMask) === 0 ? 0 : GIF_STRUCTURE.colorTable.bytesPerColor * (2 ** ((packed & GIF_STRUCTURE.colorTable.sizeMask) + 1));
+  let offset = GIF_STRUCTURE.screen.bytes + colorTableSize(view.getUint8(GIF_STRUCTURE.screen.packedOffset));
   let frameCount = 0;
 
   function skipBlocks(): boolean {
@@ -33,27 +33,31 @@ export function inspectGif(bytes: Uint8Array): GifMetadata | null {
 
   while (offset < bytes.length) {
     const marker = view.getUint8(offset++);
-    if (marker === 0x3b) return frameCount > 0 && offset === bytes.length ? { width, height, frameCount } : null;
 
-    if (marker === 0x21) {
+    if (marker === GIF_STRUCTURE.marker.trailer) return frameCount > 0 && offset === bytes.length ? { width, height, frameCount } : null;
+
+    if (marker === GIF_STRUCTURE.marker.extension) {
       if (offset >= bytes.length) return null;
       offset += 1;
       if (!skipBlocks()) return null;
       continue;
     }
-    if (marker !== 0x2c || offset + 9 > bytes.length) return null;
 
-    const left = view.getUint16(offset, true);
-    const top = view.getUint16(offset + 2, true);
-    const frameWidth = view.getUint16(offset + 4, true);
-    const frameHeight = view.getUint16(offset + 6, true);
+    if (marker !== GIF_STRUCTURE.marker.image || offset + GIF_STRUCTURE.image.bytes > bytes.length) return null;
+
+    const left = view.getUint16(offset + GIF_STRUCTURE.image.leftOffset, true);
+    const top = view.getUint16(offset + GIF_STRUCTURE.image.topOffset, true);
+    const frameWidth = view.getUint16(offset + GIF_STRUCTURE.image.widthOffset, true);
+    const frameHeight = view.getUint16(offset + GIF_STRUCTURE.image.heightOffset, true);
+
     if (!frameWidth || !frameHeight || left + frameWidth > width || top + frameHeight > height) return null;
 
-    offset += 9 + colorTableSize(view.getUint8(offset + 8));
+    offset += GIF_STRUCTURE.image.bytes + colorTableSize(view.getUint8(offset + GIF_STRUCTURE.image.packedOffset));
     if (offset >= bytes.length) return null;
     const codeSize = view.getUint8(offset++);
-    if (codeSize < 2 || codeSize > 8 || !skipBlocks()) return null;
+    if (codeSize < GIF_STRUCTURE.lzw.minimumCodeSize || codeSize > GIF_STRUCTURE.lzw.maximumCodeSize || !skipBlocks()) return null;
     frameCount += 1;
   }
+
   return null;
 }
