@@ -1,0 +1,218 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import assert from "node:assert/strict";
+import { randomUUID, createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, copyFileSync, rmSync, renameSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { createRequire } from "node:module";
+import { after, test } from "node:test";
+import { setImmediate as immediate } from "node:timers/promises";
+import { DatabaseSync } from "node:sqlite";
+import ts from "typescript";
+import { buildWorker, cargoCommand } from "../tooling/build/src/rust.mjs";
+import { BUILD_PATHS } from "../tooling/build/config/paths.mjs";
+import { requirePath } from "../tooling/repository/src/paths.mjs";
+import { run } from "../tooling/repository/src/process.mjs";
+
+const root = mkdtempSync(join(tmpdir(), "ousia-calculation-"));
+after(() => rmSync(root, { recursive: true, force: true }));
+const compiled = join(root, "compiled");
+function emit(relative) {
+  for (const entry of readdirSync(requirePath(relative), { withFileTypes: true })) {
+    const path = `${relative}/${entry.name}`;
+    if (entry.isDirectory()) emit(path);
+    else if (/\.(?:ts|json)$/u.test(path)) {
+      const output = join(compiled, path.replace(/\.ts$/u, ".js"));
+      mkdirSync(dirname(output), { recursive: true });
+      if (path.endsWith(".json")) copyFileSync(requirePath(path), output);
+      else writeFileSync(output, ts.transpileModule(readFileSync(requirePath(path), "utf8"), {
+        compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true }
+      }).outputText);
+    }
+  }
+}
+for (const owner of ["config", "storage", "runtime", "jobs"]) emit(`src/${owner}`);
+copyFileSync(requirePath("package.json"), join(compiled, "package.json"));
+const require = createRequire(import.meta.url);
+const load = (path) => require(join(compiled, "src", path));
+const { openStorage } = load("storage/entry.js");
+const { createJobs } = load("jobs/entry.js");
+const { createRuntime } = load("runtime/entry.js");
+const { decodeEvent, encodeRequest } = load("runtime/protocol.js");
+const { ApplicationFailure } = load("config/shared/messages/failure.js");
+const { JOB_ARTIFACT } = load("config/jobs/contract.js");
+const { WORKER } = load("config/runtime/contract.js");
+const queries = load("config/storage/data/queries.json");
+const migrations = load("config/storage/data/migrations.json");
+const { STORAGE_PATHS } = load("config/storage/paths.js");
+const fresh = () => mkdtempSync(join(root, "state-"));
+const input = { kind: "add", currency: "JPY", amount: "1.2", otherCurrency: "JPY", otherAmount: "0.3" };
+const result = { kind: "money", currency: "JPY", amount: "1.5" };
+const digest = (value) => createHash("sha256").update(value).digest("hex");
+const identity = digest("fixture");
+function manifest(storage) {
+  return {
+    schema: JOB_ARTIFACT.schema,
+    jobId: randomUUID(),
+    createdAt: new Date().toISOString(),
+    input,
+    outputRoot: storage.fileRoot(),
+    engineSha256: identity,
+    protocolVersion: WORKER.protocolVersion,
+    resources: { processes: 1 }
+  };
+}
+
+test("migration retains old settings and job recovery distinguishes committed results", () => {
+  const directory = fresh();
+  const db = new DatabaseSync(join(directory, STORAGE_PATHS.database));
+  db.exec(queries.initialize);
+  db.exec(migrations.history);
+  for (const migration of migrations.migrations.slice(0, 2)) {
+    for (const sql of migration.statements) db.exec(sql);
+    db.prepare(queries.recordMigration).run(migration.version, digest(JSON.stringify(migration)), new Date().toISOString());
+  }
+  db.prepare(queries.writeSetting).run("probe", JSON.stringify({ retained: true }), new Date().toISOString());
+  db.close();
+  let storage = openStorage(directory);
+  assert.deepEqual(storage.settings.read("probe"), { retained: true });
+  const store = storage.jobs;
+  const queued = store.insert(manifest(storage));
+  assert.throws(() => store.commitResult(queued.id, result));
+  assert.throws(() => storage.relocate(fresh()));
+  const interrupted = store.insert(manifest(storage));
+  store.begin(interrupted.id, randomUUID());
+  const cancelled = store.insert(manifest(storage));
+  store.begin(cancelled.id, randomUUID());
+  store.transition(cancelled.id, "running", "cancel_requested");
+  const recovered = store.insert(manifest(storage));
+  store.begin(recovered.id, randomUUID());
+  storage.files.commit({ kind: JOB_ARTIFACT.kind, origin: recovered.id, data: Buffer.from(JSON.stringify({ manifest: recovered.manifest, result })) });
+  const completed = store.insert(manifest(storage));
+  store.begin(completed.id, randomUUID());
+  store.progress(completed.id, { processed: 1, total: 1, stage: "calculation" });
+  store.commitResult(completed.id, result);
+  storage.close();
+  storage = openStorage(directory);
+  assert.equal(storage.jobs.get(queued.id).state, "queued");
+  assert.equal(storage.jobs.get(interrupted.id).state, "failed");
+  assert.equal(storage.jobs.get(cancelled.id).state, "cancelled");
+  assert.equal(storage.jobs.get(recovered.id).state, "completed");
+  assert.deepEqual(storage.jobs.result(recovered.id).result, result);
+  assert.deepEqual(storage.jobs.result(completed.id).result, result);
+  storage.jobs.transition(queued.id, "queued", "cancelled");
+  const old = storage.fileRoot();
+  storage.relocate(fresh());
+  assert.notEqual(storage.fileRoot(), old);
+  assert.deepEqual(storage.jobs.result(completed.id).result, result);
+  storage.close();
+});
+
+test("file commit recovery preserves prepared and moved objects and rejects corrupt staging", () => {
+  const directory = fresh();
+  let storage = openStorage(directory);
+  const base = storage.fileRoot();
+  storage.close();
+  const db = new DatabaseSync(join(directory, STORAGE_PATHS.database));
+  db.exec(queries.initialize);
+  const bytes = Buffer.from("retained object");
+  const ids = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  for (const [index, id] of ids.entries()) {
+    const object = `${STORAGE_PATHS.objects}/${id}`;
+    const temporary = `${STORAGE_PATHS.staging}/${id}`;
+    const now = new Date().toISOString();
+    writeFileSync(join(base, temporary), index === 3 ? Buffer.from("corrupt") : bytes);
+    db.prepare(queries.insertFile).run(id, "fixture", object, bytes.length, digest(bytes), "fixture", now);
+    db.prepare(queries.insertPending).run(id, temporary, now);
+    if (index === 1 || index === 2) renameSync(join(base, temporary), join(base, object));
+    if (index === 2) {
+      db.prepare(queries.moveFile).run(id);
+      db.prepare(queries.movePending).run(now, id);
+    }
+  }
+  db.close();
+  storage = openStorage(directory);
+  for (const id of ids.slice(0, 3)) assert.deepEqual(storage.files.read(id), bytes);
+  assert.throws(() => storage.files.get(ids[3]));
+  assert.equal(existsSync(join(base, STORAGE_PATHS.staging, ids[3])), false);
+  storage.close();
+});
+
+test("queue cancellation discards late results and continues following jobs", async () => {
+  const storage = openStorage(fresh());
+  const controls = [];
+  const errors = [];
+  const runtime = {
+    identity: () => identity,
+    execute(id) {
+    let resolve, reject;
+    const promise = new Promise((yes, no) => {
+      resolve = yes;
+      reject = no;
+    });
+    const control = { id, resolve, reject, cancelled: false };
+    controls.push(control);
+    return {
+      requestId: id,
+      promise,
+      cancel() {
+      control.cancelled = true;
+    }
+    };
+  },
+    async close() {}
+  };
+  const jobs = createJobs(storage, runtime, () => {}, (id) => errors.push(id));
+  const a = jobs.submit(input);
+  const b = jobs.submit(input);
+  const c = jobs.submit(input);
+  await immediate();
+  assert.equal(controls.length, 1);
+  assert.notEqual(controls[0].id, a.id);
+  jobs.cancel(a.id);
+  assert.equal(controls[0].cancelled, true);
+  controls[0].resolve(result);
+  await immediate();
+  assert.equal(storage.jobs.get(a.id).state, "cancelled");
+  assert.throws(() => jobs.result(a.id));
+  controls[1].reject(new ApplicationFailure({ id: "error.runtime.process" }));
+  await immediate();
+  assert.equal(storage.jobs.get(b.id).state, "failed");
+  controls[2].resolve(result);
+  await immediate();
+  assert.equal(storage.jobs.get(c.id).state, "completed");
+  assert.deepEqual(jobs.result(c.id).result, result);
+  assert.deepEqual(errors, ["error.runtime.process"]);
+  await jobs.close();
+  storage.close();
+});
+
+test("protocol rejects malformed frames and mismatched identities", () => {
+  const id = randomUUID();
+  assert.equal(JSON.parse(encodeRequest(id, input))[1], id);
+  assert.throws(() => decodeEvent("{", id, input));
+  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, randomUUID(), "result", "money", "JPY", "1.5"]), id, input));
+  assert.throws(() => decodeEvent(JSON.stringify(["999", id, "result", "money", "JPY", "1.5"]), id, input));
+  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, id, "result", "money", "USD", "1.5"]), id, input));
+  assert.deepEqual(decodeEvent(JSON.stringify([WORKER.protocolVersion, id, "result", "money", "JPY", "1.5"]), id, input), { kind: "result", value: result });
+});
+
+test("native worker executes arithmetic and numerical reference contracts", async () => {
+  run(cargoCommand(), ["test", "--locked", "--workspace", "--manifest-path", requirePath(BUILD_PATHS.native)]);
+  const runtime = createRuntime(buildWorker());
+  const execute = (value) => runtime.execute(randomUUID(), value, runtime.identity(), () => {}).promise;
+  try {
+    assert.deepEqual(await execute(input), result);
+    assert.deepEqual(await execute({ kind: "multiply", currency: "JPY", amount: "2.5", quantity: "1", scale: 0, rounding: "half_even" }), { kind: "money", currency: "JPY", amount: "2" });
+    await assert.rejects(execute({ ...input, otherCurrency: "USD" }));
+    const reference = await execute({ kind: "reference" });
+    assert.equal(reference.kind, "reference");
+    assert.deepEqual(await execute({ kind: "reference" }), reference);
+  } finally {
+    await runtime.close();
+  }
+});

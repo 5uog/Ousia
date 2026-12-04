@@ -156,6 +156,9 @@
   "export:src": [
     ["node", "tooling/exporter/scripts/run.mjs", "src", "--include-hidden", "--format", "both", "--fail-on-unreadable"]
   ],
+  "test:calculation": [
+    ["node", "test/calculation.test.mjs"]
+  ],
   "test:compatibility": [
     ["node", "test/compatibility.test.mjs"]
   ],

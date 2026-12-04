@@ -102,6 +102,7 @@
     "format:js:check": "node tooling/repository/scripts/dispatch.mjs format:js:check",
     "format:css": "node tooling/repository/scripts/dispatch.mjs format:css",
     "export:src": "node tooling/repository/scripts/dispatch.mjs export:src",
+    "test:calculation": "node tooling/repository/scripts/dispatch.mjs test:calculation",
     "test:compatibility": "node tooling/repository/scripts/dispatch.mjs test:compatibility",
     "verify:cargo": "node tooling/repository/scripts/dispatch.mjs verify:cargo",
     "verify:licenses": "node tooling/repository/scripts/dispatch.mjs verify:licenses",

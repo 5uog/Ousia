@@ -56,7 +56,13 @@ export const BUILD_CONFIG = Object.freeze({
   toolsets: { nsis: "2.0.4" },
   fileOptions: {
     files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH],
-    extraResources: [{ from: BUILD_PATHS.workerOutput, to: WORKER_LAYOUT.resourceDirectory, filter: [WORKER_LAYOUT.executable, `${WORKER_LAYOUT.executable}.exe`] }]
+    extraResources: [
+      {
+      from: BUILD_PATHS.workerOutput,
+      to: WORKER_LAYOUT.resourceDirectory,
+      filter: [WORKER_LAYOUT.executable, `${WORKER_LAYOUT.executable}.exe`]
+    }
+    ]
   },
   win: platformConfiguration(DISTRIBUTION_PLATFORMS.win32),
   mac: { ...platformConfiguration(DISTRIBUTION_PLATFORMS.darwin), category: "public.app-category.finance", ...macSigning },

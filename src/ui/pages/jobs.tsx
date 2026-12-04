@@ -12,7 +12,10 @@ import type { Message } from "../../config/shared/messages/types";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import { desktop } from "../client/transport";
 
-function JobDetails({ job, text }: { job: JobRecord; text: (message: Message) => string }) {
+function JobDetails({ job, text }: {
+  job: JobRecord;
+  text: (message: Message) => string
+}) {
   const [artifact, setArtifact] = useState<JobArtifact | null>(null);
   const [error, setError] = useState<Message | null>(null);
   useEffect(() => {
@@ -46,7 +49,10 @@ function JobDetails({ job, text }: { job: JobRecord; text: (message: Message) =>
   </section>);
 }
 
-export function JobsPage({ revision, text }: { revision: number; text: (message: Message) => string }) {
+export function JobsPage({ revision, text }: {
+  revision: number;
+  text: (message: Message) => string
+}) {
   const [kind, setKind] = useState<CalculationInput["kind"]>("add");
   const [currency, setCurrency] = useState("JPY");
   const [otherCurrency, setOtherCurrency] = useState("JPY");

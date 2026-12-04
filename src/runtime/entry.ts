@@ -24,7 +24,11 @@ export function createRuntime(executable: string) {
   function execute(id: string, input: CalculationInput, expectedIdentity: string, progress: (value: WorkerProgress) => void) {
     if (closed) throw new ApplicationFailure({ id: "error.runtime.closed" });
     if (identity() !== expectedIdentity) throw new ApplicationFailure({ id: "error.job.engine" });
-    const child = spawn(executable, [], { shell: false, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(executable, [], {
+      shell: false,
+      windowsHide: true,
+      stdio: ["pipe", "pipe", "pipe"]
+    });
     let cancelled = false;
     let finished = false;
     let failure: ApplicationFailure | undefined;
@@ -60,7 +64,7 @@ export function createRuntime(executable: string) {
               return;
             }
             if (event.kind === "result") {
-              if (previous?.total === null || !previous || previous.processed !== previous.total) throw new ApplicationFailure({ id: "error.runtime.protocol" });
+              if (!previous || (previous.total !== null && previous.processed !== previous.total)) throw new ApplicationFailure({ id: "error.runtime.protocol" });
               result = event.value;
             } else {
               if (previous && (event.value.processed < previous.processed || (previous.total !== null && event.value.total !== previous.total))) throw new ApplicationFailure({ id: "error.runtime.protocol" });
@@ -88,11 +92,15 @@ export function createRuntime(executable: string) {
     active.set(cancel, promise);
     return { requestId: id, promise, cancel };
   }
-  return { identity, execute, async close() {
+  return {
+    identity,
+    execute,
+    async close() {
     closed = true;
     const handles = [...active.entries()];
     for (const [cancel] of handles) cancel();
     await Promise.allSettled(handles.map(([, promise]) => promise));
-  } };
+  }
+  };
 }
 export type Runtime = ReturnType<typeof createRuntime>;

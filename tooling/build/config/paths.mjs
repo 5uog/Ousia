@@ -9,7 +9,7 @@ import { readJson } from "../../repository/src/manifest.mjs";
 const rendererLayout = readJson("tooling/build/config/data/renderer.json");
 const desktopFiles = readJson("src/config/app/data/desktop-files.json");
 const buildDirectory = rendererLayout.directory;
-const worker = readJson("src/config/runtime/data/worker.json");
+const worker = readJson("src/config/runtime/data/layout.json");
 
 export const DEVELOPMENT_RESTART = Object.freeze(readJson("src/config/app/data/development-restart.json"));
 

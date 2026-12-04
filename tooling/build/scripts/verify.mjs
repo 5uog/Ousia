@@ -30,7 +30,13 @@ assert.equal(manifest.desktopName, BUILD_CONFIG.appId);
 assert.equal(BUILD_CONFIG.nsis.shortcutName, PRODUCT_NAME);
 assert.equal(BUILD_CONFIG.publish, null);
 assert.deepEqual(BUILD_CONFIG.fileOptions.files, [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH]);
-assert.deepEqual(BUILD_CONFIG.fileOptions.extraResources, [{ from: BUILD_PATHS.workerOutput, to: WORKER_LAYOUT.resourceDirectory, filter: [WORKER_LAYOUT.executable, `${WORKER_LAYOUT.executable}.exe`] }]);
+assert.deepEqual(BUILD_CONFIG.fileOptions.extraResources, [
+  {
+  from: BUILD_PATHS.workerOutput,
+  to: WORKER_LAYOUT.resourceDirectory,
+  filter: [WORKER_LAYOUT.executable, `${WORKER_LAYOUT.executable}.exe`]
+}
+]);
 for (const key of ["files", "extraResources", "extraFiles"]) assert.ok(!Object.hasOwn(BUILD_CONFIG, key), key);
 assert.equal(BUILD_CONFIG.asar, true);
 assert.equal(BUILD_CONFIG.win.icon, ICON);

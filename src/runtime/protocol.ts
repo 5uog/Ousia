@@ -8,7 +8,16 @@ import type { CalculationInput, CalculationResult, WorkerErrorCode, WorkerProgre
 import { isCalculationResult, isWorkerProgress } from "../config/runtime/validation";
 import { ApplicationFailure } from "../config/shared/messages/failure";
 
-export type WorkerEvent = { kind: "progress"; value: WorkerProgress } | { kind: "result"; value: CalculationResult } | { kind: "error"; code: WorkerErrorCode };
+export type WorkerEvent = {
+  kind: "progress";
+  value: WorkerProgress
+} | {
+  kind: "result";
+  value: CalculationResult
+} | {
+  kind: "error";
+  code: WorkerErrorCode
+};
 function invalid(): never {
   throw new ApplicationFailure({ id: "error.runtime.protocol" });
 }

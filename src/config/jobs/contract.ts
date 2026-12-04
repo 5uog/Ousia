@@ -9,10 +9,37 @@ import type { ErrorId } from "../shared/messages/types";
 export const JOB_STATES = ["queued", "running", "cancel_requested", "completed", "failed", "cancelled"] as const;
 export type JobState = (typeof JOB_STATES)[number];
 export const JOB_ARTIFACT = Object.freeze({ schema: 1, kind: "calculation-result" } as const);
-export type JobManifest = Readonly<{ schema: typeof JOB_ARTIFACT.schema; jobId: string; createdAt: string; input: CalculationInput; outputRoot: string; engineSha256: string; protocolVersion: string; resources: Readonly<{ processes: 1 }> }>;
-export type JobArtifact = Readonly<{ manifest: JobManifest; result: CalculationResult }>;
-export type ArtifactReference = Readonly<{ id: string; sha256: string; sizeBytes: number }>;
-export type JobRecord = Readonly<{ id: string; state: JobState; manifest: JobManifest; requestId: string | null; progress: WorkerProgress | null; error: ErrorId | null; artifact: ArtifactReference | null; updatedAt: string }>;
+export type JobManifest = Readonly<{
+  schema: typeof JOB_ARTIFACT.schema;
+  jobId: string;
+  createdAt: string;
+  input: CalculationInput;
+  outputRoot: string;
+  engineSha256: string;
+  protocolVersion: string;
+  resources: Readonly<{
+  processes: 1
+}>
+}>;
+export type JobArtifact = Readonly<{
+  manifest: JobManifest;
+  result: CalculationResult
+}>;
+export type ArtifactReference = Readonly<{
+  id: string;
+  sha256: string;
+  sizeBytes: number
+}>;
+export type JobRecord = Readonly<{
+  id: string;
+  state: JobState;
+  manifest: JobManifest;
+  requestId: string | null;
+  progress: WorkerProgress | null;
+  error: ErrorId | null;
+  artifact: ArtifactReference | null;
+  updatedAt: string
+}>;
 export function isActiveJob(state: JobState): boolean {
   return state === "queued" || state === "running" || state === "cancel_requested";
 }

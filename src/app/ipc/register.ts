@@ -55,7 +55,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("jobResult", jobs.result);
   bind("storageRoot", storage.fileRoot);
   bind("relocateStorage", async () => {
-    const selected = await dialog.showOpenDialog(window, { properties: ["openDirectory", "createDirectory"] });
+    const selected = await dialog.showOpenDialog(window, {
+      properties: ["openDirectory", "createDirectory"]
+    });
     const destination = selected.filePaths[0];
     return selected.canceled || !destination ? storage.fileRoot() : storage.relocate(destination);
   });

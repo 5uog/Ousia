@@ -134,7 +134,9 @@ try {
     assert.deepEqual(readFileSync(destination), original);
   }
   const fixture = "α```````\n末尾";
-  const block = renderCodeFiles([{ relativePath: "fixture.md", binary: false, text: fixture, sizeBytes: Buffer.byteLength(fixture) }], { language: "en", maxBytes: "unlimited" });
+  const block = renderCodeFiles([
+    { relativePath: "fixture.md", binary: false, text: fixture, sizeBytes: Buffer.byteLength(fixture) }
+  ], { language: "en", maxBytes: "unlimited" });
   assert.ok(block.includes("````````md\n"));
   assert.ok(block.includes("<!-- ousia-export: final-newline=false -->"));
   assert.ok(block.includes(`sha256=${createHash("sha256").update(fixture).digest("hex")}`));

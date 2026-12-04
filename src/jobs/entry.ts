@@ -17,7 +17,11 @@ import { failureId } from "./failure";
 
 export function createJobs(storage: Storage, runtime: Runtime, notify: () => void, report: (id: ErrorId) => void) {
   const store = storage.jobs;
-  let active: { id: string; execution: ReturnType<Runtime["execute"]>; finished: Promise<void> } | null = null;
+  let active: {
+    id: string;
+    execution: ReturnType<Runtime["execute"]>;
+    finished: Promise<void>
+  } | null = null;
   let closed = false;
   let scheduled = false;
   function failed(job: JobRecord, error: unknown) {
@@ -84,7 +88,16 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
   function submit(input: CalculationInput): JobRecord {
     if (closed) throw new ApplicationFailure({ id: "error.runtime.closed" });
     if (!isCalculationInput(input)) throw new ApplicationFailure({ id: "error.invalid.request" });
-    const manifest: JobManifest = { schema: JOB_ARTIFACT.schema, jobId: randomUUID(), createdAt: new Date().toISOString(), input: { ...input }, outputRoot: storage.fileRoot(), engineSha256: runtime.identity(), protocolVersion: WORKER.protocolVersion, resources: { processes: 1 } };
+    const manifest: JobManifest = {
+      schema: JOB_ARTIFACT.schema,
+      jobId: randomUUID(),
+      createdAt: new Date().toISOString(),
+      input: { ...input },
+      outputRoot: storage.fileRoot(),
+      engineSha256: runtime.identity(),
+      protocolVersion: WORKER.protocolVersion,
+      resources: { processes: 1 }
+    };
     const job = store.insert(manifest);
     notify();
     schedule();
@@ -105,7 +118,13 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     }
     return job;
   }
-  return { start: schedule, list: store.list, result: store.result, submit, cancel, async close() {
+  return {
+    start: schedule,
+    list: store.list,
+    result: store.result,
+    submit,
+    cancel,
+    async close() {
     closed = true;
     const running = active;
     try {
@@ -114,6 +133,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       await runtime.close();
       if (running) await running.finished;
     }
-  } };
+  }
+  };
 }
 export type Jobs = ReturnType<typeof createJobs>;

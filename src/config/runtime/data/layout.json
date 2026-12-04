@@ -1,0 +1,4 @@
+{
+  "executable": "ousia-worker",
+  "directory": "worker"
+}
