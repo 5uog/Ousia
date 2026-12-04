@@ -31,6 +31,8 @@ const api: DesktopApi = {
   quit: () => invoke("quit", null),
   exportLogs: () => invoke("exportLogs", null),
   reportClientFailure: () => invoke("reportClientFailure", null),
+  storageRoot: () => invoke("storageRoot", null),
+  relocateStorage: () => invoke("relocateStorage", null),
   subscribe
 };
 contextBridge.exposeInMainWorld(BRIDGE_KEY, api);

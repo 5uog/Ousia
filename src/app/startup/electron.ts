@@ -79,7 +79,7 @@ async function bootstrap() {
     storage.settings.write(SETTING_KEYS.appearance, appearance);
     application = createApplication(app.getVersion(), appearance, (value) => storage.settings.write(SETTING_KEYS.appearance, value), storage.icons.load(), storage.icons.save);
     application.log({ id: "log.started" });
-    await startDesktop(application, fail, splash);
+    await startDesktop(application, fail, storage, splash);
   } finally {
     if (splash && !splash.window.isDestroyed()) splash.window.destroy();
   }

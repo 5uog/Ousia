@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useEffect, useState } from "react";
+import { desktop } from "../client/transport";
 import { LANGUAGES, normalizeSplashMinimumSeconds, SPLASH_DURATION, THEMES } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import { UI_TARGETS } from "../../config/ui/navigation";
@@ -21,6 +23,44 @@ type Props = {
   busy: boolean;
   restart: () => void
 };
+function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
+  const [root, setRoot] = useState<string | null>(null);
+  const [changing, setChanging] = useState(false);
+  const [error, setError] = useState<Message | null>(null);
+  useEffect(() => {
+    let active = true;
+    void desktop.storageRoot().then((result) => {
+      if (!active) return;
+      if (result.ok) setRoot(result.value);
+      else setError(result.error);
+    }).catch(() => {
+      if (active) setError({ id: "error.request.failed" });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function relocate() {
+    setChanging(true);
+    setError(null);
+    try {
+      const result = await desktop.relocateStorage();
+      if (result.ok) setRoot(result.value);
+      else setError(result.error);
+    } catch {
+      setError({ id: "error.request.failed" });
+    } finally {
+      setChanging(false);
+    }
+  }
+  return (<section className="settings-section">
+    <div className="settings-section-title"><span>{String(3).padStart(2, "0")}</span><div><h3>{text({ id: "ui.storage.location" })}</h3></div></div>
+    <p className="field">{root ?? text({ id: "ui.loading" })}</p>
+    <p>{text({ id: "ui.storage.preserve" })}</p>
+    <div className="settings-actions"><button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button></div>
+    {error && (<p role="alert">{text(error)}</p>)}
+  </section>);
+}
 export function Settings({ appearance, icon, iconPreview, changeIcon, text, change, busy, restart }: Props) {
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
@@ -70,6 +110,7 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
         <div className="settings-section-title"><span>{String(2).padStart(2, "0")}</span><div><h3>{text({ id: "ui.debug" })}</h3></div></div>
         <div className="settings-actions"><button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button></div>
       </section>
+      <StorageSettings text={text} busy={busy} />
     </div>
   </section>);
 }

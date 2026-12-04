@@ -44,7 +44,9 @@ export type Input = {
   restart: null;
   quit: null;
   exportLogs: null;
-  reportClientFailure: null
+  reportClientFailure: null;
+  storageRoot: null;
+  relocateStorage: null
 };
 export type Output = {
   snapshot: Snapshot;
@@ -58,7 +60,9 @@ export type Output = {
   restart: boolean;
   quit: boolean;
   exportLogs: boolean;
-  reportClientFailure: boolean
+  reportClientFailure: boolean;
+  storageRoot: string;
+  relocateStorage: string
 };
 export type Request<K extends Operation> = {
   version: typeof CONTRACT_VERSION;
@@ -81,6 +85,8 @@ export interface DesktopApi {
   quit(): Promise<Result<boolean>>;
   exportLogs(): Promise<Result<boolean>>;
   reportClientFailure(): Promise<Result<boolean>>;
+  storageRoot(): Promise<Result<string>>;
+  relocateStorage(): Promise<Result<string>>;
   subscribe(listener: (snapshot: Snapshot) => void): () => void;
 }
 

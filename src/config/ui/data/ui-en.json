@@ -62,5 +62,8 @@
   "ui.icon.source_too_large": "The selected image exceeds the file size or pixel limit.",
   "ui.icon.gif_frame": "Fixed frame: {frame} / {count}",
   "ui.icon.edit_gif": "Edit registered GIF",
-  "ui.icon.animate_sidebar": "Animate the sidebar icon"
+  "ui.icon.animate_sidebar": "Animate the sidebar icon",
+  "ui.storage.location": "File storage location",
+  "ui.storage.preserve": "The registered files are copied and verified before the location is changed. The previous copy is retained.",
+  "ui.storage.relocate": "Change file storage location"
 }

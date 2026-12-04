@@ -62,5 +62,8 @@
   "ui.icon.source_too_large": "選択した画像のファイルサイズ又は画素数が上限を超えています。",
   "ui.icon.gif_frame": "固定フレーム：{frame} / {count}",
   "ui.icon.edit_gif": "登録済みGIFを編集",
-  "ui.icon.animate_sidebar": "サイドバーのアイコンをアニメーション表示"
+  "ui.icon.animate_sidebar": "サイドバーのアイコンをアニメーション表示",
+  "ui.storage.location": "ファイル保存先",
+  "ui.storage.preserve": "登録済みファイルを複製・照合してから保存先を変更します。変更前のファイルは保持されます。",
+  "ui.storage.relocate": "ファイル保存先を変更"
 }
