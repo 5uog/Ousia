@@ -1,0 +1,25 @@
+{
+  "signature": [137, 80, 78, 71, 13, 10, 26, 10],
+  "chunk": {
+    "lengthBytes": 4,
+    "typeBytes": 4,
+    "crcBytes": 4
+  },
+  "header": {
+    "type": "IHDR",
+    "bytes": 13,
+    "widthOffset": 0,
+    "heightOffset": 4,
+    "bitDepthOffset": 8,
+    "colorTypeOffset": 9,
+    "compressionOffset": 10,
+    "filterOffset": 11,
+    "interlaceOffset": 12
+  },
+  "types": {
+    "data": "IDAT",
+    "end": "IEND",
+    "palette": "PLTE",
+    "transparency": "tRNS"
+  }
+}

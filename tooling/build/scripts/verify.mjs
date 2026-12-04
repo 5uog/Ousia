@@ -12,6 +12,7 @@ import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson, PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
 import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS, ICON, MIN_ICON_SIZE } from "../config/packaging.mjs";
+import { PNG_STRUCTURE } from "../../repository/config/image-formats.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 import { pending, verified } from "../../messages/src/report.mjs";
 
@@ -19,8 +20,8 @@ import messages from "../../messages/src/catalog.cjs";
 
 const manifest = readJson(MANIFEST_PATH);
 const png = readFileSync(requirePath(ICON));
-assert.ok(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));
-assert.ok(png.readUInt32BE(16) >= MIN_ICON_SIZE && png.readUInt32BE(20) >= MIN_ICON_SIZE, ICON);
+assert.ok(png.subarray(0, PNG_STRUCTURE.signature.length).equals(Buffer.from(PNG_STRUCTURE.signature)));
+assert.ok(png.readUInt32BE(PNG_STRUCTURE.signature.length + PNG_STRUCTURE.chunkHeaderBytes + PNG_STRUCTURE.header.widthOffset) >= MIN_ICON_SIZE && png.readUInt32BE(PNG_STRUCTURE.signature.length + PNG_STRUCTURE.chunkHeaderBytes + PNG_STRUCTURE.header.heightOffset) >= MIN_ICON_SIZE, ICON);
 assert.equal(typeof manifest.version, "string");
 assert.match(manifest.version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*)?$/u);
 assert.equal(BUILD_CONFIG.productName, manifest.productName);

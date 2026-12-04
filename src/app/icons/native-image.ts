@@ -7,7 +7,7 @@ import { app, nativeImage } from "electron";
 import { join } from "node:path";
 import { ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
 import type { NativeImage } from "electron";
-import { ICON_CROP, MAX_CUSTOM_ICON_BYTES, PNG_DATA_URL_PREFIX, PNG_SIGNATURE } from "../../config/settings/application-icon";
+import { ICON_CROP, MAX_CUSTOM_ICON_BYTES, PNG_DATA_URL_PREFIX, PNG_SIGNATURE, PNG_STRUCTURE } from "../../config/settings/application-icon";
 import { isPngDataUrl } from "../../config/settings/icon-validation";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 
@@ -26,25 +26,28 @@ export function decodePng(dataUrl: string): NativeImage {
   const encoded = dataUrl.slice(PNG_DATA_URL_PREFIX.length);
   const buffer = Buffer.from(encoded, "base64");
   const signature = Buffer.from(PNG_SIGNATURE);
-  if (buffer.length < 45 || buffer.length > MAX_CUSTOM_ICON_BYTES || buffer.toString("base64") !== encoded || !buffer.subarray(0, signature.length).equals(signature)) invalidIcon();
+
+  if (buffer.length < PNG_STRUCTURE.minimumBytes || buffer.length > MAX_CUSTOM_ICON_BYTES || buffer.toString("base64") !== encoded || !buffer.subarray(0, signature.length).equals(signature)) invalidIcon();
+
   let offset = signature.length;
   let header = false;
   let imageData = false;
   let end = false;
-  while (offset + 12 <= buffer.length) {
+
+  while (offset + PNG_STRUCTURE.chunkOverhead <= buffer.length) {
     const length = buffer.readUInt32BE(offset);
-    const type = buffer.toString("ascii", offset + 4, offset + 8);
-    const start = offset + 8;
-    const next = start + length + 4;
+    const type = buffer.toString("ascii", offset + PNG_STRUCTURE.chunk.lengthBytes, offset + PNG_STRUCTURE.chunkHeaderBytes);
+    const start = offset + PNG_STRUCTURE.chunkHeaderBytes;
+    const next = start + length + PNG_STRUCTURE.chunk.crcBytes;
     if (next > buffer.length) invalidIcon();
 
     if (!header) {
-      if (type !== "IHDR" || length !== 13 || buffer.readUInt32BE(start) !== ICON_CROP.size || buffer.readUInt32BE(start + 4) !== ICON_CROP.size) invalidIcon();
+      if (type !== PNG_STRUCTURE.header.type || length !== PNG_STRUCTURE.header.bytes || buffer.readUInt32BE(start + PNG_STRUCTURE.header.widthOffset) !== ICON_CROP.size || buffer.readUInt32BE(start + PNG_STRUCTURE.header.heightOffset) !== ICON_CROP.size) invalidIcon();
       header = true;
-    } else if (type === "IHDR") invalidIcon();
+    } else if (type === PNG_STRUCTURE.header.type) invalidIcon();
 
-    if (type === "IDAT") imageData = true;
-    if (type === "IEND") {
+    if (type === PNG_STRUCTURE.types.data) imageData = true;
+    if (type === PNG_STRUCTURE.types.end) {
       if (length !== 0 || next !== buffer.length) invalidIcon();
       end = true;
       break;
@@ -53,6 +56,7 @@ export function decodePng(dataUrl: string): NativeImage {
   }
 
   if (!header || !imageData || !end) invalidIcon();
+
   const image = nativeImage.createFromBuffer(buffer);
   const { width, height } = image.getSize();
   if (image.isEmpty() || width !== ICON_CROP.size || height !== ICON_CROP.size) invalidIcon();

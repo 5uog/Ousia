@@ -5,11 +5,12 @@
 
 import { createRequire } from "node:module";
 import { inflateSync } from "node:zlib";
+import { PNG_STRUCTURE } from "../../repository/config/image-formats.mjs";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../../messages/src/catalog.cjs");
 
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const PNG_SIGNATURE = Buffer.from(PNG_STRUCTURE.signature);
 
 const CHANNELS_BY_COLOR_TYPE = new Map([
   [0, 1],
@@ -38,17 +39,17 @@ function parseChunks(bytes) {
   let offset = PNG_SIGNATURE.length;
 
   while (offset < bytes.length) {
-    assertPng(offset + 12 <= bytes.length, "tooling.png_to_svg.png.chunk_header");
+    assertPng(offset + PNG_STRUCTURE.chunkOverhead <= bytes.length, "tooling.png_to_svg.png.chunk_header");
     const length = bytes.readUInt32BE(offset);
-    const type = bytes.toString("ascii", offset + 4, offset + 8);
-    const dataStart = offset + 8;
+    const type = bytes.toString("ascii", offset + PNG_STRUCTURE.chunk.lengthBytes, offset + PNG_STRUCTURE.chunkHeaderBytes);
+    const dataStart = offset + PNG_STRUCTURE.chunkHeaderBytes;
     const dataEnd = dataStart + length;
-    const nextOffset = dataEnd + 4;
+    const nextOffset = dataEnd + PNG_STRUCTURE.chunk.crcBytes;
 
     assertPng(nextOffset <= bytes.length, "tooling.png_to_svg.png.chunk", type);
     chunks.push({ type, data: bytes.subarray(dataStart, dataEnd) });
     offset = nextOffset;
-    if (type === "IEND") break;
+    if (type === PNG_STRUCTURE.types.end) break;
   }
 
   return chunks;
@@ -138,16 +139,16 @@ function transparentSample(chunk, colorType) {
 
 export function decodePng(bytes) {
   const chunks = parseChunks(bytes);
-  const header = chunks.find((chunk) => chunk.type === "IHDR")?.data;
-  assertPng(header?.length === 13, "tooling.png_to_svg.png.ihdr");
+  const header = chunks.find((chunk) => chunk.type === PNG_STRUCTURE.header.type)?.data;
+  assertPng(header?.length === PNG_STRUCTURE.header.bytes, "tooling.png_to_svg.png.ihdr");
 
-  const width = header.readUInt32BE(0);
-  const height = header.readUInt32BE(4);
-  const bitDepth = header[8];
-  const colorType = header[9];
-  const compression = header[10];
-  const filterMethod = header[11];
-  const interlace = header[12];
+  const width = header.readUInt32BE(PNG_STRUCTURE.header.widthOffset);
+  const height = header.readUInt32BE(PNG_STRUCTURE.header.heightOffset);
+  const bitDepth = header[PNG_STRUCTURE.header.bitDepthOffset];
+  const colorType = header[PNG_STRUCTURE.header.colorTypeOffset];
+  const compression = header[PNG_STRUCTURE.header.compressionOffset];
+  const filterMethod = header[PNG_STRUCTURE.header.filterOffset];
+  const interlace = header[PNG_STRUCTURE.header.interlaceOffset];
   const channels = CHANNELS_BY_COLOR_TYPE.get(colorType);
 
   assertPng(width > 0 && height > 0, "tooling.png_to_svg.png.dimensions");
@@ -157,12 +158,12 @@ export function decodePng(bytes) {
   assertPng(filterMethod === 0, "tooling.png_to_svg.png.filter", filterMethod);
   assertPng(interlace === 0, "tooling.png_to_svg.png.interlace");
 
-  const compressedParts = chunks.filter((chunk) => chunk.type === "IDAT").map((chunk) => chunk.data);
+  const compressedParts = chunks.filter((chunk) => chunk.type === PNG_STRUCTURE.types.data).map((chunk) => chunk.data);
   assertPng(compressedParts.length > 0, "tooling.png_to_svg.png.idat");
   const rows = unfilterScanlines(inflateSync(Buffer.concat(compressedParts)), width, height, channels, bitDepth);
 
-  const paletteChunk = chunks.find((chunk) => chunk.type === "PLTE")?.data || null;
-  const transparencyChunk = chunks.find((chunk) => chunk.type === "tRNS")?.data || null;
+  const paletteChunk = chunks.find((chunk) => chunk.type === PNG_STRUCTURE.types.palette)?.data || null;
+  const transparencyChunk = chunks.find((chunk) => chunk.type === PNG_STRUCTURE.types.transparency)?.data || null;
   const transparent = transparentSample(transparencyChunk, colorType);
   let palette = null;
   if (colorType === 3) {
