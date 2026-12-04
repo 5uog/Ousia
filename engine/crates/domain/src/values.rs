@@ -85,6 +85,7 @@ impl Date {
       2 => 28,
       _ => 0,
     };
+
     if year == 0 || year > 9999 || day == 0 || day > days {
       return Err(DecimalError::Invalid);
     }

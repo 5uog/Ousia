@@ -17,6 +17,7 @@ pub fn write(path: &str) -> Result<()> {
     Field::new("day", DataType::Date32, true),
   ]));
   let batch = RecordBatch::try_new(schema.clone(), vec![Arc::new(amounts), Arc::new(dates)])?;
+
   let mut writer = ArrowWriter::try_new(File::create(path)?, schema, None)?;
   writer.write(&batch)?;
   writer.close()?;
@@ -37,6 +38,7 @@ pub fn read(path: &str) -> Result<()> {
     .as_any()
     .downcast_ref::<Date32Array>()
     .ok_or("parquet.day")?;
+
   assert_eq!(amounts.data_type(), &DataType::Decimal128(12, 2));
   assert_eq!(amounts.value(0), 12345);
   assert!(amounts.is_null(1));

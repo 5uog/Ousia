@@ -18,6 +18,7 @@ fn condition(
   if variance <= 0.0 || !variance.is_finite() || noise < 0.0 {
     return None;
   }
+
   let gain = [covariance[0][1] / variance, covariance[1][1] / variance];
   let posterior = std::array::from_fn(|i| mean[i] + gain[i] * (observed - mean[1]));
   let adjusted =
@@ -52,6 +53,7 @@ fn verify_mixture() {
   let mut totals = [0.0; 8];
   let mut state = 0x5a17_12d4_u64;
   let n = 200_000;
+
   for _ in 0..n {
     state ^= state << 13;
     state ^= state >> 7;
@@ -59,18 +61,22 @@ fn verify_mixture() {
     let path = (state & 7) as usize;
     totals[path] += 8.0 * weight(path);
   }
+
   let total: f64 = totals.iter().sum();
   for (sample, expected) in totals.iter().zip(exact.iter()) {
     assert!((sample / total - expected / normalizer).abs() < 0.01);
   }
+
   let posterior = [0.25_f64, 0.75];
   close(1.0 / posterior.iter().map(|x| x * x).sum::<f64>(), 1.6);
+
   let mixture_mean = (100.0 + 120.0) / 2.0;
   close(mixture_mean, 110.0);
   close(
     (4.0 + 16.0) / 2.0 + (100.0_f64 - mixture_mean).powi(2),
     110.0,
   );
+
   // Parameter draws must also be reweighted by their evidence.
   let evidence = [1.0_f64, 3.0];
   close(evidence[1] / evidence.iter().sum::<f64>(), 0.75);
@@ -85,6 +91,7 @@ pub fn expected_price(initial: f64, mean: f64, variance: f64) -> Option<f64> {
   {
     return None;
   }
+
   let result = initial * (mean + variance / 2.0).exp();
   (result.is_finite() && result > 0.0).then_some(result)
 }
@@ -103,6 +110,7 @@ pub fn garch_expected(omega: f64, alpha: f64, beta: f64, initial: f64, period: u
   {
     return None;
   }
+
   let long_run = omega / (1.0 - persistence);
   let result = long_run + persistence.powf(f64::from(period - 1)) * (initial - long_run);
   (result.is_finite() && result > 0.0).then_some(result)
@@ -117,19 +125,23 @@ pub fn verify() {
   assert!(garch_expected(0.01, 0.2, 0.8, 0.25, 2).is_none());
   close(garch_expected(0.01, 0.1, 0.8, 0.25, 2).unwrap(), 0.235);
   close(garch_expected(0.01, 0.1, 0.8, 0.25, 3).unwrap(), 0.2215);
+
   let mean = 1.08_f64.ln() - 0.04 / 2.0;
   close(mean, 0.0569610411361284);
   close((mean + 0.04 / 2.0).exp(), 1.08);
+
   let mut h = 0.25;
   close(0.01 / (1.0 - 0.1 - 0.8), 0.1);
   h = 0.01 + (0.1 + 0.8) * h;
   close(h, 0.235);
   h = 0.01 + (0.1 + 0.8) * h;
   close(h, 0.2215);
+
   close(2.0 * 0.5_f64.powi(3), 0.25);
   close(2.0 + 2.0 * 2.0_f64.powf(-12.0 / 12.0), 3.0);
   close(2.0 + 2.0 * 2.0_f64.powf(-24.0 / 12.0), 2.5);
   close(0.03 - 0.02 - 0.04, -0.03);
+
   for noise in [0.0, 1.0] {
     let (m, c) = condition([0.0; 2], [[1.0, 1.0], [1.0, 2.0]], 2.0, noise).unwrap();
     let (a, b, v, cov, w) = smooth(noise);
@@ -155,13 +167,16 @@ pub fn verify() {
     }
   }
   assert!(condition([0.0, 2.0], [[0.0; 2]; 2], 3.0, 0.0).is_none());
+
   verify_mixture();
   close(0.2 / (0.1 + 0.2), 2.0 / 3.0);
   close(1.0 / 0.1, 10.0);
   close(1.0 / 0.2, 5.0);
+
   let distribution = 110.0 * 0.1;
   close(distribution, 11.0);
   close(110.0 - distribution, 99.0);
+
   close(100.0 * (-0.03_f64).exp(), 97.04455335485082);
   close(
     100.0 * ((-0.04_f64).exp() - (-0.03_f64).exp()),
@@ -170,6 +185,7 @@ pub fn verify() {
   close(120.0 * (-0.02_f64).exp(), 117.62384079681063);
   close(0.4 * 1.03 / (0.08 - 0.03), 8.24);
   close(0.02 + 0.04, 0.06);
+
   let values = [(100.0, 0.25), (200.0, 0.75)];
   close(
     values.iter().map(|(value, weight)| value * weight).sum(),
@@ -193,6 +209,7 @@ pub fn verify() {
       .sum(),
     0.75,
   );
+
   // Exact minor-unit accounting; distribution reinvested after tax at a fixed price.
   let gross: i64 = 1100;
   let withheld = gross * 20315 / 100000;

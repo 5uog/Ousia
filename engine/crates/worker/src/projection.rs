@@ -19,6 +19,7 @@ pub fn calculate(
   if !(1..=MAX_MONTHS).contains(&months) || scale > 18 {
     return Err("invalid_decimal");
   }
+
   let parse = |value: &str| value.parse::<Decimal>().map_err(|error| error.code());
   let initial = parse(initial)?;
   let contribution = parse(contribution)?;
@@ -31,6 +32,7 @@ pub fn calculate(
   {
     return Err("invalid_decimal");
   }
+
   let one = Decimal::new(1, 0).map_err(|error| error.code())?;
   let factor = one
     .checked_add(rate.percent().map_err(|error| error.code())?)
@@ -38,6 +40,7 @@ pub fn calculate(
   if factor.is_negative() {
     return Err("invalid_decimal");
   }
+
   let quantize = |value: Decimal| {
     value
       .checked_mul(one, scale, Rounding::HalfEven)
@@ -48,6 +51,7 @@ pub fn calculate(
   let mut contributed = balance;
   let mut series = vec!["0".into(), balance.to_string()];
   progress(0, months)?;
+
   for month in 1..=months {
     balance = balance
       .checked_mul(factor, scale, Rounding::HalfEven)
@@ -57,10 +61,12 @@ pub fn calculate(
       .checked_add(contribution)
       .map_err(|error| error.code())?;
     series.extend([month.to_string(), balance.to_string()]);
+
     if month % PROGRESS_INTERVAL == 0 || month == months {
       progress(month, months)?;
     }
   }
+
   let gain = balance
     .checked_sub(contributed)
     .map_err(|error| error.code())?;

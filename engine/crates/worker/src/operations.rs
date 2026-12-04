@@ -35,6 +35,7 @@ pub fn calculate(fields: &[&str]) -> Result<Vec<String>, &'static str> {
         "ceiling" => Rounding::Ceiling,
         _ => return Err("invalid_decimal"),
       };
+
       let quantity = Quantity::new(
         "reference".into(),
         quantity.parse::<Decimal>().map_err(|error| error.code())?,

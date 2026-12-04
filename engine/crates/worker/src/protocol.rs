@@ -18,12 +18,14 @@ pub fn decode(input: &str) -> Option<Vec<&str>> {
   if rest == "]" {
     return Some(fields);
   }
+
   loop {
     rest = rest.strip_prefix('"')?;
     let (value, tail) = rest.split_once('"')?;
     if !token(value) {
       return None;
     }
+
     fields.push(value);
     rest = tail.trim_start();
     if rest == "]" {

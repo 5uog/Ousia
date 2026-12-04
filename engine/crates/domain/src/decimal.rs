@@ -96,11 +96,13 @@ impl Decimal {
     if scale > MAX_SCALE {
       return Err(DecimalError::Invalid);
     }
+
     let coefficient = self
       .coefficient
       .checked_mul(other.coefficient)
       .ok_or(DecimalError::Overflow)?;
     let source_scale = self.scale + other.scale;
+
     let result = if scale >= source_scale {
       coefficient
         .checked_mul(power(scale - source_scale)?)
@@ -134,6 +136,7 @@ impl Decimal {
     if !value.is_finite() {
       return Err(DecimalError::NonFinite);
     }
+
     let scaled = value * 10_f64.powi(scale as i32);
     let rounded = match rounding {
       Rounding::TowardZero => scaled.trunc(),
@@ -142,6 +145,7 @@ impl Decimal {
       Rounding::Ceiling => scaled.ceil(),
     };
     let boundary = 2_f64.powi(127);
+
     if !rounded.is_finite() || rounded < -boundary || rounded >= boundary {
       return Err(DecimalError::Overflow);
     }
@@ -155,6 +159,7 @@ impl FromStr for Decimal {
   fn from_str(value: &str) -> Result<Self, Self::Err> {
     let unsigned = value.strip_prefix('-').unwrap_or(value);
     let (whole, fraction) = unsigned.split_once('.').unwrap_or((unsigned, ""));
+
     if whole.is_empty()
       || (whole.len() > 1 && whole.starts_with('0'))
       || !whole.bytes().all(|c| c.is_ascii_digit())
@@ -164,6 +169,7 @@ impl FromStr for Decimal {
     {
       return Err(DecimalError::Invalid);
     }
+
     let signed = format!(
       "{}{}{}",
       if value.starts_with('-') { "-" } else { "" },

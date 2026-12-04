@@ -14,12 +14,14 @@ fn main() -> io::Result<()> {
     .lock()
     .take(MAX_FRAME + 1)
     .read_line(&mut input)?;
+
   let stdout = io::stdout();
   let mut output = stdout.lock();
   let mut send = |fields: &[&str]| -> io::Result<()> {
     writeln!(output, "{}", encode(fields))?;
     output.flush()
   };
+
   let request = if input.len() as u64 <= MAX_FRAME && input.ends_with('\n') {
     decode(&input)
   } else {
@@ -34,6 +36,7 @@ fn main() -> io::Result<()> {
   if fields.first().copied() != Some(VERSION) {
     return send(&[VERSION, id, "error", "version"]);
   }
+
   let is_projection = fields.get(2).copied() == Some("projection");
   let mut progress = |processed: u32, total: u32| {
     send(&[
@@ -46,6 +49,7 @@ fn main() -> io::Result<()> {
     ])
     .map_err(|_| "reference_mismatch")
   };
+
   let calculation = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
     if is_projection {
       projection::calculate(&fields[3..], &mut progress)
@@ -56,6 +60,7 @@ fn main() -> io::Result<()> {
       Ok(result)
     }
   }));
+
   match calculation {
     Ok(Ok(result)) => {
       let mut response = vec![VERSION, id, "result"];
