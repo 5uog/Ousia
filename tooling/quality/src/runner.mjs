@@ -47,6 +47,7 @@ function runStep(step, directory, forwarded, aggregate) {
   const status = exitCode === 0 ? "passed" : "failed";
   if (status === "passed") console.log(messages.logText("tooling.quality.step_passed", name));
   else console.error(messages.logText("tooling.quality.step_failed", name, path));
+
   return { name, status, exitCode, signal, ...(diagnostic ? { error: diagnostic } : {}), log: path };
 }
 
@@ -56,7 +57,9 @@ export function runGate(argv, directory) {
 
   process.env[languageConfig.LANGUAGE_ENVIRONMENT] = language;
   const [gate, ...forwarded] = args;
+
   if (!Object.hasOwn(GATES, gate)) throw new RangeError(messages.errorText("tooling.invalid", gate));
+
   const steps = GATES[gate];
   const aggregate = steps.length !== 1 || steps[0].name !== gate;
   if (aggregate && forwarded.length) throw new RangeError(messages.errorText("tooling.invalid", forwarded.join(" ")));
@@ -71,18 +74,22 @@ export function runGate(argv, directory) {
   }
 
   saveReport();
+
   for (const step of GATES[gate]) {
     const result = runStep(step, directory, forwarded, aggregate);
     results.push(result);
     counts[result.status]++;
     saveReport();
+
     if (gate === "format" && result.status === "failed") break;
   }
 
   saveReport(results.length === steps.length);
+
   console.log(messages.logText("tooling.quality.summary", gate, counts.passed, counts.failed, counts.deferred, counts.total));
   if (gate === "format" && results.length < steps.length) console.log(messages.logText("tooling.format.remaining", steps.length - results.length));
   console.log(messages.logText("tooling.quality.report", report));
+
   if (counts.failed === 0) return 0;
   return aggregate ? 1 : results[0].exitCode ?? 1;
 }
