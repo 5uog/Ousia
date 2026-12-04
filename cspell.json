@@ -4,5 +4,5 @@
   "useGitignore": true,
   "allowCompoundWords": true,
   "ignorePaths": ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**", "package-lock.json", "local-data/**", "market-data/**", "backups/**"],
-  "words": ["AppImage", "ASAR", "macOS", "notarization", "xvfb", "commensurate", "DuckDB", "EPERM", "expurgated", "markdownlint", "MSVC", "NISA", "NSIS", "Ousia", "Parquet", "preflight", "requisite", "SemVer", "SQLite", "Stylelint", "tlsv", "TSX"]
+  "words": ["AppImage", "ASAR", "macOS", "notarization", "xvfb", "commensurate", "DuckDB", "EPERM", "expurgated", "markdownlint", "MSVC", "NISA", "NSIS", "Ousia", "Liddell", "οὐσία", "ousia", "Parquet", "preflight", "requisite", "SemVer", "SQLite", "Stylelint", "tlsv", "TSX"]
 }
