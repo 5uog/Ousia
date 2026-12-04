@@ -8,8 +8,9 @@ const MIXTURE_SEED: u64 = 0x5a17_12d4;
 const MIXTURE_TOLERANCE: f64 = 0.01;
 
 fn close(actual: f64, expected: f64) {
+  let tolerance = ABSOLUTE_TOLERANCE.max(expected.abs() * RELATIVE_TOLERANCE);
   assert!(
-    actual.is_finite() && (actual - expected).abs() <= ABSOLUTE_TOLERANCE.max(expected.abs() * RELATIVE_TOLERANCE),
+    actual.is_finite() && (actual - expected).abs() <= tolerance,
     "{actual} != {expected}"
   );
 }

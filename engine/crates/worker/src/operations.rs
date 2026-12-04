@@ -49,8 +49,10 @@ pub fn calculate(fields: &[&str]) -> Result<Vec<String>, &'static str> {
     }
     ["reference"] => {
       ousia_market::verify();
-      let expected = ousia_market::expected_price(100.0, 0.04, 0.04).ok_or(DecimalError::NonFinite.code())?;
-      let variance = ousia_market::garch_expected(0.01, 0.1, 0.8, 0.25, 3).ok_or(DecimalError::NonFinite.code())?;
+      let expected = ousia_market::expected_price(100.0, 0.04, 0.04)
+        .ok_or(DecimalError::NonFinite.code())?;
+      let variance = ousia_market::garch_expected(0.01, 0.1, 0.8, 0.25, 3)
+        .ok_or(DecimalError::NonFinite.code())?;
       Ok(vec![
         "reference".into(),
         expected.to_string(),
