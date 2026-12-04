@@ -43,13 +43,13 @@ export function ProjectionForm({ text, busy, submit }: Props) {
     }}>
       <fieldset className="field-grid calculation-fields" disabled={busy}>
         {fields.map((field) => {
-          const withAction = field.id === "projectionScale";
           const control = (<input id={field.id} required type={field.id === "projectionMonths" || field.id === "projectionScale" ? "number" : "text"} inputMode={field.id === "projectionCurrency" ? "text" : field.id === "projectionMonths" || field.id === "projectionScale" ? "numeric" : "decimal"} min={field.id === "projectionMonths" ? PROJECTION.minimumMonths : field.id === "projectionScale" ? 0 : undefined} max={field.id === "projectionMonths" ? PROJECTION.maximumMonths : field.id === "projectionScale" ? PROJECTION.maximumScale : undefined} step={field.id === "projectionMonths" || field.id === "projectionScale" ? 1 : undefined} value={field.value} onChange={(event) => field.change(event.currentTarget.value)} />);
-          return (<div className={withAction ? "field calculation-action-field" : "field"} key={field.id}>
+          return (<div className="field" key={field.id}>
             <span className="contextual-help-anchor"><label htmlFor={field.id}>{text({ id: field.label })}</label>{"help" in field && <ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: field.help })} />}</span>
-            {withAction ? <div className="field-action-row">{control}<button className="quiet-button calculation-submit" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button></div> : control}
+            {control}
           </div>);
         })}
+        <button className="quiet-button calculation-submit" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button>
       </fieldset>
     </form>
   </section>);

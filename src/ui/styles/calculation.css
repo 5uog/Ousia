@@ -65,7 +65,7 @@
 
 .calculation-form .calculation-fields,
 .calculation-diagnostics .diagnostic-fields {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .calculation-fields > .field,
@@ -75,35 +75,47 @@
   grid-column: auto;
 }
 
-.calculation-fields > .calculation-action-field,
-.calculation-fields > .calculation-action-field:nth-child(-n+2),
-.diagnostic-fields > .calculation-action-field,
-.diagnostic-fields > .calculation-action-field:nth-child(-n+2) {
-  grid-column: span 2;
-}
-
 .calculation-form,
 .calculation-diagnostics form {
   container: calculation-form / inline-size;
 }
 
-@container calculation-form (width < 284px) {
-  .calculation-fields > .calculation-action-field,
-  .calculation-fields > .calculation-action-field:nth-child(-n+2),
-  .diagnostic-fields > .calculation-action-field,
-  .diagnostic-fields > .calculation-action-field:nth-child(-n+2) {
-    grid-column: 1;
-  }
-}
-
-.calculation-diagnostics .diagnostic-fields[data-kind="reference"] {
-  grid-template-columns: minmax(0, 1fr) max-content;
-}
-
+.calculation-fields > .quiet-button,
 .diagnostic-fields > .quiet-button {
+  grid-column: 1 / -1;
   min-width: 0;
   height: var(--control-height);
   white-space: nowrap;
+}
+
+@container calculation-form (min-width: 360px) {
+  .calculation-form .calculation-fields,
+  .calculation-diagnostics .diagnostic-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .diagnostic-fields[data-kind="add"] > .quiet-button,
+  .diagnostic-fields[data-kind="reference"] > .quiet-button {
+    grid-column: auto;
+  }
+}
+
+@container calculation-form (min-width: 582px) {
+  .calculation-form .calculation-fields,
+  .calculation-diagnostics .diagnostic-fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .calculation-fields > .quiet-button,
+  .diagnostic-fields[data-kind="multiply"] > .quiet-button,
+  .diagnostic-fields[data-kind="reference"] > .quiet-button,
+  .diagnostic-fields[data-kind="reference"] > .field:nth-child(-n+2) {
+    grid-column: span 2;
+  }
+
+  .diagnostic-fields[data-kind="add"] > .quiet-button {
+    grid-column: span 3;
+  }
 }
 
 .calculation-submit {
