@@ -321,16 +321,6 @@ select:disabled {
   min-width: 0;
   container: application-icon / inline-size;
   gap: var(--settings-field-row-gap);
-  margin-top: var(--settings-field-row-gap);
-  padding-top: var(--settings-field-row-gap);
-  border-top: 1px solid var(--chrome-divider);
-}
-
-.application-icon-settings h4 {
-  margin: 0;
-  color: var(--mono-light-label);
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .application-icon-choices {
