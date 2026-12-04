@@ -134,5 +134,8 @@
   "ui.debug.info.source_dirty": "未コミットのソース変更",
   "ui.debug.info.compiled_at": "コンパイル日時（UTC）",
   "ui.debug.yes": "はい",
-  "ui.debug.no": "いいえ"
+  "ui.debug.no": "いいえ",
+  "ui.debug.reset": "ローカルデータを初期化",
+  "ui.debug.reset.confirm": "現在のローカルアプリケーションデータを削除しますか？",
+  "ui.debug.reset.detail": "設定・カスタムアイコン・計算履歴・現在の保存先の登録済みファイルを削除します。再起動時に既定の保存先へ戻します。過去の移設元の複製及び外部へのエクスポートは保持されます。安全消去ではありません。"
 }

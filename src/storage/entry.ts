@@ -5,6 +5,8 @@
 
 import { join } from "node:path";
 import { SETTING_KEYS, STORAGE_PATHS } from "../config/storage/paths";
+import queries from "../config/storage/data/queries.json";
+import { transaction } from "./database/transaction";
 import { openDatabase } from "./database/connection";
 import { createSettings } from "./settings/values";
 import { createIconSettings } from "./settings/icons";
@@ -32,7 +34,14 @@ export function openStorage(directory: string, options: {
 
       files.recover();
       jobs.recover();
-      if (configured === undefined) settings.write(SETTING_KEYS.fileRoot, root);
+      if (settings.read(SETTING_KEYS.resetPending) === true) {
+        const destination = layout(join(directory, STORAGE_PATHS.files), true);
+        transaction(database, () => {
+          settings.write(SETTING_KEYS.fileRoot, destination);
+          database.prepare(queries.deleteSetting).run(SETTING_KEYS.resetPending);
+        });
+        root = destination;
+      } else if (configured === undefined) settings.write(SETTING_KEYS.fileRoot, root);
       recovered = true;
     }
 
@@ -51,6 +60,18 @@ export function openStorage(directory: string, options: {
         return relocateFiles(files, root, selectedParent, (destination) => {
           settings.write(SETTING_KEYS.fileRoot, destination);
           root = destination;
+        });
+      },
+      reset() {
+        if (jobs.active().length) throw new ApplicationFailure({ id: "error.debug.reset.active" });
+
+        // A reset can remove a registered object even if its contents are corrupt.
+        transaction(database, () => {
+          const records = [...files.list(), ...files.pending()];
+          database.prepare(queries.resetJobs).run();
+          database.prepare(queries.resetSettings).run(SETTING_KEYS.fileRoot);
+          for (const file of records) files.scheduleDeletion(file);
+          settings.write(SETTING_KEYS.resetPending, true);
         });
       },
       close() {

@@ -134,5 +134,8 @@
   "ui.debug.info.source_dirty": "Uncommitted source changes",
   "ui.debug.info.compiled_at": "Compilation time (UTC)",
   "ui.debug.yes": "Yes",
-  "ui.debug.no": "No"
+  "ui.debug.no": "No",
+  "ui.debug.reset": "Reset local data",
+  "ui.debug.reset.confirm": "Permanently remove the current local application records?",
+  "ui.debug.reset.detail": "This removes settings, custom icons, calculation history and registered files from the active repository. The default storage location is restored on restart. Previously relocated copies and external exports remain untouched. This is not secure erasure."
 }

@@ -7,4 +7,4 @@ import storagePaths from "./data/paths.json";
 
 export const STORAGE_PATHS = Object.freeze(storagePaths);
 export const ICON_FILES = Object.freeze({ pngRole: "png", gifRole: "gif", pngKind: "application-icon-png", gifKind: "application-icon-gif", origin: "application-settings" });
-export const SETTING_KEYS = Object.freeze({ appearance: "appearance", applicationIcon: "application-icon", fileRoot: "file-root" });
+export const SETTING_KEYS = Object.freeze({ appearance: "appearance", applicationIcon: "application-icon", fileRoot: "file-root", resetPending: "reset-pending" });

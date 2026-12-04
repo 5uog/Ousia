@@ -42,6 +42,7 @@ export type Input = {
   clearCache: null;
   buildInfo: null;
   copyBuildInfo: null;
+  resetLocalData: null;
   snapshot: null;
   ready: null;
   appearance: Appearance;
@@ -66,6 +67,7 @@ export type Output = {
   clearCache: boolean;
   buildInfo: BuildInfo;
   copyBuildInfo: boolean;
+  resetLocalData: boolean;
   snapshot: Snapshot;
   ready: boolean;
   appearance: Snapshot;
@@ -100,6 +102,7 @@ export interface DesktopApi {
   clearCache(): Promise<Result<boolean>>;
   buildInfo(): Promise<Result<BuildInfo>>;
   copyBuildInfo(): Promise<Result<boolean>>;
+  resetLocalData(): Promise<Result<boolean>>;
   snapshot(): Promise<Result<Snapshot>>;
   ready(): Promise<Result<boolean>>;
   setAppearance(value: Appearance): Promise<Result<Snapshot>>;

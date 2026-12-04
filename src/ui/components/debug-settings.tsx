@@ -22,9 +22,9 @@ type Props = {
 
 export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
   const [working, setWorking] = useState(false);
-  const disabled = busy || working;
   const [info, setInfo] = useState<BuildInfo | null>(null);
   const [infoLoading, setInfoLoading] = useState(true);
+  const disabled = busy || working;
 
   useEffect(() => {
     let active = true;
@@ -55,6 +55,20 @@ export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, to
     }
   }
 
+  async function resetLocalData() {
+    setWorking(true);
+
+    let restarting = false;
+    try {
+      const result = await desktop.resetLocalData();
+      restarting = result.ok && result.value;
+    } catch {
+      reportClientFailure();
+    } finally {
+      if (!restarting) setWorking(false);
+    }
+  }
+
   async function clearCache() {
     setWorking(true);
 
@@ -72,6 +86,7 @@ export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, to
     <div className="debug-settings-body">
       <div className="debug-settings-actions">
         <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={disabled} onClick={restart}>{text({ id: "ui.restart" })}</button>
+        <button className="quiet-button" type="button" disabled={disabled} onClick={() => void resetLocalData()}>{text({ id: "ui.debug.reset" })}</button>
         <button className="quiet-button" type="button" disabled={disabled} onClick={() => void clearCache()}>{text({ id: "ui.debug.cache" })}</button>
       </div>
       <div className="debug-settings-options">

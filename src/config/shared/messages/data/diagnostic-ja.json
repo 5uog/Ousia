@@ -63,5 +63,9 @@
   "log.appearance.duration": "起動画面の最小表示時間を{previous}秒から{current}秒に変更しました。",
   "log.debug.cache.http": "ChromiumのHTTPキャッシュを削除しました。",
   "log.debug.cache.code": "Chromiumのコードキャッシュを削除しました。",
-  "log.debug.info.copied": "ビルド情報をクリップボードにコピーしました。"
+  "error.debug.reset.active": "計算ジョブの実行中又は待機中はローカルデータを初期化できません。",
+  "error.debug.reset.pending": "ローカルデータの初期化処理中です。",
+  "log.debug.reset": "ローカルデータの初期化を確定しました。次回起動時にファイルの削除処理を再開します。",
+  "log.debug.info.copied": "ビルド情報をクリップボードにコピーしました。",
+  "log.debug.reset.cancelled": "ローカルデータの初期化を取り消しました。"
 }

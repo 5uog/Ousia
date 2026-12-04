@@ -63,5 +63,9 @@
   "log.appearance.duration": "Minimum splash duration changed from {previous} to {current} seconds.",
   "log.debug.cache.http": "Chromium HTTP cache was cleared.",
   "log.debug.cache.code": "Chromium code cache was cleared.",
-  "log.debug.info.copied": "Build information was copied to the clipboard."
+  "error.debug.reset.active": "Local data cannot be reset while calculation jobs are active.",
+  "error.debug.reset.pending": "Local data reset is in progress.",
+  "log.debug.reset": "Local data reset was committed; file deletion will resume at startup.",
+  "log.debug.info.copied": "Build information was copied to the clipboard.",
+  "log.debug.reset.cancelled": "Local data reset was cancelled."
 }

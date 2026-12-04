@@ -23,6 +23,7 @@ const api: DesktopApi = {
   clearCache: () => invoke("clearCache", null),
   buildInfo: () => invoke("buildInfo", null),
   copyBuildInfo: () => invoke("copyBuildInfo", null),
+  resetLocalData: () => invoke("resetLocalData", null),
   snapshot: () => invoke("snapshot", null),
   ready: () => invoke("ready", null),
   setAppearance: (value) => invoke("appearance", value),

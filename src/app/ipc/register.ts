@@ -8,6 +8,7 @@ import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
+import { translate } from "../../config/shared/messages/catalog";
 import { exactRecord } from "../../config/shared/validation";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import type { Message, ErrorId } from "../../config/shared/messages/types";
@@ -19,12 +20,16 @@ import { exportLogs } from "./log-export";
 import { readBuildInfo, copyBuildInfo } from "./build-info";
 import { createIconTransfer } from "./icon-transfer";
 
+const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
+
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
 }
 
 export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs) {
   const registered: string[] = [];
+  let resetPending = false;
+  let disposed = false;
   const iconTransfer = createIconTransfer(application.iconPreview);
 
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
@@ -44,6 +49,11 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       if (args.length !== 1 || !isRequest(operation, request)) {
         application.log({ id: "log.ipc.invalid" }, "warning", undefined, "ipc");
         return failure({ id: "error.invalid.request" });
+      }
+
+      if (resetPending) {
+        if (operation === "clearCache" || operation === "copyBuildInfo" || operation === "resetLocalData" || operation === "buildInfo") application.log({ id: "error.debug.reset.pending" }, "warning", undefined, "ipc");
+        return failure({ id: "error.debug.reset.pending" });
       }
 
       try {
@@ -66,6 +76,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const selected = await dialog.showOpenDialog(window, {
       properties: ["openDirectory", "createDirectory"]
     });
+    if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
+
     const destination = selected.filePaths[0];
     return selected.canceled || !destination ? storage.fileRoot() : storage.relocate(destination);
   });
@@ -83,6 +95,39 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const copied = await copyBuildInfo(application.snapshot().appearance.language);
     if (copied) application.log({ id: "log.debug.info.copied" });
     return copied;
+  });
+  bind("resetLocalData", async () => {
+    resetPending = true;
+    let committed = false;
+    try {
+      const language = application.snapshot().appearance.language;
+      const selected = await dialog.showMessageBox(window, {
+        type: "warning",
+        title: translate(language, { id: "ui.debug.reset" }),
+        message: translate(language, { id: "ui.debug.reset.confirm" }),
+        detail: translate(language, { id: "ui.debug.reset.detail" }),
+        buttons: [translate(language, { id: "ui.cancel" }), translate(language, { id: "ui.debug.reset" })],
+        defaultId: RESET_DIALOG.cancel,
+        cancelId: RESET_DIALOG.cancel,
+        noLink: true
+      });
+      if (disposed || window.isDestroyed()) return false;
+      if (selected.response !== RESET_DIALOG.confirm) {
+        application.log({ id: "log.debug.reset.cancelled" });
+        return false;
+      }
+
+      storage.reset();
+      committed = true;
+      try {
+        application.log({ id: "log.debug.reset" }, "warning");
+      } finally {
+        setImmediate(restart);
+      }
+      return true;
+    } finally {
+      if (!committed) resetPending = false;
+    }
   });
   bind("snapshot", () => application.snapshot());
   bind("ready", () => {
@@ -119,6 +164,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   });
 
   return () => {
+    disposed = true;
     unsubscribe();
     iconTransfer.cancel();
     for (const channel of registered) ipcMain.removeHandler(channel);
