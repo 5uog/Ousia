@@ -4,9 +4,9 @@
  */
 
 import type { DatabaseSync } from "node:sqlite";
-import { transaction } from "./database";
-import queries from "../config/storage/data/queries.json";
-import { ApplicationFailure, diagnosticOf } from "../config/shared/messages/failure";
+import { transaction } from "../database/transaction";
+import queries from "../../config/storage/data/queries.json";
+import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 
 export function createSettings(database: DatabaseSync) {
   function writeValue(key: string, value: unknown) {

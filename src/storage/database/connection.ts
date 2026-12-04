@@ -3,28 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { STORAGE_DIGEST } from "../config/storage/contract";
+import { STORAGE_DIGEST } from "../../config/storage/contract";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import migrations from "../config/storage/data/migrations.json";
-import queries from "../config/storage/data/queries.json";
-import { ApplicationFailure, diagnosticOf } from "../config/shared/messages/failure";
+import migrations from "../../config/storage/data/migrations.json";
+import queries from "../../config/storage/data/queries.json";
+import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 
-export function transaction<T>(database: DatabaseSync, execute: () => T): T {
-  database.exec(queries.begin);
-  try {
-    const value = execute();
-    database.exec(queries.commit);
-    return value;
-  } catch (error) {
-    try {
-      database.exec(queries.rollback);
-    } catch (rollback) {
-      throw new ApplicationFailure({ id: "error.storage.database" }, `${diagnosticOf(error)}\n${diagnosticOf(rollback)}`);
-    }
-    throw error;
-  }
-}
+import { transaction } from "./transaction";
 
 export function openDatabase(path: string): DatabaseSync {
   const database = new DatabaseSync(path);

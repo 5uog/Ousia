@@ -3,36 +3,19 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { randomUUID, createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
-import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
-import { FILE_ID_PATTERN, SHA256_PATTERN, STORAGE_DIGEST } from "../config/storage/contract";
-import type { FileInput, FileRecord, PendingFile } from "../config/storage/contract";
-import { STORAGE_PATHS } from "../config/storage/paths";
-import queries from "../config/storage/data/queries.json";
-import { transaction } from "./database";
-import { checkCapacity, flushDirectory, hashFile, invalidFile, matches, objectPath, stagingPath, verify, verifiedCopy } from "./filesystem";
-import { ApplicationFailure, diagnosticOf } from "../config/shared/messages/failure";
+import type { DatabaseSync } from "node:sqlite";
+import { FILE_ID_PATTERN } from "../../config/storage/contract";
+import type { FileInput, FileRecord, PendingFile } from "../../config/storage/contract";
+import { STORAGE_PATHS } from "../../config/storage/paths";
+import queries from "../../config/storage/data/queries.json";
+import { transaction } from "../database/transaction";
+import { checkCapacity, flushDirectory, hashBytes, hashFile, invalidFile, matches, objectPath, stagingPath, verify, verifiedCopy } from "./filesystem";
+import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 
-type Row = Record<string, SQLOutputValue>;
-function recordOf(row: Row): FileRecord {
-  const { id, kind, relative_path, size_bytes, sha256, origin, created_at, state } = row;
-  if (typeof id !== "string" || typeof kind !== "string" || !kind || relative_path !== objectPath(id) || typeof size_bytes !== "number" || !Number.isSafeInteger(size_bytes) || size_bytes < 0 || typeof sha256 !== "string" || !SHA256_PATTERN.test(sha256) || typeof origin !== "string" || !origin || typeof created_at !== "string" || (state !== "prepared" && state !== "moved" && state !== "committed")) invalidFile(String(id));
-  return { id, kind, relative_path, size_bytes, sha256, origin, created_at, state };
-}
-
-function pendingOf(row: Row): PendingFile {
-  const file = recordOf(row);
-  const stage = row.stage;
-  const temporary_path = row.temporary_path;
-  if ((stage !== "prepared" && stage !== "moved") || stage !== file.state || temporary_path !== stagingPath(file.id)) invalidFile(file.id);
-  return { ...file, temporary_path, stage };
-}
-
-function exactChange(changes: number | bigint, id: string): void {
-  if (Number(changes) !== 1) invalidFile(id);
-}
+import { recordOf, pendingOf, exactChange } from "./records";
 
 export function createCatalog(database: DatabaseSync, root: () => string) {
   const pending = () => database.prepare(queries.pendingFiles).all().map(pendingOf);
@@ -98,7 +81,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     const temporary_path = stagingPath(id);
     const temporary = join(base, temporary_path);
     if ("sourcePath" in input && !isAbsolute(input.sourcePath)) invalidFile(input.sourcePath);
-    const fingerprint = "data" in input ? { size: input.data.byteLength, sha256: createHash(STORAGE_DIGEST.algorithm).update(input.data).digest(STORAGE_DIGEST.encoding) } : hashFile(input.sourcePath);
+    const fingerprint = "data" in input ? { size: input.data.byteLength, sha256: hashBytes(input.data) } : hashFile(input.sourcePath);
     const { size: size_bytes, sha256 } = fingerprint;
     const existing = database.prepare(queries.findCommittedFile).get(input.kind, input.origin, size_bytes, sha256);
     if (existing) {
@@ -142,7 +125,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
   function read(id: string): Buffer {
     const file = get(id);
     const bytes = readFileSync(locate(id));
-    if (bytes.length !== file.size_bytes || createHash(STORAGE_DIGEST.algorithm).update(bytes).digest(STORAGE_DIGEST.encoding) !== file.sha256) invalidFile(id);
+    if (bytes.length !== file.size_bytes || hashBytes(bytes) !== file.sha256) invalidFile(id);
     return bytes;
   }
 

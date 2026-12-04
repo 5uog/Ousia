@@ -6,10 +6,10 @@
 import { createHash } from "node:crypto";
 import { closeSync, constants, copyFileSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readSync, realpathSync, statfsSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
-import { STORAGE_PATHS } from "../config/storage/paths";
-import { FILE_ID_PATTERN, STORAGE_DIGEST } from "../config/storage/contract";
-import type { FileRecord } from "../config/storage/contract";
-import { ApplicationFailure } from "../config/shared/messages/failure";
+import { STORAGE_PATHS } from "../../config/storage/paths";
+import { FILE_ID_PATTERN, STORAGE_DIGEST } from "../../config/storage/contract";
+import type { FileRecord } from "../../config/storage/contract";
+import { ApplicationFailure } from "../../config/shared/messages/failure";
 
 export function invalidFile(detail?: string): never {
   throw new ApplicationFailure({ id: "error.storage.file" }, detail);
@@ -39,6 +39,10 @@ export function layout(root: string, create: boolean): string {
     directory(path, create);
   }
   return resolved;
+}
+
+export function hashBytes(data: Uint8Array): string {
+  return createHash(STORAGE_DIGEST.algorithm).update(data).digest(STORAGE_DIGEST.encoding);
 }
 
 export function hashFile(path: string): {

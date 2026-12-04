@@ -5,8 +5,8 @@
 
 import { mkdtempSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
-import { STORAGE_PATHS } from "../config/storage/paths";
-import { ApplicationFailure, diagnosticOf } from "../config/shared/messages/failure";
+import { STORAGE_PATHS } from "../../config/storage/paths";
+import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import type { Catalog } from "./catalog";
 import { checkCapacity, directory, flushDirectory, invalidFile, layout, verifiedCopy } from "./filesystem";
 

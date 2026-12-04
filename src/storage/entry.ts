@@ -5,12 +5,12 @@
 
 import { join } from "node:path";
 import { SETTING_KEYS, STORAGE_PATHS } from "../config/storage/paths";
-import { openDatabase } from "./database";
-import { createSettings } from "./settings";
-import { createIconSettings } from "./icon-settings";
-import { createCatalog } from "./catalog";
-import { relocateFiles } from "./relocation";
-import { invalidFile, layout } from "./filesystem";
+import { openDatabase } from "./database/connection";
+import { createSettings } from "./settings/values";
+import { createIconSettings } from "./settings/icons";
+import { createCatalog } from "./files/catalog";
+import { relocateFiles } from "./files/relocation";
+import { invalidFile, layout } from "./files/filesystem";
 
 export function openStorage(directory: string, options: {
   deferRecovery?: boolean

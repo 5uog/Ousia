@@ -40,7 +40,7 @@ export const SOURCE_LOCATIONS = Object.freeze([
   }
 ]);
 export const REQUIRED_FILES = Object.freeze([MANIFEST_PATH, LOCK_PATH, ".editorconfig", ".gitattributes", ".gitignore", ".npmrc", ".nvmrc", ".prettierrc", ".prettierignore", "eslint.config.mjs", ".stylelintrc.json", ".htmlvalidate.json", ".markdownlint.jsonc", ".markdownlint-cli2.jsonc", "cspell.json", ".vscode/extensions.json", ".vscode/settings.json", ".vscode/tasks.json", ".vscode/launch.json", ".github/dependabot.yml", ".github/workflows/ci.yml", "tsconfig.json", ...TYPESCRIPT_PROJECTS, "vite.config.ts", BUILD_PATHS.desktopFiles, BUILD_PATHS.native, BUILD_PATHS.nativeLock, "rust-toolchain.toml", "rustfmt.toml", "README.md"]);
-export const STORAGE_REQUIRED_FILES = Object.freeze(["src/config/storage/data/migrations.json", "src/config/storage/data/queries.json", "src/storage/entry.ts", "src/storage/catalog.ts", "src/storage/settings.ts", "src/storage/icon-settings.ts", "src/storage/relocation.ts"]);
+export const STORAGE_REQUIRED_FILES = Object.freeze(["src/config/storage/data/migrations.json", "src/config/storage/data/queries.json", "src/storage/entry.ts", "src/storage/database/connection.ts", "src/storage/database/transaction.ts", "src/storage/files/filesystem.ts", "src/storage/files/records.ts", "src/storage/files/catalog.ts", "src/storage/settings/values.ts", "src/storage/settings/icons.ts", "src/storage/files/relocation.ts"]);
 export const FORBIDDEN_TRACKED = /(?:^|\/)(?:node_modules|dist|build-artifacts|runtime-data|quality-gate-logs|target|local-data|market-data|backups|\.env(?:\..*)?)(?:\/|$)|(?:^|\/).*\.(?:key|pem|pfx|sqlite3?|db|parquet|duckdb)(?:-wal|-shm|\.wal)?$/u;
 
 export const DIAGNOSTIC_POLICY = Object.freeze({
