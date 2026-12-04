@@ -38,6 +38,7 @@ export function layout(root: string, create: boolean): string {
     const path = join(resolved, child);
     directory(path, create);
   }
+
   return resolved;
 }
 
@@ -64,11 +65,13 @@ export function hashFile(path: string): {
   } finally {
     closeSync(handle);
   }
+
   return { size, sha256: hash.digest(STORAGE_DIGEST.encoding) };
 }
 
 export function matches(path: string, record: FileRecord): boolean {
   if (!existsSync(path)) return false;
+
   const actual = hashFile(path);
   return actual.size === record.size_bytes && actual.sha256 === record.sha256;
 }
@@ -93,6 +96,7 @@ export function flushPath(path: string): void {
 
 export function flushDirectory(path: string): void {
   if (process.platform === "win32") return;
+
   const handle = openSync(path, "r");
   try {
     fsyncSync(handle);

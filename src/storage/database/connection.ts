@@ -32,11 +32,13 @@ export function openDatabase(path: string): DatabaseSync {
           if (applied.version !== migration.version || applied.sha256 !== hash) throw new ApplicationFailure({ id: "error.storage.schema" });
           continue;
         }
+
         for (const statement of migration.statements) database.exec(statement);
         database.prepare(queries.recordMigration).run(migration.version, hash, new Date().toISOString());
       }
       if (database.prepare(queries.checkForeignKeys).all().length) throw new ApplicationFailure({ id: "error.storage.schema" });
     });
+
     return database;
   } catch (error) {
     database.close();

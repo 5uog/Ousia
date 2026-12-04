@@ -62,6 +62,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     for (const row of database.prepare(queries.pendingFileDeletions).all()) {
       const id = row.file_id;
       if (typeof id !== "string" || !FILE_ID_PATTERN.test(id) || database.prepare(queries.catalogFile).get(id)) invalidFile();
+
       try {
         rmSync(join(root(), objectPath(id)), { force: true });
         rmSync(join(root(), stagingPath(id)), { force: true });
@@ -85,6 +86,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
   function recover(): void {
     recoverDeletions();
     if (database.prepare(queries.unfinishedFiles).all().length) invalidFile();
+
     for (const file of pending()) {
       const base = root();
       const destination = join(base, file.relative_path);
@@ -129,6 +131,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
         database.prepare(queries.insertFile).run(id, input.kind, relative_path, size_bytes, sha256, input.origin, created_at);
         database.prepare(queries.insertPending).run(id, temporary_path, created_at);
       });
+
       return advance(file);
     } catch (error) {
       // The database commit outcome may be uncertain after an I/O error. Recovery owns staging cleanup.

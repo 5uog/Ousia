@@ -8,6 +8,7 @@ import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/f
 
 export function transaction<T>(database: DatabaseSync, execute: () => T): T {
   database.exec(queries.begin);
+
   try {
     const value = execute();
     database.exec(queries.commit);

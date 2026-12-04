@@ -29,6 +29,7 @@ export function openStorage(directory: string, options: {
 
     function recover() {
       if (recovered) return;
+
       files.recover();
       jobs.recover();
       if (configured === undefined) settings.write(SETTING_KEYS.fileRoot, root);
@@ -37,6 +38,7 @@ export function openStorage(directory: string, options: {
 
     if (!options.deferRecovery) recover();
     let closed = false;
+
     return {
       settings,
       recover,
@@ -53,6 +55,7 @@ export function openStorage(directory: string, options: {
       },
       close() {
         if (closed) return;
+
         database.close();
         closed = true;
       }

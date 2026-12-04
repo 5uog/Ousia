@@ -12,6 +12,7 @@ export function createSettings(database: DatabaseSync) {
   function writeValue(key: string, value: unknown) {
     const encoded = JSON.stringify(value);
     if (encoded === undefined) throw new ApplicationFailure({ id: "error.storage.settings" });
+
     database.prepare(queries.writeSetting).run(key, encoded, new Date().toISOString());
   }
 
@@ -38,6 +39,7 @@ export function createSettings(database: DatabaseSync) {
         if (typeof row.role !== "string" || typeof row.file_id !== "string") throw new ApplicationFailure({ id: "error.storage.settings" });
         references.set(row.role, row.file_id);
       }
+
       return references;
     },
     writeWithFiles(key: string, value: unknown, references: ReadonlyMap<string, string>): void {

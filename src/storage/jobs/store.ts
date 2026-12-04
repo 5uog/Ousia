@@ -68,6 +68,7 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
   function readArtifact(job: JobRecord, fileId: string): JobArtifact {
     const record = files.get(fileId);
     if (record.kind !== JOB_ARTIFACT.kind || record.origin !== job.id) throw new ApplicationFailure({ id: "error.job.output" });
+
     const value: unknown = JSON.parse(files.read(fileId).toString("utf8"));
     if (!isJobArtifact(value) || JSON.stringify(value.manifest) !== JSON.stringify(job.manifest)) throw new ApplicationFailure({ id: "error.job.output" });
     return value;
@@ -120,6 +121,7 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
           transition(job.id, "running", "failed", "error.job.output");
           continue;
         }
+
         changed(database.prepare(queries.completeJob).run(candidate.id, now(), job.id).changes, job.id);
       } else transition(job.id, "running", "failed", candidates.length ? "error.job.output" : "error.job.interrupted");
     }

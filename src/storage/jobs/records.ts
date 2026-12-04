@@ -29,6 +29,7 @@ export function jobOf(row: Record<string, SQLOutputValue>): JobRecord {
     if (!isJobId(artifactId) || typeof sha256 !== "string" || !SHA256_PATTERN.test(sha256) || typeof sizeBytes !== "number" || !Number.isSafeInteger(sizeBytes) || sizeBytes < 0) invalidJob();
     artifact = { id: artifactId, sha256, sizeBytes };
   }
+
   if ((status === "completed") !== (artifact !== null) || (status === "failed") !== (error !== null)) invalidJob();
   return { id, state: status, manifest, requestId, progress, error, artifact, updatedAt };
 }

@@ -39,6 +39,7 @@ export function createIconSettings(settings: Settings, files: Catalog) {
     if (!state.customRevision) {
       if (references.size || animation) invalid();
     } else if (references.size !== (animation ? 2 : 1)) invalid();
+
     return { state, animation, references };
   }
 
@@ -93,6 +94,7 @@ export function createIconSettings(settings: Settings, files: Catalog) {
         references.set(ICON_FILES.gifRole, files.commit({ kind: ICON_FILES.gifKind, origin: ICON_FILES.origin, data: new Uint8Array(data) }).id);
       }
     }
+
     settings.writeWithFiles(key, { state, animation }, references);
   }
 
