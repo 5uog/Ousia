@@ -67,29 +67,31 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
     <div className="settings-form">
       <section className="settings-section">
         <div className="settings-section-title"><span>{String(1).padStart(2, "0")}</span><div><h3>{text({ id: "ui.appearance" })}</h3></div></div>
-        <div className="field-grid appearance-fields">
-          <label className="field"><span>{text({ id: "ui.language" })}</span>
-            <select id={UI_TARGETS.language} value={appearance.language} disabled={busy} onChange={(event) => {
-              const language = LANGUAGES.find((value) => value === event.target.value);
-              if (language) change({ ...appearance, language });
-            }}>
-              {LANGUAGES.map((language) => (<option key={language} value={language}>{text({ id: `ui.language.${language}` })}</option>))}
-            </select>
-          </label>
-          <label className="field"><span>{text({ id: "ui.theme" })}</span>
-            <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
-              const theme = THEMES.find((value) => value === event.target.value);
-              if (theme) change({ ...appearance, theme });
-            }}>
-              {THEMES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
-            </select>
-          </label>
-          <div className="field">
-            <span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span>
-            <button id={UI_TARGETS.showTaskbar} className="setting-switch" type="button" role="switch" aria-checked={appearance.showTaskbar} aria-labelledby={UI_TARGETS.showTaskbarLabel} disabled={busy} onClick={() => change({ ...appearance, showTaskbar: !appearance.showTaskbar })}>
-              <span className="setting-switch-track" aria-hidden="true" />
-              <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
-            </button>
+        <div className="appearance-fields">
+          <div className="appearance-general">
+            <label className="field"><span>{text({ id: "ui.language" })}</span>
+              <select id={UI_TARGETS.language} value={appearance.language} disabled={busy} onChange={(event) => {
+                const language = LANGUAGES.find((value) => value === event.target.value);
+                if (language) change({ ...appearance, language });
+              }}>
+                {LANGUAGES.map((language) => (<option key={language} value={language}>{text({ id: `ui.language.${language}` })}</option>))}
+              </select>
+            </label>
+            <label className="field"><span>{text({ id: "ui.theme" })}</span>
+              <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
+                const theme = THEMES.find((value) => value === event.target.value);
+                if (theme) change({ ...appearance, theme });
+              }}>
+                {THEMES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
+              </select>
+            </label>
+            <div className="field">
+              <span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span>
+              <button id={UI_TARGETS.showTaskbar} className="setting-switch" type="button" role="switch" aria-checked={appearance.showTaskbar} aria-labelledby={UI_TARGETS.showTaskbarLabel} disabled={busy} onClick={() => change({ ...appearance, showTaskbar: !appearance.showTaskbar })}>
+                <span className="setting-switch-track" aria-hidden="true" />
+                <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
+              </button>
+            </div>
           </div>
           <div className="splash-settings" role="group" aria-label={text({ id: "ui.splash_settings" })}>
             <div className="field">
