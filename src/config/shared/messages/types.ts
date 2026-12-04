@@ -5,6 +5,7 @@
 
 import type en from "../../ui/data/ui-en.json";
 import type diagnosticEn from "./data/diagnostic-en.json";
+
 export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
@@ -34,10 +35,12 @@ type Parameters = {
     count: number
   }
 };
+
 type ParameterizedMessage<I extends keyof Parameters> = I extends keyof Parameters ? {
   id: I;
   params: Parameters[I]
 } : never;
+
 type ParameterlessMessage<I extends MessageId> = [I] extends [never] ? never : {
   id: I;
   params?: never

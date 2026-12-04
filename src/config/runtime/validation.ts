@@ -62,6 +62,7 @@ export function matchesCalculationResult(input: CalculationInput, result: Calcul
   const months = Array.from({ length: Math.ceil(input.months / interval) + 1 }, (_, index) => Math.min(index * interval, input.months));
   const first = points[0], last = points.at(-1);
   if (!first || !last || points.length !== months.length || points.some((point, index) => point.month !== months[index] || decimalScale(point.amount) !== input.scale) || decimalScale(contributed) !== input.scale || decimalScale(gain) !== input.scale) return false;
+
   const principal = scaledInteger(input.initial, input.scale), deposits = scaledInteger(input.contribution, input.scale) * BigInt(input.months);
   return scaledInteger(first.amount, input.scale) === principal && scaledInteger(contributed, input.scale) === principal + deposits && scaledInteger(last.amount, input.scale) - scaledInteger(contributed, input.scale) === scaledInteger(gain, input.scale);
 }

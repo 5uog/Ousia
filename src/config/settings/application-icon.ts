@@ -36,10 +36,12 @@ export type IconPreview = Readonly<{
   pngDataUrl: string;
   animation: IconAnimation | null
 }>;
+
 export type ApplicationIconState = Readonly<{
   selection: IconChoice;
   customRevision: number
 }>;
+
 export type IconSnapshot = Readonly<{
   state: ApplicationIconState;
   preview: IconPreview | null
@@ -83,6 +85,7 @@ export type IconUpload = {
 } | {
   action: "cancel"
 };
+
 export type IconRead = Readonly<{
   revision: number;
   offset: number

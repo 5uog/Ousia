@@ -25,6 +25,7 @@ export function isJobManifest(value: unknown): value is JobManifest {
 
 export function isJobArtifact(value: unknown): value is JobArtifact {
   if (!exactRecord(value, ["manifest", "result"]) || !isJobManifest(value.manifest) || !isCalculationResult(value.result)) return false;
+
   const { input } = value.manifest;
   return matchesCalculationResult(input, value.result);
 }

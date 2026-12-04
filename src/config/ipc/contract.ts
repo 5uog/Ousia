@@ -78,10 +78,12 @@ export type Output = {
   jobResult: JobArtifact;
   jobRemove: boolean
 };
+
 export type Request<K extends Operation> = {
   version: typeof CONTRACT_VERSION;
   input: Input[K]
 };
+
 export type ChangeEvent = {
   version: typeof CONTRACT_VERSION;
   value: Snapshot

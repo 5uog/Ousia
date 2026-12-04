@@ -13,6 +13,7 @@ export function isGif(bytes: Uint8Array): boolean {
 
 export function inspectGif(bytes: Uint8Array): GifMetadata | null {
   if (!isGif(bytes) || bytes.length < GIF_STRUCTURE.screen.minimumFileBytes) return null;
+
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const width = view.getUint16(GIF_STRUCTURE.screen.widthOffset, true);
   const height = view.getUint16(GIF_STRUCTURE.screen.heightOffset, true);
@@ -28,6 +29,7 @@ export function inspectGif(bytes: Uint8Array): GifMetadata | null {
       if (size === 0) return true;
       offset += size;
     }
+
     return false;
   }
 

@@ -25,6 +25,7 @@ export function isAnimationSettings(value: unknown): value is IconAnimationSetti
 
 export function isAnimationDescriptor(value: unknown): value is IconAnimationDescriptor {
   if (!exactRecord(value, ["byteLength", "name", "frame", "crop", "playSidebar"])) return false;
+
   const { byteLength, ...settings } = value;
   return isNonnegativeInteger(byteLength) && byteLength > 0 && isAnimationSettings(settings);
 }

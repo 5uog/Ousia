@@ -26,6 +26,7 @@ function isIconRead(input: unknown): boolean {
 function isIconCommand(input: unknown): boolean {
   if (exactRecord(input, ["action", "selection"]) && input.action === "select") return isIconChoice(input.selection);
   if (!exactRecord(input, ["action", "pngDataUrl", "animation"]) || input.action !== "save" || !isPngDataUrl(input.pngDataUrl)) return false;
+
   const animation = input.animation;
   if (animation === null) return true;
   return isAnimationDescriptor(animation);
@@ -33,6 +34,7 @@ function isIconCommand(input: unknown): boolean {
 
 export function isRequest<K extends Operation>(operation: K, value: unknown): value is Request<K> {
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
+
   switch (operation) {
     case "appearance": return isAppearance(value.input);
     case "applicationIcon": return isIconCommand(value.input);

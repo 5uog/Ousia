@@ -23,6 +23,7 @@ export type FileInput = Readonly<{
 }> | Readonly<{
   sourcePath: string
 }>);
+
 export type PendingFile = FileRecord & Readonly<{
   temporary_path: string;
   stage: Exclude<FileState, "committed">
