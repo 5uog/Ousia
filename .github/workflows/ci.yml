@@ -13,7 +13,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-15]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,15 +33,27 @@ jobs:
 
       - run: npm run ci
 
-      - name: Verify Windows compatibility
-        if: runner.os == 'Windows'
-        run: |
-          rustup target add x86_64-pc-windows-msvc
-          npm run test:compatibility
-          npm run verify:licenses
+      - name: Verify distribution selection
+        run: node --test test/distribution.test.mjs
 
-      - name: Verify Windows distribution
-        if: runner.os == 'Windows' && hashFiles('src/ui/shell/document.tsx') != ''
-        run: |
-          npm run build
-          npm run test:compatibility -- --packaged
+      - name: Verify runtime compatibility
+        if: runner.os != 'Linux'
+        run: npm run test:compatibility
+
+      - name: Verify Linux runtime compatibility
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:compatibility
+
+      - run: npm run verify:licenses
+
+      - name: Build native distribution
+        if: hashFiles('src/ui/shell/document.tsx') != ''
+        run: npm run build
+
+      - name: Verify packaged runtime dependencies
+        if: runner.os != 'Linux' && hashFiles('src/ui/shell/document.tsx') != ''
+        run: npm run test:compatibility -- --packaged
+
+      - name: Verify packaged Linux runtime dependencies
+        if: runner.os == 'Linux' && hashFiles('src/ui/shell/document.tsx') != ''
+        run: xvfb-run -a npm run test:compatibility -- --packaged

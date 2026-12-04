@@ -1,0 +1,80 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { join } from "node:path";
+import { distribution } from "../tooling/build/src/distribution.mjs";
+import { hasActiveApplication, hasActivePosixApplication } from "../tooling/build/src/availability.mjs";
+import { PRODUCT_NAME, readJson } from "../tooling/repository/src/manifest.mjs";
+import { MANIFEST_PATH } from "../tooling/repository/config/paths.mjs";
+
+const { version } = readJson(MANIFEST_PATH);
+
+test("Windows x64 distribution includes both installer formats", () => {
+  const target = distribution("win32", "x64");
+  assert.deepEqual(target.args, ["--win", "--x64", "--publish", "never"]);
+  assert.deepEqual(target.installers, [join("dist", `${PRODUCT_NAME}-${version}-Windows-x64.exe`), join("dist", `${PRODUCT_NAME}-${version}-Windows-x64.msi`)]);
+  assert.equal(target.resources, join("dist", "win-unpacked", "resources"));
+  assert.equal(target.rustTarget, "x86_64-pc-windows-msvc");
+});
+
+test("macOS distributions select native architecture and bundle resources", () => {
+  for (const [arch, rustTarget, directory] of [
+    ["x64", "x86_64-apple-darwin", "mac"],
+    ["arm64", "aarch64-apple-darwin", "mac-arm64"]
+  ]) {
+    const target = distribution("darwin", /** @type {NodeJS.Architecture} */ (arch));
+    assert.deepEqual(target.args, ["--mac", `--${arch}`, "--publish", "never"]);
+    assert.deepEqual(target.installers, [join("dist", `${PRODUCT_NAME}-${version}-macOS-${arch}.dmg`)]);
+    assert.deepEqual(target.configuration.mac.target, [
+      {
+        target: "dmg",
+        arch: [arch]
+      }
+    ]);
+    assert.equal(target.resources, join("dist", directory, `${PRODUCT_NAME}.app`, "Contents", "Resources"));
+    assert.equal(target.rustTarget, rustTarget);
+  }
+});
+
+test("Linux distributions select AppImage and native Rust targets", () => {
+  for (const [arch, rustTarget, directory] of [
+    ["x64", "x86_64-unknown-linux-gnu", "linux-unpacked"],
+    ["arm64", "aarch64-unknown-linux-gnu", "linux-arm64-unpacked"]
+  ]) {
+    const target = distribution("linux", /** @type {NodeJS.Architecture} */ (arch));
+    assert.deepEqual(target.installers, [join("dist", `${PRODUCT_NAME}-${version}-Linux-${arch}.AppImage`)]);
+    assert.deepEqual(target.configuration.linux.target, [
+      {
+        target: "AppImage",
+        arch: [arch]
+      }
+    ]);
+    assert.equal(target.resources, join("dist", directory, "resources"));
+    assert.equal(target.rustTarget, rustTarget);
+  }
+});
+
+test("unsupported targets are rejected", () => {
+  assert.throws(() => distribution("win32", "arm64"));
+  assert.throws(() => distribution("freebsd", "x64"));
+});
+
+test("native process inventory matches only relevant executable paths", () => {
+  const windows = "C:\\Project\\node_modules\\electron\\dist\\electron.exe";
+  assert.equal(hasActiveApplication([
+    { Name: "electron.exe", ExecutablePath: windows.toUpperCase() }
+  ], PRODUCT_NAME, [windows]), true);
+  assert.equal(hasActiveApplication([
+    { Name: "electron.exe", ExecutablePath: "C:\\Elsewhere\\electron.exe" }
+  ], PRODUCT_NAME, [windows]), false);
+  const mac = "/Project/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron";
+  assert.equal(hasActivePosixApplication([mac], [mac], "darwin"), true);
+  assert.equal(hasActivePosixApplication([`/Applications/${PRODUCT_NAME}.app/Contents/MacOS/${PRODUCT_NAME}`], [mac], "darwin"), true);
+  assert.equal(hasActivePosixApplication(["/Elsewhere/Electron"], [mac], "darwin"), false);
+  assert.equal(hasActivePosixApplication(["/project/electron"], ["/project/electron"], "linux"), true);
+  assert.equal(hasActivePosixApplication(["/elsewhere/electron"], ["/project/electron"], "linux"), false);
+});
