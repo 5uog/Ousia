@@ -55,33 +55,27 @@
   gap: var(--settings-field-row-gap);
 }
 
-.calculation-form fieldset,
-.calculation-diagnostics fieldset {
+.calculation-form fieldset {
   margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
 }
 
-.calculation-form .calculation-fields,
-.calculation-diagnostics .diagnostic-fields {
+.calculation-form .calculation-fields {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .calculation-fields > .field,
-.calculation-fields > .field:nth-child(-n+2),
-.diagnostic-fields > .field,
-.diagnostic-fields > .field:nth-child(-n+2) {
+.calculation-fields > .field:nth-child(-n+2) {
   grid-column: auto;
 }
 
-.calculation-form,
-.calculation-diagnostics form {
+.calculation-form {
   container: calculation-form / inline-size;
 }
 
-.calculation-fields > .field.calculation-action,
-.diagnostic-fields > .field.calculation-action {
+.calculation-fields > .field.calculation-action {
   grid-column: 1 / -1;
 }
 
@@ -90,41 +84,21 @@
 }
 
 @container calculation-form (min-width: 360px) {
-  .calculation-form .calculation-fields,
-  .calculation-diagnostics .diagnostic-fields {
+  .calculation-form .calculation-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .diagnostic-fields[data-kind="add"] > .field.calculation-action,
-  .diagnostic-fields[data-kind="reference"] > .field.calculation-action {
-    grid-column: auto;
-  }
-
-  .diagnostic-fields[data-kind="add"] > .calculation-action > span,
-  .diagnostic-fields[data-kind="reference"] > .calculation-action > span {
-    display: none;
   }
 }
 
 @container calculation-form (min-width: 582px) {
-  .calculation-form .calculation-fields,
-  .calculation-diagnostics .diagnostic-fields {
+  .calculation-form .calculation-fields {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .calculation-fields > .field.calculation-action,
-  .diagnostic-fields[data-kind="multiply"] > .field.calculation-action,
-  .diagnostic-fields[data-kind="reference"] > .field.calculation-action,
-  .diagnostic-fields[data-kind="reference"] > .field:nth-child(-n+2) {
+  .calculation-fields > .field.calculation-action {
     grid-column: span 2;
   }
 
-  .diagnostic-fields[data-kind="add"] > .field.calculation-action {
-    grid-column: span 3;
-  }
-
-  .calculation-fields > .calculation-action > span,
-  .diagnostic-fields > .calculation-action > span {
+  .calculation-fields > .calculation-action > span {
     display: none;
   }
 }
@@ -132,15 +106,6 @@
 .calculation-submit {
   color: var(--mono-light-label);
   background: var(--mono-control-selected);
-}
-
-.calculation-left > .calculation-diagnostics {
-  border-block-start: 1px solid var(--settings-glass-edge);
-}
-
-.calculation-diagnostics form {
-  display: grid;
-  gap: var(--settings-field-row-gap);
 }
 
 .calculation-empty {

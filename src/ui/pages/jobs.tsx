@@ -11,7 +11,6 @@ import type { Language } from "../../config/settings/appearance";
 import type { Message } from "../../config/shared/messages/types";
 import { desktop } from "../client/transport";
 import { ProjectionForm } from "../components/jobs/projection-form";
-import { CalculationDiagnostics } from "../components/jobs/diagnostics";
 import { JobResult } from "../components/jobs/result";
 import { JobHistory } from "../components/jobs/history";
 
@@ -93,7 +92,6 @@ export function JobsPage({ revision, language, text }: {
       <div className="settings-section calculation-layout">
         <div className="calculation-left"><ProjectionForm text={text} busy={busy} submit={submit} />
           {error && <p className="calculation-error" role="alert">{text(error)}</p>}
-          <CalculationDiagnostics text={text} busy={busy} submit={submit} />
         </div>
         <section className="calculation-panel calculation-right">
           <h3>{text({ id: "ui.jobs.result" })}</h3>
