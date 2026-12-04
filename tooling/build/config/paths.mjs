@@ -12,7 +12,7 @@ const buildDirectory = rendererLayout.directory;
 
 export const DEVELOPMENT_RESTART = Object.freeze(readJson("src/config/app/data/development-restart.json"));
 
-export const WORKER_LAYOUT = Object.freeze({ cargoCommand: "cargo", cargoEnvironment: "CARGO", windowsTarget: "x86_64-pc-windows-msvc", compatibilityExecutable: "ousia-compatibility", compatibilityTimeout: 120000, metadataMaxBufferBytes: 16 * 1024 * 1024 });
+export const WORKER_LAYOUT = Object.freeze({ cargoCommand: "cargo", cargoEnvironment: "CARGO", compatibilityExecutable: "ousia-compatibility", compatibilityTimeout: 120000, metadataMaxBufferBytes: 16 * 1024 * 1024 });
 export const BUILD_PATHS = Object.freeze({ source: "src", config: "tsconfig.json", main: "src/app/startup/electron.ts", preload: "src/preload/bridge.ts", splashPreload: "src/preload/splash.ts", splashRenderer: "src/ui/shell/splash.tsx", renderer: "src/ui/shell/renderer.tsx", document: "src/ui/shell/document.tsx", styles: "src/ui/styles", desktopFiles: "src/config/app/data/desktop-files.json", assetManifest: "src/config/app/data/assets.json", identity: "src/config/app/data/identity.json", assets: SVG_ASSET_PATH, assetSource: ASSET_PATHS.directory, native: "engine/Cargo.toml", nativeLock: "engine/Cargo.lock", rendererInput: `${buildDirectory}/${rendererLayout.input}`, appOutput: `${buildDirectory}/${rendererLayout.output}`, builderConfiguration: `${buildDirectory}/electron-builder.json`, mainOutput: `${buildDirectory}/${rendererLayout.output}/${desktopFiles.main}`, compatibilityOutput: `${buildDirectory}/compatibility`, distributionReport: `${buildDirectory}/distribution.json`, runtimeTest: "test/runtime.test.cjs" });
 
 export const BUILD_PROCESS_POLICY = Object.freeze({

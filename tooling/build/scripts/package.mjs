@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
 import { BUILD_PATHS } from "../config/paths.mjs";
-import { BUILD_CONFIG, INSTALLER_ARGS } from "../config/packaging.mjs";
+import { distribution } from "../src/distribution.mjs";
 import { builderArguments } from "../src/nsis.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
@@ -19,6 +19,7 @@ import { run } from "../../repository/src/process.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
+const target = distribution();
 const { main } = readJson(MANIFEST_PATH);
 if (typeof main !== "string" || !main.startsWith(`${BUILD_PATHS.appOutput}/`)) throw new Error(messages.errorText("tooling.requirement", "package.json main"));
 requirePath(main);
@@ -31,18 +32,20 @@ if (typeof bin !== "string") throw new Error(messages.errorText("tooling.require
 const executable = requirePath(join(dirname(builderPath), bin));
 const path = absolute(BUILD_PATHS.builderConfiguration);
 mkdirSync(dirname(path), { recursive: true });
-writeFileSync(path, `${JSON.stringify(BUILD_CONFIG, null, 2)}\n`);
+writeFileSync(path, `${JSON.stringify(target.configuration, null, 2)}\n`);
 rmSync(absolute(BUILD_PATHS.distributionReport), { force: true });
-run(process.execPath, builderArguments(executable, ["--projectDir", PROJECT_ROOT, "--config", path, ...INSTALLER_ARGS]));
+for (const file of target.installers) rmSync(absolute(file), { force: true });
+rmSync(absolute(target.directory), { recursive: true, force: true });
+run(process.execPath, builderArguments(executable, ["--projectDir", PROJECT_ROOT, "--config", path, ...target.args]));
 
 const manifest = readJson(MANIFEST_PATH);
-const installer = `${BUILD_CONFIG.directories.output}/${BUILD_CONFIG.win.artifactName.replace("${version}", manifest.version).replace("${arch}", "x64").replace("${ext}", "exe")}`;
-const executablePath = `${BUILD_CONFIG.directories.output}/win-unpacked/${manifest.productName}.exe`;
 const files = [];
-for (const file of [installer, executablePath]) {
+for (const file of [...target.installers, target.executable, join(target.resources, "app.asar")]) {
   const path = requirePath(file);
+  const stats = statSync(path);
+  assert.ok(stats.isFile() && stats.size > 0, path);
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(path)) hash.update(chunk);
-  files.push({ file, size: statSync(path).size, sha256: hash.digest("hex") });
+  files.push({ file, size: stats.size, sha256: hash.digest("hex") });
 }
-writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify({ version: manifest.version, files }, null, 2)}\n`);
+writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify({ version: manifest.version, platform: target.platform, arch: target.arch, files }, null, 2)}\n`);

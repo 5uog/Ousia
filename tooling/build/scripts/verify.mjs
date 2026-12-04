@@ -11,7 +11,7 @@ import { CURRENT_STAGE } from "../../repository/config/stage.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson, PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { BUILD_PATHS } from "../config/paths.mjs";
-import { BUILD_CONFIG, ICON, MIN_ICON_SIZE } from "../config/packaging.mjs";
+import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS, ICON, MIN_ICON_SIZE } from "../config/packaging.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 import { pending, verified } from "../../messages/src/report.mjs";
 
@@ -41,8 +41,28 @@ assert.deepEqual(BUILD_CONFIG.win.target, [
   {
     target: "nsis",
     arch: ["x64"]
+  },
+  {
+    target: "msi",
+    arch: ["x64"]
   }
 ]);
+assert.deepEqual(BUILD_CONFIG.mac.target, [
+  {
+    target: "dmg",
+    arch: ["x64", "arm64"]
+  }
+]);
+assert.deepEqual(BUILD_CONFIG.linux.target, [
+  {
+    target: "AppImage",
+    arch: ["x64", "arm64"]
+  }
+]);
+for (const { key } of Object.values(DISTRIBUTION_PLATFORMS)) {
+  assert.equal(BUILD_CONFIG[key].icon, ICON);
+  assert.ok(BUILD_CONFIG[key].artifactName.includes("${arch}"));
+}
 if (existsSync(absolute(BUILD_PATHS.main)) || CURRENT_STAGE >= 4) {
   for (const path of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.splashPreload, BUILD_PATHS.renderer, BUILD_PATHS.splashRenderer, BUILD_PATHS.document, BUILD_PATHS.styles, BUILD_PATHS.desktopFiles, BUILD_PATHS.assetManifest]) requirePath(path);
   const assets = readJson(BUILD_PATHS.assetManifest);

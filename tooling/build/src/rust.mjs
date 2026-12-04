@@ -7,6 +7,7 @@ import { BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
 import { requirePath } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
 import { join } from "node:path";
+import { distribution } from "./distribution.mjs";
 
 export function cargoCommand() {
   return process.env[WORKER_LAYOUT.cargoEnvironment] || WORKER_LAYOUT.cargoCommand;
@@ -22,10 +23,10 @@ export function cargoMetadata(options = []) {
   return JSON.parse(result.stdout);
 }
 
-export function buildCompatibility(current) {
-  const target = current ? [] : ["--target", WORKER_LAYOUT.windowsTarget];
+export function buildCompatibility() {
+  const { rustTarget } = distribution();
   const { target_directory: directory } = cargoMetadata(["--no-deps"]);
-  run(cargoCommand(), ["build", "--locked", "--release", "--package", WORKER_LAYOUT.compatibilityExecutable, ...target, "--manifest-path", requirePath(BUILD_PATHS.native)]);
-  const executable = `${WORKER_LAYOUT.compatibilityExecutable}${!current || process.platform === "win32" ? ".exe" : ""}`;
-  return requirePath(join(directory, ...(current ? [] : [WORKER_LAYOUT.windowsTarget]), "release", executable));
+  run(cargoCommand(), ["build", "--locked", "--release", "--package", WORKER_LAYOUT.compatibilityExecutable, "--target", rustTarget, "--manifest-path", requirePath(BUILD_PATHS.native)]);
+  const executable = `${WORKER_LAYOUT.compatibilityExecutable}${process.platform === "win32" ? ".exe" : ""}`;
+  return requirePath(join(directory, rustTarget, "release", executable));
 }

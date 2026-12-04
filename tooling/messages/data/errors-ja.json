@@ -112,5 +112,6 @@
   "tooling.format.json.layout": ["JSON の整形が必要です: ", ""],
   "tooling.export.read_directory": ["エクスポート対象ディレクトリを読み取れません: ", "（", "）"],
   "tooling.export.read_file": ["エクスポート対象ファイルを読み取れません: ", "（", "）"],
-  "tooling.export.write_failed": ["エクスポートを書き込めません: ", "（", "）"]
+  "tooling.export.write_failed": ["エクスポートを書き込めません: ", "（", "）"],
+  "tooling.build.unsupported_target": ["未対応のデスクトップビルド対象: ", "/", ""]
 }

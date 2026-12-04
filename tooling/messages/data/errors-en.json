@@ -112,5 +112,6 @@
   "tooling.format.json.layout": ["JSON layout differs: ", ""],
   "tooling.export.read_directory": ["Cannot read export directory ", ": ", ""],
   "tooling.export.read_file": ["Cannot read export file ", ": ", ""],
-  "tooling.export.write_failed": ["Cannot write export output ", ": ", ""]
+  "tooling.export.write_failed": ["Cannot write export output ", ": ", ""],
+  "tooling.build.unsupported_target": ["Unsupported desktop build target: ", "/", ""]
 }

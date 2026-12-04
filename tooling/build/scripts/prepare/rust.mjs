@@ -7,4 +7,4 @@ import "../../../messages/src/cli-language.mjs";
 
 import { buildCompatibility } from "../../src/rust.mjs";
 
-buildCompatibility(process.argv.includes("--current"));
+buildCompatibility();

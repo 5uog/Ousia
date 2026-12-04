@@ -1,0 +1,44 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { join } from "node:path";
+import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS } from "../config/packaging.mjs";
+import { PRODUCT_NAME, readJson } from "../../repository/src/manifest.mjs";
+import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
+import messages from "../../messages/src/catalog.cjs";
+
+/** Resolve a native distribution; never silently select a foreign architecture. */
+export function distribution(platform = process.platform, arch = process.arch) {
+  const spec = DISTRIBUTION_PLATFORMS[platform];
+  if (!spec || !Object.hasOwn(spec.rustTargets, arch)) throw new Error(messages.errorText("tooling.build.unsupported_target", platform, arch));
+  const manifest = readJson(MANIFEST_PATH);
+  const output = BUILD_CONFIG.directories.output;
+  const artifactName = BUILD_CONFIG[spec.key].artifactName;
+  const installers = spec.targets.map(({ extension }) => join(output, artifactName.replace("${version}", manifest.version).replace("${arch}", arch).replace("${ext}", extension)));
+  const suffix = arch === "x64" ? "" : `-${arch}`;
+  const directory = join(output, platform === "darwin" ? `mac${suffix}` : `${spec.key}${suffix}-unpacked`);
+  const bundle = join(directory, `${PRODUCT_NAME}.app`, "Contents");
+  const resources = platform === "darwin" ? join(bundle, "Resources") : join(directory, "resources");
+  const executable = platform === "darwin" ? join(bundle, "MacOS", PRODUCT_NAME) : join(directory, platform === "win32" ? `${PRODUCT_NAME}.exe` : BUILD_CONFIG.linux.executableName);
+  const targets = spec.targets.map(({ target }) => ({
+    target,
+    arch: [arch]
+  }));
+  const configuration = {
+    ...BUILD_CONFIG,
+    [spec.key]: { ...BUILD_CONFIG[spec.key], target: targets }
+  };
+  return {
+    platform,
+    arch,
+    rustTarget: spec.rustTargets[arch],
+    installers,
+    directory,
+    resources,
+    executable,
+    configuration,
+    args: [`--${spec.key}`, `--${arch}`, "--publish", "never"]
+  };
+}
