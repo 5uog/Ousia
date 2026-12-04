@@ -54,7 +54,7 @@
   "tooling.build.application_running": ["", " またはそのワーカーが実行中です。トレイに常駐している場合も含めてアプリケーションを終了し、再実行してください。"],
   "tooling.build.process_probe": ["", " の起動状態を確認できませんでした。ビルド処理は開始されていません: ", ""],
   "tooling.build.process_inventory": ["プロセス一覧の形式が不正です。"],
-  "tooling.dependencies.install_failed": ["依存関係の導入に失敗しました。既存の依存環境が不完全な可能性があります。Slake及びnode_modules内のファイルを占有するプロセスを終了し、上記のnpmエラーを解消してからnpm run deps:ciを再実行してください。原因: ", ""],
+  "tooling.dependencies.install_failed": ["依存関係の導入に失敗しました。既存の依存環境が不完全な可能性があります。", "及びnode_modules内のファイルを占有するプロセスを終了し、上記のnpmエラーを解消してからnpm run deps:ciを再実行してください。原因: ", ""],
   "tooling.dependencies.incomplete": ["開発用依存環境に欠損又はバージョンの不整合があります: ", "。Ousiaを完全に終了し、npm run deps:ciを実行してから再試行してください。"],
   "tooling.dependencies.missing": ["導入されていない依存関係: ", ""],
   "tooling.repository.misplaced": ["ソースファイルの配置が不正です: ", ""],

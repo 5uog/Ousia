@@ -6,7 +6,7 @@
 import "../../messages/src/cli-language.mjs";
 
 import { requireBuildIdle } from "../src/availability.mjs";
-import { readJson } from "../../repository/src/manifest.mjs";
+import { PRODUCT_NAME, readJson } from "../../repository/src/manifest.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { npmCommand } from "../../repository/src/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
@@ -18,6 +18,6 @@ try {
   if (process.versions.node !== engines.node || npm !== engines.npm) throw new Error(messages.errorText("tooling.requirement", `Node ${engines.node} / npm ${engines.npm}`));
   npmCommand(["ci", "--include=dev"]);
 } catch (error) {
-  console.error(messages.errorText("tooling.dependencies.install_failed", error instanceof Error ? error.message : String(error)));
+  console.error(messages.errorText("tooling.dependencies.install_failed", PRODUCT_NAME, error instanceof Error ? error.message : String(error)));
   process.exitCode = 1;
 }
