@@ -169,6 +169,15 @@
   overflow-wrap: anywhere;
 }
 
+.calculation-reuse.field-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.calculation-reuse > .quiet-button {
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .calculation-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

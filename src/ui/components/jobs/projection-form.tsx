@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { PROJECTION } from "../../../config/runtime/contract";
-import type { CalculationInput } from "../../../config/runtime/contract";
+import type { CalculationInput, ProjectionInput } from "../../../config/runtime/contract";
 import type { Message } from "../../../config/shared/messages/types";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { ContextualHelp } from "../contextual-help";
@@ -13,15 +13,16 @@ import { ContextualHelp } from "../contextual-help";
 type Props = {
   text: (message: Message) => string;
   busy: boolean;
+  restored: ProjectionInput | undefined;
   submit: (input: CalculationInput) => Promise<void>
 };
-export function ProjectionForm({ text, busy, submit }: Props) {
-  const [currency, setCurrency] = useState("JPY");
-  const [initial, setInitial] = useState("0");
-  const [contribution, setContribution] = useState("0");
-  const [monthlyRate, setMonthlyRate] = useState("");
-  const [months, setMonths] = useState("360");
-  const [scale, setScale] = useState("0");
+export function ProjectionForm({ text, busy, restored, submit }: Props) {
+  const [currency, setCurrency] = useState(restored?.currency ?? "JPY");
+  const [initial, setInitial] = useState(restored?.initial ?? "0");
+  const [contribution, setContribution] = useState(restored?.contribution ?? "0");
+  const [monthlyRate, setMonthlyRate] = useState(restored?.monthlyRate ?? "");
+  const [months, setMonths] = useState(restored ? String(restored.months) : "360");
+  const [scale, setScale] = useState(restored ? String(restored.scale) : "0");
   const fields = [
     { id: UI_TARGETS.jobs, label: "ui.jobs.initial", value: initial, change: setInitial },
     { id: "projectionContribution", label: "ui.jobs.contribution", value: contribution, change: setContribution },

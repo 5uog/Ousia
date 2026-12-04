@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { JobRecord } from "../../config/jobs/contract";
-import type { CalculationInput } from "../../config/runtime/contract";
+import type { CalculationInput, ProjectionInput } from "../../config/runtime/contract";
 import { isCalculationInput } from "../../config/runtime/validation";
 import type { Language } from "../../config/settings/appearance";
 import type { Message } from "../../config/shared/messages/types";
@@ -20,6 +20,10 @@ export function JobsPage({ revision, language, text }: {
   text: (message: Message) => string
 }) {
   const [jobs, setJobs] = useState<JobRecord[]>([]);
+  const [restored, setRestored] = useState<{
+    revision: number;
+    input: ProjectionInput
+  } | null>(null);
   const [selection, setSelection] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
@@ -110,12 +114,15 @@ export function JobsPage({ revision, language, text }: {
   return (<section className="tab-panel application-panel" data-panel="jobs">
     <div className="settings-form">
       <div className="settings-section calculation-layout">
-        <div className="calculation-left"><ProjectionForm text={text} busy={busy} submit={submit} />
+        <div className="calculation-left"><ProjectionForm key={restored?.revision ?? 0} restored={restored?.input} text={text} busy={busy} submit={submit} />
           {error && <p className="calculation-error" role="alert">{text(error)}</p>}
         </div>
         <section className="calculation-panel calculation-right">
           <h3>{text({ id: "ui.jobs.result" })}</h3>
-          {selected ? <JobResult key={selected.id} job={selected} cancelling={cancelling.includes(selected.id)} cancel={(id) => void cancel(id)} language={language} text={text} /> : <p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p>}
+          {selected ? <JobResult key={selected.id} job={selected} cancelling={cancelling.includes(selected.id)} cancel={(id) => void cancel(id)} reuse={(input) => {
+            setRestored((current) => ({ revision: (current?.revision ?? 0) + 1, input }));
+            setError(null);
+          }} language={language} text={text} /> : <p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p>}
         </section>
       </div>
       {loadError && <section className="settings-section calculation-error" role="alert"><p>{text(loadError)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></section>}
