@@ -17,9 +17,11 @@ export function inspectGif(bytes: Uint8Array): GifMetadata | null {
   const width = view.getUint16(6, true);
   const height = view.getUint16(8, true);
   if (!width || !height || width * height > ICON_CROP.maxSourcePixels) return null;
+
   const colorTableSize = (packed: number) => (packed & 0x80) === 0 ? 0 : 3 * (2 ** ((packed & 7) + 1));
   let offset = 13 + colorTableSize(view.getUint8(10));
   let frameCount = 0;
+
   function skipBlocks(): boolean {
     while (offset < bytes.length) {
       const size = view.getUint8(offset++);
@@ -28,9 +30,11 @@ export function inspectGif(bytes: Uint8Array): GifMetadata | null {
     }
     return false;
   }
+
   while (offset < bytes.length) {
     const marker = view.getUint8(offset++);
     if (marker === 0x3b) return frameCount > 0 && offset === bytes.length ? { width, height, frameCount } : null;
+
     if (marker === 0x21) {
       if (offset >= bytes.length) return null;
       offset += 1;
@@ -38,11 +42,13 @@ export function inspectGif(bytes: Uint8Array): GifMetadata | null {
       continue;
     }
     if (marker !== 0x2c || offset + 9 > bytes.length) return null;
+
     const left = view.getUint16(offset, true);
     const top = view.getUint16(offset + 2, true);
     const frameWidth = view.getUint16(offset + 4, true);
     const frameHeight = view.getUint16(offset + 6, true);
     if (!frameWidth || !frameHeight || left + frameWidth > width || top + frameHeight > height) return null;
+
     offset += 9 + colorTableSize(view.getUint8(offset + 8));
     if (offset >= bytes.length) return null;
     const codeSize = view.getUint8(offset++);

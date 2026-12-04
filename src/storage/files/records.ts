@@ -8,6 +8,7 @@ import type { FileRecord, PendingFile } from "../../config/storage/contract";
 import { invalidFile, objectPath, stagingPath } from "./filesystem";
 
 type Row = Record<string, SQLOutputValue>;
+
 export function recordOf(row: Row): FileRecord {
   const { id, kind, relative_path, size_bytes, sha256, origin, created_at, state } = row;
   if (typeof id !== "string" || typeof kind !== "string" || !kind || relative_path !== objectPath(id) || typeof size_bytes !== "number" || !Number.isSafeInteger(size_bytes) || size_bytes < 0 || typeof sha256 !== "string" || !SHA256_PATTERN.test(sha256) || typeof origin !== "string" || !origin || typeof created_at !== "string" || (state !== "prepared" && state !== "moved" && state !== "committed")) invalidFile(String(id));

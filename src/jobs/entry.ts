@@ -24,12 +24,14 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
   } | null = null;
   let closed = false;
   let scheduled = false;
+
   function failed(job: JobRecord, error: unknown) {
     const id = failureId(error);
     if (job.state === "queued" || job.state === "running") store.transition(job.id, job.state, "failed", id);
     report(id);
     notify();
   }
+
   function settle(id: string, result: CalculationResult | null, error?: unknown) {
     const job = store.get(id);
     if (job.state === "cancel_requested") {
@@ -45,23 +47,29 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       }
     }
   }
+
   function pump() {
     scheduled = false;
     if (closed || active) return;
+
     const job = store.next();
     if (!job) return;
     const id = job.id;
+
     try {
       if (job.manifest.outputRoot !== storage.fileRoot()) throw new ApplicationFailure({ id: "error.job.output" });
       if (job.manifest.protocolVersion !== WORKER.protocolVersion) throw new ApplicationFailure({ id: "error.runtime.version" });
+
       const requestId = randomUUID();
       store.begin(id, requestId);
       notify();
+
       const execution = runtime.execute(requestId, job.manifest.input, job.manifest.engineSha256, (value) => {
         if (store.get(id).state !== "running") return;
         store.progress(id, value);
         notify();
       });
+
       const finished = execution.promise.then((result) => settle(id, result), (error: unknown) => settle(id, null, error)).catch((error: unknown) => {
         report(failureId(error));
       }).finally(() => {
@@ -74,6 +82,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       schedule();
     }
   }
+
   function schedule() {
     if (closed || scheduled || active) return;
     scheduled = true;
@@ -85,9 +94,11 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       }
     });
   }
+
   function submit(input: CalculationInput): JobRecord {
     if (closed) throw new ApplicationFailure({ id: "error.runtime.closed" });
     if (!isCalculationInput(input)) throw new ApplicationFailure({ id: "error.invalid.request" });
+
     const manifest: JobManifest = {
       schema: JOB_ARTIFACT.schema,
       jobId: randomUUID(),
@@ -99,10 +110,12 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       resources: { processes: 1 }
     };
     const job = store.insert(manifest);
+
     notify();
     schedule();
     return job;
   }
+
   function cancel(id: string): JobRecord {
     const job = store.get(id);
     if (job.state === "queued") {
@@ -110,6 +123,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       notify();
       return result;
     }
+
     if (job.state === "running") {
       const result = store.transition(id, job.state, "cancel_requested");
       if (active?.id === id) active.execution.cancel();
@@ -118,6 +132,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     }
     return job;
   }
+
   function remove(id: string): boolean {
     if (active?.id === id) throw new ApplicationFailure({ id: "error.job.state" });
     try {
@@ -126,6 +141,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       notify();
     }
   }
+
   return {
     start: schedule,
     list: store.list,
@@ -145,4 +161,5 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     }
   };
 }
+
 export type Jobs = ReturnType<typeof createJobs>;

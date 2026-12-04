@@ -37,10 +37,12 @@ export function decodePng(dataUrl: string): NativeImage {
     const start = offset + 8;
     const next = start + length + 4;
     if (next > buffer.length) invalidIcon();
+
     if (!header) {
       if (type !== "IHDR" || length !== 13 || buffer.readUInt32BE(start) !== ICON_CROP.size || buffer.readUInt32BE(start + 4) !== ICON_CROP.size) invalidIcon();
       header = true;
     } else if (type === "IHDR") invalidIcon();
+
     if (type === "IDAT") imageData = true;
     if (type === "IEND") {
       if (length !== 0 || next !== buffer.length) invalidIcon();
@@ -49,6 +51,7 @@ export function decodePng(dataUrl: string): NativeImage {
     }
     offset = next;
   }
+
   if (!header || !imageData || !end) invalidIcon();
   const image = nativeImage.createFromBuffer(buffer);
   const { width, height } = image.getSize();

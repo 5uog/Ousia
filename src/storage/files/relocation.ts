@@ -25,6 +25,7 @@ export function relocateFiles(files: Catalog, root: string, selectedParent: stri
     if (inside(root, parent)) invalidFile(parent);
     const records = files.list();
     const required = records.reduce((sum, file) => sum + BigInt(file.size_bytes), 0n);
+
     checkCapacity(parent, required);
     candidate = mkdtempSync(join(parent, STORAGE_PATHS.relocationPrefix));
     const destination = layout(candidate, true);

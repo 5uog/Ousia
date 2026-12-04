@@ -44,6 +44,7 @@ function parseChunks(bytes) {
     const dataStart = offset + 8;
     const dataEnd = dataStart + length;
     const nextOffset = dataEnd + 4;
+
     assertPng(nextOffset <= bytes.length, "tooling.png_to_svg.png.chunk", type);
     chunks.push({ type, data: bytes.subarray(dataStart, dataEnd) });
     offset = nextOffset;

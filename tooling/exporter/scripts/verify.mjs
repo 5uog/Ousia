@@ -35,6 +35,7 @@ try {
     excludedFileNames: GENERATED_EXPORT_FILE_NAMES
   };
   const decoded = (path) => readExportSource(path, statSync(path).size);
+
   const expected = new Map(collectFiles(["."], (path) => {
     if (shouldExcludeFile(basename(path), relativeToProject(path), policy)) return false;
     const value = decoded(path);
@@ -125,6 +126,7 @@ try {
     run(process.execPath, args);
     const original = readFileSync(destination);
     const headings = original.toString("utf8").split("\n");
+
     assert.equal(headings.includes(messages.logText("tooling.export.tree")), format === "tree");
     assert.equal(headings.includes(messages.logText("tooling.export.files")), format === "code");
     const refused = spawnSync(process.execPath, args, { stdio: "ignore" });
@@ -133,6 +135,7 @@ try {
     run(process.execPath, [...args, "--overwrite"]);
     assert.deepEqual(readFileSync(destination), original);
   }
+
   const fixture = "α```````\n末尾";
   const block = renderCodeFiles([
     { relativePath: "fixture.md", binary: false, text: fixture, sizeBytes: Buffer.byteLength(fixture) }
@@ -140,6 +143,7 @@ try {
   assert.ok(block.includes("````````md\n"));
   assert.ok(block.includes("<!-- ousia-export: final-newline=false -->"));
   assert.ok(block.includes(`sha256=${createHash("sha256").update(fixture).digest("hex")}`));
+
   const relocated = join(temp, "Ousia-files-fixture");
   mkdirSync(join(relocated, "objects"), { recursive: true });
   writeFileSync(join(relocated, "objects", "record"), "private data");

@@ -46,6 +46,7 @@ export function ContextualHelp({ label, description }: {
       window.clearTimeout(timer.current);
     };
   }, [id]);
+
   useLayoutEffect(() => {
     if (!open) return;
 
@@ -59,11 +60,13 @@ export function ContextualHelp({ label, description }: {
         close();
         return;
       }
+
       const { margin, gap, maxWidth } = HELP_LAYOUT;
       const above = rect.top - margin - gap;
       const below = window.innerHeight - rect.bottom - margin - gap;
       element.style.maxWidth = `${Math.max(1, Math.min(maxWidth, window.innerWidth - margin * 2))}px`;
       const top = below < element.scrollHeight && above > below;
+
       element.style.maxHeight = `${Math.max(1, top ? above : below)}px`;
       const size = element.getBoundingClientRect();
       element.style.left = `${Math.max(margin, Math.min(rect.left + (rect.width - size.width) / 2, window.innerWidth - margin - size.width))}px`;

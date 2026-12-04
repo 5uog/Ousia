@@ -27,6 +27,7 @@ export async function waitForStartup(window: BrowserWindow, tasks: () => Promise
   const timeout = () => rejectStartup(new ApplicationFailure({ id: "error.app.startup_timeout" }));
   const preloadFailed = (_event: Event, _path: string, error: Error) => rejectStartup(new ApplicationFailure({ id: "error.app.preload" }, diagnosticOf(error)));
   const rendererFailed = (_event: Event, details: RenderProcessGoneDetails) => rejectStartup(new ApplicationFailure({ id: "error.app.renderer" }, JSON.stringify(details)));
+
   window.once("closed", closed);
   contents.once("preload-error", preloadFailed);
   contents.once("render-process-gone", rendererFailed);

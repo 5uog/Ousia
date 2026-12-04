@@ -29,22 +29,26 @@ function fixture(t) {
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
   }
+
   function write(path, content) {
     const file = join(directory, path);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, content);
   }
+
   for (const { target } of fixtureSteps) {
     if (target) {
       if (target.endsWith(".mjs") || target.endsWith(".tsx") || target.endsWith(".toml") || target.endsWith(".json")) write(target, "");
       else mkdirSync(join(directory, target), { recursive: true });
     }
   }
+
   const manifest = JSON.parse(readFileSync(join(PROJECT_ROOT, "package.json"), "utf8"));
   write("node_modules/eslint/package.json", JSON.stringify({ version: manifest.devDependencies.eslint, bin: "fixture.mjs" }));
   write("node_modules/eslint/fixture.mjs", `import { writeSync } from "node:fs"; writeSync(1, ${JSON.stringify(outputMarker)} + "x".repeat(2 * 1024 * 1024)); writeSync(2, ${JSON.stringify(errorMarker)}); process.exitCode = 7;`);
   write("fixture.mjs", `import { writeSync } from "node:fs"; writeSync(1, ${JSON.stringify(outputMarker)} + " " + process.argv.slice(2).join(" "));`);
   write(dependencyCheck, `import { writeSync } from "node:fs"; writeSync(2, ${JSON.stringify(errorMarker)}); process.exitCode = 9;`);
+
   const commands = {};
   const gates = { ci: fixtureSteps, "deps:check": GATES["deps:check"] };
   for (const step of fixtureSteps) {
@@ -53,6 +57,7 @@ function fixture(t) {
     ];
     gates[step.name] = [step];
   }
+
   write("tooling/quality/config/gates.mjs", `export const GATES = ${JSON.stringify(gates)};\n`);
   commands[failedStep] = [
     ["cli", "eslint"]
@@ -72,6 +77,7 @@ function fixture(t) {
   ];
   write(commandFile, JSON.stringify(commands));
   const environment = { ...process.env, npm_execpath: join(directory, "fixture.mjs"), [languageConfig.LANGUAGE_ENVIRONMENT]: "en" };
+
   function run(args) {
     const result = spawnSync(process.execPath, [runner, ...args], { cwd: directory, env: environment, encoding: "utf8" });
     assert.ifError(result.error);
@@ -81,6 +87,7 @@ function fixture(t) {
     const latest = join(root, entries.at(-1));
     return { result, latest };
   }
+
   return { directory, write, commands, run };
 }
 
@@ -95,11 +102,13 @@ test("quality execution captures both streams and preserves every configured gat
   assert.equal(report.passed, report.total - 1);
   assert.equal(report.failed, 1);
   assert.deepEqual(report.results.map(({ name }) => name), fixtureSteps.map(({ name }) => name));
+
   const failed = report.results.find(({ name }) => name === failedStep);
   assert.equal(failed.exitCode, 7);
   const log = readFileSync(failed.log, "utf8");
   assert.ok(log.includes(outputMarker) && log.includes(errorMarker));
   assert.ok(log.length > 2 * 1024 * 1024);
+
   const nested = readFileSync(join(latest, "format-line-endings-check.log"), "utf8");
   assert.ok(nested.includes("nested") && !nested.includes(dependencyCheck));
   assert.ok(readFileSync(join(latest, "security-audit.log"), "utf8").includes("audit"));
@@ -109,12 +118,14 @@ test("quality execution captures both streams and preserves every configured gat
   write(commandFile, JSON.stringify(commands));
   assert.equal(run(["ci"]).result.status, 0);
   rmSync(join(directory, "test/calculation.test.mjs"));
+
   const missing = run(["test:calculation"]);
   assert.equal(missing.result.status, 1);
   assert.ok(readFileSync(join(missing.latest, "test-calculation.log"), "utf8").includes("test/calculation.test.mjs"));
   write("tooling/repository/config/stage.mjs", "export const CURRENT_STAGE = 6;\n");
   const deferred = run(["test:calculation"]);
   const deferredReport = JSON.parse(readFileSync(join(deferred.latest, "summary.json"), "utf8"));
+
   assert.equal(deferred.result.status, 0);
   assert.equal(deferredReport.deferred, 1);
   assert.equal(deferredReport.passed, 0);
@@ -126,6 +137,7 @@ test("standalone diagnostics and runner initialization failures remain in files"
   assert.equal(direct.result.status, 7);
   const missing = run(["deps:check"]);
   assert.equal(missing.result.status, 9);
+
   const invalid = run(["ci", "--lang", "invalid"]);
   assert.equal(invalid.result.status, 1);
   assert.match(readFileSync(join(invalid.latest, "runner.log"), "utf8"), /invalid/u);

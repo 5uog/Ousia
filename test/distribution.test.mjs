@@ -74,6 +74,7 @@ test("native process inventory matches only relevant executable paths", () => {
   assert.equal(hasActiveApplication([
     { Name: "electron.exe", ExecutablePath: "C:\\Elsewhere\\electron.exe" }
   ], PRODUCT_NAME, [windows]), false);
+
   const mac = "/Project/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron";
   assert.equal(hasActivePosixApplication([mac], [mac], "darwin"), true);
   assert.equal(hasActivePosixApplication([`/Applications/${PRODUCT_NAME}.app/Contents/MacOS/${PRODUCT_NAME}`], [mac], "darwin"), true);
@@ -87,6 +88,7 @@ test("dependency installation detects only executables inside its own dependency
   const executable = `${root}\\@esbuild\\win32-x64\\esbuild.exe`;
   assert.deepEqual(dependencyExecutables([executable, executable, "C:\\Elsewhere\\node_modules\\esbuild.exe", "C:\\Project\\node_modules-other\\esbuild.exe", "D:\\Project\\node_modules\\esbuild.exe"], [root], "win32"), [executable]);
   assert.deepEqual(dependencyExecutables([executable.toUpperCase()], [root], "win32"), [executable.toUpperCase()]);
+
   for (const platform of ["darwin", "linux"]) {
     const native = "/real/project/node_modules/@esbuild/native/bin/esbuild";
     assert.deepEqual(dependencyExecutables([native, "/project/node_modules-other/bin/esbuild", "/elsewhere/node_modules/bin/esbuild"], ["/project/node_modules", "/real/project/node_modules"], platform), [native]);

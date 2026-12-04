@@ -21,6 +21,7 @@ type Props = {
   removalError: Message | null;
   remove: (id: string) => void
 };
+
 function RemovalConfirmation({ text, close, confirm }: {
   text: Props["text"];
   close: () => void;
@@ -30,6 +31,7 @@ function RemovalConfirmation({ text, close, confirm }: {
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+
   return (<dialog className="settings-section confirmation-dialog" aria-label={text({ id: "ui.jobs.remove_confirm" })} ref={dialog} onCancel={(event) => {
     event.preventDefault();
     close();
@@ -43,10 +45,12 @@ function RemovalConfirmation({ text, close, confirm }: {
     </form>
   </dialog>);
 }
+
 export function JobHistory({ jobs, selected, language, text, select, removing, removalError, remove }: Props) {
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const records = jobs.filter((job) => !isActiveJob(job.state));
   const target = records.find((job) => job.id === confirmation);
+
   return (<section className="settings-section calculation-panel">
     <h3>{text({ id: "ui.jobs.history" })}</h3>
     {!records.length && <p className="calculation-empty">{text({ id: "ui.jobs.empty" })}</p>}

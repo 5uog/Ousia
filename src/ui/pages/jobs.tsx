@@ -35,6 +35,7 @@ export function JobsPage({ revision, language, text }: {
   const [loadError, setLoadError] = useState<Message | null>(null);
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
+
   useEffect(() => {
     let active = true;
     void desktop.jobList().then((result) => {
@@ -54,9 +55,11 @@ export function JobsPage({ revision, language, text }: {
     };
   }, [revision, reload]);
   const selected = jobs.find((job) => job.id === selection);
+
   function selectHistory(id: string) {
     const job = jobs.find((record) => record.id === id);
     if (!job) return;
+
     setSelection(id);
     if (job.manifest.input.kind === "projection") {
       const input = job.manifest.input;
@@ -64,15 +67,18 @@ export function JobsPage({ revision, language, text }: {
       setError(null);
     }
   }
+
   async function submit(input: CalculationInput) {
     if (submitting.current) return;
     if (!isCalculationInput(input)) {
       setError({ id: "error.invalid.request" });
       return;
     }
+
     submitting.current = true;
     setBusy(true);
     setError(null);
+
     try {
       const result = await desktop.jobSubmit(input);
       if (result.ok) {
@@ -87,11 +93,13 @@ export function JobsPage({ revision, language, text }: {
       setBusy(false);
     }
   }
+
   async function remove(id: string) {
     if (removalLock.current.has(id)) return;
     removalLock.current.add(id);
     setRemoving([...removalLock.current]);
     setRemovalError(null);
+
     try {
       const result = await desktop.jobRemove(id);
       if (!result.ok) setRemovalError(result.error);
@@ -104,6 +112,7 @@ export function JobsPage({ revision, language, text }: {
       setReload((value) => value + 1);
     }
   }
+
   return (<section className="tab-panel application-panel" data-panel="jobs">
     <div className="settings-form">
       <div className="settings-section calculation-layout">

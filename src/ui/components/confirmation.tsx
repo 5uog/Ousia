@@ -10,11 +10,13 @@ type Props = {
   close: () => void;
   confirm: () => void
 };
+
 export function RestartConfirmation({ text, close, confirm }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+
   return (<dialog className="settings-section confirmation-dialog" aria-label={text({ id: "ui.restart.confirm" })} ref={dialog} onCancel={(event) => {
     event.preventDefault();
     close();

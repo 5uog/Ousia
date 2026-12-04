@@ -17,14 +17,17 @@ type Props = {
   language: Language;
   text: (message: Message) => string
 };
+
 export function JobResult({ job, language, text }: Props) {
   const [artifact, setArtifact] = useState<JobArtifact | null>(null);
   const [error, setError] = useState<Message | null>(null);
   const [reload, setReload] = useState(0);
+
   useEffect(() => {
     let active = true;
     setArtifact(null);
     setError(null);
+
     if (job.state === "completed") {
       void desktop.jobResult(job.id).then((result) => {
         if (!active) return;
@@ -38,9 +41,11 @@ export function JobResult({ job, language, text }: Props) {
       active = false;
     };
   }, [job.id, job.state, reload]);
+
   const input = job.manifest.input;
   const result = artifact?.result;
   if (input.kind === "projection" && !result && !error && !job.error) return <EmptyProjectionResult loading={isActiveJob(job.state) || job.state === "completed"} text={text} />;
+
   return (<>
     {job.error && <p className="calculation-error" role="alert">{text({ id: job.error })}</p>}
     {job.state === "completed" && !result && !error && <p role="status" className="calculation-empty">{text({ id: "ui.loading" })}</p>}

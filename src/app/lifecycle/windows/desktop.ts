@@ -33,6 +33,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     { role: "editMenu" },
     { role: "windowMenu" }
   ]) : null);
+
   let current: BrowserWindow | null = null;
   let quitting = false;
   let restartDevelopment = false;
@@ -40,21 +41,25 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let startupSplash = initialSplash;
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
+
   function quit() {
     if (!quitting) app.quit();
   }
+
   function restart() {
     if (quitting) return;
     restartDevelopment = !app.isPackaged && process.argv.includes(DEVELOPMENT_RESTART.launchArgument);
     if (!restartDevelopment) app.relaunch();
     app.quit();
   }
+
   async function reveal() {
     if (quitting) return;
     if (opening) {
       if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.showInactive();
       return;
     }
+
     if (current && !current.isDestroyed()) {
       const window = current;
       await setWindowPresence(window, application.snapshot().appearance.showTaskbar);
@@ -64,6 +69,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       window.focus();
       return;
     }
+
     opening = true;
     try {
       const { appearance, applicationIcon } = application.snapshot();
@@ -81,6 +87,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       opening = false;
     }
   }
+
   async function openWindow(splash: StartupSplash | undefined) {
     const window = new BrowserWindow({
       ...WINDOW,
@@ -91,6 +98,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       skipTaskbar: process.platform === DESKTOP_PLATFORMS.windows,
       webPreferences: { preload: join(__dirname, APP_FILES.preload), ...WINDOW_SECURITY }
     });
+
     current = window;
     let ready = false;
     let initialized = false;
@@ -98,6 +106,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify, storage, jobs);
     let showTaskbar = application.snapshot().appearance.showTaskbar;
     let currentIcon = icon();
+
     setDesktopIcon(window, currentIcon);
     const unsubscribeAppearance = application.subscribe(({ appearance }) => {
       if (window.isDestroyed()) return;
@@ -105,12 +114,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
         showTaskbar = appearance.showTaskbar;
         void setWindowPresence(window, showTaskbar).catch(onFailure);
       }
+
       const nextIcon = icon();
       if (nextIcon !== currentIcon) {
         setDesktopIcon(window, nextIcon);
         currentIcon = nextIcon;
       }
     });
+
     const updateVisibility = () => application.setVisible(ready && window.isVisible() && !window.isMinimized());
     window.on("show", updateVisibility);
     window.on("hide", updateVisibility);
@@ -120,6 +131,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     });
     window.on("restore", updateVisibility);
     protectWindow(window);
+
     window.webContents.on("render-process-gone", (_event, details) => {
       if (quitting) return;
       const diagnostic = JSON.stringify(details);
@@ -127,11 +139,13 @@ export async function startDesktop(application: Application, onFailure: (error: 
       console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application.snapshot().appearance.language), { id: "log.renderer.failed" }), diagnostic);
       if (initialized && !window.isDestroyed()) window.destroy();
     });
+
     window.on("close", (event) => {
       if (quitting) return;
       event.preventDefault();
       setImmediate(quit);
     });
+
     window.once("closed", () => {
       unsubscribeAppearance();
       dispose();
@@ -142,27 +156,34 @@ export async function startDesktop(application: Application, onFailure: (error: 
       }
     });
     application.log({ id: "log.window.open" });
+
     function canReveal() {
       if (quitting) return false;
       if (window.isDestroyed()) throw new ApplicationFailure({ id: "error.app.startup_closed" });
       return true;
     }
+
     try {
       const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
+
       async function prepareWindow() {
         await Promise.all([window.loadFile(html), painted, rendererReady.promise]);
         if (!canReveal()) return;
         window.showInactive();
         await delay(COMPOSITOR_SETTLE);
       }
+
       await waitForStartup(window, () => [prepareWindow(), ...(splash ? [splash.shown, splash.minimumElapsed] : [])]);
       if (!canReveal()) return;
+
       initialized = true;
       await Promise.all([fade(window, 0, 1, SPLASH.mainFadeIn), ...(splash ? [fade(splash.window, 1, 0, SPLASH.fadeOut)] : [])]);
       if (!canReveal()) return;
+
       window.setOpacity(1);
       await setWindowPresence(window, showTaskbar);
       if (!canReveal()) return;
+
       window.show();
       window.focus();
       ready = true;
@@ -174,6 +195,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!quitting) throw error;
     }
   }
+
   const revealWindow = () => {
     void reveal().catch(onFailure);
   };
@@ -181,9 +203,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const beforeQuit = () => {
     quitting = true;
   };
+
   app.on("before-quit", beforeQuit);
   app.on("activate", revealWindow);
   app.on("second-instance", revealWindow);
+
   app.once("will-quit", (event) => {
     if (restartDevelopment) event.preventDefault();
     app.removeListener("before-quit", beforeQuit);

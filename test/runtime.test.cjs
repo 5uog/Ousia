@@ -40,6 +40,7 @@ async function verify() {
     db.close();
   }
   if (mode !== "write") return;
+
   const source = join(directory, "rust.parquet");
   const target = join(directory, "duckdb.parquet");
   native("write", source);

@@ -54,4 +54,5 @@ export function createSettings(database: DatabaseSync) {
     }
   };
 }
+
 export type Settings = ReturnType<typeof createSettings>;

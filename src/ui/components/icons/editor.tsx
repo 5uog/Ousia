@@ -19,6 +19,7 @@ type Props = {
   change: (command: IconCommand) => Promise<Message | null>;
   busy: boolean
 };
+
 export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
   const { input, canvas, editor, controls, source, crop, disabled, registered, fileName, frameCount, frameNumber, canSelectFrame, sidebarAnimated, error, load, selectFrame, adjust, beginDrag, move, finish, apply, save, toggleSidebar } = useIconEditor(preview, change, busy);
   return (<section className="settings-section" aria-labelledby={UI_TARGETS.applicationIconLabel}>

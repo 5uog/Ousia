@@ -11,6 +11,7 @@ import { run } from "../../repository/src/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const require = createRequire(import.meta.url);
+
 function installed() {
   try {
     const executable = require("electron");
@@ -19,6 +20,7 @@ function installed() {
     return false;
   }
 }
+
 export function electronExecutable() {
   if (!installed()) {
     const manifest = readJson("node_modules/electron/package.json");

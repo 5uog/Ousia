@@ -24,10 +24,12 @@ type Props = {
   busy: boolean;
   restart: () => void
 };
+
 function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
   const [root, setRoot] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
   const [error, setError] = useState<Message | null>(null);
+
   useEffect(() => {
     let active = true;
     void desktop.storageRoot().then((result) => {
@@ -41,6 +43,7 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
       active = false;
     };
   }, []);
+
   async function relocate() {
     setChanging(true);
     setError(null);
@@ -54,12 +57,14 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
       setChanging(false);
     }
   }
+
   return (<section className="settings-section">
     <div className="settings-section-title"><h3 className="contextual-help-anchor">{text({ id: "ui.storage.location" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.storage.preserve" })} /></h3></div>
     <div className="field"><div className="field-action-row"><input type="text" readOnly aria-label={text({ id: "ui.storage.location" })} value={root ?? text({ id: "ui.loading" })} /><button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button></div></div>
     {error && (<p role="alert">{text(error)}</p>)}
   </section>);
 }
+
 export function Settings({ appearance, icon, iconPreview, changeIcon, text, change, busy, restart }: Props) {
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;

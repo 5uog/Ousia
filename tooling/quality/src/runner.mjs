@@ -31,6 +31,7 @@ function runStep(step, directory, forwarded, aggregate) {
   let exitCode = null;
   let signal = null;
   let diagnostic;
+
   try {
     exitCode = executeCommand(name, forwarded, {
       stdio: ["ignore", fd, fd]
@@ -52,6 +53,7 @@ function runStep(step, directory, forwarded, aggregate) {
 export function runGate(argv, directory) {
   const { args, language, errors } = languageConfig.parseLanguageOptions(argv);
   if (errors.length) throw new Error(errors.map(({ code, values }) => messages.formatExportDiagnostic(code, values, language)).join("\n"));
+
   process.env[languageConfig.LANGUAGE_ENVIRONMENT] = language;
   const [gate, ...forwarded] = args;
   if (!Object.hasOwn(GATES, gate)) throw new RangeError(messages.errorText("tooling.invalid", gate));
@@ -62,6 +64,7 @@ export function runGate(argv, directory) {
   const results = [];
   const report = join(directory, "summary.json");
   const counts = { passed: 0, failed: 0, deferred: 0, total: GATES[gate].length };
+
   function saveReport(complete = false) {
     writeFileSync(report, `${JSON.stringify({ gate, stage: CURRENT_STAGE, complete, ...counts, results }, null, 2)}\n`);
   }

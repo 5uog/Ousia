@@ -10,6 +10,7 @@ export const WORKER = Object.freeze({ ...protocol, ...layout });
 export const ROUNDING_MODES = ["half_even", "toward_zero", "floor", "ceiling"] as const;
 export type Rounding = (typeof ROUNDING_MODES)[number];
 export const PROJECTION = Object.freeze({ minimumMonths: 1, maximumMonths: 1200, legacyCheckpointInterval: 12, maximumScale: 18, maximumRateScale: 16 });
+
 export type ProjectionInput = Readonly<{
   kind: "projection";
   currency: string;
@@ -19,6 +20,7 @@ export type ProjectionInput = Readonly<{
   months: number;
   scale: number
 }>;
+
 export type ProjectionResult = Readonly<{
   kind: "projection";
   currency: string;
@@ -29,6 +31,7 @@ export type ProjectionResult = Readonly<{
     amount: string
   }>[]
 }>;
+
 export type CalculationInput = Readonly<{
   kind: "add";
   currency: string;
@@ -45,6 +48,7 @@ export type CalculationInput = Readonly<{
 }> | Readonly<{
   kind: "reference"
 }> | ProjectionInput;
+
 export type CalculationResult = Readonly<{
   kind: "money";
   currency: string;
@@ -54,10 +58,12 @@ export type CalculationResult = Readonly<{
   expectedPrice: string;
   thirdPeriodVariance: string
 }> | ProjectionResult;
+
 export type WorkerProgress = Readonly<{
   processed: number;
   total: number | null;
   stage: "calculation"
 }>;
+
 export const WORKER_ERRORS = ["malformed", "version", "unknown_operation", "invalid_decimal", "overflow", "currency_mismatch", "non_finite", "reference_mismatch"] as const;
 export type WorkerErrorCode = (typeof WORKER_ERRORS)[number];

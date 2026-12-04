@@ -21,6 +21,7 @@ type Source = {
   gif: GifSource | null;
   frame: number
 };
+
 type Drag = {
   pointerId: number;
   x: number;
@@ -52,6 +53,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   }, []);
   const bitmap = source?.bitmap;
   const gif = source?.gif;
+
   useEffect(() => () => bitmap?.close(), [bitmap]);
   useEffect(() => () => gif?.decoder.close(), [gif]);
   useLayoutEffect(() => {
@@ -62,11 +64,13 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
     const layout = editor.current;
     const column = controls.current;
     if (!layout || !column) return;
+
     const synchronize = () => {
       const size = `${column.getBoundingClientRect().height}px`;
       if (layout.style.getPropertyValue(ICON_EDITOR_PREVIEW_SIZE_PROPERTY) !== size) layout.style.setProperty(ICON_EDITOR_PREVIEW_SIZE_PROPERTY, size);
     };
     synchronize();
+
     let frame = 0;
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
@@ -74,6 +78,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
     });
     observer.observe(layout, { box: "border-box" });
     observer.observe(column, { box: "border-box" });
+
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
@@ -92,12 +97,14 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
         if (sequence === loading.current) setError({ id: "ui.icon.source_too_large" });
         return;
       }
+
       const frame = registered?.frame ?? 0;
       if (animated) {
         animation = await openGif(file);
         if (animation) bitmap = await decodeGifFrame(animation, frame);
       } else bitmap = await createImageBitmap(file);
       if (sequence !== loading.current) return;
+
       if (!bitmap) {
         setError({ id: "ui.icon.decode_failed" });
         return;
@@ -106,6 +113,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
         setError({ id: "ui.icon.source_too_large" });
         return;
       }
+
       drag.current = null;
       setSource({ bitmap, name: file.name, gif: animation, frame });
       setPlaySidebar(registered?.playSidebar ?? DEFAULT_SIDEBAR_ANIMATION);
@@ -126,12 +134,14 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
     const sequence = ++loading.current;
     setError(null);
     setDecoding(true);
+
     try {
       const next = await decodeGifFrame(source.gif, frame);
       if (sequence !== loading.current) {
         next?.close();
         return;
       }
+
       if (!next) {
         setError({ id: "ui.icon.decode_failed" });
         return;
@@ -159,6 +169,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   function move(event: PointerEvent<HTMLCanvasElement>) {
     const previous = drag.current;
     if (disabled || !source || !previous || previous.pointerId !== event.pointerId) return;
+
     const bounds = event.currentTarget.getBoundingClientRect();
     const factor = ICON_CROP.size / Math.max(1, Math.min(bounds.width, bounds.height));
     const x = (event.clientX - previous.x) * factor;
@@ -181,11 +192,13 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
     if (!canvas.current || !source || disabled) return;
     const sequence = ++loading.current;
     setDecoding(true);
+
     try {
       if (!drawIconCrop(canvas.current, source.bitmap, crop)) {
         setError({ id: "ui.icon.decode_failed" });
         return;
       }
+
       const pngDataUrl = canvas.current.toDataURL(PNG_MIME);
       const animation = source.gif ? { data: await source.gif.file.arrayBuffer(), name: source.name, frame: source.frame, crop, playSidebar } : null;
       if (sequence !== loading.current) return;

@@ -64,6 +64,7 @@ function connect(file, specifier) {
     const from = owner(file),
       to = owner(target);
     assert.ok(APPLICATION_OWNERS[from]?.includes(to), `${from} -> ${to}`);
+
     if (from === "ui" && to === "ui") {
       const fromLayer = relative(root, file).split(sep)[1];
       const toLayer = relative(root, target).split(sep)[1];
@@ -78,6 +79,7 @@ function connect(file, specifier) {
   if (fromPath.startsWith("test/")) {
     assert.ok(/^(?:test|tooling|src)\//u.test(toPath), `${fromPath}: ${toPath}`);
   }
+
   if (fromPath.startsWith("tooling/")) {
     assert.ok(toPath.startsWith("tooling/"), `${fromPath}: ${toPath}`);
     const [, from, fromLayer] = fromPath.split("/");
@@ -99,6 +101,7 @@ for (const file of paths) {
       if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) assert.ok(!SQL_LITERAL_PATTERN.test(node.text), messages.errorText("tooling.architecture.embedded_sql", file));
       ts.forEachChild(node, inspectSql);
     }
+
     inspectSql(source);
   }
 

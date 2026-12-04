@@ -7,6 +7,7 @@ import type en from "../../ui/data/ui-en.json";
 import type diagnosticEn from "./data/diagnostic-en.json";
 export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
+
 type Parameters = {
   "ui.icon.gif_frame": {
     frame: number;

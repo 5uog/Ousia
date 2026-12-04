@@ -74,6 +74,7 @@ function posixProcesses() {
     const result = run(command, args, { encoding: "utf8", stdio: "pipe", timeout: BUILD_PROCESS_POLICY.timeoutMs });
     return result.stdout.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
   }
+
   const root = BUILD_PROCESS_POLICY.linuxInventory;
   return readdirSync(root).filter((entry) => /^\d+$/u.test(entry)).flatMap((entry) => {
     try {

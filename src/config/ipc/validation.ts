@@ -18,9 +18,11 @@ function isIconUpload(input: unknown): boolean {
   if (exactRecord(input, ["action", "byteLength"])) return input.action === "begin" && isNonnegativeInteger(input.byteLength) && input.byteLength > 0;
   return exactRecord(input, ["action", "offset", "data"]) && input.action === "append" && isNonnegativeInteger(input.offset) && input.data instanceof ArrayBuffer && input.data.byteLength > 0 && input.data.byteLength <= GIF_TRANSFER_CHUNK_BYTES;
 }
+
 function isIconRead(input: unknown): boolean {
   return exactRecord(input, ["revision", "offset"]) && isNonnegativeInteger(input.revision) && input.revision > 0 && isNonnegativeInteger(input.offset);
 }
+
 function isIconCommand(input: unknown): boolean {
   if (exactRecord(input, ["action", "selection"]) && input.action === "select") return isIconChoice(input.selection);
   if (!exactRecord(input, ["action", "pngDataUrl", "animation"]) || input.action !== "save" || !isPngDataUrl(input.pngDataUrl)) return false;
@@ -28,6 +30,7 @@ function isIconCommand(input: unknown): boolean {
   if (animation === null) return true;
   return isAnimationDescriptor(animation);
 }
+
 export function isRequest<K extends Operation>(operation: K, value: unknown): value is Request<K> {
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
   switch (operation) {

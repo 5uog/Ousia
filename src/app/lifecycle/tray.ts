@@ -41,6 +41,7 @@ export function createTray(icon: () => NativeImage, application: Application, re
       tray.setImage(trayImage(nextIcon));
       currentIcon = nextIcon;
     }
+
     if (appearance.language !== currentLanguage) {
       currentLanguage = appearance.language;
       update();

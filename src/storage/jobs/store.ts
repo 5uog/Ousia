@@ -18,43 +18,53 @@ import { jobOf, invalidJob } from "./records";
 
 export function createJobStore(database: DatabaseSync, files: Catalog, root: () => string) {
   const now = () => new Date().toISOString();
+
   function get(id: string): JobRecord {
     const row = database.prepare(queries.getJob).get(id);
     if (!row) invalidJob();
     return jobOf(row);
   }
+
   function list() {
     return database.prepare(queries.listJobs).all().map(jobOf);
   }
+
   function active() {
     return database.prepare(queries.activeJobs).all().map((row) => {
       if (!isJobId(row.id)) invalidJob();
       return get(row.id);
     });
   }
+
   function changed(changes: number | bigint, id: string): JobRecord {
     if (Number(changes) !== 1) invalidJob();
     return get(id);
   }
+
   function insert(manifest: JobManifest): JobRecord {
     if (manifest.outputRoot !== root()) invalidJob();
     return changed(database.prepare(queries.insertJob).run(manifest.jobId, JSON.stringify(manifest), manifest.createdAt, manifest.createdAt).changes, manifest.jobId);
   }
+
   function next(): JobRecord | null {
     const row = database.prepare(queries.nextJob).get();
     if (!row) return null;
     if (!isJobId(row.id)) invalidJob();
     return get(row.id);
   }
+
   function begin(id: string, requestId: string): JobRecord {
     return changed(database.prepare(queries.beginJob).run(requestId, now(), id).changes, id);
   }
+
   function progress(id: string, value: WorkerProgress): JobRecord {
     return changed(database.prepare(queries.progressJob).run(JSON.stringify(value), now(), id).changes, id);
   }
+
   function transition(id: string, from: JobState, to: JobState, error: ErrorId | null = null): JobRecord {
     return changed(database.prepare(queries.finishJob).run(to, error, now(), id, from).changes, id);
   }
+
   function readArtifact(job: JobRecord, fileId: string): JobArtifact {
     const record = files.get(fileId);
     if (record.kind !== JOB_ARTIFACT.kind || record.origin !== job.id) throw new ApplicationFailure({ id: "error.job.output" });
@@ -62,20 +72,24 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
     if (!isJobArtifact(value) || JSON.stringify(value.manifest) !== JSON.stringify(job.manifest)) throw new ApplicationFailure({ id: "error.job.output" });
     return value;
   }
+
   function commitResult(id: string, result: CalculationResult): JobRecord {
     const job = get(id);
     if (job.state !== "running" || job.manifest.outputRoot !== root()) invalidJob();
     const artifact: JobArtifact = { manifest: job.manifest, result };
     if (!isJobArtifact(artifact)) throw new ApplicationFailure({ id: "error.job.output" });
+
     const file = files.commit({ kind: JOB_ARTIFACT.kind, origin: id, data: Buffer.from(JSON.stringify(artifact), "utf8") });
     readArtifact(job, file.id);
     return changed(database.prepare(queries.completeJob).run(file.id, now(), id).changes, id);
   }
+
   function result(id: string): JobArtifact {
     const job = get(id);
     if (job.state !== "completed" || !job.artifact) throw new ApplicationFailure({ id: "error.job.output" });
     return readArtifact(job, job.artifact.id);
   }
+
   function remove(id: string): boolean {
     transaction(database, () => {
       const job = get(id);
@@ -88,6 +102,7 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
     files.recoverDeletions();
     return true;
   }
+
   function recover() {
     for (const job of active()) {
       if (job.state === "queued") continue;
@@ -95,6 +110,7 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
         transition(job.id, job.state, "cancelled");
         continue;
       }
+
       const candidates = database.prepare(queries.jobFiles).all(JOB_ARTIFACT.kind, job.id);
       const candidate = candidates[0];
       if (candidates.length === 1 && candidate && isJobId(candidate.id)) {
@@ -108,5 +124,6 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
       } else transition(job.id, "running", "failed", candidates.length ? "error.job.output" : "error.job.interrupted");
     }
   }
+
   return { get, list, active, insert, next, begin, progress, transition, commitResult, result, remove, recover };
 }

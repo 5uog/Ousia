@@ -33,6 +33,7 @@ export const APPLICATION_OWNERS = Object.freeze({
   config: ["config"],
   "event-stream": ["event-stream", "config"]
 });
+
 export const APPLICATION_EXTERNALS = Object.freeze({
   app: ["electron"],
   runtime: ["node:child_process", "node:crypto", "node:fs"],

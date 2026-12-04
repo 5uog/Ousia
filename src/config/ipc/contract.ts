@@ -25,6 +25,7 @@ export type Snapshot = Readonly<{
   logRevision: number;
   jobRevision: number
 }>;
+
 export type Result<T> = {
   version: typeof CONTRACT_VERSION;
   ok: true;
@@ -35,6 +36,7 @@ export type Result<T> = {
   error: Message<ErrorId>
 };
 export type Operation = Exclude<keyof typeof IPC, "changed">;
+
 export type Input = {
   snapshot: null;
   ready: null;
@@ -55,6 +57,7 @@ export type Input = {
   jobResult: string;
   jobRemove: string
 };
+
 export type Output = {
   snapshot: Snapshot;
   ready: boolean;
@@ -83,6 +86,7 @@ export type ChangeEvent = {
   version: typeof CONTRACT_VERSION;
   value: Snapshot
 };
+
 export interface DesktopApi {
   snapshot(): Promise<Result<Snapshot>>;
   ready(): Promise<Result<boolean>>;

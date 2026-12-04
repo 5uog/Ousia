@@ -19,6 +19,7 @@ function invalid(): never {
 
 export function createIconSettings(settings: Settings, files: Catalog) {
   const key = SETTING_KEYS.applicationIcon;
+
   function readFile(references: ReadonlyMap<string, string>, role: string, kind: string): Buffer {
     const id = references.get(role);
     if (!id || files.get(id).kind !== kind) invalid();
@@ -32,6 +33,7 @@ export function createIconSettings(settings: Settings, files: Catalog) {
       if (references.size) invalid();
       return { state: DEFAULT_ICON, animation: null, references };
     }
+
     if (!exactRecord(stored, ["state", "animation"]) || !isIconState(stored.state) || (stored.animation !== null && !isAnimationSettings(stored.animation))) invalid();
     const { state, animation } = stored;
     if (!state.customRevision) {
@@ -53,15 +55,18 @@ export function createIconSettings(settings: Settings, files: Catalog) {
   function load(): IconSnapshot {
     const { state, animation, references } = readConfiguration();
     if (!state.customRevision) return { state, preview: null };
+
     const pngDataUrl = readPng(references);
     if (!animation) return {
       state,
       preview: { revision: state.customRevision, pngDataUrl, animation: null }
     };
+
     const bytes = readFile(references, ICON_FILES.gifRole, ICON_FILES.gifKind);
     const metadata = inspectGif(bytes);
     if (!metadata || animation.frame >= metadata.frameCount) invalid();
     const data = Uint8Array.from(bytes).buffer;
+
     return {
       state,
       preview: {
@@ -80,6 +85,7 @@ export function createIconSettings(settings: Settings, files: Catalog) {
       if (!isPngDataUrl(preview.pngDataUrl)) invalid();
       const png = Buffer.from(preview.pngDataUrl.slice(PNG_DATA_URL_PREFIX.length), "base64");
       references.set(ICON_FILES.pngRole, files.commit({ kind: ICON_FILES.pngKind, origin: ICON_FILES.origin, data: png }).id);
+
       if (preview.animation) {
         const { name, frame, crop, playSidebar, data } = preview.animation;
         animation = { name, frame, crop, playSidebar };

@@ -18,6 +18,7 @@ async function invoke<K extends Operation>(operation: K, input: Input[K]): Promi
   if (result.ok ? !Object.hasOwn(result, "value") : !isRecord(result.error)) throw new ApplicationFailure({ id: "error.invalid.request" });
   return result as Result<Output[K]>;
 }
+
 const api: DesktopApi = {
   snapshot: () => invoke("snapshot", null),
   ready: () => invoke("ready", null),

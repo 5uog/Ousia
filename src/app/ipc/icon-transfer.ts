@@ -47,6 +47,7 @@ export function createIconTransfer(preview: () => IconPreview | null) {
     cancel();
     if (command.action === "select") return command;
     if (!command.animation) return { action: "save", pngDataUrl: command.pngDataUrl, animation: null };
+
     const { byteLength, ...descriptor } = command.animation;
     if (!staged || staged.byteLength !== byteLength || staged.received !== byteLength) invalidTransfer();
     const bytes = new Uint8Array(byteLength);
@@ -55,6 +56,7 @@ export function createIconTransfer(preview: () => IconPreview | null) {
       bytes.set(new Uint8Array(chunk), offset);
       offset += chunk.byteLength;
     }
+
     return {
       action: "save",
       pngDataUrl: command.pngDataUrl,
@@ -65,8 +67,10 @@ export function createIconTransfer(preview: () => IconPreview | null) {
   function describe(): IconPreviewDescriptor | null {
     const value = preview();
     if (!value) return null;
+
     const { revision, pngDataUrl, animation } = value;
     if (!animation) return { revision, pngDataUrl, animation: null };
+
     const { data, ...descriptor } = animation;
     return {
       revision,

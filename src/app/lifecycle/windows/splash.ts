@@ -50,11 +50,13 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, anim
   const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
   const gif = animation && animation.metadata.frameCount > 1 && animation.data.byteLength > 0 && animation.data.byteLength <= ICON_CROP.maxSourceBytes ? animation : null;
   const logo: SplashLogo = { fallback: icon.resize({ width: SPLASH.logoSize, height: SPLASH.logoSize, quality: "best" }).toDataURL(), animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null };
+
   ipcMain.handle(SPLASH_IPC.logo, (event, ...args: unknown[]) => {
     if (!trustedSender(window, url, event) || args.length !== 0)
       throw new ApplicationFailure({ id: "error.invalid.request" });
     return logo;
   });
+
   ipcMain.handle(SPLASH_IPC.read, (event, ...args: unknown[]) => {
     const offset = args[0];
     if (!trustedSender(window, url, event) || args.length !== 1 || !gif || typeof offset !== "number" || !Number.isSafeInteger(offset) || offset < 0 || offset >= gif.data.byteLength || offset % GIF_TRANSFER_CHUNK_BYTES !== 0)

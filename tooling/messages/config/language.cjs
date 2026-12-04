@@ -26,11 +26,13 @@ function parseLanguageOptions(argv, inherited = process.env[LANGUAGE_ENVIRONMENT
       args.push(...argv.slice(index));
       break;
     }
+
     const name = LANGUAGE_OPTIONS.find((option) => arg === option || arg.startsWith(`${option}=`));
     if (!name) {
       args.push(arg);
       continue;
     }
+
     const inline = arg.startsWith(`${name}=`);
     const value = inline ? arg.slice(name.length + 1) : argv[index + 1];
     if (!value || (!inline && value.startsWith("-"))) {
@@ -40,6 +42,7 @@ function parseLanguageOptions(argv, inherited = process.env[LANGUAGE_ENVIRONMENT
       });
       continue;
     }
+
     if (!inline) index += 1;
     if (!LANGUAGES.includes(value)) errors.push({
       code: "unsupportedLanguage",
@@ -47,6 +50,7 @@ function parseLanguageOptions(argv, inherited = process.env[LANGUAGE_ENVIRONMENT
     });
     else language = value;
   }
+
   if (!LANGUAGES.includes(language)) {
     errors.push({
       code: "unsupportedLanguage",

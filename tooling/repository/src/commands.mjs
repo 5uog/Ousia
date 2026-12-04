@@ -56,17 +56,20 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
     const [command, ...args] = steps[index];
     if (index === steps.length - 1) args.push(...forwarded);
     if (command === "node" && args[0] === dependencyCheck && skipDependencyCheck && name !== "deps:check") continue;
+
     if (command === "script") {
       const [nested, ...rest] = args;
       const status = executeCommand(nested, rest, options, skipDependencyCheck, onCommand, [...ancestors, name]);
       if (status !== 0) return status;
       continue;
     }
+
     if (command === "npm") {
       if (!process.env.npm_execpath) throw new Error(messages.errorText("tooling.requirement", "npm_execpath"));
       args.unshift(process.env.npm_execpath);
     } else if (command === "cli") args[0] = cliPath(args[0]);
     else if (command !== "node") throw new Error(messages.errorText("tooling.invalid", command));
+
     onCommand([process.execPath, ...args]);
     const result = spawnCommand(process.execPath, args, options);
     if (result.error || result.status === null) throw new CommandLaunchError(command, result);

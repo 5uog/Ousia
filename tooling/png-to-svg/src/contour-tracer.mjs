@@ -92,6 +92,7 @@ export function representativeColor(image, mask, minimumDominantColorRatio) {
     const alpha = image.pixels[offset + 3];
     const key = `${red >> 4},${green >> 4},${blue >> 4}`;
     const bucket = buckets.get(key) || { count: 0, weight: 0, red: 0, green: 0, blue: 0 };
+
     bucket.count += 1;
     bucket.weight += alpha;
     bucket.red += red * alpha;
@@ -149,6 +150,7 @@ export function traceMask(mask, width, height) {
       const [rx, ry] = rightStart.split(",").map(Number);
       return ly - ry || lx - rx || left.localeCompare(right);
     })[0];
+
     const [startPart, nextPart] = startKey.split(">");
     const [startX, startY] = startPart.split(",").map(Number);
     let [nextX, nextY] = nextPart.split(",").map(Number);

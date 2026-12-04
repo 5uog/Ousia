@@ -26,6 +26,7 @@ export function openStorage(directory: string, options: {
     const files = createCatalog(database, () => root);
     const jobs = createJobStore(database, files, () => root);
     let recovered = false;
+
     function recover() {
       if (recovered) return;
       files.recover();
@@ -33,6 +34,7 @@ export function openStorage(directory: string, options: {
       if (configured === undefined) settings.write(SETTING_KEYS.fileRoot, root);
       recovered = true;
     }
+
     if (!options.deferRecovery) recover();
     let closed = false;
     return {
@@ -60,4 +62,5 @@ export function openStorage(directory: string, options: {
     throw error;
   }
 }
+
 export type Storage = ReturnType<typeof openStorage>;

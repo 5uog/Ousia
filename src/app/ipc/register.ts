@@ -21,9 +21,11 @@ import { createIconTransfer } from "./icon-transfer";
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
 }
+
 export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs) {
   const registered: string[] = [];
   const iconTransfer = createIconTransfer(application.iconPreview);
+
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
     const channel = IPC[operation];
     ipcMain.handle(channel, async (event: IpcMainInvokeEvent, ...args: unknown[]): Promise<Result<Output[K]>> => {
@@ -31,15 +33,18 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         application.log({ id: "log.ipc.denied" }, "warning", undefined, "ipc");
         return failure({ id: "error.ipc.denied" });
       }
+
       const request = args[0];
       if (args.length === 1 && exactRecord(request, ["version", "input"]) && request.version !== CONTRACT_VERSION) {
         application.log({ id: "log.ipc.invalid" }, "warning", undefined, "ipc");
         return failure({ id: "error.ipc.version" });
       }
+
       if (args.length !== 1 || !isRequest(operation, request)) {
         application.log({ id: "log.ipc.invalid" }, "warning", undefined, "ipc");
         return failure({ id: "error.invalid.request" });
       }
+
       try {
         return { version: CONTRACT_VERSION, ok: true, value: await handler(request.input) };
       } catch (error) {
@@ -49,11 +54,13 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     });
     registered.push(channel);
   }
+
   bind("jobList", jobs.list);
   bind("jobSubmit", jobs.submit);
   bind("jobResult", jobs.result);
   bind("jobRemove", jobs.remove);
   bind("storageRoot", storage.fileRoot);
+
   bind("relocateStorage", async () => {
     const selected = await dialog.showOpenDialog(window, {
       properties: ["openDirectory", "createDirectory"]
@@ -61,6 +68,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const destination = selected.filePaths[0];
     return selected.canceled || !destination ? storage.fileRoot() : storage.relocate(destination);
   });
+
   bind("snapshot", () => application.snapshot());
   bind("ready", () => {
     notifyReady();
@@ -81,16 +89,19 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     setImmediate(quit);
     return true;
   });
+
   bind("restart", () => {
     application.log({ id: "log.app.restart" });
     setImmediate(restart);
     return true;
   });
+
   const unsubscribe = application.subscribe((value) => {
     if (window.isDestroyed() || window.webContents.isDestroyed() || window.webContents.isCrashed() || window.webContents.getURL() !== url) return;
     const event: ChangeEvent = { version: CONTRACT_VERSION, value };
     window.webContents.send(IPC.changed, event);
   });
+
   return () => {
     unsubscribe();
     iconTransfer.cancel();

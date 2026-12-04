@@ -141,6 +141,7 @@ export function parseExportArgs(argv = []) {
 
 const FORMATS = new Set(EXPORT_FORMATS);
 const LANGUAGES = new Set(EXPORT_LANGUAGES);
+
 export function validateExportArgs(parsed) {
   const errors = [...parsed.errors];
 

@@ -14,6 +14,7 @@ import messages from "../../messages/src/catalog.cjs";
 export function distribution(platform = process.platform, arch = process.arch) {
   const spec = DISTRIBUTION_PLATFORMS[platform];
   if (!spec || !Object.hasOwn(spec.rustTargets, arch)) throw new Error(messages.errorText("tooling.build.unsupported_target", platform, arch));
+
   const manifest = readJson(MANIFEST_PATH);
   const output = BUILD_CONFIG.directories.output;
   const artifactName = BUILD_CONFIG[spec.key].artifactName.replace("${arch}", arch);
@@ -31,6 +32,7 @@ export function distribution(platform = process.platform, arch = process.arch) {
     ...BUILD_CONFIG,
     [spec.key]: { ...BUILD_CONFIG[spec.key], target: targets, artifactName }
   };
+
   return {
     platform,
     arch,

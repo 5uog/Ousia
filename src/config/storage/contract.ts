@@ -14,6 +14,7 @@ export type FileRecord = Readonly<{
   created_at: string;
   state: FileState
 }>;
+
 export type FileInput = Readonly<{
   kind: string;
   origin: string

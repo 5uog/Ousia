@@ -17,13 +17,16 @@ export function openDatabase(path: string): DatabaseSync {
   try {
     database.exec(queries.initialize);
     if (database.prepare(queries.foreignKeys).get()?.foreign_keys !== 1) throw new ApplicationFailure({ id: "error.storage.schema" });
+
     transaction(database, () => {
       database.exec(migrations.history);
       const history = database.prepare(queries.history).all();
       if (history.length > migrations.migrations.length) throw new ApplicationFailure({ id: "error.storage.schema" });
+
       for (const [index, migration] of migrations.migrations.entries()) {
         const hash = createHash(STORAGE_DIGEST.algorithm).update(JSON.stringify(migration)).digest(STORAGE_DIGEST.encoding);
         if (migration.version !== index + 1) throw new ApplicationFailure({ id: "error.storage.schema" });
+
         const applied = history[index];
         if (applied) {
           if (applied.version !== migration.version || applied.sha256 !== hash) throw new ApplicationFailure({ id: "error.storage.schema" });

@@ -21,6 +21,7 @@ import { run } from "../tooling/repository/src/process.mjs";
 const root = mkdtempSync(join(tmpdir(), "ousia-calculation-"));
 after(() => rmSync(root, { recursive: true, force: true }));
 const compiled = join(root, "compiled");
+
 function emit(relative) {
   for (const entry of readdirSync(requirePath(relative), { withFileTypes: true })) {
     const path = `${relative}/${entry.name}`;
@@ -35,6 +36,7 @@ function emit(relative) {
     }
   }
 }
+
 for (const owner of ["config", "storage", "runtime", "jobs"]) emit(`src/${owner}`);
 copyFileSync(requirePath("package.json"), join(compiled, "package.json"));
 const require = createRequire(import.meta.url);
@@ -54,6 +56,7 @@ const input = { kind: "add", currency: "JPY", amount: "1.2", otherCurrency: "JPY
 const result = { kind: "money", currency: "JPY", amount: "1.5" };
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const identity = digest("fixture");
+
 function manifest(storage) {
   return {
     schema: JOB_ARTIFACT.schema,
@@ -72,26 +75,31 @@ test("migration retains old settings and job recovery distinguishes committed re
   const db = new DatabaseSync(join(directory, STORAGE_PATHS.database));
   db.exec(queries.initialize);
   db.exec(migrations.history);
+
   for (const migration of migrations.migrations.slice(0, 2)) {
     for (const sql of migration.statements) db.exec(sql);
     db.prepare(queries.recordMigration).run(migration.version, digest(JSON.stringify(migration)), new Date().toISOString());
   }
+
   db.prepare(queries.writeSetting).run("probe", JSON.stringify({ retained: true }), new Date().toISOString());
   db.close();
   let storage = openStorage(directory);
   assert.deepEqual(storage.settings.read("probe"), { retained: true });
   const store = storage.jobs;
   const queued = store.insert(manifest(storage));
+
   assert.throws(() => store.commitResult(queued.id, result));
   assert.throws(() => storage.relocate(fresh()));
   const interrupted = store.insert(manifest(storage));
   store.begin(interrupted.id, randomUUID());
   const cancelled = store.insert(manifest(storage));
+
   store.begin(cancelled.id, randomUUID());
   store.transition(cancelled.id, "running", "cancel_requested");
   const recovered = store.insert(manifest(storage));
   store.begin(recovered.id, randomUUID());
   storage.files.commit({ kind: JOB_ARTIFACT.kind, origin: recovered.id, data: Buffer.from(JSON.stringify({ manifest: recovered.manifest, result })) });
+
   const completed = store.insert(manifest(storage));
   store.begin(completed.id, randomUUID());
   store.progress(completed.id, { processed: 1, total: 1, stage: "calculation" });
@@ -105,6 +113,7 @@ test("migration retains old settings and job recovery distinguishes committed re
   assert.deepEqual(storage.jobs.result(recovered.id).result, result);
   assert.deepEqual(storage.jobs.result(completed.id).result, result);
   storage.jobs.transition(queued.id, "queued", "cancelled");
+
   const old = storage.fileRoot();
   storage.relocate(fresh());
   assert.notEqual(storage.fileRoot(), old);
@@ -118,6 +127,7 @@ test("file commit recovery preserves prepared and moved objects and rejects corr
   const base = storage.fileRoot();
   storage.close();
   const db = new DatabaseSync(join(directory, STORAGE_PATHS.database));
+
   db.exec(queries.initialize);
   const bytes = Buffer.from("retained object");
   const ids = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
@@ -129,11 +139,13 @@ test("file commit recovery preserves prepared and moved objects and rejects corr
     db.prepare(queries.insertFile).run(id, "fixture", object, bytes.length, digest(bytes), "fixture", now);
     db.prepare(queries.insertPending).run(id, temporary, now);
     if (index === 1 || index === 2) renameSync(join(base, temporary), join(base, object));
+
     if (index === 2) {
       db.prepare(queries.moveFile).run(id);
       db.prepare(queries.movePending).run(now, id);
     }
   }
+
   db.close();
   storage = openStorage(directory);
   for (const id of ids.slice(0, 3)) assert.deepEqual(storage.files.read(id), bytes);
@@ -146,6 +158,7 @@ test("queue cancellation discards late results and continues following jobs", as
   const storage = openStorage(fresh());
   const controls = [];
   const errors = [];
+
   const runtime = {
     identity: () => identity,
     execute(id) {
@@ -155,6 +168,7 @@ test("queue cancellation discards late results and continues following jobs", as
         reject = no;
       });
       const control = { id, resolve, reject, cancelled: false };
+
       controls.push(control);
       return {
         requestId: id,
@@ -166,6 +180,7 @@ test("queue cancellation discards late results and continues following jobs", as
     },
     async close() {}
   };
+
   const jobs = createJobs(storage, runtime, () => {}, (id) => errors.push(id));
   const a = jobs.submit(input);
   const b = jobs.submit(input);
@@ -217,6 +232,7 @@ test("projection frames and stored artefacts preserve principal, interval and cu
   const id = randomUUID();
   const { isCalculationInput } = load("config/runtime/validation.js");
   assert.equal(isCalculationInput(projection), true);
+
   for (const invalid of [
     { ...projection, months: 1201 },
     { ...projection, months: 0 },
@@ -224,10 +240,12 @@ test("projection frames and stored artefacts preserve principal, interval and cu
     { ...projection, initial: "1.1" },
     { ...projection, contribution: "-1" }
   ]) assert.equal(isCalculationInput(invalid), false);
+
   assert.equal(isCalculationInput({ ...projection, months: 1200, monthlyRate: "-100" }), true);
   assert.deepEqual(JSON.parse(encodeRequest(id, projection)), [WORKER.protocolVersion, id, "projection", "JPY", "10000", "1000", "1", "2", "0"]);
   const frame = [WORKER.protocolVersion, id, "result", "projection", "JPY", "12000", "211", "0", "10000", "2", "12211"];
   assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: "result", value: projectionResult });
+
   for (const [index, replacement] of [
     [4, "USD"],
     [5, "12001"],
@@ -241,6 +259,7 @@ test("projection frames and stored artefacts preserve principal, interval and cu
     corrupt[index] = replacement;
     assert.throws(() => decodeEvent(JSON.stringify(corrupt), id, projection));
   }
+
   assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, id, "progress", "1", "3", "calculation"]), id, projection));
   const directory = fresh();
   let storage = openStorage(directory);
@@ -266,12 +285,14 @@ test("monthly projection frames retain exact observations and accept historical 
     ]
   };
   const frame = [WORKER.protocolVersion, id, "result", "projection", "JPY", "12000", "211", "0", "10000", "1", "11100", "2", "12211"];
+
   assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: "result", value: monthly });
   const invalid = [...frame];
   invalid[9] = "2";
   assert.throws(() => decodeEvent(JSON.stringify(invalid), id, projection));
   const directory = fresh();
   let storage = openStorage(directory);
+
   const jobs = [projectionResult, monthly].map((result) => {
     const job = storage.jobs.insert({ ...manifest(storage), input: projection });
     storage.jobs.begin(job.id, randomUUID());
@@ -279,11 +300,13 @@ test("monthly projection frames retain exact observations and accept historical 
     storage.jobs.commitResult(job.id, result);
     return job.id;
   });
+
   storage.close();
   storage = openStorage(directory);
   assert.deepEqual(storage.jobs.result(jobs[0]).result, projectionResult);
   assert.deepEqual(storage.jobs.result(jobs[1]).result, monthly);
   storage.close();
+
   const long = { ...projection, initial: "0", contribution: "1", monthlyRate: "0", months: 1200 };
   const points = Array.from({ length: 1201 }, (_, month) => ({ month, amount: String(month) }));
   const longFrame = JSON.stringify([WORKER.protocolVersion, id, "result", "projection", "JPY", "1200", "0", ...points.flatMap(({ month, amount }) => [String(month), amount])]);
@@ -299,6 +322,7 @@ test("terminal job deletion removes only its own files and survives restart", ()
   assert.throws(() => storage.jobs.remove(retained.id));
   storage.jobs.begin(job.id, randomUUID());
   assert.throws(() => storage.jobs.remove(job.id));
+
   const completed = storage.jobs.commitResult(job.id, result);
   const artifact = storage.files.get(completed.artifact.id);
   const unrelated = storage.files.commit({ kind: "fixture", origin: job.id, data: Buffer.from("unrelated") });
@@ -326,6 +350,7 @@ test("file deletion recovery completes a committed deletion intent", () => {
   const completed = storage.jobs.commitResult(job.id, result);
   const id = completed.artifact.id;
   const path = storage.files.locate(id);
+
   storage.close();
   const db = new DatabaseSync(join(directory, STORAGE_PATHS.database));
   db.exec(queries.initialize);
@@ -365,6 +390,7 @@ test("native worker executes arithmetic and numerical reference contracts", asyn
       [0, 2],
       [2, 2]
     ]);
+
     const zero = await execute({ ...projection, monthlyRate: "0", months: 13 });
     assert.deepEqual(zero, { kind: "projection", currency: "JPY", contributed: "23000", gain: "0", points: Array.from({ length: 14 }, (_, month) => ({ month, amount: String(10000 + month * 1000) })) });
     const loss = await execute({ ...projection, monthlyRate: "-100", months: 1 });
@@ -378,6 +404,7 @@ test("native worker executes arithmetic and numerical reference contracts", asyn
         { month: 1, amount: "1000" }
       ]
     });
+
     const rounding = await execute({ ...projection, currency: "USD", initial: "1.00", contribution: "0.00", monthlyRate: "0.5", months: 1, scale: 2 });
     assert.deepEqual(rounding, {
       kind: "projection",
@@ -389,11 +416,13 @@ test("native worker executes arithmetic and numerical reference contracts", asyn
         { month: 1, amount: "1.00" }
       ]
     });
+
     const horizon = await execute({ ...projection, initial: "0", contribution: "1", monthlyRate: "0", months: 1200 });
     assert.equal(horizon.points.length, 1201);
     assert.deepEqual(horizon.points.at(-1), { month: 1200, amount: "1200" });
     assert.deepEqual(await execute({ kind: "multiply", currency: "JPY", amount: "2.5", quantity: "1", scale: 0, rounding: "half_even" }), { kind: "money", currency: "JPY", amount: "2" });
     await assert.rejects(execute({ ...input, otherCurrency: "USD" }));
+
     const reference = await execute({ kind: "reference" });
     assert.equal(reference.kind, "reference");
     assert.deepEqual(await execute({ kind: "reference" }), reference);

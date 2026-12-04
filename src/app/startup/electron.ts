@@ -32,6 +32,7 @@ function fail(error: unknown) {
   const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
   const diagnostic = diagnosticOf(error);
   console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application?.snapshot().appearance.language ?? language), message), diagnostic);
+
   try {
     application?.log(message, "error", diagnostic);
   } finally {
@@ -49,10 +50,12 @@ async function bootstrap() {
   mkdirSync(userData, { recursive: true });
   app.setPath("userData", userData);
   if (process.platform === DESKTOP_PLATFORMS.windows) app.setAppUserModelId(PRODUCT.appId);
+
   if (!app.requestSingleInstanceLock()) {
     app.exit(0);
     return;
   }
+
   app.on("window-all-closed", () => {});
   app.on("child-process-gone", (_event, details) => {
     if (details.type !== "GPU" || details.reason === "clean-exit") return;
@@ -61,6 +64,7 @@ async function bootstrap() {
     console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application?.snapshot().appearance.language ?? language), message), diagnostic);
     application?.log(message, "warning", diagnostic);
   });
+
   await app.whenReady();
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
@@ -71,10 +75,12 @@ async function bootstrap() {
   let jobs: Jobs | undefined;
   let shutdownStarted = false;
   let shutdownComplete = false;
+
   app.on("before-quit", (event) => {
     if (shutdownComplete) return;
     event.preventDefault();
     if (shutdownStarted) return;
+
     shutdownStarted = true;
     void (jobs ? jobs.close() : runtime.close()).catch((error: unknown) => {
       application?.log({ id: "error.runtime.process" }, "error", diagnosticOf(error), "native");
@@ -83,10 +89,12 @@ async function bootstrap() {
       app.quit();
     });
   });
+
   app.once("will-quit", () => storage.close());
   const persisted = storage.settings.read(SETTING_KEYS.appearance);
   const appearance = persisted === undefined ? { ...DEFAULT_APPEARANCE, language } : restoreAppearance(persisted);
   if (!appearance) throw new ApplicationFailure({ id: "error.storage.settings" });
+
   await setDockVisibility(appearance.showTaskbar);
   let splash: StartupSplash | undefined;
   try {
@@ -96,6 +104,7 @@ async function bootstrap() {
       splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, animation);
       await splash.shown;
     }
+
     storage.recover();
     storage.settings.write(SETTING_KEYS.appearance, appearance);
     application = createApplication(app.getVersion(), appearance, (value) => storage.settings.write(SETTING_KEYS.appearance, value), storage.icons.load(), storage.icons.save);

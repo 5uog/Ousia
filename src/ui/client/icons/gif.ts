@@ -17,6 +17,7 @@ export async function openGif(file: File): Promise<GifSource | null> {
   const data = new Uint8Array(await file.arrayBuffer());
   const metadata = inspectGif(data);
   if (!metadata || typeof ImageDecoder === "undefined" || !await ImageDecoder.isTypeSupported(GIF_MIME)) return null;
+
   const decoder = new ImageDecoder({ data, type: GIF_MIME, preferAnimation: true });
   try {
     await decoder.tracks.ready;

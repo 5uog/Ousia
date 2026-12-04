@@ -14,6 +14,7 @@ import { decodeEvent, encodeRequest } from "./protocol";
 export function createRuntime(executable: string) {
   const active = new Map<() => void, Promise<CalculationResult>>();
   let closed = false;
+
   function identity(): string {
     try {
       return createHash("sha256").update(readFileSync(executable)).digest("hex");
@@ -21,9 +22,11 @@ export function createRuntime(executable: string) {
       throw new ApplicationFailure({ id: "error.runtime.process" });
     }
   }
+
   function execute(id: string, input: CalculationInput, expectedIdentity: string, progress: (value: WorkerProgress) => void) {
     if (closed) throw new ApplicationFailure({ id: "error.runtime.closed" });
     if (identity() !== expectedIdentity) throw new ApplicationFailure({ id: "error.job.engine" });
+
     const child = spawn(executable, [], {
       shell: false,
       windowsHide: true,
@@ -35,20 +38,24 @@ export function createRuntime(executable: string) {
     let result: CalculationResult | undefined;
     let buffer = "";
     let previous: WorkerProgress | undefined;
+
     const cancel = () => {
       if (finished || cancelled) return;
       cancelled = true;
       child.kill();
     };
+
     const promise = new Promise<CalculationResult>((resolve, reject) => {
       function fail(error: ApplicationFailure) {
         failure ??= error;
         child.kill();
       }
+
       child.once("error", () => fail(new ApplicationFailure({ id: "error.runtime.process" })));
       child.stdin.on("error", () => fail(new ApplicationFailure({ id: "error.runtime.process" })));
       child.stderr.resume();
       child.stdout.setEncoding("utf8");
+
       child.stdout.on("data", (chunk: string) => {
         if (cancelled || failure) return;
         try {
@@ -58,11 +65,13 @@ export function createRuntime(executable: string) {
             const line = buffer.slice(0, newline);
             buffer = buffer.slice(newline + 1);
             if (Buffer.byteLength(line) + 1 > WORKER.maxFrameBytes || result) throw new ApplicationFailure({ id: "error.runtime.protocol" });
+
             const event = decodeEvent(line, id, input);
             if (event.kind === "error") {
               fail(new ApplicationFailure({ id: `error.runtime.${event.code}` as const }));
               return;
             }
+
             if (event.kind === "result") {
               if (!previous || (previous.total !== null && previous.processed !== previous.total)) throw new ApplicationFailure({ id: "error.runtime.protocol" });
               result = event.value;
@@ -78,6 +87,7 @@ export function createRuntime(executable: string) {
           fail(error instanceof ApplicationFailure ? error : new ApplicationFailure({ id: "error.runtime.protocol" }));
         }
       });
+
       child.once("close", (code) => {
         finished = true;
         active.delete(cancel);
@@ -92,6 +102,7 @@ export function createRuntime(executable: string) {
     active.set(cancel, promise);
     return { requestId: id, promise, cancel };
   }
+
   return {
     identity,
     execute,
@@ -103,4 +114,5 @@ export function createRuntime(executable: string) {
     }
   };
 }
+
 export type Runtime = ReturnType<typeof createRuntime>;

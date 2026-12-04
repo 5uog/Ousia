@@ -14,11 +14,13 @@ type Props = {
   language: Language;
   text: (message: Message) => string
 };
+
 export function formatDecimal(value: string, language: Language): string {
   const [whole = "0", fraction] = value.replace(/^-/, "").split(".");
   const number = new Intl.NumberFormat(language).format(BigInt(whole));
   return `${value.startsWith("-") ? "−" : ""}${number}${fraction === undefined ? "" : `.${fraction}`}`;
 }
+
 export function EmptyProjectionResult({ loading, text }: {
   loading: boolean;
   text: Props["text"]
@@ -32,14 +34,17 @@ export function EmptyProjectionResult({ loading, text }: {
     <div className="calculation-empty-plot"><p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p></div>
   </>);
 }
+
 function principalAt(input: ProjectionInput, month: number): string {
   function units(value: string) {
     const [whole = "0", fraction = ""] = value.split(".");
     return BigInt(whole + fraction.padEnd(input.scale, "0"));
   }
+
   const digits = String(units(input.initial) + units(input.contribution) * BigInt(month)).padStart(input.scale + 1, "0");
   return input.scale ? `${digits.slice(0, -input.scale)}.${digits.slice(-input.scale)}` : digits;
 }
+
 function closestPoint(points: Result["points"], month: number): number {
   let low = 0, high = points.length - 1;
   while (low < high) {
@@ -49,12 +54,14 @@ function closestPoint(points: Result["points"], month: number): number {
   }
   return low > 0 && month - points[low - 1]!.month <= points[low]!.month - month ? low - 1 : low;
 }
+
 export function ProjectionResult({ input, result, language, text }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
   const tooltip = useId();
   const final = result.points.at(-1);
   if (!final) return null;
+
   const assetValues = result.points.map((point) => Number(point.amount));
   const principalValues = result.points.map((point) => Number(input.initial) + Number(input.contribution) * point.month);
   const maximum = Math.max(...assetValues, ...principalValues) || 1;
@@ -64,14 +71,17 @@ export function ProjectionResult({ input, result, language, text }: Props) {
   const point = selected === null ? undefined : result.points[selected];
   const position = point ? point.month / input.months * 100 : 0;
   const legacy = result.points.length !== input.months + 1;
+
   function pointAt(clientX: number, surface: HTMLDivElement): number | null {
     const rect = surface.getBoundingClientRect();
     return rect.width > 0 ? closestPoint(result.points, Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * input.months) : null;
   }
+
   function togglePin(index: number) {
     setActive(index);
     setPinned((current) => current === index ? null : index);
   }
+
   return (<>
     <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.final_balance" })}</dt><dd>{formatDecimal(final.amount, language)}<small>{result.currency}</small></dd></div>

@@ -43,12 +43,14 @@ export function App() {
     document.documentElement.dataset.theme = appearance.theme;
     document.body.dataset.activeTab = page;
   }, [appearance.language, appearance.theme, page]);
+
   useLayoutEffect(() => {
     if (!ready) return;
     void desktop.ready().then((result) => {
       if (!result.ok) reportClientFailure();
     }, reportClientFailure);
   }, [ready]);
+
   useLayoutEffect(() => {
     if (!target) return;
     const element = document.getElementById(target);
@@ -63,6 +65,7 @@ export function App() {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
+
     try {
       const result = await desktop.setAppearance(value);
       if (result.ok) state.accept(result.value);
@@ -74,10 +77,12 @@ export function App() {
       setBusy(false);
     }
   }
+
   async function changeIcon(command: IconCommand): Promise<Message | null> {
     if (busyRef.current) return { id: "ui.unknown" };
     busyRef.current = true;
     setBusy(true);
+
     try {
       const result = await sendApplicationIcon(command);
       if (!result.ok) return result.error;
@@ -91,6 +96,7 @@ export function App() {
       setBusy(false);
     }
   }
+
   async function navigate(next: Page, focusTarget?: string) {
     try {
       const result = await desktop.navigate(next);
@@ -102,10 +108,12 @@ export function App() {
       reportClientFailure();
     }
   }
+
   async function exit(restart: boolean) {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
+
     try {
       const result = await (restart ? desktop.restart() : desktop.quit());
       if (!result.ok) reportClientFailure();
@@ -116,6 +124,7 @@ export function App() {
       setBusy(false);
     }
   }
+
   async function exportLogs() {
     try {
       const result = await desktop.exportLogs();
@@ -124,6 +133,7 @@ export function App() {
       reportClientFailure();
     }
   }
+
   if (!snapshot) return (<main className="initial-loading"><section className="settings-section"><p role="status">{text(state.error ?? { id: "ui.loading" })}</p>{state.error && (<button className="quiet-button" type="button" onClick={state.retry}>{text({ id: "ui.retry" })}</button>)}</section></main>);
   return (<>
     <header className="topbar"><div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2></div>

@@ -37,6 +37,7 @@ export const SEARCH_TARGETS = [
   target: string
 }[];
 export type SearchTarget = (typeof SEARCH_TARGETS)[number];
+
 export function isPage(value: unknown): value is Page {
   return PAGES.some(({ id }) => value === id);
 }

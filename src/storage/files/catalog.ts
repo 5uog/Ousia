@@ -31,6 +31,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
       flushDirectory(join(base, STORAGE_PATHS.objects));
       flushDirectory(join(base, STORAGE_PATHS.staging));
     }
+
     verify(destination, file);
     if (file.stage === "prepared") {
       transaction(database, () => {
@@ -38,6 +39,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
         exactChange(database.prepare(queries.movePending).run(new Date().toISOString(), file.id).changes, file.id);
       });
     }
+
     transaction(database, () => {
       exactChange(database.prepare(queries.commitFile).run(file.id).changes, file.id);
       exactChange(database.prepare(queries.deletePending).run(file.id).changes, file.id);
@@ -114,6 +116,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
       verify(join(base, file.relative_path), file);
       return file;
     }
+
     const created_at = new Date().toISOString();
     const file: PendingFile = { id, kind: input.kind, relative_path, size_bytes, sha256, origin: input.origin, created_at, state: "prepared", temporary_path, stage: "prepared" };
     try {
@@ -156,4 +159,5 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
 
   return { recover, recoverDeletions, scheduleDeletion, commit, get, locate, read, list, pending };
 }
+
 export type Catalog = ReturnType<typeof createCatalog>;

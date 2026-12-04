@@ -36,12 +36,14 @@ export function createApplicationIcons(initial?: IconSnapshot, persist?: (value:
         state = next;
         return true;
       }
+
       const next = decodePng(command.pngDataUrl);
       const png = next.toPNG();
       if (!png.length || png.length > MAX_CUSTOM_ICON_BYTES) invalidIcon();
       const pngDataUrl = `${PNG_DATA_URL_PREFIX}${png.toString("base64")}`;
       const animation = command.animation ? validateAnimation(command.animation) : null;
       if (!animation && preview?.animation === null && preview.pngDataUrl === pngDataUrl && state.selection === "custom") return false;
+
       const revision = state.customRevision + 1;
       const nextPreview = Object.freeze({ revision, pngDataUrl, animation });
       const nextState: ApplicationIconState = Object.freeze({ selection: "custom", customRevision: revision });

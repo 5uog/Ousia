@@ -17,6 +17,7 @@ type Props = {
   restored: ProjectionInput | undefined;
   submit: (input: CalculationInput) => Promise<void>
 };
+
 export function ProjectionForm({ text, busy, restored, submit }: Props) {
   const [currency, setCurrency] = useState(restored?.currency ?? "JPY");
   const [initial, setInitial] = useState(restored?.initial ?? "0");
@@ -37,6 +38,7 @@ export function ProjectionForm({ text, busy, restored, submit }: Props) {
     },
     { id: "projectionScale", label: "ui.jobs.scale", value: scale, change: setScale, help: "ui.jobs.help.scale" }
   ] as const;
+
   return (<section className="calculation-panel">
     <h3 className="contextual-help-anchor">{text({ id: "ui.jobs.kind.projection" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.projection" })} /></h3>
     <form className="calculation-form" onSubmit={(event) => {

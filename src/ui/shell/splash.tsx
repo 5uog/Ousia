@@ -35,6 +35,7 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
     renderStatic(fallback);
     return;
   }
+
   let url: string | undefined;
   try {
     if (!Number.isSafeInteger(animation.byteLength) || animation.byteLength <= 0 || animation.byteLength > ICON_CROP.maxSourceBytes) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
@@ -44,6 +45,7 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
       if (chunk.byteLength !== Math.min(GIF_TRANSFER_CHUNK_BYTES, animation.byteLength - offset)) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
       chunks.push(chunk);
     }
+
     const source = URL.createObjectURL(new Blob(chunks, { type: GIF_MIME }));
     url = source;
     window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });

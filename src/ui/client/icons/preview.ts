@@ -16,6 +16,7 @@ export type RegisteredGif = Readonly<{
   crop: Readonly<Crop>;
   playSidebar: boolean
 }>;
+
 export type IconAsset = Readonly<{
   revision: number;
   url: string;
@@ -25,14 +26,17 @@ export type IconAsset = Readonly<{
 export async function sendApplicationIcon(command: IconCommand) {
   if (command.action === "select") return desktop.setApplicationIcon(command);
   if (!command.animation) return desktop.setApplicationIcon({ action: "save", pngDataUrl: command.pngDataUrl, animation: null });
+
   const { data, ...descriptor } = command.animation;
   try {
     const begin = await desktop.iconUpload({ action: "begin", byteLength: data.byteLength });
     if (!begin.ok) return begin;
+
     for (let offset = 0; offset < data.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
       const chunk = await desktop.iconUpload({ action: "append", offset, data: data.slice(offset, offset + GIF_TRANSFER_CHUNK_BYTES) });
       if (!chunk.ok) return chunk;
     }
+
     return await desktop.setApplicationIcon({
       action: "save",
       pngDataUrl: command.pngDataUrl,
@@ -49,17 +53,20 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
     if (revision === 0) return;
     let active = true;
     const urls: string[] = [];
+
     function objectUrl(blob: Blob): string {
       const url = URL.createObjectURL(blob);
       urls.push(url);
       return url;
     }
+
     void desktop.iconPreview().then(async (result) => {
       if (!active) return;
       if (!result.ok || !result.value || result.value.revision !== revision || !result.value.pngDataUrl.startsWith(PNG_DATA_URL_PREFIX)) {
         reportClientFailure();
         return;
       }
+
       const { pngDataUrl, animation } = result.value;
       const data = atob(pngDataUrl.slice(PNG_DATA_URL_PREFIX.length));
       const bytes = new Uint8Array(data.length);
@@ -71,6 +78,7 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
           reportClientFailure();
           return;
         }
+
         const chunks: ArrayBuffer[] = [];
         for (let offset = 0; offset < byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
           const chunk = await desktop.iconRead({ revision, offset });
@@ -89,6 +97,7 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
     }).catch(() => {
       if (active) reportClientFailure();
     });
+
     return () => {
       active = false;
       for (const url of urls) URL.revokeObjectURL(url);

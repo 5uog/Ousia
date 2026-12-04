@@ -11,6 +11,7 @@ declare global {
   }
 }
 export const desktop = window[BRIDGE_KEY];
+
 export function reportClientFailure() {
   void desktop.reportClientFailure().catch(() => {});
 }

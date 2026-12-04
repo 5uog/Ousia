@@ -11,11 +11,13 @@ export type Crop = {
   offsetX: number;
   offsetY: number
 };
+
 export type GifMetadata = Readonly<{
   width: number;
   height: number;
   frameCount: number
 }>;
+
 export type IconAnimationInput = Readonly<{
   data: ArrayBuffer;
   name: string;
@@ -26,6 +28,7 @@ export type IconAnimationInput = Readonly<{
 export type IconAnimation = IconAnimationInput & {
   metadata: GifMetadata
 };
+
 export type IconPreview = Readonly<{
   revision: number;
   pngDataUrl: string;
@@ -39,6 +42,7 @@ export type IconSnapshot = Readonly<{
   state: ApplicationIconState;
   preview: IconPreview | null
 }>;
+
 export type IconCommand = {
   action: "select";
   selection: IconChoice
@@ -52,11 +56,13 @@ export type IconAnimationSettings = Omit<IconAnimationInput, "data">;
 export type IconAnimationDescriptor = IconAnimationSettings & Readonly<{
   byteLength: number
 }>;
+
 export type IconPreviewDescriptor = Omit<IconPreview, "animation"> & Readonly<{
   animation: (IconAnimationDescriptor & {
     metadata: GifMetadata
   }) | null
 }>;
+
 export type IconWireCommand = Extract<IconCommand, {
   action: "select"
 }> | {
@@ -64,6 +70,7 @@ export type IconWireCommand = Extract<IconCommand, {
   pngDataUrl: string;
   animation: IconAnimationDescriptor | null
 };
+
 export type IconUpload = {
   action: "begin";
   byteLength: number
