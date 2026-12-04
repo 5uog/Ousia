@@ -14,12 +14,10 @@ import { formatDecimal, ProjectionResult } from "./projection-result";
 
 type Props = {
   job: JobRecord;
-  cancelling: boolean;
-  cancel: (id: string) => void;
   language: Language;
   text: (message: Message) => string
 };
-export function JobResult({ job, cancelling, cancel, language, text }: Props) {
+export function JobResult({ job, language, text }: Props) {
   const [artifact, setArtifact] = useState<JobArtifact | null>(null);
   const [error, setError] = useState<Message | null>(null);
   const [reload, setReload] = useState(0);
@@ -46,7 +44,6 @@ export function JobResult({ job, cancelling, cancel, language, text }: Props) {
     {job.state !== "completed" && <div className="calculation-result-heading"><span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span></div>}
     {isActiveJob(job.state) && <>
       {job.state !== "queued" && <div className="calculation-progress"><progress className="runtime-progress" aria-label={text({ id: "ui.jobs.progress" })} max={job.progress?.total ?? 1} value={job.progress?.total === null || !job.progress ? undefined : job.progress.processed} /><span>{job.progress?.total === null || !job.progress ? text({ id: "ui.jobs.stage.calculation" }) : `${job.progress.processed} / ${job.progress.total}`}</span></div>}
-      <div className="settings-actions"><button className="quiet-button" type="button" disabled={job.state === "cancel_requested" || cancelling} onClick={() => cancel(job.id)}>{text({ id: "ui.cancel" })}</button></div>
     </>}
     {job.error && <p className="calculation-error" role="alert">{text({ id: job.error })}</p>}
     {job.state === "completed" && !result && !error && <p role="status" className="calculation-empty">{text({ id: "ui.loading" })}</p>}

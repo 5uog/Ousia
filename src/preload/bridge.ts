@@ -35,7 +35,6 @@ const api: DesktopApi = {
   relocateStorage: () => invoke("relocateStorage", null),
   jobList: () => invoke("jobList", null),
   jobSubmit: (input) => invoke("jobSubmit", input),
-  jobCancel: (id) => invoke("jobCancel", id),
   jobResult: (id) => invoke("jobResult", id),
   jobRemove: (id) => invoke("jobRemove", id),
   subscribe

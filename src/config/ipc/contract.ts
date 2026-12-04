@@ -52,7 +52,6 @@ export type Input = {
   relocateStorage: null;
   jobList: null;
   jobSubmit: CalculationInput;
-  jobCancel: string;
   jobResult: string;
   jobRemove: string
 };
@@ -73,7 +72,6 @@ export type Output = {
   relocateStorage: string;
   jobList: JobRecord[];
   jobSubmit: JobRecord;
-  jobCancel: JobRecord;
   jobResult: JobArtifact;
   jobRemove: boolean
 };
@@ -102,7 +100,6 @@ export interface DesktopApi {
   relocateStorage(): Promise<Result<string>>;
   jobList(): Promise<Result<JobRecord[]>>;
   jobSubmit(input: CalculationInput): Promise<Result<JobRecord>>;
-  jobCancel(id: string): Promise<Result<JobRecord>>;
   jobResult(id: string): Promise<Result<JobArtifact>>;
   jobRemove(id: string): Promise<Result<boolean>>;
   subscribe(listener: (snapshot: Snapshot) => void): () => void;

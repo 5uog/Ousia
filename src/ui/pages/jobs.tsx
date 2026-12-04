@@ -28,8 +28,6 @@ export function JobsPage({ revision, language, text }: {
   const [selection, setSelection] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
-  const cancelLock = useRef(new Set<string>());
-  const [cancelling, setCancelling] = useState<readonly string[]>([]);
   const [removalError, setRemovalError] = useState<Message | null>(null);
   const removalLock = useRef(new Set<string>());
   const [removing, setRemoving] = useState<readonly string[]>([]);
@@ -89,22 +87,6 @@ export function JobsPage({ revision, language, text }: {
       setBusy(false);
     }
   }
-  async function cancel(id: string) {
-    if (cancelLock.current.has(id)) return;
-    cancelLock.current.add(id);
-    setCancelling([...cancelLock.current]);
-    setError(null);
-    try {
-      const result = await desktop.jobCancel(id);
-      if (!result.ok) setError(result.error);
-      else setReload((value) => value + 1);
-    } catch {
-      setError({ id: "error.request.failed" });
-    } finally {
-      cancelLock.current.delete(id);
-      setCancelling([...cancelLock.current]);
-    }
-  }
   async function remove(id: string) {
     if (removalLock.current.has(id)) return;
     removalLock.current.add(id);
@@ -130,7 +112,7 @@ export function JobsPage({ revision, language, text }: {
         </div>
         <section className="calculation-panel calculation-right">
           <h3>{text({ id: !selected || selected.manifest.input.kind === "projection" ? "ui.jobs.projection_result" : "ui.jobs.result" })}</h3>
-          {selected ? <JobResult key={selected.id} job={selected} cancelling={cancelling.includes(selected.id)} cancel={(id) => void cancel(id)} language={language} text={text} /> : <EmptyProjectionResult loading={loading} text={text} />}
+          {selected ? <JobResult key={selected.id} job={selected} language={language} text={text} /> : <EmptyProjectionResult loading={loading} text={text} />}
         </section>
       </div>
       {loadError && <section className="settings-section calculation-error" role="alert"><p>{text(loadError)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></section>}
