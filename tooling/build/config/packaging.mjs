@@ -4,6 +4,7 @@
  */
 
 import { PRODUCT_NAME, readJson } from "../../repository/src/manifest.mjs";
+import { buildNumber } from "../src/build-info.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "./paths.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 
@@ -48,7 +49,10 @@ const macSigning = !process.env.CSC_LINK && !process.env.CSC_NAME ? {
   notarize: false
 } : {};
 
+const number = buildNumber();
+
 export const BUILD_CONFIG = Object.freeze({
+  ...(number === null ? {} : { buildNumber: number }),
   appId: readJson(BUILD_PATHS.identity).appId,
   productName: PRODUCT_NAME,
   directories: { output: "dist", buildResources: ASSET_PATHS.applicationIcons },

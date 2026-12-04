@@ -19,5 +19,5 @@ export function prepareDesktop() {
   buildWorker();
 
   const files = readJson(BUILD_PATHS.desktopFiles);
-  for (const file of [files.main, files.preload, files.splashPreload, files.html, files.splash, files.brand, files.assets]) requirePath(`${BUILD_PATHS.appOutput}/${file}`);
+  for (const file of [files.main, files.preload, files.splashPreload, files.buildInfo, files.html, files.splash, files.brand, files.assets]) requirePath(`${BUILD_PATHS.appOutput}/${file}`);
 }

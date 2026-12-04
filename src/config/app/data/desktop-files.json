@@ -1,5 +1,6 @@
 {
   "main": "main.cjs",
+  "buildInfo": "build-info.json",
   "preload": "preload.cjs",
   "html": "documents/desktop.html",
   "theme": "styles/theme.css",

@@ -12,6 +12,7 @@ import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { createDocuments } from "../src/documents.mjs";
+import { buildMetadata } from "../src/build-info.mjs";
 import { runRepositoryCommand } from "../../repository/src/commands.mjs";
 
 const main = requirePath(BUILD_PATHS.main);
@@ -59,6 +60,8 @@ cpSync(requirePath(BUILD_PATHS.assets), join(input, files.assets), { recursive: 
 copyFileSync(requirePath(ICON), join(input, files.brand));
 
 await buildRenderer({ configFile: requirePath("vite.config.ts") });
+
+writeFileSync(join(outdir, files.buildInfo), JSON.stringify(buildMetadata()), "utf8");
 
 cpSync(join(input, files.assets), join(outdir, files.assets), { recursive: true });
 copyFileSync(join(input, files.brand), join(outdir, files.brand));
