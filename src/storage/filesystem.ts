@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { closeSync, constants, copyFileSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readSync, realpathSync, statfsSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { STORAGE_PATHS } from "../config/storage/paths";
-import { FILE_ID_PATTERN } from "../config/storage/contract";
+import { FILE_ID_PATTERN, STORAGE_DIGEST } from "../config/storage/contract";
 import type { FileRecord } from "../config/storage/contract";
 import { ApplicationFailure } from "../config/shared/messages/failure";
 
@@ -46,7 +46,7 @@ export function hashFile(path: string): {
   sha256: string
 } {
   if (!lstatSync(path).isFile()) invalidFile(path);
-  const hash = createHash("sha256");
+  const hash = createHash(STORAGE_DIGEST.algorithm);
   const buffer = Buffer.allocUnsafe(STORAGE_PATHS.hashBufferBytes);
   const handle = openSync(path, "r");
   let size = 0;
@@ -60,7 +60,7 @@ export function hashFile(path: string): {
   } finally {
     closeSync(handle);
   }
-  return { size, sha256: hash.digest("hex") };
+  return { size, sha256: hash.digest(STORAGE_DIGEST.encoding) };
 }
 
 export function matches(path: string, record: FileRecord): boolean {
