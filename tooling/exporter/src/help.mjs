@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { EXPORT_TARGETS, DEFAULT_EXPORT_OPTIONS , EXPORT_LAYOUT } from "../config/options.mjs";
+import { EXPORT_TARGETS, DEFAULT_EXPORT_OPTIONS, EXPORT_LAYOUT } from "../config/options.mjs";
 import { createRequire } from "node:module";
 import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 

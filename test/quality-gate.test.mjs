@@ -177,7 +177,7 @@ test("format executes all six formatters in order and records incomplete runs", 
 
   assert.deepEqual(formatSteps.map(({ name }) => name), names);
 
-  write(dependencyCheck, `process.exitCode = 0;`);
+  write(dependencyCheck, "process.exitCode = 0;");
   const success = run(["format"]);
   const report = JSON.parse(readFileSync(join(success.latest, QUALITY_REPORT.summary), "utf8"));
 
