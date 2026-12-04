@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use ousia_domain::{Currency, Decimal, Money, Quantity, Rounding};
+use crate::protocol::UNKNOWN_OPERATION;
+use ousia_domain::{Currency, Decimal, DecimalError, Money, Quantity, Rounding};
 
 fn money(currency: &str, amount: &str) -> Result<Money, &'static str> {
   Ok(Money {
@@ -27,13 +28,13 @@ pub fn calculate(fields: &[&str]) -> Result<Vec<String>, &'static str> {
       Ok(result(value))
     }
     ["multiply", currency, amount, quantity, scale, mode] => {
-      let scale = scale.parse::<u32>().map_err(|_| "invalid_decimal")?;
+      let scale = scale.parse::<u32>().map_err(|_| DecimalError::Invalid.code())?;
       let rounding = match *mode {
         "half_even" => Rounding::HalfEven,
         "toward_zero" => Rounding::TowardZero,
         "floor" => Rounding::Floor,
         "ceiling" => Rounding::Ceiling,
-        _ => return Err("invalid_decimal"),
+        _ => return Err(DecimalError::Invalid.code()),
       };
 
       let quantity = Quantity::new(
@@ -48,14 +49,14 @@ pub fn calculate(fields: &[&str]) -> Result<Vec<String>, &'static str> {
     }
     ["reference"] => {
       ousia_market::verify();
-      let expected = ousia_market::expected_price(100.0, 0.04, 0.04).ok_or("non_finite")?;
-      let variance = ousia_market::garch_expected(0.01, 0.1, 0.8, 0.25, 3).ok_or("non_finite")?;
+      let expected = ousia_market::expected_price(100.0, 0.04, 0.04).ok_or(DecimalError::NonFinite.code())?;
+      let variance = ousia_market::garch_expected(0.01, 0.1, 0.8, 0.25, 3).ok_or(DecimalError::NonFinite.code())?;
       Ok(vec![
         "reference".into(),
         expected.to_string(),
         variance.to_string(),
       ])
     }
-    _ => Err("unknown_operation"),
+    _ => Err(UNKNOWN_OPERATION),
   }
 }

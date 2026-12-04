@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use ousia_domain::{Currency, Decimal, MAX_SCALE, Rounding};
+use crate::protocol::MALFORMED;
+use ousia_domain::{MAX_SCALE, Currency, Decimal, DecimalError, Rounding};
 
 const MAX_MONTHS: u32 = 1200;
 const PROGRESS_INTERVAL: u32 = 12;
@@ -12,13 +13,13 @@ pub fn calculate(
   mut progress: impl FnMut(u32, u32) -> Result<(), &'static str>,
 ) -> Result<Vec<String>, &'static str> {
   let [currency, initial, contribution, rate, months, scale] = fields else {
-    return Err("malformed");
+    return Err(MALFORMED);
   };
   let currency = Currency::new(currency).map_err(|error| error.code())?;
-  let months = months.parse::<u32>().map_err(|_| "invalid_decimal")?;
-  let scale = scale.parse::<u32>().map_err(|_| "invalid_decimal")?;
+  let months = months.parse::<u32>().map_err(|_| DecimalError::Invalid.code())?;
+  let scale = scale.parse::<u32>().map_err(|_| DecimalError::Invalid.code())?;
   if !(1..=MAX_MONTHS).contains(&months) || scale > MAX_SCALE {
-    return Err("invalid_decimal");
+    return Err(DecimalError::Invalid.code());
   }
 
   let parse = |value: &str| value.parse::<Decimal>().map_err(|error| error.code());
@@ -31,7 +32,7 @@ pub fn calculate(
     || contribution.scale() > scale
     || rate.scale() > MAX_RATE_SCALE
   {
-    return Err("invalid_decimal");
+    return Err(DecimalError::Invalid.code());
   }
 
   let one = Decimal::new(1, 0).map_err(|error| error.code())?;
@@ -39,7 +40,7 @@ pub fn calculate(
     .checked_add(rate.percent().map_err(|error| error.code())?)
     .map_err(|error| error.code())?;
   if factor.is_negative() {
-    return Err("invalid_decimal");
+    return Err(DecimalError::Invalid.code());
   }
 
   let quantize = |value: Decimal| {

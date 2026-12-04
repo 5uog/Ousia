@@ -5,7 +5,9 @@ mod operations;
 mod projection;
 mod protocol;
 
-use protocol::{MAX_FRAME, VERSION, decode, encode, valid_id};
+use protocol::{
+  MALFORMED, MAX_FRAME, REFERENCE_MISMATCH, VERSION, VERSION_MISMATCH, decode, encode, valid_id,
+};
 use std::io::{self, BufRead, Read, Write};
 
 fn main() -> io::Result<()> {
@@ -28,13 +30,13 @@ fn main() -> io::Result<()> {
     None
   };
   let Some(fields) = request else {
-    return send(&[VERSION, "", "error", "malformed"]);
+    return send(&[VERSION, "", "error", MALFORMED]);
   };
   let Some(id) = fields.get(1).filter(|id| valid_id(id)) else {
-    return send(&[VERSION, "", "error", "malformed"]);
+    return send(&[VERSION, "", "error", MALFORMED]);
   };
   if fields.first().copied() != Some(VERSION) {
-    return send(&[VERSION, id, "error", "version"]);
+    return send(&[VERSION, id, "error", VERSION_MISMATCH]);
   }
 
   let is_projection = fields.get(2).copied() == Some("projection");
@@ -47,7 +49,7 @@ fn main() -> io::Result<()> {
       &total.to_string(),
       "calculation",
     ])
-    .map_err(|_| "reference_mismatch")
+    .map_err(|_| REFERENCE_MISMATCH)
   };
 
   let calculation = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -68,6 +70,6 @@ fn main() -> io::Result<()> {
       send(&response)
     }
     Ok(Err(code)) => send(&[VERSION, id, "error", code]),
-    Err(_) => send(&[VERSION, id, "error", "reference_mismatch"]),
+    Err(_) => send(&[VERSION, id, "error", REFERENCE_MISMATCH]),
   }
 }
