@@ -7,6 +7,7 @@ import type { MessageId } from "../shared/messages/types";
 import assets from "../app/data/assets.json";
 
 export const PAGES = [
+  { id: "jobs", label: "ui.jobs", icon: "export" },
   { id: "logs", label: "ui.logs", icon: "logs" },
   { id: "settings", label: "ui.settings", icon: "settings" }
 ] as const satisfies readonly {
@@ -17,8 +18,9 @@ export const PAGES = [
 export type Page = (typeof PAGES)[number]["id"];
 export const DEFAULT_PAGE: Page = "settings";
 export const LOG_PAGE: Page = "logs";
-export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", splashMinimumSeconds: "applicationSplashMinimumSeconds", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", logs: "logSearch", storage: "fileStorageLocation", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
+export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", splashMinimumSeconds: "applicationSplashMinimumSeconds", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", logs: "logSearch", storage: "fileStorageLocation", jobs: "calculationOperation", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
 export const SEARCH_TARGETS = [
+  { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
   { page: "settings", label: "ui.language", target: UI_TARGETS.language },
   { page: "settings", label: "ui.theme", target: UI_TARGETS.theme },
   { page: "settings", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },
