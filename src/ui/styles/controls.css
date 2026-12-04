@@ -108,6 +108,19 @@ input[type="checkbox"]:disabled {
   gap: 7px;
 }
 
+.field-action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+}
+
+.field-action-row > .quiet-button {
+  height: var(--control-height);
+  white-space: nowrap;
+}
+
 .field > span:first-child,
 .field > label:first-child {
   color: var(--gray-c0);
@@ -707,16 +720,4 @@ select:disabled {
   touch-action: pan-y;
   pointer-events: auto;
   backdrop-filter: blur(24px) saturate(150%);
-}
-
-.storage-path {
-  display: block;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid var(--field-edge);
-  border-radius: var(--field-radius);
-  background: var(--mono-field-glass);
-  color: var(--mono-light-label);
-  overflow-wrap: anywhere;
-  user-select: text;
 }

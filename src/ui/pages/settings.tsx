@@ -56,8 +56,7 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
   }
   return (<section className="settings-section">
     <div className="settings-section-title"><span>{String(3).padStart(2, "0")}</span><div><h3 className="contextual-help-anchor">{text({ id: "ui.storage.location" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.storage.preserve" })} /></h3></div></div>
-    <div className="field"><output className="storage-path" aria-live="polite">{root ?? text({ id: "ui.loading" })}</output></div>
-    <div className="settings-actions"><button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button></div>
+    <div className="field"><div className="field-action-row"><input type="text" readOnly aria-label={text({ id: "ui.storage.location" })} value={root ?? text({ id: "ui.loading" })} /><button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button></div></div>
     {error && (<p role="alert">{text(error)}</p>)}
   </section>);
 }
