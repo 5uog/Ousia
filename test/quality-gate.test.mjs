@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { PROJECT_ROOT } from "../tooling/repository/config/paths.mjs";
+import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../tooling/quality/config/paths.mjs";
 import { STAGES, STAGE_NUMBER_WIDTH } from "../tooling/repository/config/stage.mjs";
 import { GATES } from "../tooling/quality/config/gates.mjs";
 import languageConfig from "../tooling/messages/config/language.cjs";
@@ -96,7 +97,7 @@ function fixture(t) {
     assert.ifError(result.error);
     assert.doesNotMatch(result.stdout + result.stderr, new RegExp(`${outputMarker}|${errorMarker}|Error:|\\n\\s+at `));
 
-    const root = join(directory, "quality-gate-logs");
+    const root = join(directory, QUALITY_LOG_PATH);
     const entries = readdirSync(root).sort();
     const latest = join(root, entries.at(-1));
 
@@ -112,7 +113,7 @@ test("quality execution captures both streams and preserves every configured gat
   const { result, latest } = run(["ci"]);
   assert.equal(result.status, 1);
 
-  const report = JSON.parse(readFileSync(join(latest, "summary.json"), "utf8"));
+  const report = JSON.parse(readFileSync(join(latest, QUALITY_REPORT.summary), "utf8"));
   assert.equal(report.complete, true);
   assert.equal(GATES.ci, GATES.check);
   assert.equal(report.total, fixtureSteps.length);
@@ -144,7 +145,7 @@ test("quality execution captures both streams and preserves every configured gat
 
   write("tooling/repository/config/stage.mjs", `export const STAGES = ${JSON.stringify(STAGES)};\nexport const STAGE_NUMBER_WIDTH = ${STAGE_NUMBER_WIDTH};\nexport const CURRENT_STAGE = ${STAGES.jobs - 1};\n`);
   const deferred = run(["test:calculation"]);
-  const deferredReport = JSON.parse(readFileSync(join(deferred.latest, "summary.json"), "utf8"));
+  const deferredReport = JSON.parse(readFileSync(join(deferred.latest, QUALITY_REPORT.summary), "utf8"));
 
   assert.equal(deferred.result.status, 0);
   assert.equal(deferredReport.deferred, 1);
@@ -162,12 +163,12 @@ test("standalone diagnostics and runner initialization failures remain in files"
 
   const invalid = run(["ci", "--lang", "invalid"]);
   assert.equal(invalid.result.status, 1);
-  assert.match(readFileSync(join(invalid.latest, "runner.log"), "utf8"), /invalid/u);
+  assert.match(readFileSync(join(invalid.latest, QUALITY_REPORT.initializationLog), "utf8"), /invalid/u);
 
   write(commandFile, "{");
   const broken = run(["ci"]);
   assert.equal(broken.result.status, 1);
-  assert.match(readFileSync(join(broken.latest, "runner.log"), "utf8"), /SyntaxError/u);
+  assert.match(readFileSync(join(broken.latest, QUALITY_REPORT.initializationLog), "utf8"), /SyntaxError/u);
 });
 
 test("format executes all six formatters in order and records incomplete runs", (t) => {
@@ -178,7 +179,7 @@ test("format executes all six formatters in order and records incomplete runs", 
 
   write(dependencyCheck, `process.exitCode = 0;`);
   const success = run(["format"]);
-  const report = JSON.parse(readFileSync(join(success.latest, "summary.json"), "utf8"));
+  const report = JSON.parse(readFileSync(join(success.latest, QUALITY_REPORT.summary), "utf8"));
 
   assert.equal(success.result.status, 0);
   assert.equal(report.complete, true);
@@ -195,7 +196,7 @@ test("format executes all six formatters in order and records incomplete runs", 
   write(commandFile, JSON.stringify(commands));
 
   const failure = run(["format"]);
-  const incomplete = JSON.parse(readFileSync(join(failure.latest, "summary.json"), "utf8"));
+  const incomplete = JSON.parse(readFileSync(join(failure.latest, QUALITY_REPORT.summary), "utf8"));
 
   assert.equal(failure.result.status, 1);
   assert.equal(incomplete.complete, false);

@@ -7,18 +7,19 @@ import { existsSync, openSync, closeSync, writeFileSync, writeSync } from "node:
 import { join } from "node:path";
 import { absolute } from "../../repository/src/paths.mjs";
 import { executeCommand, CommandLaunchError } from "../../repository/src/commands.mjs";
-import { CURRENT_STAGE } from "../../repository/config/stage.mjs";
+import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../repository/config/stage.mjs";
+import { QUALITY_REPORT } from "../config/paths.mjs";
 import { GATES } from "../config/gates.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import languageConfig from "../../messages/config/language.cjs";
 
 function runStep(step, directory, forwarded, aggregate) {
   const { name, target, requiredFrom } = step;
-  const path = join(directory, `${name.replaceAll(":", "-")}.log`);
+  const path = join(directory, `${name.replaceAll(":", "-")}${QUALITY_REPORT.stepLogExtension}`);
 
   if (target && !existsSync(absolute(target))) {
     if (CURRENT_STAGE < requiredFrom) {
-      console.log(messages.logText("tooling.quality.step_deferred", name, String(requiredFrom).padStart(4, "0"), target));
+      console.log(messages.logText("tooling.quality.step_deferred", name, String(requiredFrom).padStart(STAGE_NUMBER_WIDTH, "0"), target));
       return { name, status: "deferred", target, requiredFrom, exitCode: null, signal: null };
     }
 
@@ -65,12 +66,12 @@ export function runGate(argv, directory) {
   if (aggregate && forwarded.length) throw new RangeError(messages.errorText("tooling.invalid", forwarded.join(" ")));
 
   const results = [];
-  const report = join(directory, "summary.json");
+  const report = join(directory, QUALITY_REPORT.summary);
   const counts = { passed: 0, failed: 0, deferred: 0, total: GATES[gate].length };
 
   function saveReport(complete = false) {
     const remaining = gate === "format" ? { remaining: steps.slice(results.length).map(({ name }) => name) } : {};
-    writeFileSync(report, `${JSON.stringify({ gate, stage: CURRENT_STAGE, complete, ...counts, results, ...remaining }, null, 2)}\n`);
+    writeFileSync(report, `${JSON.stringify({ gate, stage: CURRENT_STAGE, complete, ...counts, results, ...remaining }, null, QUALITY_REPORT.indentation)}\n`);
   }
 
   saveReport();
