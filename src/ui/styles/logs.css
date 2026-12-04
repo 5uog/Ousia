@@ -89,6 +89,13 @@ body[data-active-tab="logs"] .workspace {
     monospace;
 }
 
+.log-view:has(> .log-entry) {
+  display: grid;
+  grid-template-columns: var(--log-time-width) max-content minmax(var(--log-repeat-min-width), max-content) var(--log-source-width) minmax(0, 1fr);
+  column-gap: var(--log-entry-gap);
+  align-content: start;
+}
+
 .log-view:has(> .log-empty) {
   scrollbar-gutter: auto;
 }
@@ -106,8 +113,8 @@ body[data-active-tab="logs"] .workspace {
 .log-entry {
   display: grid;
   min-width: 0;
-  grid-template-columns: var(--log-time-width) minmax(var(--log-status-width), max-content) var(--log-source-width) minmax(0, 1fr);
-  gap: var(--log-entry-gap);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   padding: var(--log-entry-padding);
   border-bottom: var(--log-entry-border) solid var(--gray-19);
 }
@@ -121,14 +128,6 @@ body[data-active-tab="logs"] .workspace {
   user-select: none;
 }
 
-.log-status {
-  display: flex;
-  align-items: baseline;
-  gap: var(--log-repeat-gap);
-  min-width: 0;
-  white-space: nowrap;
-}
-
 .log-level {
   font-weight: 700;
   user-select: none;
@@ -136,6 +135,8 @@ body[data-active-tab="logs"] .workspace {
 
 .log-repeat {
   color: var(--gray-8a);
+  text-align: center;
+  white-space: nowrap;
   user-select: none;
 }
 

@@ -68,10 +68,8 @@ export function Logs({ snapshot, view, text }: LogsProps) {
       <time className="log-time" dateTime={new Date(entry.timestamp).toISOString()}>
         {new Date(entry.timestamp).toLocaleTimeString(snapshot.appearance.language, { hour12: false })}
       </time>
-      <span className="log-status">
-        <span className="log-level">{text({ id: `ui.level.${entry.level}` })}</span>
-        {entry.count > 1 && (<span className="log-repeat">{`×${entry.count}`}</span>)}
-      </span>
+      <span className="log-level">{text({ id: `ui.level.${entry.level}` })}</span>
+      <span className="log-repeat">{entry.count > 1 ? `×${entry.count}` : ""}</span>
       <span className="log-source">{text({ id: `ui.log.source.${entry.source}` })}</span>
       <div className="log-message">
         {entry.diagnostic && entry.diagnosticParts ? (<details className="diagnostic">
