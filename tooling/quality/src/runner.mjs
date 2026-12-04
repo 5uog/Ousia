@@ -1,0 +1,82 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { existsSync, openSync, closeSync, writeFileSync, writeSync } from "node:fs";
+import { join } from "node:path";
+import { absolute } from "../../repository/src/paths.mjs";
+import { executeCommand, CommandLaunchError } from "../../repository/src/commands.mjs";
+import { CURRENT_STAGE } from "../../repository/config/stage.mjs";
+import { GATES } from "../config/gates.mjs";
+import messages from "../../messages/src/catalog.cjs";
+import languageConfig from "../../messages/config/language.cjs";
+
+function runStep(step, directory, forwarded, aggregate) {
+  const { name, target, requiredFrom } = step;
+  const path = join(directory, `${name.replaceAll(":", "-")}.log`);
+
+  if (target && !existsSync(absolute(target))) {
+    if (CURRENT_STAGE < requiredFrom) {
+      console.log(messages.logText("tooling.quality.step_deferred", name, String(requiredFrom).padStart(4, "0"), target));
+      return { name, status: "deferred", target, requiredFrom, exitCode: null, signal: null };
+    }
+
+    writeFileSync(path, `${messages.errorText("tooling.requirement", target)}\n`);
+    console.error(messages.logText("tooling.quality.step_failed", name, path));
+    return { name, status: "failed", target, requiredFrom, exitCode: null, signal: null, log: path };
+  }
+
+  const fd = openSync(path, "w");
+  let exitCode = null;
+  let signal = null;
+  let diagnostic;
+  try {
+    exitCode = executeCommand(name, forwarded, {
+      stdio: ["ignore", fd, fd]
+    }, aggregate, (args) => writeSync(fd, `${JSON.stringify(args)}\n`));
+  } catch (error) {
+    diagnostic = error instanceof Error ? error.message : String(error);
+    if (error instanceof CommandLaunchError) signal = error.signal;
+    writeSync(fd, `${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+  } finally {
+    closeSync(fd);
+  }
+
+  const status = exitCode === 0 ? "passed" : "failed";
+  if (status === "passed") console.log(messages.logText("tooling.quality.step_passed", name));
+  else console.error(messages.logText("tooling.quality.step_failed", name, path));
+  return { name, status, exitCode, signal, ...(diagnostic ? { error: diagnostic } : {}), log: path };
+}
+
+export function runGate(argv, directory) {
+  const { args, language, errors } = languageConfig.parseLanguageOptions(argv);
+  if (errors.length) throw new Error(errors.map(({ code, values }) => messages.formatExportDiagnostic(code, values, language)).join("\n"));
+  process.env[languageConfig.LANGUAGE_ENVIRONMENT] = language;
+  const [gate, ...forwarded] = args;
+  if (!Object.hasOwn(GATES, gate)) throw new RangeError(messages.errorText("tooling.invalid", gate));
+  const steps = GATES[gate];
+  const aggregate = steps.length !== 1 || steps[0].name !== gate;
+  if (aggregate && forwarded.length) throw new RangeError(messages.errorText("tooling.invalid", forwarded.join(" ")));
+
+  const results = [];
+  const report = join(directory, "summary.json");
+  const counts = { passed: 0, failed: 0, deferred: 0, total: GATES[gate].length };
+  function saveReport(complete = false) {
+    writeFileSync(report, `${JSON.stringify({ gate, stage: CURRENT_STAGE, complete, ...counts, results }, null, 2)}\n`);
+  }
+
+  saveReport();
+  for (const step of GATES[gate]) {
+    const result = runStep(step, directory, forwarded, aggregate);
+    results.push(result);
+    counts[result.status]++;
+    saveReport();
+  }
+
+  saveReport(true);
+  console.log(messages.logText("tooling.quality.summary", gate, counts.passed, counts.failed, counts.deferred, counts.total));
+  console.log(messages.logText("tooling.quality.report", report));
+  if (counts.failed === 0) return 0;
+  return aggregate ? 1 : results[0].exitCode ?? 1;
+}

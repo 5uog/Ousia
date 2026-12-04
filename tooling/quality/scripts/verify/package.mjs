@@ -6,7 +6,7 @@
 import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { COMMANDS, DISPATCHER } from "../../../repository/src/commands.mjs";
+import { COMMANDS, DISPATCHER, scriptDefinition } from "../../../repository/src/commands.mjs";
 import { readJson } from "../../../repository/src/manifest.mjs";
 import { requirePath } from "../../../repository/src/paths.mjs";
 import { readFileSync } from "node:fs";
@@ -39,15 +39,16 @@ assert.match(manifest.version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(
 assert.deepEqual(Object.keys(manifest.scripts).sort(), Object.keys(COMMANDS).sort());
 requirePath(DISPATCHER);
 for (const [name, steps] of Object.entries(COMMANDS)) {
-  assert.equal(manifest.scripts[name], `node ${DISPATCHER} ${name}`);
+  assert.equal(manifest.scripts[name], scriptDefinition(name, Object.hasOwn(GATES, name)));
   assert.ok(Array.isArray(steps) && steps.length > 0, name);
   for (const [command, ...args] of steps) {
     assert.ok(args.every((arg) => typeof arg === "string"), name);
     if (command === "node") requirePath(args[0]);
+    else if (command === "script") assert.ok(Object.hasOwn(COMMANDS, args[0]), name);
+    else if (command === "cli") assert.ok(Object.hasOwn(manifest.devDependencies, args[0]), name);
     else {
       assert.equal(command, "npm", name);
-      if (args[0] === "run") assert.ok(Object.hasOwn(COMMANDS, args[1]), name);
-      else assert.equal(args[0], "audit", name);
+      assert.equal(args[0], "audit", name);
     }
   }
 }

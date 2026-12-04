@@ -56,7 +56,7 @@ for (const file of collectFiles([...SOURCE_ROOTS], (name) => SOURCE_PATTERN.test
 }
 
 npmCommand(["ls", "--all"], {
-  stdio: ["ignore", "ignore", "inherit"]
+  stdio: ["ignore", "inherit", "inherit"]
 });
 
 verified("tooling.verify.dependencies");

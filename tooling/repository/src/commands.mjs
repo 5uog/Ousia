@@ -2,11 +2,86 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+import { join } from "node:path";
 import { readJson } from "./manifest.mjs";
+import { requirePath } from "./paths.mjs";
+import { spawnCommand } from "./process.mjs";
+import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../config/paths.mjs";
+import messages from "../../messages/src/catalog.cjs";
 
 export const COMMANDS = readJson("tooling/repository/config/commands.json");
 export const DISPATCHER = "tooling/repository/scripts/dispatch.mjs";
+const dependencyCheck = "tooling/repository/scripts/check-dependencies.mjs";
+const gateRunner = "tooling/quality/scripts/run.mjs";
 
 export function commandEntrypoints() {
   return [DISPATCHER, ...new Set(Object.values(COMMANDS).flatMap((steps) => steps.filter(([command]) => command === "node").map(([, entry]) => entry)))];
+}
+
+export function scriptDefinition(name, quality = false) {
+  if (quality) return `node ${gateRunner} ${name}`;
+  return `node ${DISPATCHER} ${name}`;
+}
+
+function cliPath(name) {
+  const { devDependencies } = readJson(MANIFEST_PATH);
+  if (!Object.hasOwn(devDependencies, name)) throw new Error(messages.errorText("tooling.invalid", name));
+  const directory = join(DEPENDENCY_DIRECTORY, name);
+  const manifest = readJson(join(directory, "package.json"));
+  const bin = typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.[name];
+  if (manifest.version !== devDependencies[name] || typeof bin !== "string") throw new Error(messages.errorText("tooling.dependencies.incomplete", name));
+  return requirePath(join(directory, bin));
+}
+
+export class CommandLaunchError extends Error {
+  /** @param {string} command @param {import("node:child_process").SpawnSyncReturns<unknown>} result */
+  constructor(command, result) {
+    super(messages.errorText("tooling.command", command, result.error?.message ?? result.signal), { cause: result.error });
+    this.signal = result.signal;
+  }
+}
+
+/**
+ * @param {string} name
+ * @param {string[]} [forwarded]
+ * @param {import("node:child_process").SpawnSyncOptions} [options]
+ * @param {boolean} [skipDependencyCheck]
+ * @param {(args: string[]) => void} [onCommand]
+ * @param {string[]} [ancestors]
+ */
+export function executeCommand(name, forwarded = [], options = {}, skipDependencyCheck = false, onCommand = () => {}, ancestors = []) {
+  if (!Object.hasOwn(COMMANDS, name) || ancestors.includes(name)) throw new Error(messages.errorText("tooling.invalid", name));
+  const steps = COMMANDS[name];
+  for (let index = 0; index < steps.length; index += 1) {
+    const [command, ...args] = steps[index];
+    if (index === steps.length - 1) args.push(...forwarded);
+    if (command === "node" && args[0] === dependencyCheck && skipDependencyCheck && name !== "deps:check") continue;
+    if (command === "script") {
+      const [nested, ...rest] = args;
+      const status = executeCommand(nested, rest, options, skipDependencyCheck, onCommand, [...ancestors, name]);
+      if (status !== 0) return status;
+      continue;
+    }
+    if (command === "npm") {
+      if (!process.env.npm_execpath) throw new Error(messages.errorText("tooling.requirement", "npm_execpath"));
+      args.unshift(process.env.npm_execpath);
+    } else if (command === "cli") args[0] = cliPath(args[0]);
+    else if (command !== "node") throw new Error(messages.errorText("tooling.invalid", command));
+    onCommand([process.execPath, ...args]);
+    const result = spawnCommand(process.execPath, args, options);
+    if (result.error || result.status === null) throw new CommandLaunchError(command, result);
+    if (result.status !== 0) return result.status;
+  }
+  return 0;
+}
+
+export function runRepositoryCommand(name, quality = false) {
+  if (quality) {
+    const result = spawnCommand(process.execPath, [gateRunner, name]);
+    if (result.error || result.status === null) throw new CommandLaunchError(name, result);
+    if (result.status !== 0) throw new Error(messages.errorText("tooling.command", name, result.status));
+    return;
+  }
+  const status = executeCommand(name);
+  if (status !== 0) throw new Error(messages.errorText("tooling.command", name, status));
 }

@@ -10,11 +10,18 @@ const css = [step("lint:css:style", BUILD_PATHS.styles, 4), step("lint:css:struc
 const lint = [step("lint:js"), ...css, step("lint:html", BUILD_PATHS.document, 4), step("lint:md"), step("lint:spell"), step("typecheck"), step("lint:rust", BUILD_PATHS.native, 2)];
 const verify = [step("verify:package"), step("verify:dependencies"), step("verify:repository"), step("verify:architecture"), step("verify:messages"), step("verify:cargo", BUILD_PATHS.native, 2), step("verify:assets:svg", BUILD_PATHS.assetManifest, 4), step("build:verify"), step("export:verify"), step("test:calculation", "test/calculation.test.mjs", 7)];
 const format = [step("format:line-endings:check"), step("format:prettier:check"), step("format:json:check"), step("format:js:check"), step("format:rust:check", BUILD_PATHS.native, 2)];
+const preflight = step("deps:check");
 const check = [...format, ...lint, ...verify, step("security:audit")];
+const standalone = [...check, preflight, step("security:audit:prod"), step("test:compatibility"), step("verify:licenses")];
 export const GATES = Object.freeze({
-  lint,
-  "lint:css": css,
-  "format:check": [...format, step("lint:js"), ...css],
+  ...Object.fromEntries(standalone.map((entry) => [
+    entry.name,
+    [entry]
+  ])),
+  lint: [preflight, ...lint],
+  "lint:css": [preflight, ...css],
+  "format:check": [preflight, ...format, step("lint:js"), ...css],
   verify,
-  check
+  check,
+  ci: check
 });

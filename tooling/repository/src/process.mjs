@@ -73,7 +73,3 @@ export function npmCommand(args, options) {
 
   return run(process.execPath, [npm, ...args], options);
 }
-
-export function npmRun(script, options, args = []) {
-  return npmCommand(["run", script, ...(args.length ? ["--", ...args] : [])], options);
-}

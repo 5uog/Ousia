@@ -6,16 +6,16 @@
 import { BUILD_PATHS } from "../config/paths.mjs";
 import { requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
-import { npmRun } from "../../repository/src/process.mjs";
+import { runRepositoryCommand } from "../../repository/src/commands.mjs";
 import { buildWorker } from "./rust.mjs";
 import { requireBuildIdle } from "./availability.mjs";
 
 export function prepareDesktop() {
   requireBuildIdle();
   requirePath(BUILD_PATHS.main);
-  npmRun("build:verify");
-  npmRun("assets:svg");
-  npmRun("build:compile");
+  runRepositoryCommand("build:verify", true);
+  runRepositoryCommand("assets:svg");
+  runRepositoryCommand("build:compile");
   buildWorker();
 
   const files = readJson(BUILD_PATHS.desktopFiles);

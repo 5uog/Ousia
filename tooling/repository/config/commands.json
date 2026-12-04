@@ -27,20 +27,19 @@
     ["node", "tooling/repository/scripts/normalize.mjs", "check"]
   ],
   "format:check": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/quality/scripts/run.mjs", "format:check"]
   ],
   "format:prettier:check": [
-    ["node", "tooling/repository/scripts/run-cli.mjs", "prettier", "--check", "."]
+    ["cli", "prettier", "--check", "."]
   ],
   "lint:js": [
-    ["node", "tooling/repository/scripts/run-cli.mjs", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "test", "--max-warnings", "0"]
+    ["cli", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "test", "--max-warnings", "0"]
   ],
   "lint:md": [
-    ["node", "tooling/repository/scripts/run-cli.mjs", "markdownlint-cli2"]
+    ["cli", "markdownlint-cli2"]
   ],
   "lint:spell": [
-    ["node", "tooling/repository/scripts/run-cli.mjs", "cspell", "--no-progress", "--no-summary", "README.md"]
+    ["cli", "cspell", "--no-progress", "--no-summary", "README.md"]
   ],
   "format": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
@@ -53,15 +52,13 @@
     ["node", "tooling/repository/scripts/format/native.mjs", "rust", "check"]
   ],
   "lint": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/quality/scripts/run.mjs", "lint"]
   ],
   "lint:css": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/quality/scripts/run.mjs", "lint:css"]
   ],
   "lint:css:style": [
-    ["node", "tooling/repository/scripts/run-cli.mjs", "stylelint", "src/**/*.css", "--max-warnings", "0"]
+    ["cli", "stylelint", "src/**/*.css", "--max-warnings", "0"]
   ],
   "lint:css:structure": [
     ["node", "tooling/quality/scripts/lint/css.mjs"]
@@ -78,7 +75,6 @@
     ["node", "tooling/quality/scripts/lint/typescript.mjs"]
   ],
   "verify": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/quality/scripts/run.mjs", "verify"]
   ],
   "verify:package": [
@@ -100,7 +96,6 @@
     ["node", "tooling/quality/scripts/verify/messages.mjs"]
   ],
   "check": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/quality/scripts/run.mjs", "check"]
   ],
   "security:audit": [
@@ -115,7 +110,7 @@
   ],
   "build": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["npm", "run", "build:preflight"],
+    ["script", "build:preflight"],
     ["node", "tooling/build/scripts/package.mjs"]
   ],
   "build:preflight": [
@@ -133,12 +128,12 @@
     ["node", "tooling/build/scripts/prepare/rust.mjs"]
   ],
   "format:prettier": [
-    ["node", "tooling/repository/scripts/run-cli.mjs", "prettier", "--write", "."]
+    ["cli", "prettier", "--write", "."]
   ],
   "format:js": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/repository/scripts/format/javascript.mjs"],
-    ["node", "tooling/repository/scripts/run-cli.mjs", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "test", "--fix", "--fix-type", "layout"]
+    ["cli", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "test", "--fix", "--fix-type", "layout"]
   ],
   "format:json": [
     ["node", "tooling/repository/scripts/format/json.mjs"]
@@ -151,7 +146,7 @@
     ["node", "tooling/repository/scripts/format/javascript.mjs", "check"]
   ],
   "format:css": [
-    ["node", "tooling/repository/scripts/run-cli.mjs", "stylelint", "src/**/*.css", "--fix"]
+    ["cli", "stylelint", "src/**/*.css", "--fix"]
   ],
   "export:src": [
     ["node", "tooling/exporter/scripts/run.mjs", "src", "--include-hidden", "--format", "both", "--fail-on-unreadable"]
@@ -169,7 +164,7 @@
     ["node", "tooling/build/scripts/dependency-report.mjs"]
   ],
   "ci": [
-    ["npm", "run", "check"]
+    ["node", "tooling/quality/scripts/run.mjs", "ci"]
   ],
   "deps:check": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"]

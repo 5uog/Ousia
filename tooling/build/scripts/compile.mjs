@@ -12,13 +12,13 @@ import { BUILD_PATHS } from "../config/paths.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { createDocuments } from "../src/documents.mjs";
-import { npmRun } from "../../repository/src/process.mjs";
+import { runRepositoryCommand } from "../../repository/src/commands.mjs";
 
 const main = requirePath(BUILD_PATHS.main);
 const preload = requirePath(BUILD_PATHS.preload);
 const splashPreload = requirePath(BUILD_PATHS.splashPreload);
 const files = readJson(BUILD_PATHS.desktopFiles);
-npmRun("typecheck");
+runRepositoryCommand("typecheck", true);
 const { build } = await import("esbuild");
 const { build: buildRenderer } = await import("vite");
 const outdir = absolute(BUILD_PATHS.appOutput);
