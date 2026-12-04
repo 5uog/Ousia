@@ -24,7 +24,7 @@ function runStep(step, directory, forwarded, aggregate) {
     }
 
     writeFileSync(path, `${messages.errorText("tooling.requirement", target)}\n`);
-    console.error(messages.logText("tooling.quality.step_failed", name, path));
+    console.log(messages.logText("tooling.quality.step_failed", name, path));
     return { name, status: "failed", target, requiredFrom, exitCode: null, signal: null, log: path };
   }
 
@@ -47,7 +47,7 @@ function runStep(step, directory, forwarded, aggregate) {
 
   const status = exitCode === 0 ? "passed" : "failed";
   if (status === "passed") console.log(messages.logText("tooling.quality.step_passed", name));
-  else console.error(messages.logText("tooling.quality.step_failed", name, path));
+  else console.log(messages.logText("tooling.quality.step_failed", name, path));
 
   return { name, status, exitCode, signal, ...(diagnostic ? { error: diagnostic } : {}), log: path };
 }

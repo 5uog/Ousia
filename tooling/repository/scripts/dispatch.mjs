@@ -39,7 +39,7 @@ async function runLoggedCommand() {
     } else {
       const { executeCommand } = await import("../src/commands.mjs");
       status = executeCommand(name, forwarded, {
-        stdio: ["inherit", fd, fd]
+        stdio: ["inherit", "inherit", fd]
       });
     }
   } catch (error) {
