@@ -7,6 +7,7 @@ import { app, BrowserWindow, Menu } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../config/app/paths";
+import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
 import { translate } from "../../config/shared/messages/catalog";
 import { COMPOSITOR_SETTLE, SPLASH, WINDOW } from "../../config/app/window";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
@@ -108,7 +109,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (quitting) return;
       const diagnostic = JSON.stringify(details);
       application.log({ id: "log.renderer.failed" }, "error", diagnostic);
-      console.error(translate(application.snapshot().appearance.language, { id: "log.renderer.failed" }), diagnostic);
+      console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application.snapshot().appearance.language), { id: "log.renderer.failed" }), diagnostic);
       if (initialized && !window.isDestroyed()) window.destroy();
     });
     window.on("close", (event) => {
@@ -151,7 +152,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       ready = true;
       updateVisibility();
       application.log({ id: "log.window.ready" });
-      console.info(translate(application.snapshot().appearance.language, { id: "log.window.ready" }));
+      console.info(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application.snapshot().appearance.language), { id: "log.window.ready" }));
     } catch (error) {
       if (!window.isDestroyed()) window.destroy();
       if (!quitting) throw error;

@@ -11,6 +11,7 @@ import { openStorage } from "../../storage/entry";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { isAppearance } from "../../config/settings/appearance";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
+import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
 import { translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import { createApplication } from "./composition";
@@ -25,7 +26,7 @@ let application: ReturnType<typeof createApplication> | undefined;
 function fail(error: unknown) {
   const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
   const diagnostic = diagnosticOf(error);
-  console.error(diagnostic);
+  console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application?.snapshot().appearance.language ?? language), message), diagnostic);
   try {
     application?.log(message, "error", diagnostic);
   } finally {
@@ -52,7 +53,7 @@ async function bootstrap() {
     if (details.type !== "GPU" || details.reason === "clean-exit") return;
     const message = { id: "log.chromium.gpu.failed" } as const;
     const diagnostic = JSON.stringify(details);
-    console.error(translate(application?.snapshot().appearance.language ?? language, message), diagnostic);
+    console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application?.snapshot().appearance.language ?? language), message), diagnostic);
     application?.log(message, "warning", diagnostic);
   });
   await app.whenReady();
