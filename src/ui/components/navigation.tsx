@@ -3,15 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { ICON_CROP } from "../../config/settings/application-icons";
-import { cropGeometry } from "../../config/settings/icon-crop";
-import type { RegisteredGif } from "../client/application-icon";
+import { useLayoutEffect, useRef } from "react";
+import type { RegisteredGif } from "../client/icons/preview";
 import { PAGES, LOG_PAGE } from "../../config/ui/navigation";
 import type { Page } from "../../config/ui/navigation";
 import { iconUrl } from "../../config/ui/assets";
 import { BADGE_LIMIT } from "../../config/ui/logs";
 import type { Message } from "../../config/shared/messages/types";
+import { AnimatedLogo } from "./icons/animated-logo";
 import { GlobalSearch } from "./search";
 
 type Props = {
@@ -25,18 +24,6 @@ type Props = {
   quit: () => void;
   quitting: boolean;
 };
-
-function AnimatedLogo({ animation, fallback }: {
-  animation: RegisteredGif;
-  fallback: string
-}) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return (<img className="nav-logo-image" src={fallback} alt="" aria-hidden="true" />);
-  const { width, height } = cropGeometry(animation.metadata, animation.crop);
-  const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
-  const style = { width: percent(width), height: percent(height), left: percent(ICON_CROP.size / 2 + animation.crop.offsetX), top: percent(ICON_CROP.size / 2 + animation.crop.offsetY), transform: `translate(-50%, -50%) rotate(${animation.crop.rotation}deg)` };
-  return (<span className="nav-logo-image nav-logo-animation" aria-hidden="true"><img src={animation.url} alt="" style={style} onError={() => setFailed(true)} /></span>);
-}
 
 export function Sidebar({ product, logo, animation, page, unread, text, navigate, quit, quitting }: Props) {
   const nav = useRef<HTMLElement>(null);

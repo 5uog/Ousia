@@ -7,7 +7,7 @@ import { CONTRACT_VERSION } from "./channels";
 import type { Operation, Request } from "./contract";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import { isAppearance } from "../settings/appearance";
-import { GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icons";
+import { GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/icon-validation";
 import { isPage } from "../ui/navigation";
 

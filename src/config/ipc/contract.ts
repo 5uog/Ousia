@@ -4,7 +4,7 @@
  */
 
 import type { CONTRACT_VERSION, IPC } from "./channels";
-import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead } from "../settings/application-icons";
+import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead } from "../settings/application-icon";
 import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
 import type { Page } from "../ui/navigation";

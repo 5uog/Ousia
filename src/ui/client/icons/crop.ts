@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ICON_CROP } from "../../config/settings/application-icons";
-import type { Crop } from "../../config/settings/application-icons";
-import { constrainCrop, cropGeometry } from "../../config/settings/icon-crop";
+import { ICON_CROP } from "../../../config/settings/application-icon";
+import type { Crop } from "../../../config/settings/application-icon";
+import { constrainCrop, cropGeometry } from "../../../config/settings/icon-crop";
 
 export function drawIconCrop(canvas: HTMLCanvasElement, bitmap: ImageBitmap | null, crop: Crop): boolean {
   const context = canvas.getContext("2d", { alpha: true });

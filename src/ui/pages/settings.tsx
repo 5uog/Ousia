@@ -7,9 +7,9 @@ import { LANGUAGES, SPLASH_DURATION, THEMES } from "../../config/settings/appear
 import type { Appearance } from "../../config/settings/appearance";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
-import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icons";
-import type { IconAsset } from "../client/application-icon";
-import { ApplicationIcon } from "../components/application-icon";
+import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icon";
+import type { IconAsset } from "../client/icons/preview";
+import { ApplicationIcon } from "../components/icons/editor";
 
 type Props = {
   appearance: Readonly<Appearance>;

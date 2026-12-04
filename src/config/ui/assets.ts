@@ -13,3 +13,5 @@ export const LOGO_URL = `../${files.brand}`;
 export function iconUrl(icon: Icon): string {
   return `../${files.assets}/${assets[icon]}.svg`;
 }
+
+export const ICON_EDITOR_PREVIEW_SIZE_PROPERTY = "--application-icon-preview-size";

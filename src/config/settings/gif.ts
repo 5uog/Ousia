@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ICON_CROP } from "./application-icons";
+import { GIF_SIGNATURE_LENGTH, ICON_CROP } from "./application-icon";
 
-import type { GifMetadata } from "./application-icons";
+import type { GifMetadata } from "./application-icon";
 
 export function isGif(bytes: Uint8Array): boolean {
-  return bytes.length >= 6 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38 && (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61;
+  return bytes.length >= GIF_SIGNATURE_LENGTH && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38 && (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61;
 }
 
 export function inspectGif(bytes: Uint8Array): GifMetadata | null {

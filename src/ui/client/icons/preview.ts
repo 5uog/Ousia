@@ -4,9 +4,9 @@
  */
 
 import { useEffect, useState } from "react";
-import { GIF_MIME, GIF_TRANSFER_CHUNK_BYTES, PNG_DATA_URL_PREFIX, PNG_MIME } from "../../config/settings/application-icons";
-import type { Crop, GifMetadata, IconCommand } from "../../config/settings/application-icons";
-import { desktop, reportClientFailure } from "./transport";
+import { GIF_MIME, GIF_TRANSFER_CHUNK_BYTES, PNG_DATA_URL_PREFIX, PNG_MIME } from "../../../config/settings/application-icon";
+import type { Crop, GifMetadata, IconCommand } from "../../../config/settings/application-icon";
+import { desktop, reportClientFailure } from "../transport";
 
 export type RegisteredGif = Readonly<{
   file: File;

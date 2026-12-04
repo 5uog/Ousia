@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ICON_CROP } from "./application-icons";
-import type { Crop } from "./application-icons";
+import { ICON_CROP } from "./application-icon";
+import type { Crop } from "./application-icon";
 import { exactRecord } from "../shared/validation";
 
 type ImageDimensions = Readonly<{

@@ -4,10 +4,10 @@
  */
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { DEFAULT_ICON } from "../../config/settings/application-icons";
-import type { IconCommand } from "../../config/settings/application-icons";
+import { DEFAULT_ICON } from "../../config/settings/application-icon";
+import type { IconCommand } from "../../config/settings/application-icon";
 import { LOGO_URL } from "../../config/ui/assets";
-import { sendApplicationIcon, useApplicationIconPreview } from "../client/application-icon";
+import { sendApplicationIcon, useApplicationIconPreview } from "../client/icons/preview";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";

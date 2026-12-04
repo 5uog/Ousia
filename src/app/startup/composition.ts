@@ -5,7 +5,7 @@
 
 import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
-import type { IconCommand, IconSnapshot } from "../../config/settings/application-icons";
+import type { IconCommand, IconSnapshot } from "../../config/settings/application-icon";
 import { createApplicationIcons } from "../lifecycle/application-icons";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
