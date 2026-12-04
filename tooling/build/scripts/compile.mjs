@@ -8,7 +8,7 @@ import "../../messages/src/cli-language.mjs";
 import { copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ICON } from "../config/packaging.mjs";
-import { BUILD_PATHS } from "../config/paths.mjs";
+import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { createDocuments } from "../src/documents.mjs";
@@ -19,14 +19,17 @@ const preload = requirePath(BUILD_PATHS.preload);
 const splashPreload = requirePath(BUILD_PATHS.splashPreload);
 const files = readJson(BUILD_PATHS.desktopFiles);
 runRepositoryCommand("typecheck", true);
+
 const { build } = await import("esbuild");
 const { build: buildRenderer } = await import("vite");
 const outdir = absolute(BUILD_PATHS.appOutput);
 const input = absolute(BUILD_PATHS.rendererInput);
+
 for (const directory of [outdir, input]) {
-  rmSync(directory, { recursive: true, force: true });
+  rmSync(directory, BUILD_DIRECTORY_REMOVAL);
   mkdirSync(directory, { recursive: true });
 }
+
 for (const [entry, name] of [
   [main, files.main],
   [preload, files.preload],
@@ -43,16 +46,20 @@ for (const [entry, name] of [
     sourcemap: true
   });
 }
+
 for (const [file, markup] of Object.entries(await createDocuments())) {
   const target = join(input, file);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, markup, "utf8");
 }
+
 cpSync(requirePath(BUILD_PATHS.styles), dirname(join(input, files.theme)), { recursive: true });
 for (const stem of Object.values(readJson(BUILD_PATHS.assetManifest))) requirePath(`${BUILD_PATHS.assets}/${stem}.svg`);
 cpSync(requirePath(BUILD_PATHS.assets), join(input, files.assets), { recursive: true });
 copyFileSync(requirePath(ICON), join(input, files.brand));
+
 await buildRenderer({ configFile: requirePath("vite.config.ts") });
+
 cpSync(join(input, files.assets), join(outdir, files.assets), { recursive: true });
 copyFileSync(join(input, files.brand), join(outdir, files.brand));
 for (const file of [files.html, files.splash, files.splashPreload]) requirePath(`${BUILD_PATHS.appOutput}/${file}`);

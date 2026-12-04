@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
-import { BUILD_PATHS } from "../config/paths.mjs";
+import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { distribution } from "../src/distribution.mjs";
 import { builderArguments } from "../src/nsis.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
@@ -23,6 +23,7 @@ const target = distribution();
 const { main } = readJson(MANIFEST_PATH);
 if (typeof main !== "string" || !main.startsWith(`${BUILD_PATHS.appOutput}/`)) throw new Error(messages.errorText("tooling.requirement", "package.json main"));
 requirePath(main);
+
 const builderPath = findPackageJSON("electron-builder", import.meta.url);
 assert.ok(builderPath);
 const builder = JSON.parse(readFileSync(builderPath, "utf8"));
@@ -30,16 +31,20 @@ assert.equal(builder.name, "electron-builder");
 const bin = typeof builder.bin === "string" ? builder.bin : builder.bin?.[builder.name];
 if (typeof bin !== "string") throw new Error(messages.errorText("tooling.requirement", "electron-builder bin"));
 const executable = requirePath(join(dirname(builderPath), bin));
+
 const path = absolute(BUILD_PATHS.builderConfiguration);
 mkdirSync(dirname(path), { recursive: true });
 writeFileSync(path, `${JSON.stringify(target.configuration, null, 2)}\n`);
+
 rmSync(absolute(BUILD_PATHS.distributionReport), { force: true });
 for (const file of target.installers) rmSync(absolute(file), { force: true });
-rmSync(absolute(target.directory), { recursive: true, force: true });
+rmSync(absolute(target.directory), BUILD_DIRECTORY_REMOVAL);
+
 run(process.execPath, builderArguments(executable, ["--projectDir", PROJECT_ROOT, "--config", path, ...target.args]));
 
 const manifest = readJson(MANIFEST_PATH);
 const files = [];
+
 for (const file of [...target.installers, target.executable, join(target.resources, "app.asar"), target.worker]) {
   const path = requirePath(file);
   const stats = statSync(path);
@@ -48,4 +53,5 @@ for (const file of [...target.installers, target.executable, join(target.resourc
   for await (const chunk of createReadStream(path)) hash.update(chunk);
   files.push({ file, size: stats.size, sha256: hash.digest("hex") });
 }
+
 writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify({ version: manifest.version, platform: target.platform, arch: target.arch, files }, null, 2)}\n`);

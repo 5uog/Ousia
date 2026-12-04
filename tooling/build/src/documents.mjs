@@ -8,7 +8,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { createRequire } from "node:module";
 import { build } from "esbuild";
 import { format, resolveConfig } from "prettier";
-import { BUILD_PATHS } from "../config/paths.mjs";
+import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { PRODUCT_NAME, readJson } from "../../repository/src/manifest.mjs";
 import { temporaryDirectory } from "../../repository/src/temporary.mjs";
@@ -45,6 +45,6 @@ export async function createDocuments() {
     return Object.fromEntries(entries);
   } finally {
     delete require.cache[output];
-    rmSync(directory, { recursive: true, force: true });
+    rmSync(directory, BUILD_DIRECTORY_REMOVAL);
   }
 }

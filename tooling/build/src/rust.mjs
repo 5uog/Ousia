@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
+import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
@@ -40,8 +40,10 @@ export function buildCompatibility() {
 export function buildWorker() {
   const source = buildNative(WORKER_LAYOUT.executable);
   const directory = absolute(BUILD_PATHS.workerOutput);
-  rmSync(directory, { recursive: true, force: true });
+
+  rmSync(directory, BUILD_DIRECTORY_REMOVAL);
   mkdirSync(directory, { recursive: true });
+
   const destination = join(directory, `${WORKER_LAYOUT.executable}${process.platform === "win32" ? ".exe" : ""}`);
   copyFileSync(source, destination);
   return destination;
