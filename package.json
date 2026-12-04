@@ -4,6 +4,7 @@
   "productName": "Ousia",
   "desktopName": "io.ousia.desktop",
   "description": "Local personal wealth simulation desktop application",
+  "author": "Kento Konishi",
   "private": true,
   "main": "build-artifacts/app/main.cjs",
   "packageManager": "npm@11.17.0",
