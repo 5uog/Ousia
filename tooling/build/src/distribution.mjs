@@ -15,8 +15,8 @@ export function distribution(platform = process.platform, arch = process.arch) {
   if (!spec || !Object.hasOwn(spec.rustTargets, arch)) throw new Error(messages.errorText("tooling.build.unsupported_target", platform, arch));
   const manifest = readJson(MANIFEST_PATH);
   const output = BUILD_CONFIG.directories.output;
-  const artifactName = BUILD_CONFIG[spec.key].artifactName;
-  const installers = spec.targets.map(({ extension }) => join(output, artifactName.replace("${version}", manifest.version).replace("${arch}", arch).replace("${ext}", extension)));
+  const artifactName = BUILD_CONFIG[spec.key].artifactName.replace("${arch}", arch);
+  const installers = spec.targets.map(({ extension }) => join(output, artifactName.replace("${version}", manifest.version).replace("${ext}", extension)));
   const suffix = arch === "x64" ? "" : `-${arch}`;
   const directory = join(output, platform === "darwin" ? `mac${suffix}` : `${spec.key}${suffix}-unpacked`);
   const bundle = join(directory, `${PRODUCT_NAME}.app`, "Contents");
@@ -28,7 +28,7 @@ export function distribution(platform = process.platform, arch = process.arch) {
   }));
   const configuration = {
     ...BUILD_CONFIG,
-    [spec.key]: { ...BUILD_CONFIG[spec.key], target: targets }
+    [spec.key]: { ...BUILD_CONFIG[spec.key], target: targets, artifactName }
   };
   return {
     platform,

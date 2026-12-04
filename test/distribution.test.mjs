@@ -17,6 +17,7 @@ test("Windows x64 distribution includes both installer formats", () => {
   const target = distribution("win32", "x64");
   assert.deepEqual(target.args, ["--win", "--x64", "--publish", "never"]);
   assert.deepEqual(target.installers, [join("dist", `${PRODUCT_NAME}-${version}-Windows-x64.exe`), join("dist", `${PRODUCT_NAME}-${version}-Windows-x64.msi`)]);
+  assert.equal(target.configuration.win.artifactName, `${PRODUCT_NAME}-\${version}-Windows-x64.\${ext}`);
   assert.equal(target.resources, join("dist", "win-unpacked", "resources"));
   assert.equal(target.rustTarget, "x86_64-pc-windows-msvc");
 });
@@ -35,6 +36,7 @@ test("macOS distributions select native architecture and bundle resources", () =
         arch: [arch]
       }
     ]);
+    assert.equal(target.configuration.mac.artifactName, `${PRODUCT_NAME}-\${version}-macOS-${arch}.\${ext}`);
     assert.equal(target.resources, join("dist", directory, `${PRODUCT_NAME}.app`, "Contents", "Resources"));
     assert.equal(target.rustTarget, rustTarget);
   }
@@ -53,6 +55,7 @@ test("Linux distributions select AppImage and native Rust targets", () => {
         arch: [arch]
       }
     ]);
+    assert.equal(target.configuration.linux.artifactName, `${PRODUCT_NAME}-\${version}-Linux-${arch}.\${ext}`);
     assert.equal(target.resources, join("dist", directory, "resources"));
     assert.equal(target.rustTarget, rustTarget);
   }
