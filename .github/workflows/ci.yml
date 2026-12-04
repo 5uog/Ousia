@@ -64,3 +64,11 @@ jobs:
       - name: Verify packaged Linux runtime dependencies
         if: runner.os == 'Linux' && hashFiles('src/ui/shell/document.tsx') != ''
         run: xvfb-run -a npm run test:compatibility -- --packaged
+
+      - name: Preserve quality gate diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: quality-gate-logs-${{ matrix.os }}
+          path: quality-gate-logs/
+          if-no-files-found: ignore
