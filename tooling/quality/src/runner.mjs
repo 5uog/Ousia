@@ -6,7 +6,7 @@
 import { existsSync, openSync, closeSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { absolute } from "../../repository/src/paths.mjs";
-import { executeCommand, CommandLaunchError } from "../../repository/src/commands.mjs";
+import { executeCommand, CommandLaunchError, reportRepositoryCommand } from "../../repository/src/commands.mjs";
 import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../repository/config/stage.mjs";
 import { QUALITY_REPORT } from "../config/paths.mjs";
 import { GATES } from "../config/gates.mjs";
@@ -76,7 +76,9 @@ export function runGate(argv, directory) {
 
   saveReport();
 
-  for (const step of GATES[gate]) {
+  for (const step of steps) {
+    if (aggregate) reportRepositoryCommand(step.name);
+
     const result = runStep(step, directory, forwarded, aggregate);
     results.push(result);
     counts[result.status]++;
@@ -87,6 +89,7 @@ export function runGate(argv, directory) {
 
   saveReport(results.length === steps.length);
 
+  console.log();
   console.log(messages.logText("tooling.quality.summary", gate, counts.passed, counts.failed, counts.deferred, counts.total));
   if (gate === "format" && results.length < steps.length) console.log(messages.logText("tooling.format.remaining", steps.length - results.length));
   console.log(messages.logText("tooling.quality.report", report));

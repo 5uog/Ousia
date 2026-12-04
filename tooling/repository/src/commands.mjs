@@ -23,6 +23,12 @@ export function scriptDefinition(name, quality = false) {
   return `node ${DISPATCHER} ${name}`;
 }
 
+export function reportRepositoryCommand(name) {
+  const manifest = readJson(MANIFEST_PATH);
+  const definition = manifest.scripts[name] ?? scriptDefinition(name);
+  console.log(messages.logText("tooling.command.header", manifest.name, manifest.version, name, definition));
+}
+
 function cliPath(name) {
   const { devDependencies } = readJson(MANIFEST_PATH);
   if (!Object.hasOwn(devDependencies, name)) throw new Error(messages.errorText("tooling.invalid", name));
@@ -59,6 +65,7 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
 
     if (command === "script") {
       const [nested, ...rest] = args;
+      reportRepositoryCommand(nested);
       const status = executeCommand(nested, rest, options, skipDependencyCheck, onCommand, [...ancestors, name]);
       if (status !== 0) return status;
       continue;
@@ -79,6 +86,8 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
 }
 
 export function runRepositoryCommand(name, quality = false) {
+  reportRepositoryCommand(name);
+
   if (quality) {
     const result = spawnCommand(process.execPath, [gateRunner, name]);
     if (result.error || result.status === null) throw new CommandLaunchError(name, result);
