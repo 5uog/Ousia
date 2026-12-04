@@ -3,14 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { PNG_TO_SVG_PROFILE } from "../config/profile.mjs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../../messages/src/catalog.cjs");
 
 function formatNumber(value) {
-  const normalized = Math.abs(value) < 0.0000005 ? 0 : value;
-  return normalized.toFixed(5).replace(/\.0+$/u, "").replace(/(\.\d*?)0+$/u, "$1");
+  const normalized = Math.abs(value) < PNG_TO_SVG_PROFILE.coordinateZeroTolerance ? 0 : value;
+  return normalized.toFixed(PNG_TO_SVG_PROFILE.coordinatePrecision).replace(/\.0+$/u, "").replace(/(\.\d*?)0+$/u, "$1");
 }
 
 function boundsOf(loops) {

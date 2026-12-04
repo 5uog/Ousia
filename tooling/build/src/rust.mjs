@@ -17,7 +17,7 @@ export function cargoMetadata(options = []) {
   const result = run(cargoCommand(), ["metadata", "--locked", "--format-version", "1", "--manifest-path", requirePath(BUILD_PATHS.native), ...options], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
-    maxBuffer: 16 * 1024 * 1024
+    maxBuffer: WORKER_LAYOUT.metadataMaxBufferBytes
   });
   return JSON.parse(result.stdout);
 }
