@@ -95,7 +95,9 @@ function fixture(t) {
     const result = spawnSync(process.execPath, [runner, ...args], { cwd: directory, env: environment, encoding: "utf8" });
 
     assert.ifError(result.error);
-    assert.doesNotMatch(result.stdout + result.stderr, new RegExp(`${outputMarker}|${errorMarker}|Error:|\\n\\s+at `));
+
+    const hidden = args[0] === "format" ? errorMarker : `${outputMarker}|${errorMarker}`;
+    assert.doesNotMatch(result.stdout + result.stderr, new RegExp(`${hidden}|Error:|\\n\\s+at `));
 
     const root = join(directory, QUALITY_LOG_PATH);
     const entries = readdirSync(root).sort();
@@ -187,7 +189,8 @@ test("format executes all six formatters in order and records incomplete runs", 
   assert.deepEqual(report.results.map(({ name }) => name), names);
   assert.deepEqual(report.remaining, []);
 
-  for (const name of names) assert.ok(success.result.stdout.includes(`PASS ${name}\n`));
+  for (const name of names) assert.ok(success.result.stdout.includes(` ${name}\n> `));
+  for (const name of names.slice(1)) assert.ok(success.result.stdout.includes(`${outputMarker} ${name}`));
   for (const entry of report.results.slice(1)) assert.ok(readFileSync(entry.log, "utf8").includes(outputMarker));
 
   commands["format:json"] = [
@@ -204,4 +207,5 @@ test("format executes all six formatters in order and records incomplete runs", 
   assert.deepEqual(incomplete.remaining, names.slice(4));
   assert.equal(incomplete.results.at(-1).exitCode, 7);
   assert.ok(readFileSync(incomplete.results.at(-1).log, "utf8").includes(errorMarker));
+  assert.ok(!failure.result.stdout.includes(`${outputMarker}x`));
 });
