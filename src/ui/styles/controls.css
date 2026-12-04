@@ -19,20 +19,7 @@
 }
 
 .settings-section-title {
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: 12px;
   margin-bottom: 16px;
-}
-
-.settings-section-title > span {
-  padding-top: 3px;
-  color: var(--mono-muted);
-  font:
-    600 10px/1 ui-monospace,
-    SFMono-Regular,
-    Consolas,
-    monospace;
 }
 
 input[type="checkbox"] {

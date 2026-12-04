@@ -55,7 +55,7 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
     }
   }
   return (<section className="settings-section">
-    <div className="settings-section-title"><span>{String(3).padStart(2, "0")}</span><div><h3 className="contextual-help-anchor">{text({ id: "ui.storage.location" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.storage.preserve" })} /></h3></div></div>
+    <div className="settings-section-title"><h3 className="contextual-help-anchor">{text({ id: "ui.storage.location" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.storage.preserve" })} /></h3></div>
     <div className="field"><div className="field-action-row"><input type="text" readOnly aria-label={text({ id: "ui.storage.location" })} value={root ?? text({ id: "ui.loading" })} /><button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button></div></div>
     {error && (<p role="alert">{text(error)}</p>)}
   </section>);
@@ -66,7 +66,7 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
       <section className="settings-section">
-        <div className="settings-section-title"><span>{String(1).padStart(2, "0")}</span><div><h3>{text({ id: "ui.appearance" })}</h3></div></div>
+        <div className="settings-section-title"><h3>{text({ id: "ui.appearance" })}</h3></div>
         <div className="appearance-fields">
           <div className="appearance-general">
             <label className="field"><span>{text({ id: "ui.language" })}</span>
@@ -123,7 +123,7 @@ export function Settings({ appearance, icon, iconPreview, changeIcon, text, chan
         <ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />
       </section>
       <section className="settings-section">
-        <div className="settings-section-title"><span>{String(2).padStart(2, "0")}</span><div><h3>{text({ id: "ui.debug" })}</h3></div></div>
+        <div className="settings-section-title"><h3>{text({ id: "ui.debug" })}</h3></div>
         <div className="field-grid"><div className="field"><button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button></div></div>
       </section>
       <StorageSettings text={text} busy={busy} />
