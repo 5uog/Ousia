@@ -7,7 +7,7 @@ import "../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { CURRENT_STAGE } from "../../repository/config/stage.mjs";
+import { CURRENT_STAGE, STAGES } from "../../repository/config/stage.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson, PRODUCT_NAME } from "../../repository/src/manifest.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
@@ -71,7 +71,7 @@ for (const { key } of Object.values(DISTRIBUTION_PLATFORMS)) {
   assert.equal(BUILD_CONFIG[key].icon, ICON);
   assert.ok(BUILD_CONFIG[key].artifactName.includes("${arch}"));
 }
-if (existsSync(absolute(BUILD_PATHS.main)) || CURRENT_STAGE >= 4) {
+if (existsSync(absolute(BUILD_PATHS.main)) || CURRENT_STAGE >= STAGES.desktop) {
   for (const path of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.splashPreload, BUILD_PATHS.renderer, BUILD_PATHS.splashRenderer, BUILD_PATHS.document, BUILD_PATHS.styles, BUILD_PATHS.desktopFiles, BUILD_PATHS.assetManifest]) requirePath(path);
   const assets = readJson(BUILD_PATHS.assetManifest);
   const files = readJson(BUILD_PATHS.desktopFiles);
@@ -80,5 +80,5 @@ if (existsSync(absolute(BUILD_PATHS.main)) || CURRENT_STAGE >= 4) {
 } else {
   pending(messages.logText("tooling.pending.desktop", BUILD_PATHS.main));
 }
-if (CURRENT_STAGE >= 2) requirePath(BUILD_PATHS.native);
+if (CURRENT_STAGE >= STAGES.native) requirePath(BUILD_PATHS.native);
 verified("tooling.verify.build");

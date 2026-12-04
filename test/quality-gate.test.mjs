@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { PROJECT_ROOT } from "../tooling/repository/config/paths.mjs";
+import { STAGES, STAGE_NUMBER_WIDTH } from "../tooling/repository/config/stage.mjs";
 import { GATES } from "../tooling/quality/config/gates.mjs";
 import languageConfig from "../tooling/messages/config/language.cjs";
 
@@ -141,7 +142,7 @@ test("quality execution captures both streams and preserves every configured gat
   assert.equal(missing.result.status, 1);
   assert.ok(readFileSync(join(missing.latest, "test-calculation.log"), "utf8").includes("test/calculation.test.mjs"));
 
-  write("tooling/repository/config/stage.mjs", "export const CURRENT_STAGE = 6;\n");
+  write("tooling/repository/config/stage.mjs", `export const STAGES = ${JSON.stringify(STAGES)};\nexport const STAGE_NUMBER_WIDTH = ${STAGE_NUMBER_WIDTH};\nexport const CURRENT_STAGE = ${STAGES.jobs - 1};\n`);
   const deferred = run(["test:calculation"]);
   const deferredReport = JSON.parse(readFileSync(join(deferred.latest, "summary.json"), "utf8"));
 

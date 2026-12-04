@@ -3,19 +3,20 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { STAGES } from "../../repository/config/stage.mjs";
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
 
-const step = (name, target = null, requiredFrom = 3) => Object.freeze({ name, target, requiredFrom });
+const step = (name, target = null, requiredFrom = STAGES.tooling) => Object.freeze({ name, target, requiredFrom });
 
-const css = [step("lint:css:style", BUILD_PATHS.styles, 4), step("lint:css:structure", BUILD_PATHS.styles, 4)];
-const lint = [step("lint:js"), ...css, step("lint:html", BUILD_PATHS.document, 4), step("lint:md"), step("lint:spell"), step("typecheck"), step("lint:rust", BUILD_PATHS.native, 2)];
+const css = [step("lint:css:style", BUILD_PATHS.styles, STAGES.desktop), step("lint:css:structure", BUILD_PATHS.styles, STAGES.desktop)];
+const lint = [step("lint:js"), ...css, step("lint:html", BUILD_PATHS.document, STAGES.desktop), step("lint:md"), step("lint:spell"), step("typecheck"), step("lint:rust", BUILD_PATHS.native, STAGES.native)];
 
-const verify = [step("verify:package"), step("verify:dependencies"), step("verify:repository"), step("verify:architecture"), step("verify:messages"), step("verify:cargo", BUILD_PATHS.native, 2), step("verify:assets:svg", BUILD_PATHS.assetManifest, 4), step("build:verify"), step("export:verify"), step("test:calculation", "test/calculation.test.mjs", 7)];
+const verify = [step("verify:package"), step("verify:dependencies"), step("verify:repository"), step("verify:architecture"), step("verify:messages"), step("verify:cargo", BUILD_PATHS.native, STAGES.native), step("verify:assets:svg", BUILD_PATHS.assetManifest, STAGES.desktop), step("build:verify"), step("export:verify"), step("test:calculation", "test/calculation.test.mjs", STAGES.jobs)];
 
-const format = [step("format:line-endings:check"), step("format:prettier:check"), step("format:json:check"), step("format:js:check"), step("format:rust:check", BUILD_PATHS.native, 2)];
+const format = [step("format:line-endings:check"), step("format:prettier:check"), step("format:json:check"), step("format:js:check"), step("format:rust:check", BUILD_PATHS.native, STAGES.native)];
 
 const preflight = step("deps:check");
-const formatWrite = [step("format:line-endings"), step("format:prettier"), step("format:json"), step("format:js"), step("format:css", BUILD_PATHS.styles, 4), step("format:rust", BUILD_PATHS.native, 2)];
+const formatWrite = [step("format:line-endings"), step("format:prettier"), step("format:json"), step("format:js"), step("format:css", BUILD_PATHS.styles, STAGES.desktop), step("format:rust", BUILD_PATHS.native, STAGES.native)];
 
 const check = [...format, ...lint, ...verify, step("security:audit")];
 const standalone = [...check, ...formatWrite, preflight, step("security:audit:prod"), step("test:compatibility"), step("verify:licenses")];

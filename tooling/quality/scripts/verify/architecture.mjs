@@ -16,7 +16,7 @@ import { pending, verified } from "../../../messages/src/report.mjs";
 import { PUBLIC_ENTRY, SOURCE_PATTERN, SOURCE_NAME_PATTERN, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/policy.mjs";
 import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
-import { CURRENT_STAGE } from "../../../repository/config/stage.mjs";
+import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/files.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { commandEntrypoints } from "../../../repository/src/commands.mjs";
@@ -164,7 +164,7 @@ for (const [name, expected] of Object.entries(CANONICAL_DEFINITIONS)) {
   assert.deepEqual(definitions.get(name), [expected], name);
 }
 
-if (CURRENT_STAGE < 4) {
+if (CURRENT_STAGE < STAGES.desktop) {
   pending(messages.logText("tooling.pending.architecture"));
 } else {
   function verifyLayout(directory) {

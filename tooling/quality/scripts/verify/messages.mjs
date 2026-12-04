@@ -11,7 +11,7 @@ import messages from "../../../messages/src/catalog.cjs";
 import { PRODUCT_NAME, readJson } from "../../../repository/src/manifest.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { absolute } from "../../../repository/src/paths.mjs";
-import { CURRENT_STAGE } from "../../../repository/config/stage.mjs";
+import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/files.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
 import { DIAGNOSTIC_POLICY, SOURCE_PATTERN } from "../../config/policy.mjs";
@@ -101,7 +101,7 @@ for (const file of collectFiles(["tooling"], (path) => SOURCE_PATTERN.test(path)
   inspect(source);
 }
 
-if (CURRENT_STAGE < 4) pending(messages.logText("tooling.pending.messages"));
+if (CURRENT_STAGE < STAGES.desktop) pending(messages.logText("tooling.pending.messages"));
 else {
   const catalogs = collectFiles(["src/config"], (file) => /-(?:en|ja)\.json$/u.test(file));
   const ids = new Set();
