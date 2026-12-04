@@ -189,6 +189,13 @@
   font-size: 11px;
 }
 
+.calculation-empty-plot {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  border-block: 1px solid var(--chrome-divider);
+}
+
 .calculation-metric-primary {
   grid-column: 1 / -1;
 }
@@ -378,8 +385,11 @@
 }
 
 @container workspace (max-width: 760px) {
-  .calculation-layout,
-    .calculation-right {
+  .calculation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calculation-right {
     border-inline-start: 0;
     border-block-start: 1px solid var(--settings-glass-edge);
   }

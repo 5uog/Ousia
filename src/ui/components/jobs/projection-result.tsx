@@ -18,6 +18,19 @@ export function formatDecimal(value: string, language: Language): string {
   const number = new Intl.NumberFormat(language).format(BigInt(whole));
   return `${value.startsWith("-") ? "−" : ""}${number}${fraction === undefined ? "" : `.${fraction}`}`;
 }
+export function EmptyProjectionResult({ loading, text }: {
+  loading: boolean;
+  text: Props["text"]
+}) {
+  return (<>
+    <dl className="calculation-metrics">
+      <div className="calculation-metric calculation-metric-primary"><dt>{text({ id: "ui.jobs.final_balance" })}</dt><dd>{"—"}</dd></div>
+      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.principal" })}</dt><dd>{"—"}</dd></div>
+      <div className="calculation-metric"><dt>{text({ id: "ui.jobs.gain" })}</dt><dd>{"—"}</dd></div>
+    </dl>
+    <div className="calculation-empty-plot"><p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p></div>
+  </>);
+}
 export function ProjectionResult({ input, result, language, text }: Props) {
   const final = result.points.at(-1);
   if (!final) return null;

@@ -11,6 +11,7 @@ import type { Language } from "../../config/settings/appearance";
 import type { Message } from "../../config/shared/messages/types";
 import { desktop } from "../client/transport";
 import { ProjectionForm } from "../components/jobs/projection-form";
+import { EmptyProjectionResult } from "../components/jobs/projection-result";
 import { JobResult } from "../components/jobs/result";
 import { JobHistory } from "../components/jobs/history";
 
@@ -122,7 +123,7 @@ export function JobsPage({ revision, language, text }: {
           {selected ? <JobResult key={selected.id} job={selected} cancelling={cancelling.includes(selected.id)} cancel={(id) => void cancel(id)} reuse={(input) => {
             setRestored((current) => ({ revision: (current?.revision ?? 0) + 1, input }));
             setError(null);
-          }} language={language} text={text} /> : <p className="calculation-empty" role="status">{text({ id: loading ? "ui.loading" : "ui.jobs.no_result" })}</p>}
+          }} language={language} text={text} /> : <EmptyProjectionResult loading={loading} text={text} />}
         </section>
       </div>
       {loadError && <section className="settings-section calculation-error" role="alert"><p>{text(loadError)}</p><button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button></section>}
