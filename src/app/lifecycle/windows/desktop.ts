@@ -100,7 +100,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const updateVisibility = () => application.setVisible(ready && window.isVisible() && !window.isMinimized());
     window.on("show", updateVisibility);
     window.on("hide", updateVisibility);
-    window.on("minimize", updateVisibility);
+    window.on("minimize", () => {
+      if (!showTaskbar) window.hide();
+      updateVisibility();
+    });
     window.on("restore", updateVisibility);
     protectWindow(window);
     window.webContents.on("render-process-gone", (_event, details) => {
