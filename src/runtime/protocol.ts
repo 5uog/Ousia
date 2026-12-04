@@ -71,5 +71,6 @@ export function decodeEvent(line: string, requestId: string, input: CalculationI
     const value = type === "money" ? { kind: type, currency: first, amount: second } : { kind: type, expectedPrice: first, thirdPeriodVariance: second };
     if (isCalculationResult(value) && matchesCalculationResult(input, value)) return { kind, value };
   }
+
   return invalid();
 }

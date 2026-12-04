@@ -40,6 +40,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     } else if (job.state === "running") {
       try {
         if (result === null) throw error;
+
         store.commitResult(id, result);
         notify();
       } catch (failure) {
@@ -54,6 +55,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
 
     const job = store.next();
     if (!job) return;
+
     const id = job.id;
 
     try {
@@ -76,6 +78,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
         active = null;
         schedule();
       });
+
       active = { id, execution, finished };
     } catch (error) {
       failed(store.get(id), error);
@@ -85,6 +88,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
 
   function schedule() {
     if (closed || scheduled || active) return;
+
     scheduled = true;
     queueMicrotask(() => {
       try {
@@ -135,6 +139,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
 
   function remove(id: string): boolean {
     if (active?.id === id) throw new ApplicationFailure({ id: "error.job.state" });
+
     try {
       return store.remove(id);
     } finally {

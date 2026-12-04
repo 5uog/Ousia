@@ -41,6 +41,7 @@ export function createRuntime(executable: string) {
 
     const cancel = () => {
       if (finished || cancelled) return;
+
       cancelled = true;
       child.kill();
     };
@@ -58,6 +59,7 @@ export function createRuntime(executable: string) {
 
       child.stdout.on("data", (chunk: string) => {
         if (cancelled || failure) return;
+
         try {
           buffer += chunk;
           let newline = buffer.indexOf("\n");
@@ -80,6 +82,7 @@ export function createRuntime(executable: string) {
               previous = event.value;
               progress(event.value);
             }
+
             newline = buffer.indexOf("\n");
           }
           if (Buffer.byteLength(buffer) >= WORKER.maxFrameBytes) throw new ApplicationFailure({ id: "error.runtime.protocol" });
@@ -91,6 +94,7 @@ export function createRuntime(executable: string) {
       child.once("close", (code) => {
         finished = true;
         active.delete(cancel);
+
         if (cancelled) reject(new ApplicationFailure({ id: "error.runtime.cancelled" }));
         else if (failure) reject(failure);
         else if (code !== 0) reject(new ApplicationFailure({ id: "error.runtime.process" }));
@@ -99,6 +103,7 @@ export function createRuntime(executable: string) {
       });
       child.stdin.end(encodeRequest(id, input), "utf8");
     });
+
     active.set(cancel, promise);
     return { requestId: id, promise, cancel };
   }

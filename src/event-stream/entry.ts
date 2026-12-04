@@ -20,6 +20,7 @@ function matchesEntry(entry: LogEntry, message: Message<LogId | ErrorId>, level:
 
 function diagnosticPart(previous: string | undefined, diagnostic: LogDiagnostic, level: Level): DiagnosticPart {
   if (typeof diagnostic !== "string") return { text: diagnostic.chunk, level };
+
   const separator = previous && !previous.endsWith("\n") && !diagnostic.startsWith("\n") ? "\n" : "";
   return { text: separator + diagnostic, level };
 }
@@ -34,6 +35,7 @@ export function updateEntry(previous: LogEntry | undefined, message: Message<Log
     const removed = parts.shift();
     if (removed) length -= removed.text.length;
   }
+
   const first = parts[0];
   if (length > DIAGNOSTIC_LIMIT && first) parts[0] = { ...first, text: first.text.slice(-DIAGNOSTIC_LIMIT) };
 
