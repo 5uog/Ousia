@@ -41,5 +41,10 @@
   "error.runtime.overflow": "The accounting representation overflowed.",
   "error.runtime.currency_mismatch": "Amounts in different currencies cannot be added.",
   "error.runtime.non_finite": "The numerical result is not finite.",
-  "error.runtime.reference_mismatch": "The numerical reference calculation failed."
+  "error.runtime.reference_mismatch": "The numerical reference calculation failed.",
+  "error.job.state": "The calculation job state or transition is invalid.",
+  "error.job.output": "The calculation artifact is unavailable or failed integrity verification.",
+  "error.job.interrupted": "The calculation was interrupted before its result was committed.",
+  "error.job.relocation": "File storage cannot be relocated while calculations are pending.",
+  "error.job.engine": "The calculation worker differs from the recorded input manifest."
 }

@@ -10,6 +10,8 @@ import { createSettings } from "./settings/values";
 import { createIconSettings } from "./settings/icons";
 import { createCatalog } from "./files/catalog";
 import { relocateFiles } from "./files/relocation";
+import { createJobStore } from "./jobs/store";
+import { ApplicationFailure } from "../config/shared/messages/failure";
 import { invalidFile, layout } from "./files/filesystem";
 
 export function openStorage(directory: string, options: {
@@ -22,10 +24,12 @@ export function openStorage(directory: string, options: {
     if (configured !== undefined && typeof configured !== "string") invalidFile();
     let root = layout(configured ?? join(directory, STORAGE_PATHS.files), configured === undefined);
     const files = createCatalog(database, () => root);
+    const jobs = createJobStore(database, files, () => root);
     let recovered = false;
     function recover() {
       if (recovered) return;
       files.recover();
+      jobs.recover();
       if (configured === undefined) settings.write(SETTING_KEYS.fileRoot, root);
       recovered = true;
     }
@@ -35,9 +39,11 @@ export function openStorage(directory: string, options: {
       settings,
       recover,
       files,
+      jobs,
       icons: createIconSettings(settings, files),
       fileRoot: () => root,
       relocate(selectedParent: string) {
+        if (jobs.active().length) throw new ApplicationFailure({ id: "error.job.relocation" });
         return relocateFiles(files, root, selectedParent, (destination) => {
           settings.write(SETTING_KEYS.fileRoot, destination);
           root = destination;

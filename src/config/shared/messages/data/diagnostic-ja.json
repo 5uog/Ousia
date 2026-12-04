@@ -41,5 +41,10 @@
   "error.runtime.overflow": "会計数値の表現可能範囲を超過しました。",
   "error.runtime.currency_mismatch": "異なる通貨の金額は加算できません。",
   "error.runtime.non_finite": "数値計算の結果が有限値ではありません。",
-  "error.runtime.reference_mismatch": "数理参照計算が不一致となりました。"
+  "error.runtime.reference_mismatch": "数理参照計算が不一致となりました。",
+  "error.job.state": "計算ジョブの状態又は状態遷移が不正です。",
+  "error.job.output": "計算成果物が存在しないか、完全性検証に失敗しました。",
+  "error.job.interrupted": "成果物の確定前に計算が異常終了しました。",
+  "error.job.relocation": "未完了の計算が存在する間はファイル保存先を変更できません。",
+  "error.job.engine": "記録された入力マニフェストと計算ワーカーが一致しません。"
 }

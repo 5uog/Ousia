@@ -23,5 +23,15 @@
   "readReferences": "SELECT role, file_id FROM setting_file_reference WHERE setting_key = ? ORDER BY role",
   "deleteReferences": "DELETE FROM setting_file_reference WHERE setting_key = ?",
   "writeReference": "INSERT INTO setting_file_reference (setting_key, role, file_id) VALUES (?, ?, ?)",
-  "findCommittedFile": "SELECT * FROM file_catalog WHERE kind = ? AND origin = ? AND size_bytes = ? AND sha256 = ? AND state = 'committed' ORDER BY id LIMIT 1"
+  "findCommittedFile": "SELECT * FROM file_catalog WHERE kind = ? AND origin = ? AND size_bytes = ? AND sha256 = ? AND state = 'committed' ORDER BY id LIMIT 1",
+  "insertJob": "INSERT INTO calculation_job (id, manifest, state, created_at, updated_at) VALUES (?, ?, 'queued', ?, ?)",
+  "listJobs": "SELECT j.*, f.sha256 AS artifact_sha256, f.size_bytes AS artifact_size FROM calculation_job j LEFT JOIN file_catalog f ON f.id = j.artifact_id ORDER BY j.created_at DESC, j.rowid DESC",
+  "getJob": "SELECT j.*, f.sha256 AS artifact_sha256, f.size_bytes AS artifact_size FROM calculation_job j LEFT JOIN file_catalog f ON f.id = j.artifact_id WHERE j.id = ?",
+  "nextJob": "SELECT id FROM calculation_job WHERE state = 'queued' ORDER BY created_at, rowid LIMIT 1",
+  "activeJobs": "SELECT id FROM calculation_job WHERE state IN ('queued', 'running', 'cancel_requested') ORDER BY created_at, rowid",
+  "beginJob": "UPDATE calculation_job SET state = 'running', request_id = ?, updated_at = ? WHERE id = ? AND state = 'queued'",
+  "progressJob": "UPDATE calculation_job SET progress = ?, updated_at = ? WHERE id = ? AND state = 'running'",
+  "finishJob": "UPDATE calculation_job SET state = ?, error_id = ?, updated_at = ? WHERE id = ? AND state = ?",
+  "completeJob": "UPDATE calculation_job SET state = 'completed', artifact_id = ?, updated_at = ? WHERE id = ? AND state = 'running'",
+  "jobFiles": "SELECT * FROM file_catalog WHERE kind = ? AND origin = ? AND state = 'committed' ORDER BY id"
 }
