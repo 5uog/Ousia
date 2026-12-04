@@ -22,6 +22,23 @@
   --chrome-blur: blur(28px) saturate(150%);
   --chrome-divider: rgb(255 255 255 / 15%);
 
+  --log-actions-gap: 8px;
+  --log-action-size: 38px;
+  --log-toolbar-gap: 14px;
+  --log-filter-gap: 12px;
+  --log-filter-label-gap: 7px;
+  --log-filter-font-size: 10px;
+  --log-font-size: 12px;
+  --log-line-height: 1.55;
+  --log-empty-padding: 24px;
+  --log-time-width: 74px;
+  --log-status-width: 98px;
+  --log-source-width: 8ch;
+  --log-entry-gap: 10px;
+  --log-entry-padding: 6px 10px;
+  --log-entry-border: 1px;
+  --log-repeat-gap: 4px;
+
   --topbar-height: 76px;
   --sidebar-width: 292px;
 

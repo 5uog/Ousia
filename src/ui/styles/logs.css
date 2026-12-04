@@ -7,16 +7,16 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--log-actions-gap);
 }
 
 .log-icon-action {
   display: inline-flex;
-  flex: 0 0 38px;
+  flex: 0 0 var(--log-action-size);
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: var(--log-action-size);
+  height: var(--log-action-size);
   padding: 0;
 
   border: 0;
@@ -35,23 +35,23 @@
   justify-content: flex-end;
   align-items: center;
   min-width: 0;
-  gap: 14px;
+  gap: var(--log-toolbar-gap);
 }
 
 .log-level-filters {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--log-filter-gap);
 }
 
 .log-filter {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--log-filter-label-gap);
   color: var(--gray-71);
   font:
-    600 10px/1 ui-monospace,
+    600 var(--log-filter-font-size)/1 ui-monospace,
     SFMono-Regular,
     Consolas,
     monospace;
@@ -83,7 +83,7 @@ body[data-active-tab="logs"] .workspace {
   scrollbar-gutter: stable;
   background: var(--mono-translucent-glass);
   font:
-    12px/1.55 ui-monospace,
+    var(--log-font-size)/var(--log-line-height) ui-monospace,
     SFMono-Regular,
     Consolas,
     monospace;
@@ -97,7 +97,7 @@ body[data-active-tab="logs"] .workspace {
   display: grid;
   place-items: center;
   min-height: 100%;
-  padding: 24px;
+  padding: var(--log-empty-padding);
   color: var(--mono-muted);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   text-align: center;
@@ -106,10 +106,10 @@ body[data-active-tab="logs"] .workspace {
 .log-entry {
   display: grid;
   min-width: 0;
-  grid-template-columns: 74px 54px 44px 8ch minmax(0, 1fr);
-  gap: 10px;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--gray-19);
+  grid-template-columns: var(--log-time-width) minmax(var(--log-status-width), max-content) var(--log-source-width) minmax(0, 1fr);
+  gap: var(--log-entry-gap);
+  padding: var(--log-entry-padding);
+  border-bottom: var(--log-entry-border) solid var(--gray-19);
 }
 
 .log-entry:hover {
@@ -121,6 +121,14 @@ body[data-active-tab="logs"] .workspace {
   user-select: none;
 }
 
+.log-status {
+  display: flex;
+  align-items: baseline;
+  gap: var(--log-repeat-gap);
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .log-level {
   font-weight: 700;
   user-select: none;
@@ -128,7 +136,6 @@ body[data-active-tab="logs"] .workspace {
 
 .log-repeat {
   color: var(--gray-8a);
-  text-align: right;
   user-select: none;
 }
 
