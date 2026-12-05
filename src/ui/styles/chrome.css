@@ -646,3 +646,29 @@ h3 {
     min-height: calc(100vh - 28px);
   }
 }
+
+.topbar-title-region:has(.settings-category-select) {
+  gap: var(--settings-field-column-gap);
+}
+
+.topbar-title-region:has(.settings-category-select) > h2 {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-category-select {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: var(--control-height);
+  padding-inline: var(--settings-action-gap);
+  border: var(--settings-group-border-width) solid var(--control-edge);
+  border-radius: var(--control-radius);
+  background: var(--control-raised);
+  color: var(--mono-text);
+}
+
+.settings-category-select option {
+  background: var(--mono-bg);
+  color: var(--mono-text);
+}
