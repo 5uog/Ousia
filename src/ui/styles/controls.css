@@ -797,6 +797,10 @@ select:disabled {
   gap: var(--settings-action-gap);
 }
 
+.settings-paired-actions--label-gap {
+  padding-block-start: calc(var(--help-trigger-size) + var(--field-label-gap));
+}
+
 .confirmation-actions {
   margin-top: var(--settings-field-row-gap);
 }

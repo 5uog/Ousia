@@ -303,6 +303,7 @@
   "ui.log.color.badge-background": "notification badge background",
   "ui.theme.color.badge-foreground": "Notification badge text",
   "ui.log.color.badge-foreground": "notification badge text",
+  "ui.theme.visual.reset": "Reset to default",
   "ui.theme.visual.glassTransparency": "Glass transparency (%)",
   "ui.theme.visual.glassTransparency.help": "Zero makes translucent surfaces opaque; 100 preserves the original transparency.",
   "ui.theme.visual.glassBlur": "Glass blur strength (%)",

@@ -4,6 +4,8 @@
  */
 
 import { useState } from "react";
+import { iconUrl } from "../../../config/ui/assets";
+import type { ThemeVisualKey } from "../../../config/settings/theme-visuals";
 import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
 import { reportRendererOperation } from "../../client/transport";
 import { BACKGROUND_VISUAL_KEYS, CORNER_PRESETS, isThemeVisualValue, sameThemeVisuals, THEME_PERCENT, THEME_VISUAL_KEYS, THEME_VISUALS } from "../../../config/settings/theme-visuals";
@@ -34,13 +36,9 @@ function VisualFields({ appearance, text, change, busy, background = false }: Pr
       if (!busy && valid && dirty) change({ ...appearance, visuals: values });
     }}>
       <div className="settings-paired-fields settings-aligned-fields">
-        {keys.map((key) => (<div className="field" key={key}>
-          <span className="contextual-help-anchor"><label htmlFor={key}>{text({ id: `ui.theme.visual.${key}` })}</label><SettingTiming timing={APPEARANCE_SETTINGS.visuals.timing} text={text} description={{ id: `ui.theme.visual.${key}.help` }} /></span>
-          <input id={key} list={key === "cornerScale" ? `${key}-presets` : undefined} type="number" min={THEME_VISUALS[key].minimum} max={THEME_VISUALS[key].maximum} step={THEME_PERCENT.step} value={draft[key] ?? ""} required aria-invalid={!isThemeVisualValue(key, values[key])} disabled={busy} onChange={(event) => setDraft({ ...draft, [key]: event.currentTarget.value })} />
-          {key === "cornerScale" && <datalist id={`${key}-presets`}>{Object.entries(CORNER_PRESETS).map(([name, value]) => <option key={name} value={value} label={text({ id: `ui.theme.corner.${name as keyof typeof CORNER_PRESETS}` })} />)}</datalist>}
-        </div>))}
+        {keys.map((key) => <ThemeVisualField key={key} visual={key} value={draft[key] ?? ""} text={text} busy={busy} change={(value) => setDraft({ ...draft, [key]: value })} />)}
       </div>
-      <div className="settings-paired-actions">
+      <div className="settings-paired-actions settings-paired-actions--label-gap">
         <button type="submit" className="quiet-button" disabled={busy || !valid || !dirty}>{text({ id: "ui.desktop.apply" })}</button>
         <button type="button" className="quiet-button" disabled={busy || !dirty} onClick={() => {
           setDraft(Object.fromEntries(THEME_VISUAL_KEYS.map((key) => [key, String(appearance.visuals[key])])));
@@ -50,4 +48,24 @@ function VisualFields({ appearance, text, change, busy, background = false }: Pr
     </form>
   </>);
   return background ? fields : <SettingsSection category="theme" section="effects" text={text}>{fields}</SettingsSection>;
+}
+
+export function ThemeVisualField({ visual, value, text, busy, change }: Pick<SettingsProps, "text" | "busy"> & {
+  visual: ThemeVisualKey;
+  value: string;
+  change: (value: string) => void
+}) {
+  const definition = THEME_VISUALS[visual];
+  const initial = String(definition.initial);
+  const valid = value.trim() !== "" && isThemeVisualValue(visual, Number(value));
+  const reset = text({ id: "ui.theme.visual.reset" });
+
+  return (<div className="field">
+    <span className="contextual-help-anchor"><label htmlFor={visual}>{text({ id: `ui.theme.visual.${visual}` })}</label><SettingTiming timing={APPEARANCE_SETTINGS.visuals.timing} text={text} description={{ id: `ui.theme.visual.${visual}.help` }} /></span>
+    <div className="settings-control-with-undo">
+      <input id={visual} list={visual === "cornerScale" ? `${visual}-presets` : undefined} type="number" min={definition.minimum} max={definition.maximum} step={THEME_PERCENT.step} value={value} required aria-invalid={!valid} disabled={busy} onChange={(event) => change(event.currentTarget.value)} />
+      <button className="settings-undo" type="button" aria-label={reset} title={reset} disabled={busy || value === initial} onClick={() => change(initial)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+    </div>
+    {visual === "cornerScale" && <datalist id={`${visual}-presets`}>{Object.entries(CORNER_PRESETS).map(([name, preset]) => <option key={name} value={preset} label={text({ id: `ui.theme.corner.${name as keyof typeof CORNER_PRESETS}` })} />)}</datalist>}
+  </div>);
 }
