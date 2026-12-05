@@ -5,7 +5,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import type { RegisteredGif } from "../client/icons/preview";
-import { PAGES, LOG_PAGE } from "../../config/ui/navigation";
+import { PAGES, LOG_PAGE, NAVIGATION_SELECTION } from "../../config/ui/navigation";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
 import { iconUrl } from "../../config/ui/assets";
 import { BADGE_LIMIT } from "../../config/ui/logs";
@@ -38,16 +38,16 @@ export function Sidebar({ product, logo, animation, page, category, unread, text
     function update() {
       if (!section) return;
 
-      const selected = section.querySelector(".nav-link.active");
+      const selected = section.querySelector(NAVIGATION_SELECTION.selector);
       if (!selected) {
-        section.removeAttribute("data-selection-indicator");
+        section.removeAttribute(NAVIGATION_SELECTION.attribute);
         return;
       }
 
       const bounds = selected.getBoundingClientRect();
-      section.style.setProperty("--selection-offset", `${bounds.top - section.getBoundingClientRect().top}px`);
-      section.style.setProperty("--selection-height", `${bounds.height}px`);
-      section.setAttribute("data-selection-indicator", "");
+      section.style.setProperty(NAVIGATION_SELECTION.offset, `${bounds.top - section.getBoundingClientRect().top}px`);
+      section.style.setProperty(NAVIGATION_SELECTION.height, `${bounds.height}px`);
+      section.setAttribute(NAVIGATION_SELECTION.attribute, "");
     }
 
     const observer = new ResizeObserver(update);

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DEBUG_GRID } from "../../config/ui/debug";
+
 type Bounds = Readonly<{
   left: number;
   top: number;
@@ -157,7 +159,7 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): (() => void) | unde
     context.clearRect(0, 0, width, height);
     const overlayStyle = getComputedStyle(canvas);
     context.strokeStyle = overlayStyle.color;
-    context.lineWidth = pixels(overlayStyle.getPropertyValue("--debug-line-width"));
+    context.lineWidth = pixels(overlayStyle.getPropertyValue(DEBUG_GRID.lineWidth));
     const viewport = { left: 0, top: 0, right: width, bottom: height };
     const current = new Set<HTMLElement>();
 
