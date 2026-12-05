@@ -6,8 +6,8 @@
 import { exactRecord, isNonnegativeInteger, isRecord } from "../shared/validation";
 import type { ParameterlessMessageId } from "../shared/messages/types";
 
-export const UI_SCALE = Object.freeze({ initial: 100, choices: [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 133, 140, 150, 175] as const });
-const LEGACY_UI_SCALE = Object.freeze({ minimum: 75, maximum: 200 });
+export const UI_SCALE = Object.freeze({ initial: 100, choices: [50, 67, 75, 80, 90, 100, 110, 125, 133, 140, 150, 175] as const });
+const LEGACY_UI_SCALE = Object.freeze({ minimum: 75, maximum: 200, retired: [25, 33] as const });
 
 export const DEFAULT_FONT = "";
 export const FONT_DISCOVERY_ERRORS = ["Error", "NotAllowedError", "NotSupportedError", "SecurityError", "UnknownError", "InvalidStateError", "AbortError"] as const;
@@ -78,7 +78,7 @@ export function restoreInterface(value: unknown): InterfaceValues | null {
 
   const restored = { ...DEFAULT_INTERFACE, ...value };
   const scale = restored.uiScale;
-  if (!isUiScale(scale) && typeof scale === "number" && Number.isInteger(scale) && scale >= LEGACY_UI_SCALE.minimum && scale <= LEGACY_UI_SCALE.maximum) {
+  if (!isUiScale(scale) && typeof scale === "number" && Number.isInteger(scale) && ((scale >= LEGACY_UI_SCALE.minimum && scale <= LEGACY_UI_SCALE.maximum) || LEGACY_UI_SCALE.retired.some((choice) => choice === scale))) {
     restored.uiScale = UI_SCALE.choices.reduce((nearest, choice) => Math.abs(choice - scale) < Math.abs(nearest - scale) ? choice : nearest);
   }
 

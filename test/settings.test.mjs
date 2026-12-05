@@ -2757,9 +2757,18 @@ test(messages.logText("test.settings.interface-scaling"), () => {
   assert.deepEqual(application.confirmInterface({ revision: saved.appearanceRevision, values }), applied);
   assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(applied.appearance))), applied.appearance);
   assert.equal(isInterfaceValues({ ...values, uiScale: 200 }), false);
-  for (const uiScale of [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 133, 140, 150, 175]) {
+  for (const uiScale of [50, 67, 75, 80, 90, 100, 110, 125, 133, 140, 150, 175]) {
     assert.equal(isInterfaceValues({ ...values, uiScale }), true);
   }
+  for (const uiScale of [25, 33]) {
+    const typography = { ...values, uiScale, fontSize: BASE_FONT_SIZE.maximum, density: UI_DENSITIES[0] };
+    assert.equal(isInterfaceValues(typography), false);
+    assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, typography }).typography, { ...typography, uiScale: 50 });
+  }
+  assert.equal(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    typography: { ...values, uiScale: 26 }
+  }), null);
   assert.equal(isInterfaceValues({ ...values, uiScale: 124 }), false);
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
