@@ -103,10 +103,10 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       displays = value;
       return publish();
     },
-    setDesktopSetting(change: DesktopSettingChange) {
+    async setDesktopSetting(change: DesktopSettingChange) {
       if (!desktopSettings) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
 
-      desktopSettings.update(change);
+      await desktopSettings.update(change);
       return publish();
     },
     setAppearance({ expectedRevision, value }: AppearanceChange) {

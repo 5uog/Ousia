@@ -246,7 +246,7 @@ const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js")
 const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/login.js"));
 const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/startup-state.js"));
 
-test("desktop preferences persist independently and reject stale or invalid changes", () => {
+test("desktop preferences persist independently and reject stale or invalid changes", async () => {
   const path = join(root, "desktop-preferences.sqlite3");
   let database = openDatabase(path);
   try {
@@ -267,20 +267,20 @@ test("desktop preferences persist independently and reject stale or invalid chan
       return top;
     }, () => top);
     const change = { key: "alwaysOnTop", expectedRevision: INITIAL_SETTING_REVISION, value: true };
-    const accepted = settings.update(change);
+    const accepted = await settings.update(change);
     assert.equal(accepted.application.effective, true);
     assert.equal(accepted.application.status, "applied");
-    assert.throws(() => settings.update(change), errorId("error.settings.conflict"));
-    assert.throws(() => settings.update({ ...change, value: "invalid" }), errorId("error.invalid.request"));
+    await assert.rejects(() => settings.update(change), errorId("error.settings.conflict"));
+    await assert.rejects(() => settings.update({ ...change, value: "invalid" }), errorId("error.invalid.request"));
     settings.connect("alwaysOnTop", () => {
       throw new ApplicationFailure({ id: "error.desktop.apply" });
     }, () => top);
-    const failed = settings.update({ ...change, expectedRevision: accepted.record.revision, value: false });
+    const failed = await settings.update({ ...change, expectedRevision: accepted.record.revision, value: false });
     assert.equal(failed.application.status, "failed");
     assert.equal(failed.application.stored, false);
     assert.equal(failed.application.effective, true);
     database.exec("PRAGMA query_only = ON");
-    assert.throws(() => settings.update({ ...change, expectedRevision: failed.record.revision }), errorId("error.storage.settings"));
+    await assert.rejects(() => settings.update({ ...change, expectedRevision: failed.record.revision }), errorId("error.storage.settings"));
     assert.deepEqual(settings.snapshot().alwaysOnTop, failed);
     database.close();
     database = openDatabase(path);
@@ -288,7 +288,7 @@ test("desktop preferences persist independently and reject stale or invalid chan
     assert.deepEqual(settings.snapshot().alwaysOnTop.record, failed.record);
     assert.equal(settings.get("tray"), true);
     const prior = settings.snapshot().background.record.revision;
-    settings.update({ key: "background", expectedRevision: prior, value: true });
+    await settings.update({ key: "background", expectedRevision: prior, value: true });
     settings.recordEffective("background", false, undefined, prior);
     assert.deepEqual(settings.snapshot().background.application, { stored: true, timing: "next-startup", status: "pending", effective: false });
   } finally {
@@ -478,7 +478,7 @@ test("tray controller disposes subscriptions and supports recreation and localiz
   assert.equal(instances[1].destroyed, true);
 });
 
-test("normal bounds are persisted independently of maximized bounds", () => {
+test("normal bounds are persisted independently of maximized bounds", async () => {
   const database = openDatabase(":memory:");
   try {
     const settings = createSettings(database);
@@ -503,8 +503,8 @@ test("normal bounds are persisted independently of maximized bounds", () => {
       }
     });
     const update = (key, value) => preferences.update({ key, value, expectedRevision: preferences.snapshot()[key].record.revision });
-    update("rememberPosition", true);
-    update("rememberSize", true);
+    await update("rememberPosition", true);
+    await update("rememberSize", true);
     const geometry = createWindowGeometry(settings, preferences);
     const normal = { x: 25, y: 40, width: 1300, height: 960 };
     const window = {
@@ -518,13 +518,110 @@ test("normal bounds are persisted independently of maximized bounds", () => {
       displayId: display.id
     });
     assert.deepEqual(createWindowGeometry(settings, preferences).initialOptions().options, { ...normal, minWidth: WINDOW.minWidth, minHeight: WINDOW.minHeight });
-    update("rememberPosition", false);
+    await update("rememberPosition", false);
     geometry.save(window);
     assert.equal(settings.readTyped(WINDOW_GEOMETRY).position, null);
     assert.equal(settings.readTyped(WINDOW_GEOMETRY).size.width, normal.width);
-    update("rememberSize", false);
+    await update("rememberSize", false);
     geometry.save(window);
     assert.equal(settings.readTyped(WINDOW_GEOMETRY).size, null);
+  } finally {
+    database.close();
+  }
+});
+
+test("explicit window dimensions resize immediately and remembered manual dimensions take precedence at restart", async () => {
+  const database = openDatabase(":memory:");
+  try {
+    const settings = createSettings(database);
+    const preferences = createDesktopSettings(settings);
+    const display = {
+      id: 1,
+      label: "Primary",
+      scaleFactor: 1,
+      workArea: { x: 0, y: 0, width: 1920, height: 1200 }
+    };
+    const screen = {
+      getAllDisplays: () => [display],
+      getPrimaryDisplay: () => display,
+      getDisplayMatching: () => display,
+      getDisplayNearestPoint: () => display
+    };
+    const { createWindowGeometry } = injected("src/app/lifecycle/windows/geometry.js", {
+      electron: { screen },
+      "./platform": {
+        canPositionWindow: () => true
+      }
+    });
+    const geometry = createWindowGeometry(settings, preferences);
+    let bounds = { x: 0, y: 0, ...geometry.initialOptions().options };
+    let maximized = true;
+    const window = Object.assign(new EventEmitter(), {
+      isDestroyed: () => false,
+      isFullScreen: () => false,
+      isMinimized: () => false,
+      isMaximized: () => maximized,
+      unmaximize() {
+        maximized = false;
+        this.emit("unmaximize");
+      },
+      getNormalBounds: () => bounds,
+      getBounds: () => bounds,
+      setMinimumSize() {},
+      setBounds(next) {
+        bounds = next;
+      }
+    });
+    preferences.connect("defaultSize", (value) => geometry.resize(window, value));
+    const update = (key, value) => preferences.update({ key, value, expectedRevision: preferences.snapshot()[key].record.revision });
+    await update("rememberSize", true);
+    const requested = { width: 1600, height: 1000 };
+    const result = await update("defaultSize", requested);
+    assert.equal(result.application.status, "applied");
+    assert.equal(result.application.timing, "immediate");
+    assert.equal(maximized, false);
+    assert.deepEqual(settings.readTyped(WINDOW_GEOMETRY).size, requested);
+    assert.equal(bounds.width, requested.width);
+    assert.equal(bounds.height, requested.height);
+    assert.deepEqual(createWindowGeometry(settings, preferences).initialOptions().options.width, requested.width);
+
+    const manual = { width: 1700, height: 1100 };
+    bounds = { ...bounds, ...manual };
+    geometry.save(window);
+    const restored = createWindowGeometry(settings, preferences).initialOptions().options;
+    assert.deepEqual({ width: restored.width, height: restored.height }, manual);
+    assert.deepEqual(preferences.get("defaultSize"), requested);
+    await update("defaultSize", requested);
+    assert.deepEqual(settings.readTyped(WINDOW_GEOMETRY).size, requested);
+    assert.equal(bounds.width, requested.width);
+    await update("rememberSize", false);
+    bounds = { ...bounds, ...manual };
+    geometry.save(window);
+    assert.equal(settings.readTyped(WINDOW_GEOMETRY).size, null);
+    assert.equal(createWindowGeometry(settings, preferences).initialOptions().options.width, requested.width);
+  } finally {
+    database.close();
+  }
+});
+
+test("desktop application failures enter the application event stream without a renderer request", async () => {
+  const database = openDatabase(":memory:");
+  try {
+    const preferences = createDesktopSettings(createSettings(database));
+    const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
+    preferences.recordEffective("display", null, "error.desktop.unsupported");
+    const initial = application.desktopChanged();
+    assert.equal(initial.logs.at(-1).message.id, "error.desktop.unsupported");
+    assert.equal(initial.unread, 1);
+    preferences.connect("login", () => {
+      throw new ApplicationFailure({ id: "error.desktop.unsupported" });
+    });
+    const changed = await application.setDesktopSetting({ key: "login", expectedRevision: INITIAL_SETTING_REVISION, value: true });
+    assert.equal(changed.desktopSettings.login.application.status, "failed");
+    assert.equal(changed.logs.at(-1).message.id, "error.desktop.unsupported");
+    assert.ok(changed.unread >= 1);
+    assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "error.app.icon.decode_failed" }), true);
+    assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "arbitrary" }), false);
   } finally {
     database.close();
   }

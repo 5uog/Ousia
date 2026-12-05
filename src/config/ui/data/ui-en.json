@@ -225,7 +225,7 @@
   "ui.desktop.rememberSize": "Remember window size",
   "ui.desktop.rememberSize.help": "Restore the normal-state width and height, including after maximized or full-screen sessions.",
   "ui.desktop.defaultSize": "Default window size",
-  "ui.desktop.defaultSize.help": "Specify width and height in DIP. Remembered normal-state dimensions take priority when enabled; the available work area limits actual dimensions.",
+  "ui.desktop.defaultSize.help": "Specify width and height in DIP. Applying resizes the current window immediately. If size memory is enabled, the last normal-state dimensions take priority at the next startup. The available work area limits actual dimensions.",
   "ui.desktop.width": "Width (DIP)",
   "ui.desktop.height": "Height (DIP)",
   "ui.desktop.apply": "Apply",

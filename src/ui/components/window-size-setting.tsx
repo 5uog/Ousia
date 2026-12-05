@@ -39,6 +39,6 @@ function WindowSizeFields({ width, height, text, desktopSettings, changeDesktop,
       <label htmlFor={`${target}-height`}>{text({ id: "ui.desktop.height" })}</label>
       <input id={`${target}-height`} type="number" min={WINDOW.minHeight} required value={heightInput} disabled={busy} onChange={(event) => setHeight(event.target.value)} />
     </div>
-    <button type="submit" className="quiet-button" disabled={busy || !valid || (width === value.width && height === value.height)}>{text({ id: "ui.desktop.apply" })}</button>
+    <button type="submit" className="quiet-button" disabled={busy || !valid}>{text({ id: "ui.desktop.apply" })}</button>
   </form>);
 }

@@ -8,14 +8,16 @@ import type { DesktopSettingId, DesktopSettingChange, DesktopSettingState, Deskt
 import type { SettingDefinition, StoredSetting } from "../../config/settings/definition";
 import type { Storage } from "../../storage/entry";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
+import { isWindowSize } from "../../config/settings/window-geometry";
 import type { ErrorId } from "../../config/shared/messages/types";
 
 export function createDesktopSettings(settings: Storage["settings"]) {
   const states = { ...defaultDesktopSettings() };
   const effects = new Map<DesktopSettingId, {
-    apply: (value: DesktopValue) => DesktopValue | null;
+    apply: (value: DesktopValue) => DesktopValue | null | Promise<DesktopValue | null>;
     read: () => DesktopValue | null
   }>();
+  let updating = false;
   let guard: (change: DesktopSettingChange) => void = () => undefined;
   let reportFailure: (key: DesktopSettingId, error: ErrorId) => void = () => undefined;
 
@@ -53,13 +55,15 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     if (application.status === "failed") reportFailure(key, application.error.id);
   }
 
-  function apply(key: DesktopSettingId, value: DesktopValue) {
+  async function apply(key: DesktopSettingId, value: DesktopValue) {
+    const revision = states[key].record.revision;
     try {
       const effect = effects.get(key);
       if (!effect) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
 
-      const effective = effect.apply(value);
-      recordEffective(key, effective, effective === value ? undefined : "error.desktop.apply");
+      const effective = await effect.apply(value);
+      const matches = isWindowSize(effective) && isWindowSize(value) ? effective.width === value.width && effective.height === value.height : effective === value;
+      recordEffective(key, effective, matches ? undefined : "error.desktop.apply", revision);
     } catch (error) {
       let effective: DesktopValue | null;
       try {
@@ -67,7 +71,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       } catch {
         effective = null;
       }
-      recordEffective(key, effective, error instanceof ApplicationFailure ? error.error.id : "error.desktop.apply");
+      recordEffective(key, effective, error instanceof ApplicationFailure ? error.error.id : "error.desktop.apply", revision);
     }
   }
 
@@ -85,7 +89,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     setGuard(next: typeof guard) {
       guard = next;
     },
-    connect<K extends DesktopSettingId>(key: K, effect: (value: DesktopValues[K]) => DesktopValues[K] | null, readEffective: () => DesktopValues[K] | null = () => null) {
+    connect<K extends DesktopSettingId>(key: K, effect: (value: DesktopValues[K]) => DesktopValues[K] | null | Promise<DesktopValues[K] | null>, readEffective: () => DesktopValues[K] | null = () => null) {
       const definition: SettingDefinition<DesktopValues[K]> = DESKTOP_SETTINGS[key];
       effects.set(key, {
         apply: (value) => {
@@ -96,22 +100,29 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       });
     },
     applyStored(key: DesktopSettingId) {
-      apply(key, states[key].record.value);
+      return apply(key, states[key].record.value);
     },
     recordEffective,
-    update(change: DesktopSettingChange): DesktopSettingState {
+    async update(change: DesktopSettingChange): Promise<DesktopSettingState> {
       if (!isDesktopSettingChange(change)) throw new ApplicationFailure({ id: "error.invalid.request" });
-      const { key, expectedRevision, value } = change;
-      guard(change);
-      const previous = states[key];
-      const definition: SettingDefinition<DesktopValue> = DESKTOP_SETTINGS[key];
-      const record = settings.writeVersioned(definition, expectedRevision, value);
-      states[key] = {
-        record,
-        application: { stored: record.value, timing: definition.timing, status: "pending", effective: previous.application.effective }
-      };
-      if (definition.timing === "immediate") apply(key, record.value);
-      return states[key];
+      if (updating) throw new ApplicationFailure({ id: "error.settings.conflict" });
+
+      updating = true;
+      try {
+        const { key, expectedRevision, value } = change;
+        guard(change);
+        const previous = states[key];
+        const definition: SettingDefinition<DesktopValue> = DESKTOP_SETTINGS[key];
+        const record = settings.writeVersioned(definition, expectedRevision, value);
+        states[key] = {
+          record,
+          application: { stored: record.value, timing: definition.timing, status: "pending", effective: previous.application.effective }
+        };
+        if (definition.timing === "immediate") await apply(key, record.value);
+        return states[key];
+      } finally {
+        updating = false;
+      }
     }
   };
 }

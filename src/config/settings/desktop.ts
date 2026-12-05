@@ -86,7 +86,7 @@ export const DESKTOP_SETTINGS: DesktopDefinitions = { login: definition(SETTING_
 
   rememberSize: definition(SETTING_KEYS.rememberSize, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberSize", "ui.desktop.rememberSize.help"),
 
-  defaultSize: definition(SETTING_KEYS.defaultSize, DEFAULT_WINDOW_SIZE, isDefaultWindowSize, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.defaultSize", "ui.desktop.defaultSize.help"),
+  defaultSize: definition(SETTING_KEYS.defaultSize, DEFAULT_WINDOW_SIZE, isDefaultWindowSize, { category: "window", section: "geometry" }, "immediate", "ui.desktop.defaultSize", "ui.desktop.defaultSize.help"),
 
   display: definition(SETTING_KEYS.display, DEFAULT_DISPLAY, isDisplayPreference, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.display", "ui.desktop.display.help"),
 
