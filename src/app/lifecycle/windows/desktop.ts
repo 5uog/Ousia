@@ -122,11 +122,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (presenceOutcome && presenceOutcome.window === window && presenceOutcome.requested === requested && presenceOutcome.effective === effective) return;
 
     presenceOutcome = { window, requested, effective };
-    if (effective === null) application.log({
-      id: "log.appearance.presence.unverified",
-      params: { setting, value: desktopLogValue(requested) }
-    });
-    else if (effective !== requested) application.log({
+    if (effective === null) return;
+
+    if (effective !== requested) application.log({
       id: "log.desktop.failed",
       params: {
         setting,

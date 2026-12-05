@@ -51,7 +51,6 @@ type DesktopSavedParameters = {
 };
 
 type Parameters = {
-  "log.appearance.presence.unverified": DesktopSavedParameters;
   "log.desktop.saved": DesktopSavedParameters;
   "log.desktop.applied": DesktopSavedParameters;
   "log.desktop.adjusted": {

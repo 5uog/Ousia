@@ -86,7 +86,6 @@
   "log.window.hidden_to_tray": "Hid the desktop window in the system tray.",
   "log.window.revealed": "Restored the desktop window.",
   "log.app.quit.requested": "Requested application exit.",
-  "log.appearance.presence.unverified": "Requested {setting} as {value}. The operating system does not provide confirmation.",
   "log.splash.animated": "Decoded the splash screen GIF.",
   "log.splash.static": "Decoded the static splash screen image.",
   "log.splash.gif.fallback": "Used a static splash screen image after GIF presentation failed.",

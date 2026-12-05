@@ -86,7 +86,6 @@
   "log.window.hidden_to_tray": "ウィンドウをシステムトレイに格納しました。",
   "log.window.revealed": "ウィンドウを再表示しました。",
   "log.app.quit.requested": "アプリケーションの終了を要求しました。",
-  "log.appearance.presence.unverified": "{setting}を{value}にするようOSに要求しました。実際の表示状態は確認できません。",
   "log.splash.animated": "スプラッシュ画面のGIFをデコードしました。",
   "log.splash.static": "スプラッシュ画面の静止画像をデコードしました。",
   "log.splash.gif.fallback": "GIFの表示に失敗したため静止画像を使用しました。",
