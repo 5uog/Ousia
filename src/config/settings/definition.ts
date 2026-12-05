@@ -4,7 +4,7 @@
  */
 
 import type { SettingsCategory, SettingsSectionId } from "../ui/settings-categories";
-import type { ErrorId, Message } from "../shared/messages/types";
+import type { ErrorId, Message, MessageId } from "../shared/messages/types";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 
 export const INITIAL_SETTING_REVISION = 0;
@@ -14,6 +14,8 @@ export type SettingLocation = { [C in SettingsCategory]: Readonly<{
   section: SettingsSectionId<C>
 }> }[SettingsCategory];
 export type ApplicationTiming = "immediate" | "next-startup" | "next-calculation";
+
+export const TIMING_LABELS = { immediate: "ui.settings.timing.immediate", "next-startup": "ui.settings.timing.startup", "next-calculation": "ui.settings.timing.calculation" } as const satisfies Record<ApplicationTiming, MessageId>;
 
 export type RestoredValue<T> = Readonly<{
   ok: true;

@@ -16,6 +16,8 @@ import { GIF_MIME } from "../../config/settings/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
+import { RESET_DIALOG } from "../../config/app/dialog";
+import { SETTING_OPERATION_LABELS } from "../../config/ipc/operation-labels";
 import { RENDERER_OPERATIONS } from "../../config/ipc/renderer-operation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { exactRecord } from "../../config/shared/validation";
@@ -30,36 +32,6 @@ import { exportLogs } from "./log-export";
 import { createBuildInfo } from "./build-info";
 import type { Runtime } from "../../runtime/entry";
 import { createBinaryUpload, createIconTransfer, readBinaryChunk } from "./icon-transfer";
-
-const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
-const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({
-  appearance: "ui.log.operation.appearance",
-  appearanceApplied: "ui.log.operation.appearance",
-  interfaceApplied: "ui.log.operation.appearance",
-  themeBackgroundSave: "ui.log.operation.themeBackground",
-  themeBackgroundRead: "ui.log.operation.themeBackgroundRead",
-  themeBackgroundChunk: "ui.log.operation.themeBackgroundRead",
-  themeBackgroundUpload: "ui.log.operation.themeBackground",
-  themePreset: "ui.log.operation.themePreset",
-  themeImport: "ui.log.operation.themeImport",
-  themeExport: "ui.log.operation.themeExport",
-  applicationIcon: "ui.log.operation.icon",
-  iconPreview: "ui.log.operation.iconPreview",
-  iconUpload: "ui.log.operation.iconUpload",
-  iconRead: "ui.log.operation.iconRead",
-
-  navigate: "ui.log.operation.navigate",
-  restart: "ui.log.operation.restart",
-  quit: "ui.log.value.quit",
-  reportRendererOperation: "ui.log.operation.report",
-
-  storageRoot: "ui.log.operation.storageRoot",
-  relocateStorage: "ui.log.operation.relocate",
-  clearCache: "ui.log.operation.cache",
-  buildInfo: "ui.log.operation.buildInfo",
-  copyBuildInfo: "ui.log.operation.copy",
-  resetLocalData: "ui.log.operation.reset"
-});
 
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };

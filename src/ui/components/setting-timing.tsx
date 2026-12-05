@@ -4,10 +4,9 @@
  */
 
 import type { ApplicationTiming } from "../../config/settings/definition";
-import type { Message, MessageId } from "../../config/shared/messages/types";
+import { TIMING_LABELS } from "../../config/settings/definition";
+import type { Message } from "../../config/shared/messages/types";
 import { ContextualHelp } from "./contextual-help";
-
-const TIMING_LABELS = { immediate: "ui.settings.timing.immediate", "next-startup": "ui.settings.timing.startup", "next-calculation": "ui.settings.timing.calculation" } as const satisfies Record<ApplicationTiming, MessageId>;
 
 export function SettingTiming({ timing, text, description, details }: {
   timing: ApplicationTiming;
