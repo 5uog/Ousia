@@ -55,7 +55,7 @@ const { resolveTheme } = load(join(root, "src/config/settings/theme.js"));
 const { DEFAULT_APPEARANCE, restoreAppearance } = load(join(root, "src/config/settings/defaults.js"));
 const { APPEARANCE_STORAGE } = load(join(root, "src/config/settings/appearance-definition.js"));
 const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/definition.js"));
-const { DEFAULT_ICON } = load(join(root, "src/config/settings/application-icon.js"));
+const { DEFAULT_ICON, GIF_MIME } = load(join(root, "src/config/settings/application-icon.js"));
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 const { ApplicationFailure, diagnosticOf } = /** @type {typeof import("../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
@@ -2365,7 +2365,7 @@ test(messages.logText("test.settings.theme-badge-background"), () => {
 
 const { THEME_VISUALS, THEME_VISUAL_KEYS, isThemeVisuals, isThemeVisualValue } = load(join(root, "src/config/settings/theme-visuals.js"));
 const { activeThemeColors, effectiveThemeVisuals, effectiveThemeBackground, sameAppearanceProjection } = load(join(root, "src/config/settings/theme.js"));
-const { BACKGROUND_MODES, themeImageDimensions } = load(join(root, "src/config/settings/theme-background.js"));
+const { BACKGROUND_MODES, decodeBackgroundAsset, encodeBackgroundGif, themeImageDimensions } = load(join(root, "src/config/settings/theme-background.js"));
 const { themeDefinition, isThemePresetLibrary } = load(join(root, "src/config/settings/theme-presets.js"));
 const { THEME_TRANSFER, isThemeTransfer } = load(join(root, "src/config/settings/theme-transfer.js"));
 const { openStorage } = load(join(root, "src/storage/entry.js"));
@@ -2469,6 +2469,92 @@ test(messages.logText("test.settings.theme-managed-background"), () => {
     assert.deepEqual(storage.appearance.read(id), image);
     storage.appearance.save(DEFAULT_APPEARANCE);
     assert.throws(() => storage.appearance.read(id), errorId("error.theme.background.invalid"));
+  } finally {
+    storage.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+const backgroundGifFixture = "R0lGODlhIAAYAIEAANwUHgAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAMgAAACwAAAAAIAAYAAAILwABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJjQEBACH5BAEyAAEALAAAAAAgABgAgRTSKAAAAAAAAAAAAAgvAAEIHEiwoMGDCBMqXMiwocOHECNKnEixosWLGDNq3Mixo8ePIEOKHEmypMmNAQEAOw==";
+const singleFrameGifFixture = "R0lGODdhIAAYAIEAANwUHgAAAAAAAAAAACwAAAAAIAAYAEAILwABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJjQEBADs=";
+
+function backgroundGifBytes(fixture = backgroundGifFixture) {
+  return Uint8Array.from(Buffer.from(fixture, "base64")).buffer;
+}
+
+test(messages.logText("test.settings.theme-background-gif"), () => {
+  const gif = backgroundGifBytes();
+  const animated = encodeBackgroundGif(gif, 0, true);
+  const still = encodeBackgroundGif(gif, 1, false);
+  assert.ok(animated && still);
+  assert.deepEqual(decodeBackgroundAsset(animated), {
+    mime: GIF_MIME,
+    data: gif,
+    metadata: { width: 32, height: 24, frameCount: 2 },
+    frame: 0,
+    animated: true
+  });
+  assert.deepEqual(decodeBackgroundAsset(still), {
+    mime: GIF_MIME,
+    data: gif,
+    metadata: { width: 32, height: 24, frameCount: 2 },
+    frame: 1,
+    animated: false
+  });
+  assert.equal(encodeBackgroundGif(gif, -1, false), null);
+  assert.equal(encodeBackgroundGif(gif, 2, false), null);
+  assert.equal(encodeBackgroundGif(backgroundGifBytes(singleFrameGifFixture), 0, true), null);
+  assert.ok(encodeBackgroundGif(backgroundGifBytes(singleFrameGifFixture), 0, false));
+  assert.equal(decodeBackgroundAsset(animated.slice(0, -1)), null);
+  assert.equal(decodeBackgroundAsset(gif), null);
+  assert.equal(decodeBackgroundAsset(new ArrayBuffer(animated.byteLength)), null);
+
+  const directory = mkdtempSync(join(tmpdir(), "ousia-theme-"));
+  let storage = openStorage(directory);
+  try {
+    const animatedId = storage.appearance.commit(animated);
+    const stillId = storage.appearance.commit(still);
+    assert.notEqual(animatedId, stillId);
+    assert.equal(storage.appearance.commit(animated), animatedId);
+    const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, storage.appearance.save, undefined, undefined, undefined, undefined, undefined, storage.appearance.gifSelection);
+    const first = updateTheme(application, { backgroundImage: animatedId });
+    assertFixedLog(first.logs.find(({ message }) => message.id === "log.appearance.background.gif.animated.saved").message, "log.appearance.background.gif.animated.saved");
+    assert.ok(!first.logs.some(({ message }) => message.id === "log.appearance.background.gif.animated.applied"));
+    const projected = application.confirmAppearance(observeTheme(first));
+    assertFixedLog(projected.logs.find(({ message }) => message.id === "log.appearance.background.gif.animated.applied").message, "log.appearance.background.gif.animated.applied");
+    const preset = application.changeThemePreset({ expectedRevision: first.appearanceRevision, action: "save", name: "GIF" });
+    const retained = preset.appearance.themePresets.entries[0];
+    assert.ok(retained);
+
+    // The first save removed unreferenced assets; commit the still variant before selecting it.
+    const selectedStillId = storage.appearance.commit(still);
+    const selectedStill = updateTheme(application, { backgroundImage: selectedStillId });
+    const saved = selectedStill.logs.find(({ message }) => message.id === "log.appearance.background.gif.still.saved");
+    assert.deepEqual(saved?.message.params, { frame: 2 });
+    assertNaturalLog(saved.message);
+    assert.ok(!selectedStill.logs.some(({ message }) => message.id === "log.appearance.background.gif.still.applied"));
+    const confirmed = application.confirmAppearance(observeTheme(selectedStill));
+    const applied = confirmed.logs.find(({ message }) => message.id === "log.appearance.background.gif.still.applied");
+    assert.deepEqual(applied?.message.params, { frame: 2 });
+    assertNaturalLog(applied.message);
+    assert.deepEqual(application.confirmAppearance(observeTheme(confirmed)), confirmed);
+    storage.close();
+    storage = openStorage(directory);
+    assert.deepEqual(storage.appearance.read(selectedStillId), still);
+    assert.deepEqual(storage.appearance.read(animatedId), animated);
+    assert.deepEqual(storage.appearance.gifSelection(selectedStillId), { frame: 1, animated: false });
+    assert.deepEqual(storage.appearance.gifSelection(animatedId), { frame: 0, animated: true });
+    const destination = join(directory, "relocated");
+    mkdirSync(destination);
+    storage.relocate(destination);
+    assert.deepEqual(storage.appearance.read(selectedStillId), still);
+    assert.deepEqual(storage.appearance.read(animatedId), animated);
+    const withoutActive = { ...selectedStill.appearance, backgroundImage: null };
+    storage.appearance.save(withoutActive);
+    assert.throws(() => storage.appearance.read(selectedStillId), errorId("error.theme.background.invalid"));
+    assert.deepEqual(storage.appearance.read(animatedId), animated);
+    storage.appearance.save(DEFAULT_APPEARANCE);
+    assert.throws(() => storage.appearance.read(animatedId), errorId("error.theme.background.invalid"));
   } finally {
     storage.close();
     rmSync(directory, { recursive: true, force: true });

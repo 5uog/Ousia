@@ -102,6 +102,7 @@
   "test.settings.theme-projection-observation": ["semantic appearance observation equality and idempotence"],
   "test.settings.theme-visual-projection": ["theme visual persistence and revision-bound projection"],
   "test.settings.theme-preset-lifecycle": ["theme preset identity and lifecycle"],
+  "test.settings.theme-background-gif": ["managed background GIF playback, frame selection, persistence and projection logs"],
   "test.settings.theme-managed-background": ["managed theme background persistence and relocation"],
   "test.settings.theme-transfer-validation": ["theme transfer schema validation"],
   "test.settings.theme-contrast-layer": ["reversible high contrast palette"]

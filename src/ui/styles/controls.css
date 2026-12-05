@@ -934,6 +934,17 @@ select:disabled {
   min-width: 0;
 }
 
+.theme-background-preview-column {
+  display: grid;
+  grid-template-rows: minmax(var(--application-icon-choice-width), 1fr);
+  gap: var(--settings-field-row-gap);
+  min-width: 0;
+}
+
+.theme-background-preview-column:has(> .settings-category-fields) {
+  grid-template-rows: minmax(var(--application-icon-choice-width), 1fr) auto;
+}
+
 .theme-background-stage {
   aspect-ratio: auto;
   min-height: var(--application-icon-choice-width);

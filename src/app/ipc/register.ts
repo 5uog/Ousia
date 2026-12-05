@@ -11,7 +11,8 @@ import { themeDefinition } from "../../config/settings/theme-presets";
 import { themeTransferDifferences } from "./theme-transfer-detail";
 import { dialog, ipcMain, nativeImage } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
-import { KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme-background";
+import { decodeBackgroundAsset, KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme-background";
+import { GIF_MIME } from "../../config/settings/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
@@ -208,8 +209,13 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("appearanceApplied", application.confirmAppearance);
 
   function validateBackground(data: ArrayBuffer) {
-    const dimensions = themeImageDimensions(data);
+    const source = decodeBackgroundAsset(data);
+    if (!source) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+    if (source.mime === GIF_MIME) return;
+
+    const dimensions = themeImageDimensions(source.data);
     if (!dimensions) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+
     const image = nativeImage.createFromBuffer(Buffer.from(data));
     const size = image.getSize();
     if (image.isEmpty() || size.width !== dimensions.width || size.height !== dimensions.height) throw new ApplicationFailure({ id: "error.theme.background.invalid" });

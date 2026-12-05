@@ -315,6 +315,8 @@
   "ui.theme.corner.sharp": "シャープ",
   "ui.theme.corner.standard": "標準",
   "ui.theme.corner.rounded": "ラウンド",
+  "ui.theme.background.gif.play": "背景画像のGIF再生",
+  "ui.theme.background.gif.help": "元のGIFを再生するか、選択したフレームを静止画像として表示します。",
   "ui.theme.background.image": "カスタム背景画像",
   "ui.theme.background.image.help": "プレビューを押して画像を選択します。画像選択と表示設定の編集はまとめて適用又は取消できます。画像を削除すると保存済みの画像が直ちに解除されます。",
   "ui.theme.background.remove": "画像を削除",

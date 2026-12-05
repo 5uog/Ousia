@@ -315,6 +315,8 @@
   "ui.theme.corner.sharp": "Sharp",
   "ui.theme.corner.standard": "Standard",
   "ui.theme.corner.rounded": "Rounded",
+  "ui.theme.background.gif.play": "Play background GIF",
+  "ui.theme.background.gif.help": "Play the original GIF or display the selected frame as a still image.",
   "ui.theme.background.image": "Custom background image",
   "ui.theme.background.image.help": "Select an image by pressing the preview. Apply or cancel image selection and presentation edits together. Remove image deletes the saved image immediately.",
   "ui.theme.background.remove": "Remove image",

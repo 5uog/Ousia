@@ -10,9 +10,10 @@ import type { ThemeColors } from "./theme-colors";
 import { sameThemeSchedule, scheduleParameters } from "./theme-schedule";
 import type { Appearance } from "./appearance";
 import type { LogId, Message, ThemeColorLabel } from "../shared/messages/types";
+import type { BackgroundGifSelection } from "./theme-background";
 import { DESKTOP_PLATFORMS } from "../app/platform";
 
-export function appearanceMessages(previous: Appearance, value: Appearance, platform: string): Message<LogId>[] {
+export function appearanceMessages(previous: Appearance, value: Appearance, platform: string, gif: BackgroundGifSelection | null = null): Message<LogId>[] {
   const messages: Message<LogId>[] = [];
   if (previous.language !== value.language) messages.push({ id: `log.appearance.language.${value.language}` });
   if (previous.theme !== value.theme) messages.push({ id: `log.appearance.theme.${value.theme}` });
@@ -32,11 +33,21 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
   });
   if (previous.playSplashGif !== value.playSplashGif) messages.push({ id: `log.appearance.gif.${value.playSplashGif ? "enabled" : "disabled"}` });
 
-  if (previous.backgroundImage !== value.backgroundImage) messages.push({ id: value.backgroundImage === null ? "log.appearance.background.removed" : "log.appearance.background.saved" });
+  if (previous.backgroundImage !== value.backgroundImage) messages.push(value.backgroundImage === null ? { id: "log.appearance.background.removed" } : backgroundImageMessage(gif, "saved"));
   if (previous.backgroundMode !== value.backgroundMode) messages.push({ id: `log.appearance.background.mode.${value.backgroundMode}.saved` });
   if (previous.highContrast !== value.highContrast) messages.push({ id: `log.appearance.contrast.${value.highContrast ? "enabled" : "disabled"}.saved` });
   messages.push(...themeVisualMessages(previous.visuals, value.visuals, "saved"));
   return messages;
+}
+
+export function backgroundImageMessage(gif: BackgroundGifSelection | null, phase: "saved" | "applied"): Message<LogId> {
+  if (!gif) return { id: `log.appearance.background.${phase}` };
+  if (gif.animated) return { id: `log.appearance.background.gif.animated.${phase}` };
+
+  return {
+    id: `log.appearance.background.gif.still.${phase}`,
+    params: { frame: gif.frame + 1 }
+  };
 }
 
 export function themeColorMessages(previous: ThemeColors, current: ThemeColors, phase: "saved" | "applied"): Message<LogId>[] {

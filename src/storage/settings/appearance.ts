@@ -6,6 +6,9 @@
 import type { DatabaseSync } from "node:sqlite";
 import { APPEARANCE_STORAGE } from "../../config/settings/appearance-definition";
 import type { Appearance } from "../../config/settings/appearance";
+import { decodeBackgroundAsset } from "../../config/settings/theme-background";
+import type { BackgroundGifSelection } from "../../config/settings/theme-background";
+import { GIF_MIME } from "../../config/settings/application-icon";
 import { THEME_BACKGROUND_FILES } from "../../config/storage/paths";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { transaction } from "../database/transaction";
@@ -14,7 +17,7 @@ import type { Settings } from "./values";
 
 export function createAppearanceSettings(database: DatabaseSync, settings: Settings, files: Catalog) {
   const { key } = APPEARANCE_STORAGE;
-  const { activeRole, kind, origin } = THEME_BACKGROUND_FILES;
+  const { activeRole, kind, gifKind, origin } = THEME_BACKGROUND_FILES;
 
   function references(value: Appearance): Map<string, string> {
     const result = new Map<string, string>();
@@ -23,12 +26,16 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
     return result;
   }
 
+  function isBackgroundKind(value: string): boolean {
+    return value === kind || value === gifKind;
+  }
+
   function requireBackground(id: string): void {
-    if (files.get(id).kind !== kind) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+    if (!isBackgroundKind(files.get(id).kind)) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
   }
 
   function scheduleUnused(retained: ReadonlySet<string>) {
-    for (const file of files.list()) if (file.kind === kind && !retained.has(file.id)) files.scheduleDeletion(file);
+    for (const file of files.list()) if (isBackgroundKind(file.kind) && !retained.has(file.id)) files.scheduleDeletion(file);
   }
 
   return {
@@ -44,7 +51,19 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
       files.recoverDeletions();
     },
     commit(data: ArrayBuffer): string {
-      return files.commit({ kind, origin, data: new Uint8Array(data) }).id;
+      const source = decodeBackgroundAsset(data);
+      if (!source) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+
+      return files.commit({ kind: source.mime === GIF_MIME ? gifKind : kind, origin, data: new Uint8Array(data) }).id;
+    },
+    gifSelection(id: string): BackgroundGifSelection | null {
+      requireBackground(id);
+      if (files.get(id).kind !== gifKind) return null;
+
+      const source = decodeBackgroundAsset(Uint8Array.from(files.read(id)).buffer);
+      if (source?.mime !== GIF_MIME) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+
+      return { frame: source.frame, animated: source.animated };
     },
     read(id: string): ArrayBuffer {
       if (![...settings.references(key).values()].includes(id)) throw new ApplicationFailure({ id: "error.theme.background.invalid" });

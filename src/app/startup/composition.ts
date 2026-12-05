@@ -11,9 +11,10 @@ import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { IconCommand, IconSnapshot } from "../../config/settings/application-icon";
 import { createApplicationIcons } from "../icons/state";
+import type { BackgroundGifSelection } from "../../config/settings/theme-background";
 import { DEFAULT_BACKGROUND_MODE } from "../../config/settings/theme-background";
 import { DEFAULT_THEME_VISUALS, sameThemeVisuals, THEME_VISUAL_KEYS } from "../../config/settings/theme-visuals";
-import { appearanceMessages, themeColorMessages, themeVisualMessages } from "../../config/settings/appearance-log";
+import { appearanceMessages, backgroundImageMessage, themeColorMessages, themeVisualMessages } from "../../config/settings/appearance-log";
 import { INITIAL_SETTING_REVISION } from "../../config/settings/definition";
 import type { AppearanceChange } from "../../config/settings/appearance-definition";
 import { sameThemeSchedule } from "../../config/settings/theme-schedule";
@@ -43,7 +44,7 @@ import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettings } from "./desktop-settings";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date()) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null) {
   let appearance: Appearance = { ...initial };
   let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
@@ -130,8 +131,10 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     if (sameAppearance(value, appearance)) return snapshot();
     if (appearance.showTaskbar && !value.showTaskbar && desktopSettings && (!desktopSettings.get("tray") || desktopSettings.snapshot().tray.application.effective !== true)) throw new ApplicationFailure({ id: "error.desktop.recovery" });
 
+    const gif = value.backgroundImage !== null && value.backgroundImage !== appearance.backgroundImage ? readBackgroundGif?.(value.backgroundImage) ?? null : null;
+    const changes = appearanceMessages(appearance, value, process.platform, gif);
+
     persistAppearance?.(value);
-    const changes = appearanceMessages(appearance, value, process.platform);
     appearance = { ...value };
     appearanceRevision += 1;
     projectionRevision += 1;
@@ -261,6 +264,9 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       }
       if (projectedAppearance?.revision === projectionRevision) return snapshot();
 
+      const backgroundChanged = (projectedAppearance?.backgroundImage ?? null) !== observed.backgroundImage;
+      const gif = backgroundChanged && observed.backgroundImage !== null ? readBackgroundGif?.(observed.backgroundImage) ?? null : null;
+
       if (projectedAppearance?.language !== language) append({ id: `log.appearance.language.applied.${language}` });
       if (projectedAppearance?.theme !== resolvedTheme || (projectedMode !== appearance.theme && (appearance.theme === "dark" || appearance.theme === "light"))) append({ id: `log.appearance.theme.applied.${resolvedTheme}` });
 
@@ -281,7 +287,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
         const applicable = observed.backgroundImage === null ? { ...observed.visuals, backgroundBrightness: previousVisuals.backgroundBrightness, backgroundBlur: previousVisuals.backgroundBlur } : observed.visuals;
         for (const message of themeVisualMessages(previousVisuals, applicable, "applied")) append(message);
 
-        if ((projectedAppearance?.backgroundImage ?? null) !== observed.backgroundImage) append({ id: observed.backgroundImage === null ? "log.appearance.background.cleared" : "log.appearance.background.applied" });
+        if (backgroundChanged) append(observed.backgroundImage === null ? { id: "log.appearance.background.cleared" } : backgroundImageMessage(gif, "applied"));
         if (observed.backgroundImage !== null && ((projectedAppearance?.backgroundMode ?? DEFAULT_BACKGROUND_MODE) !== observed.backgroundMode || projectedAppearance?.backgroundImage === null)) append({ id: `log.appearance.background.mode.${observed.backgroundMode}.applied` });
       }
 

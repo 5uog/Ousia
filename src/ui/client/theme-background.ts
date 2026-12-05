@@ -4,38 +4,113 @@
  */
 
 import { useEffect, useState } from "react";
-import { PNG_MIME } from "../../config/settings/application-icon";
-import { BACKGROUND_MODE_PROPERTIES, THEME_BACKGROUND_PROPERTY } from "../../config/settings/theme-background";
-import type { ThemeBackground, BackgroundMode } from "../../config/settings/theme-background";
-import { desktop, reportClientFailure } from "./transport";
+import { GIF_MIME, PNG_MIME } from "../../config/settings/application-icon";
+import { BACKGROUND_MODE_PROPERTIES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, THEME_BACKGROUND_PROPERTY, THEME_IMAGE_LIMITS, themeImageDimensions } from "../../config/settings/theme-background";
+import type { ThemeBackground, BackgroundMode, BackgroundImageSource } from "../../config/settings/theme-background";
+import { decodeGifFrame, openGif } from "./icons/gif";
+import { desktop } from "./transport";
 
-export type BackgroundProjection = Readonly<{
-  id: string;
+export type BackgroundPreview = Readonly<{
+  data: ArrayBuffer;
+  source: BackgroundImageSource;
   url: string
 }>;
+export type BackgroundProjection = BackgroundPreview & Readonly<{
+  id: string
+}>;
+
+export function reportBackgroundFailure() {
+  void desktop.reportClientFailure("error.theme.background.invalid").catch(() => {});
+}
+
+async function backgroundFrameBlob(bitmap: ImageBitmap): Promise<Blob | null> {
+  if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > THEME_IMAGE_LIMITS.pixels) return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+
+  context.drawImage(bitmap, 0, 0);
+  return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, PNG_MIME));
+}
+
+export async function backgroundFramePng(bitmap: ImageBitmap): Promise<ArrayBuffer | null> {
+  const blob = await backgroundFrameBlob(bitmap);
+  const data = await blob?.arrayBuffer();
+  return data && themeImageDimensions(data) ? data : null;
+}
+
+async function backgroundPreviewBlob(source: BackgroundImageSource): Promise<Blob | null> {
+  if (source.mime === PNG_MIME) return new Blob([source.data], { type: PNG_MIME });
+
+  const gif = await openGif(new File([source.data], "", { type: GIF_MIME }));
+  if (!gif) return null;
+
+  try {
+    const bitmap = await decodeGifFrame(gif, source.frame);
+    if (!bitmap) return null;
+
+    try {
+      if (source.animated) return new Blob([source.data], { type: GIF_MIME });
+
+      return await backgroundFrameBlob(bitmap);
+    } finally {
+      bitmap.close();
+    }
+  } finally {
+    gif.decoder.close();
+  }
+}
+
+export async function createBackgroundPreview(data: ArrayBuffer): Promise<BackgroundPreview | null> {
+  const source = decodeBackgroundAsset(data);
+  if (!source) return null;
+
+  const blob = await backgroundPreviewBlob(source);
+  if (!blob) return null;
+
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return { data, source, url };
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+}
 
 export function useThemeBackground(id: ThemeBackground): BackgroundProjection | null {
   const [asset, setAsset] = useState<BackgroundProjection | null>(null);
+
   useEffect(() => {
     setAsset(null);
     if (id === null) return;
+
     let active = true;
-    let url: string | undefined;
+    let preview: BackgroundPreview | null = null;
 
     void desktop.readThemeBackground().then(async (result) => {
       if (!active || !result.ok || result.value?.id !== id) return;
-      url = URL.createObjectURL(new Blob([result.value.data], { type: PNG_MIME }));
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      if (active) setAsset({ id, url });
+
+      preview = await createBackgroundPreview(result.value.data);
+      if (!active) {
+        if (preview) URL.revokeObjectURL(preview.url);
+        return;
+      }
+
+      if (preview) setAsset({ ...preview, id });
+      else reportBackgroundFailure();
     }).catch(() => {
-      if (active) reportClientFailure();
+      if (active) reportBackgroundFailure();
     });
 
     return () => {
       active = false;
-      if (url) URL.revokeObjectURL(url);
+      if (preview) URL.revokeObjectURL(preview.url);
     };
   }, [id]);
 
@@ -48,7 +123,8 @@ export function projectBackground(root: HTMLElement, asset: BackgroundProjection
 
   root.style.setProperty(BACKGROUND_MODE_PROPERTIES.size, mode === "cover" || mode === "contain" ? mode : "auto");
   root.style.setProperty(BACKGROUND_MODE_PROPERTIES.repeat, mode === "repeat" ? "repeat" : "no-repeat");
-  const projected = getComputedStyle(root.ownerDocument.body, "::after");
+
+  const projected = getComputedStyle(root.ownerDocument.body, BACKGROUND_PSEUDO_ELEMENT);
   const backgroundMode: BackgroundMode = projected.backgroundSize === "cover" || projected.backgroundSize === "contain" ? projected.backgroundSize : projected.backgroundRepeat === "repeat" ? "repeat" : "center";
   return { backgroundImage: asset && projected.backgroundImage.includes(asset.url) ? asset.id : null, backgroundMode };
 }
