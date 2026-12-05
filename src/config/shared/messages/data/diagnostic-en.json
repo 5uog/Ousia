@@ -71,5 +71,7 @@
   "error.settings.conflict": "The setting changed after it was read. Review the current value and retry.",
   "error.desktop.recovery": "The setting would remove the available window recovery route. Enable the taskbar or Dock entry, or keep the tray icon enabled.",
   "error.desktop.apply": "The operating system did not apply the requested desktop setting.",
-  "error.desktop.unsupported": "This desktop setting is unavailable in the current operating environment."
+  "error.desktop.unsupported": "This desktop setting is unavailable in the current operating environment.",
+  "error.desktop.login": "The operating system did not confirm the login registration. Check the system startup settings.",
+  "error.desktop.login.conflict": "The login entry is owned by another configuration. It was left unchanged."
 }

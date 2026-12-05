@@ -71,5 +71,7 @@
   "error.settings.conflict": "設定の読込み後に値が変更されました。現在値を確認して再試行してください。",
   "error.desktop.recovery": "ウィンドウへの復帰経路が失われます。タスクバーまたはDockへの表示を有効にするか、トレイアイコンを表示してください。",
   "error.desktop.apply": "OSが指定されたデスクトップ設定を適用できませんでした。",
-  "error.desktop.unsupported": "現在の実行環境ではこのデスクトップ設定を利用できません。"
+  "error.desktop.unsupported": "現在の実行環境ではこのデスクトップ設定を利用できません。",
+  "error.desktop.login": "OSのログイン項目の登録を確認できませんでした。システムの起動設定を確認してください。",
+  "error.desktop.login.conflict": "ログイン項目は別の設定によって管理されています。既存の項目を変更しませんでした。"
 }

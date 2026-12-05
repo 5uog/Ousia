@@ -240,5 +240,7 @@
   "ui.desktop.closeBehavior": "Close button behaviour",
   "ui.desktop.closeBehavior.help": "Quit Ousia or hide the main window in the tray. Explicit Quit and Restart retain their existing shutdown paths.",
   "ui.desktop.closeBehavior.quit": "Quit application",
-  "ui.desktop.closeBehavior.tray": "Hide in tray"
+  "ui.desktop.closeBehavior.tray": "Hide in tray",
+  "ui.desktop.login": "Launch at OS login",
+  "ui.desktop.login.help": "Register the installed application with the operating system. Development launches cannot change login registration."
 }

@@ -17,6 +17,7 @@ import type { Storage } from "../../../storage/entry";
 import type { Application } from "../../startup/composition";
 import { registerIpc } from "../../ipc/register";
 import type { DesktopSettings } from "../../startup/desktop-settings";
+import { createLoginRegistration } from "../login";
 import { createTrayController } from "../tray";
 import { deferredSignal, waitForStartup } from "./readiness";
 import { showSplash } from "./splash";
@@ -44,6 +45,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let initialOpening = true;
   let revealRequested = false;
   let startupSplash = initialSplash;
+  const login = createLoginRegistration();
   const geometry = createWindowGeometry(storage.settings, desktopSettings);
   const updateDisplays = () => application.setDisplays(geometry.displays());
   updateDisplays();
@@ -119,7 +121,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
     let ready = false;
     let initialized = false;
     const rendererReady = deferredSignal();
-    const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify, storage, jobs, runtime);
+    const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify, storage, jobs, runtime, () => {
+      if (login.available() && desktopSettings.get("login") && login.write(false) !== false) throw new ApplicationFailure({ id: "error.desktop.login" });
+    });
     let showTaskbar = application.snapshot().appearance.showTaskbar;
     let currentIcon = icon();
 
@@ -234,10 +238,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
   };
   const tray = createTrayController(icon, application, revealWindow, quit);
   desktopSettings.setGuard(({ key, value }) => {
+    if (key === "login" && !login.available()) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
     if (key === "display" && typeof value === "number" && !geometry.displays().some(({ id }) => id === value)) throw new ApplicationFailure({ id: "error.invalid.request" });
     if (key === "closeBehavior" && value === "tray" && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
     if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray")) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
+  desktopSettings.connect("login", login.write);
   desktopSettings.connect("tray", tray.setVisible);
   desktopSettings.connect("closeBehavior", (value) => value === "tray" && !tray.visible() ? "quit" : value);
   desktopSettings.connect("alwaysOnTop", (value) => {
@@ -248,6 +254,13 @@ export async function startDesktop(application: Application, onFailure: (error: 
   });
   desktopSettings.applyStored("tray");
   desktopSettings.applyStored("closeBehavior");
+  try {
+    const loginEffective = login.read();
+    if (loginEffective === null && !desktopSettings.get("login")) desktopSettings.recordEffective("login", false);
+    else desktopSettings.recordEffective("login", loginEffective, loginEffective === desktopSettings.get("login") ? undefined : "error.desktop.login");
+  } catch (error) {
+    desktopSettings.recordEffective("login", null, error instanceof ApplicationFailure ? error.error.id : "error.desktop.login");
+  }
   if (!tray.visible() && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   application.desktopChanged();
   const beforeQuit = () => {

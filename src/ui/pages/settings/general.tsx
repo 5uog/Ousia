@@ -7,10 +7,13 @@ import { LANGUAGES } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
+import { DesktopSwitch } from "../../components/desktop-setting";
+import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
-export function GeneralSettings({ appearance, text, change, busy, restart }: Pick<SettingsProps, "appearance" | "text" | "change" | "busy" | "restart">) {
+export function GeneralSettings(props: Pick<SettingsProps, "appearance" | "change" | "restart"> & DesktopControlProps) {
+  const { appearance, text, change, busy, restart } = props;
   return (<>
     <SettingsSection category="general" section="language" text={text}>
       <div className="field">
@@ -21,6 +24,11 @@ export function GeneralSettings({ appearance, text, change, busy, restart }: Pic
         }}>
           {LANGUAGES.map((language) => (<option key={language} value={language}>{text({ id: `ui.language.${language}` })}</option>))}
         </select>
+      </div>
+    </SettingsSection>
+    <SettingsSection category="general" section="startup" text={text}>
+      <div className="settings-category-fields">
+        <DesktopSwitch {...props} setting="login" />
       </div>
     </SettingsSection>
     <SettingsSection category="general" section="exit" text={text}>

@@ -16,6 +16,7 @@ import { INITIAL_SETTING_REVISION } from "./definition";
 const DESKTOP_SETTING_VERSION = 1;
 
 export interface DesktopValues {
+  login: boolean;
   closeBehavior: CloseBehavior;
   display: DisplayPreference;
   defaultSize: WindowSize;
@@ -54,6 +55,7 @@ function definition<T>(key: string, defaultValue: T, validate: (value: unknown) 
 }
 
 export const DESKTOP_SETTINGS: DesktopDefinitions = {
+  login: definition(SETTING_KEYS.login, false, isBoolean, { category: "general", section: "startup" }, "immediate", "ui.desktop.login", "ui.desktop.login.help"),
   closeBehavior: definition(SETTING_KEYS.closeBehavior, DEFAULT_CLOSE_BEHAVIOR, isCloseBehavior, { category: "window", section: "close" }, "immediate", "ui.desktop.closeBehavior", "ui.desktop.closeBehavior.help"),
   display: definition(SETTING_KEYS.display, DEFAULT_DISPLAY, isDisplayPreference, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.display", "ui.desktop.display.help"),
   defaultSize: definition(SETTING_KEYS.defaultSize, DEFAULT_WINDOW_SIZE, isDefaultWindowSize, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.defaultSize", "ui.desktop.defaultSize.help"),

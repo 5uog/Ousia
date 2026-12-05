@@ -240,5 +240,7 @@
   "ui.desktop.closeBehavior": "閉じるボタンの動作",
   "ui.desktop.closeBehavior.help": "Ousiaを終了するか、メインウィンドウをトレイに格納します。明示的な終了と再起動は従来の終了経路を使用します。",
   "ui.desktop.closeBehavior.quit": "アプリケーションを終了",
-  "ui.desktop.closeBehavior.tray": "トレイに格納"
+  "ui.desktop.closeBehavior.tray": "トレイに格納",
+  "ui.desktop.login": "OSログイン時に起動",
+  "ui.desktop.login.help": "配布版をOSのログイン項目へ登録します。開発版では登録を変更できません。"
 }
