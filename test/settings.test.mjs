@@ -1670,7 +1670,9 @@ test(messages.logText("test.settings.inactive-opacity"), async () => {
       isVisible: () => visible,
       isMinimized: () => minimized,
       getOpacity: () => effective,
-      setOpacity: (value) => { effective = value; }
+      setOpacity: (value) => {
+        effective = value;
+      }
     };
     const opacity = connectWindowOpacity(preferences, () => window, true);
     const pending = await preferences.update({ key: "inactiveOpacity", expectedRevision: INITIAL_SETTING_REVISION, value: minimum });

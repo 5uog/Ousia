@@ -42,7 +42,10 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
         </div>
         <DesktopSwitch {...props} setting="tray" />
         <DesktopSelect {...props} setting="opacity" choices={opacityChoices} />
-        <DesktopSelect {...props} setting="inactiveOpacity" choices={[{ value: FOLLOW_ACTIVE_OPACITY, label: text({ id: "ui.desktop.inactiveOpacity.follow-active" }) }, ...opacityChoices]} />
+        <DesktopSelect {...props} setting="inactiveOpacity" choices={[
+          { value: FOLLOW_ACTIVE_OPACITY, label: text({ id: "ui.desktop.inactiveOpacity.follow-active" }) },
+          ...opacityChoices
+        ]} />
         <DesktopSelect {...props} setting="titleBar" choices={TITLE_BAR_STYLES.map((value) => ({ value, label: text({ id: `ui.desktop.titleBar.${value}` }) }))} />
       </div>
     </SettingsSection>
