@@ -9,7 +9,7 @@ import type { SettingDefinition, StoredSetting } from "../../config/settings/def
 import type { Storage } from "../../storage/entry";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { isWindowSize } from "../../config/settings/window-geometry";
-import type { ErrorId } from "../../config/shared/messages/types";
+import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
 
 export function createDesktopSettings(settings: Storage["settings"]) {
   const states = { ...defaultDesktopSettings() };
@@ -21,6 +21,28 @@ export function createDesktopSettings(settings: Storage["settings"]) {
   let updating = false;
   let guard: (change: DesktopSettingChange) => void = () => undefined;
   let reportFailure: (key: DesktopSettingId, error: ErrorId) => void = () => undefined;
+  let reportOperation: (message: Message<LogId>) => void = () => undefined;
+  const reported = new Map<DesktopSettingId, {
+    revision: number;
+    application: DesktopSettingState["application"]
+  }>();
+
+  function reportOutcome(key: DesktopSettingId) {
+    const { record, application } = states[key];
+    const previous = reported.get(key);
+    if (previous?.revision === record.revision && JSON.stringify(previous.application) === JSON.stringify(application)) return;
+
+    reported.set(key, { revision: record.revision, application });
+    if (application.status === "failed") reportFailure(key, application.error.id);
+    else if (application.status === "applied") reportOperation({
+      id: "log.desktop.applied",
+      params: { setting: key, stored: JSON.stringify(record.value), effective: JSON.stringify(application.effective), revision: record.revision }
+    });
+    else reportOperation({
+      id: "log.desktop.deferred",
+      params: { setting: key, revision: record.revision }
+    });
+  }
 
   function read<K extends DesktopSettingId>(key: K): StoredSetting<DesktopValues[K]> {
     const definition: SettingDefinition<DesktopValues[K]> = DESKTOP_SETTINGS[key];
@@ -39,6 +61,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     const { record } = states[key];
     const timing = DESKTOP_SETTINGS[key].timing;
     const base = { stored: record.value, timing };
+
     if (appliedRevision !== undefined && record.revision !== appliedRevision) {
       if (timing === "immediate") return;
 
@@ -55,8 +78,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       effective,
       error: { id: error ?? "error.desktop.apply" }
     } : { ...base, status: "applied", effective } };
-    const application = states[key].application;
-    if (application.status === "failed") reportFailure(key, application.error.id);
+    reportOutcome(key);
   }
 
   async function apply(key: DesktopSettingId, value: DesktopValue) {
@@ -77,10 +99,13 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       if (applications.get(key) !== attempt) return;
 
       if (typeof effective === "undefined") {
-        if (states[key].record.revision === revision) states[key] = {
-          record,
-          application: { stored: record.value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: null }
-        };
+        if (states[key].record.revision === revision) {
+          states[key] = {
+            record,
+            application: { stored: record.value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: application.effective }
+          };
+          reportOutcome(key);
+        }
 
         return;
       }
@@ -111,6 +136,9 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     },
     setFailureReporter(reporter: typeof reportFailure) {
       reportFailure = reporter;
+    },
+    setOperationReporter(reporter: typeof reportOperation) {
+      reportOperation = reporter;
     },
     setGuard(next: typeof guard) {
       guard = next;
@@ -146,6 +174,11 @@ export function createDesktopSettings(settings: Storage["settings"]) {
           record,
           application: { stored: record.value, timing: definition.timing, status: "pending", effective: previous.application.effective }
         };
+        reportOperation({
+          id: "log.desktop.saved",
+          params: { setting: key, value: JSON.stringify(record.value), revision: record.revision, timing: definition.timing }
+        });
+
         if (definition.timing === "immediate") await apply(key, record.value);
 
         return states[key];

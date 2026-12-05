@@ -78,5 +78,8 @@
   "error.desktop.login.conflict": "ログイン項目は別の設定によって管理されています。既存の項目を変更しませんでした。",
   "log.navigation.changed": "画面遷移が {previousPage}/{previousCategory} から {page}/{category} に確定しました。",
   "log.storage.relocated": "データファイル保存先の移動が確定しました。",
-  "log.storage.relocation.cancelled": "データファイル保存先の移動が取り消されました。"
+  "log.storage.relocation.cancelled": "データファイル保存先の移動が取り消されました。",
+  "log.desktop.saved": "デスクトップ設定 {setting} を保存しました: {value}（版 {revision}、適用時期: {timing}）。",
+  "log.desktop.applied": "デスクトップ設定 {setting} の適用を確認しました: 保存値 {stored}、実効値 {effective}（版 {revision}）。",
+  "log.desktop.deferred": "デスクトップ設定 {setting} の適用は保留中です（版 {revision}）。"
 }

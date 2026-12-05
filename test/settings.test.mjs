@@ -835,6 +835,34 @@ test("explicit window dimensions resize immediately and remembered manual dimens
   }
 });
 
+test("desktop operation logs distinguish persistence, pending application and confirmed outcomes", async () => {
+  const database = openDatabase(":memory:");
+  try {
+    const preferences = createDesktopSettings(createSettings(database));
+    const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
+    preferences.connect("alwaysOnTop", (value) => value);
+    const initial = application.snapshot();
+    const changed = await application.setDesktopSetting({ key: "alwaysOnTop", expectedRevision: initial.desktopSettings.alwaysOnTop.record.revision, value: true });
+    assert.deepEqual(changed.logs.map(({ message }) => message.id), ["log.desktop.saved", "log.desktop.applied"]);
+    await preferences.applyStored("alwaysOnTop");
+    assert.deepEqual(application.desktopChanged().logs, changed.logs);
+
+    const delayed = await application.setDesktopSetting({ key: "background", expectedRevision: initial.desktopSettings.background.record.revision, value: true });
+    assert.equal(delayed.logs.at(-1).message.id, "log.desktop.saved");
+    preferences.recordEffective("background", false, undefined, initial.desktopSettings.background.record.revision);
+    assert.deepEqual(application.desktopChanged().logs, delayed.logs);
+    preferences.recordEffective("background", true, undefined, delayed.desktopSettings.background.record.revision);
+    assert.equal(application.desktopChanged().logs.at(-1).message.id, "log.desktop.applied");
+
+    const beforeFailure = application.snapshot();
+    database.exec("PRAGMA query_only = ON");
+    await assert.rejects(() => application.setDesktopSetting({ key: "background", expectedRevision: delayed.desktopSettings.background.record.revision, value: false }), errorId("error.storage.settings"));
+    assert.deepEqual(application.snapshot().logs, beforeFailure.logs);
+  } finally {
+    database.close();
+  }
+});
+
 test("desktop application failures enter the application event stream without a renderer request", async () => {
   const database = openDatabase(":memory:");
   try {
@@ -850,6 +878,8 @@ test("desktop application failures enter the application event stream without a 
     const changed = await application.setDesktopSetting({ key: "login", expectedRevision: INITIAL_SETTING_REVISION, value: true });
     assert.equal(changed.desktopSettings.login.application.status, "failed");
     assert.equal(changed.logs.at(-1).message.id, "error.desktop.unsupported");
+    assert.equal(changed.logs.at(-2).message.id, "log.desktop.saved");
+    assert.deepEqual(changed.logs.at(-2).message.params, { setting: "login", value: "true", revision: changed.desktopSettings.login.record.revision, timing: DESKTOP_SETTINGS.login.timing });
     assert.ok(changed.unread >= 1);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "error.app.icon.decode_failed" }), true);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "arbitrary" }), false);

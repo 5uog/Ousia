@@ -10,6 +10,22 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "log.desktop.saved": {
+    setting: string;
+    value: string;
+    revision: number;
+    timing: string
+  };
+  "log.desktop.applied": {
+    setting: string;
+    stored: string;
+    effective: string;
+    revision: number
+  };
+  "log.desktop.deferred": {
+    setting: string;
+    revision: number
+  };
   "log.navigation.changed": {
     previousPage: string;
     previousCategory: string;
