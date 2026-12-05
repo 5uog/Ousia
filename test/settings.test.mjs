@@ -53,7 +53,7 @@ const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 const { ApplicationFailure } = load(join(root, "src/config/shared/messages/failure.js"));
 const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
-const { LANGUAGES } = load(join(root, "src/config/settings/appearance.js"));
+const { LANGUAGES, SPLASH_DURATION } = load(join(root, "src/config/settings/appearance.js"));
 const diagnosticCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/shared/messages/data/diagnostic-${language}.json`))]));
 const uiCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/ui/data/ui-${language}.json`))]));
 const forbiddenLogSyntax = /[{}"「」『』“”：:]|\b(?:true|false|revision|next-startup|defaultSize|alwaysOnTop)\b|版/u;
@@ -691,6 +691,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       }
     }
 
+    const delays = [];
     const { showSplash, positionSplash } = injected("src/app/lifecycle/windows/splash.js", {
       electron: { screen, ipcMain, BrowserWindow: SplashWindow },
       "./platform": platform,
@@ -701,7 +702,9 @@ test(messages.logText("test.settings.splash-placement"), async () => {
         trustedSender: () => true
       },
       "./animation": {
-        delay: async () => undefined,
+        delay: async (milliseconds) => {
+          delays.push(milliseconds);
+        },
         fade: async () => undefined
       }
     });
@@ -724,7 +727,8 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     assert.equal(selected.display.id, secondary.id);
     const splash = await showSplash(icon, minimumSeconds, selected.display.workArea);
     assert.equal(splash.presentation, SPLASH_PRESENTATION.static);
-    assert.equal(splash.minimumSeconds, minimumSeconds);
+    assert.deepEqual(delays, [minimumSeconds * SPLASH_DURATION.millisecondsPerSecond]);
+    await splash.minimumElapsed;
     assert.equal(splash.gifRequested, false);
     assert.deepEqual(splash.window.getPosition(), centerSecondary);
     assert.equal(splash.window.options.width, SPLASH.size);

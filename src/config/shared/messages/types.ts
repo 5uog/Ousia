@@ -51,12 +51,6 @@ type DesktopSavedParameters = {
 };
 
 type Parameters = {
-  "log.splash.animated": {
-    seconds: number
-  };
-  "log.splash.static": {
-    seconds: number
-  };
   "log.appearance.presence.unverified": DesktopSavedParameters;
   "log.desktop.saved": DesktopSavedParameters;
   "log.desktop.applied": DesktopSavedParameters;

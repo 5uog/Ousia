@@ -30,7 +30,6 @@ export interface StartupSplash {
   minimumElapsed: Promise<void>;
   presentation: SplashPresentation;
   gifRequested: boolean;
-  minimumSeconds: number;
 }
 
 function splashPosition(area: WindowRectangle) {
@@ -116,7 +115,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     else window.show();
 
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn), minimumElapsed, presentation, gifRequested: animation !== null, minimumSeconds };
+    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn), minimumElapsed, presentation, gifRequested: animation !== null };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

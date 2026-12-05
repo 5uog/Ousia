@@ -363,8 +363,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       if (splash && !splash.window.isDestroyed() && splash.window.isVisible()) {
         application.log({
-          id: splash.presentation === SPLASH_PRESENTATION.animated ? "log.splash.animated" : "log.splash.static",
-          params: { seconds: splash.minimumSeconds }
+          id: splash.presentation === SPLASH_PRESENTATION.animated ? "log.splash.animated" : "log.splash.static"
         });
         if (splash.gifRequested && splash.presentation === SPLASH_PRESENTATION.static) application.log({ id: "log.splash.gif.fallback" }, "warning");
       }
