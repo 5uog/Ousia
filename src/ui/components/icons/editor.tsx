@@ -83,29 +83,30 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
         </div>
       </div>
     </section>
-    <SettingsSection category="application-icon" section="gif" text={text}>
-      <label className="field">
-        <span>{text({
-          id: "ui.icon.gif_frame",
-          params: { frame: frameNumber, count: frameCount }
-        })}</span>
-        <input key={frameNumber} type="number" min={1} max={Math.max(1, frameCount)} step={1} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
-          const frame = event.currentTarget.valueAsNumber;
-          event.currentTarget.value = frameNumber ? String(frameNumber) : "";
+    <SettingsSection category="application-icon" section="gif" text={text} titleAction={!source && registered ? (<button className="quiet-button application-icon-edit" type="button" disabled={disabled} onClick={() => void load(registered.file, registered)}>{text({ id: "ui.icon.edit_gif" })}</button>) : undefined}>
+      <div className="settings-category-fields">
+        <label className="field">
+          <span>{text({
+            id: "ui.icon.gif_frame",
+            params: { frame: frameNumber, count: frameCount }
+          })}</span>
+          <input key={frameNumber} type="number" min={1} max={Math.max(1, frameCount)} step={1} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
+            const frame = event.currentTarget.valueAsNumber;
+            event.currentTarget.value = frameNumber ? String(frameNumber) : "";
 
-          void selectFrame(frame - 1);
-        }} onKeyDown={(event) => {
-          if (event.key === "Enter") event.currentTarget.blur();
-        }} />
-      </label>
-      <div className="field">
-        <span id={UI_TARGETS.animateIconLabel}>{text({ id: "ui.icon.animate_sidebar" })}</span>
-        <button className="setting-switch" type="button" role="switch" aria-checked={sidebarAnimated} aria-labelledby={UI_TARGETS.animateIconLabel} disabled={disabled || !canSelectFrame} onClick={toggleSidebar}>
-          <span className="setting-switch-track" aria-hidden="true" />
-          <span>{text({ id: sidebarAnimated ? "ui.enabled" : "ui.disabled" })}</span>
-        </button>
+            void selectFrame(frame - 1);
+          }} onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+          }} />
+        </label>
+        <div className="field">
+          <span id={UI_TARGETS.animateIconLabel}>{text({ id: "ui.icon.animate_sidebar" })}</span>
+          <button className="setting-switch" type="button" role="switch" aria-checked={sidebarAnimated} aria-labelledby={UI_TARGETS.animateIconLabel} disabled={disabled || !canSelectFrame} onClick={toggleSidebar}>
+            <span className="setting-switch-track" aria-hidden="true" />
+            <span>{text({ id: sidebarAnimated ? "ui.enabled" : "ui.disabled" })}</span>
+          </button>
+        </div>
       </div>
-      {!source && registered && (<button className="quiet-button application-icon-edit" type="button" disabled={disabled} onClick={() => void load(registered.file, registered)}>{text({ id: "ui.icon.edit_gif" })}</button>)}
     </SettingsSection>
   </>);
 }

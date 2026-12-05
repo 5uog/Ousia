@@ -53,6 +53,12 @@
   margin-bottom: var(--settings-title-spacing);
 }
 
+.settings-section-title--with-action {
+  display: flex;
+  align-items: center;
+  gap: var(--settings-action-gap);
+}
+
 input[type="checkbox"] {
   width: var(--checkbox-size);
   height: var(--checkbox-size);
