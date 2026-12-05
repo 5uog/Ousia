@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { contextBridge, ipcRenderer } from "electron";
+import { contextBridge, ipcRenderer, webFrame } from "electron";
 import { BRIDGE_KEY, CONTRACT_VERSION, IPC } from "../config/ipc/channels";
 import type { DesktopApi, Input, Operation, Output, Request, Result } from "../config/ipc/contract";
 import { isRecord } from "../config/shared/validation";
 import { ApplicationFailure } from "../config/shared/messages/failure";
+import { isUiScale, UI_SCALE } from "../config/settings/interface";
 import { subscribe } from "./subscription";
 
 async function invoke<K extends Operation>(operation: K, input: Input[K]): Promise<Result<Output[K]>> {
@@ -30,6 +31,14 @@ const api: DesktopApi = {
   observeTitleBar: (visible) => invoke("titleBarObserved", visible),
   setAppearance: (value) => invoke("appearance", value),
   confirmAppearance: (value) => invoke("appearanceApplied", value),
+  confirmInterface: (value) => invoke("interfaceApplied", value),
+  projectUiScale: (percent) => {
+    if (!isUiScale(percent)) return null;
+
+    webFrame.setZoomFactor(percent / UI_SCALE.initial);
+    const observed = Math.round(webFrame.getZoomFactor() * UI_SCALE.initial);
+    return isUiScale(observed) ? observed : null;
+  },
   saveThemeBackground: (value) => invoke("themeBackgroundSave", value),
   readThemeBackground: () => invoke("themeBackgroundRead", null),
   uploadThemeBackground: (value) => invoke("themeBackgroundUpload", value),

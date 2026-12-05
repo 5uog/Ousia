@@ -2728,3 +2728,36 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
   const restored = application.confirmAppearance(observeTheme(disabled));
   assertFixedLog(restored.logs.find(({ message }) => message.id === "log.appearance.contrast.disabled.applied").message, "log.appearance.contrast.disabled.applied");
 });
+
+const { UI_SCALE, DEFAULT_INTERFACE, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
+
+test(messages.logText("test.settings.interface-scaling"), () => {
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const values = { ...DEFAULT_INTERFACE, uiScale: UI_SCALE.maximum };
+  const saved = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: { ...initial.appearance, typography: values }
+  });
+  assert.equal(saved.logs.at(-1).message.id, "log.interface.saved");
+  assertNaturalLog(saved.logs.at(-1).message);
+  assert.deepEqual(application.confirmInterface({ revision: initial.appearanceRevision, values: DEFAULT_INTERFACE }), saved);
+  const failed = application.confirmInterface({
+    revision: saved.appearanceRevision,
+    values: { ...values, uiScale: null }
+  });
+  assert.equal(failed.logs.at(-1).message.id, "log.interface.failed");
+  assert.deepEqual(application.confirmInterface({
+    revision: saved.appearanceRevision,
+    values: { ...values, uiScale: null }
+  }), failed);
+  const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+  assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
+  assertNaturalLog(applied.logs.at(-1).message);
+  assert.deepEqual(application.confirmInterface({ revision: saved.appearanceRevision, values }), applied);
+  assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(applied.appearance))), applied.appearance);
+  assert.equal(isInterfaceValues({ ...values, uiScale: UI_SCALE.maximum + UI_SCALE.step }), false);
+  const legacy = { ...DEFAULT_APPEARANCE };
+  delete legacy.typography;
+  assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
+});

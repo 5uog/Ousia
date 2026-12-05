@@ -35,6 +35,7 @@ const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
 const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({
   appearance: "ui.log.operation.appearance",
   appearanceApplied: "ui.log.operation.appearance",
+  interfaceApplied: "ui.log.operation.appearance",
   themeBackgroundSave: "ui.log.operation.themeBackground",
   themeBackgroundRead: "ui.log.operation.themeBackgroundRead",
   themeBackgroundChunk: "ui.log.operation.themeBackgroundRead",
@@ -214,6 +215,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   });
   bind("appearance", application.setAppearance);
   bind("appearanceApplied", application.confirmAppearance);
+  bind("interfaceApplied", application.confirmInterface);
 
   function validateBackground(data: ArrayBuffer) {
     const source = decodeBackgroundAsset(data);

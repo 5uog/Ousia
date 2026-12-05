@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { INTERFACE_FIELDS, isInterfaceObservation } from "../../config/settings/interface";
+import type { InterfaceObservation } from "../../config/settings/interface";
+import { interfaceApplicationMessages, interfaceLabel, interfaceMessages, interfaceValue } from "../../config/settings/interface-log";
 import { randomUUID } from "node:crypto";
 import { isPresetName, isThemeDefinition, isThemePresetCommand, sameThemeDefinition, themeDefinition } from "../../config/settings/theme-presets";
 import type { ThemeDefinition, ThemePresetCommand } from "../../config/settings/theme-presets";
@@ -50,6 +53,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   let appearanceRevision = INITIAL_SETTING_REVISION;
   let projectionRevision = INITIAL_SETTING_REVISION;
   let resolvedTheme = resolveTheme(appearance, systemDark(), clock());
+  let projectedInterface: InterfaceObservation | null = null;
+  let requestedInterface: typeof appearance.typography | null = null;
   let projectedAppearance: AppearanceProjection | null = null;
   let projectedMode: Appearance["theme"] | null = null;
   let projectedPreset: string | null = null;
@@ -132,7 +137,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     if (appearance.showTaskbar && !value.showTaskbar && desktopSettings && (!desktopSettings.get("tray") || desktopSettings.snapshot().tray.application.effective !== true)) throw new ApplicationFailure({ id: "error.desktop.recovery" });
 
     const gif = value.backgroundImage !== null && value.backgroundImage !== appearance.backgroundImage ? readBackgroundGif?.(value.backgroundImage) ?? null : null;
-    const changes = appearanceMessages(appearance, value, process.platform, gif);
+    const changes = [...appearanceMessages(appearance, value, process.platform, gif), ...interfaceMessages(appearance.typography, value.typography)];
 
     persistAppearance?.(value);
     appearance = { ...value };
@@ -229,6 +234,32 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     },
     refreshTheme() {
       return refreshResolvedTheme() ?? snapshot();
+    },
+    confirmInterface(observed: InterfaceObservation) {
+      if (!isInterfaceObservation(observed)) throw new ApplicationFailure({ id: "error.invalid.request" });
+      if (observed.revision !== appearanceRevision) return snapshot();
+      if (projectedInterface?.revision === observed.revision && INTERFACE_FIELDS.every((key) => projectedInterface?.values[key] === observed.values[key])) return snapshot();
+
+      const expected = appearance.typography;
+      for (const key of INTERFACE_FIELDS) {
+        if (observed.values[key] === expected[key]) continue;
+        if (requestedInterface?.[key] === expected[key] && projectedInterface?.values[key] === observed.values[key]) continue;
+
+        const value = observed.values[key];
+        const detail = translate(appearance.language, {
+          id: "diagnostic.appearance.projection",
+          params: { expected: translate(appearance.language, interfaceValue(key, expected[key])), observed: value === null ? translate(appearance.language, { id: "diagnostic.interface.unavailable" }) : translate(appearance.language, interfaceValue(key, value)) }
+        });
+        append({
+          id: "log.interface.failed",
+          params: { setting: interfaceLabel(key) }
+        }, "warning", detail, "renderer");
+      }
+
+      for (const message of interfaceApplicationMessages(expected, observed, projectedInterface)) append(message);
+      projectedInterface = observed;
+      requestedInterface = expected;
+      return publish();
     },
     confirmAppearance(observed: AppearanceProjection) {
       if (!isAppearanceProjection(observed)) throw new ApplicationFailure({ id: "error.invalid.request" });

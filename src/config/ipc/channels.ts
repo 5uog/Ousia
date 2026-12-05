@@ -4,7 +4,7 @@
  */
 
 export const BRIDGE_KEY = "ousia";
-export const CONTRACT_VERSION = 11;
+export const CONTRACT_VERSION = 12;
 const channel = (name: string) => `${BRIDGE_KEY}:${name}`;
 export const IPC = Object.freeze({
   snapshot: channel("snapshot"),
@@ -13,6 +13,7 @@ export const IPC = Object.freeze({
 
   appearance: channel("appearance"),
   appearanceApplied: channel("appearance:applied"),
+  interfaceApplied: channel("interface:applied"),
   themeBackgroundSave: channel("theme:background:save"),
   themeBackgroundRead: channel("theme:background:read"),
   themeBackgroundUpload: channel("theme:background:upload"),

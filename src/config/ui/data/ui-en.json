@@ -349,5 +349,8 @@
   "ui.theme.transfer.image_changed": "Background image content changed.",
   "ui.theme.transfer.no_difference": "No differences were found.",
   "ui.theme.contrast": "High contrast mode",
-  "ui.theme.contrast.help": "Prioritises opaque surfaces and legible control states. Disabling this mode restores the saved theme and background."
+  "ui.theme.contrast.help": "Prioritises opaque surfaces and legible control states. Disabling this mode restores the saved theme and background.",
+  "ui.interface.uiScale": "UI scaling",
+  "ui.interface.uiScale.help": "Set the magnification of the main interface in percent.",
+  "ui.interface.percent": "{value}%"
 }

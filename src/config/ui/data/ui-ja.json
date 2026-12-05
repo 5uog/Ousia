@@ -349,5 +349,8 @@
   "ui.theme.transfer.image_changed": "背景画像の内容が変更されます。",
   "ui.theme.transfer.no_difference": "差分はありません。",
   "ui.theme.contrast": "高コントラストモード",
-  "ui.theme.contrast.help": "不透明な表示面と識別しやすい操作状態を優先します。無効化すると保存済みのテーマと背景画像が復元されます。"
+  "ui.theme.contrast.help": "不透明な表示面と識別しやすい操作状態を優先します。無効化すると保存済みのテーマと背景画像が復元されます。",
+  "ui.interface.uiScale": "UIスケーリング",
+  "ui.interface.uiScale.help": "メイン画面の表示倍率を百分率で指定します。",
+  "ui.interface.percent": "{value}%"
 }

@@ -105,5 +105,6 @@
   "test.settings.theme-background-gif": ["managed background GIF playback, frame selection, persistence and projection logs"],
   "test.settings.theme-managed-background": ["managed theme background persistence and relocation"],
   "test.settings.theme-transfer-validation": ["theme transfer schema validation"],
-  "test.settings.theme-contrast-layer": ["reversible high contrast palette"]
+  "test.settings.theme-contrast-layer": ["reversible high contrast palette"],
+  "test.settings.interface-scaling": ["Interface scaling is persisted and acknowledged independently."]
 }

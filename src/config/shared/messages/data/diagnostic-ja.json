@@ -233,5 +233,9 @@
   "log.appearance.contrast.enabled.saved": "高コントラストモードの有効化を保存しました。",
   "log.appearance.contrast.disabled.saved": "高コントラストモードの無効化を保存しました。",
   "log.appearance.contrast.enabled.applied": "高コントラストモードを適用しました。",
-  "log.appearance.contrast.disabled.applied": "高コントラストモードを解除しました。"
+  "log.appearance.contrast.disabled.applied": "高コントラストモードを解除しました。",
+  "log.interface.saved": "{setting}を{value}に設定しました。",
+  "log.interface.applied": "{setting}を{value}で反映しました。",
+  "log.interface.failed": "{setting}を反映できませんでした。",
+  "diagnostic.interface.unavailable": "実効値を確認できませんでした。"
 }

@@ -16,6 +16,7 @@ import { EMPTY_THEME_COLORS } from "../../config/settings/theme-colors";
 import type { ThemeColors } from "../../config/settings/theme-colors";
 import type { ThemeBackgroundEdit } from "../../config/settings/theme-background";
 import { projectBackground, sendThemeBackground, useThemeBackground } from "../client/theme-background";
+import { projectInterface } from "../client/interface";
 import { projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
 import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme, sameAppearanceProjection } from "../../config/settings/theme";
@@ -77,6 +78,8 @@ export function App() {
   const iconPreview = useApplicationIconPreview(icon.customRevision);
   const page = snapshot?.page ?? DEFAULT_PAGE;
   const projectionRevision = snapshot?.projectionRevision;
+  const appearanceRevision = snapshot?.appearanceRevision;
+  const { uiScale } = appearance.typography;
   const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
   const activeThemePreview = !appearance.highContrast && page === "settings" && snapshot?.settingsCategory === "theme" ? themePreview : null;
   const text = (message: Message) => translate(appearance.language, message.id === "ui.show_taskbar" && snapshot ? { id: snapshot.presenceLabel } : message);
@@ -102,6 +105,17 @@ export function App() {
       void desktop.confirmAppearance(projected).catch(reportClientFailure);
     }
   }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals, appearance.highContrast, backgroundId, appearance.backgroundMode, background]);
+
+  useLayoutEffect(() => {
+    if (appearanceRevision === undefined) return;
+
+    try {
+      const values = projectInterface({ uiScale });
+      void desktop.confirmInterface({ revision: appearanceRevision, values }).catch(reportClientFailure);
+    } catch {
+      reportClientFailure();
+    }
+  }, [appearanceRevision, uiScale]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;

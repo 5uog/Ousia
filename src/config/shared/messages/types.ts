@@ -49,7 +49,17 @@ type OperationLabelReference = {
 export type ThemeColorLabel = {
   id: Extract<MessageId, `ui.log.color.${string}`>
 };
-export type LocalizedParameter = ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
+export type InterfaceLabelReference = {
+  id: Extract<MessageId, `ui.interface.${string}`> & ParameterlessMessageId
+};
+export type InterfaceValueReference = {
+  id: "ui.interface.percent";
+  params: {
+  value: number
+}
+};
+
+export type LocalizedParameter = InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
 
 type DesktopSavedParameters = {
   setting: DesktopLabelReference;
@@ -66,6 +76,20 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "ui.interface.percent": {
+    value: number
+  };
+  "log.interface.saved": {
+    setting: InterfaceLabelReference;
+    value: InterfaceValueReference
+  };
+  "log.interface.applied": {
+    setting: InterfaceLabelReference;
+    value: InterfaceValueReference
+  };
+  "log.interface.failed": {
+    setting: InterfaceLabelReference
+  };
   "ui.theme.transfer.difference": {
     before: string;
     after: string

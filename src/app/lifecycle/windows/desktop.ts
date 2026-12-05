@@ -257,6 +257,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       webPreferences: { preload: join(__dirname, APP_FILES.preload), ...WINDOW_SECURITY }
     });
 
+    window.webContents.setZoomMode("isolated");
     topmostReady = false;
     opacityReady = false;
     sizeLockReady = false;
