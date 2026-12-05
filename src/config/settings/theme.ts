@@ -5,9 +5,9 @@
 
 import { isThemeBackground, isBackgroundMode } from "./theme-background";
 import type { ThemeBackground, BackgroundMode } from "./theme-background";
-import { isThemeVisuals, THEME_PERCENT } from "./theme-visuals";
+import { isThemeVisuals, sameThemeVisuals, THEME_PERCENT } from "./theme-visuals";
 import type { ThemeVisuals } from "./theme-visuals";
-import { EMPTY_THEME_COLORS, isThemeColors } from "./theme-colors";
+import { EMPTY_THEME_COLORS, isThemeColors, sameThemeColors } from "./theme-colors";
 import type { ThemeColors } from "./theme-colors";
 import { scheduledTheme } from "./theme-schedule";
 import { THEMES, LANGUAGES } from "./appearance";
@@ -34,6 +34,10 @@ export function resolveTheme(appearance: Appearance, systemDark: boolean, now = 
 
 export function isAppearanceProjection(value: unknown): value is AppearanceProjection {
   return exactRecord(value, ["revision", "language", "theme", "colors", "visuals", "backgroundImage", "backgroundMode", "highContrast"]) && typeof value.highContrast === "boolean" && isBackgroundMode(value.backgroundMode) && isThemeBackground(value.backgroundImage) && isThemeVisuals(value.visuals) && isThemeColors(value.colors) && isNonnegativeInteger(value.revision) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
+}
+
+export function sameAppearanceProjection(left: AppearanceProjection, right: AppearanceProjection): boolean {
+  return left.revision === right.revision && left.language === right.language && left.theme === right.theme && left.highContrast === right.highContrast && left.backgroundImage === right.backgroundImage && left.backgroundMode === right.backgroundMode && sameThemeColors(left.colors, right.colors) && sameThemeVisuals(left.visuals, right.visuals);
 }
 
 export const HIGH_CONTRAST_COLORS = Object.freeze({ dark: Object.freeze({ accent: "#ffff00", background: "#000000", panel: "#000000", sidebar: "#000000", "text-primary": "#ffffff", "text-secondary": "#ffffff", border: "#ffffff", "gain-positive": "#80ff80", "gain-negative": "#ff9ca8", "gain-neutral": "#ffffff", "badge-background": "#a00000", "badge-foreground": "#ffffff" }), light: Object.freeze({ accent: "#003399", background: "#ffffff", panel: "#ffffff", sidebar: "#ffffff", "text-primary": "#000000", "text-secondary": "#000000", border: "#000000", "gain-positive": "#005a20", "gain-negative": "#a00000", "gain-neutral": "#000000", "badge-background": "#a00000", "badge-foreground": "#ffffff" }) }) satisfies Readonly<Record<Theme, ThemeColors>>;

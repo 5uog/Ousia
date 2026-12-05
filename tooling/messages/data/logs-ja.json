@@ -99,6 +99,7 @@
   "test.settings.theme-gain-positive": ["カスタム配色の保存及び反映値照合（利益表示の配色）"],
   "test.settings.theme-badge-background": ["カスタム配色の保存及び反映値照合（通知バッジの背景色）"],
   "test.settings.theme-visual-boundaries": ["視覚効果の境界値及び旧設定復元"],
+  "test.settings.theme-projection-observation": ["外観観測の意味的同一性及び冪等性"],
   "test.settings.theme-visual-projection": ["視覚効果の保存及び版付き反映確認"],
   "test.settings.theme-preset-lifecycle": ["テーマプリセットの識別子及び操作契約"],
   "test.settings.theme-managed-background": ["管理背景画像の永続化及び保存先移動"],

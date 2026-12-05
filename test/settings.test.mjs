@@ -2338,7 +2338,7 @@ test(messages.logText("test.settings.theme-badge-background"), () => {
 
 
 const { THEME_VISUALS, THEME_VISUAL_KEYS, isThemeVisuals, isThemeVisualValue } = load(join(root, "src/config/settings/theme-visuals.js"));
-const { activeThemeColors, effectiveThemeVisuals, effectiveThemeBackground } = load(join(root, "src/config/settings/theme.js"));
+const { activeThemeColors, effectiveThemeVisuals, effectiveThemeBackground, sameAppearanceProjection } = load(join(root, "src/config/settings/theme.js"));
 const { BACKGROUND_MODES, themeImageDimensions } = load(join(root, "src/config/settings/theme-background.js"));
 const { themeDefinition, isThemePresetLibrary } = load(join(root, "src/config/settings/theme-presets.js"));
 const { THEME_TRANSFER, isThemeTransfer } = load(join(root, "src/config/settings/theme-transfer.js"));
@@ -2366,6 +2366,19 @@ test(messages.logText("test.settings.theme-visual-boundaries"), () => {
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
   assert.equal(isThemeVisuals({ ...visuals, unrecognised: 0 }), false);
   assert.equal(restoreAppearance({ ...DEFAULT_APPEARANCE, highContrast: "true" }), null);
+});
+
+test(messages.logText("test.settings.theme-projection-observation"), () => {
+  const application = createApplication(fixtureVersion);
+  const first = observeTheme(application.snapshot());
+  assert.ok(sameAppearanceProjection(first, structuredClone(first)));
+  assert.equal(sameAppearanceProjection(first, { ...first, backgroundMode: "repeat" }), false);
+  const next = updateTheme(application, {
+    visuals: { ...DEFAULT_APPEARANCE.visuals, glassBlur: THEME_VISUALS.glassBlur.minimum }
+  });
+  assert.equal(sameAppearanceProjection(first, observeTheme(next)), false);
+  const confirmed = application.confirmAppearance(observeTheme(next));
+  assert.deepEqual(application.confirmAppearance(structuredClone(observeTheme(confirmed))).logs, confirmed.logs);
 });
 
 test(messages.logText("test.settings.theme-visual-projection"), () => {

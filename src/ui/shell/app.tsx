@@ -17,7 +17,8 @@ import type { ThemeColors } from "../../config/settings/theme-colors";
 import { projectBackground, useThemeBackground } from "../client/theme-background";
 import { projectTheme, projectThemeVisuals, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
-import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme } from "../../config/settings/theme";
+import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme, sameAppearanceProjection } from "../../config/settings/theme";
+import type { AppearanceProjection } from "../../config/settings/theme";
 import type { Appearance, Theme } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";
 import type { Result, Snapshot } from "../../config/ipc/contract";
@@ -49,6 +50,7 @@ export function App() {
     category: Snapshot["settingsCategory"]
   } | null>(null);
   const navigationRequest = useRef(0);
+  const lastAppearanceReport = useRef<AppearanceProjection | null>(null);
   const [themePreview, setThemePreview] = useState<CustomTheme | null>(null);
   const [themeDefaults, setThemeDefaults] = useState<Readonly<Record<Theme, ThemeColors>>>({ dark: EMPTY_THEME_COLORS, light: EMPTY_THEME_COLORS });
   const [changing, setBusy] = useState(false);
@@ -90,7 +92,11 @@ export function App() {
     const backgroundProjection = projectBackground(root, background, appearance.backgroundMode);
 
     if (projectionRevision !== undefined && !activeThemePreview && (backgroundId === null || background !== null)) {
-      void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: getComputedStyle(root).getPropertyValue("--theme-high-contrast").trim() === "1", ...backgroundProjection }).catch(reportClientFailure);
+      const projected = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: getComputedStyle(root).getPropertyValue("--theme-high-contrast").trim() === "1", ...backgroundProjection };
+      if (lastAppearanceReport.current && sameAppearanceProjection(lastAppearanceReport.current, projected)) return;
+
+      lastAppearanceReport.current = projected;
+      void desktop.confirmAppearance(projected).catch(reportClientFailure);
     }
   }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals, appearance.highContrast, backgroundId, appearance.backgroundMode, background]);
 
