@@ -4,6 +4,7 @@
  */
 
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
 import { test, after } from "node:test";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,7 +34,7 @@ function emit(relative) {
   }
 }
 
-for (const owner of ["config", "event-stream", "storage/database", "storage/settings", "app/startup"]) emit(`src/${owner}`);
+for (const owner of ["config", "event-stream", "storage/database", "storage/settings", "app/startup", "app/lifecycle"]) emit(`src/${owner}`);
 copyFileSync(requirePath(MANIFEST_PATH), join(root, MANIFEST_PATH));
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/settings-categories.js"));
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop.js"));
@@ -233,6 +234,297 @@ test("application distinguishes accepted persisted values from effective values 
     const deferred = createSettingApplication(settings, { ...definition, timing: "next-startup" }, () => effective, () => assert.fail());
     const pending = await deferred.update(failed.record.revision, false);
     assert.deepEqual(pending.application, { stored: false, timing: "next-startup", status: "pending", effective: true });
+  } finally {
+    database.close();
+  }
+});
+
+const { createDesktopSettings } = load(join(root, "src/app/startup/desktop-settings.js"));
+const { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } = load(join(root, "src/config/settings/window-geometry.js"));
+const { WINDOW } = load(join(root, "src/config/app/window.js"));
+const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js"));
+const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/login.js"));
+const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/startup-state.js"));
+
+test("desktop preferences persist independently and reject stale or invalid changes", () => {
+  const path = join(root, "desktop-preferences.sqlite3");
+  let database = openDatabase(path);
+  try {
+    let settings = createDesktopSettings(createSettings(database));
+    assert.equal(DESKTOP_SETTING_IDS.length, 11);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 11);
+    for (const key of DESKTOP_SETTING_IDS) {
+      const { record } = settings.snapshot()[key];
+      assert.equal(settings.get(key), record.value);
+      assert.ok(isRequest("desktopSetting", {
+        version: CONTRACT_VERSION,
+        input: { key, expectedRevision: record.revision, value: record.value }
+      }));
+    }
+    let top = false;
+    settings.connect("alwaysOnTop", (value) => {
+      top = value;
+      return top;
+    }, () => top);
+    const change = { key: "alwaysOnTop", expectedRevision: INITIAL_SETTING_REVISION, value: true };
+    const accepted = settings.update(change);
+    assert.equal(accepted.application.effective, true);
+    assert.equal(accepted.application.status, "applied");
+    assert.throws(() => settings.update(change), errorId("error.settings.conflict"));
+    assert.throws(() => settings.update({ ...change, value: "invalid" }), errorId("error.invalid.request"));
+    settings.connect("alwaysOnTop", () => {
+      throw new ApplicationFailure({ id: "error.desktop.apply" });
+    }, () => top);
+    const failed = settings.update({ ...change, expectedRevision: accepted.record.revision, value: false });
+    assert.equal(failed.application.status, "failed");
+    assert.equal(failed.application.stored, false);
+    assert.equal(failed.application.effective, true);
+    database.exec("PRAGMA query_only = ON");
+    assert.throws(() => settings.update({ ...change, expectedRevision: failed.record.revision }), errorId("error.storage.settings"));
+    assert.deepEqual(settings.snapshot().alwaysOnTop, failed);
+    database.close();
+    database = openDatabase(path);
+    settings = createDesktopSettings(createSettings(database));
+    assert.deepEqual(settings.snapshot().alwaysOnTop.record, failed.record);
+    assert.equal(settings.get("tray"), true);
+    const prior = settings.snapshot().background.record.revision;
+    settings.update({ key: "background", expectedRevision: prior, value: true });
+    settings.recordEffective("background", false, undefined, prior);
+    assert.deepEqual(settings.snapshot().background.application, { stored: true, timing: "next-startup", status: "pending", effective: false });
+  } finally {
+    database.close();
+  }
+});
+
+test("window geometry constrains remembered coordinates and falls back from removed displays", () => {
+  const primary = {
+    id: 1,
+    label: "Primary",
+    scaleFactor: 1,
+    workArea: { x: 0, y: 0, width: 1920, height: 1080 }
+  };
+  const secondary = {
+    id: 2,
+    label: "Secondary",
+    scaleFactor: 2,
+    workArea: { x: -1600, y: -200, width: 1600, height: 1000 }
+  };
+  const size = { width: WINDOW.width, height: WINDOW.height };
+  const displays = [primary, secondary];
+  assert.equal(resolveDisplay("previous", secondary.id, primary, displays), secondary);
+  assert.equal(resolveDisplay("primary", secondary.id, primary, displays), primary);
+  assert.equal(resolveDisplay(secondary.id, null, primary, [primary]), primary);
+  assert.deepEqual(fitWindowGeometry(secondary.workArea, size, { x: -2000, y: 200 }), { x: -1600, y: -160, ...size, minWidth: WINDOW.minWidth, minHeight: WINDOW.minHeight });
+  const small = { x: 0, y: 0, width: 800, height: 600 };
+  assert.deepEqual(fitWindowGeometry(small, size, null), { ...small, minWidth: small.width, minHeight: small.height });
+  assert.deepEqual(WINDOW_GEOMETRY.restore({
+    position: { x: -20, y: 30 }
+  }), {
+    ok: true,
+    value: {
+    position: { x: -20, y: 30 },
+    size: null,
+    displayId: null
+  }
+  });
+});
+
+test("Linux login registration reconciles owned executable paths and respects disabled entries", () => {
+  const home = join(root, "login-home");
+  const oldPath = join(home, "Old Ousia.AppImage");
+  const newPath = join(home, "New Ousia.AppImage");
+  const directory = join(home, LOGIN_ENTRY.defaultConfigDirectory, LOGIN_ENTRY.autostartDirectory);
+  const file = join(directory, LOGIN_ENTRY.file);
+  const system = join(home, "system");
+  const previous = createLinuxLogin(home, undefined, oldPath, system);
+  assert.equal(previous.read(), false);
+  assert.equal(previous.write(true), true);
+  assert.equal(readFileSync(file, "utf8"), loginEntry(oldPath, true));
+  const relocated = createLinuxLogin(home, undefined, newPath, system);
+  assert.equal(relocated.read(), null);
+  assert.equal(relocated.reconcile(true), true);
+  assert.equal(readFileSync(file, "utf8"), loginEntry(newPath, true));
+  assert.equal(relocated.write(false), false);
+  assert.equal(relocated.reconcile(true), false);
+  const foreign = "[Desktop Entry]\nType=Application\n";
+  writeFileSync(file, foreign);
+  assert.throws(() => relocated.write(true), errorId("error.desktop.login.conflict"));
+  assert.equal(readFileSync(file, "utf8"), foreign);
+  assert.equal(desktopEntryExec("/tmp/100% Ousia.AppImage"), '"/tmp/100%% Ousia.AppImage"');
+});
+
+test("startup state waits for native fullscreen completion and handles destruction", async () => {
+  class WindowFixture extends EventEmitter {
+    state = "normal";
+    destroyed = false;
+    isDestroyed() {
+      return this.destroyed;
+    }
+    isFullScreen() {
+      return this.state === "fullscreen";
+    }
+    isMaximized() {
+      return this.state === "maximized";
+    }
+    isMinimized() {
+      return this.state === "minimized";
+    }
+    maximize() {
+      this.state = "maximized";
+      this.emit("maximize");
+    }
+    minimize() {
+      this.state = "minimized";
+      this.emit("minimize");
+    }
+    restore() {
+      this.state = "normal";
+      this.emit("restore");
+    }
+    setFullScreen(value) {
+      setImmediate(() => {
+        this.state = value ? "fullscreen" : "normal";
+        this.emit(value ? "enter-full-screen" : "leave-full-screen");
+      });
+    }
+  }
+
+  const window = new WindowFixture();
+  assert.equal(await applyStartupWindowState(window, "maximized"), "maximized");
+  assert.equal(await applyStartupWindowState(window, "minimized"), "minimized");
+  assert.equal(await applyStartupWindowState(window, "normal"), "normal");
+  const fullscreen = applyStartupWindowState(window, "fullscreen");
+  assert.equal(window.isFullScreen(), false);
+  assert.equal(await fullscreen, "fullscreen");
+  assert.equal(await applyStartupWindowState(window, "normal"), "normal");
+  window.destroyed = true;
+  assert.equal(await applyStartupWindowState(window, "fullscreen"), null);
+});
+
+/** @param {string} relative @param {Record<string, unknown>} substitutions */
+function injected(relative, substitutions) {
+  const filename = join(root, relative);
+  const require = createRequire(filename);
+  const moduleExports = {};
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "require"])(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name));
+  return /** @type {ReturnType<typeof load>} */ (moduleExports);
+}
+
+test("tray controller disposes subscriptions and supports recreation and localized menus", () => {
+  /** @type {TrayFixture[]} */
+  const instances = [];
+
+  class TrayFixture extends EventEmitter {
+    destroyed = false;
+    image = null;
+    /** @type {{ click?: () => void; label?: string }[]} */
+    menu = [];
+    constructor(image) {
+      super();
+      this.image = image;
+      instances.push(this);
+    }
+    setToolTip() {}
+    setContextMenu(menu) {
+      this.menu = menu;
+    }
+    setImage(image) {
+      this.image = image;
+    }
+    isDestroyed() {
+      return this.destroyed;
+    }
+    destroy() {
+      this.destroyed = true;
+    }
+  }
+
+  const { createTrayController } = injected("src/app/lifecycle/tray.js", {
+    electron: {
+    Tray: TrayFixture,
+    Menu: {
+    buildFromTemplate: (items) => items
+  }
+  }
+  });
+  const application = createApplication(fixtureVersion);
+  const makeImage = () => ({
+    resize: () => ({})
+  });
+  let icon = makeImage();
+  let reveals = 0;
+  let quits = 0;
+  const tray = createTrayController(() => icon, application, () => reveals++, () => quits++);
+  assert.equal(tray.setVisible(true), true);
+  assert.equal(tray.setVisible(true), true);
+  assert.equal(instances.length, 1);
+  const first = instances[0];
+  first.emit("click");
+  first.menu[2].click();
+  assert.equal(reveals, 1);
+  assert.equal(quits, 1);
+  const { appearance, appearanceRevision } = application.snapshot();
+  icon = makeImage();
+  application.setAppearance({
+    expectedRevision: appearanceRevision,
+    value: { ...appearance, language: "ja" }
+  });
+  assert.equal(first.menu[2].label, translate("ja", { id: "ui.quit" }));
+  assert.equal(tray.setVisible(false), false);
+  assert.equal(first.destroyed, true);
+  assert.equal(tray.setVisible(true), true);
+  assert.equal(instances.length, 2);
+  tray.dispose();
+  assert.equal(instances[1].destroyed, true);
+});
+
+test("normal bounds are persisted independently of maximized bounds", () => {
+  const database = openDatabase(":memory:");
+  try {
+    const settings = createSettings(database);
+    const preferences = createDesktopSettings(settings);
+    const display = {
+      id: 1,
+      label: "Primary",
+      scaleFactor: 1,
+      workArea: { x: 0, y: 0, width: 1920, height: 1080 }
+    };
+    const { createWindowGeometry } = injected("src/app/lifecycle/windows/geometry.js", {
+      electron: {
+      screen: {
+      getAllDisplays: () => [display],
+      getPrimaryDisplay: () => display,
+      getDisplayMatching: () => display,
+      getDisplayNearestPoint: () => display
+    }
+    },
+      "./platform": {
+      canPositionWindow: () => true
+    }
+    });
+    const update = (key, value) => preferences.update({ key, value, expectedRevision: preferences.snapshot()[key].record.revision });
+    update("rememberPosition", true);
+    update("rememberSize", true);
+    const geometry = createWindowGeometry(settings, preferences);
+    const normal = { x: 25, y: 40, width: 1300, height: 960 };
+    const window = {
+      getNormalBounds: () => normal,
+      getBounds: () => display.workArea
+    };
+    geometry.save(window);
+    assert.deepEqual(settings.readTyped(WINDOW_GEOMETRY), {
+      position: { x: normal.x, y: normal.y },
+      size: { width: normal.width, height: normal.height },
+      displayId: display.id
+    });
+    assert.deepEqual(createWindowGeometry(settings, preferences).initialOptions().options, { ...normal, minWidth: WINDOW.minWidth, minHeight: WINDOW.minHeight });
+    update("rememberPosition", false);
+    geometry.save(window);
+    assert.equal(settings.readTyped(WINDOW_GEOMETRY).position, null);
+    assert.equal(settings.readTyped(WINDOW_GEOMETRY).size.width, normal.width);
+    update("rememberSize", false);
+    geometry.save(window);
+    assert.equal(settings.readTyped(WINDOW_GEOMETRY).size, null);
   } finally {
     database.close();
   }
