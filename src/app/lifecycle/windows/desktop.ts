@@ -20,7 +20,7 @@ import type { DesktopSettings } from "../../startup/desktop-settings";
 import { createLoginRegistration } from "../login";
 import { createTrayController } from "../tray";
 import { deferredSignal, waitForStartup } from "./readiness";
-import { showSplash } from "./splash";
+import { positionSplash, showSplash } from "./splash";
 import type { StartupSplash } from "./splash";
 import { defaultApplicationIcon } from "../../icons/native-image";
 import { protectWindow } from "./security";
@@ -28,11 +28,11 @@ import { delay, fade } from "./animation";
 import { setDesktopIcon, setDockVisibility, setWindowPresence } from "./presence";
 import { canPositionWindow } from "./platform";
 import { applyStartupWindowState } from "./startup-state";
-import { createWindowGeometry } from "./geometry";
+import type { createWindowGeometry } from "./geometry";
 import { createWindowTopmost } from "./topmost";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 
-export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, startupRevealRequested = false) {
+export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false) {
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
   Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
@@ -48,21 +48,25 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let restartDevelopment = false;
   let opening = false;
   let initialOpening = true;
+
   let desktopReadyToOpen = false;
   let revealRequested = startupRevealRequested;
   let startupStatePending = true;
   let shownGeometry: ReturnType<typeof geometry.initialOptions> | null = null;
   let geometryObserved = false;
+
   const startupPreferences = desktopSettings.snapshot();
   const backgroundPreference = desktopSettings.get("background");
   const startupState = desktopSettings.get("startupState");
   const startupFocusPreference = desktopSettings.get("startupFocus");
   const positionAvailable = canPositionWindow();
+
   let startupSplash = initialSplash;
   const login = createLoginRegistration();
-  const geometry = createWindowGeometry(storage.settings, desktopSettings);
+
   const updateDisplays = () => application.setDisplays(geometry.displays());
   updateDisplays();
+
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
 
@@ -134,7 +138,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
       const { appearance, applicationIcon } = application.snapshot();
       if (appearance.showSplash && !startupSplash && !(initialOpening && backgroundPreference && tray.visible() && !explicit && !revealRequested)) {
         const animation = appearance.playSplashGif && applicationIcon.selection === "custom" ? application.iconPreview()?.animation ?? null : null;
-        startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, animation);
+        const { display } = geometry.initialOptions();
+        startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, display.workArea, animation);
       }
       if (quitting) return;
 
@@ -157,6 +162,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
   async function openWindow(splash: StartupSplash | undefined, explicit: boolean, background: boolean) {
     const geometryOptions = geometry.initialOptions();
+    if (splash) positionSplash(splash.window, geometryOptions.display.workArea);
+
     const window = new BrowserWindow({
       ...WINDOW,
       ...geometryOptions.options,
@@ -279,6 +286,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
         if (!background && positionAvailable) {
           window.showInactive();
           await delay(COMPOSITOR_SETTLE);
+          if (!canReveal()) return;
+
+          if (splash) positionSplash(splash.window, window.getBounds());
         }
       }
 
@@ -286,6 +296,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!canReveal()) return;
 
       initialized = true;
+      if (splash && !background && positionAvailable) positionSplash(splash.window, window.getBounds());
+
       await Promise.all([...(background || !positionAvailable ? [] : [fade(window, 0, 1, SPLASH.mainFadeIn)]), ...(splash ? [fade(splash.window, 1, 0, SPLASH.fadeOut)] : [])]);
       if (!canReveal()) return;
 

@@ -15,6 +15,7 @@ import { SPLASH_DURATION } from "../../../config/settings/appearance";
 import { SPLASH_IPC } from "../../../config/ipc/channels";
 import type { SplashLogo } from "../../../config/ipc/contract";
 import { GIF_TRANSFER_CHUNK_BYTES, ICON_CROP } from "../../../config/settings/application-icon";
+import type { WindowRectangle } from "../../../config/settings/window-geometry";
 import type { IconAnimation } from "../../../config/settings/application-icon";
 import { constrainCrop } from "../../../config/settings/icon-crop";
 import { trustedSender } from "../../ipc/sender";
@@ -29,13 +30,25 @@ export interface StartupSplash {
   minimumElapsed: Promise<void>;
 }
 
-export async function showSplash(icon: NativeImage, minimumSeconds: number, animation: IconAnimation | null = null): Promise<StartupSplash> {
-  const bounds = screen.getPrimaryDisplay().bounds;
+function splashPosition(area: WindowRectangle) {
+  const bounds = screen.getDisplayMatching(area).bounds;
+  return { x: Math.round(bounds.x + (bounds.width - SPLASH.size) / 2), y: Math.round(bounds.y + (bounds.height - SPLASH.size) / 2) };
+}
+
+export function positionSplash(window: BrowserWindow, area: WindowRectangle) {
+  if (window.isDestroyed() || !canPositionWindow()) return;
+
+  const { x, y } = splashPosition(area);
+  const [currentX, currentY] = window.getPosition();
+  if (currentX !== x || currentY !== y) window.setPosition(x, y);
+}
+
+export async function showSplash(icon: NativeImage, minimumSeconds: number, area: WindowRectangle, animation: IconAnimation | null = null): Promise<StartupSplash> {
+  const position = canPositionWindow() ? splashPosition(area) : {};
   const window = new BrowserWindow({
     width: SPLASH.size,
     height: SPLASH.size,
-    x: Math.round(bounds.x + (bounds.width - SPLASH.size) / 2),
-    y: Math.round(bounds.y + (bounds.height - SPLASH.size) / 2),
+    ...position,
     show: false,
     ...SPLASH_WINDOW,
     skipTaskbar: process.platform === DESKTOP_PLATFORMS.windows,
@@ -55,6 +68,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, anim
   ipcMain.handle(SPLASH_IPC.logo, (event, ...args: unknown[]) => {
     if (!trustedSender(window, url, event) || args.length !== 0)
       throw new ApplicationFailure({ id: "error.invalid.request" });
+
     return logo;
   });
 
@@ -62,11 +76,13 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, anim
     const offset = args[0];
     if (!trustedSender(window, url, event) || args.length !== 1 || !gif || typeof offset !== "number" || !Number.isSafeInteger(offset) || offset < 0 || offset >= gif.data.byteLength || offset % GIF_TRANSFER_CHUNK_BYTES !== 0)
       throw new ApplicationFailure({ id: "error.invalid.request" });
+
     return gif.data.slice(offset, Math.min(offset + GIF_TRANSFER_CHUNK_BYTES, gif.data.byteLength));
   });
 
   function ready(event: IpcMainEvent, ...args: unknown[]) {
     if (!trustedSender(window, url, event) || args.length !== 1 || typeof args[0] !== "boolean") return;
+
     if (args[0]) signal.notify();
     else signal.fail();
   }
@@ -75,8 +91,10 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, anim
 
   try {
     await waitForStartup(window, () => [window.loadFile(file), painted, signal.promise]);
+
     if (canPositionWindow()) window.showInactive();
     else window.show();
+
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
     return { window, shown: fade(window, 0, 1, SPLASH.fadeIn), minimumElapsed };
   } catch (error) {

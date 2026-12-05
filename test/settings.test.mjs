@@ -39,7 +39,7 @@ copyFileSync(requirePath(MANIFEST_PATH), join(root, MANIFEST_PATH));
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/settings-categories.js"));
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop.js"));
 const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation.js"));
-const { CONTRACT_VERSION, IPC } = load(join(root, "src/config/ipc/channels.js"));
+const { CONTRACT_VERSION, IPC, SPLASH_IPC } = load(join(root, "src/config/ipc/channels.js"));
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
@@ -244,7 +244,7 @@ test("application distinguishes accepted persisted values from effective values 
 
 const { createDesktopSettings } = load(join(root, "src/app/startup/desktop-settings.js"));
 const { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } = load(join(root, "src/config/settings/window-geometry.js"));
-const { WINDOW, TOPMOST_CONFIRMATION } = load(join(root, "src/config/app/window.js"));
+const { WINDOW, TOPMOST_CONFIRMATION, SPLASH } = load(join(root, "src/config/app/window.js"));
 const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/topmost.js"));
 const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js"));
 const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/login.js"));
@@ -412,7 +412,7 @@ function injected(relative, substitutions) {
   const filename = join(root, relative);
   const require = createRequire(filename);
   const moduleExports = {};
-  compileFunction(readFileSync(filename, "utf8"), ["exports", "require"])(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name));
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "require", "__dirname"])(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), dirname(filename));
   return /** @type {ReturnType<typeof load>} */ (moduleExports);
 }
 
@@ -501,6 +501,136 @@ test("Windows login registration verifies a quoted executable path and preserves
   assert.equal(login.read(), null);
   assert.throws(() => login.write(true), errorId("error.desktop.unsupported"));
   assert.equal(writes, 2);
+});
+
+test("startup splash follows resolved display geometry and real window placement", async () => {
+  const database = openDatabase(":memory:");
+  try {
+    const primary = {
+      id: 1,
+      label: "Primary",
+      scaleFactor: 1,
+      bounds: { x: 0, y: 0, width: 1920, height: 1080 },
+      workArea: { x: 0, y: 0, width: 1920, height: 1040 }
+    };
+    const secondary = {
+      id: 2,
+      label: "Secondary",
+      scaleFactor: 1.5,
+      bounds: { x: -1700, y: -100, width: 1700, height: 1200 },
+      workArea: { x: -1700, y: -100, width: 1700, height: 1160 }
+    };
+    let connected = [primary, secondary];
+    let positioning = true;
+    const screen = {
+      getPrimaryDisplay: () => primary,
+      getAllDisplays: () => connected,
+      getDisplayMatching: (area) => connected.includes(secondary) && area.x < 0 ? secondary : primary
+    };
+    const platform = {
+      canPositionWindow: () => positioning
+    };
+    const { createWindowGeometry } = injected("src/app/lifecycle/windows/geometry.js", {
+      electron: { screen },
+      "./platform": platform
+    });
+    const ipcMain = Object.assign(new EventEmitter(), {
+      handle() {},
+      removeHandler() {}
+    });
+
+    class SplashWindow extends EventEmitter {
+      webContents = Object.assign(new EventEmitter(), {
+        isDestroyed: () => false
+      });
+      moves = 0;
+      constructor(options) {
+        super();
+        this.options = options;
+        this.position = [options.x, options.y];
+      }
+      isDestroyed() {
+        return false;
+      }
+      getPosition() {
+        return this.position;
+      }
+      setPosition(x, y) {
+        this.position = [x, y];
+        this.moves += 1;
+      }
+      setOpacity() {}
+      showInactive() {}
+      show() {}
+      async loadFile() {
+        this.emit("ready-to-show");
+        ipcMain.emit(SPLASH_IPC.ready, {}, true);
+      }
+    }
+
+    const { showSplash, positionSplash } = injected("src/app/lifecycle/windows/splash.js", {
+      electron: { screen, ipcMain, BrowserWindow: SplashWindow },
+      "./platform": platform,
+      "./security": {
+        protectWindow: () => undefined
+      },
+      "../../ipc/sender": {
+        trustedSender: () => true
+      },
+      "./animation": {
+        delay: async () => undefined,
+        fade: async () => undefined
+      }
+    });
+    const settings = createSettings(database);
+    const preferences = createDesktopSettings(settings);
+    const updateDisplay = (value) => preferences.update({ key: "display", value, expectedRevision: preferences.snapshot().display.record.revision });
+    const geometry = createWindowGeometry(settings, preferences);
+    const resizedIcon = {
+      toDataURL: () => "data:image/png;base64,"
+    };
+    const icon = {
+      resize: () => resizedIcon
+    };
+    const minimumSeconds = DEFAULT_APPEARANCE.splashMinimumSeconds;
+    const centerPrimary = [810, 390];
+    const centerSecondary = [-1000, 350];
+
+    await updateDisplay(secondary.id);
+    const selected = geometry.initialOptions();
+    assert.equal(selected.display.id, secondary.id);
+    const splash = await showSplash(icon, minimumSeconds, selected.display.workArea);
+    assert.deepEqual(splash.window.getPosition(), centerSecondary);
+    assert.equal(splash.window.options.width, SPLASH.size);
+    assert.equal(splash.window.options.height, SPLASH.size);
+
+    positionSplash(splash.window, selected.display.workArea);
+    assert.equal(splash.window.moves, 0);
+    positionSplash(splash.window, primary.workArea);
+    assert.deepEqual(splash.window.getPosition(), centerPrimary);
+    assert.equal(splash.window.moves, 1);
+
+    settings.writeTyped(WINDOW_GEOMETRY, { position: null, size: null, displayId: secondary.id });
+    await updateDisplay("previous");
+    const previous = createWindowGeometry(settings, preferences);
+    assert.equal(previous.initialOptions().display.id, secondary.id);
+    positionSplash(splash.window, previous.initialOptions().display.workArea);
+    assert.deepEqual(splash.window.getPosition(), centerSecondary);
+
+    connected = [primary];
+    assert.equal(previous.initialOptions().display.id, primary.id);
+    positionSplash(splash.window, previous.initialOptions().display.workArea);
+    assert.deepEqual(splash.window.getPosition(), centerPrimary);
+
+    positioning = false;
+    const unmanaged = await showSplash(icon, minimumSeconds, primary.workArea);
+    assert.equal(Object.hasOwn(unmanaged.window.options, "x"), false);
+    assert.equal(Object.hasOwn(unmanaged.window.options, "y"), false);
+    positionSplash(unmanaged.window, secondary.workArea);
+    assert.equal(unmanaged.window.moves, 0);
+  } finally {
+    database.close();
+  }
 });
 
 test("tray controller disposes subscriptions and supports recreation and localized menus", () => {

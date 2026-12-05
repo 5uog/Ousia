@@ -24,6 +24,7 @@ import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
 import { defaultApplicationIcon, decodePng } from "../icons/native-image";
 import { showSplash } from "../lifecycle/windows/splash";
+import { createWindowGeometry } from "../lifecycle/windows/geometry";
 import type { StartupSplash } from "../lifecycle/windows/splash";
 
 let language = DEFAULT_APPEARANCE.language;
@@ -73,8 +74,10 @@ async function bootstrap() {
   });
 
   await app.whenReady();
+
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
+
   language = app.getLocale().startsWith("ja") ? "ja" : DEFAULT_APPEARANCE.language;
   const storage = openStorage(userData, { deferRecovery: true });
   const workerName = `${WORKER.executable}${process.platform === DESKTOP_PLATFORMS.windows ? ".exe" : ""}`;
@@ -99,16 +102,20 @@ async function bootstrap() {
   });
 
   app.once("will-quit", () => storage.close());
+
   const desktopSettings = createDesktopSettings(storage.settings);
+  const geometry = createWindowGeometry(storage.settings, desktopSettings);
   const appearance = storage.settings.readTyped(APPEARANCE_STORAGE, { ...DEFAULT_APPEARANCE, language });
 
   await setDockVisibility(appearance.showTaskbar);
+
   let splash: StartupSplash | undefined;
   try {
     if (appearance.showSplash && !desktopSettings.get("background")) {
       const png = storage.icons.selectedPng();
       const animation = png && appearance.playSplashGif ? storage.icons.load().preview?.animation ?? null : null;
-      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, animation);
+      const { display } = geometry.initialOptions();
+      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, display.workArea, animation);
       await splash.shown;
     }
 
@@ -118,8 +125,9 @@ async function bootstrap() {
     const currentApplication = application;
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id) => currentApplication.log({ id }, "error", undefined, "native"));
     application.log({ id: "log.started" });
+
     app.removeListener("second-instance", requestStartupReveal);
-    await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, startupRevealRequested);
+    await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, geometry, startupRevealRequested);
     jobs.start();
   } finally {
     if (splash && !splash.window.isDestroyed()) splash.window.destroy();
