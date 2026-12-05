@@ -9,11 +9,14 @@ import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { IconCommand, IconSnapshot } from "../../config/settings/application-icon";
 import { createApplicationIcons } from "../icons/state";
 import { appearanceMessages } from "../../config/settings/appearance-log";
-import { sameAppearance } from "../../config/settings/appearance";
+import { INITIAL_SETTING_REVISION } from "../../config/settings/definition";
+import type { AppearanceChange } from "../../config/settings/appearance-definition";
+import { isAppearance, sameAppearance } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
 import { DEFAULT_SETTINGS_CATEGORY } from "../../config/ui/settings-categories";
 import { isNavigationIntent } from "../../config/ui/navigation";
+import { isNonnegativeInteger } from "../../config/shared/validation";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
 import type { Snapshot } from "../../config/ipc/contract";
@@ -26,6 +29,7 @@ import { createEventStream } from "../../event-stream/stream";
 
 export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void) {
   let appearance: Appearance = { ...initial };
+  let appearanceRevision = INITIAL_SETTING_REVISION;
   let page: Page = DEFAULT_PAGE;
   let settingsCategory = DEFAULT_SETTINGS_CATEGORY;
   let visible = false;
@@ -41,6 +45,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     presenceLabel: process.platform === DESKTOP_PLATFORMS.mac ? "ui.show_dock" : process.platform === DESKTOP_PLATFORMS.linux ? "ui.keep_minimized_window" : "ui.show_taskbar",
     version,
     appearance: { ...appearance },
+    appearanceRevision,
     applicationIcon: icons.snapshot(),
     page,
     settingsCategory,
@@ -84,12 +89,15 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
         listeners.delete(listener);
       };
     },
-    setAppearance(value: Appearance) {
+    setAppearance({ expectedRevision, value }: AppearanceChange) {
+      if (!isNonnegativeInteger(expectedRevision) || !isAppearance(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
+      if (expectedRevision !== appearanceRevision || appearanceRevision === Number.MAX_SAFE_INTEGER) throw new ApplicationFailure({ id: "error.settings.conflict" });
       if (sameAppearance(value, appearance)) return snapshot();
 
       persistAppearance?.(value);
       const changes = appearanceMessages(appearance, value, process.platform);
       appearance = { ...value };
+      appearanceRevision += 1;
       for (const message of changes) append(message);
       return publish();
     },

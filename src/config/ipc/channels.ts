@@ -4,7 +4,7 @@
  */
 
 export const BRIDGE_KEY = "ousia";
-export const CONTRACT_VERSION = 1;
+export const CONTRACT_VERSION = 2;
 const channel = (name: string) => `${BRIDGE_KEY}:${name}`;
 export const IPC = Object.freeze({ snapshot: channel("snapshot"), ready: channel("ready"), appearance: channel("appearance"), applicationIcon: channel("application-icon"), iconPreview: channel("application-icon:preview"), iconUpload: channel("application-icon:upload"), iconRead: channel("application-icon:read"), navigate: channel("navigate"), settingsMenu: channel("settings:menu"), restart: channel("restart"), quit: channel("quit"), exportLogs: channel("logs:export"), reportClientFailure: channel("logs:client-failure"), storageRoot: channel("storage:root"), relocateStorage: channel("storage:relocate"), jobList: channel("jobs:list"), jobSubmit: channel("jobs:submit"), jobResult: channel("jobs:result"), jobRemove: channel("jobs:remove"), clearCache: channel("debug:clear-cache"), buildInfo: channel("debug:build-info"), copyBuildInfo: channel("debug:copy-build-info"), resetLocalData: channel("debug:reset-local-data"), changed: channel("changed") });
 

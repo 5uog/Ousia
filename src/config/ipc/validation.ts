@@ -36,7 +36,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
 
   switch (operation) {
-    case "appearance": return isAppearance(value.input);
+    case "appearance": return exactRecord(value.input, ["expectedRevision", "value"]) && isNonnegativeInteger(value.input.expectedRevision) && isAppearance(value.input.value);
     case "applicationIcon": return isIconCommand(value.input);
     case "iconUpload": return isIconUpload(value.input);
     case "iconRead": return isIconRead(value.input);

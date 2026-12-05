@@ -28,6 +28,7 @@ function CategoryContent(props: SettingsProps) {
 export function Settings(props: SettingsProps) {
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
+      {props.error && (<p role="alert">{props.text(props.error)}</p>)}
       <CategoryContent {...props} />
     </div>
   </section>);

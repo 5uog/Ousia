@@ -6,6 +6,7 @@
 import type { CONTRACT_VERSION, IPC } from "./channels";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/application-icon";
 import type { BuildInfo } from "../app/build-info";
+import type { AppearanceChange } from "../settings/appearance-definition";
 import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
@@ -19,6 +20,7 @@ export type Snapshot = Readonly<{
   presenceLabel: "ui.show_taskbar" | "ui.show_dock" | "ui.keep_minimized_window";
   version: string;
   appearance: Readonly<Appearance>;
+  appearanceRevision: number;
   applicationIcon: ApplicationIconState;
   page: Page;
   settingsCategory: SettingsCategory;
@@ -50,7 +52,7 @@ export type Input = {
   resetLocalData: null;
   snapshot: null;
   ready: null;
-  appearance: Appearance;
+  appearance: AppearanceChange;
   applicationIcon: IconWireCommand;
   iconUpload: IconUpload;
   iconRead: IconRead;
@@ -112,7 +114,7 @@ export interface DesktopApi {
   resetLocalData(): Promise<Result<boolean>>;
   snapshot(): Promise<Result<Snapshot>>;
   ready(): Promise<Result<boolean>>;
-  setAppearance(value: Appearance): Promise<Result<Snapshot>>;
+  setAppearance(value: AppearanceChange): Promise<Result<Snapshot>>;
   setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;
   iconPreview(): Promise<Result<IconPreviewDescriptor | null>>;
   iconUpload(value: IconUpload): Promise<Result<boolean>>;

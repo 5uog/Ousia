@@ -13,6 +13,7 @@ import type { IconAsset } from "../../client/icons/preview";
 
 export type SettingsProps = {
   category: SettingsCategory;
+  error: Message | null;
   storage: StorageSettingsState;
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;

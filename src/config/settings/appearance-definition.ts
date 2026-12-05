@@ -24,3 +24,5 @@ export const APPEARANCE_SETTINGS = {
   splashMinimumSeconds: { location: { category: "splash", section: "basic" }, timing: "next-startup" },
   playSplashGif: { location: { category: "splash", section: "gif" }, timing: "next-startup" }
 } as const satisfies Record<keyof Appearance, Readonly<{ location: SettingLocation; timing: ApplicationTiming }>>;
+
+export type AppearanceChange = Readonly<{ expectedRevision: number; value: Appearance }>;
