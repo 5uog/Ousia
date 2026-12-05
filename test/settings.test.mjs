@@ -12,6 +12,7 @@ import { join, dirname } from "node:path";
 import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
 import ts from "typescript";
+import messages from "../tooling/messages/src/catalog.cjs";
 import { requirePath } from "../tooling/repository/src/paths.mjs";
 import { MANIFEST_PATH } from "../tooling/repository/config/paths.mjs";
 
@@ -109,9 +110,11 @@ const { createApplication, createSettingApplication } = /** @type {typeof import
 const expectedCategories = ["general", "window", "interface", "theme", "application-icon", "splash", "operation", "regional", "notifications", "privacy", "performance", "storage", "backup", "logs", "updates", "debug"];
 const invalidCategory = "unknown-category";
 const fixtureVersion = "9.8.7";
+const MEMORY_DATABASE = ":memory:";
+const READ_ONLY_FIXTURE_SQL = "PRAGMA query_only = ON";
 const errorId = (id) => (error) => error instanceof ApplicationFailure && error.error.id === id;
 
-test("canonical hierarchy and navigation validation", () => {
+test(messages.logText("test.settings.hierarchy"), () => {
   assert.deepEqual(SETTINGS_CATEGORIES.map(({ id }) => id), expectedCategories);
   assert.equal(DEFAULT_SETTINGS_CATEGORY, expectedCategories[0]);
 
@@ -156,7 +159,7 @@ test("canonical hierarchy and navigation validation", () => {
   for (const key of DESKTOP_SETTING_IDS) assert.ok(SEARCH_TARGETS.some((target) => target.target === desktopSettingTarget(key) && "category" in target && target.category === DESKTOP_SETTINGS[key].location.category));
 });
 
-test("settings menu placement stays within the renderer viewport", () => {
+test(messages.logText("test.settings.menu-placement"), () => {
   const { margin, gap } = POPUP_LAYOUT;
   const viewport = { width: 800, height: 600 };
   const menu = { width: 200, height: 400 };
@@ -173,7 +176,7 @@ test("settings menu placement stays within the renderer viewport", () => {
   assert.equal(settingsMenuPlacement({ ...anchor, top: 600, bottom: 638 }, viewport, menu), null);
 });
 
-test("atomic category navigation preserves session selection and log read semantics", () => {
+test(messages.logText("test.settings.navigation"), () => {
   const application = createApplication(fixtureVersion);
   application.setVisible(true);
   application.log({ id: "log.started" });
@@ -214,7 +217,7 @@ test("atomic category navigation preserves session selection and log read semant
   assert.equal(application.snapshot().unread, 0);
 });
 
-test("appearance projection acknowledges only the current committed revision", () => {
+test(messages.logText("test.settings.appearance-projection"), () => {
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
   const applied = application.confirmAppearance(initial.appearanceRevision);
@@ -228,6 +231,7 @@ test("appearance projection acknowledges only the current committed revision", (
   assert.deepEqual(application.confirmAppearance(initial.appearanceRevision), changed);
   const confirmed = application.confirmAppearance(changed.appearanceRevision);
   assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.applied.light");
+
   const japanese = application.setAppearance({
     expectedRevision: confirmed.appearanceRevision,
     value: { ...confirmed.appearance, language: "ja" }
@@ -242,7 +246,7 @@ test("appearance projection acknowledges only the current committed revision", (
   }), false);
 });
 
-test("icon selection and editing logs describe saved states without exposing revisions", () => {
+test(messages.logText("test.settings.icon-logs"), () => {
   const application = createApplication(fixtureVersion);
   const staticImage = { action: /** @type {const} */ ("save"), pngDataUrl: "", animation: null };
   const still = application.setApplicationIcon(staticImage).logs.at(-1).message;
@@ -267,7 +271,7 @@ test("icon selection and editing logs describe saved states without exposing rev
   }
 });
 
-test("appearance writes reject stale and invalid requests and retain state on persistence failure", () => {
+test(messages.logText("test.settings.appearance-storage"), () => {
   let persisted = DEFAULT_APPEARANCE;
   let fail = false;
   const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, (value) => {
@@ -307,7 +311,7 @@ const definition = {
   migrate: (_version, value) => restore(value)
 };
 
-test("SQLite legacy restore, versioned write, conflict, failed write and reopening", () => {
+test(messages.logText("test.settings.sqlite"), () => {
   const path = join(root, "settings.sqlite3");
   let database = openDatabase(path);
   let settings = createSettings(database);
@@ -320,7 +324,7 @@ test("SQLite legacy restore, versioned write, conflict, failed write and reopeni
   assert.equal(stored.value, true);
   assert.throws(() => settings.writeVersioned(definition, INITIAL_SETTING_REVISION, false), errorId("error.settings.conflict"));
   assert.throws(() => settings.writeVersioned(definition, stored.revision, /** @type {never} */ ("invalid")), errorId("error.invalid.request"));
-  database.exec("PRAGMA query_only = ON");
+  database.exec(READ_ONLY_FIXTURE_SQL);
   assert.throws(() => settings.writeVersioned(definition, stored.revision, false), errorId("error.storage.settings"));
   database.close();
   database = openDatabase(path);
@@ -330,8 +334,8 @@ test("SQLite legacy restore, versioned write, conflict, failed write and reopeni
   database.close();
 });
 
-test("application distinguishes accepted persisted values from effective values and failures", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.application-state"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const settings = createSettings(database);
     let effective = false;
@@ -371,7 +375,7 @@ const { PRODUCT } = load(join(root, "src/config/app/paths.js"));
 const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/platform.js"));
 const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/startup-state.js"));
 
-test("desktop preferences persist independently and reject stale or invalid changes", async () => {
+test(messages.logText("test.settings.desktop-storage"), async () => {
   const path = join(root, "desktop-preferences.sqlite3");
   let database = openDatabase(path);
   try {
@@ -404,7 +408,7 @@ test("desktop preferences persist independently and reject stale or invalid chan
     assert.equal(failed.application.status, "failed");
     assert.equal(failed.application.stored, false);
     assert.equal(failed.application.effective, true);
-    database.exec("PRAGMA query_only = ON");
+    database.exec(READ_ONLY_FIXTURE_SQL);
     await assert.rejects(() => settings.update({ ...change, expectedRevision: failed.record.revision }), errorId("error.storage.settings"));
     assert.deepEqual(settings.snapshot().alwaysOnTop, failed);
     database.close();
@@ -421,7 +425,7 @@ test("desktop preferences persist independently and reject stale or invalid chan
   }
 });
 
-test("window geometry constrains remembered coordinates and falls back from removed displays", () => {
+test(messages.logText("test.settings.geometry"), () => {
   const primary = {
     id: 1,
     label: "Primary",
@@ -454,10 +458,10 @@ test("window geometry constrains remembered coordinates and falls back from remo
   });
 });
 
-test("Linux login registration reconciles owned executable paths and respects disabled entries", () => {
+test(messages.logText("test.settings.linux-login"), () => {
   const home = join(root, "login-home");
-  const oldPath = join(home, "Old Ousia.AppImage");
-  const newPath = join(home, "New Ousia.AppImage");
+  const oldPath = join(home, `Old ${PRODUCT.name}.AppImage`);
+  const newPath = join(home, `New ${PRODUCT.name}.AppImage`);
   const directory = join(home, LOGIN_ENTRY.defaultConfigDirectory, LOGIN_ENTRY.autostartDirectory);
   const file = join(directory, LOGIN_ENTRY.file);
   const system = join(home, "system");
@@ -475,10 +479,10 @@ test("Linux login registration reconciles owned executable paths and respects di
   writeFileSync(file, foreign);
   assert.throws(() => relocated.write(true), errorId("error.desktop.login.conflict"));
   assert.equal(readFileSync(file, "utf8"), foreign);
-  assert.equal(desktopEntryExec("/tmp/100% Ousia.AppImage"), '"/tmp/100%% Ousia.AppImage"');
+  assert.equal(desktopEntryExec(`/tmp/100% ${PRODUCT.name}.AppImage`), `"/tmp/100%% ${PRODUCT.name}.AppImage"`);
 });
 
-test("startup state waits for native fullscreen completion and handles destruction", async () => {
+test(messages.logText("test.settings.startup-state"), async () => {
   class WindowFixture extends EventEmitter {
     state = "normal";
     destroyed = false;
@@ -535,7 +539,7 @@ function injected(relative, substitutions) {
   return /** @type {ReturnType<typeof load>} */ (moduleExports);
 }
 
-test("Windows login registration verifies a quoted executable path and preserves operating-system approval", () => {
+test(messages.logText("test.settings.windows-login"), () => {
   const executable = `C:\\Program Files\\${PRODUCT.name}\\${PRODUCT.name}.exe`;
   const quoted = `"${executable}"`;
   const entry = {
@@ -622,8 +626,8 @@ test("Windows login registration verifies a quoted executable path and preserves
   assert.equal(writes, 2);
 });
 
-test("startup splash follows resolved display geometry and real window placement", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.splash-placement"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const primary = {
       id: 1,
@@ -755,7 +759,7 @@ test("startup splash follows resolved display geometry and real window placement
   }
 });
 
-test("tray controller disposes subscriptions and supports recreation and localized menus", () => {
+test(messages.logText("test.settings.tray"), () => {
   /** @type {TrayFixture[]} */
   const instances = [];
 
@@ -823,8 +827,8 @@ test("tray controller disposes subscriptions and supports recreation and localiz
   assert.equal(instances[1].destroyed, true);
 });
 
-test("normal bounds are persisted independently of maximized bounds", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.normal-bounds"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const settings = createSettings(database);
     const preferences = createDesktopSettings(settings);
@@ -875,8 +879,8 @@ test("normal bounds are persisted independently of maximized bounds", async () =
   }
 });
 
-test("explicit window dimensions resize immediately and remembered manual dimensions take precedence at restart", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.default-size"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const settings = createSettings(database);
     const preferences = createDesktopSettings(settings);
@@ -952,8 +956,8 @@ test("explicit window dimensions resize immediately and remembered manual dimens
   }
 });
 
-test("desktop operation logs distinguish persistence, pending application and confirmed outcomes", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.desktop-logs"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const preferences = createDesktopSettings(createSettings(database));
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
@@ -972,7 +976,7 @@ test("desktop operation logs distinguish persistence, pending application and co
     assert.equal(application.desktopChanged().logs.at(-1).message.id, "log.desktop.applied");
 
     const beforeFailure = application.snapshot();
-    database.exec("PRAGMA query_only = ON");
+    database.exec(READ_ONLY_FIXTURE_SQL);
     await assert.rejects(() => application.setDesktopSetting({ key: "background", expectedRevision: delayed.desktopSettings.background.record.revision, value: false }), errorId("error.storage.settings"));
     assert.deepEqual(application.snapshot().logs, beforeFailure.logs);
   } finally {
@@ -980,8 +984,8 @@ test("desktop operation logs distinguish persistence, pending application and co
   }
 });
 
-test("desktop logs localize setting values and preserve consecutive event aggregation", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.log-localization"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const preferences = createDesktopSettings(createSettings(database));
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
@@ -1010,6 +1014,7 @@ test("desktop logs localize setting values and preserve consecutive event aggreg
         const updated = await application.setDesktopSetting({ key, expectedRevision: before.desktopSettings[key].record.revision, value });
         const saved = updated.logs.slice(before.logs.length).find(({ message }) => message.id.startsWith("log.desktop.saved."));
         assert.ok(saved);
+
         preferences.recordEffective(key, value, undefined, updated.desktopSettings[key].record.revision);
         const applied = application.desktopChanged().logs.at(-1);
         assert.equal(applied.message.id, "log.desktop.applied");
@@ -1058,6 +1063,7 @@ test("desktop logs localize setting values and preserve consecutive event aggreg
     assert.equal(repeated.id, first.id);
     assert.equal(repeated.count, 2);
     assert.equal(stream.read().logs.length, 1);
+
     stream.append({
       ...adjusted,
       params: { ...adjusted.params, effective: desktopLogValue(size) }
@@ -1068,8 +1074,8 @@ test("desktop logs localize setting values and preserve consecutive event aggreg
   }
 });
 
-test("desktop application failures enter the application event stream without a renderer request", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.application-failure"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const preferences = createDesktopSettings(createSettings(database));
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
@@ -1154,8 +1160,8 @@ function topmostFixture() {
   };
 }
 
-test("topmost confirmation accommodates delayed native observations without a false warning", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.topmost-delayed"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const fixture = topmostFixture();
     fixture.delayApplication();
@@ -1176,8 +1182,8 @@ test("topmost confirmation accommodates delayed native observations without a fa
   }
 });
 
-test("topmost confirmation defers hidden and minimized windows until visible restoration", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.topmost-hidden"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const fixture = topmostFixture();
     const topmost = createWindowTopmost(() => fixture.window);
@@ -1204,8 +1210,8 @@ test("topmost confirmation defers hidden and minimized windows until visible res
   }
 });
 
-test("topmost confirmation discards observations superseded by a new revision or a replaced window", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.topmost-superseded"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const first = topmostFixture();
     let fixture = first;
@@ -1233,8 +1239,8 @@ test("topmost confirmation discards observations superseded by a new revision or
   }
 });
 
-test("topmost confirmation retries an unapplied native request and reports persistent mismatch", async () => {
-  const database = openDatabase(":memory:");
+test(messages.logText("test.settings.topmost-rejected"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
   try {
     const fixture = topmostFixture();
     fixture.rejectApplication();
@@ -1259,7 +1265,7 @@ test("topmost confirmation retries an unapplied native request and reports persi
   }
 });
 
-test("topmost confirmation accepts a successful retry without reporting the first mismatch", async () => {
+test(messages.logText("test.settings.topmost-retry"), async () => {
   const fixture = topmostFixture();
   fixture.ignoreFirstApplication();
   const topmost = createWindowTopmost(() => fixture.window);
