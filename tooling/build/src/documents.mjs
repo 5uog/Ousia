@@ -8,15 +8,15 @@ import { dirname, join, relative, sep } from "node:path";
 import { createRequire } from "node:module";
 import { build } from "esbuild";
 import { format, resolveConfig } from "prettier";
-import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
+import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS, BUILD_DOCUMENT } from "../config/paths.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { temporaryDirectory } from "../../repository/src/temporary.mjs";
 
 export async function createDocuments() {
-  const directory = temporaryDirectory("documents");
-  const output = join(directory, "document.cjs");
+  const directory = temporaryDirectory(BUILD_DOCUMENT.temporaryScope);
+  const output = join(directory, BUILD_DOCUMENT.output);
   const require = createRequire(import.meta.url);
 
   try {

@@ -7,36 +7,37 @@ import assert from "node:assert/strict";
 import { spawn as nativeSpawn } from "node:child_process";
 import { statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
+import { NSIS_COMPILER } from "../config/nsis.mjs";
 
 export function compilerModuleUrl(delegateUrl) {
   const url = new URL(import.meta.url);
-  url.searchParams.set("delegate", delegateUrl);
+  url.searchParams.set(NSIS_COMPILER.delegate, delegateUrl);
   return url.href;
 }
 
 export function compilerInvocation(command, options, platform = process.platform) {
-  if (platform !== "win32" || !isAbsolute(command) || basename(command).toLowerCase() !== "makensis.cmd") {
+  if (platform !== "win32" || !isAbsolute(command) || basename(command).toLowerCase() !== NSIS_COMPILER.wrapper) {
     return null;
   }
 
-  const directory = join(dirname(command), "windows");
-  const executable = join(directory, "makensis.exe");
+  const directory = join(dirname(command), NSIS_COMPILER.directory);
+  const executable = join(directory, NSIS_COMPILER.executable);
   assert.ok(statSync(executable).isFile(), executable);
 
-  const env = Object.fromEntries(Object.entries(options?.env ?? process.env).filter(([name]) => name.toUpperCase() !== "NSISDIR"));
+  const env = Object.fromEntries(Object.entries(options?.env ?? process.env).filter(([name]) => name.toUpperCase() !== NSIS_COMPILER.environment));
 
   return {
     command: executable,
     options: {
       ...options,
-      env: { ...env, NSISDIR: directory },
+      env: { ...env, [NSIS_COMPILER.environment]: directory },
       shell: false,
       windowsVerbatimArguments: false
     }
   };
 }
 
-const delegateUrl = new URL(import.meta.url).searchParams.get("delegate");
+const delegateUrl = new URL(import.meta.url).searchParams.get(NSIS_COMPILER.delegate);
 const delegate = delegateUrl ? await import(delegateUrl) : null;
 export const sync = delegate?.sync;
 export default delegate?.default;
