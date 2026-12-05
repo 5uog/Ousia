@@ -14,19 +14,18 @@ import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 
-type Props = Pick<SettingsProps, "appearance" | "text" | "change" | "busy"> & {
-  background?: boolean
-};
+type Props = Pick<SettingsProps, "appearance" | "text" | "change" | "busy">;
 
 export function ThemeVisualSettings(props: Props) {
-  return <VisualFields key={JSON.stringify(props.appearance.visuals)} {...props} />;
+  return <VisualFields key={JSON.stringify(effectKeys.map((key) => props.appearance.visuals[key]))} {...props} />;
 }
 
-function VisualFields({ appearance, text, change, busy, background = false }: Props) {
-  const keys = THEME_VISUAL_KEYS.filter((key) => BACKGROUND_VISUAL_KEYS.some((backgroundKey) => backgroundKey === key) === background);
-  const [draft, setDraft] = useState(() => Object.fromEntries(THEME_VISUAL_KEYS.map((key) => [key, String(appearance.visuals[key])])));
-  const values = Object.fromEntries(THEME_VISUAL_KEYS.map((key) => [key, draft[key]?.trim() ? Number(draft[key]) : NaN])) as typeof appearance.visuals;
-  const valid = THEME_VISUAL_KEYS.every((key) => isThemeVisualValue(key, values[key]));
+const effectKeys = THEME_VISUAL_KEYS.filter((key) => !BACKGROUND_VISUAL_KEYS.some((backgroundKey) => backgroundKey === key));
+
+function VisualFields({ appearance, text, change, busy }: Props) {
+  const [draft, setDraft] = useState(() => Object.fromEntries(effectKeys.map((key) => [key, String(appearance.visuals[key])])));
+  const values = { ...appearance.visuals, ...Object.fromEntries(effectKeys.map((key) => [key, draft[key]?.trim() ? Number(draft[key]) : NaN])) };
+  const valid = effectKeys.every((key) => isThemeVisualValue(key, values[key]));
   const dirty = !sameThemeVisuals(values, appearance.visuals);
 
   const fields = (<>
@@ -36,18 +35,18 @@ function VisualFields({ appearance, text, change, busy, background = false }: Pr
       if (!busy && valid && dirty) change({ ...appearance, visuals: values });
     }}>
       <div className="settings-paired-fields settings-aligned-fields">
-        {keys.map((key) => <ThemeVisualField key={key} visual={key} value={draft[key] ?? ""} text={text} busy={busy} change={(value) => setDraft({ ...draft, [key]: value })} />)}
+        {effectKeys.map((key) => <ThemeVisualField key={key} visual={key} value={draft[key] ?? ""} text={text} busy={busy} change={(value) => setDraft({ ...draft, [key]: value })} />)}
       </div>
       <div className="settings-paired-actions settings-paired-actions--label-gap">
         <button type="submit" className="quiet-button" disabled={busy || !valid || !dirty}>{text({ id: "ui.desktop.apply" })}</button>
         <button type="button" className="quiet-button" disabled={busy || !dirty} onClick={() => {
-          setDraft(Object.fromEntries(THEME_VISUAL_KEYS.map((key) => [key, String(appearance.visuals[key])])));
+          setDraft(Object.fromEntries(effectKeys.map((key) => [key, String(appearance.visuals[key])])));
           reportRendererOperation(RENDERER_OPERATION.visualsCancelled);
         }}>{text({ id: "ui.cancel" })}</button>
       </div>
     </form>
   </>);
-  return background ? fields : <SettingsSection category="theme" section="effects" text={text}>{fields}</SettingsSection>;
+  return <SettingsSection category="theme" section="effects" text={text}>{fields}</SettingsSection>;
 }
 
 export function ThemeVisualField({ visual, value, text, busy, change }: Pick<SettingsProps, "text" | "busy"> & {

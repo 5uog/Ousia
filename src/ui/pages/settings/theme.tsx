@@ -21,13 +21,13 @@ import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
-type ThemeProps = Pick<SettingsProps, "appearance" | "transferTheme" | "changePreset" | "changeBackground" | "previewTheme" | "themeDefaults" | "text" | "change" | "busy">;
+type ThemeProps = Pick<SettingsProps, "appearance" | "transferTheme" | "changePreset" | "changeBackground" | "backgroundPreview" | "previewTheme" | "themeDefaults" | "text" | "change" | "busy">;
 
 export function ThemeSettings(props: ThemeProps) {
   return <ThemeFields key={`${props.appearance.theme}-${JSON.stringify(props.appearance.customTheme)}`} {...props} />;
 }
 
-function ThemeFields({ appearance, transferTheme, changePreset, changeBackground, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
+function ThemeFields({ appearance, transferTheme, changePreset, changeBackground, backgroundPreview, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
   const [draft, setDraft] = useState(appearance.customTheme);
   const dirty = !sameCustomTheme(draft, appearance.customTheme);
   const sampleColors = { ...themeDefaults[draft.base], ...draft.colors };
@@ -112,7 +112,7 @@ function ThemeFields({ appearance, transferTheme, changePreset, changeBackground
       </form>
     </SettingsSection>
     <ThemeVisualSettings appearance={appearance} text={text} change={change} busy={busy} />
-    <ThemeBackgroundSettings appearance={appearance} text={text} changeBackground={changeBackground} change={change} busy={busy} />
+    <ThemeBackgroundSettings appearance={appearance} text={text} changeBackground={changeBackground} backgroundPreview={backgroundPreview} busy={busy} />
     <SettingsSection category="theme" section="accessibility" text={text}>
       <div className="field">
         <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.highContrast}>{text({ id: "ui.theme.contrast" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.highContrast.timing} text={text} description={{ id: "ui.theme.contrast.help" }} /></span>

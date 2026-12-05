@@ -316,7 +316,7 @@
   "ui.theme.corner.standard": "標準",
   "ui.theme.corner.rounded": "ラウンド",
   "ui.theme.background.image": "カスタム背景画像",
-  "ui.theme.background.image.help": "ローカル画像を選択してプレビュー後に適用します。画像は管理領域へ複製されます。",
+  "ui.theme.background.image.help": "プレビューを押して画像を選択します。画像選択と表示設定の編集はまとめて適用又は取消できます。画像を削除すると保存済みの画像が直ちに解除されます。",
   "ui.theme.background.remove": "画像を削除",
   "ui.theme.background.preview": "背景画像のプレビュー",
   "ui.theme.background.mode": "背景画像の表示方式",

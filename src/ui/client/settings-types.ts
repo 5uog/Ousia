@@ -7,6 +7,7 @@ import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
 import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettingId, DesktopSettingsSnapshot, DesktopValues } from "../../config/settings/desktop";
+import type { BackgroundProjection } from "./theme-background";
 import type { ThemeBackgroundEdit } from "../../config/settings/theme-background";
 import type { ThemeColors } from "../../config/settings/theme-colors";
 import type { ThemePresetAction } from "../../config/settings/theme-presets";
@@ -23,6 +24,7 @@ export type SettingsProps = {
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;
   previewTheme: (value: CustomTheme | null) => void;
+  backgroundPreview: BackgroundProjection | null;
   changeBackground: (edit: ThemeBackgroundEdit) => Promise<boolean>;
   changePreset: (command: ThemePresetAction) => Promise<boolean>;
   transferTheme: (action: "import" | "export", id: string | null) => Promise<boolean>;

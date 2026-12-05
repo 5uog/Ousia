@@ -15,7 +15,6 @@
   --theme-background-image: none;
   --theme-background-size: cover;
   --theme-background-repeat: no-repeat;
-  --theme-background-preview-height: 160px;
   --corner-scale: 100;
   --corner-ratio: calc(var(--corner-scale) / 100);
   --shadow-strength: 100;
