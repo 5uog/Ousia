@@ -23,8 +23,8 @@ export function openStorage(directory: string, options: {
   const settings = createSettings(database);
   try {
     const configured = settings.read(SETTING_KEYS.fileRoot);
-    if (configured !== undefined && typeof configured !== "string") invalidFile();
-    let root = layout(configured ?? join(directory, STORAGE_PATHS.files), configured === undefined);
+    const initialRoot = typeof configured === "string" ? configured : configured === undefined ? join(directory, STORAGE_PATHS.files) : invalidFile();
+    let root = layout(initialRoot, configured === undefined);
     const files = createCatalog(database, () => root);
     const jobs = createJobStore(database, files, () => root);
     let recovered = false;
