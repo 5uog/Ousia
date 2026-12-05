@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { GIT } from "../../../repository/config/git.mjs";
 import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
@@ -29,7 +30,7 @@ if (CURRENT_STAGE >= STAGES.storage) {
   for (const path of STORAGE_REQUIRED_FILES) requirePath(path);
 }
 
-const result = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { cwd: PROJECT_ROOT, encoding: "utf8" });
+const result = spawnSync(GIT.command, GIT.tracked, { cwd: PROJECT_ROOT, encoding: "utf8" });
 
 assert.equal(result.status, 0, result.stderr);
 

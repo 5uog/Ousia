@@ -5,21 +5,14 @@
 
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
+import { GIT } from "../../repository/config/git.mjs";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
-
-const GIT = Object.freeze({
-  command: "git",
-  root: ["rev-parse", "--show-toplevel"],
-  revision: ["rev-parse", "HEAD"],
-  status: ["status", "--porcelain", "--untracked-files=normal"],
-  timeout: 5000
-});
 
 export function buildMetadata() {
   const git = (args) => execFileSync(GIT.command, args, {
     cwd: PROJECT_ROOT,
     encoding: "utf8",
-    timeout: GIT.timeout,
+    timeout: GIT.metadataTimeout,
     stdio: ["ignore", "pipe", "ignore"]
   }).trim();
   let gitCommit = null;

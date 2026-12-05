@@ -173,7 +173,7 @@ test("source archives do not inherit an unrelated parent Git revision", async ()
   git(["init", "--quiet"]);
   git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--quiet", "-m", "fixture"]);
 
-  const paths = ["tooling/build/src/build-info.mjs", "tooling/repository/config/paths.mjs"];
+  const paths = ["tooling/build/src/build-info.mjs", "tooling/repository/config/paths.mjs", "tooling/repository/config/git.mjs"];
   for (const relative of paths) {
     const destination = join(project, relative);
     mkdirSync(dirname(destination), { recursive: true });

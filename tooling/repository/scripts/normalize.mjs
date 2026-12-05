@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { GIT } from "../config/git.mjs";
 import "../../messages/src/cli-language.mjs";
 
 import { createRequire } from "node:module";
@@ -26,7 +27,7 @@ const options = {
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
 function gitRepositoryPaths() {
-  const result = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { cwd: PROJECT_ROOT, encoding: "buffer", windowsHide: true });
+  const result = spawnSync(GIT.command, GIT.tracked, { cwd: PROJECT_ROOT, encoding: "buffer", windowsHide: true });
   if (result.status !== 0) {
     return null;
   }
