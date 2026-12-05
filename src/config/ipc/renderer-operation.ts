@@ -5,7 +5,7 @@
 
 import type { LogId, ParameterlessMessageId } from "../shared/messages/types";
 
-export const RENDERER_OPERATIONS = Object.freeze({ "outline-enabled": "log.debug.outline.enabled", "outline-disabled": "log.debug.outline.disabled", "grid-enabled": "log.debug.grid.enabled", "grid-disabled": "log.debug.grid.disabled" } as const satisfies Record<string, Extract<LogId, ParameterlessMessageId>>);
+export const RENDERER_OPERATIONS = Object.freeze({ "outline-enabled": "log.debug.outline.enabled", "outline-disabled": "log.debug.outline.disabled", "grid-enabled": "log.debug.grid.enabled", "grid-disabled": "log.debug.grid.disabled", "restart-cancelled": "log.app.restart.cancelled", "tray-cancelled": "log.desktop.tray.cancelled" } as const satisfies Record<string, Extract<LogId, ParameterlessMessageId>>);
 
 export type RendererOperation = keyof typeof RENDERER_OPERATIONS;
 

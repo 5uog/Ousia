@@ -85,5 +85,7 @@
   "log.debug.outline.enabled": "要素境界線の表示を有効にしました。",
   "log.debug.outline.disabled": "要素境界線の表示を無効にしました。",
   "log.debug.grid.enabled": "レイアウトグリッドの表示を有効にしました。",
-  "log.debug.grid.disabled": "レイアウトグリッドの表示を無効にしました。"
+  "log.debug.grid.disabled": "レイアウトグリッドの表示を無効にしました。",
+  "log.app.restart.cancelled": "アプリケーションの再起動を取り消しました。",
+  "log.desktop.tray.cancelled": "システムトレイアイコンの表示設定変更を取り消しました。"
 }

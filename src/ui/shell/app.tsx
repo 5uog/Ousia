@@ -248,11 +248,17 @@ export function App() {
     {debugGrid && (<LayoutGridOverlay applied={() => {
       appliedDebugGrid.current = true;
     }} failed={() => setDebugGrid(false)} />)}
-    {trayConfirmation && (<TrayVisibilityConfirmation text={text} close={() => setTrayConfirmation(false)} confirm={() => {
+    {trayConfirmation && (<TrayVisibilityConfirmation text={text} close={() => {
+      setTrayConfirmation(false);
+      reportRendererOperation("tray-cancelled");
+    }} confirm={() => {
       setTrayConfirmation(false);
       void changeDesktop("tray", false, true);
     }} />)}
-    {confirmation && (<RestartConfirmation text={text} close={() => setConfirmation(false)} confirm={() => {
+    {confirmation && (<RestartConfirmation text={text} close={() => {
+      setConfirmation(false);
+      reportRendererOperation("restart-cancelled");
+    }} confirm={() => {
       setConfirmation(false);
       void exit(true);
     }} />)}

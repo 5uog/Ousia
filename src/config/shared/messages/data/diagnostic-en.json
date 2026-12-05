@@ -85,5 +85,7 @@
   "log.debug.outline.enabled": "Element boundary visualization was enabled.",
   "log.debug.outline.disabled": "Element boundary visualization was disabled.",
   "log.debug.grid.enabled": "Layout grid visualization was enabled.",
-  "log.debug.grid.disabled": "Layout grid visualization was disabled."
+  "log.debug.grid.disabled": "Layout grid visualization was disabled.",
+  "log.app.restart.cancelled": "Application restart was cancelled.",
+  "log.desktop.tray.cancelled": "The tray visibility change was cancelled."
 }
