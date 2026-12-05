@@ -8,7 +8,8 @@ import { test } from "node:test";
 import { join } from "node:path";
 import { distribution } from "../tooling/build/src/distribution.mjs";
 import { dependencyExecutables, hasActiveApplication, hasActivePosixApplication } from "../tooling/build/src/availability.mjs";
-import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN, readJson } from "../tooling/repository/src/manifest.mjs";
+import { readJson } from "../tooling/repository/src/manifest.mjs";
+import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN } from "../tooling/repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../tooling/repository/config/paths.mjs";
 
 const { version } = readJson(MANIFEST_PATH);

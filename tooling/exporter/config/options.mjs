@@ -6,7 +6,7 @@
 import { resolve } from "node:path";
 import { EXPORT_OUTPUT_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import languageConfig from "../../messages/config/language.cjs";
-import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
+import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 
 export { PROJECT_ROOT };
 

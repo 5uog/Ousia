@@ -10,7 +10,8 @@ import { build } from "esbuild";
 import { format, resolveConfig } from "prettier";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
-import { PRODUCT_NAME, readJson } from "../../repository/src/manifest.mjs";
+import { readJson } from "../../repository/src/manifest.mjs";
+import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { temporaryDirectory } from "../../repository/src/temporary.mjs";
 
 export async function createDocuments() {

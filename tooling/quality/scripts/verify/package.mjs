@@ -6,8 +6,10 @@
 import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { COMMANDS, DISPATCHER, scriptDefinition } from "../../../repository/src/commands.mjs";
-import { readJson, PRODUCT_VERSION_PATTERN } from "../../../repository/src/manifest.mjs";
+import { scriptDefinition } from "../../../repository/src/commands.mjs";
+import { COMMANDS, DISPATCHER } from "../../../repository/config/commands.mjs";
+import { readJson } from "../../../repository/src/manifest.mjs";
+import { PRODUCT_VERSION_PATTERN } from "../../../repository/config/manifest.mjs";
 import { requirePath } from "../../../repository/src/paths.mjs";
 import { readFileSync } from "node:fs";
 import { GATES } from "../../config/gates.mjs";

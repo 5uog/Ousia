@@ -4,7 +4,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
+import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../repository/config/exclusions.mjs";
 import { DEFAULT_EXPORT_OPTIONS, EXPORT_FORMAT, EXPORT_LAYOUT } from "../config/options.mjs";
 import messages from "../../messages/src/catalog.cjs";

@@ -9,7 +9,7 @@ import { readdirSync, readlinkSync, realpathSync } from "node:fs";
 import { BUILD_PROCESS_POLICY } from "../config/paths.mjs";
 import { distribution } from "./distribution.mjs";
 import { DEPENDENCY_DIRECTORY } from "../../repository/config/paths.mjs";
-import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
+import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
 import messages from "../../messages/src/catalog.cjs";

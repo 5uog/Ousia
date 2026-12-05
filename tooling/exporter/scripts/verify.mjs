@@ -17,7 +17,7 @@ import { basename, join } from "node:path";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { collectFiles, relativeToProject } from "../../repository/src/files.mjs";
 import { shouldExcludeFile } from "../../repository/src/file-policy.mjs";
-import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
+import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
 import { run } from "../../repository/src/process.mjs";
 import messages from "../../messages/src/catalog.cjs";

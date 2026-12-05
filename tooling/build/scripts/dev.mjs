@@ -12,7 +12,7 @@ import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
 import { prepareDesktop } from "../src/desktop.mjs";
 import { electronExecutable } from "../src/electron.mjs";
-import { PRODUCT_NAME } from "../../repository/src/manifest.mjs";
+import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const { sessionArgument, restartArgument, launchArgument, exitCode } = DEVELOPMENT_RESTART;

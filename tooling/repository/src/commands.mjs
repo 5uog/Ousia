@@ -3,23 +3,19 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 import { join } from "node:path";
+import { COMMANDS, DEPENDENCY_CHECK, DISPATCHER, GATE_RUNNER } from "../config/commands.mjs";
 import { readJson } from "./manifest.mjs";
 import { requirePath } from "./paths.mjs";
 import { spawnCommand } from "./process.mjs";
 import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../config/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
-export const COMMANDS = readJson("tooling/repository/config/commands.json");
-export const DISPATCHER = "tooling/repository/scripts/dispatch.mjs";
-const dependencyCheck = "tooling/repository/scripts/check-dependencies.mjs";
-const gateRunner = "tooling/quality/scripts/run.mjs";
-
 export function commandEntrypoints() {
   return [DISPATCHER, ...new Set(Object.values(COMMANDS).flatMap((steps) => steps.filter(([command]) => command === "node").map(([, entry]) => entry)))];
 }
 
 export function scriptDefinition(name, quality = false) {
-  if (quality) return `node ${gateRunner} ${name}`;
+  if (quality) return `node ${GATE_RUNNER} ${name}`;
   return `node ${DISPATCHER} ${name}`;
 }
 
@@ -63,7 +59,7 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
   for (let index = 0; index < steps.length; index += 1) {
     const [command, ...args] = steps[index];
     if (index === steps.length - 1) args.push(...forwarded);
-    if (command === "node" && args[0] === dependencyCheck && skipDependencyCheck && name !== "deps:check") continue;
+    if (command === "node" && args[0] === DEPENDENCY_CHECK && skipDependencyCheck && name !== "deps:check") continue;
 
     if (command === "script") {
       const [nested, ...rest] = args;
@@ -93,7 +89,7 @@ export function runRepositoryCommand(name, quality = false) {
   reportRepositoryCommand(name);
 
   if (quality) {
-    const result = spawnCommand(process.execPath, [gateRunner, name]);
+    const result = spawnCommand(process.execPath, [GATE_RUNNER, name]);
     if (result.error || result.status === null) throw new CommandLaunchError(name, result);
     if (result.status !== 0) throw new Error(messages.errorText("tooling.command", name, result.status));
     return;
