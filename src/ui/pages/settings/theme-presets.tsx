@@ -50,11 +50,11 @@ export function ThemePresetSettings({ appearance, text, changePreset, transferTh
       }}>{text({ id: "ui.desktop.apply" })}</button>
       <button className="quiet-button" type="button" disabled={busy || !preset} onClick={() => {
         if (preset) void changePreset({ action: "delete", id: preset.id }).then((saved) => {
-        if (saved) {
-        setId("");
-        setName("");
-      }
-      });
+          if (saved) {
+            setId("");
+            setName("");
+          }
+        });
       }}>{text({ id: "ui.theme.preset.delete" })}</button>
     </div>
     <div className="settings-paired-actions">

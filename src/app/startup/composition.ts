@@ -185,9 +185,9 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
         next = {
           ...appearance,
           themePresets: {
-          ...library,
-          entries: [...library.entries, preset]
-        }
+            ...library,
+            entries: [...library.entries, preset]
+          }
         };
       } else if (action === "rename" && selected) {
         next = {
