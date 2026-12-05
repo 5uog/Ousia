@@ -95,5 +95,6 @@
   "test.settings.theme-sidebar": ["カスタム配色の保存及び反映値照合（サイドバー配色）"],
   "test.settings.theme-text-primary": ["カスタム配色の保存及び反映値照合（主要文字色）"],
   "test.settings.theme-border": ["カスタム配色の保存及び反映値照合（境界線の色）"],
-  "test.settings.theme-gain-positive": ["カスタム配色の保存及び反映値照合（利益表示の配色）"]
+  "test.settings.theme-gain-positive": ["カスタム配色の保存及び反映値照合（利益表示の配色）"],
+  "test.settings.theme-badge-background": ["カスタム配色の保存及び反映値照合（通知バッジの背景色）"]
 }

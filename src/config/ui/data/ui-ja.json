@@ -303,5 +303,9 @@
   "ui.theme.color.gain-negative": "損失表示の配色",
   "ui.log.color.gain-negative": "損失表示の配色",
   "ui.theme.color.gain-neutral": "損益ゼロの配色",
-  "ui.log.color.gain-neutral": "損益ゼロの配色"
+  "ui.log.color.gain-neutral": "損益ゼロの配色",
+  "ui.theme.color.badge-background": "通知バッジの背景色",
+  "ui.log.color.badge-background": "通知バッジの背景色",
+  "ui.theme.color.badge-foreground": "通知バッジの文字色",
+  "ui.log.color.badge-foreground": "通知バッジの文字色"
 }

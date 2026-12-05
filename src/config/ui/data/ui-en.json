@@ -303,5 +303,9 @@
   "ui.theme.color.gain-negative": "Negative gain colour",
   "ui.log.color.gain-negative": "negative gain colour",
   "ui.theme.color.gain-neutral": "Neutral gain colour",
-  "ui.log.color.gain-neutral": "neutral gain colour"
+  "ui.log.color.gain-neutral": "neutral gain colour",
+  "ui.theme.color.badge-background": "Notification badge background",
+  "ui.log.color.badge-background": "notification badge background",
+  "ui.theme.color.badge-foreground": "Notification badge text",
+  "ui.log.color.badge-foreground": "notification badge text"
 }

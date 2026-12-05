@@ -2162,3 +2162,28 @@ test(messages.logText("test.settings.theme-gain-positive"), () => {
   assert.deepEqual(application.confirmAppearance(observed), applied);
   assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(next.appearance))), next.appearance);
 });
+
+test(messages.logText("test.settings.theme-badge-background"), () => {
+  const colors = { "badge-background": "#123abc", "badge-foreground": "#abcdef" };
+  assert.equal(isThemeColors(colors), true);
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const next = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: {
+      ...initial.appearance,
+      theme: "custom",
+      customTheme: { ...initial.appearance.customTheme, colors }
+    }
+  });
+  const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
+  assert.equal(saved.length, Object.keys(colors).length);
+  for (const entry of saved) assertNaturalLog(entry.message);
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, colors };
+  const applied = application.confirmAppearance(observed);
+  const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
+  assert.equal(confirmed.length, Object.keys(colors).length);
+  for (const entry of confirmed) assertNaturalLog(entry.message);
+  assert.deepEqual(application.confirmAppearance(observed), applied);
+  assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(next.appearance))), next.appearance);
+});

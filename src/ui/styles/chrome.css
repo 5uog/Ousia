@@ -591,9 +591,9 @@ h3 {
   padding: 0;
 
   border-radius: 50%;
-  background: var(--badge-background);
+  background: var(--theme-badge-background);
 
-  color: var(--badge-foreground);
+  color: var(--theme-badge-foreground);
   font-size: var(--nav-badge-font-size);
   font-weight: 700;
   line-height: var(--nav-badge-size);

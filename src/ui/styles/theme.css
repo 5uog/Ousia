@@ -164,6 +164,12 @@
   --custom-gain-neutral: initial;
   --theme-default-gain-neutral: var(--custom-text-primary, var(--mono-light-label));
   --theme-gain-neutral: var(--custom-gain-neutral, var(--theme-default-gain-neutral));
+  --custom-badge-background: initial;
+  --theme-default-badge-background: var(--badge-background);
+  --theme-badge-background: var(--custom-badge-background, var(--theme-default-badge-background));
+  --custom-badge-foreground: initial;
+  --theme-default-badge-foreground: var(--badge-foreground);
+  --theme-badge-foreground: var(--custom-badge-foreground, var(--theme-default-badge-foreground));
   --theme-selection: var(--custom-accent, var(--mono-checkbox-selected));
   --theme-nav-edge: var(--custom-accent, var(--nav-selected-edge));
 
