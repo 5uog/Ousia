@@ -20,7 +20,6 @@ export type SettingsProps = {
   storage: StorageSettingsState;
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;
-  resolvedTheme: Theme;
   previewTheme: (value: CustomTheme | null) => void;
   themeDefaults: Readonly<Record<Theme, ThemeColors>>;
   desktopSettings: DesktopSettingsSnapshot;

@@ -100,9 +100,6 @@ type Parameters = {
   "ui.log.value.display": DisplayIdentifierParameters;
   "ui.desktop.dimensions": DimensionParameters;
   "ui.desktop.opacity.percent": OpacityParameters;
-  "ui.theme.resolved": {
-    value: string
-  };
   "ui.setting.effective": {
     value: string
   };

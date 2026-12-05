@@ -17,13 +17,13 @@ import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
-type ThemeProps = Pick<SettingsProps, "appearance" | "resolvedTheme" | "previewTheme" | "themeDefaults" | "text" | "change" | "busy">;
+type ThemeProps = Pick<SettingsProps, "appearance" | "previewTheme" | "themeDefaults" | "text" | "change" | "busy">;
 
 export function ThemeSettings(props: ThemeProps) {
   return <ThemeFields key={`${props.appearance.theme}-${JSON.stringify(props.appearance.customTheme)}`} {...props} />;
 }
 
-function ThemeFields({ appearance, resolvedTheme, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
+function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
   const [draft, setDraft] = useState(appearance.customTheme);
   const dirty = !sameCustomTheme(draft, appearance.customTheme);
   const sampleColors = { ...themeDefaults[draft.base], ...draft.colors };
@@ -62,10 +62,6 @@ function ThemeFields({ appearance, resolvedTheme, previewTheme, themeDefaults, t
           }}>
             {THEME_MODES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
           </select>
-          <small>{text({
-            id: "ui.theme.resolved",
-            params: { value: text({ id: `ui.theme.${resolvedTheme}` }) }
-          })}</small>
         </div>
         <ThemeScheduleFields key={`${appearance.themeSchedule.light}-${appearance.themeSchedule.dark}`} appearance={appearance} text={text} change={change} busy={busy} />
         <label className="field">
