@@ -41,6 +41,7 @@ export function createLinuxLogin(home: string, configuredDirectory: string | und
     mkdirSync(directory, { recursive: true });
     const temporary = mkdtempSync(join(directory, LOGIN_ENTRY.temporaryPrefix));
     const target = join(temporary, LOGIN_ENTRY.file);
+
     try {
       writeFileSync(target, next, { encoding: "utf8", mode: LOGIN_ENTRY.temporaryMode, flag: "wx" });
       // Recheck ownership before replacing the user's entry.
@@ -49,14 +50,15 @@ export function createLinuxLogin(home: string, configuredDirectory: string | und
     } finally {
       rmSync(temporary, { recursive: true, force: true });
     }
+
     return read();
   }
 
   function reconcile(enabled: boolean) {
     const value = existing();
     if (enabled && value !== null && read() === null) {
-      const entryShape = (entry: string) => entry.split("\n").filter((line) => !line.startsWith("Exec="));
-      if (value.split("\n").filter((line) => line.startsWith("Exec=")).length === 1 && JSON.stringify(entryShape(value)) === JSON.stringify(entryShape(loginEntry(executable, true)))) return write(true);
+      const entryShape = (entry: string) => entry.split("\n").filter((line) => !line.startsWith(LOGIN_ENTRY.execPrefix));
+      if (value.split("\n").filter((line) => line.startsWith(LOGIN_ENTRY.execPrefix)).length === 1 && JSON.stringify(entryShape(value)) === JSON.stringify(entryShape(loginEntry(executable, true)))) return write(true);
     }
     return read();
   }

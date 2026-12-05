@@ -16,6 +16,7 @@ export const LOGIN_ENTRY = Object.freeze({
 
   group: "[Desktop Entry]",
   type: "Type=Application",
+  execPrefix: "Exec=",
   hidden: "Hidden=false",
   disabled: "Hidden=true",
   owner: `X-Ousia-Managed=${PRODUCT.appId}`,
@@ -31,5 +32,5 @@ export function desktopEntryExec(executable: string): string {
 }
 
 export function loginEntry(executable: string, enabled: boolean): string {
-  return [LOGIN_ENTRY.group, LOGIN_ENTRY.type, `Name=${PRODUCT.name}`, `Exec=${desktopEntryExec(executable)}`, enabled ? LOGIN_ENTRY.hidden : LOGIN_ENTRY.disabled, LOGIN_ENTRY.owner, ""].join("\n");
+  return [LOGIN_ENTRY.group, LOGIN_ENTRY.type, `Name=${PRODUCT.name}`, `${LOGIN_ENTRY.execPrefix}${desktopEntryExec(executable)}`, enabled ? LOGIN_ENTRY.hidden : LOGIN_ENTRY.disabled, LOGIN_ENTRY.owner, ""].join("\n");
 }
