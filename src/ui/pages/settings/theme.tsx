@@ -53,26 +53,28 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
 
   return (<>
     <SettingsSection category="theme" section="management" text={text}>
-      <div className="settings-category-fields">
-        <div className="field">
-          <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.theme}>{text({ id: "ui.theme" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.theme.timing} text={text} /></span>
-          <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
-            const theme = THEME_MODES.find((value) => value === event.currentTarget.value);
-            if (theme) change({ ...appearance, theme });
-          }}>
-            {THEME_MODES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
-          </select>
+      <div className="settings-paired-fields settings-aligned-fields">
+        <div className="settings-unframed-column settings-unframed-column--two-rows">
+          <div className="field">
+            <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.theme}>{text({ id: "ui.theme" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.theme.timing} text={text} /></span>
+            <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
+              const theme = THEME_MODES.find((value) => value === event.currentTarget.value);
+              if (theme) change({ ...appearance, theme });
+            }}>
+              {THEME_MODES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
+            </select>
+          </div>
+          <div className="field">
+            <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.customTheme}>{text({ id: "ui.theme.custom.base" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.customTheme.timing} text={text} description={{ id: "ui.theme.custom.colors.help" }} /></span>
+            <select id={UI_TARGETS.customTheme} value={draft.base} disabled={busy} onChange={(event) => {
+              const base = THEMES.find((theme) => theme === event.currentTarget.value);
+              if (base) setDraft({ ...draft, base });
+            }}>
+              {THEMES.map((theme) => <option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>)}
+            </select>
+          </div>
         </div>
         <ThemeScheduleFields key={`${appearance.themeSchedule.light}-${appearance.themeSchedule.dark}`} appearance={appearance} text={text} change={change} busy={busy} />
-        <label className="field">
-          <span>{text({ id: "ui.theme.custom.base" })}</span>
-          <select id={UI_TARGETS.customTheme} value={draft.base} disabled={busy} onChange={(event) => {
-            const base = THEMES.find((theme) => theme === event.currentTarget.value);
-            if (base) setDraft({ ...draft, base });
-          }}>
-            {THEMES.map((theme) => <option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>)}
-          </select>
-        </label>
       </div>
     </SettingsSection>
     <SettingsSection category="theme" section="colors" text={text}>
@@ -116,17 +118,25 @@ function ThemeScheduleFields({ appearance, text, change, busy }: Pick<SettingsPr
   const valid = isThemeSchedule(schedule);
   const dirty = !sameThemeSchedule(schedule, appearance.themeSchedule);
 
-  return (<form className="settings-category-fields" onSubmit={(event) => {
+  const target = UI_TARGETS.themeSchedule;
+  const label = `${target}-label`;
+  const darkTarget = `${target}-dark`;
+
+  return (<form className="settings-framed-column" aria-labelledby={label} onSubmit={(event) => {
     event.preventDefault();
 
     if (!busy && valid && dirty) change({ ...appearance, themeSchedule: schedule });
   }}>
-    <div className="settings-paired-fields">
-      <label className="field"><span>{text({ id: "ui.theme.schedule.light" })}</span><input id={UI_TARGETS.themeSchedule} type="time" required value={schedule.light} disabled={busy} onChange={(event) => setSchedule({ ...schedule, light: event.currentTarget.value })} /></label>
-      <label className="field"><span>{text({ id: "ui.theme.schedule.dark" })}</span><input type="time" required value={schedule.dark} disabled={busy} onChange={(event) => setSchedule({ ...schedule, dark: event.currentTarget.value })} /></label>
+    <div className="field">
+      <label htmlFor={target}>{text({ id: "ui.theme.schedule.light" })}</label>
+      <input id={target} type="time" required aria-invalid={!valid} value={schedule.light} disabled={busy} onChange={(event) => setSchedule({ ...schedule, light: event.currentTarget.value })} />
     </div>
-    {!valid && <p role="status">{text({ id: "ui.theme.schedule.invalid" })}</p>}
-    <div className="settings-actions">
+    <div className="field">
+      <label htmlFor={darkTarget}>{text({ id: "ui.theme.schedule.dark" })}</label>
+      <input id={darkTarget} type="time" required aria-invalid={!valid} value={schedule.dark} disabled={busy} onChange={(event) => setSchedule({ ...schedule, dark: event.currentTarget.value })} />
+    </div>
+    <div className="field">
+      <span className="contextual-help-anchor"><span id={label}>{text({ id: "ui.theme.scheduled" })}</span><SettingTiming timing={APPEARANCE_SETTINGS.themeSchedule.timing} text={text} description={{ id: "ui.theme.schedule.invalid" }} /></span>
       <button type="submit" className="quiet-button" disabled={busy || !valid || !dirty}>{text({ id: "ui.desktop.apply" })}</button>
     </div>
   </form>);

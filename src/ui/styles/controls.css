@@ -164,6 +164,12 @@ input[type="checkbox"]:disabled {
   border-block: var(--settings-group-border-width) solid transparent;
 }
 
+.settings-unframed-column--two-rows {
+  grid-row: span 2;
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
 .settings-unframed-column--four-rows {
   grid-row: span 4;
 }
