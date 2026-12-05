@@ -26,7 +26,7 @@ export const SEARCH_TARGETS = [
   { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
   { page: "settings", category: "general", label: "ui.language", target: UI_TARGETS.language },
   { page: "settings", category: "general", label: "ui.theme", target: UI_TARGETS.theme },
-  { page: "settings", category: "general", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },
+  { page: "settings", category: "window", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },
   { page: "settings", category: "general", label: "ui.show_splash", target: UI_TARGETS.showSplash },
   { page: "settings", category: "general", label: "ui.splash_minimum_seconds", target: UI_TARGETS.splashMinimumSeconds },
   { page: "settings", category: "general", label: "ui.play_splash_gif", target: UI_TARGETS.playSplashGif },

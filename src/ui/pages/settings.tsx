@@ -87,12 +87,24 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
 
-  if (category !== "general") return (<section className="tab-panel application-panel" data-panel="settings">
+  if (category !== "general" && category !== "window") return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>
   </section>);
 
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
+      {category === "window" && (<>
+        <SettingsSection category="window" section="display" text={text}>
+        <div className="field">
+          <span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span>
+          <button id={UI_TARGETS.showTaskbar} className="setting-switch" type="button" role="switch" aria-checked={appearance.showTaskbar} aria-labelledby={UI_TARGETS.showTaskbarLabel} disabled={busy} onClick={() => change({ ...appearance, showTaskbar: !appearance.showTaskbar })}>
+            <span className="setting-switch-track" aria-hidden="true" />
+            <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
+          </button>
+        </div>
+        </SettingsSection>
+      </>)}
+      {category === "general" && (<>
       <SettingsSection category="general" section="language" text={text}>
         <label className="field">
           <span>{text({ id: "ui.language" })}</span>
@@ -120,13 +132,6 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
                 {THEMES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
               </select>
             </label>
-            <div className="field">
-              <span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span>
-              <button id={UI_TARGETS.showTaskbar} className="setting-switch" type="button" role="switch" aria-checked={appearance.showTaskbar} aria-labelledby={UI_TARGETS.showTaskbarLabel} disabled={busy} onClick={() => change({ ...appearance, showTaskbar: !appearance.showTaskbar })}>
-                <span className="setting-switch-track" aria-hidden="true" />
-                <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
-              </button>
-            </div>
           </div>
           <div className="splash-settings" role="group" aria-label={text({ id: "ui.splash_settings" })}>
             <div className="field">
@@ -160,6 +165,7 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
       <ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />
       <StorageSettings text={text} busy={busy} />
       <DebugSettings text={text} busy={busy} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />
+      </>)}
     </div>
   </section>);
 }
