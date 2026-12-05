@@ -2794,6 +2794,25 @@ test(messages.logText("test.settings.interface-font"), () => {
     ...applied.appearance,
     typography: { uiScale: UI_SCALE.initial }
   }).typography, DEFAULT_INTERFACE);
+  const customFonts = { ...values, numericFont: `${NUMERIC_FONT_PREFIX}Inter`, fontSize: BASE_FONT_SIZE.maximum };
+  const configured = application.setAppearance({
+    expectedRevision: applied.appearanceRevision,
+    value: { ...applied.appearance, typography: customFonts }
+  });
+  const confirmed = application.confirmInterface({ revision: configured.appearanceRevision, values: customFonts });
+  const resetFonts = { ...customFonts, fontFamily: DEFAULT_INTERFACE.fontFamily, numericFont: DEFAULT_INTERFACE.numericFont };
+  const reset = application.setAppearance({
+    expectedRevision: confirmed.appearanceRevision,
+    value: { ...confirmed.appearance, typography: resetFonts }
+  });
+  assert.deepEqual(reset.appearance.typography, resetFonts);
+  assert.deepEqual(reset.logs.slice(-2).map(({ message }) => message.params.setting.id), ["ui.interface.fontFamily", "ui.interface.numericFont"]);
+  const resetApplied = application.confirmInterface({ revision: reset.appearanceRevision, values: resetFonts });
+  assert.deepEqual(resetApplied.logs.slice(-2).map(({ message }) => message.params.setting.id), ["ui.interface.fontFamily", "ui.interface.numericFont"]);
+  for (const entry of resetApplied.logs.slice(-2)) {
+    assert.equal(entry.message.id, "log.interface.applied");
+    assertNaturalLog(entry.message);
+  }
   assert.equal(isInterfaceValues({ ...values, fontFamily: "\n" }), false);
 });
 

@@ -189,6 +189,43 @@ input[type="checkbox"]:disabled {
   grid-row: 3;
 }
 
+.typography-fonts {
+  container: typography / inline-size;
+}
+
+.typography-final-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--settings-field-column-gap);
+  min-width: 0;
+}
+
+.typography-reset-fonts {
+  min-width: 0;
+  height: var(--control-height);
+  white-space: nowrap;
+}
+
+@container typography (max-width: 20rem) {
+  .typography-final-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--settings-field-row-gap);
+  }
+
+  .typography-reset-fonts {
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container typography (max-width: 12rem) {
+  .typography-fonts .field-action-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .settings-aligned-fields .field {
   grid-template-rows: 1fr auto;
   align-content: stretch;

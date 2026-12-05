@@ -121,14 +121,31 @@ function DensityField({ appearance, text, change, busy }: Props) {
   </div>);
 }
 
+function ResetFonts({ appearance, text, change, busy }: Props) {
+  const { fontFamily, numericFont } = appearance.typography;
+  const reset = text({ id: "ui.interface.resetFonts" });
+
+  return (<button className="quiet-button typography-reset-fonts" type="button" disabled={busy || (fontFamily === DEFAULT_FONT && numericFont === DEFAULT_NUMERIC_FONT)} onClick={() => change({
+    ...appearance,
+    typography: { ...appearance.typography, fontFamily: DEFAULT_FONT, numericFont: DEFAULT_NUMERIC_FONT }
+  })}>{reset}</button>);
+}
+
 export function InterfaceSettings(props: Props) {
   return (<SettingsSection {...INTERFACE_LOCATION} text={props.text}>
     <div className="settings-paired-fields settings-aligned-fields settings-typography-fields">
-      <ScaleField {...props} />
-      <FontField {...props} />
-      <NumberField key={`fontSize-${props.appearance.typography.fontSize}`} field="fontSize" {...props} />
-      <NumericFontField {...props} />
-      <DensityField {...props} />
+      <div className="settings-unframed-column settings-unframed-column--two-rows">
+        <ScaleField {...props} />
+        <DensityField {...props} />
+      </div>
+      <div className="settings-framed-column typography-fonts">
+        <FontField {...props} />
+        <NumericFontField {...props} />
+        <div className="typography-final-row">
+          <NumberField key={`fontSize-${props.appearance.typography.fontSize}`} field="fontSize" {...props} />
+          <ResetFonts {...props} />
+        </div>
+      </div>
     </div>
   </SettingsSection>);
 }

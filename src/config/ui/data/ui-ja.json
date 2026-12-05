@@ -358,6 +358,7 @@
   "ui.interface.fontDefault": "既定",
   "ui.interface.fontName": "{value}",
   "ui.interface.fontRefresh": "再取得",
+  "ui.interface.resetFonts": "フォント初期化",
   "ui.interface.fontSize": "基本文字サイズ",
   "ui.interface.fontSize.help": "基準文字サイズをCSSピクセルで指定します。文字寸法はUI表示倍率とは独立して基準値に連動します。",
   "ui.interface.pixels": "{value} px",
