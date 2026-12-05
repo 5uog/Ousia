@@ -322,10 +322,10 @@ test("window geometry constrains remembered coordinates and falls back from remo
   }), {
     ok: true,
     value: {
-    position: { x: -20, y: 30 },
-    size: null,
-    displayId: null
-  }
+      position: { x: -20, y: 30 },
+      size: null,
+      displayId: null
+    }
   });
 });
 
@@ -441,11 +441,11 @@ test("tray controller disposes subscriptions and supports recreation and localiz
 
   const { createTrayController } = injected("src/app/lifecycle/tray.js", {
     electron: {
-    Tray: TrayFixture,
-    Menu: {
-    buildFromTemplate: (items) => items
-  }
-  }
+      Tray: TrayFixture,
+      Menu: {
+        buildFromTemplate: (items) => items
+      }
+    }
   });
   const application = createApplication(fixtureVersion);
   const makeImage = () => ({
@@ -491,16 +491,16 @@ test("normal bounds are persisted independently of maximized bounds", () => {
     };
     const { createWindowGeometry } = injected("src/app/lifecycle/windows/geometry.js", {
       electron: {
-      screen: {
-      getAllDisplays: () => [display],
-      getPrimaryDisplay: () => display,
-      getDisplayMatching: () => display,
-      getDisplayNearestPoint: () => display
-    }
-    },
+        screen: {
+          getAllDisplays: () => [display],
+          getPrimaryDisplay: () => display,
+          getDisplayMatching: () => display,
+          getDisplayNearestPoint: () => display
+        }
+      },
       "./platform": {
-      canPositionWindow: () => true
-    }
+        canPositionWindow: () => true
+      }
     });
     const update = (key, value) => preferences.update({ key, value, expectedRevision: preferences.snapshot()[key].record.revision });
     update("rememberPosition", true);
