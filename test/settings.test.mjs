@@ -146,10 +146,9 @@ test("atomic category navigation preserves session selection and log read semant
     assert.equal(next.settingsCategory, category.id);
     const changed = previous.settingsCategory !== category.id;
     assert.equal(next.revision, previous.revision + Number(changed));
-    if (changed) {
-      assert.equal(next.logs.at(-1).message.id, "log.navigation.changed");
-      assert.deepEqual(next.logs.at(-1).message.params, { previousPage: previous.page, previousCategory: previous.settingsCategory, page: next.page, category: next.settingsCategory });
-    } else assert.deepEqual(next.logs, previous.logs);
+    assert.deepEqual(next.logs, previous.logs);
+    assert.equal(next.logRevision, previous.logRevision);
+    assert.equal(next.unread, previous.unread);
   }
   const selected = application.snapshot();
   assert.throws(() => application.navigate(/** @type {never} */ ({ page: "settings", category: invalidCategory })), errorId("error.invalid.request"));
@@ -157,6 +156,16 @@ test("atomic category navigation preserves session selection and log read semant
   assert.equal(application.navigate("jobs").settingsCategory, selected.settingsCategory);
   assert.equal(application.navigate("settings").settingsCategory, selected.settingsCategory);
   assert.equal(application.navigate("logs").unread, 0);
+  for (const category of SETTINGS_CATEGORIES) {
+    const read = application.snapshot();
+    assert.equal(application.navigate({ page: "settings", category: category.id }).unread, 0);
+    assert.equal(application.navigate("jobs").unread, 0);
+    const returned = application.navigate("logs");
+    assert.equal(returned.unread, 0);
+    assert.equal(returned.logRevision, read.logRevision);
+    assert.deepEqual(returned.logs, read.logs);
+  }
+
   application.setVisible(false);
   application.log({ id: "log.started" });
   assert.equal(application.snapshot().unread, 1);

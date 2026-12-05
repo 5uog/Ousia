@@ -55,12 +55,6 @@ type Parameters = {
     setting: string;
     revision: number
   };
-  "log.navigation.changed": {
-    previousPage: string;
-    previousCategory: string;
-    page: string;
-    category: string
-  };
   "ui.desktop.dimensions": {
     width: number;
     height: number

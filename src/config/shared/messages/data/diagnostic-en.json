@@ -76,7 +76,6 @@
   "error.desktop.unsupported": "This desktop setting is unavailable in the current operating environment.",
   "error.desktop.login": "The operating system did not confirm the login registration. Check the system startup settings.",
   "error.desktop.login.conflict": "The login entry is owned by another configuration. It was left unchanged.",
-  "log.navigation.changed": "Navigation changed from {previousPage}/{previousCategory} to {page}/{category}.",
   "log.storage.relocated": "Data file relocation was committed.",
   "log.storage.relocation.cancelled": "Data file relocation was cancelled.",
   "log.desktop.saved": "Desktop setting {setting} was saved: {value} (revision {revision}, application: {timing}).",
