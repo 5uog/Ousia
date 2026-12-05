@@ -94,5 +94,7 @@
   "log.appearance.language.applied": "表示言語の適用を確認しました: {value}（版 {revision}）。",
   "log.appearance.theme.applied": "テーマの適用を確認しました: {value}（版 {revision}）。",
   "log.appearance.presence.applied": "ウィンドウ表示方針の適用を確認しました: {value}。",
-  "log.appearance.presence.unverified": "ウィンドウ表示要求を送信しました: {value}。OS側の実効値は照会できません。"
+  "log.appearance.presence.unverified": "ウィンドウ表示要求を送信しました: {value}。OS側の実効値は照会できません。",
+  "log.app.icon.selection.saved": "アプリケーションアイコンの選択を保存しました: {selection}（カスタム版 {revision}）。",
+  "log.app.icon.edit.saved": "カスタムアイコンの編集を保存しました（版 {revision}、GIF: {animated}、サイドバー再生: {sidebar}）。"
 }

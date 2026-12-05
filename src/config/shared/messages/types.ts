@@ -10,6 +10,15 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "log.app.icon.selection.saved": {
+    selection: string;
+    revision: number
+  };
+  "log.app.icon.edit.saved": {
+    revision: number;
+    animated: string;
+    sidebar: string
+  };
   "log.appearance.presence.applied": {
     value: string
   };

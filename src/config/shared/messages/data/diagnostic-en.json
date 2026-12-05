@@ -94,5 +94,7 @@
   "log.appearance.language.applied": "Interface language was applied: {value} (revision {revision}).",
   "log.appearance.theme.applied": "Interface theme was applied: {value} (revision {revision}).",
   "log.appearance.presence.applied": "Window presence policy was applied: {value}.",
-  "log.appearance.presence.unverified": "The window presence request was submitted: {value}; native readback is unavailable."
+  "log.appearance.presence.unverified": "The window presence request was submitted: {value}; native readback is unavailable.",
+  "log.app.icon.selection.saved": "Application icon selection was saved: {selection} (custom revision {revision}).",
+  "log.app.icon.edit.saved": "Custom application icon editing was saved (revision {revision}, GIF: {animated}, sidebar playback: {sidebar})."
 }

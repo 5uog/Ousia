@@ -146,7 +146,20 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     },
     setApplicationIcon(command: IconCommand) {
       if (!icons.change(command)) return snapshot();
-      return log({ id: "log.app.icon.changed" });
+
+      const { selection, customRevision } = icons.snapshot();
+      if (command.action === "select") append({
+        id: "log.app.icon.selection.saved",
+        params: { selection, revision: customRevision }
+      });
+      else {
+        const animation = icons.preview()?.animation;
+        append({
+          id: "log.app.icon.edit.saved",
+          params: { revision: customRevision, animated: String(Boolean(animation)), sidebar: String(animation?.playSidebar ?? false) }
+        });
+      }
+      return publish();
     },
     iconPreview: icons.preview,
     applicationIconImage: icons.image,

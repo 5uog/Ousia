@@ -64,7 +64,8 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
 
     void desktop.iconPreview().then(async (result) => {
       if (!active) return;
-      if (!result.ok || !result.value || result.value.revision !== revision || !result.value.pngDataUrl.startsWith(PNG_DATA_URL_PREFIX)) {
+      if (!result.ok) return;
+      if (!result.value || result.value.revision !== revision || !result.value.pngDataUrl.startsWith(PNG_DATA_URL_PREFIX)) {
         reportClientFailure();
         return;
       }
@@ -87,7 +88,8 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
         for (let offset = 0; offset < byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
           const chunk = await desktop.iconRead({ revision, offset });
           if (!active) return;
-          if (!chunk.ok || !(chunk.value instanceof ArrayBuffer) || chunk.value.byteLength !== Math.min(GIF_TRANSFER_CHUNK_BYTES, byteLength - offset)) {
+          if (!chunk.ok) return;
+          if (!(chunk.value instanceof ArrayBuffer) || chunk.value.byteLength !== Math.min(GIF_TRANSFER_CHUNK_BYTES, byteLength - offset)) {
             reportClientFailure();
             return;
           }
