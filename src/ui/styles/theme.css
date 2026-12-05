@@ -47,6 +47,11 @@
   --topbar-height: 76px;
   --sidebar-width: 292px;
 
+  --nav-link-icon-column: 42px;
+  --nav-link-gap: 12px;
+  --nav-link-border-width: 1px;
+  --nav-link-radius: 10px;
+  --nav-overflow-glyph-size: 16px;
   --nav-hover-subtle: rgb(255 255 255 / 5%);
   --nav-selected-edge: rgb(255 255 255 / 21%);
   --nav-quit-hover-background: #1a1416;

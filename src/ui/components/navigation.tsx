@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { Fragment, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { RegisteredGif } from "../client/icons/preview";
 import { PAGES, LOG_PAGE } from "../../config/ui/navigation";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
@@ -72,18 +72,28 @@ export function Sidebar({ product, logo, animation, page, category, unread, text
             <h3 id="workspaceNavTitle" className="nav-subtitle">
               {text({ id: "ui.workspace" })}
             </h3>
-            {PAGES.map((item) => (<Fragment key={item.id}><button className={`tab-button nav-link${page === item.id ? " active" : ""}`} type="button" data-tab={item.id} aria-current={page === item.id ? "page" : undefined} onClick={() => navigate(item.id)}>
-              <img className="nav-icon" src={iconUrl(item.icon)} alt="" aria-hidden="true" />
-              <span className="nav-name">{text({ id: item.label })}</span>
-              {item.id === LOG_PAGE && (<span className="nav-log-badge" hidden={unread === 0} aria-label={text({
-                id: "ui.badge",
-                params: { count: unread }
-              })}>
-                {unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}
-              </span>)}
-            </button>
-              {item.id === "settings" && (<SettingsOverflow category={category} text={text} select={(category) => navigate({ page: "settings", category })} />)}
-            </Fragment>))}
+            {PAGES.map((item) => {
+              const selected = page === item.id;
+              const settings = item.id === "settings";
+              const rowClass = `nav-link${selected ? " active" : ""}`;
+              const button = (<button key={item.id} className={`tab-button ${settings ? "nav-link-action" : rowClass}`} type="button" data-tab={item.id} aria-current={selected ? "page" : undefined} onClick={() => navigate(item.id)}>
+                <img className="nav-icon" src={iconUrl(item.icon)} alt="" aria-hidden="true" />
+                <span className="nav-name">{text({ id: item.label })}</span>
+                {item.id === LOG_PAGE && (<span className="nav-log-badge" hidden={unread === 0} aria-label={text({
+                  id: "ui.badge",
+                  params: { count: unread }
+                })}>
+                  {unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}
+                </span>)}
+              </button>);
+
+              if (!settings) return button;
+
+              return (<div key={item.id} className={`${rowClass} nav-link-split`}>
+                {button}
+                <SettingsOverflow category={category} text={text} select={(category) => navigate({ page: "settings", category })} />
+              </div>);
+            })}
           </section>
         </div>
       </div>
