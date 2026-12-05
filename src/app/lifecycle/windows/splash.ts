@@ -10,9 +10,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 import { APP_FILES } from "../../../config/app/paths";
-import { SPLASH, SPLASH_WINDOW, WINDOW_SECURITY } from "../../../config/app/window";
+import { SPLASH, SPLASH_WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../config/app/window";
 import { SPLASH_DURATION } from "../../../config/settings/appearance";
-import { SPLASH_IPC } from "../../../config/ipc/channels";
+import { SPLASH_IPC, SPLASH_PRESENTATION } from "../../../config/ipc/channels";
 import type { SplashLogo, SplashPresentation } from "../../../config/ipc/contract";
 import { GIF_TRANSFER_CHUNK_BYTES, ICON_CROP } from "../../../config/settings/application-icon";
 import type { WindowRectangle } from "../../../config/settings/window-geometry";
@@ -58,7 +58,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     webPreferences: { preload: join(__dirname, APP_FILES.splashPreload), ...WINDOW_SECURITY }
   });
 
-  window.setOpacity(0);
+  window.setOpacity(WINDOW_OPACITY.transparent);
   protectWindow(window);
 
   const file = join(__dirname, APP_FILES.splash);
@@ -92,11 +92,12 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     if (!trustedSender(window, url, event) || args.length !== 1 || readiness.settled) return;
 
     const result = args[0];
-    if (result !== "static" && result !== "animated" && result !== "failed") return;
-    if (result === "animated" && !gif) return;
+    if (result !== SPLASH_PRESENTATION.static && result !== SPLASH_PRESENTATION.animated && result !== SPLASH_PRESENTATION.failed) return;
+    if (result === SPLASH_PRESENTATION.animated && !gif) return;
 
     readiness.settled = true;
-    if (result === "failed") signal.fail();
+
+    if (result === SPLASH_PRESENTATION.failed) signal.fail();
     else {
       readiness.presentation = result;
       signal.notify();
@@ -115,7 +116,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     else window.show();
 
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, shown: fade(window, 0, 1, SPLASH.fadeIn), minimumElapsed, presentation, gifRequested: animation !== null, minimumSeconds };
+    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn), minimumElapsed, presentation, gifRequested: animation !== null, minimumSeconds };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

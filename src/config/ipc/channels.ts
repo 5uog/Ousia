@@ -41,3 +41,5 @@ export const IPC = Object.freeze({
 
 export const SPLASH_BRIDGE_KEY = `${BRIDGE_KEY}Splash` as const;
 export const SPLASH_IPC = Object.freeze({ logo: channel("splash:logo"), read: channel("splash:read"), ready: channel("splash:ready") });
+
+export const SPLASH_PRESENTATION = Object.freeze({ static: "static", animated: "animated", failed: "failed" } as const);

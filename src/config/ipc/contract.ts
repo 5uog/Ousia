@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { CONTRACT_VERSION, IPC } from "./channels";
+import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION } from "./channels";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/application-icon";
 import type { BuildInfo } from "../app/build-info";
 import type { AppearanceChange } from "../settings/appearance-definition";
@@ -153,10 +153,11 @@ export type SplashLogo = Readonly<{
   }> | null
 }>;
 
-export type SplashPresentation = "static" | "animated";
+export type SplashResult = (typeof SPLASH_PRESENTATION)[keyof typeof SPLASH_PRESENTATION];
+export type SplashPresentation = Exclude<SplashResult, typeof SPLASH_PRESENTATION.failed>;
 
 export interface SplashApi {
   logo(): Promise<SplashLogo>;
   read(offset: number): Promise<ArrayBuffer>;
-  ready(result: SplashPresentation | "failed"): void;
+  ready(result: SplashResult): void;
 }

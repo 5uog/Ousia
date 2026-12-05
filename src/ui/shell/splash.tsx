@@ -6,7 +6,7 @@
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { createRoot } from "react-dom/client";
 import { ROOT_ID } from "../../config/ui/document";
-import { SPLASH_BRIDGE_KEY } from "../../config/ipc/channels";
+import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
 import type { SplashApi, SplashLogo } from "../../config/ipc/contract";
 import { SPLASH } from "../../config/app/window";
 import { GIF_MIME, GIF_TRANSFER_CHUNK_BYTES, ICON_CROP } from "../../config/settings/application-icon";
@@ -26,8 +26,8 @@ const splash = window[SPLASH_BRIDGE_KEY];
 
 function renderStatic(logo: string) {
   renderer.render(<img key="static" src={logo} alt="" width={SPLASH.logoSize} height={SPLASH.logoSize} onLoad={(event) => {
-    void event.currentTarget.decode().then(() => splash.ready("static"), () => splash.ready("failed"));
-  }} onError={() => splash.ready("failed")} />);
+    void event.currentTarget.decode().then(() => splash.ready(SPLASH_PRESENTATION.static), () => splash.ready(SPLASH_PRESENTATION.failed));
+  }} onError={() => splash.ready(SPLASH_PRESENTATION.failed)} />);
 }
 
 async function renderLogo({ fallback, animation }: SplashLogo) {
@@ -52,6 +52,7 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
 
     const source = URL.createObjectURL(new Blob(chunks, { type: GIF_MIME }));
     url = source;
+
     window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });
 
     const { width, height } = cropGeometry(animation.metadata, animation.crop);
@@ -64,7 +65,7 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
     };
 
     renderer.render(<div key="animated" className="splash-animation" style={{ width: SPLASH.logoSize, height: SPLASH.logoSize }}><img src={source} alt="" style={style} onLoad={(event) => {
-      void event.currentTarget.decode().then(() => splash.ready("animated"), useFallback);
+      void event.currentTarget.decode().then(() => splash.ready(SPLASH_PRESENTATION.animated), useFallback);
     }} onError={useFallback} /></div>);
   } catch {
     if (url) URL.revokeObjectURL(url);
@@ -73,4 +74,4 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
   }
 }
 
-void splash.logo().then(renderLogo).catch(() => splash.ready("failed"));
+void splash.logo().then(renderLogo).catch(() => splash.ready(SPLASH_PRESENTATION.failed));

@@ -40,7 +40,7 @@ const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop.js"));
 const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation.js"));
 const { RENDERER_OPERATION } = load(join(root, "src/config/ipc/renderer-operation.js"));
-const { CONTRACT_VERSION, IPC, SPLASH_IPC } = load(join(root, "src/config/ipc/channels.js"));
+const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(root, "src/config/ipc/channels.js"));
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
@@ -683,7 +683,7 @@ test("startup splash follows resolved display geometry and real window placement
       show() {}
       async loadFile() {
         this.emit("ready-to-show");
-        ipcMain.emit(SPLASH_IPC.ready, {}, "static");
+        ipcMain.emit(SPLASH_IPC.ready, {}, SPLASH_PRESENTATION.static);
       }
     }
 
@@ -719,7 +719,7 @@ test("startup splash follows resolved display geometry and real window placement
     const selected = geometry.initialOptions();
     assert.equal(selected.display.id, secondary.id);
     const splash = await showSplash(icon, minimumSeconds, selected.display.workArea);
-    assert.equal(splash.presentation, "static");
+    assert.equal(splash.presentation, SPLASH_PRESENTATION.static);
     assert.equal(splash.minimumSeconds, minimumSeconds);
     assert.equal(splash.gifRequested, false);
     assert.deepEqual(splash.window.getPosition(), centerSecondary);
