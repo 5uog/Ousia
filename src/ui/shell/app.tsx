@@ -203,6 +203,29 @@ export function App() {
     }
   }
 
+  async function transferTheme(action: "import" | "export", id: string | null): Promise<boolean> {
+    if (busyRef.current || !snapshot || busy) return false;
+
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const command = { expectedRevision: snapshot.appearanceRevision, id };
+      if (action === "export") {
+        const result = await desktop.exportTheme(command);
+        return result.ok && result.value;
+      }
+      const result = await desktop.importTheme(command);
+      if (result.ok) state.accept(result.value);
+      return result.ok;
+    } catch {
+      reportClientFailure();
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
   async function changeDesktop<K extends DesktopSettingId>(key: K, value: DesktopValues[K], reconcileTray = false) {
     if (busyRef.current || !snapshot || busy) return;
 
@@ -326,7 +349,7 @@ export function App() {
     <div className="app-shell">
       <Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} changeBackground={changeBackground} changePreset={changePreset} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
     </div>
     {debugGrid && (<LayoutGridOverlay applied={() => {

@@ -8,6 +8,7 @@ import { isRendererOperation } from "./renderer-operation";
 import type { Operation, Request } from "./contract";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import { isDesktopSettingChange } from "../settings/desktop";
+import { isThemeTransferCommand } from "../settings/theme-transfer";
 import { isThemePresetCommand } from "../settings/theme-presets";
 import { isThemeBackgroundChange } from "../settings/theme-background";
 import { isAppearanceProjection } from "../settings/theme";
@@ -45,6 +46,8 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "reportClientFailure": return value.input === null || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large" || value.input === "error.theme.background.invalid";
     case "desktopSetting": return isDesktopSettingChange(value.input);
     case "titleBarObserved": return typeof value.input === "boolean";
+    case "themeImport":
+    case "themeExport": return isThemeTransferCommand(value.input);
     case "themePreset": return isThemePresetCommand(value.input);
     case "themeBackgroundSave": return isThemeBackgroundChange(value.input);
     case "appearanceApplied": return isAppearanceProjection(value.input);

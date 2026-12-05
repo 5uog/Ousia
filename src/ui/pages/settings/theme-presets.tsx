@@ -10,9 +10,9 @@ import { UI_TARGETS } from "../../../config/ui/navigation";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 
-type Props = Pick<SettingsProps, "appearance" | "text" | "changePreset" | "busy">;
+type Props = Pick<SettingsProps, "appearance" | "text" | "changePreset" | "transferTheme" | "busy">;
 
-export function ThemePresetSettings({ appearance, text, changePreset, busy }: Props) {
+export function ThemePresetSettings({ appearance, text, changePreset, transferTheme, busy }: Props) {
   const { entries, selected } = appearance.themePresets;
   const [id, setId] = useState(selected ?? "");
   const [name, setName] = useState("");
@@ -22,7 +22,7 @@ export function ThemePresetSettings({ appearance, text, changePreset, busy }: Pr
   return (<div className="settings-category-fields theme-preset-fields">
     <div className="settings-paired-fields settings-aligned-fields">
       <div className="field">
-        <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.themePresets}>{text({ id: "ui.theme.presets" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.themePresets.timing} text={text} description={{ id: "ui.theme.presets.help" }} /></span>
+        <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.themePresets}>{text({ id: "ui.theme.presets" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.themePresets.timing} text={text} description={{ id: "ui.theme.presets.help" }} details={[text({ id: "ui.theme.transfer.help" })]} /></span>
         <select id={UI_TARGETS.themePresets} disabled={busy} value={preset?.id ?? ""} onChange={(event) => {
           const next = entries.find((entry) => entry.id === event.currentTarget.value);
           setId(next?.id ?? "");
@@ -56,6 +56,10 @@ export function ThemePresetSettings({ appearance, text, changePreset, busy }: Pr
       }
       });
       }}>{text({ id: "ui.theme.preset.delete" })}</button>
+    </div>
+    <div className="settings-paired-actions">
+      <button id={UI_TARGETS.themeImport} className="quiet-button" type="button" disabled={busy} onClick={() => void transferTheme("import", preset?.id ?? null)}>{text({ id: "ui.theme.transfer.import" })}</button>
+      <button id={UI_TARGETS.themeExport} className="quiet-button" type="button" disabled={busy} onClick={() => void transferTheme("export", preset?.id ?? null)}>{text({ id: "ui.theme.transfer.export" })}</button>
     </div>
   </div>);
 }

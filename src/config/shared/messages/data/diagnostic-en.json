@@ -212,5 +212,14 @@
   "log.theme.preset.rename": "Renamed a theme preset.",
   "log.theme.preset.apply": "Saved the selected theme preset.",
   "log.theme.preset.delete": "Deleted a theme preset.",
-  "log.theme.preset.applied": "Confirmed that the selected theme preset is applied."
+  "log.theme.preset.applied": "Confirmed that the selected theme preset is applied.",
+  "ui.log.operation.themeImport": "the theme import",
+  "ui.log.operation.themeExport": "the theme export",
+  "error.theme.transfer.invalid": "The theme file has an invalid or unsupported format.",
+  "log.theme.transfer.imported": "Imported a theme as a new preset.",
+  "log.theme.transfer.replaced": "Replaced a preset with the imported theme.",
+  "log.theme.transfer.unchanged": "The imported theme matches the existing preset.",
+  "log.theme.transfer.exported": "Exported the theme.",
+  "log.theme.transfer.import_cancelled": "Cancelled theme import.",
+  "log.theme.transfer.export_cancelled": "Cancelled theme export."
 }

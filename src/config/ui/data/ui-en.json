@@ -336,5 +336,13 @@
   "ui.theme.preset.save": "Save current theme",
   "ui.theme.preset.duplicate": "Duplicate preset",
   "ui.theme.preset.rename": "Rename preset",
-  "ui.theme.preset.delete": "Delete preset"
+  "ui.theme.preset.delete": "Delete preset",
+  "ui.theme.transfer.import": "Import theme",
+  "ui.theme.transfer.export": "Export theme",
+  "ui.theme.transfer.help": "Import creates a new preset when Current theme is selected. Selecting a saved preset allows replacement after reviewing the differences. Export includes the selected theme and its background image.",
+  "ui.theme.transfer.overwrite": "Replace the selected preset with the imported theme?",
+  "ui.theme.transfer.replace": "Replace preset",
+  "ui.theme.transfer.difference": "{before} → {after}",
+  "ui.theme.transfer.image_changed": "Background image content changed.",
+  "ui.theme.transfer.no_difference": "No differences were found."
 }

@@ -10,6 +10,7 @@ import type { AppearanceChange } from "../settings/appearance-definition";
 import type { DisplayOption } from "../settings/window-geometry";
 import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/desktop";
 import type { Appearance, Theme } from "../settings/appearance";
+import type { ThemeTransferCommand } from "../settings/theme-transfer";
 import type { ThemePresetCommand } from "../settings/theme-presets";
 import type { ThemeBackgroundChange, ThemeBackgroundAsset } from "../settings/theme-background";
 import type { AppearanceProjection } from "../settings/theme";
@@ -66,6 +67,8 @@ export type Input = {
   themeBackgroundSave: ThemeBackgroundChange;
   themeBackgroundRead: null;
   themePreset: ThemePresetCommand;
+  themeImport: ThemeTransferCommand;
+  themeExport: ThemeTransferCommand;
   desktopSetting: DesktopSettingChange;
   titleBarObserved: boolean;
   applicationIcon: IconWireCommand;
@@ -98,6 +101,8 @@ export type Output = {
   themeBackgroundSave: Snapshot;
   themeBackgroundRead: ThemeBackgroundAsset | null;
   themePreset: Snapshot;
+  themeImport: Snapshot;
+  themeExport: boolean;
   desktopSetting: Snapshot;
   titleBarObserved: boolean;
   applicationIcon: Snapshot;
@@ -140,6 +145,8 @@ export interface DesktopApi {
   saveThemeBackground(value: ThemeBackgroundChange): Promise<Result<Snapshot>>;
   readThemeBackground(): Promise<Result<ThemeBackgroundAsset | null>>;
   changeThemePreset(command: ThemePresetCommand): Promise<Result<Snapshot>>;
+  importTheme(command: ThemeTransferCommand): Promise<Result<Snapshot>>;
+  exportTheme(command: ThemeTransferCommand): Promise<Result<boolean>>;
   setDesktopSetting(value: DesktopSettingChange): Promise<Result<Snapshot>>;
   observeTitleBar(visible: boolean): Promise<Result<boolean>>;
   setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;

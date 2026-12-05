@@ -21,13 +21,13 @@ import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
-type ThemeProps = Pick<SettingsProps, "appearance" | "changePreset" | "changeBackground" | "previewTheme" | "themeDefaults" | "text" | "change" | "busy">;
+type ThemeProps = Pick<SettingsProps, "appearance" | "transferTheme" | "changePreset" | "changeBackground" | "previewTheme" | "themeDefaults" | "text" | "change" | "busy">;
 
 export function ThemeSettings(props: ThemeProps) {
   return <ThemeFields key={`${props.appearance.theme}-${JSON.stringify(props.appearance.customTheme)}`} {...props} />;
 }
 
-function ThemeFields({ appearance, changePreset, changeBackground, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
+function ThemeFields({ appearance, transferTheme, changePreset, changeBackground, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
   const [draft, setDraft] = useState(appearance.customTheme);
   const dirty = !sameCustomTheme(draft, appearance.customTheme);
   const sampleColors = { ...themeDefaults[draft.base], ...draft.colors };
@@ -84,7 +84,7 @@ function ThemeFields({ appearance, changePreset, changeBackground, previewTheme,
         </div>
         <ThemeScheduleFields key={`${appearance.themeSchedule.light}-${appearance.themeSchedule.dark}`} appearance={appearance} text={text} change={change} busy={busy} />
       </div>
-      <ThemePresetSettings appearance={appearance} text={text} changePreset={changePreset} busy={busy} />
+      <ThemePresetSettings appearance={appearance} text={text} changePreset={changePreset} transferTheme={transferTheme} busy={busy} />
     </SettingsSection>
     <SettingsSection category="theme" section="colors" text={text} titleAction={<SettingTiming timing={APPEARANCE_SETTINGS.customTheme.timing} text={text} description={{ id: "ui.theme.custom.colors.help" }} details={contrastDetails} />}>
       <form className="settings-category-fields" onSubmit={(event) => {

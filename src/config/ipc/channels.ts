@@ -16,6 +16,8 @@ export const IPC = Object.freeze({
   themeBackgroundSave: channel("theme:background:save"),
   themeBackgroundRead: channel("theme:background:read"),
   themePreset: channel("theme:preset"),
+  themeImport: channel("theme:import"),
+  themeExport: channel("theme:export"),
   desktopSetting: channel("desktop-setting"),
   titleBarObserved: channel("title-bar:observed"),
   applicationIcon: channel("application-icon"),

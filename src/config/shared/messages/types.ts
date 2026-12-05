@@ -66,6 +66,10 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "ui.theme.transfer.difference": {
+    before: string;
+    after: string
+  };
   "log.appearance.visual.glassTransparency.saved": VisualParameters;
   "log.appearance.visual.glassTransparency.applied": VisualParameters;
   "log.appearance.visual.glassBlur.saved": VisualParameters;

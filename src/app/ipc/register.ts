@@ -3,6 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { open } from "node:fs/promises";
+import { writeFileSync } from "node:fs";
+import { isThemeTransfer, THEME_TRANSFER, THEME_TRANSFER_MAX_BYTES } from "../../config/settings/theme-transfer";
+import type { ThemeTransfer } from "../../config/settings/theme-transfer";
+import { themeDefinition } from "../../config/settings/theme-presets";
+import { themeTransferDifferences } from "./theme-transfer-detail";
 import { dialog, ipcMain, nativeImage } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { themeImageDimensions } from "../../config/settings/theme-background";
@@ -31,6 +37,8 @@ const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.
   themeBackgroundSave: "ui.log.operation.themeBackground",
   themeBackgroundRead: "ui.log.operation.themeBackgroundRead",
   themePreset: "ui.log.operation.themePreset",
+  themeImport: "ui.log.operation.themeImport",
+  themeExport: "ui.log.operation.themeExport",
   applicationIcon: "ui.log.operation.icon",
   iconPreview: "ui.log.operation.iconPreview",
   iconUpload: "ui.log.operation.iconUpload",
@@ -198,17 +206,22 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   });
   bind("appearance", application.setAppearance);
   bind("appearanceApplied", application.confirmAppearance);
+
+  function validateBackground(data: ArrayBuffer) {
+    const dimensions = themeImageDimensions(data);
+    if (!dimensions) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+    const image = nativeImage.createFromBuffer(Buffer.from(data));
+    const size = image.getSize();
+    if (image.isEmpty() || size.width !== dimensions.width || size.height !== dimensions.height) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+  }
+
   bind("themeBackgroundSave", ({ expectedRevision, data }) => {
     const current = application.snapshot();
     if (expectedRevision !== current.appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
 
     let backgroundImage: string | null = null;
     if (data !== null) {
-      const dimensions = themeImageDimensions(data);
-      if (!dimensions) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
-      const image = nativeImage.createFromBuffer(Buffer.from(data));
-      const size = image.getSize();
-      if (image.isEmpty() || size.width !== dimensions.width || size.height !== dimensions.height) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+      validateBackground(data);
 
       backgroundImage = storage.appearance.commit(data);
     }
@@ -223,6 +236,136 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return id === null ? null : { id, data: storage.appearance.read(id) };
   });
   bind("themePreset", application.changeThemePreset);
+
+  function currentThemeRequest(expectedRevision: number) {
+    if (disposed || resetPending || window.isDestroyed()) throw new ApplicationFailure({ id: "error.settings.conflict" });
+    const current = application.snapshot();
+    if (current.appearanceRevision !== expectedRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
+    return current;
+  }
+
+  function transferDiagnostic(error: unknown): string | undefined {
+    if (!(error instanceof Error)) return undefined;
+    const code = "code" in error && typeof error.code === "string" && /^[A-Z_0-9]+$/u.test(error.code) ? error.code : undefined;
+    const syscall = "syscall" in error && typeof error.syscall === "string" && /^[a-z_]+$/u.test(error.syscall) ? error.syscall : undefined;
+    return [error.name, code, syscall].filter(Boolean).join(" ");
+  }
+
+  bind("themeExport", async ({ expectedRevision, id }) => {
+    const current = currentThemeRequest(expectedRevision);
+    const { appearance } = current;
+    const preset = appearance.themePresets.entries.find((entry) => entry.id === id);
+    if (id !== null && !preset) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
+    const definition = preset?.definition ?? themeDefinition(appearance);
+    const name = preset?.name ?? translate(appearance.language, { id: "ui.theme.preset.current" });
+    const backgroundPng = definition.backgroundImage === null ? null : Buffer.from(storage.appearance.read(definition.backgroundImage)).toString("base64");
+    const transfer: ThemeTransfer = {
+      version: THEME_TRANSFER.version,
+      name,
+      definition: { ...definition, backgroundImage: null },
+      backgroundPng
+    };
+    const data = Buffer.from(JSON.stringify(transfer, null, 2) + "\n", "utf8");
+    if (!isThemeTransfer(transfer) || data.byteLength > THEME_TRANSFER_MAX_BYTES) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+    const result = await dialog.showSaveDialog(window, {
+      title: translate(appearance.language, { id: "ui.theme.transfer.export" }),
+      defaultPath: `${current.product}${THEME_TRANSFER.fileSuffix}`,
+      filters: [
+        {
+        name: translate(appearance.language, { id: "ui.file.json" }),
+        extensions: [THEME_TRANSFER.extension]
+      }
+      ]
+    });
+    currentThemeRequest(expectedRevision);
+    if (result.canceled || !result.filePath) {
+      application.log({ id: "log.theme.transfer.export_cancelled" });
+      return false;
+    }
+
+    try {
+      writeFileSync(result.filePath, data);
+    } catch (error) {
+      throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
+    }
+    application.log({ id: "log.theme.transfer.exported" });
+    return true;
+  });
+  bind("themeImport", async ({ expectedRevision, id }) => {
+    const current = currentThemeRequest(expectedRevision);
+    const { appearance } = current;
+    const preset = appearance.themePresets.entries.find((entry) => entry.id === id);
+    if (id !== null && !preset) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
+    const result = await dialog.showOpenDialog(window, {
+      title: translate(appearance.language, { id: "ui.theme.transfer.import" }),
+      properties: ["openFile"],
+      filters: [
+        {
+        name: translate(appearance.language, { id: "ui.file.json" }),
+        extensions: [THEME_TRANSFER.extension]
+      }
+      ]
+    });
+    currentThemeRequest(expectedRevision);
+    const path = result.filePaths[0];
+    if (result.canceled || !path) return application.log({ id: "log.theme.transfer.import_cancelled" });
+
+    const file = await open(path, "r").catch((error: unknown) => {
+      throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
+    });
+    let raw: unknown;
+    try {
+      const stat = await file.stat();
+      if (!stat.isFile() || stat.size > THEME_TRANSFER_MAX_BYTES) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+      const buffer = Buffer.alloc(THEME_TRANSFER_MAX_BYTES + 1);
+      let offset = 0;
+      while (offset < buffer.byteLength) {
+        const { bytesRead } = await file.read(buffer, offset, buffer.byteLength - offset, offset);
+        if (!bytesRead) break;
+        offset += bytesRead;
+      }
+      if (offset > THEME_TRANSFER_MAX_BYTES) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+      try {
+        raw = JSON.parse(buffer.subarray(0, offset).toString("utf8")) as unknown;
+      } catch (error) {
+        throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
+      }
+    } catch (error) {
+      if (error instanceof ApplicationFailure) throw error;
+      throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
+    } finally {
+      await file.close().catch((error: unknown) => {
+        throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
+      });
+    }
+    if (!isThemeTransfer(raw)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+    let data: ArrayBuffer | null = null;
+    if (raw.backgroundPng !== null) {
+      const bytes = Buffer.from(raw.backgroundPng, "base64");
+      if (bytes.toString("base64") !== raw.backgroundPng) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+      data = Uint8Array.from(bytes).buffer;
+      validateBackground(data);
+    }
+    currentThemeRequest(expectedRevision);
+    if (preset) {
+      const previousImage = preset.definition.backgroundImage === null ? null : Buffer.from(storage.appearance.read(preset.definition.backgroundImage)).toString("base64");
+      const confirmation = await dialog.showMessageBox(window, {
+        type: "warning",
+        title: translate(appearance.language, { id: "ui.theme.transfer.import" }),
+        message: translate(appearance.language, { id: "ui.theme.transfer.overwrite" }),
+        detail: themeTransferDifferences(appearance.language, preset.name, raw.name, preset.definition, raw.definition, previousImage !== raw.backgroundPng),
+        buttons: [translate(appearance.language, { id: "ui.cancel" }), translate(appearance.language, { id: "ui.theme.transfer.replace" })],
+        defaultId: RESET_DIALOG.cancel,
+        cancelId: RESET_DIALOG.cancel,
+        noLink: true
+      });
+      currentThemeRequest(expectedRevision);
+      if (confirmation.response !== RESET_DIALOG.confirm) return application.log({ id: "log.theme.transfer.import_cancelled" });
+    }
+
+    const backgroundImage = data === null ? null : storage.appearance.commit(data);
+    return application.importThemePreset(expectedRevision, id, raw.name, { ...raw.definition, backgroundImage });
+  });
   bind("desktopSetting", application.setDesktopSetting);
   bind("titleBarObserved", (visible) => {
     observeTitleBar(visible);

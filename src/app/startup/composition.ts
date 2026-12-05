@@ -4,8 +4,8 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { isThemePresetCommand, sameThemeDefinition, themeDefinition } from "../../config/settings/theme-presets";
-import type { ThemePresetCommand } from "../../config/settings/theme-presets";
+import { isPresetName, isThemeDefinition, isThemePresetCommand, sameThemeDefinition, themeDefinition } from "../../config/settings/theme-presets";
+import type { ThemeDefinition, ThemePresetCommand } from "../../config/settings/theme-presets";
 import { DESKTOP_PLATFORMS } from "../../config/app/platform";
 import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
@@ -205,6 +205,21 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       } else throw new ApplicationFailure({ id: "error.invalid.request" });
 
       return setAppearance({ expectedRevision, value: next }, { id: `log.theme.preset.${action}` });
+    },
+    importThemePreset(expectedRevision: number, id: string | null, name: string, definition: ThemeDefinition) {
+      if (expectedRevision !== appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
+      if (!isPresetName(name) || !isThemeDefinition(definition)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+      const library = appearance.themePresets;
+      if (id !== null && !library.entries.some((preset) => preset.id === id)) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
+
+      const preset = { id: id ?? randomUUID(), name, definition: structuredClone(definition) };
+      const entries = id === null ? [...library.entries, preset] : library.entries.map((entry) => entry.id === id ? preset : entry);
+      const next = {
+        ...appearance,
+        themePresets: { ...library, entries }
+      };
+      if (sameAppearance(next, appearance)) return log({ id: "log.theme.transfer.unchanged" });
+      return setAppearance({ expectedRevision, value: next }, { id: id === null ? "log.theme.transfer.imported" : "log.theme.transfer.replaced" });
     },
     refreshScheduledTheme() {
       if (appearance.theme === "scheduled") refreshResolvedTheme();
