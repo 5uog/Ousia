@@ -137,6 +137,9 @@
   --custom-accent: initial;
   --theme-default-accent: var(--mono-accent);
   --theme-accent: var(--custom-accent, var(--theme-default-accent));
+  --custom-background: initial;
+  --theme-default-background: var(--mono-bg);
+  --theme-background: var(--custom-background, var(--theme-default-background));
   --theme-selection: var(--custom-accent, var(--mono-checkbox-selected));
   --theme-nav-edge: var(--custom-accent, var(--nav-selected-edge));
 

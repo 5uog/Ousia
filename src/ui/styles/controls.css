@@ -251,7 +251,7 @@ select:hover:not(:disabled) {
 
 select option,
 select optgroup {
-  background: var(--mono-bg);
+  background: var(--theme-background);
   color: var(--mono-light-label);
 }
 
@@ -263,7 +263,7 @@ select option:focus-visible {
 }
 
 select option:disabled {
-  background: var(--mono-bg);
+  background: var(--theme-background);
   color: var(--gray-82);
 }
 

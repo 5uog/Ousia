@@ -89,5 +89,6 @@
   "test.settings.system-theme": ["OSテーマの解決、反映確認及び保存"],
   "test.settings.theme-schedule": ["時刻別テーマの深夜境界及び旧設定の移行"],
   "test.settings.custom-theme": ["カスタムテーマの基底、移行、取消及び反映確認"],
-  "test.settings.theme-accent": ["アクセントカラーの入力検証及びプレビューと反映確認の分離"]
+  "test.settings.theme-accent": ["アクセントカラーの入力検証及びプレビューと反映確認の分離"],
+  "test.settings.theme-background": ["カスタム配色の保存及び反映値照合（背景色）"]
 }

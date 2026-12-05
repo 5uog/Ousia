@@ -5,7 +5,7 @@
 
 import { isRecord } from "../shared/validation";
 
-export const THEME_COLOR_ROLES = ["accent"] as const;
+export const THEME_COLOR_ROLES = ["accent", "background"] as const;
 export type ThemeColorRole = (typeof THEME_COLOR_ROLES)[number];
 export type ThemeColors = Readonly<Partial<Record<ThemeColorRole, string>>>;
 

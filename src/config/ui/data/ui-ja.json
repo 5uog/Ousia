@@ -279,5 +279,7 @@
   "ui.theme.color.accent": "アクセントカラー",
   "ui.theme.color.inherit": "基底の配色に戻す",
   "ui.theme.custom.colors.help": "カスタムテーマの選択時に設定した配色が適用されます。編集中は確定または取消までカスタムテーマをプレビューします。",
-  "ui.log.color.accent": "アクセントカラー"
+  "ui.log.color.accent": "アクセントカラー",
+  "ui.theme.color.background": "背景色",
+  "ui.log.color.background": "背景色"
 }
