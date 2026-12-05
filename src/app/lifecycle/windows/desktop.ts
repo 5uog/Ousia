@@ -30,6 +30,7 @@ import { canPositionWindow } from "./platform";
 import { applyStartupWindowState } from "./startup-state";
 import type { createWindowGeometry } from "./geometry";
 import { createWindowTopmost } from "./topmost";
+import { createWindowSizeLock } from "./size-lock";
 import { connectWindowOpacity } from "./opacity";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
@@ -49,6 +50,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const topmost = createWindowTopmost(() => topmostReady ? current : null);
   let opacityReady = false;
   const opacity = connectWindowOpacity(desktopSettings, () => opacityReady ? current : null, process.platform !== DESKTOP_PLATFORMS.linux);
+  let sizeLockReady = false;
+  const sizeLock = createWindowSizeLock(() => sizeLockReady ? current : null);
   let quitting = false;
   let restartDevelopment = false;
   let opening = false;
@@ -75,7 +78,17 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let startupSplash = initialSplash;
   const login = createLoginRegistration();
 
-  const updateDisplays = () => application.setDisplays(geometry.displays());
+  const updateDisplays = () => {
+    application.setDisplays(geometry.displays());
+    const window = current;
+    if (sizeLockReady && window && !window.isDestroyed() && desktopSettings.get("sizeLocked")) {
+      try {
+        geometry.recover(window);
+      } catch (error) {
+        application.log({ id: "log.window.geometry.recovery.failed" }, "warning", failureDiagnostic(application.snapshot().appearance.language, { id: "error.desktop.apply" }, failureDetailOf(error)));
+      }
+    }
+  };
   updateDisplays();
 
   const html = join(__dirname, APP_FILES.html);
@@ -180,6 +193,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       if (window.isMinimized()) window.restore();
       window.focus();
+      sizeLockReady = true;
+      await desktopSettings.applyStored("sizeLocked");
+      if (quitting || window.isDestroyed()) return;
+
       topmostReady = true;
       await desktopSettings.applyStored("alwaysOnTop");
 
@@ -240,6 +257,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     topmostReady = false;
     opacityReady = false;
+    sizeLockReady = false;
     current = window;
     shownGeometry = geometryOptions;
     geometryObserved = false;
@@ -332,6 +350,25 @@ export async function startDesktop(application: Application, onFailure: (error: 
     window.on("unmaximize", reconcileTopmost);
     window.on("enter-full-screen", reconcileTopmost);
     window.on("leave-full-screen", reconcileTopmost);
+    const reconcileSizeLock = () => {
+      if (!sizeLockReady || quitting || current !== window || window.isDestroyed()) return;
+
+      if (desktopSettings.get("sizeLocked")) {
+        try {
+          geometry.recover(window);
+        } catch (error) {
+          application.log({ id: "log.window.geometry.recovery.failed" }, "warning", failureDiagnostic(application.snapshot().appearance.language, { id: "error.desktop.apply" }, failureDetailOf(error)));
+        }
+      }
+
+      void desktopSettings.applyStored("sizeLocked").then(() => {
+        if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
+      }).catch(onFailure);
+    };
+    window.on("restore", reconcileSizeLock);
+    window.on("unmaximize", reconcileSizeLock);
+    window.on("leave-full-screen", reconcileSizeLock);
+
     protectWindow(window);
 
     window.webContents.on("render-process-gone", (_event, details) => {
@@ -365,6 +402,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (current === window) {
         topmostReady = false;
         opacityReady = false;
+        sizeLockReady = false;
         current = null;
         application.setVisible(false);
         application.log({ id: "log.window.closed" });
@@ -458,6 +496,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
       }
 
       topmostReady = true;
+      sizeLockReady = true;
+      await desktopSettings.applyStored("sizeLocked");
+      if (!canReveal()) return;
+
       await desktopSettings.applyStored("alwaysOnTop");
       if (!canReveal()) return;
 
@@ -491,6 +533,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   }, tray.visible);
   desktopSettings.connect("closeBehavior", (value) => value === "tray" && !tray.visible() ? "quit" : value, () => tray.visible() ? desktopSettings.get("closeBehavior") : "quit");
   desktopSettings.connect("alwaysOnTop", topmost.apply, topmost.read);
+  desktopSettings.connect("sizeLocked", sizeLock.apply, sizeLock.read);
   desktopSettings.connect("defaultSize", (value) => current && !current.isDestroyed() ? geometry.resize(current, value) : null, () => {
     if (!current || current.isDestroyed()) return null;
 

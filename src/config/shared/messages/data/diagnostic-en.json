@@ -115,6 +115,8 @@
   "ui.log.subject.titleBar": "title bar style",
   "ui.log.subject.rememberPosition": "window position memory",
   "ui.log.subject.rememberSize": "window size memory",
+  "ui.log.subject.sizeLocked": "window size lock",
+  "log.window.geometry.recovery.failed": "Window geometry recovery failed.",
   "ui.log.subject.defaultSize": "the default window size",
   "ui.log.subject.display": "the startup display",
   "ui.log.subject.closeBehavior": "the close button action",

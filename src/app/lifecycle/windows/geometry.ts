@@ -58,6 +58,23 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
     preferences.recordEffective("defaultSize", actualSize, bounds.width === options.width && bounds.height === options.height ? undefined : "error.desktop.apply", startup.defaultSize.record.revision);
   }
 
+  function setFittedBounds(window: BrowserWindow, size: WindowSize) {
+    const bounds = window.getNormalBounds();
+    const display = screen.getDisplayMatching(bounds);
+    const { x, y, width, height, minWidth, minHeight } = fitWindowGeometry(display.workArea, size, bounds);
+
+    window.setMinimumSize(minWidth, minHeight);
+    if (positionAvailable) window.setBounds({ x, y, width, height });
+    else window.setSize(width, height);
+  }
+
+  function recover(window: BrowserWindow) {
+    if (window.isDestroyed() || windowState(window) !== "normal") return;
+
+    const { width, height } = window.getNormalBounds();
+    setFittedBounds(window, { width, height });
+  }
+
   async function resize(window: BrowserWindow, size: WindowSize): Promise<WindowSize> {
     // Leaving fullscreen can restore a previously maximized window.
     const visited = new Set<ReturnType<typeof windowState>>();
@@ -72,13 +89,7 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
 
     if (window.isDestroyed()) throw new ApplicationFailure({ id: "error.desktop.apply" });
 
-    const bounds = window.getNormalBounds();
-    const display = screen.getDisplayMatching(bounds);
-    const { x, y, width, height, minWidth, minHeight } = fitWindowGeometry(display.workArea, size, bounds);
-
-    window.setMinimumSize(minWidth, minHeight);
-    if (positionAvailable) window.setBounds({ x, y, width, height });
-    else window.setSize(width, height);
+    setFittedBounds(window, size);
 
     await delay(COMPOSITOR_SETTLE);
     if (window.isDestroyed()) throw new ApplicationFailure({ id: "error.desktop.apply" });
@@ -101,5 +112,5 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
     remembered = next;
   }
 
-  return { initialOptions, applied, resize, save, displays };
+  return { initialOptions, applied, resize, recover, save, displays };
 }

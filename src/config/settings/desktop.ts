@@ -29,6 +29,7 @@ export interface DesktopValues {
   titleBar: TitleBarStyle;
   rememberPosition: boolean;
   rememberSize: boolean;
+  sizeLocked: boolean;
   defaultSize: WindowSize;
   display: DisplayPreference;
   closeBehavior: CloseBehavior;
@@ -89,6 +90,7 @@ export const DESKTOP_SETTINGS: DesktopDefinitions = {
 
   rememberPosition: definition(SETTING_KEYS.rememberPosition, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberPosition", "ui.desktop.rememberPosition.help"),
   rememberSize: definition(SETTING_KEYS.rememberSize, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberSize", "ui.desktop.rememberSize.help"),
+  sizeLocked: definition(SETTING_KEYS.sizeLocked, false, isBoolean, { category: "window", section: "geometry" }, "immediate", "ui.desktop.sizeLocked", "ui.desktop.sizeLocked.help"),
   defaultSize: definition(SETTING_KEYS.defaultSize, DEFAULT_WINDOW_SIZE, isDefaultWindowSize, { category: "window", section: "geometry" }, "immediate", "ui.desktop.defaultSize", "ui.desktop.defaultSize.help"),
   display: definition(SETTING_KEYS.display, DEFAULT_DISPLAY, isDisplayPreference, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.display", "ui.desktop.display.help"),
 

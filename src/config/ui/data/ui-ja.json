@@ -234,6 +234,8 @@
   "ui.desktop.rememberPosition.help": "通常状態の座標をDIP単位で復元します。位置の指定可否は表示サーバーに依存します。",
   "ui.desktop.rememberSize": "ウィンドウサイズの記憶",
   "ui.desktop.rememberSize.help": "最大化または全画面で終了した場合も通常状態の幅と高さを復元します。",
+  "ui.desktop.sizeLocked": "ウィンドウサイズの固定",
+  "ui.desktop.sizeLocked.help": "通常状態における利用者のリサイズを禁止します。設定による寸法変更及びディスプレイの回復処理は維持します。",
   "ui.desktop.defaultSize": "既定のウィンドウサイズ",
   "ui.desktop.defaultSize.help": "幅と高さをDIP単位で指定し、適用すると現在のウィンドウを直ちに変更します。サイズの記憶が有効な場合は、次回起動時に最後の通常状態の寸法を優先します。実寸法は作業領域に収めます。",
   "ui.desktop.width": "幅（DIP）",

@@ -47,6 +47,7 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
         <div className="settings-unframed-column">
           <DesktopSwitch {...props} setting="rememberPosition" />
           <DesktopSwitch {...props} setting="rememberSize" />
+          <DesktopSwitch {...props} setting="sizeLocked" />
           <DisplaySetting {...props} />
         </div>
         <WindowSizeSetting {...props} />

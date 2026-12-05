@@ -373,6 +373,7 @@ const { WINDOW, TOPMOST_CONFIRMATION, SPLASH } = load(join(root, "src/config/app
 const { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, opacityFraction } = load(join(root, "src/config/app/window.js"));
 const { createWindowOpacity, connectWindowOpacity } = load(join(root, "src/app/lifecycle/windows/opacity.js"));
 const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/topmost.js"));
+const { createWindowSizeLock } = load(join(root, "src/app/lifecycle/windows/size-lock.js"));
 const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js"));
 const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/login.js"));
 const { PRODUCT } = load(join(root, "src/config/app/paths.js"));
@@ -384,8 +385,8 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, 14);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 14);
+    assert.equal(DESKTOP_SETTING_IDS.length, 15);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 15);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
@@ -1031,6 +1032,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
       titleBar: ["system", "custom"],
       rememberPosition: [true, false],
       rememberSize: [true, false],
+      sizeLocked: [true, false],
       defaultSize: [size],
       display: ["primary", "previous", displayIdentifier],
       closeBehavior: ["quit", "tray"]
@@ -1729,6 +1731,59 @@ test(messages.logText("test.settings.title-bar"), async () => {
     assert.ok(isRequest("titleBarObserved", { version: CONTRACT_VERSION, input: true }));
     assert.ok(isRequest("titleBarObserved", { version: CONTRACT_VERSION, input: false }));
     assert.equal(isRequest("titleBarObserved", { version: CONTRACT_VERSION, input: "custom" }), false);
+    for (const message of operations) assertNaturalLog(message);
+  } finally {
+    database.close();
+  }
+});
+
+test(messages.logText("test.settings.size-lock"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
+  try {
+    const preferences = createDesktopSettings(createSettings(database));
+    const operations = [];
+    const failures = [];
+    preferences.setOperationReporter((message) => operations.push(message));
+    preferences.setFailureReporter((key, error) => failures.push({ key, error }));
+    let resizable = true;
+    let maximized = true;
+    let fullscreen = false;
+    let minimized = false;
+    let accept = true;
+    const window = {
+      isDestroyed: () => false,
+      isMaximized: () => maximized,
+      isMinimized: () => minimized,
+      isFullScreen: () => fullscreen,
+      isResizable: () => resizable,
+      setResizable: (value) => { if (accept) resizable = value; }
+    };
+    const lock = createWindowSizeLock(() => window);
+    preferences.connect("sizeLocked", lock.apply, lock.read);
+    const pending = await preferences.update({ key: "sizeLocked", expectedRevision: INITIAL_SETTING_REVISION, value: true });
+    assert.equal(pending.application.status, "pending");
+    assert.equal(resizable, true);
+    maximized = false;
+    await preferences.applyStored("sizeLocked");
+    assert.equal(resizable, false);
+    assert.equal(preferences.snapshot().sizeLocked.application.effective, true);
+
+    fullscreen = true;
+    assert.equal(lock.apply(false), undefined);
+    fullscreen = false;
+    minimized = true;
+    assert.equal(lock.apply(false), undefined);
+    minimized = false;
+    accept = false;
+    const rejected = await preferences.update({ key: "sizeLocked", expectedRevision: pending.record.revision, value: false });
+    assert.equal(rejected.application.status, "failed");
+    assert.equal(rejected.application.effective, true);
+    assert.deepEqual(failures, [{ key: "sizeLocked", error: "error.desktop.apply" }]);
+    assert.equal(createDesktopSettings(createSettings(database)).get("sizeLocked"), false);
+    accept = true;
+    await preferences.applyStored("sizeLocked");
+    assert.equal(resizable, true);
+    assert.equal(preferences.snapshot().sizeLocked.application.status, "applied");
     for (const message of operations) assertNaturalLog(message);
   } finally {
     database.close();
