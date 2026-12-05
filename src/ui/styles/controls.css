@@ -152,8 +152,13 @@ input[type="checkbox"]:disabled {
   grid-row: span 4;
 }
 
-.settings-unframed-column--four-rows > .field:nth-last-child(2) {
-  margin-block-end: calc(var(--settings-group-padding) + var(--settings-group-border-width) + (var(--settings-field-row-gap) - var(--settings-action-gap)) / 2);
+.settings-paired-fields--geometry > .settings-unframed-column,
+.settings-paired-fields--geometry > .settings-framed-column {
+  row-gap: var(--settings-field-row-gap);
+}
+
+.settings-paired-fields--geometry > .settings-framed-column {
+  margin-block-end: calc(-1 * (var(--settings-group-padding) + var(--settings-group-border-width)));
 }
 
 .settings-aligned-fields .field {
