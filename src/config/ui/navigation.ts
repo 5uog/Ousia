@@ -4,6 +4,9 @@
  */
 
 import type { MessageId } from "../shared/messages/types";
+import { exactRecord } from "../shared/validation";
+import { isSettingsCategory } from "./settings-categories";
+import type { SettingsCategory } from "./settings-categories";
 import assets from "../app/data/assets.json";
 
 export const PAGES = [
@@ -40,4 +43,10 @@ export type SearchTarget = (typeof SEARCH_TARGETS)[number];
 
 export function isPage(value: unknown): value is Page {
   return PAGES.some(({ id }) => value === id);
+}
+
+export type NavigationIntent = Page | Readonly<{ page: "settings"; category: SettingsCategory }>;
+
+export function isNavigationIntent(value: unknown): value is NavigationIntent {
+  return isPage(value) || (exactRecord(value, ["page", "category"]) && value.page === "settings" && isSettingsCategory(value.category));
 }

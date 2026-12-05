@@ -10,7 +10,8 @@ import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
 import type { JobRecord, JobArtifact } from "../jobs/contract";
-import type { Page } from "../ui/navigation";
+import type { SettingsCategory } from "../ui/settings-categories";
+import type { NavigationIntent, Page } from "../ui/navigation";
 import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
@@ -20,6 +21,7 @@ export type Snapshot = Readonly<{
   appearance: Readonly<Appearance>;
   applicationIcon: ApplicationIconState;
   page: Page;
+  settingsCategory: SettingsCategory;
   unread: number;
   revision: number;
   logs: readonly LogEntry[];
@@ -50,7 +52,7 @@ export type Input = {
   iconUpload: IconUpload;
   iconRead: IconRead;
   iconPreview: null;
-  navigate: Page;
+  navigate: NavigationIntent;
   restart: null;
   quit: null;
   exportLogs: null;
@@ -110,7 +112,7 @@ export interface DesktopApi {
   iconPreview(): Promise<Result<IconPreviewDescriptor | null>>;
   iconUpload(value: IconUpload): Promise<Result<boolean>>;
   iconRead(value: IconRead): Promise<Result<ArrayBuffer>>;
-  navigate(page: Page): Promise<Result<Snapshot>>;
+  navigate(page: NavigationIntent): Promise<Result<Snapshot>>;
   restart(): Promise<Result<boolean>>;
   quit(): Promise<Result<boolean>>;
   exportLogs(): Promise<Result<boolean>>;

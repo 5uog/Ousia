@@ -12,7 +12,10 @@ import { appearanceMessages } from "../../config/settings/appearance-log";
 import { sameAppearance } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
-import type { Page } from "../../config/ui/navigation";
+import { DEFAULT_SETTINGS_CATEGORY } from "../../config/ui/settings-categories";
+import { isNavigationIntent } from "../../config/ui/navigation";
+import { ApplicationFailure } from "../../config/shared/messages/failure";
+import type { NavigationIntent, Page } from "../../config/ui/navigation";
 import type { Snapshot } from "../../config/ipc/contract";
 import type { LogDiagnostic, LogSource } from "../../config/event-stream/entry";
 import { DEFAULT_LOG_LEVEL } from "../../config/event-stream/logging";
@@ -24,6 +27,7 @@ import { createEventStream } from "../../event-stream/stream";
 export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void) {
   let appearance: Appearance = { ...initial };
   let page: Page = DEFAULT_PAGE;
+  let settingsCategory = DEFAULT_SETTINGS_CATEGORY;
   let visible = false;
   let revision = 0;
   let jobRevision = 0;
@@ -39,6 +43,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     appearance: { ...appearance },
     applicationIcon: icons.snapshot(),
     page,
+    settingsCategory,
     unread: unread.size,
     revision,
     jobRevision,
@@ -94,10 +99,15 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     },
     iconPreview: icons.preview,
     applicationIconImage: icons.image,
-    navigate(value: Page) {
-      if (page === value) return snapshot();
+    navigate(value: NavigationIntent) {
+      if (!isNavigationIntent(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
 
-      page = value;
+      const nextPage = typeof value === "string" ? value : value.page;
+      const nextCategory = typeof value === "string" ? settingsCategory : value.category;
+      if (page === nextPage && settingsCategory === nextCategory) return snapshot();
+
+      page = nextPage;
+      settingsCategory = nextCategory;
       return publish();
     },
     setVisible(value: boolean) {

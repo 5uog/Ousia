@@ -11,7 +11,7 @@ import { GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/icon-validation";
 import { isJobId } from "../jobs/validation";
 import { isCalculationInput } from "../runtime/validation";
-import { isPage } from "../ui/navigation";
+import { isNavigationIntent } from "../ui/navigation";
 
 function isIconUpload(input: unknown): boolean {
   if (exactRecord(input, ["action"])) return input.action === "cancel";
@@ -43,7 +43,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "jobSubmit": return isCalculationInput(value.input);
     case "jobRemove":
     case "jobResult": return isJobId(value.input);
-    case "navigate": return isPage(value.input);
+    case "navigate": return isNavigationIntent(value.input);
     default: return value.input === null;
   }
 }
