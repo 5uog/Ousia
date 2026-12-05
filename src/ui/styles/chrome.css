@@ -234,6 +234,7 @@ h3 {
   margin-inline-start: auto;
   color: var(--theme-text-secondary);
   font: var(--topbar-version-font);
+  font-family: var(--ui-numeric-font, var(--font-family-monospace));
   font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
 }
 
@@ -904,8 +905,4 @@ input[inputmode="decimal"],
 .nav-log-badge {
   font-family: var(--ui-numeric-font, inherit);
   font-variant-numeric: var(--ui-numeric-variant, normal);
-}
-
-.topbar-version {
-  font-family: var(--ui-numeric-font, var(--font-family-monospace));
 }
