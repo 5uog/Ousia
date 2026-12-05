@@ -303,9 +303,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       defaultPath: `${current.product}${THEME_TRANSFER.fileSuffix}`,
       filters: [
         {
-        name: translate(appearance.language, { id: "ui.file.json" }),
-        extensions: [THEME_TRANSFER.extension]
-      }
+          name: translate(appearance.language, { id: "ui.file.json" }),
+          extensions: [THEME_TRANSFER.extension]
+        }
       ]
     });
     currentThemeRequest(expectedRevision);
@@ -332,9 +332,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       properties: ["openFile"],
       filters: [
         {
-        name: translate(appearance.language, { id: "ui.file.json" }),
-        extensions: [THEME_TRANSFER.extension]
-      }
+          name: translate(appearance.language, { id: "ui.file.json" }),
+          extensions: [THEME_TRANSFER.extension]
+        }
       ]
     });
     currentThemeRequest(expectedRevision);
