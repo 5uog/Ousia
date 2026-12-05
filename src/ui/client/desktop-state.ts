@@ -20,6 +20,7 @@ export function useDesktop() {
       if (active) accept(next);
     };
     let dispose: () => void;
+
     try {
       dispose = desktop.subscribe(receive);
     } catch {

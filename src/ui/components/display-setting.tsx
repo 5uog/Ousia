@@ -13,6 +13,7 @@ export function DisplaySetting(props: DesktopControlProps & Pick<SettingsProps, 
   const { displays, text, desktopSettings } = props;
   const current = desktopSettings.display.record.value;
   const choices: DesktopChoice<DisplayPreference>[] = DISPLAY_MODES.map((value) => ({ value, label: text({ id: `ui.desktop.display.${value}` }) }));
+
   for (const { id, label, workArea, scaleFactor } of displays) choices.push({ value: id, label: `${label || text({ id: "ui.desktop.display.number" })} (${workArea.width} × ${workArea.height}, ${scaleFactor}×, ${id})` });
   if (typeof current === "number" && !displays.some(({ id }) => id === current)) choices.push({ value: current, label: `${text({ id: "ui.desktop.display.unavailable" })} (${current})`, disabled: true });
 

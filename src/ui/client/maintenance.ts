@@ -16,6 +16,7 @@ export function useMaintenance() {
     pending.current = true;
     setWorking(true);
     let restarting = false;
+
     try {
       const result = await operation();
       restarting = restartOnSuccess && result.ok && result.value;

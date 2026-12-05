@@ -73,6 +73,7 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
       const data = atob(pngDataUrl.slice(PNG_DATA_URL_PREFIX.length));
       const bytes = new Uint8Array(data.length);
       for (let index = 0; index < data.length; index++) bytes[index] = data.charCodeAt(index);
+
       let gif: RegisteredGif | null = null;
       if (animation) {
         const { byteLength, name, metadata, frame, crop, playSidebar } = animation;
@@ -82,6 +83,7 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
         }
 
         const chunks: ArrayBuffer[] = [];
+
         for (let offset = 0; offset < byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
           const chunk = await desktop.iconRead({ revision, offset });
           if (!active) return;
@@ -89,6 +91,7 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
             reportClientFailure();
             return;
           }
+
           chunks.push(chunk.value);
         }
 

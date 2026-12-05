@@ -52,6 +52,7 @@ export function SettingsOverflow({ category, text, select }: Props) {
       element.style.maxWidth = `${Math.max(0, viewport.width - POPUP_LAYOUT.margin * 2)}px`;
       const bounds = element.getBoundingClientRect();
       const placement = settingsMenuPlacement(anchor.getBoundingClientRect(), viewport, { width: bounds.width, height: element.scrollHeight + element.offsetHeight - element.clientHeight });
+
       if (!placement) {
         close(false);
         return false;
@@ -110,6 +111,7 @@ export function SettingsOverflow({ category, text, select }: Props) {
 
     const current = items.findIndex((item) => item === document.activeElement);
     let next: number;
+
     switch (event.key) {
       case "ArrowDown":
         next = (current + 1) % items.length;

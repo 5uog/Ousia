@@ -36,6 +36,7 @@ export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<Des
   const { application } = desktopSettings[setting];
   const details: string[] = [];
   const { effective, stored } = application;
+
   if (effective !== null && (application.status !== "applied" || (isWindowSize(effective) && isWindowSize(stored) && (effective.width !== stored.width || effective.height !== stored.height)) || (!isWindowSize(effective) && effective !== stored))) {
     const value = effectiveLabel(effective, text);
     details.push(text({

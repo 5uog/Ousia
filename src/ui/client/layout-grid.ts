@@ -34,6 +34,7 @@ function tracks(value: string, gapValue: string, alignment: string, start: numbe
   const remaining = extent - used;
   const distributed = Math.max(0, remaining);
   let offset = 0;
+
   switch (alignment.replace(/^(?:safe |unsafe )/u, "")) {
     case "end":
     case "right":
@@ -58,6 +59,7 @@ function tracks(value: string, gapValue: string, alignment: string, start: numbe
 
   let cursor = start + offset;
   const edges: number[] = [];
+
   for (const size of sizes) {
     edges.push(cursor, cursor + size);
     cursor += size + gap;
@@ -75,6 +77,7 @@ function clientBounds(element: HTMLElement): Bounds {
 
 function clippingBounds(element: HTMLElement, viewport: Bounds): Bounds {
   let { left, top, right, bottom } = viewport;
+
   for (let parent: HTMLElement | null = element; parent; parent = parent.parentElement) {
     const style = getComputedStyle(parent);
     const bounds = clientBounds(parent);
@@ -102,6 +105,7 @@ function drawGrid(context: CanvasRenderingContext2D, element: HTMLElement, style
   const rows = tracks(style.gridTemplateRows, style.rowGap, style.alignContent, top, height);
   const hasColumns = columns && columns.edges.length > 2;
   const hasRows = rows && rows.edges.length > 2;
+
   if (!hasColumns && !hasRows) return;
 
   const clip = clippingBounds(element, viewport);
@@ -117,6 +121,7 @@ function drawGrid(context: CanvasRenderingContext2D, element: HTMLElement, style
     context.moveTo(x, rows?.start ?? top);
     context.lineTo(x, rows?.end ?? top + height);
   }
+
   for (const y of new Set(hasRows ? rows.edges : [])) {
     context.moveTo(columns?.start ?? left, y);
     context.lineTo(columns?.end ?? left + width, y);
@@ -144,6 +149,7 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): () => void {
     const ratio = window.devicePixelRatio;
     const pixelWidth = Math.round(width * ratio);
     const pixelHeight = Math.round(height * ratio);
+
     if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
     if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
 
@@ -188,6 +194,7 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): () => void {
 
   return () => {
     if (frame !== undefined) cancelAnimationFrame(frame);
+
     resize.disconnect();
     mutations.disconnect();
     window.removeEventListener("resize", schedule);

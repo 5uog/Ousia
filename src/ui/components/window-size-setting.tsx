@@ -28,6 +28,7 @@ function WindowSizeFields({ width, height, text, desktopSettings, changeDesktop,
 
   return (<form className="settings-framed-column" aria-labelledby={desktopSettingLabelId("defaultSize")} onSubmit={(event) => {
     event.preventDefault();
+
     if (!busy && valid) changeDesktop("defaultSize", value);
   }}>
     <div className="field">

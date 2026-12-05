@@ -46,6 +46,7 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
     for (let offset = 0; offset < animation.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
       const chunk = await splash.read(offset);
       if (chunk.byteLength !== Math.min(GIF_TRANSFER_CHUNK_BYTES, animation.byteLength - offset)) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
+
       chunks.push(chunk);
     }
 
@@ -67,6 +68,7 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
     }} onError={useFallback} /></div>);
   } catch {
     if (url) URL.revokeObjectURL(url);
+
     renderStatic(fallback);
   }
 }

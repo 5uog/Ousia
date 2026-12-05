@@ -124,6 +124,7 @@ export function App() {
 
     function accept(result: Result<Snapshot>) {
       if (!result.ok) return false;
+
       current = result.value;
       state.accept(current);
       return true;
@@ -132,6 +133,7 @@ export function App() {
     async function update<T extends DesktopSettingId>(setting: T, next: DesktopValues[T]) {
       const result = await desktop.setDesktopSetting({ key: setting, expectedRevision: current.desktopSettings[setting].record.revision, value: next });
       if (!accept(result)) return false;
+
       return current.desktopSettings[setting].application.status !== "failed";
     }
 
@@ -144,6 +146,7 @@ export function App() {
         if (current.desktopSettings.closeBehavior.record.value === "tray" && !await update("closeBehavior", "quit")) return;
         if (current.desktopSettings.background.record.value === true && !await update("background", false)) return;
       }
+
       await update(key, value);
     } catch {
       reportClientFailure();
@@ -182,6 +185,7 @@ export function App() {
       }
 
       state.accept(result.value);
+
       if (request === navigationRequest.current && focusTarget) setTarget({ id: focusTarget, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
     } catch {
       reportClientFailure();
