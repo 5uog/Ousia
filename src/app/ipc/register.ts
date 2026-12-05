@@ -13,6 +13,7 @@ import { translate } from "../../config/shared/messages/catalog";
 import { exactRecord } from "../../config/shared/validation";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import type { Message, ErrorId } from "../../config/shared/messages/types";
+import { DESKTOP_SETTINGS } from "../../config/settings/desktop";
 import type { Jobs } from "../../jobs/entry";
 import type { Storage } from "../../storage/entry";
 import type { Application } from "../startup/composition";
@@ -23,6 +24,7 @@ import type { Runtime } from "../../runtime/entry";
 import { createIconTransfer } from "./icon-transfer";
 
 const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
+const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({ appearance: "ui.appearance", appearanceApplied: "ui.appearance", applicationIcon: "ui.icon", iconPreview: "ui.icon.crop_preview", iconUpload: "ui.icon.pick_image", iconRead: "ui.icon.edit_gif", navigate: "ui.workspace", restart: "ui.restart", quit: "ui.quit", reportRendererOperation: "ui.settings", storageRoot: "ui.storage.location", relocateStorage: "ui.storage.relocate", clearCache: "ui.debug.cache", buildInfo: "ui.debug.info", copyBuildInfo: "ui.debug.copy", resetLocalData: "ui.debug.reset" });
 
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
@@ -34,7 +36,6 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   let disposed = false;
   const iconTransfer = createIconTransfer(application.iconPreview);
   const buildInfo = createBuildInfo(runtime.identity);
-  const settingOperations: ReadonlySet<Operation> = new Set(["appearance", "appearanceApplied", "desktopSetting", "applicationIcon", "iconPreview", "iconUpload", "iconRead", "navigate", "restart", "quit", "reportRendererOperation", "storageRoot", "relocateStorage", "clearCache", "buildInfo", "copyBuildInfo", "resetLocalData"]);
 
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
     const channel = IPC[operation];
@@ -64,8 +65,16 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         return { version: CONTRACT_VERSION, ok: true, value: await handler(request.input) };
       } catch (error) {
         const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
-        const diagnostic = operation === "desktopSetting" && isRequest("desktopSetting", request) ? request.input.key : settingOperations.has(operation) ? operation : diagnosticOf(error);
-        application.log(message, "error", diagnostic, "ipc");
+        const label = operation === "desktopSetting" && isRequest("desktopSetting", request) ? DESKTOP_SETTINGS[request.input.key].label : SETTING_OPERATION_LABELS[operation];
+        if (label) application.log({
+          id: "log.settings.operation.failed",
+          params: {
+          operation: { id: label },
+          reason: { id: message.id }
+        }
+        }, "error", undefined, "ipc");
+        else application.log(message, "error", diagnosticOf(error), "ipc");
+
         return failure(message);
       }
     });

@@ -31,7 +31,10 @@ export type DesktopValueReference = {
 type ErrorReference = {
   id: Extract<MessageId, `error.${string}`>
 };
-export type LocalizedParameter = DesktopLabelReference | DesktopValueReference | ErrorReference;
+type OperationLabelReference = {
+  id: DesktopLabelReference["id"] | Extract<MessageId, "ui.appearance" | "ui.icon" | "ui.icon.crop_preview" | "ui.icon.pick_image" | "ui.icon.edit_gif" | "ui.workspace" | "ui.restart" | "ui.quit" | "ui.settings" | "ui.storage.location" | "ui.storage.relocate" | "ui.debug.cache" | "ui.debug.info" | "ui.debug.copy" | "ui.debug.reset">
+};
+export type LocalizedParameter = OperationLabelReference | DesktopValueReference | ErrorReference;
 
 type DesktopSavedParameters = {
   setting: DesktopLabelReference;
@@ -58,6 +61,10 @@ type Parameters = {
   "log.desktop.deferred": DesktopSavedParameters;
   "log.desktop.failed": {
     setting: DesktopLabelReference;
+    reason: ErrorReference
+  };
+  "log.settings.operation.failed": {
+    operation: OperationLabelReference;
     reason: ErrorReference
   };
   "ui.desktop.display.identifier": DisplayIdentifierParameters;

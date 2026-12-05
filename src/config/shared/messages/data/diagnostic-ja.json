@@ -106,5 +106,6 @@
   "log.app.icon.selection.saved.custom": "カスタムアプリケーションアイコンを選択して保存しました。",
   "log.app.icon.edit.saved.static": "編集した静止画像をカスタムアイコンとして保存しました。",
   "log.app.icon.edit.saved.gif.sidebar.enabled": "編集したGIFをカスタムアイコンとして保存しました（サイドバーでのアニメーション再生は有効）。",
-  "log.app.icon.edit.saved.gif.sidebar.disabled": "編集したGIFをカスタムアイコンとして保存しました（サイドバーでのアニメーション再生は無効）。"
+  "log.app.icon.edit.saved.gif.sidebar.disabled": "編集したGIFをカスタムアイコンとして保存しました（サイドバーでのアニメーション再生は無効）。",
+  "log.settings.operation.failed": "「{operation}」の処理に失敗しました。{reason}"
 }
