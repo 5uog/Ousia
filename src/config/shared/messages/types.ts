@@ -23,7 +23,7 @@ type OpacityParameters = {
   percent: number
 };
 export type DesktopValueReference = {
-  id: Extract<MessageId, "ui.enabled" | "ui.disabled" | `ui.desktop.startupState.${string}` | `ui.desktop.closeBehavior.${string}` | "ui.desktop.display.primary" | "ui.desktop.display.previous" | "ui.desktop.inactiveOpacity.follow-active">
+  id: Extract<MessageId, "ui.enabled" | "ui.disabled" | `ui.desktop.startupState.${string}` | `ui.desktop.closeBehavior.${string}` | "ui.desktop.display.primary" | "ui.desktop.display.previous" | "ui.desktop.inactiveOpacity.follow-active" | `ui.desktop.titleBar.${string}`>
 } | {
   id: "ui.desktop.dimensions";
   params: DimensionParameters

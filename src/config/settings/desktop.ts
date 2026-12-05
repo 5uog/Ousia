@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_CLOSE_BEHAVIOR, DEFAULT_STARTUP_WINDOW_STATE, isCloseBehavior, isStartupWindowState } from "./window-behavior";
-import type { CloseBehavior, StartupWindowState } from "./window-behavior";
+import { DEFAULT_CLOSE_BEHAVIOR, DEFAULT_STARTUP_WINDOW_STATE, DEFAULT_TITLE_BAR_STYLE, isCloseBehavior, isStartupWindowState, isTitleBarStyle } from "./window-behavior";
+import type { CloseBehavior, StartupWindowState, TitleBarStyle } from "./window-behavior";
 import { DEFAULT_DISPLAY, isDisplayPreference, DEFAULT_WINDOW_SIZE, isDefaultWindowSize } from "./window-geometry";
 import type { DisplayPreference, WindowSize } from "./window-geometry";
 import { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, isWindowOpacityPercent, isInactiveWindowOpacity } from "../app/window";
@@ -26,6 +26,7 @@ export interface DesktopValues {
   tray: boolean;
   opacity: number;
   inactiveOpacity: InactiveWindowOpacity;
+  titleBar: TitleBarStyle;
   rememberPosition: boolean;
   rememberSize: boolean;
   defaultSize: WindowSize;
@@ -84,6 +85,7 @@ export const DESKTOP_SETTINGS: DesktopDefinitions = {
   tray: definition(SETTING_KEYS.tray, true, isBoolean, { category: "window", section: "display" }, "immediate", "ui.desktop.tray", "ui.desktop.tray.help"),
   opacity: definition(SETTING_KEYS.opacity, WINDOW_OPACITY_PERCENT.maximum, isWindowOpacityPercent, { category: "window", section: "display" }, "immediate", "ui.desktop.opacity", "ui.desktop.opacity.help"),
   inactiveOpacity: definition(SETTING_KEYS.inactiveOpacity, FOLLOW_ACTIVE_OPACITY, isInactiveWindowOpacity, { category: "window", section: "display" }, "immediate", "ui.desktop.inactiveOpacity", "ui.desktop.inactiveOpacity.help"),
+  titleBar: definition(SETTING_KEYS.titleBar, DEFAULT_TITLE_BAR_STYLE, isTitleBarStyle, { category: "window", section: "display" }, "next-startup", "ui.desktop.titleBar", "ui.desktop.titleBar.help"),
 
   rememberPosition: definition(SETTING_KEYS.rememberPosition, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberPosition", "ui.desktop.rememberPosition.help"),
   rememberSize: definition(SETTING_KEYS.rememberSize, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberSize", "ui.desktop.rememberSize.help"),

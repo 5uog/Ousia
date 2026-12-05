@@ -6,7 +6,7 @@
 import type { DesktopSettingId, DesktopValue } from "./desktop";
 import { isWindowSize } from "./window-geometry";
 import type { WindowSize } from "./window-geometry";
-import { isStartupWindowState, isCloseBehavior } from "./window-behavior";
+import { isStartupWindowState, isCloseBehavior, isTitleBarStyle } from "./window-behavior";
 import { FOLLOW_ACTIVE_OPACITY } from "../app/window";
 import type { DesktopLabelReference, DesktopLogValueReference, DesktopValueReference } from "../shared/messages/types";
 
@@ -30,6 +30,7 @@ export function desktopValueMessage(value: DesktopValue, key?: DesktopSettingId)
   if (isWindowSize(value)) return dimensionsMessage(value);
   if (isStartupWindowState(value)) return { id: `ui.desktop.startupState.${value}` };
   if (isCloseBehavior(value)) return { id: `ui.desktop.closeBehavior.${value}` };
+  if (isTitleBarStyle(value)) return { id: `ui.desktop.titleBar.${value}` };
   if (typeof value === "number") return {
     id: "ui.desktop.display.identifier",
     params: { identifier: value }

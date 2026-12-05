@@ -59,6 +59,7 @@ export type Input = {
   appearance: AppearanceChange;
   appearanceApplied: number;
   desktopSetting: DesktopSettingChange;
+  titleBarObserved: boolean;
   applicationIcon: IconWireCommand;
   iconUpload: IconUpload;
   iconRead: IconRead;
@@ -87,6 +88,7 @@ export type Output = {
   appearance: Snapshot;
   appearanceApplied: Snapshot;
   desktopSetting: Snapshot;
+  titleBarObserved: boolean;
   applicationIcon: Snapshot;
   iconPreview: IconPreviewDescriptor | null;
   iconUpload: boolean;
@@ -125,6 +127,7 @@ export interface DesktopApi {
   setAppearance(value: AppearanceChange): Promise<Result<Snapshot>>;
   confirmAppearance(revision: number): Promise<Result<Snapshot>>;
   setDesktopSetting(value: DesktopSettingChange): Promise<Result<Snapshot>>;
+  observeTitleBar(visible: boolean): Promise<Result<boolean>>;
   setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;
   iconPreview(): Promise<Result<IconPreviewDescriptor | null>>;
   iconUpload(value: IconUpload): Promise<Result<boolean>>;

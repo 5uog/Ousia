@@ -384,8 +384,8 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, 13);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 13);
+    assert.equal(DESKTOP_SETTING_IDS.length, 14);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 14);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
@@ -1028,6 +1028,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
       tray: [true, false],
       opacity: [WINDOW_OPACITY_PERCENT.minimum, WINDOW_OPACITY_PERCENT.maximum],
       inactiveOpacity: [WINDOW_OPACITY_PERCENT.minimum, FOLLOW_ACTIVE_OPACITY],
+      titleBar: ["system", "custom"],
       rememberPosition: [true, false],
       rememberSize: [true, false],
       defaultSize: [size],
@@ -1697,6 +1698,37 @@ test(messages.logText("test.settings.inactive-opacity"), async () => {
     const count = operations.length;
     await opacity.reconcile();
     assert.equal(operations.length, count);
+    for (const message of operations) assertNaturalLog(message);
+  } finally {
+    database.close();
+  }
+});
+
+test(messages.logText("test.settings.title-bar"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
+  try {
+    const preferences = createDesktopSettings(createSettings(database));
+    const operations = [];
+    preferences.setOperationReporter((message) => operations.push(message));
+    const initial = preferences.snapshot().titleBar.record;
+    assert.equal(initial.value, "system");
+    const pending = await preferences.update({ key: "titleBar", expectedRevision: initial.revision, value: "custom" });
+    assert.equal(pending.application.status, "pending");
+    assert.deepEqual(operations.map(({ id }) => id), ["log.desktop.saved"]);
+
+    preferences.recordEffective("titleBar", "system", undefined, initial.revision);
+    assert.equal(preferences.snapshot().titleBar.application.status, "pending");
+    assert.equal(preferences.snapshot().titleBar.application.effective, "system");
+    assert.equal(operations.length, 1);
+
+    const restored = createDesktopSettings(createSettings(database));
+    assert.equal(restored.get("titleBar"), "custom");
+    preferences.recordEffective("titleBar", "custom", undefined, pending.record.revision);
+    assert.equal(preferences.snapshot().titleBar.application.status, "applied");
+    assert.deepEqual(operations.map(({ id }) => id), ["log.desktop.saved", "log.desktop.applied"]);
+    assert.ok(isRequest("titleBarObserved", { version: CONTRACT_VERSION, input: true }));
+    assert.ok(isRequest("titleBarObserved", { version: CONTRACT_VERSION, input: false }));
+    assert.equal(isRequest("titleBarObserved", { version: CONTRACT_VERSION, input: "custom" }), false);
     for (const message of operations) assertNaturalLog(message);
   } finally {
     database.close();

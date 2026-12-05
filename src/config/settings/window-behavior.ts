@@ -18,3 +18,11 @@ export const DEFAULT_STARTUP_WINDOW_STATE: StartupWindowState = "normal";
 export function isStartupWindowState(value: unknown): value is StartupWindowState {
   return STARTUP_WINDOW_STATES.some((state) => state === value);
 }
+
+export const TITLE_BAR_STYLES = ["system", "custom"] as const;
+export type TitleBarStyle = (typeof TITLE_BAR_STYLES)[number];
+export const DEFAULT_TITLE_BAR_STYLE: TitleBarStyle = "system";
+
+export function isTitleBarStyle(value: unknown): value is TitleBarStyle {
+  return TITLE_BAR_STYLES.some((style) => style === value);
+}

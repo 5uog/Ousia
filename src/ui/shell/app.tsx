@@ -102,6 +102,19 @@ export function App() {
   }, [ready]);
 
   useLayoutEffect(() => {
+    if (!ready) return;
+
+    const { windowControlsOverlay: overlay } = navigator as Navigator & { windowControlsOverlay?: EventTarget & { readonly visible: boolean } };
+    const observe = () => {
+      void desktop.observeTitleBar(overlay?.visible === true).catch(reportClientFailure);
+    };
+    overlay?.addEventListener("geometrychange", observe);
+    observe();
+
+    return () => overlay?.removeEventListener("geometrychange", observe);
+  }, [ready]);
+
+  useLayoutEffect(() => {
     if (!target || !snapshot || snapshot.revision < target.revision) return;
 
     const element = document.getElementById(target.id);
@@ -242,6 +255,7 @@ export function App() {
   </main>);
 
   return (<>
+    <div className="titlebar-drag-region" aria-hidden="true" />
     <header className="topbar">
       <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>
       {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={() => logView.clear(snapshot.logRevision)} exportLogs={() => void exportLogs()} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({

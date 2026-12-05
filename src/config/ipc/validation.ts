@@ -41,6 +41,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "reportRendererOperation": return isRendererOperation(value.input);
     case "reportClientFailure": return value.input === null || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large";
     case "desktopSetting": return isDesktopSettingChange(value.input);
+    case "titleBarObserved": return typeof value.input === "boolean";
     case "appearanceApplied": return isNonnegativeInteger(value.input);
     case "appearance": return exactRecord(value.input, ["expectedRevision", "value"]) && isNonnegativeInteger(value.input.expectedRevision) && isAppearance(value.input.value);
     case "applicationIcon": return isIconCommand(value.input);

@@ -27,6 +27,7 @@ const api: DesktopApi = {
   snapshot: () => invoke("snapshot", null),
   ready: () => invoke("ready", null),
   setDesktopSetting: (value) => invoke("desktopSetting", value),
+  observeTitleBar: (visible) => invoke("titleBarObserved", visible),
   setAppearance: (value) => invoke("appearance", value),
   confirmAppearance: (revision) => invoke("appearanceApplied", revision),
   setApplicationIcon: (command) => invoke("applicationIcon", command),

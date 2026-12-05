@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../../config/shared/messages/catalog";
-import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../config/app/window";
+import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY, TITLE_BAR_OPTIONS } from "../../../config/app/window";
 import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../../config/shared/messages/failure";
 import type { Jobs } from "../../../jobs/entry";
 import type { Runtime } from "../../../runtime/entry";
@@ -221,11 +221,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
   async function openWindow(splash: StartupSplash | undefined, explicit: boolean, background: boolean) {
     const geometryOptions = geometry.initialOptions();
+    const titleBar = desktopSettings.snapshot().titleBar.record;
+    const titleBarStyle = desktopSettings.get("titleBar");
     if (splash) positionSplash(splash.window, geometryOptions.display.workArea);
 
     const window = new BrowserWindow({
       ...WINDOW,
       ...geometryOptions.options,
+      ...TITLE_BAR_OPTIONS[titleBarStyle],
       alwaysOnTop: desktopSettings.get("alwaysOnTop"),
       title: PRODUCT.name,
       icon: icon(),
@@ -243,6 +246,22 @@ export async function startDesktop(application: Application, onFailure: (error: 
     let ready = false;
     let initialized = false;
     const rendererReady = deferredSignal();
+    let titleBarObservation: boolean | null = null;
+    let titleBarAttempt: symbol | undefined;
+
+    function reconcileTitleBar() {
+      const attempt = Symbol();
+      titleBarAttempt = attempt;
+
+      void delay(COMPOSITOR_SETTLE).then(() => {
+        if (titleBarAttempt !== attempt || quitting || current !== window || window.isDestroyed() || !ready || !window.isVisible() || window.isMinimized() || window.isFullScreen() || titleBarObservation === null) return;
+
+        const effective = titleBarObservation ? "custom" : titleBarStyle === "system" ? "system" : null;
+        desktopSettings.recordEffective("titleBar", effective, effective === titleBarStyle ? undefined : "error.desktop.apply", titleBar.revision);
+        application.desktopChanged();
+      }).catch(onFailure);
+    }
+
     const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify, storage, jobs, runtime, () => {
       if (!login.available() || !desktopSettings.get("login")) return null;
       const wasEnabled = login.read() === true;
@@ -251,6 +270,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
       return wasEnabled ? () => {
         if (login.write(true) !== true) throw new ApplicationFailure({ id: "error.desktop.login" });
       } : null;
+    }, (visible) => {
+      titleBarObservation = visible;
+      reconcileTitleBar();
     });
     let showTaskbar = application.snapshot().appearance.showTaskbar;
     let currentIcon = icon();
@@ -280,6 +302,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
       updateVisibility();
     });
     window.on("restore", updateVisibility);
+
+    window.on("show", reconcileTitleBar);
+    window.on("restore", reconcileTitleBar);
+    window.on("leave-full-screen", reconcileTitleBar);
 
     const reconcileOpacity = () => {
       if (!opacityReady || quitting || current !== window || window.isDestroyed()) return;
@@ -417,6 +443,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!explicit) desktopSettings.recordEffective("background", false, backgroundPreference && !tray.visible() ? "error.desktop.recovery" : undefined, startupPreferences.background.record.revision);
 
       ready = true;
+      reconcileTitleBar();
       geometry.applied(window, geometryOptions);
       geometryObserved = true;
       await completeStartupState(window, explicitlyRevealed);

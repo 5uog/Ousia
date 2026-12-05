@@ -49,7 +49,7 @@ function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
 }
 
-export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs, runtime: Runtime, resetDesktop: () => (() => void) | null) {
+export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs, runtime: Runtime, resetDesktop: () => (() => void) | null, observeTitleBar: (visible: boolean) => void = () => undefined) {
   const registered: string[] = [];
   let resetPending = false;
   let disposed = false;
@@ -195,6 +195,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("appearance", application.setAppearance);
   bind("appearanceApplied", application.confirmAppearance);
   bind("desktopSetting", application.setDesktopSetting);
+  bind("titleBarObserved", (visible) => {
+    observeTitleBar(visible);
+    return true;
+  });
   bind("applicationIcon", (command) => application.setApplicationIcon(iconTransfer.resolve(command)));
   bind("iconPreview", iconTransfer.describe);
   bind("iconUpload", iconTransfer.upload);

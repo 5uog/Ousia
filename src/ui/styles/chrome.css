@@ -11,6 +11,8 @@
 
   --topbar-version-font: 600 11px/1.3 var(--font-family-monospace);
   --topbar-gap: 28px;
+  --titlebar-inset: env(titlebar-area-height, 0px);
+  --titlebar-bottom: calc(var(--topbar-height) + var(--titlebar-inset));
   --workspace-inline-padding: clamp(24px, 3vw, 48px);
   --topbar-heading-size: clamp(23px, 2.3vw, 31px);
 
@@ -165,9 +167,18 @@ h3 {
   display: none !important;
 }
 
+.titlebar-drag-region {
+  position: fixed;
+  top: env(titlebar-area-y, 0px);
+  left: env(titlebar-area-x, 0px);
+  width: env(titlebar-area-width, 0px);
+  height: var(--titlebar-inset);
+  -webkit-app-region: drag;
+}
+
 .topbar {
   position: fixed;
-  top: 0;
+  top: var(--titlebar-inset);
   right: 0;
   left: var(--sidebar-width);
   z-index: 80;
@@ -380,17 +391,17 @@ h3 {
 
 .app-shell {
   min-height: 100vh;
-  padding-top: var(--topbar-height);
+  padding-top: var(--titlebar-bottom);
   padding-left: var(--sidebar-width);
 }
 
 .sidebar {
   position: fixed;
-  inset: 0 auto 0 0;
+  inset: var(--titlebar-inset) auto 0 0;
   z-index: 100;
 
   width: var(--sidebar-width);
-  height: 100vh;
+  height: calc(100vh - var(--titlebar-inset));
   padding: var(--sidebar-block-padding) var(--sidebar-inline-padding);
   overflow: visible;
   border-right: var(--chrome-divider-width) solid transparent;
@@ -404,7 +415,7 @@ h3 {
     position: fixed;
     inset: 0;
     z-index: 79;
-    clip-path: polygon(0 0, 100% 0, 100% var(--topbar-height), var(--sidebar-width) var(--topbar-height), var(--sidebar-width) 100%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 100% var(--titlebar-bottom), var(--sidebar-width) var(--titlebar-bottom), var(--sidebar-width) 100%, 0 100%);
     background: var(--mono-chrome-glass);
     backdrop-filter: var(--chrome-blur);
     pointer-events: none;
@@ -421,7 +432,7 @@ h3 {
 @media (min-width: 821px) {
   .sidebar::after {
     position: fixed;
-    inset: var(--topbar-height) auto 0 calc(var(--sidebar-width) - var(--chrome-divider-width));
+    inset: var(--titlebar-bottom) auto 0 calc(var(--sidebar-width) - var(--chrome-divider-width));
     width: var(--chrome-divider-width);
     background: var(--chrome-divider);
     pointer-events: none;
@@ -695,12 +706,12 @@ h3 {
     position: absolute;
     bottom: auto;
     height: auto;
-    min-height: 100vh;
+    min-height: calc(100vh - var(--titlebar-inset));
   }
 
   .sidebar-container {
     height: auto;
-    min-height: calc(100vh - 2 * var(--sidebar-block-padding));
+    min-height: calc(100vh - var(--titlebar-inset) - 2 * var(--sidebar-block-padding));
   }
 }
 
