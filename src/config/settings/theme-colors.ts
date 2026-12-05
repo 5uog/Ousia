@@ -5,7 +5,7 @@
 
 import { isRecord } from "../shared/validation";
 
-export const THEME_COLOR_ROLES = ["accent", "background", "panel", "sidebar"] as const;
+export const THEME_COLOR_ROLES = ["accent", "background", "panel", "sidebar", "text-primary", "text-secondary"] as const;
 export type ThemeColorRole = (typeof THEME_COLOR_ROLES)[number];
 export type ThemeColors = Readonly<Partial<Record<ThemeColorRole, string>>>;
 
@@ -30,4 +30,21 @@ export function themeColorTarget(role: ThemeColorRole): string {
 
 export function themeColorProperty(role: ThemeColorRole, variant: "custom" | "theme" | "theme-default"): string {
   return `--${variant}-${role}`;
+}
+
+const SRGB = Object.freeze({ channelMax: 255, breakpoint: 0.04045, linearDivisor: 12.92, offset: 0.055, scale: 1.055, exponent: 2.4, red: 0.2126, green: 0.7152, blue: 0.0722, luminanceOffset: 0.05 });
+export const THEME_CONTRAST = Object.freeze({ text: 4.5, focus: 3 });
+
+function luminance(color: string): number {
+  const channels = color.slice(1).match(/../gu)?.map((channel) => Number.parseInt(channel, 16) / SRGB.channelMax);
+  if (!channels || channels.length !== 3) return NaN;
+  const linear = (channel: number) => channel <= SRGB.breakpoint ? channel / SRGB.linearDivisor : ((channel + SRGB.offset) / SRGB.scale) ** SRGB.exponent;
+  const [red, green, blue] = channels;
+  return linear(red!) * SRGB.red + linear(green!) * SRGB.green + linear(blue!) * SRGB.blue;
+}
+
+export function themeContrast(first: string, second: string): number {
+  const left = luminance(first);
+  const right = luminance(second);
+  return (Math.max(left, right) + SRGB.luminanceOffset) / (Math.min(left, right) + SRGB.luminanceOffset);
 }

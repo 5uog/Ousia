@@ -49,7 +49,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--log-filter-label-gap);
-  color: var(--gray-71);
+  color: var(--custom-text-secondary, var(--gray-71));
   font: 600 var(--log-filter-font-size)/1 var(--font-family-monospace);
   cursor: pointer;
 }
@@ -97,7 +97,7 @@ body[data-active-tab="logs"] .workspace {
   place-items: center;
   min-height: 100%;
   padding: var(--log-empty-padding);
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   text-align: center;
 }
@@ -116,7 +116,7 @@ body[data-active-tab="logs"] .workspace {
 }
 
 .log-time {
-  color: var(--gray-63);
+  color: var(--custom-text-secondary, var(--gray-63));
   user-select: none;
 }
 
@@ -126,14 +126,14 @@ body[data-active-tab="logs"] .workspace {
 }
 
 .log-repeat {
-  color: var(--gray-8a);
+  color: var(--custom-text-secondary, var(--gray-8a));
   text-align: center;
   white-space: nowrap;
   user-select: none;
 }
 
 .log-source {
-  color: var(--gray-8a);
+  color: var(--custom-text-secondary, var(--gray-8a));
   white-space: nowrap;
   user-select: none;
 }
@@ -164,7 +164,7 @@ body[data-active-tab="logs"] .workspace {
 }
 
 .diagnostic pre {
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

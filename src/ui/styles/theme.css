@@ -146,6 +146,12 @@
   --custom-sidebar: initial;
   --theme-default-sidebar: var(--mono-chrome-glass);
   --theme-sidebar: var(--custom-sidebar, var(--theme-default-sidebar));
+  --custom-text-primary: initial;
+  --theme-default-text-primary: var(--mono-text);
+  --theme-text-primary: var(--custom-text-primary, var(--theme-default-text-primary));
+  --custom-text-secondary: initial;
+  --theme-default-text-secondary: var(--mono-muted);
+  --theme-text-secondary: var(--custom-text-secondary, var(--theme-default-text-secondary));
   --theme-selection: var(--custom-accent, var(--mono-checkbox-selected));
   --theme-nav-edge: var(--custom-accent, var(--nav-selected-edge));
 

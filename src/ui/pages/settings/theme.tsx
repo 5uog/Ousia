@@ -5,7 +5,7 @@
 
 import { useLayoutEffect, useState } from "react";
 import { isThemeSchedule, sameThemeSchedule } from "../../../config/settings/theme-schedule";
-import { isThemeColor, THEME_COLOR_ROLES, themeColorTarget } from "../../../config/settings/theme-colors";
+import { isThemeColor, THEME_COLOR_ROLES, THEME_CONTRAST, themeColorTarget, themeContrast } from "../../../config/settings/theme-colors";
 import type { ThemeColorRole } from "../../../config/settings/theme-colors";
 import { sameCustomTheme } from "../../../config/settings/custom-theme";
 import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
@@ -26,6 +26,11 @@ export function ThemeSettings(props: ThemeProps) {
 function ThemeFields({ appearance, resolvedTheme, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
   const [draft, setDraft] = useState(appearance.customTheme);
   const dirty = !sameCustomTheme(draft, appearance.customTheme);
+  const sampleColors = { ...themeDefaults[draft.base], ...draft.colors };
+  const contrastTargets = [sampleColors.background, sampleColors.panel, sampleColors.sidebar].filter((color): color is string => color !== undefined);
+  const lowTextContrast = [sampleColors["text-primary"], sampleColors["text-secondary"]].some((color) => color !== undefined && contrastTargets.some((background) => themeContrast(color, background) < THEME_CONTRAST.text));
+  const accent = sampleColors.accent;
+  const lowFocusContrast = accent !== undefined && contrastTargets.some((background) => themeContrast(accent, background) < THEME_CONTRAST.focus);
 
   useLayoutEffect(() => {
     previewTheme(dirty ? draft : null);
@@ -92,6 +97,14 @@ function ThemeFields({ appearance, resolvedTheme, previewTheme, themeDefaults, t
             </div>
           </div>);
         })}
+        <div className="theme-contrast-preview" style={{ backgroundColor: sampleColors.panel, color: sampleColors["text-primary"] }}>
+          <strong>{text({ id: "ui.theme.sample.primary" })}</strong>
+          <p style={{ color: sampleColors["text-secondary"] }}>{text({ id: "ui.theme.sample.secondary" })}</p>
+          <div className="field"><input type="text" aria-label={text({ id: "ui.theme.sample.disabled" })} value={text({ id: "ui.theme.sample.disabled" })} style={{ color: sampleColors["text-primary"] }} disabled readOnly /></div>
+          <p>{text({ id: "ui.theme.sample.contrast" })}</p>
+          {lowTextContrast && <p role="status">{text({ id: "ui.theme.sample.low_text" })}</p>}
+          {lowFocusContrast && <p role="status">{text({ id: "ui.theme.sample.low_focus" })}</p>}
+        </div>
         {dirty && <p role="status">{text({ id: "ui.theme.custom.preview" })}</p>}
         <div className="settings-actions">
           <button type="submit" className="quiet-button" disabled={busy || !dirty}>{text({ id: "ui.desktop.apply" })}</button>

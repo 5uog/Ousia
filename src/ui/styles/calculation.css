@@ -111,12 +111,12 @@
 }
 
 .calculation-submit {
-  color: var(--mono-light-label);
+  color: var(--custom-text-primary, var(--mono-light-label));
   background: var(--mono-control-selected);
 }
 
 .calculation-empty {
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   font-size: var(--calculation-text-size);
 }
 
@@ -132,7 +132,7 @@
 
 .calculation-state {
   font-size: var(--calculation-detail-size);
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   flex-shrink: 0;
 }
 
@@ -159,14 +159,14 @@
 
 .calculation-input-summary dt,
 .calculation-metric dt {
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
 }
 
 .calculation-input-summary dd,
 .calculation-metric dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
-  color: var(--mono-light-label);
+  color: var(--custom-text-primary, var(--mono-light-label));
   overflow-wrap: anywhere;
 }
 
@@ -204,7 +204,7 @@
 
 .calculation-metric small {
   margin-inline-start: var(--calculation-unit-gap);
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   font-size: var(--calculation-unit-size);
   letter-spacing: normal;
 }
@@ -215,7 +215,7 @@
   gap: var(--calculation-figure-gap);
   margin: 0;
   font-size: var(--calculation-unit-size);
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
 }
 
 .calculation-plot {
@@ -270,7 +270,7 @@
   border: var(--surface-border-width) solid var(--popup-edge);
   border-radius: var(--help-popup-radius);
   background: var(--mono-popup-glass);
-  color: var(--mono-light-label);
+  color: var(--custom-text-primary, var(--mono-light-label));
   box-shadow: var(--popup-shadow);
   backdrop-filter: var(--popup-blur);
   font-size: var(--popup-content-font-size);
@@ -288,7 +288,7 @@
 }
 
 .calculation-chart-note {
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
 }
 
 .calculation-axis {
@@ -377,7 +377,7 @@
   min-height: var(--control-height);
   border: 0;
   background: transparent;
-  color: var(--mono-light-label);
+  color: var(--custom-text-primary, var(--mono-light-label));
   cursor: pointer;
   text-align: start;
   border-radius: var(--calculation-history-radius);
@@ -396,7 +396,7 @@
 }
 
 .calculation-history-row time {
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   font-size: var(--calculation-detail-size);
   font-variant-numeric: tabular-nums;
 }

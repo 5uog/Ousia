@@ -70,7 +70,7 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  color: var(--mono-text);
+  color: var(--theme-text-primary);
   background: var(--theme-background);
   color-scheme: dark;
 }
@@ -213,7 +213,7 @@ h3 {
 .topbar-version {
   flex: 0 0 auto;
   margin-inline-start: auto;
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   font: var(--topbar-version-font);
   font-variant-numeric: tabular-nums;
 }
@@ -276,12 +276,12 @@ h3 {
   outline: 0;
   background: transparent;
 
-  color: var(--mono-text);
+  color: var(--theme-text-primary);
   font-size: var(--search-font-size);
 }
 
 .global-search-box input::placeholder {
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
 }
 
 .global-search-icon {
@@ -335,7 +335,7 @@ h3 {
 
 .global-search-status {
   padding: var(--search-status-padding);
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   font-size: var(--search-status-size);
   overflow-wrap: anywhere;
 }
@@ -355,7 +355,7 @@ h3 {
   border: 0;
   background: transparent;
 
-  color: var(--gray-d4);
+  color: var(--custom-text-primary, var(--gray-d4));
   text-align: left;
   cursor: pointer;
   border-radius: var(--search-result-radius);
@@ -365,7 +365,7 @@ h3 {
 .search-result-button:focus-visible,
 .search-result-button.is-active {
   background: var(--mono-nested-surface);
-  color: var(--gray-f1);
+  color: var(--custom-text-primary, var(--gray-f1));
 }
 
 .search-result-button:focus-visible {
@@ -383,7 +383,7 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: var(--settings-action-gap);
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   font-size: var(--search-result-path-size);
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -470,7 +470,7 @@ h3 {
   grid-template-columns: var(--nav-logo-size) minmax(0, 1fr);
   align-items: center;
   gap: var(--nav-link-gap);
-  color: var(--mono-text);
+  color: var(--theme-text-primary);
   cursor: default;
   user-select: none;
 }
@@ -550,7 +550,7 @@ h3 {
 .nav-subtitle {
   min-height: var(--nav-subtitle-height);
   margin: var(--nav-subtitle-inset);
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   font: var(--nav-subtitle-font);
   letter-spacing: var(--nav-subtitle-tracking);
   text-transform: uppercase;
@@ -568,7 +568,7 @@ h3 {
   border: var(--nav-link-border-width) solid transparent;
   background: transparent;
 
-  color: var(--mono-muted);
+  color: var(--theme-text-secondary);
   text-align: left;
   cursor: pointer;
   border-radius: var(--nav-link-radius);
@@ -603,13 +603,13 @@ h3 {
 
 .nav-link:hover,
 .nav-link-split:has(:where(.settings-overflow[aria-expanded="true"])) {
-  color: var(--gray-d3);
+  color: var(--custom-text-primary, var(--gray-d3));
   background: var(--nav-hover-subtle);
 }
 
 .nav-link.active {
   background: var(--mono-nav-selected);
-  color: var(--mono-text);
+  color: var(--theme-text-primary);
   border-color: var(--theme-nav-edge);
   box-shadow: var(--mono-field-inset);
 }
@@ -651,7 +651,7 @@ h3 {
 
 .nav-quit {
   flex: 0 0 auto;
-  color: var(--gray-94);
+  color: var(--custom-text-secondary, var(--gray-94));
 }
 
 .nav-quit:hover {
@@ -803,7 +803,7 @@ h3 {
   border: 0;
   border-radius: var(--settings-menu-item-radius);
   background: transparent;
-  color: var(--mono-text);
+  color: var(--theme-text-primary);
   font-size: var(--settings-menu-font-size);
   text-align: left;
   overflow-wrap: anywhere;

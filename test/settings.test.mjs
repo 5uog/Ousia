@@ -46,7 +46,7 @@ const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(roo
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
-const { THEME_COLOR_ROLES, isThemeColors } = load(join(root, "src/config/settings/theme-colors.js"));
+const { THEME_COLOR_ROLES, isThemeColors, themeContrast } = load(join(root, "src/config/settings/theme-colors.js"));
 const { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme } = load(join(root, "src/config/settings/custom-theme.js"));
 const { DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme } = load(join(root, "src/config/settings/theme-schedule.js"));
 const { resolveTheme } = load(join(root, "src/config/settings/theme.js"));
@@ -2058,6 +2058,33 @@ test(messages.logText("test.settings.theme-panel"), () => {
 
 test(messages.logText("test.settings.theme-sidebar"), () => {
   const colors = { "sidebar": "#123abc" };
+  assert.equal(isThemeColors(colors), true);
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const next = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: {
+      ...initial.appearance,
+      theme: "custom",
+      customTheme: { ...initial.appearance.customTheme, colors }
+    }
+  });
+  const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
+  assert.equal(saved.length, Object.keys(colors).length);
+  for (const entry of saved) assertNaturalLog(entry.message);
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, colors };
+  const applied = application.confirmAppearance(observed);
+  const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
+  assert.equal(confirmed.length, Object.keys(colors).length);
+  for (const entry of confirmed) assertNaturalLog(entry.message);
+  assert.deepEqual(application.confirmAppearance(observed), applied);
+  assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(next.appearance))), next.appearance);
+});
+
+test(messages.logText("test.settings.theme-text-primary"), () => {
+  assert.equal(themeContrast("#000000", "#ffffff"), 21);
+  assert.equal(themeContrast("#ffffff", "#ffffff"), 1);
+  const colors = { "text-primary": "#123abc", "text-secondary": "#abcdef" };
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
