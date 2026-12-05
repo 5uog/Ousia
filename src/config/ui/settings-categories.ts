@@ -16,21 +16,21 @@ export const SETTINGS_CATEGORIES = [
     { id: "geometry", label: "ui.settings.section.window.geometry" },
     { id: "close", label: "ui.settings.section.window.close" }
   ] },
-  { id: "interface", label: "ui.settings.category.interface", sections: [
+  { id: "interface", label: "ui.appearance", sections: [
     { id: "typography", label: "ui.settings.section.interface.typography" },
     { id: "sidebar", label: "ui.settings.section.interface.sidebar" },
     { id: "auxiliary", label: "ui.settings.section.interface.auxiliary" },
     { id: "layout", label: "ui.settings.section.interface.layout" },
     { id: "animation", label: "ui.settings.section.interface.animation" }
   ] },
-  { id: "theme", label: "ui.settings.category.theme", sections: [
+  { id: "theme", label: "ui.theme", sections: [
     { id: "management", label: "ui.settings.section.theme.management" },
     { id: "colors", label: "ui.settings.section.theme.colors" },
     { id: "effects", label: "ui.settings.section.theme.effects" },
     { id: "background", label: "ui.settings.section.theme.background" },
     { id: "accessibility", label: "ui.settings.section.theme.accessibility" }
   ] },
-  { id: "application-icon", label: "ui.settings.category.application-icon", sections: [
+  { id: "application-icon", label: "ui.icon", sections: [
     { id: "selection", label: "ui.settings.section.application-icon.selection" },
     { id: "editor", label: "ui.settings.section.application-icon.editor" },
     { id: "gif", label: "ui.settings.section.application-icon.gif" }
@@ -89,7 +89,7 @@ export const SETTINGS_CATEGORIES = [
     { id: "apply", label: "ui.settings.section.updates.apply" },
     { id: "release", label: "ui.settings.section.updates.release" }
   ] },
-  { id: "debug", label: "ui.settings.category.debug", sections: [
+  { id: "debug", label: "ui.debug", sections: [
     { id: "interface", label: "ui.settings.section.debug.interface" },
     { id: "runtime", label: "ui.settings.section.debug.runtime" },
     { id: "data", label: "ui.settings.section.debug.data" },
@@ -103,6 +103,7 @@ export const SETTINGS_CATEGORIES = [
 }[];
 
 export type SettingsCategory = (typeof SETTINGS_CATEGORIES)[number]["id"];
+export type SettingsSectionId<C extends SettingsCategory> = Extract<(typeof SETTINGS_CATEGORIES)[number], { id: C }>["sections"][number]["id"];
 export const DEFAULT_SETTINGS_CATEGORY: SettingsCategory = "general";
 
 export function isSettingsCategory(value: unknown): value is SettingsCategory {

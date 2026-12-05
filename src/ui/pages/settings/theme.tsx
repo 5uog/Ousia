@@ -1,0 +1,25 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { THEMES } from "../../../config/settings/appearance";
+import { UI_TARGETS } from "../../../config/ui/navigation";
+import { SettingsSection } from "../../components/settings-section";
+import type { SettingsProps } from "./types";
+
+export function ThemeSettings({ appearance, text, change, busy }: Pick<SettingsProps, "appearance" | "text" | "change" | "busy">) {
+  return (<>
+    <SettingsSection category="theme" section="management" text={text}>
+      <label className="field">
+        <span>{text({ id: "ui.theme" })}</span>
+        <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
+          const theme = THEMES.find((value) => value === event.target.value);
+          if (theme) change({ ...appearance, theme });
+        }}>
+          {THEMES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
+        </select>
+      </label>
+    </SettingsSection>
+  </>);
+}

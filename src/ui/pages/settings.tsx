@@ -3,147 +3,32 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { StorageSettingsState } from "../client/storage-settings";
-import type { MaintenanceState } from "../client/maintenance";
-import { LANGUAGES, normalizeSplashMinimumSeconds, SPLASH_DURATION, THEMES } from "../../config/settings/appearance";
-import type { Appearance } from "../../config/settings/appearance";
-import type { SettingsCategory } from "../../config/ui/settings-categories";
-import { UI_TARGETS } from "../../config/ui/navigation";
-import type { Message } from "../../config/shared/messages/types";
-import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icon";
-import type { IconAsset } from "../client/icons/preview";
-import { ContextualHelp } from "../components/contextual-help";
 import { ApplicationIcon } from "../components/icons/editor";
-import { SettingsSection } from "../components/settings-section";
 import { DebugSettings } from "../components/debug-settings";
+import { GeneralSettings } from "./settings/general";
+import { WindowSettings } from "./settings/window";
+import { ThemeSettings } from "./settings/theme";
+import { SplashSettings } from "./settings/splash";
+import { StorageSettings } from "./settings/storage";
+import type { SettingsProps } from "./settings/types";
 
-type Props = {
-  category: SettingsCategory;
-  storage: StorageSettingsState;
-  maintenance: MaintenanceState;
-  appearance: Readonly<Appearance>;
-  icon: ApplicationIconState;
-  iconPreview: IconAsset | null;
-  changeIcon: (command: IconCommand) => Promise<Message | null>;
-  text: (message: Message) => string;
-  change: (value: Appearance) => void;
-  busy: boolean;
-  restart: () => void;
-  debugOutline: boolean;
-  debugGrid: boolean;
-  toggleOutline: () => void;
-  toggleGrid: () => void
-};
-
-function StorageSettings({ text, busy, storage }: Pick<Props, "text" | "busy" | "storage">) {
-  const { root, changing, error, relocate } = storage;
-
-  return (<SettingsSection category="storage" section="filesystem" text={text}>
-    <div className="settings-section-title">
-      <h3 className="contextual-help-anchor">{text({ id: "ui.storage.location" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.storage.preserve" })} /></h3>
-    </div>
-    <div className="field">
-      <div className="field-action-row">
-        <input type="text" readOnly aria-label={text({ id: "ui.storage.location" })} value={root ?? text({ id: "ui.loading" })} />
-        <button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button>
-      </div>
-    </div>
-    {error && (<p role="alert">{text(error)}</p>)}
-  </SettingsSection>);
+function CategoryContent(props: SettingsProps) {
+  switch (props.category) {
+    case "general": return <GeneralSettings {...props} />;
+    case "window": return <WindowSettings {...props} />;
+    case "theme": return <ThemeSettings {...props} />;
+    case "application-icon": return <ApplicationIcon icon={props.icon} preview={props.iconPreview} text={props.text} change={props.changeIcon} busy={props.busy} />;
+    case "splash": return <SplashSettings {...props} />;
+    case "storage": return <StorageSettings {...props} />;
+    case "debug": return <DebugSettings {...props} />;
+    default: return (<div className="settings-section"><p role="status">{props.text({ id: "ui.settings.category.empty" })}</p></div>);
+  }
 }
 
-export function Settings({ category, storage, maintenance, appearance, icon, iconPreview, changeIcon, text, change, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
-  const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
-  const splashAnimated = canAnimateSplash && appearance.playSplashGif;
-
-  if (category !== "general" && category !== "window" && category !== "theme" && category !== "application-icon" && category !== "splash" && category !== "storage" && category !== "debug") return (<section className="tab-panel application-panel" data-panel="settings">
-    <div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>
-  </section>);
-
+export function Settings(props: SettingsProps) {
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
-      {category === "window" && (<>
-        <SettingsSection category="window" section="display" text={text}>
-        <div className="field">
-          <span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span>
-          <button id={UI_TARGETS.showTaskbar} className="setting-switch" type="button" role="switch" aria-checked={appearance.showTaskbar} aria-labelledby={UI_TARGETS.showTaskbarLabel} disabled={busy} onClick={() => change({ ...appearance, showTaskbar: !appearance.showTaskbar })}>
-            <span className="setting-switch-track" aria-hidden="true" />
-            <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
-          </button>
-        </div>
-        </SettingsSection>
-      </>)}
-      {category === "theme" && (<>
-        <SettingsSection category="theme" section="management" text={text}>
-        <label className="field">
-          <span>{text({ id: "ui.theme" })}</span>
-          <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
-            const theme = THEMES.find((value) => value === event.target.value);
-            if (theme) change({ ...appearance, theme });
-          }}>
-            {THEMES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
-          </select>
-        </label>
-        </SettingsSection>
-      </>)}
-      {category === "application-icon" && (<ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />)}
-      {category === "splash" && (<>
-        <SettingsSection category="splash" section="basic" text={text}>
-        <div className="settings-category-fields">
-          <div className="field">
-            <span id={UI_TARGETS.showSplashLabel}>{text({ id: "ui.show_splash" })}</span>
-            <button id={UI_TARGETS.showSplash} className="setting-switch" type="button" role="switch" aria-checked={appearance.showSplash} aria-labelledby={UI_TARGETS.showSplashLabel} disabled={busy} onClick={() => change({ ...appearance, showSplash: !appearance.showSplash })}>
-              <span className="setting-switch-track" aria-hidden="true" />
-              <span>{text({ id: appearance.showSplash ? "ui.enabled" : "ui.disabled" })}</span>
-            </button>
-          </div>
-          <div className="field">
-            <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashMinimumSeconds}>{text({ id: "ui.splash_minimum_seconds" })}</label><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.help.splash_minimum" })} /></span>
-            <input key={appearance.splashMinimumSeconds} id={UI_TARGETS.splashMinimumSeconds} type="number" min={SPLASH_DURATION.minimum} max={SPLASH_DURATION.maximum} step={SPLASH_DURATION.step} defaultValue={appearance.splashMinimumSeconds} disabled={busy || !appearance.showSplash} onBlur={(event) => {
-              const entered = event.currentTarget.valueAsNumber;
-              const seconds = normalizeSplashMinimumSeconds(entered, appearance.splashMinimumSeconds);
-              event.currentTarget.value = String(appearance.splashMinimumSeconds);
-              if (seconds !== appearance.splashMinimumSeconds) change({ ...appearance, splashMinimumSeconds: seconds });
-            }} onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
-            }} />
-          </div>
-        </div>
-        </SettingsSection>
-        <SettingsSection category="splash" section="gif" text={text}>
-        <div className="field">
-          <span className="contextual-help-anchor"><span id={UI_TARGETS.playSplashGifLabel}>{text({ id: "ui.play_splash_gif" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.help.splash_gif" })} /></span>
-          <button id={UI_TARGETS.playSplashGif} className="setting-switch" type="button" role="switch" aria-checked={splashAnimated} aria-labelledby={UI_TARGETS.playSplashGifLabel} disabled={busy || !appearance.showSplash || !canAnimateSplash} onClick={() => change({ ...appearance, playSplashGif: !appearance.playSplashGif })}>
-            <span className="setting-switch-track" aria-hidden="true" />
-            <span>{text({ id: splashAnimated ? "ui.enabled" : "ui.disabled" })}</span>
-          </button>
-        </div>
-        </SettingsSection>
-      </>)}
-      {category === "storage" && (<>
-        <StorageSettings text={text} busy={busy} storage={storage} />
-        <SettingsSection category="storage" section="cache" text={text}>
-          <button className="quiet-button" type="button" disabled={busy} onClick={() => void maintenance.clearCache()}>{text({ id: "ui.debug.cache" })}</button>
-        </SettingsSection>
-      </>)}
-      {category === "debug" && (<DebugSettings maintenance={maintenance} text={text} busy={busy} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
-      {category === "general" && (<>
-      <SettingsSection category="general" section="language" text={text}>
-        <label className="field">
-          <span>{text({ id: "ui.language" })}</span>
-          <select id={UI_TARGETS.language} value={appearance.language} disabled={busy} onChange={(event) => {
-            const language = LANGUAGES.find((value) => value === event.target.value);
-            if (language) change({ ...appearance, language });
-          }}>
-            {LANGUAGES.map((language) => (<option key={language} value={language}>{text({ id: `ui.language.${language}` })}</option>))}
-          </select>
-        </label>
-      </SettingsSection>
-      <SettingsSection category="general" section="exit" text={text}>
-        <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button>
-      </SettingsSection>
-
-      </>)}
+      <CategoryContent {...props} />
     </div>
   </section>);
 }

@@ -89,34 +89,12 @@ input[type="checkbox"]:disabled {
   gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
 }
 
-.appearance-fields {
+.settings-category-fields {
   display: grid;
   min-width: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
+  gap: var(--settings-field-row-gap);
 }
 
-.appearance-general,
-.splash-settings {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: subgrid;
-  grid-row: span 3;
-  gap: var(--settings-action-gap);
-  min-width: 0;
-}
-
-.appearance-general {
-  padding-block: var(--settings-group-padding);
-  border-block: var(--settings-group-border-width) solid transparent;
-}
-
-.appearance-fields .field {
-  grid-template-rows: 1fr auto;
-  align-content: stretch;
-}
-
-.splash-settings,
 .debug-build-info-group {
   padding: var(--settings-group-padding);
   border: var(--settings-group-border-width) solid var(--settings-glass-edge);
@@ -693,21 +671,6 @@ select:disabled {
   .field-grid > .field:nth-child(-n+2) {
     grid-column: 1;
   }
-
-  .appearance-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .appearance-general,
-  .splash-settings {
-    grid-template-rows: none;
-    grid-row: auto;
-  }
-
-  .appearance-general {
-    padding-block: 0;
-    border-block: 0;
-  }
 }
 
 .confirmation-dialog {
@@ -802,8 +765,6 @@ select:disabled {
   backdrop-filter: blur(24px) saturate(150%);
 }
 
-.debug-settings-body,
-.debug-settings-actions,
 .debug-settings-options {
   display: grid;
   min-width: 0;
@@ -811,7 +772,6 @@ select:disabled {
   gap: var(--settings-field-row-gap);
 }
 
-.debug-settings-actions,
 .debug-settings-options {
   gap: var(--settings-action-gap);
 }
@@ -820,10 +780,6 @@ select:disabled {
   grid-auto-rows: 1fr;
 }
 
-.debug-settings-actions > .quiet-button {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 
 .debug-grid-overlay {
   position: fixed;

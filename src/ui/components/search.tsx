@@ -48,7 +48,7 @@ export function GlobalSearch({ product, text, navigate }: Props) {
         {results.map((target) => (<button className="search-result-button" type="button" key={target.target} tabIndex={open ? 0 : -1} onClick={() => select(target)}>
           <span className="search-result-label">{text({ id: target.label })}</span>
           <span className="search-result-path">
-            {text({ id: PAGES.find((page) => page.id === target.page)?.label ?? "ui.workspace" })}
+            <span>{text({ id: PAGES.find((page) => page.id === target.page)?.label ?? "ui.workspace" })}</span>
             {"category" in target && SETTINGS_CATEGORIES.filter(({ id }) => id === target.category).map(({ id, label }) => (<span key={id}>{text({ id: label })}</span>))}
           </span>
         </button>))}

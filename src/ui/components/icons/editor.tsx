@@ -42,47 +42,47 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
       </div>
     </SettingsSection>
     <section className="settings-section" aria-labelledby={UI_TARGETS.applicationIconLabel}>
-    <div className="settings-section-title">
-      <h3 id={UI_TARGETS.applicationIconLabel} className="contextual-help-anchor">{text({ id: "ui.settings.section.application-icon.editor" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.icon.drag" })} /></h3>
-    </div>
-    <div className="application-icon-settings">
-      <div ref={editor} className="application-icon-editor">
-        <div className="application-icon-crop-stage" data-empty={!source}>
-          <canvas ref={canvas} width={ICON_CROP.size} height={ICON_CROP.size} aria-label={text({ id: "ui.icon.crop_preview" })} onPointerDown={beginDrag} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
-          {!source && (<button className="application-icon-crop-empty" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>)}
-          {source && (<small className="application-icon-crop-hint">{text({ id: "ui.icon.drag" })}</small>)}
-        </div>
-        <div ref={controls} className="application-icon-controls">
-          <input ref={input} type="file" accept="image/*" hidden disabled={disabled} onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            event.currentTarget.value = "";
-
-            if (file) void load(file);
-          }} />
-          <div className="application-icon-file-row">
-            <span className="application-icon-file-name" aria-live="polite" title={fileName}>{fileName ?? text({ id: "ui.icon.no_image" })}</span>
-          </div>
-          <div className="field">
-            <label htmlFor={UI_TARGETS.iconZoom}>{text({ id: "ui.icon.zoom" })}</label>
-            <div className="application-icon-slider">
-              <input id={UI_TARGETS.iconZoom} type="range" min={ICON_CROP.zoomMin} max={ICON_CROP.zoomMax} step={ICON_CROP.zoomStep} value={crop.zoom} disabled={disabled || !source} onChange={(event) => adjust({ zoom: event.currentTarget.valueAsNumber })} />
-              <button className="application-icon-undo" type="button" aria-label={text({ id: "ui.icon.reset_zoom" })} title={text({ id: "ui.icon.reset_zoom" })} disabled={disabled || !source || crop.zoom === INITIAL_CROP.zoom} onClick={() => adjust({ zoom: INITIAL_CROP.zoom })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor={UI_TARGETS.iconRotation}>{text({ id: "ui.icon.rotation" })}</label>
-            <div className="application-icon-slider">
-              <input id={UI_TARGETS.iconRotation} type="range" min={ICON_CROP.rotationMin} max={ICON_CROP.rotationMax} step={ICON_CROP.rotationStep} value={crop.rotation} disabled={disabled || !source} onChange={(event) => adjust({ rotation: event.currentTarget.valueAsNumber })} />
-              <button className="application-icon-undo" type="button" aria-label={text({ id: "ui.icon.reset_rotation" })} title={text({ id: "ui.icon.reset_rotation" })} disabled={disabled || !source || crop.rotation === INITIAL_CROP.rotation} onClick={() => adjust({ rotation: INITIAL_CROP.rotation })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
-            </div>
-          </div>
-          <div className="settings-actions application-icon-actions">
-            <button className="quiet-button" type="button" disabled={disabled || !source} onClick={() => void save()}>{text({ id: "ui.icon.save" })}</button>
-          </div>
-        </div>
-        {error && (<p className="application-icon-error" role="alert">{text(error)}</p>)}
+      <div className="settings-section-title">
+        <h3 id={UI_TARGETS.applicationIconLabel} className="contextual-help-anchor">{text({ id: "ui.settings.section.application-icon.editor" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.icon.drag" })} /></h3>
       </div>
-    </div>
+      <div className="application-icon-settings">
+        <div ref={editor} className="application-icon-editor">
+          <div className="application-icon-crop-stage" data-empty={!source}>
+            <canvas ref={canvas} width={ICON_CROP.size} height={ICON_CROP.size} aria-label={text({ id: "ui.icon.crop_preview" })} onPointerDown={beginDrag} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
+            {!source && (<button className="application-icon-crop-empty" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>)}
+            {source && (<small className="application-icon-crop-hint">{text({ id: "ui.icon.drag" })}</small>)}
+          </div>
+          <div ref={controls} className="application-icon-controls">
+            <input ref={input} type="file" accept="image/*" hidden disabled={disabled} onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+
+              if (file) void load(file);
+            }} />
+            <div className="application-icon-file-row">
+              <span className="application-icon-file-name" aria-live="polite" title={fileName}>{fileName ?? text({ id: "ui.icon.no_image" })}</span>
+            </div>
+            <div className="field">
+              <label htmlFor={UI_TARGETS.iconZoom}>{text({ id: "ui.icon.zoom" })}</label>
+              <div className="application-icon-slider">
+                <input id={UI_TARGETS.iconZoom} type="range" min={ICON_CROP.zoomMin} max={ICON_CROP.zoomMax} step={ICON_CROP.zoomStep} value={crop.zoom} disabled={disabled || !source} onChange={(event) => adjust({ zoom: event.currentTarget.valueAsNumber })} />
+                <button className="application-icon-undo" type="button" aria-label={text({ id: "ui.icon.reset_zoom" })} title={text({ id: "ui.icon.reset_zoom" })} disabled={disabled || !source || crop.zoom === INITIAL_CROP.zoom} onClick={() => adjust({ zoom: INITIAL_CROP.zoom })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor={UI_TARGETS.iconRotation}>{text({ id: "ui.icon.rotation" })}</label>
+              <div className="application-icon-slider">
+                <input id={UI_TARGETS.iconRotation} type="range" min={ICON_CROP.rotationMin} max={ICON_CROP.rotationMax} step={ICON_CROP.rotationStep} value={crop.rotation} disabled={disabled || !source} onChange={(event) => adjust({ rotation: event.currentTarget.valueAsNumber })} />
+                <button className="application-icon-undo" type="button" aria-label={text({ id: "ui.icon.reset_rotation" })} title={text({ id: "ui.icon.reset_rotation" })} disabled={disabled || !source || crop.rotation === INITIAL_CROP.rotation} onClick={() => adjust({ rotation: INITIAL_CROP.rotation })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+              </div>
+            </div>
+            <div className="settings-actions application-icon-actions">
+              <button className="quiet-button" type="button" disabled={disabled || !source} onClick={() => void save()}>{text({ id: "ui.icon.save" })}</button>
+            </div>
+          </div>
+          {error && (<p className="application-icon-error" role="alert">{text(error)}</p>)}
+        </div>
+      </div>
     </section>
     <SettingsSection category="application-icon" section="gif" text={text}>
       <label className="field">

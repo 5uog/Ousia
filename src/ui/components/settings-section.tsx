@@ -5,12 +5,12 @@
 
 import type { ReactNode } from "react";
 import { SETTINGS_CATEGORIES } from "../../config/ui/settings-categories";
-import type { SettingsCategory } from "../../config/ui/settings-categories";
+import type { SettingsCategory, SettingsSectionId } from "../../config/ui/settings-categories";
 import type { Message } from "../../config/shared/messages/types";
 
-type Props = {
-  category: SettingsCategory;
-  section: string;
+type SectionLocation = { [C in SettingsCategory]: { category: C; section: SettingsSectionId<C> } }[SettingsCategory];
+
+type Props = SectionLocation & {
   text: (message: Message) => string;
   children: ReactNode
 };

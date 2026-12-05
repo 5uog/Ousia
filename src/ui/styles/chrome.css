@@ -705,3 +705,9 @@ h3 {
   height: var(--application-icon-undo-glyph-size);
   filter: var(--icon-filter);
 }
+
+.search-result-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--settings-action-gap);
+}
