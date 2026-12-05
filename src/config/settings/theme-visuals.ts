@@ -5,6 +5,8 @@
 
 import { exactRecord, isRecord } from "../shared/validation";
 
+export const HIGH_CONTRAST_PROJECTION = Object.freeze({ property: "--theme-high-contrast", enabled: 1 });
+
 export const THEME_PERCENT = Object.freeze({ minimum: 0, standard: 100, maximum: 200, step: 1 });
 export const THEME_VISUALS = {
   glassTransparency: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.standard, initial: THEME_PERCENT.standard, property: "--glass-transparency" },

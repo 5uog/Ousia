@@ -32,12 +32,14 @@ export function themeColorProperty(role: ThemeColorRole, variant: "custom" | "th
   return `--${variant}-${role}`;
 }
 
-const SRGB = Object.freeze({ channelMax: 255, breakpoint: 0.04045, linearDivisor: 12.92, offset: 0.055, scale: 1.055, exponent: 2.4, red: 0.2126, green: 0.7152, blue: 0.0722, luminanceOffset: 0.05 });
+export const RGB_FORMAT = Object.freeze({ channels: 3, radix: 16, channelLength: 2, channelMax: 255 });
+
+const SRGB = Object.freeze({ breakpoint: 0.04045, linearDivisor: 12.92, offset: 0.055, scale: 1.055, exponent: 2.4, red: 0.2126, green: 0.7152, blue: 0.0722, luminanceOffset: 0.05 });
 export const THEME_CONTRAST = Object.freeze({ text: 4.5, focus: 3 });
 
 function luminance(color: string): number {
-  const channels = color.slice(1).match(/../gu)?.map((channel) => Number.parseInt(channel, 16) / SRGB.channelMax);
-  if (!channels || channels.length !== 3) return NaN;
+  const channels = color.slice(1).match(/../gu)?.map((channel) => Number.parseInt(channel, RGB_FORMAT.radix) / RGB_FORMAT.channelMax);
+  if (!channels || channels.length !== RGB_FORMAT.channels) return NaN;
   const linear = (channel: number) => channel <= SRGB.breakpoint ? channel / SRGB.linearDivisor : ((channel + SRGB.offset) / SRGB.scale) ** SRGB.exponent;
   const [red, green, blue] = channels;
   return linear(red!) * SRGB.red + linear(green!) * SRGB.green + linear(blue!) * SRGB.blue;

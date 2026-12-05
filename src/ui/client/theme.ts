@@ -3,28 +3,20 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { THEME_VISUAL_KEYS, THEME_VISUALS } from "../../config/settings/theme-visuals";
+import { HIGH_CONTRAST_PROJECTION, THEME_VISUAL_KEYS, THEME_VISUALS } from "../../config/settings/theme-visuals";
 import type { ThemeVisuals } from "../../config/settings/theme-visuals";
-import { EMPTY_THEME_COLORS, isThemeColor, THEME_COLOR_ROLES, themeColorProperty } from "../../config/settings/theme-colors";
+import { EMPTY_THEME_COLORS, isThemeColor, RGB_FORMAT, THEME_COLOR_ROLES, themeColorProperty } from "../../config/settings/theme-colors";
 import type { ThemeColorRole, ThemeColors } from "../../config/settings/theme-colors";
 import type { Theme } from "../../config/settings/appearance";
-
-const HIGH_CONTRAST_PROPERTY = "--theme-high-contrast";
-const HIGH_CONTRAST_ENABLED = 1;
-
-const RGB_CHANNELS = 3;
-const HEX_RADIX = 16;
-const HEX_CHANNEL_LENGTH = 2;
-const RGB_MAX = 255;
 
 function defaultHex(value: unknown): string | undefined {
   if (isThemeColor(value)) return value.toLowerCase();
   if (typeof value !== "string") return undefined;
-  if (/^#[0-9a-f]{3}$/iu.test(value)) return `#${[...value.slice(1)].map((character) => character.repeat(HEX_CHANNEL_LENGTH)).join("")}`.toLowerCase();
-  const channels = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/iu.exec(value)?.slice(1, 1 + RGB_CHANNELS).map(Number);
-  if (!channels || channels.length !== RGB_CHANNELS || channels.some((channel) => channel > RGB_MAX)) return undefined;
+  if (/^#[0-9a-f]{3}$/iu.test(value)) return `#${[...value.slice(1)].map((character) => character.repeat(RGB_FORMAT.channelLength)).join("")}`.toLowerCase();
+  const channels = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/iu.exec(value)?.slice(1, 1 + RGB_FORMAT.channels).map(Number);
+  if (!channels || channels.length !== RGB_FORMAT.channels || channels.some((channel) => channel > RGB_FORMAT.channelMax)) return undefined;
 
-  return `#${channels.map((channel) => channel.toString(HEX_RADIX).padStart(HEX_CHANNEL_LENGTH, "0")).join("")}`;
+  return `#${channels.map((channel) => channel.toString(RGB_FORMAT.radix).padStart(RGB_FORMAT.channelLength, "0")).join("")}`;
 }
 
 export function readThemeDefaults(root: HTMLElement): Readonly<Record<Theme, ThemeColors>> {
@@ -78,5 +70,5 @@ export function projectThemeVisuals(root: HTMLElement, values: ThemeVisuals): Th
 }
 
 export function readHighContrast(root: HTMLElement): boolean {
-  return Number(getComputedStyle(root).getPropertyValue(HIGH_CONTRAST_PROPERTY).trim()) === HIGH_CONTRAST_ENABLED;
+  return Number(getComputedStyle(root).getPropertyValue(HIGH_CONTRAST_PROJECTION.property).trim()) === HIGH_CONTRAST_PROJECTION.enabled;
 }
