@@ -98,7 +98,7 @@ body[data-active-tab="logs"] .workspace {
   min-height: 100%;
   padding: var(--log-empty-padding);
   color: var(--theme-text-secondary);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--ui-font-family);
   text-align: center;
 }
 
@@ -140,6 +140,7 @@ body[data-active-tab="logs"] .workspace {
 
 .log-message {
   min-width: 0;
+  font-family: var(--ui-selected-font, var(--font-family-monospace)), var(--ui-default-font);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

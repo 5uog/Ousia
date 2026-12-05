@@ -2761,3 +2761,26 @@ test(messages.logText("test.settings.interface-scaling"), () => {
   delete legacy.typography;
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
 });
+
+test(messages.logText("test.settings.interface-font"), () => {
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const values = { ...DEFAULT_INTERFACE, fontFamily: "Inter" };
+  const saved = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: { ...initial.appearance, typography: values }
+  });
+  assertNaturalLog(saved.logs.at(-1).message);
+  const failed = application.confirmInterface({
+    revision: saved.appearanceRevision,
+    values: { ...values, fontFamily: null }
+  });
+  assert.equal(failed.logs.at(-1).message.id, "log.interface.failed");
+  const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+  assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
+  assert.deepEqual(restoreAppearance({
+    ...applied.appearance,
+    typography: { uiScale: UI_SCALE.initial }
+  }).typography, DEFAULT_INTERFACE);
+  assert.equal(isInterfaceValues({ ...values, fontFamily: "\n" }), false);
+});

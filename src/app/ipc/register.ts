@@ -216,6 +216,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("appearance", application.setAppearance);
   bind("appearanceApplied", application.confirmAppearance);
   bind("interfaceApplied", application.confirmInterface);
+  bind("fontDiscoveryFailed", (error) => {
+    application.log({ id: "log.interface.fontDiscovery.failed" }, "warning", translate(application.snapshot().appearance.language, { id: `diagnostic.interface.fontDiscovery.${error}` }), "renderer");
+    return true;
+  });
 
   function validateBackground(data: ArrayBuffer) {
     const source = decodeBackgroundAsset(data);

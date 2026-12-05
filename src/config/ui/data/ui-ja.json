@@ -352,5 +352,10 @@
   "ui.theme.contrast.help": "不透明な表示面と識別しやすい操作状態を優先します。無効化すると保存済みのテーマと背景画像が復元されます。",
   "ui.interface.uiScale": "UIスケーリング",
   "ui.interface.uiScale.help": "メイン画面の表示倍率を百分率で指定します。",
-  "ui.interface.percent": "{value}%"
+  "ui.interface.percent": "{value}%",
+  "ui.interface.fontFamily": "フォントファミリー",
+  "ui.interface.fontFamily.help": "インストール済みのフォントを選択します。未導入のフォント及び欠落文字には既定のフォントを使用します。",
+  "ui.interface.fontDefault": "既定",
+  "ui.interface.fontName": "{value}",
+  "ui.interface.fontRefresh": "再取得"
 }

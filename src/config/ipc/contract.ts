@@ -13,7 +13,7 @@ import type { Appearance, Theme } from "../settings/appearance";
 import type { ThemeTransferCommand } from "../settings/theme-transfer";
 import type { ThemePresetCommand } from "../settings/theme-presets";
 import type { ThemeBackgroundChange, ThemeBackgroundAsset, ThemeBackgroundRead } from "../settings/theme-background";
-import type { InterfaceObservation } from "../settings/interface";
+import type { FontDiscoveryError, InterfaceObservation } from "../settings/interface";
 import type { AppearanceProjection } from "../settings/theme";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
@@ -66,6 +66,7 @@ export type Input = {
   appearance: AppearanceChange;
   appearanceApplied: AppearanceProjection;
   interfaceApplied: InterfaceObservation;
+  fontDiscoveryFailed: FontDiscoveryError;
   themeBackgroundSave: ThemeBackgroundChange;
   themeBackgroundRead: null;
   themeBackgroundUpload: IconUpload;
@@ -103,6 +104,7 @@ export type Output = {
   appearance: Snapshot;
   appearanceApplied: Snapshot;
   interfaceApplied: Snapshot;
+  fontDiscoveryFailed: boolean;
   themeBackgroundSave: Snapshot;
   themeBackgroundRead: ThemeBackgroundAsset | null;
   themeBackgroundUpload: boolean;
@@ -151,6 +153,7 @@ export interface DesktopApi {
   confirmAppearance(value: AppearanceProjection): Promise<Result<Snapshot>>;
   confirmInterface(value: InterfaceObservation): Promise<Result<Snapshot>>;
   projectUiScale(percent: number): number | null;
+  reportFontDiscoveryFailure(error: FontDiscoveryError): Promise<Result<boolean>>;
   saveThemeBackground(value: ThemeBackgroundChange): Promise<Result<Snapshot>>;
   readThemeBackground(): Promise<Result<ThemeBackgroundAsset | null>>;
   uploadThemeBackground(value: IconUpload): Promise<Result<boolean>>;

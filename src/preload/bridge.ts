@@ -32,6 +32,7 @@ const api: DesktopApi = {
   setAppearance: (value) => invoke("appearance", value),
   confirmAppearance: (value) => invoke("appearanceApplied", value),
   confirmInterface: (value) => invoke("interfaceApplied", value),
+  reportFontDiscoveryFailure: (error) => invoke("fontDiscoveryFailed", error),
   projectUiScale: (percent) => {
     if (!isUiScale(percent)) return null;
 

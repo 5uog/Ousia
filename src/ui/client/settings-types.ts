@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { useLocalFonts } from "./local-fonts";
 import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
 import type { DisplayOption } from "../../config/settings/window-geometry";
@@ -20,6 +21,7 @@ import type { IconAsset } from "./icons/preview";
 
 export type SettingsProps = {
   category: SettingsCategory;
+  localFonts: ReturnType<typeof useLocalFonts>;
   storage: StorageSettingsState;
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;

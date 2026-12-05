@@ -106,5 +106,6 @@
   "test.settings.theme-managed-background": ["管理背景画像の永続化及び保存先移動"],
   "test.settings.theme-transfer-validation": ["テーマ移送のスキーマ検証"],
   "test.settings.theme-contrast-layer": ["可逆的な高コントラスト配色"],
-  "test.settings.interface-scaling": ["UIスケーリングの保存と反映確認は独立して成立する。"]
+  "test.settings.interface-scaling": ["UIスケーリングの保存と反映確認は独立して成立する。"],
+  "test.settings.interface-font": ["フォント設定の移行とフォールバックを区別する。"]
 }

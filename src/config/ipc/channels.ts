@@ -14,6 +14,7 @@ export const IPC = Object.freeze({
   appearance: channel("appearance"),
   appearanceApplied: channel("appearance:applied"),
   interfaceApplied: channel("interface:applied"),
+  fontDiscoveryFailed: channel("interface:font-discovery-failed"),
   themeBackgroundSave: channel("theme:background:save"),
   themeBackgroundRead: channel("theme:background:read"),
   themeBackgroundUpload: channel("theme:background:upload"),

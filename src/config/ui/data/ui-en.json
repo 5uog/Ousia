@@ -352,5 +352,10 @@
   "ui.theme.contrast.help": "Prioritises opaque surfaces and legible control states. Disabling this mode restores the saved theme and background.",
   "ui.interface.uiScale": "UI scaling",
   "ui.interface.uiScale.help": "Set the magnification of the main interface in percent.",
-  "ui.interface.percent": "{value}%"
+  "ui.interface.percent": "{value}%",
+  "ui.interface.fontFamily": "Font family",
+  "ui.interface.fontFamily.help": "Choose an installed font family. Missing families and glyphs use the default font stack.",
+  "ui.interface.fontDefault": "Default",
+  "ui.interface.fontName": "{value}",
+  "ui.interface.fontRefresh": "Refresh"
 }

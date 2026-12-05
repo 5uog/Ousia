@@ -57,6 +57,13 @@ export type InterfaceValueReference = {
   params: {
   value: number
 }
+} | {
+  id: "ui.interface.fontName";
+  params: {
+  value: string
+}
+} | {
+  id: "ui.interface.fontDefault"
 };
 
 export type LocalizedParameter = InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
@@ -78,6 +85,9 @@ type VisualParameters = {
 type Parameters = {
   "ui.interface.percent": {
     value: number
+  };
+  "ui.interface.fontName": {
+    value: string
   };
   "log.interface.saved": {
     setting: InterfaceLabelReference;

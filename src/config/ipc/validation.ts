@@ -11,7 +11,7 @@ import { isDesktopSettingChange } from "../settings/desktop";
 import { isThemeTransferCommand } from "../settings/theme-transfer";
 import { isThemePresetCommand } from "../settings/theme-presets";
 import { isThemeBackground, isThemeBackgroundChange } from "../settings/theme-background";
-import { isInterfaceObservation } from "../settings/interface";
+import { FONT_DISCOVERY_ERRORS, isInterfaceObservation } from "../settings/interface";
 import { isAppearanceProjection } from "../settings/theme";
 import { isAppearance } from "../settings/appearance";
 import { DEFAULT_ICON, GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
@@ -51,6 +51,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "themeExport": return isThemeTransferCommand(value.input);
     case "themePreset": return isThemePresetCommand(value.input);
     case "themeBackgroundSave": return isThemeBackgroundChange(value.input);
+    case "fontDiscoveryFailed": return FONT_DISCOVERY_ERRORS.some((error) => error === value.input);
     case "interfaceApplied": return isInterfaceObservation(value.input);
     case "appearanceApplied": return isAppearanceProjection(value.input);
     case "appearance": return exactRecord(value.input, ["expectedRevision", "value"]) && isNonnegativeInteger(value.input.expectedRevision) && isAppearance(value.input.value);

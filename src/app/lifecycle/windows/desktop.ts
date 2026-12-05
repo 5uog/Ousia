@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, BrowserWindow, Menu, screen } from "electron";
+import { app, BrowserWindow, Menu, screen, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
@@ -94,6 +94,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
+  const mayEnumerateFonts = (contents: BrowserWindow["webContents"] | null, permission: string, mainFrame: boolean, requestingUrl?: string) => permission === "local-fonts" && mainFrame && current !== null && !current.isDestroyed() && contents !== null && contents === current.webContents && contents.mainFrame.url === url && (requestingUrl === undefined || requestingUrl === url);
+
+  session.defaultSession.setPermissionCheckHandler((contents, permission, _origin, details) => mayEnumerateFonts(contents, permission, details.isMainFrame, details.requestingUrl));
+  session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => callback(mayEnumerateFonts(contents, permission, details.isMainFrame, details.requestingUrl)));
 
   function quit() {
     if (quitting) return;

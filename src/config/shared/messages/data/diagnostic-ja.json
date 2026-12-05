@@ -237,5 +237,13 @@
   "log.interface.saved": "{setting}を{value}に設定しました。",
   "log.interface.applied": "{setting}を{value}で反映しました。",
   "log.interface.failed": "{setting}を反映できませんでした。",
-  "diagnostic.interface.unavailable": "実効値を確認できませんでした。"
+  "diagnostic.interface.unavailable": "実効値を確認できませんでした。",
+  "log.interface.fontDiscovery.failed": "インストール済みフォントを取得できませんでした。",
+  "diagnostic.interface.fontDiscovery.Error": "フォントの列挙に失敗しました。",
+  "diagnostic.interface.fontDiscovery.NotAllowedError": "フォントへのアクセスが拒否されました。",
+  "diagnostic.interface.fontDiscovery.NotSupportedError": "ローカルフォントの列挙機能を利用できません。",
+  "diagnostic.interface.fontDiscovery.SecurityError": "ローカルフォントへのアクセスに必要なセキュリティ条件が成立しませんでした。",
+  "diagnostic.interface.fontDiscovery.UnknownError": "フォントの列挙で不明なエラーが発生しました。",
+  "diagnostic.interface.fontDiscovery.InvalidStateError": "文書の状態がフォントへのアクセス条件を満たしませんでした。",
+  "diagnostic.interface.fontDiscovery.AbortError": "フォントの列挙が中断されました。"
 }

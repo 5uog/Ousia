@@ -237,5 +237,13 @@
   "log.interface.saved": "Saved {setting} as {value}.",
   "log.interface.applied": "Applied {setting} at {value}.",
   "log.interface.failed": "Could not apply {setting}.",
-  "diagnostic.interface.unavailable": "The effective value could not be confirmed."
+  "diagnostic.interface.unavailable": "The effective value could not be confirmed.",
+  "log.interface.fontDiscovery.failed": "Could not retrieve the installed fonts.",
+  "diagnostic.interface.fontDiscovery.Error": "Font enumeration failed.",
+  "diagnostic.interface.fontDiscovery.NotAllowedError": "Font access was denied.",
+  "diagnostic.interface.fontDiscovery.NotSupportedError": "Local font enumeration is unavailable.",
+  "diagnostic.interface.fontDiscovery.SecurityError": "The local font access security conditions were not met.",
+  "diagnostic.interface.fontDiscovery.UnknownError": "Font enumeration returned an unknown error.",
+  "diagnostic.interface.fontDiscovery.InvalidStateError": "The document was not in a valid state for font access.",
+  "diagnostic.interface.fontDiscovery.AbortError": "Font enumeration was interrupted."
 }

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_INTERFACE, INTERFACE_FIELDS, INTERFACE_LABELS } from "./interface";
+import { DEFAULT_FONT, DEFAULT_INTERFACE, INTERFACE_FIELDS, INTERFACE_LABELS } from "./interface";
 import type { InterfaceField, InterfaceObservation, InterfaceValues } from "./interface";
 import type { InterfaceLabelReference, InterfaceValueReference, LogId, Message } from "../shared/messages/types";
 
@@ -16,6 +16,10 @@ export function interfaceValue(key: InterfaceField, value: InterfaceValues[Inter
     case "uiScale": return {
       id: "ui.interface.percent",
       params: { value: Number(value) }
+    };
+    case "fontFamily": return value === DEFAULT_FONT ? { id: "ui.interface.fontDefault" } : {
+      id: "ui.interface.fontName",
+      params: { value: String(value) }
     };
   }
 }

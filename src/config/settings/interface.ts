@@ -8,22 +8,35 @@ import type { ParameterlessMessageId } from "../shared/messages/types";
 
 export const UI_SCALE = Object.freeze({ minimum: 75, maximum: 200, initial: 100, step: 1 });
 
-export interface InterfaceValues {
-  uiScale: number;
+export const DEFAULT_FONT = "";
+export const FONT_DISCOVERY_ERRORS = ["Error", "NotAllowedError", "NotSupportedError", "SecurityError", "UnknownError", "InvalidStateError", "AbortError"] as const;
+export type FontDiscoveryError = (typeof FONT_DISCOVERY_ERRORS)[number];
+
+export function fontDiscoveryError(value: unknown): FontDiscoveryError {
+  return FONT_DISCOVERY_ERRORS.find((error) => error === value) ?? "Error";
 }
 
-export const INTERFACE_FIELDS = ["uiScale"] as const satisfies readonly (keyof InterfaceValues)[];
+export function isFontFamily(value: unknown): value is string {
+  return typeof value === "string" && value.trim() === value && !/[\p{Cc}\p{Cf}]/u.test(value);
+}
+
+export interface InterfaceValues {
+  uiScale: number;
+  fontFamily: string;
+}
+
+export const INTERFACE_FIELDS = ["uiScale", "fontFamily"] as const satisfies readonly (keyof InterfaceValues)[];
 export type InterfaceField = (typeof INTERFACE_FIELDS)[number];
-export const DEFAULT_INTERFACE: Readonly<InterfaceValues> = Object.freeze({ uiScale: UI_SCALE.initial });
+export const DEFAULT_INTERFACE: Readonly<InterfaceValues> = Object.freeze({ uiScale: UI_SCALE.initial, fontFamily: DEFAULT_FONT });
 export const INTERFACE_LOCATION = { category: "interface", section: "typography" } as const;
-export const INTERFACE_LABELS = { uiScale: "ui.interface.uiScale" } as const satisfies Record<InterfaceField, ParameterlessMessageId>;
+export const INTERFACE_LABELS = { uiScale: "ui.interface.uiScale", fontFamily: "ui.interface.fontFamily" } as const satisfies Record<InterfaceField, ParameterlessMessageId>;
 
 export function isUiScale(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= UI_SCALE.minimum && value <= UI_SCALE.maximum;
 }
 
 export function isInterfaceValues(value: unknown): value is InterfaceValues {
-  return exactRecord(value, INTERFACE_FIELDS) && isUiScale(value.uiScale);
+  return exactRecord(value, INTERFACE_FIELDS) && isUiScale(value.uiScale) && isFontFamily(value.fontFamily);
 }
 
 export function restoreInterface(value: unknown): InterfaceValues | null {
@@ -45,5 +58,5 @@ export type InterfaceObservation = Readonly<{
 export function isInterfaceObservation(value: unknown): value is InterfaceObservation {
   if (!exactRecord(value, ["revision", "values"]) || !isNonnegativeInteger(value.revision) || !exactRecord(value.values, INTERFACE_FIELDS)) return false;
 
-  return value.values.uiScale === null || isUiScale(value.values.uiScale);
+  return (value.values.uiScale === null || isUiScale(value.values.uiScale)) && (value.values.fontFamily === null || isFontFamily(value.values.fontFamily));
 }
