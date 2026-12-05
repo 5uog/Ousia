@@ -2367,7 +2367,7 @@ const { THEME_VISUALS, THEME_VISUAL_KEYS, isThemeVisuals, isThemeVisualValue } =
 const { activeThemeColors, effectiveThemeVisuals, effectiveThemeBackground, sameAppearanceProjection } = load(join(root, "src/config/settings/theme.js"));
 const { BACKGROUND_MODES, decodeBackgroundAsset, encodeBackgroundGif, themeImageDimensions } = load(join(root, "src/config/settings/theme-background.js"));
 const { themeDefinition, isThemePresetLibrary } = load(join(root, "src/config/settings/theme-presets.js"));
-const { THEME_TRANSFER, isThemeTransfer } = load(join(root, "src/config/settings/theme-transfer.js"));
+const { THEME_TRANSFER, isThemeTransfer, themeTransferImage } = load(join(root, "src/config/settings/theme-transfer.js"));
 const { openStorage } = load(join(root, "src/storage/entry.js"));
 
 function observeTheme(snapshot) {
@@ -2580,6 +2580,20 @@ test(messages.logText("test.settings.theme-transfer-validation"), () => {
     definition: { ...value.definition, extra: true }
   }), false);
   assert.equal(isThemeTransfer({ ...value, backgroundPng: "../outside.png" }), false);
+  assert.equal(themeTransferImage(value), null);
+
+  const asset = encodeBackgroundGif(backgroundGifBytes(), 1, false);
+  assert.ok(asset);
+  const gif = { version: THEME_TRANSFER.gifVersion, name: value.name, definition: value.definition, backgroundAsset: Buffer.from(asset).toString("base64") };
+  const imported = JSON.parse(JSON.stringify(gif));
+  assert.ok(isThemeTransfer(imported));
+  const embedded = themeTransferImage(imported);
+  assert.ok(embedded);
+  assert.deepEqual(Uint8Array.from(Buffer.from(embedded, "base64")).buffer, asset);
+  assert.equal(isThemeTransfer({ ...gif, version: THEME_TRANSFER.version }), false);
+  assert.equal(isThemeTransfer({ ...gif, backgroundAsset: "../outside.gif" }), false);
+  assert.equal(isThemeTransfer({ ...gif, backgroundAsset: null }), false);
+  assert.equal(isThemeTransfer({ ...gif, backgroundPng: null }), false);
 });
 
 test(messages.logText("test.settings.theme-contrast-layer"), () => {

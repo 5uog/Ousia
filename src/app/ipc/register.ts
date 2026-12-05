@@ -5,7 +5,7 @@
 
 import { open } from "node:fs/promises";
 import { writeFileSync } from "node:fs";
-import { isThemeTransfer, THEME_TRANSFER, THEME_TRANSFER_MAX_BYTES } from "../../config/settings/theme-transfer";
+import { isThemeTransfer, THEME_TRANSFER, THEME_TRANSFER_MAX_BYTES, themeTransferImage } from "../../config/settings/theme-transfer";
 import type { ThemeTransfer } from "../../config/settings/theme-transfer";
 import { themeDefinition } from "../../config/settings/theme-presets";
 import { themeTransferDifferences } from "./theme-transfer-detail";
@@ -211,7 +211,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   function validateBackground(data: ArrayBuffer) {
     const source = decodeBackgroundAsset(data);
     if (!source) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
-    if (source.mime === GIF_MIME) return;
+    if (source.mime === GIF_MIME) return source;
 
     const dimensions = themeImageDimensions(source.data);
     if (!dimensions) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
@@ -219,6 +219,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const image = nativeImage.createFromBuffer(Buffer.from(data));
     const size = image.getSize();
     if (image.isEmpty() || size.width !== dimensions.width || size.height !== dimensions.height) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+
+    return source;
   }
 
   bind("themeBackgroundSave", ({ expectedRevision, data, backgroundMode, visuals }) => {
@@ -269,13 +271,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (id !== null && !preset) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
     const definition = preset?.definition ?? themeDefinition(appearance);
     const name = preset?.name ?? translate(appearance.language, { id: "ui.theme.preset.current" });
-    const backgroundPng = definition.backgroundImage === null ? null : Buffer.from(storage.appearance.read(definition.backgroundImage)).toString("base64");
-    const transfer: ThemeTransfer = {
-      version: THEME_TRANSFER.version,
+    const background = definition.backgroundImage === null ? null : storage.appearance.read(definition.backgroundImage);
+    const source = background === null ? null : validateBackground(background);
+    const encodedImage = background === null ? null : Buffer.from(background).toString("base64");
+    const portable = {
       name,
-      definition: { ...definition, backgroundImage: null },
-      backgroundPng
+      definition: { ...definition, backgroundImage: null }
     };
+    const transfer: ThemeTransfer = source?.mime === GIF_MIME && encodedImage !== null ? { ...portable, version: THEME_TRANSFER.gifVersion, backgroundAsset: encodedImage } : { ...portable, version: THEME_TRANSFER.version, backgroundPng: encodedImage };
     const data = Buffer.from(JSON.stringify(transfer, null, 2) + "\n", "utf8");
     if (!isThemeTransfer(transfer) || data.byteLength > THEME_TRANSFER_MAX_BYTES) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
     const result = await dialog.showSaveDialog(window, {
@@ -350,12 +353,15 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       });
     }
     if (!isThemeTransfer(raw)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+    const encodedImage = themeTransferImage(raw);
     let data: ArrayBuffer | null = null;
-    if (raw.backgroundPng !== null) {
-      const bytes = Buffer.from(raw.backgroundPng, "base64");
-      if (bytes.toString("base64") !== raw.backgroundPng) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+    if (encodedImage !== null) {
+      const bytes = Buffer.from(encodedImage, "base64");
+      if (bytes.toString("base64") !== encodedImage) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+
       data = Uint8Array.from(bytes).buffer;
-      validateBackground(data);
+      const source = validateBackground(data);
+      if ((raw.version === THEME_TRANSFER.gifVersion) !== (source.mime === GIF_MIME)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
     }
     currentThemeRequest(expectedRevision);
     if (preset) {
@@ -364,7 +370,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         type: "warning",
         title: translate(appearance.language, { id: "ui.theme.transfer.import" }),
         message: translate(appearance.language, { id: "ui.theme.transfer.overwrite" }),
-        detail: themeTransferDifferences(appearance.language, preset.name, raw.name, preset.definition, raw.definition, previousImage !== raw.backgroundPng),
+        detail: themeTransferDifferences(appearance.language, preset.name, raw.name, preset.definition, raw.definition, previousImage !== encodedImage),
         buttons: [translate(appearance.language, { id: "ui.cancel" }), translate(appearance.language, { id: "ui.theme.transfer.replace" })],
         defaultId: RESET_DIALOG.cancel,
         cancelId: RESET_DIALOG.cancel,
