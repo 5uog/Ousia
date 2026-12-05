@@ -8,7 +8,10 @@ import { SETTINGS_CATEGORIES } from "../../config/ui/settings-categories";
 import type { SettingsCategory, SettingsSectionId } from "../../config/ui/settings-categories";
 import type { Message } from "../../config/shared/messages/types";
 
-type SectionLocation = { [C in SettingsCategory]: { category: C; section: SettingsSectionId<C> } }[SettingsCategory];
+type SectionLocation = { [C in SettingsCategory]: {
+  category: C;
+  section: SettingsSectionId<C>
+} }[SettingsCategory];
 
 type Props = SectionLocation & {
   text: (message: Message) => string;

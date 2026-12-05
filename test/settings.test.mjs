@@ -33,7 +33,7 @@ function emit(relative) {
   }
 }
 
-for (const owner of ["config", "event-stream", "storage/database", "storage/settings", "app/settings", "app/startup"]) emit(`src/${owner}`);
+for (const owner of ["config", "event-stream", "storage/database", "storage/settings", "app/startup"]) emit(`src/${owner}`);
 copyFileSync(requirePath(MANIFEST_PATH), join(root, MANIFEST_PATH));
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/settings-categories.js"));
 const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation.js"));
@@ -45,16 +45,21 @@ const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/defini
 const { DEFAULT_ICON } = load(join(root, "src/config/settings/application-icon.js"));
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
-const { createSettingApplication } = load(join(root, "src/app/settings/application.js"));
 const { ApplicationFailure } = load(join(root, "src/config/shared/messages/failure.js"));
 const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 
 const composition = join(root, "src/app/startup/composition.js");
 const compositionRequire = createRequire(composition);
 const exports = {};
-const iconFixture = { createApplicationIcons: () => ({ snapshot: () => DEFAULT_ICON, preview: () => null, image: () => null }) };
+const iconFixture = {
+  createApplicationIcons: () => ({
+  snapshot: () => DEFAULT_ICON,
+  preview: () => null,
+  image: () => null
+})
+};
 compileFunction(readFileSync(composition, "utf8"), ["exports", "require"])(exports, (name) => name === "../icons/state" ? iconFixture : compositionRequire(name));
-const { createApplication } = /** @type {typeof import("../src/app/startup/composition.js")} */ (exports);
+const { createApplication, createSettingApplication } = /** @type {typeof import("../src/app/startup/composition.js")} */ (exports);
 
 const expectedCategories = ["general", "window", "interface", "theme", "application-icon", "splash", "operation", "regional", "notifications", "privacy", "performance", "storage", "backup", "logs", "updates", "debug"];
 const invalidCategory = "unknown-category";
@@ -68,7 +73,10 @@ test("canonical hierarchy and navigation validation", () => {
   for (const category of SETTINGS_CATEGORIES) {
     assert.equal(new Set(category.sections.map(({ id }) => id)).size, category.sections.length);
     assert.ok(isNavigationIntent({ page: "settings", category: category.id }));
-    assert.ok(isRequest("navigate", { version: CONTRACT_VERSION, input: { page: "settings", category: category.id } }));
+    assert.ok(isRequest("navigate", {
+      version: CONTRACT_VERSION,
+      input: { page: "settings", category: category.id }
+    }));
     for (const language of ["en", "ja"]) {
       assert.notEqual(translate(language, { id: category.label }), translate(language, { id: "ui.unknown" }));
       for (const section of category.sections) assert.notEqual(translate(language, { id: section.label }), translate(language, { id: "ui.unknown" }));
@@ -77,9 +85,18 @@ test("canonical hierarchy and navigation validation", () => {
   assert.equal(isNavigationIntent({ page: "settings", category: invalidCategory }), false);
   assert.equal(isNavigationIntent({ page: "jobs", category: DEFAULT_SETTINGS_CATEGORY }), false);
   assert.equal(isNavigationIntent({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, target: "unknown" }), false);
-  assert.equal(isRequest("settingsMenu", { version: CONTRACT_VERSION, input: { x: Infinity, y: 0 } }), false);
-  assert.equal(isRequest("settingsMenu", { version: CONTRACT_VERSION, input: { x: -1, y: 0 } }), false);
-  assert.equal(isRequest("settingsMenu", { version: CONTRACT_VERSION, input: { x: 0, y: 0 } }), true);
+  assert.equal(isRequest("settingsMenu", {
+    version: CONTRACT_VERSION,
+    input: { x: Infinity, y: 0 }
+  }), false);
+  assert.equal(isRequest("settingsMenu", {
+    version: CONTRACT_VERSION,
+    input: { x: -1, y: 0 }
+  }), false);
+  assert.equal(isRequest("settingsMenu", {
+    version: CONTRACT_VERSION,
+    input: { x: 0, y: 0 }
+  }), true);
   const expectedSearch = ["jobs", "general", "theme", "window", "splash", "splash", "splash", "application-icon", "storage", "general", "logs"];
   assert.deepEqual(SEARCH_TARGETS.map((target) => target.category ?? target.page), expectedSearch);
 });
@@ -136,7 +153,19 @@ const validate = (value) => typeof value === "boolean";
 /** @param {unknown} value @returns {import("../src/config/settings/definition.js").RestoredValue<boolean>} */
 const restore = (value) => typeof value === "boolean" ? { ok: true, value } : { ok: false };
 /** @type {import("../src/config/settings/definition.js").SettingDefinition<boolean>} */
-const definition = { key: fixtureKey, defaultValue: false, validate, restore, version: fixtureSchema, location: { category: "window", section: "display" }, timing: "immediate", earlyStartup: false, importable: true, resettable: true, migrate: (_version, value) => restore(value) };
+const definition = {
+  key: fixtureKey,
+  defaultValue: false,
+  validate,
+  restore,
+  version: fixtureSchema,
+  location: { category: "window", section: "display" },
+  timing: "immediate",
+  earlyStartup: false,
+  importable: true,
+  resettable: true,
+  migrate: (_version, value) => restore(value)
+};
 
 test("SQLite legacy restore, versioned write, conflict, failed write and reopening", () => {
   const path = join(root, "settings.sqlite3");
@@ -176,7 +205,13 @@ test("application distinguishes accepted persisted values from effective values 
     assert.deepEqual(applied.application, { stored: true, timing: "immediate", status: "applied", effective: true });
     fail = true;
     const failed = await service.update(applied.record.revision, false);
-    assert.deepEqual(failed.application, { stored: false, timing: "immediate", status: "failed", effective: true, error: { id: "error.request.failed" } });
+    assert.deepEqual(failed.application, {
+      stored: false,
+      timing: "immediate",
+      status: "failed",
+      effective: true,
+      error: { id: "error.request.failed" }
+    });
     const deferred = createSettingApplication(settings, { ...definition, timing: "next-startup" }, () => effective, () => assert.fail());
     const pending = await deferred.update(failed.record.revision, false);
     assert.deepEqual(pending.application, { stored: false, timing: "next-startup", status: "pending", effective: true });

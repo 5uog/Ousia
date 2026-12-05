@@ -6,7 +6,7 @@
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { ContextualHelp } from "../../components/contextual-help";
 import { SettingsSection } from "../../components/settings-section";
-import type { SettingsProps } from "./types";
+import type { SettingsProps } from "../../client/settings-types";
 
 function FileStorageSettings({ text, busy, storage }: Pick<SettingsProps, "text" | "busy" | "storage">) {
   const { root, changing, error, relocate } = storage;

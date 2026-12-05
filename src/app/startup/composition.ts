@@ -128,3 +128,5 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 }
 
 export type Application = ReturnType<typeof createApplication>;
+
+export { createSettingApplication } from "./setting-application";

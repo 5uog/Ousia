@@ -8,7 +8,7 @@ import { UI_TARGETS } from "../../../config/ui/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
-import type { SettingsProps } from "./types";
+import type { SettingsProps } from "../../client/settings-types";
 
 export function ThemeSettings({ appearance, text, change, busy }: Pick<SettingsProps, "appearance" | "text" | "change" | "busy">) {
   return (<>

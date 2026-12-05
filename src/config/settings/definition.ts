@@ -9,10 +9,18 @@ import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 
 export const INITIAL_SETTING_REVISION = 0;
 
-export type SettingLocation = { [C in SettingsCategory]: Readonly<{ category: C; section: SettingsSectionId<C> }> }[SettingsCategory];
+export type SettingLocation = { [C in SettingsCategory]: Readonly<{
+  category: C;
+  section: SettingsSectionId<C>
+}> }[SettingsCategory];
 export type ApplicationTiming = "immediate" | "next-startup" | "next-calculation";
 
-export type RestoredValue<T> = Readonly<{ ok: true; value: T }> | Readonly<{ ok: false }>;
+export type RestoredValue<T> = Readonly<{
+  ok: true;
+  value: T
+}> | Readonly<{
+  ok: false
+}>;
 
 export type SettingCodec<T> = Readonly<{
   key: string;
@@ -31,11 +39,25 @@ export type SettingDefinition<T> = SettingCodec<T> & Readonly<{
   migrate: (version: number, value: unknown) => RestoredValue<T>
 }>;
 
-export type StoredSetting<T> = Readonly<{ version: number; revision: number; value: T }>;
+export type StoredSetting<T> = Readonly<{
+  version: number;
+  revision: number;
+  value: T
+}>;
 export type SettingApplication<T> = Readonly<{
   stored: T;
   timing: ApplicationTiming
-}> & (Readonly<{ status: "applied"; effective: T }> | Readonly<{ status: "pending"; effective: T | null }> | Readonly<{ status: "failed"; effective: T | null; error: Message<ErrorId> }>);
+}> & (Readonly<{
+  status: "applied";
+  effective: T
+}> | Readonly<{
+  status: "pending";
+  effective: T | null
+}> | Readonly<{
+  status: "failed";
+  effective: T | null;
+  error: Message<ErrorId>
+}>);
 
 export function restoreSetting<T>(definition: SettingDefinition<T>, raw: unknown): StoredSetting<T> | null {
   if (raw === undefined) return { version: definition.version, revision: INITIAL_SETTING_REVISION, value: definition.defaultValue };

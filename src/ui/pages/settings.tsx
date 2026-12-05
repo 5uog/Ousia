@@ -10,7 +10,7 @@ import { WindowSettings } from "./settings/window";
 import { ThemeSettings } from "./settings/theme";
 import { SplashSettings } from "./settings/splash";
 import { StorageSettings } from "./settings/storage";
-import type { SettingsProps } from "./settings/types";
+import type { SettingsProps } from "../client/settings-types";
 
 function CategoryContent(props: SettingsProps) {
   switch (props.category) {

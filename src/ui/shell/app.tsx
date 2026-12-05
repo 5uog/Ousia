@@ -33,7 +33,12 @@ export function App() {
   const { snapshot } = state;
   const ready = snapshot !== null;
 
-  const [target, setTarget] = useState<{ id: string; revision: number; page: Snapshot["page"]; category: Snapshot["settingsCategory"] } | null>(null);
+  const [target, setTarget] = useState<{
+    id: string;
+    revision: number;
+    page: Snapshot["page"];
+    category: Snapshot["settingsCategory"]
+  } | null>(null);
   const navigationRequest = useRef(0);
   const [changing, setBusy] = useState(false);
   const storage = useStorageSettings();

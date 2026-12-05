@@ -42,7 +42,10 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed">;
 
-export type SettingsMenuAnchor = Readonly<{ x: number; y: number }>;
+export type SettingsMenuAnchor = Readonly<{
+  x: number;
+  y: number
+}>;
 
 export type Input = {
   settingsMenu: SettingsMenuAnchor;

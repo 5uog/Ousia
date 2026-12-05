@@ -9,7 +9,7 @@ import { ContextualHelp } from "../../components/contextual-help";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
-import type { SettingsProps } from "./types";
+import type { SettingsProps } from "../../client/settings-types";
 
 export function SplashSettings({ appearance, icon, iconPreview, text, change, busy }: Pick<SettingsProps, "appearance" | "icon" | "iconPreview" | "text" | "change" | "busy">) {
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;

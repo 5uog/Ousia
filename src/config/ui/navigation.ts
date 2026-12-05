@@ -46,7 +46,10 @@ export function isPage(value: unknown): value is Page {
   return PAGES.some(({ id }) => value === id);
 }
 
-export type NavigationIntent = Page | Readonly<{ page: "settings"; category: SettingsCategory }>;
+export type NavigationIntent = Page | Readonly<{
+  page: "settings";
+  category: SettingsCategory
+}>;
 
 export function isNavigationIntent(value: unknown): value is NavigationIntent {
   return isPage(value) || (exactRecord(value, ["page", "category"]) && value.page === "settings" && isSettingsCategory(value.category));

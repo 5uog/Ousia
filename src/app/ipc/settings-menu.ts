@@ -40,10 +40,15 @@ export function createSettingsMenu(window: BrowserWindow, application: Applicati
     active = menu;
     return new Promise((resolve, reject) => {
       try {
-        menu.popup({ window, x, y, callback: () => {
+        menu.popup({
+          window,
+          x,
+          y,
+          callback: () => {
           if (active === menu) active = null;
           resolve(selected);
-        } });
+        }
+        });
       } catch (error) {
         active = null;
         reject(error);

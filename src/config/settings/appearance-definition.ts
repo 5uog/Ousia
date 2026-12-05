@@ -20,12 +20,36 @@ export const APPEARANCE_STORAGE: SettingCodec<Appearance> = Object.freeze({
 });
 
 export const APPEARANCE_SETTINGS = {
-  language: { location: { category: "general", section: "language" }, timing: "immediate" },
-  theme: { location: { category: "theme", section: "management" }, timing: "immediate" },
-  showTaskbar: { location: { category: "window", section: "display" }, timing: "immediate" },
-  showSplash: { location: { category: "splash", section: "basic" }, timing: "next-startup" },
-  splashMinimumSeconds: { location: { category: "splash", section: "basic" }, timing: "next-startup" },
-  playSplashGif: { location: { category: "splash", section: "gif" }, timing: "next-startup" }
-} as const satisfies Record<keyof Appearance, Readonly<{ location: SettingLocation; timing: ApplicationTiming }>>;
+  language: {
+    location: { category: "general", section: "language" },
+    timing: "immediate"
+  },
+  theme: {
+    location: { category: "theme", section: "management" },
+    timing: "immediate"
+  },
+  showTaskbar: {
+    location: { category: "window", section: "display" },
+    timing: "immediate"
+  },
+  showSplash: {
+    location: { category: "splash", section: "basic" },
+    timing: "next-startup"
+  },
+  splashMinimumSeconds: {
+    location: { category: "splash", section: "basic" },
+    timing: "next-startup"
+  },
+  playSplashGif: {
+    location: { category: "splash", section: "gif" },
+    timing: "next-startup"
+  }
+} as const satisfies Record<keyof Appearance, Readonly<{
+  location: SettingLocation;
+  timing: ApplicationTiming
+}>>;
 
-export type AppearanceChange = Readonly<{ expectedRevision: number; value: Appearance }>;
+export type AppearanceChange = Readonly<{
+  expectedRevision: number;
+  value: Appearance
+}>;

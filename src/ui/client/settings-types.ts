@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { StorageSettingsState } from "../../client/storage-settings";
-import type { MaintenanceState } from "../../client/maintenance";
-import type { Appearance } from "../../../config/settings/appearance";
-import type { SettingsCategory } from "../../../config/ui/settings-categories";
-import type { Message } from "../../../config/shared/messages/types";
-import type { ApplicationIconState, IconCommand } from "../../../config/settings/application-icon";
-import type { IconAsset } from "../../client/icons/preview";
+import type { StorageSettingsState } from "./storage-settings";
+import type { MaintenanceState } from "./maintenance";
+import type { Appearance } from "../../config/settings/appearance";
+import type { SettingsCategory } from "../../config/ui/settings-categories";
+import type { Message } from "../../config/shared/messages/types";
+import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icon";
+import type { IconAsset } from "./icons/preview";
 
 export type SettingsProps = {
   category: SettingsCategory;
