@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_TARGET, DEFAULT_EXPORT_OPTIONS, EXPORT_TARGETS, EXPORT_FORMATS, EXPORT_LANGUAGES } from "../config/options.mjs";
+import { DEFAULT_TARGET, DEFAULT_EXPORT_OPTIONS, EXPORT_TARGETS, EXPORT_FORMATS, EXPORT_LANGUAGES, EXPORT_OPTION } from "../config/options.mjs";
 import languageConfig from "../../messages/config/language.cjs";
 import { parseExcludeRules } from "./exclusions.mjs";
 import { exportIssue } from "./help.mjs";
@@ -73,56 +73,56 @@ export function parseExportArgs(argv = []) {
       continue;
     }
 
-    if (arg === "--help" || arg === "-h") {
+    if (arg === EXPORT_OPTION.help || arg === EXPORT_OPTION.helpShort) {
       parsed.help = true;
       continue;
     }
 
-    if (arg === "--target" || arg.startsWith("--target=")) {
-      const result = readInlineOrNextValue(argv, index, "--target", parsed);
-      setTarget(result.value, "--target");
+    if (arg === EXPORT_OPTION.target || arg.startsWith(`${EXPORT_OPTION.target}=`)) {
+      const result = readInlineOrNextValue(argv, index, EXPORT_OPTION.target, parsed);
+      setTarget(result.value, EXPORT_OPTION.target);
       index = result.nextIndex;
       continue;
     }
 
-    if (arg === "--exclude" || arg.startsWith("--exclude=")) {
-      const result = readInlineOrNextValue(argv, index, "--exclude", parsed);
+    if (arg === EXPORT_OPTION.exclude || arg.startsWith(`${EXPORT_OPTION.exclude}=`)) {
+      const result = readInlineOrNextValue(argv, index, EXPORT_OPTION.exclude, parsed);
       if (result.value) parsed.exclude.push(result.value);
       index = result.nextIndex;
       continue;
     }
 
-    if (arg === "--format" || arg.startsWith("--format=")) {
-      const result = readInlineOrNextValue(argv, index, "--format", parsed);
+    if (arg === EXPORT_OPTION.format || arg.startsWith(`${EXPORT_OPTION.format}=`)) {
+      const result = readInlineOrNextValue(argv, index, EXPORT_OPTION.format, parsed);
       parsed.format = result.value;
       index = result.nextIndex;
       continue;
     }
 
-    if (arg === "--output" || arg.startsWith("--output=")) {
-      const result = readInlineOrNextValue(argv, index, "--output", parsed);
+    if (arg === EXPORT_OPTION.output || arg.startsWith(`${EXPORT_OPTION.output}=`)) {
+      const result = readInlineOrNextValue(argv, index, EXPORT_OPTION.output, parsed);
       parsed.output = result.value;
       index = result.nextIndex;
       continue;
     }
 
-    if (arg === "--overwrite") {
+    if (arg === EXPORT_OPTION.overwrite) {
       parsed.overwrite = true;
       continue;
     }
 
-    if (arg === "--include-hidden") {
+    if (arg === EXPORT_OPTION.includeHidden) {
       parsed.includeHidden = true;
       continue;
     }
 
-    if (arg === "--fail-on-unreadable") {
+    if (arg === EXPORT_OPTION.failOnUnreadable) {
       parsed.failOnUnreadable = true;
       continue;
     }
 
-    if (arg === "--max-bytes" || arg.startsWith("--max-bytes=")) {
-      const result = readInlineOrNextValue(argv, index, "--max-bytes", parsed);
+    if (arg === EXPORT_OPTION.maxBytes || arg.startsWith(`${EXPORT_OPTION.maxBytes}=`)) {
+      const result = readInlineOrNextValue(argv, index, EXPORT_OPTION.maxBytes, parsed);
       parsed.maxBytes = result.value;
       index = result.nextIndex;
       continue;

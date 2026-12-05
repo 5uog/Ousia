@@ -30,3 +30,5 @@ export const EXPORT_EXCLUDE_KINDS = Object.freeze(["folder", "ext", "file"]);
 export const DEFAULT_EXPORT_OPTIONS = Object.freeze({ format: EXPORT_FORMAT.both, language: languageConfig.DEFAULT_LANGUAGE, maxBytes: "unlimited" });
 
 export const EXPORT_LAYOUT = Object.freeze({ targetLabelWidth: 8, minimumFenceLength: 3 });
+
+export const EXPORT_OPTION = Object.freeze({ help: "--help", helpShort: "-h", target: "--target", exclude: "--exclude", format: "--format", output: "--output", overwrite: "--overwrite", includeHidden: "--include-hidden", failOnUnreadable: "--fail-on-unreadable", maxBytes: "--max-bytes" });
