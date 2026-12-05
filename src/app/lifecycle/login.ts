@@ -4,7 +4,8 @@
  */
 
 import { app } from "electron";
-import { isAbsolute, resolve } from "node:path";
+import { isAbsolute, win32 } from "node:path";
+import { env, platform } from "node:process";
 import { existsSync } from "node:fs";
 import { DESKTOP_PLATFORMS } from "../../config/app/platform";
 import { LOGIN_ENTRY } from "../../config/app/login";
@@ -13,16 +14,21 @@ import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { createLinuxLogin } from "./linux-login";
 
 export function createLoginRegistration() {
-  const windows = process.platform === DESKTOP_PLATFORMS.windows;
-  const mac = process.platform === DESKTOP_PLATFORMS.mac;
-  const linux = process.platform === DESKTOP_PLATFORMS.linux;
-  const image = process.env[LOGIN_ENTRY.appImageEnvironment];
+  const windows = platform === DESKTOP_PLATFORMS.windows;
+  const mac = platform === DESKTOP_PLATFORMS.mac;
+  const linux = platform === DESKTOP_PLATFORMS.linux;
+
+  const image = env[LOGIN_ENTRY.appImageEnvironment];
   const executable = linux && image ? image : app.getPath("exe");
-  const options = { path: executable, args: [] as string[] };
-  const linuxEntry = linux ? createLinuxLogin(app.getPath("home"), process.env[LOGIN_ENTRY.configEnvironment], executable, process.env[LOGIN_ENTRY.configDirectoriesEnvironment]) : null;
+  // Electron accepts quoted Windows paths for both registration and lookup.
+  const options = { path: windows ? `"${executable}"` : executable, args: [] as string[] };
+  const normalizedExecutable = windows ? win32.normalize(executable).toLowerCase() : null;
+  const normalizedName = PRODUCT.appId.toLowerCase();
+  const linuxEntry = linux ? createLinuxLogin(app.getPath("home"), env[LOGIN_ENTRY.configEnvironment], executable, env[LOGIN_ENTRY.configDirectoriesEnvironment]) : null;
 
   function available() {
-    return app.isPackaged && (windows || mac || linux) && isAbsolute(executable) && existsSync(executable) && !/[\r\n]/u.test(executable) && !executable.includes("\0");
+    const absolute = windows ? win32.isAbsolute(executable) : isAbsolute(executable);
+    return app.isPackaged && (windows || mac || linux) && absolute && existsSync(executable) && !/[\r\n]/u.test(executable) && !executable.includes("\0") && (!windows || !executable.includes('"'));
   }
 
   function read(): boolean | null {
@@ -30,7 +36,11 @@ export function createLoginRegistration() {
     if (linuxEntry) return linuxEntry.read();
 
     const result = app.getLoginItemSettings(windows ? options : undefined);
-    if (windows) return result.openAtLogin && result.executableWillLaunchAtLogin && result.launchItems.some((item) => item.name === PRODUCT.appId && item.scope === "user" && item.enabled && item.args.length === 0);
+
+    if (windows) {
+      return result.launchItems.some((item) => item.name.toLowerCase() === normalizedName && item.scope === "user" && item.enabled && item.args.length === 0 && win32.normalize(item.path).toLowerCase() === normalizedExecutable);
+    }
+
     if (mac && result.status === "requires-approval") return false;
     return result.openAtLogin;
   }
@@ -46,11 +56,8 @@ export function createLoginRegistration() {
   function reconcile(enabled: boolean) {
     if (!available()) return null;
     if (linuxEntry) return linuxEntry.reconcile(enabled);
-    if (windows && enabled && read() !== true) {
-      const owned = app.getLoginItemSettings(options).launchItems.find((item) => item.name === PRODUCT.appId && item.scope === "user" && item.enabled && item.args.length === 0);
-      if (owned && resolve(owned.path).toLowerCase() !== resolve(executable).toLowerCase()) return write(true);
-    }
 
+    // Native queries return entries for the requested executable only. Do not override OS approval on startup.
     return read();
   }
 

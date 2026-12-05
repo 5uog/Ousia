@@ -248,6 +248,8 @@ const { WINDOW, TOPMOST_CONFIRMATION } = load(join(root, "src/config/app/window.
 const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/topmost.js"));
 const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js"));
 const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/login.js"));
+const { PRODUCT } = load(join(root, "src/config/app/paths.js"));
+const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/platform.js"));
 const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/startup-state.js"));
 
 test("desktop preferences persist independently and reject stale or invalid changes", async () => {
@@ -413,6 +415,93 @@ function injected(relative, substitutions) {
   compileFunction(readFileSync(filename, "utf8"), ["exports", "require"])(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name));
   return /** @type {ReturnType<typeof load>} */ (moduleExports);
 }
+
+test("Windows login registration verifies a quoted executable path and preserves operating-system approval", () => {
+  const executable = `C:\\Program Files\\${PRODUCT.name}\\${PRODUCT.name}.exe`;
+  const quoted = `"${executable}"`;
+  const entry = {
+    name: PRODUCT.appId,
+    path: executable,
+    scope: "user",
+    args: [],
+    enabled: true
+  };
+  let items = [];
+  let writes = 0;
+  let packaged = true;
+  const app = {
+    get isPackaged() {
+      return packaged;
+    },
+    getPath: () => executable,
+    getLoginItemSettings(options) {
+      assert.equal(options.path, quoted);
+      assert.deepEqual(options.args, []);
+      return { openAtLogin: false, executableWillLaunchAtLogin: items.some((item) => item.enabled), launchItems: items };
+    },
+    setLoginItemSettings(options) {
+      assert.equal(options.path, quoted);
+      assert.equal(options.name, PRODUCT.appId);
+      assert.deepEqual(options.args, []);
+
+      writes += 1;
+      items = options.openAtLogin ? [
+        { ...entry }
+      ] : [];
+    }
+  };
+  const { createLoginRegistration } = injected("src/app/lifecycle/login.js", {
+    electron: { app },
+    "node:process": {
+      platform: DESKTOP_PLATFORMS.windows,
+      env: {}
+    },
+    "node:fs": {
+      existsSync: (path) => path === executable
+    }
+  });
+  const login = createLoginRegistration();
+
+  assert.equal(login.available(), true);
+  assert.equal(login.read(), false);
+  assert.equal(login.write(true), true);
+  assert.equal(login.reconcile(true), true);
+  items = [
+    { ...entry, name: entry.name.toUpperCase(), path: executable.toUpperCase() }
+  ];
+  assert.equal(login.read(), true);
+
+  items = [
+    { ...entry, enabled: false }
+  ];
+  assert.equal(login.reconcile(true), false);
+  assert.equal(writes, 1);
+
+  for (const unrelated of [
+    { ...entry, scope: "machine" },
+    { ...entry, name: "other-entry" },
+    {
+      ...entry,
+      args: ["--other-mode"]
+    },
+    { ...entry, path: `C:\\Other\\${PRODUCT.name}.exe` }
+  ]) {
+    items = [unrelated];
+    assert.equal(login.read(), false);
+  }
+
+  items = [
+    { ...entry }
+  ];
+  assert.equal(login.write(false), false);
+  assert.equal(writes, 2);
+
+  packaged = false;
+  assert.equal(login.available(), false);
+  assert.equal(login.read(), null);
+  assert.throws(() => login.write(true), errorId("error.desktop.unsupported"));
+  assert.equal(writes, 2);
+});
 
 test("tray controller disposes subscriptions and supports recreation and localized menus", () => {
   /** @type {TrayFixture[]} */
