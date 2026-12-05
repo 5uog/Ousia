@@ -7,26 +7,10 @@ import "../../../messages/src/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
+import { K, listOwners, expressionOwners, opening, blockOwners, collectionKinds, compositeKinds, tightLeft, tightRight } from "../../config/javascript-format.mjs";
 import { collectFiles, relativeToProject } from "../../src/files.mjs";
 import { SOURCE_ROOTS } from "../../config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
-
-const K = ts.SyntaxKind;
-const listOwners = new Set([K.ArrayLiteralExpression, K.ArrayBindingPattern, K.ObjectLiteralExpression, K.ObjectBindingPattern, K.NamedImports, K.NamedExports, K.CallExpression, K.NewExpression, K.FunctionDeclaration, K.FunctionExpression, K.ArrowFunction, K.MethodDeclaration, K.MethodSignature, K.Constructor, K.GetAccessor, K.SetAccessor, K.FunctionType, K.ConstructorType, K.CallSignature, K.ConstructSignature, K.TypeReference, K.TupleType, K.TypeAliasDeclaration, K.InterfaceDeclaration, K.ClassDeclaration, K.ClassExpression]);
-const expressionOwners = new Set([K.ParenthesizedExpression, K.BinaryExpression, K.ConditionalExpression, K.PropertyAccessExpression, K.ElementAccessExpression, K.AsExpression, K.SatisfiesExpression, K.UnionType, K.IntersectionType, K.VariableDeclaration, K.ArrowFunction, K.ImportDeclaration, K.ExportDeclaration, K.JsxExpression]);
-
-const opening = new Map([
-  [K.OpenParenToken, K.CloseParenToken],
-  [K.OpenBracketToken, K.CloseBracketToken],
-  [K.OpenBraceToken, K.CloseBraceToken],
-  [K.LessThanToken, K.GreaterThanToken]
-]);
-
-const blockOwners = new Set([K.Block, K.ModuleBlock, K.ClassDeclaration, K.ClassExpression, K.InterfaceDeclaration, K.TypeLiteral, K.EnumDeclaration, K.CaseBlock]);
-const collectionKinds = new Set([K.ArrayLiteralExpression, K.ObjectLiteralExpression, K.ArrayBindingPattern, K.ObjectBindingPattern]);
-const compositeKinds = new Set([...collectionKinds, K.FunctionExpression, K.ArrowFunction, K.ClassExpression, K.MethodDeclaration, K.GetAccessor, K.SetAccessor]);
-const tightLeft = new Set([K.OpenParenToken, K.OpenBracketToken, K.DotToken, K.QuestionDotToken, K.LessThanToken]);
-const tightRight = new Set([K.CloseParenToken, K.CloseBracketToken, K.CommaToken, K.SemicolonToken, K.DotToken, K.QuestionDotToken, K.GreaterThanToken]);
 
 function parse(file, text) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);

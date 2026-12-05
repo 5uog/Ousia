@@ -8,10 +8,10 @@ import "../../../messages/src/cli-language.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { TextDecoder } from "node:util";
 import { collectFiles, relativeToProject } from "../../src/files.mjs";
+import { tokenPattern } from "../../config/json-format.mjs";
 import { LOCK_PATH } from "../../config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
-const tokenPattern = /"(?:[^"\\]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{},:]|\[|\]|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|[\t\r\n ]+/gyu;
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 function tokenize(text) {

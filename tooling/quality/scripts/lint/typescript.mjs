@@ -13,10 +13,10 @@ import { run, runChecks } from "../../../repository/src/process.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { SOURCE_PATTERN } from "../../config/policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
-import { SOURCE_ROOTS, TYPESCRIPT_PROJECTS } from "../../../repository/config/paths.mjs";
+import { SOURCE_ROOTS, TYPESCRIPT_COMPILER, TYPESCRIPT_PROJECTS } from "../../../repository/config/paths.mjs";
 
 const covered = new Set();
-const compiler = requirePath("node_modules/typescript/bin/tsc");
+const compiler = requirePath(TYPESCRIPT_COMPILER);
 
 function verifyCoverage() {
   const files = collectFiles([...SOURCE_ROOTS], (file) => SOURCE_PATTERN.test(file));
