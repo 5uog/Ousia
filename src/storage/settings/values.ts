@@ -54,6 +54,7 @@ export function createSettings(database: DatabaseSync) {
     },
     writeTyped<T>(definition: SettingCodec<T>, value: T): void {
       if (!definition.validate(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
+
       write(definition.key, value);
     },
     readVersioned,
@@ -88,6 +89,7 @@ export function createSettings(database: DatabaseSync) {
         transaction(database, () => {
           writeValue(key, value);
           database.prepare(queries.deleteReferences).run(key);
+
           for (const [role, file] of references) database.prepare(queries.writeReference).run(key, role, file);
         });
       } catch (error) {

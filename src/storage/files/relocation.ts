@@ -18,11 +18,13 @@ function inside(root: string, path: string): boolean {
 export function relocateFiles(files: Catalog, root: string, selectedParent: string, activate: (destination: string) => void): string {
   let candidate: string | undefined;
   let activationStarted = false;
+
   try {
     // All catalogue operations are synchronous and owned by the main process. No writer can interleave here.
     files.recover();
     const parent = directory(selectedParent, false);
     if (inside(root, parent)) invalidFile(parent);
+
     const records = files.list();
     const required = records.reduce((sum, file) => sum + BigInt(file.size_bytes), 0n);
 
@@ -30,6 +32,7 @@ export function relocateFiles(files: Catalog, root: string, selectedParent: stri
     candidate = mkdtempSync(join(parent, STORAGE_PATHS.relocationPrefix));
     const destination = layout(candidate, true);
     for (const file of records) verifiedCopy(join(root, file.relative_path), join(destination, file.relative_path), file);
+
     flushDirectory(join(destination, STORAGE_PATHS.objects));
     flushDirectory(destination);
     flushDirectory(parent);

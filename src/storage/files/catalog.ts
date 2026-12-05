@@ -104,12 +104,14 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
 
   function commit(input: FileInput): FileRecord {
     if (!input.kind || !input.origin) invalidFile();
+
     const base = root();
     const id = randomUUID();
     const relative_path = objectPath(id);
     const temporary_path = stagingPath(id);
     const temporary = join(base, temporary_path);
     if ("sourcePath" in input && !isAbsolute(input.sourcePath)) invalidFile(input.sourcePath);
+
     const fingerprint = "data" in input ? { size: input.data.byteLength, sha256: hashBytes(input.data) } : hashFile(input.sourcePath);
     const { size: size_bytes, sha256 } = fingerprint;
     const existing = database.prepare(queries.findCommittedFile).get(input.kind, input.origin, size_bytes, sha256);
@@ -121,10 +123,12 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
 
     const created_at = new Date().toISOString();
     const file: PendingFile = { id, kind: input.kind, relative_path, size_bytes, sha256, origin: input.origin, created_at, state: "prepared", temporary_path, stage: "prepared" };
+
     try {
       checkCapacity(base, BigInt(size_bytes));
       if ("data" in input) writeFileSync(temporary, input.data, { flag: "wx", flush: true });
       else verifiedCopy(input.sourcePath, temporary, file);
+
       verify(temporary, file);
       flushDirectory(join(base, STORAGE_PATHS.staging));
       transaction(database, () => {

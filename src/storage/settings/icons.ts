@@ -71,6 +71,7 @@ export function createIconSettings(settings: Settings, files: Catalog) {
     const bytes = readFile(references, ICON_FILES.gifRole, ICON_FILES.gifKind);
     const metadata = inspectGif(bytes);
     if (!metadata || animation.frame >= metadata.frameCount) invalid();
+
     const data = Uint8Array.from(bytes).buffer;
 
     return {
@@ -85,10 +86,12 @@ export function createIconSettings(settings: Settings, files: Catalog) {
 
   function save({ state, preview }: IconSnapshot): void {
     if (!isIconState(state) || (preview ? preview.revision !== state.customRevision : state.customRevision !== DEFAULT_ICON.customRevision)) invalid();
+
     const references = new Map<string, string>();
     let animation: IconAnimationSettings | null = null;
     if (preview) {
       if (!isPngDataUrl(preview.pngDataUrl)) invalid();
+
       const png = Buffer.from(preview.pngDataUrl.slice(PNG_DATA_URL_PREFIX.length), "base64");
       references.set(ICON_FILES.pngRole, files.commit({ kind: ICON_FILES.pngKind, origin: ICON_FILES.origin, data: png }).id);
 

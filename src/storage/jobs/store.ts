@@ -77,6 +77,7 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
   function commitResult(id: string, result: CalculationResult): JobRecord {
     const job = get(id);
     if (job.state !== "running" || job.manifest.outputRoot !== root()) invalidJob();
+
     const artifact: JobArtifact = { manifest: job.manifest, result };
     if (!isJobArtifact(artifact)) throw new ApplicationFailure({ id: "error.job.output" });
 
@@ -95,9 +96,11 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
     transaction(database, () => {
       const job = get(id);
       if (isActiveJob(job.state)) invalidJob();
+
       const records = database.prepare(queries.allJobFiles).all(JOB_ARTIFACT.kind, id).map(recordOf);
       if (job.artifact && !records.some((file) => file.id === job.artifact?.id)) invalidJob();
       if (Number(database.prepare(queries.deleteJob).run(id).changes) !== 1) invalidJob();
+
       for (const file of records) files.scheduleDeletion(file);
     });
     files.recoverDeletions();

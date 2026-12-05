@@ -34,6 +34,7 @@ export function directory(path: string, create: boolean): string {
 
 export function layout(root: string, create: boolean): string {
   const resolved = directory(root, create);
+
   for (const child of [STORAGE_PATHS.objects, STORAGE_PATHS.staging]) {
     const path = join(resolved, child);
     directory(path, create);
@@ -51,10 +52,12 @@ export function hashFile(path: string): {
   sha256: string
 } {
   if (!lstatSync(path).isFile()) invalidFile(path);
+
   const hash = createHash(STORAGE_DIGEST.algorithm);
   const buffer = Buffer.allocUnsafe(STORAGE_PATHS.hashBufferBytes);
   const handle = openSync(path, "r");
   let size = 0;
+
   try {
     let count: number;
     while ((count = readSync(handle, buffer, 0, buffer.length, null)) > 0) {
@@ -87,6 +90,7 @@ export function checkCapacity(path: string, bytes: bigint): void {
 
 export function flushPath(path: string): void {
   const handle = openSync(path, "r+");
+
   try {
     fsyncSync(handle);
   } finally {
@@ -98,6 +102,7 @@ export function flushDirectory(path: string): void {
   if (process.platform === "win32") return;
 
   const handle = openSync(path, "r");
+
   try {
     fsyncSync(handle);
   } finally {
