@@ -127,6 +127,9 @@
   "verify:licenses": [
     ["node", "tooling/build/scripts/dependency-report.mjs"]
   ],
+  "test:settings": [
+    ["node", "test/settings.test.mjs"]
+  ],
   "test:build-info": [
     ["node", "test/build-info.test.mjs"]
   ],
