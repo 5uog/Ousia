@@ -308,5 +308,10 @@
   "ui.theme.visual.glassBlur": "ガラス効果のぼかし（%）",
   "ui.theme.visual.glassBlur.help": "0%でぼかしを無効にし、100%で従来のぼかし量になります。",
   "ui.theme.visual.shadowStrength": "シャドウの強度（%）",
-  "ui.theme.visual.shadowStrength.help": "0%で陰影を無効にし、100%で従来の強度になります。"
+  "ui.theme.visual.shadowStrength.help": "0%で陰影を無効にし、100%で従来の強度になります。",
+  "ui.theme.visual.cornerScale": "UIの角丸（%）",
+  "ui.theme.visual.cornerScale.help": "0%はシャープ、100%は標準、150%はラウンドです。任意の倍率も指定できます。",
+  "ui.theme.corner.sharp": "シャープ",
+  "ui.theme.corner.standard": "標準",
+  "ui.theme.corner.rounded": "ラウンド"
 }

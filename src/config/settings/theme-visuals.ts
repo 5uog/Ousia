@@ -9,8 +9,11 @@ export const THEME_PERCENT = Object.freeze({ minimum: 0, standard: 100, maximum:
 export const THEME_VISUALS = {
   glassTransparency: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.standard, initial: THEME_PERCENT.standard, property: "--glass-transparency" },
   glassBlur: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--glass-blur-strength" },
-  shadowStrength: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--shadow-strength" }
+  shadowStrength: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--shadow-strength" },
+  cornerScale: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--corner-scale" }
 } as const;
+
+export const CORNER_PRESETS = Object.freeze({ sharp: THEME_PERCENT.minimum, standard: THEME_PERCENT.standard, rounded: 150 });
 
 export type ThemeVisualKey = keyof typeof THEME_VISUALS;
 export type ThemeVisuals = Readonly<Record<ThemeVisualKey, number>>;

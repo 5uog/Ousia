@@ -25,7 +25,7 @@
   --search-result-focus-offset: -1px;
   --search-icon-size: 18px;
   --search-control-gap: 8px;
-  --search-control-radius: 10px;
+  --search-control-radius: calc(10px * var(--corner-ratio));
   --search-control-blur: blur(calc(20px * var(--glass-blur-ratio))) saturate(125%);
   --search-font-size: 12px;
   --search-popup-offset: 4px;
@@ -34,7 +34,7 @@
   --search-popup-padding: 4px;
   --search-result-gap: 3px;
   --search-result-padding: 8px;
-  --search-result-radius: 6px;
+  --search-result-radius: calc(6px * var(--corner-ratio));
   --search-result-path-size: 10px;
 
   --sidebar-block-padding: 14px;

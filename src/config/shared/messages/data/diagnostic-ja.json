@@ -180,5 +180,7 @@
   "log.appearance.visual.glassBlur.applied": "ガラス効果のぼかしが{percent}%で適用されたことを確認しました。",
   "log.appearance.visual.cancelled": "視覚効果の編集を取り消しました。",
   "log.appearance.visual.shadowStrength.saved": "シャドウの強度を{percent}%で保存しました。",
-  "log.appearance.visual.shadowStrength.applied": "シャドウの強度が{percent}%で適用されたことを確認しました。"
+  "log.appearance.visual.shadowStrength.applied": "シャドウの強度が{percent}%で適用されたことを確認しました。",
+  "log.appearance.visual.cornerScale.saved": "UIの角丸を{percent}%で保存しました。",
+  "log.appearance.visual.cornerScale.applied": "UIの角丸が{percent}%で適用されたことを確認しました。"
 }

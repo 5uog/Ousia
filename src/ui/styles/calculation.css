@@ -30,7 +30,7 @@
   --calculation-legend-gap: 5px;
 
   --calculation-history-gap: 3px;
-  --calculation-history-radius: 6px;
+  --calculation-history-radius: calc(6px * var(--corner-ratio));
   --calculation-history-padding: 4px 9px;
 }
 

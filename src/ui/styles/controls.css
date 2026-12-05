@@ -9,7 +9,7 @@
   --settings-title-spacing: 16px;
 
   --checkbox-size: 16px;
-  --checkbox-radius: 5px;
+  --checkbox-radius: calc(5px * var(--corner-ratio));
   --checkbox-check-width: 7px;
   --checkbox-check-height: 4px;
   --checkbox-check-stroke: 2px;

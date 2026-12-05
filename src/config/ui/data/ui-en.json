@@ -308,5 +308,10 @@
   "ui.theme.visual.glassBlur": "Glass blur strength (%)",
   "ui.theme.visual.glassBlur.help": "Zero disables blur; 100 preserves the original blur radius.",
   "ui.theme.visual.shadowStrength": "Shadow strength (%)",
-  "ui.theme.visual.shadowStrength.help": "Zero removes relief shadows; 100 preserves their original strength."
+  "ui.theme.visual.shadowStrength.help": "Zero removes relief shadows; 100 preserves their original strength.",
+  "ui.theme.visual.cornerScale": "UI corner radius (%)",
+  "ui.theme.visual.cornerScale.help": "Zero produces sharp corners; 100 is standard and 150 is rounded. Custom percentages are permitted.",
+  "ui.theme.corner.sharp": "Sharp",
+  "ui.theme.corner.standard": "Standard",
+  "ui.theme.corner.rounded": "Rounded"
 }

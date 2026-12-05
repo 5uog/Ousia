@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
 import { reportRendererOperation } from "../../client/transport";
-import { isThemeVisualValue, sameThemeVisuals, THEME_PERCENT, THEME_VISUAL_KEYS, THEME_VISUALS } from "../../../config/settings/theme-visuals";
+import { CORNER_PRESETS, isThemeVisualValue, sameThemeVisuals, THEME_PERCENT, THEME_VISUAL_KEYS, THEME_VISUALS } from "../../../config/settings/theme-visuals";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
@@ -33,7 +33,8 @@ function VisualFields({ appearance, text, change, busy }: Props) {
       <div className="settings-paired-fields settings-aligned-fields">
         {THEME_VISUAL_KEYS.map((key) => (<div className="field" key={key}>
           <span className="contextual-help-anchor"><label htmlFor={key}>{text({ id: `ui.theme.visual.${key}` })}</label><SettingTiming timing={APPEARANCE_SETTINGS.visuals.timing} text={text} description={{ id: `ui.theme.visual.${key}.help` }} /></span>
-          <input id={key} type="number" min={THEME_VISUALS[key].minimum} max={THEME_VISUALS[key].maximum} step={THEME_PERCENT.step} value={draft[key] ?? ""} required aria-invalid={!isThemeVisualValue(key, values[key])} disabled={busy} onChange={(event) => setDraft({ ...draft, [key]: event.currentTarget.value })} />
+          <input id={key} list={key === "cornerScale" ? `${key}-presets` : undefined} type="number" min={THEME_VISUALS[key].minimum} max={THEME_VISUALS[key].maximum} step={THEME_PERCENT.step} value={draft[key] ?? ""} required aria-invalid={!isThemeVisualValue(key, values[key])} disabled={busy} onChange={(event) => setDraft({ ...draft, [key]: event.currentTarget.value })} />
+          {key === "cornerScale" && <datalist id={`${key}-presets`}>{Object.entries(CORNER_PRESETS).map(([name, value]) => <option key={name} value={value} label={text({ id: `ui.theme.corner.${name as keyof typeof CORNER_PRESETS}` })} />)}</datalist>}
         </div>))}
       </div>
       <div className="settings-paired-actions">

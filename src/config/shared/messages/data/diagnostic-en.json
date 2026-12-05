@@ -180,5 +180,7 @@
   "log.appearance.visual.glassBlur.applied": "Confirmed glass blur strength at {percent}%.",
   "log.appearance.visual.cancelled": "Cancelled visual effect editing.",
   "log.appearance.visual.shadowStrength.saved": "Saved shadow strength at {percent}%.",
-  "log.appearance.visual.shadowStrength.applied": "Confirmed shadow strength at {percent}%."
+  "log.appearance.visual.shadowStrength.applied": "Confirmed shadow strength at {percent}%.",
+  "log.appearance.visual.cornerScale.saved": "Saved ui corner radius at {percent}%.",
+  "log.appearance.visual.cornerScale.applied": "Confirmed ui corner radius at {percent}%."
 }
