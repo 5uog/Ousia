@@ -6,7 +6,6 @@
 import { app, screen } from "electron";
 import type { BrowserWindow } from "electron";
 import { DESKTOP_PLATFORMS, LINUX_DISPLAY } from "../../../config/app/platform";
-import { WINDOW } from "../../../config/app/window";
 import { WINDOW_GEOMETRY, fitWindowGeometry } from "../../../config/settings/window-geometry";
 import { SETTING_KEYS } from "../../../config/storage/paths";
 import type { Settings } from "../../../storage/settings/values";
@@ -26,7 +25,8 @@ export function createWindowGeometry(settings: Settings, preferences: DesktopSet
   function initialOptions() {
     const position = positionAvailable && preferences.get("rememberPosition") ? remembered.position : null;
     const display = position ? screen.getDisplayNearestPoint(position) : screen.getPrimaryDisplay();
-    const dimensions = preferences.get("rememberSize") ? remembered.size ?? WINDOW : WINDOW;
+    const fallback = preferences.get("defaultSize");
+    const dimensions = preferences.get("rememberSize") ? remembered.size ?? fallback : fallback;
     const { x, y, ...size } = fitWindowGeometry(display.workArea, dimensions, position);
     return positionAvailable ? { ...size, x, y } : size;
   }
@@ -39,6 +39,10 @@ export function createWindowGeometry(settings: Settings, preferences: DesktopSet
     const rememberSize = preferences.get("rememberSize");
     const sizeApplied = !rememberSize || (bounds.width === requested.width && bounds.height === requested.height);
     preferences.recordEffective("rememberSize", rememberSize && sizeApplied, sizeApplied ? undefined : "error.desktop.apply");
+    const fallback = preferences.get("defaultSize");
+    const actualSize = { width: bounds.width, height: bounds.height };
+    if (rememberSize && remembered.size) preferences.recordEffective("defaultSize", fallback);
+    else preferences.recordEffective("defaultSize", actualSize, actualSize.width === fallback.width && actualSize.height === fallback.height ? undefined : "error.desktop.apply");
   }
 
   function save(window: BrowserWindow) {

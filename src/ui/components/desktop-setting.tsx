@@ -12,7 +12,7 @@ import type { Message } from "../../config/shared/messages/types";
 export type DesktopControlProps = Pick<SettingsProps, "desktopSettings" | "changeDesktop" | "text" | "busy">;
 type BooleanSetting = { [K in DesktopSettingId]: DesktopValues[K] extends boolean ? K : never }[DesktopSettingId];
 
-function labelId(key: DesktopSettingId) {
+export function desktopSettingLabelId(key: DesktopSettingId) {
   return `${desktopSettingTarget(key)}-label`;
 }
 
@@ -21,7 +21,7 @@ export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<Des
   const { application } = desktopSettings[setting];
   const description: Message = application.status === "failed" ? application.error : { id: definition.help };
 
-  return (<span className="contextual-help-anchor"><span id={labelId(setting)}>{text({ id: definition.label })}</span><SettingTiming timing={definition.timing} text={text} description={description} /></span>);
+  return (<span className="contextual-help-anchor"><span id={desktopSettingLabelId(setting)}>{text({ id: definition.label })}</span><SettingTiming timing={definition.timing} text={text} description={description} /></span>);
 }
 
 export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, busy }: DesktopControlProps & { setting: BooleanSetting }) {
@@ -30,7 +30,7 @@ export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, b
 
   return (<div className="field">
     <DesktopSettingLabel setting={setting} desktopSettings={desktopSettings} text={text} />
-    <button id={desktopSettingTarget(setting)} className="setting-switch" type="button" role="switch" aria-checked={checked} aria-labelledby={labelId(setting)} aria-invalid={application.status === "failed"} disabled={busy} onClick={() => changeDesktop(setting, !checked)}>
+    <button id={desktopSettingTarget(setting)} className="setting-switch" type="button" role="switch" aria-checked={checked} aria-labelledby={desktopSettingLabelId(setting)} aria-invalid={application.status === "failed"} disabled={busy} onClick={() => changeDesktop(setting, !checked)}>
       <span className="setting-switch-track" aria-hidden="true" />
       <span>{text({ id: checked ? "ui.enabled" : "ui.disabled" })}</span>
     </button>

@@ -11,6 +11,12 @@ import type { SettingCodec } from "./definition";
 export type WindowPosition = Readonly<{ x: number; y: number }>;
 export type WindowSize = Readonly<{ width: number; height: number }>;
 export type WindowRectangle = WindowPosition & WindowSize;
+export const DEFAULT_WINDOW_SIZE: WindowSize = Object.freeze({ width: WINDOW.width, height: WINDOW.height });
+
+export function isDefaultWindowSize(value: unknown): value is WindowSize {
+  return isWindowSize(value) && value.width >= WINDOW.minWidth && value.height >= WINDOW.minHeight;
+}
+
 export type WindowGeometry = Readonly<{
   position: WindowPosition | null;
   size: WindowSize | null

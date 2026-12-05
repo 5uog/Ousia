@@ -225,5 +225,10 @@
   "ui.desktop.rememberPosition": "Remember window position",
   "ui.desktop.rememberPosition.help": "Restore normal-state coordinates in device-independent pixels. Positioning depends on the display server.",
   "ui.desktop.rememberSize": "Remember window size",
-  "ui.desktop.rememberSize.help": "Restore the normal-state width and height, including after maximized or full-screen sessions."
+  "ui.desktop.rememberSize.help": "Restore the normal-state width and height, including after maximized or full-screen sessions.",
+  "ui.desktop.defaultSize": "Default window size",
+  "ui.desktop.defaultSize.help": "Specify width and height in DIP. Remembered normal-state dimensions take priority when enabled; the available work area limits actual dimensions.",
+  "ui.desktop.width": "Width (DIP)",
+  "ui.desktop.height": "Height (DIP)",
+  "ui.desktop.apply": "Apply"
 }

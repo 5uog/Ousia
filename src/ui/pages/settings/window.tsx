@@ -6,6 +6,7 @@
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
+import { WindowSizeSetting } from "../../components/window-size-setting";
 import { DesktopSwitch } from "../../components/desktop-setting";
 import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
@@ -32,6 +33,7 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
       <div className="settings-category-fields">
         <DesktopSwitch {...props} setting="rememberPosition" />
         <DesktopSwitch {...props} setting="rememberSize" />
+        <WindowSizeSetting {...props} />
       </div>
     </SettingsSection>
   </>);

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DEFAULT_WINDOW_SIZE, isDefaultWindowSize } from "./window-geometry";
+import type { WindowSize } from "./window-geometry";
 import { SETTING_KEYS } from "../storage/paths";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import type { MessageId } from "../shared/messages/types";
@@ -12,6 +14,7 @@ import { INITIAL_SETTING_REVISION } from "./definition";
 const DESKTOP_SETTING_VERSION = 1;
 
 export interface DesktopValues {
+  defaultSize: WindowSize;
   rememberSize: boolean;
   rememberPosition: boolean;
   startupFocus: boolean;
@@ -47,6 +50,7 @@ function definition<T>(key: string, defaultValue: T, validate: (value: unknown) 
 }
 
 export const DESKTOP_SETTINGS: DesktopDefinitions = {
+  defaultSize: definition(SETTING_KEYS.defaultSize, DEFAULT_WINDOW_SIZE, isDefaultWindowSize, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.defaultSize", "ui.desktop.defaultSize.help"),
   rememberSize: definition(SETTING_KEYS.rememberSize, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberSize", "ui.desktop.rememberSize.help"),
   rememberPosition: definition(SETTING_KEYS.rememberPosition, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberPosition", "ui.desktop.rememberPosition.help"),
   startupFocus: definition(SETTING_KEYS.startupFocus, true, isBoolean, { category: "window", section: "display" }, "next-startup", "ui.desktop.startupFocus", "ui.desktop.startupFocus.help"),
