@@ -13,7 +13,10 @@ export const APPEARANCE_STORAGE: SettingCodec<Appearance> = Object.freeze({
   key: SETTING_KEYS.appearance,
   defaultValue: DEFAULT_APPEARANCE,
   validate: isAppearance,
-  restore: restoreAppearance
+  restore: (raw) => {
+    const value = restoreAppearance(raw);
+    return value ? { ok: true, value } : { ok: false };
+  }
 });
 
 export const APPEARANCE_SETTINGS = {

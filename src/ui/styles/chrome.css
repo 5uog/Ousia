@@ -313,6 +313,9 @@ h3 {
 }
 
 .search-result-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--settings-action-gap);
   color: var(--mono-muted);
   font-size: 10px;
   line-height: 1.4;
@@ -659,18 +662,9 @@ h3 {
 
 .settings-category-select {
   flex: 0 1 auto;
+  width: auto;
   min-width: 0;
-  height: var(--control-height);
-  padding-inline: var(--settings-action-gap);
-  border: var(--settings-group-border-width) solid var(--control-edge);
-  border-radius: var(--control-radius);
-  background: var(--control-raised);
-  color: var(--mono-text);
-}
-
-.settings-category-select option {
-  background: var(--mono-bg);
-  color: var(--mono-text);
+  max-width: 100%;
 }
 
 .nav-items {
@@ -704,10 +698,4 @@ h3 {
   width: var(--application-icon-undo-glyph-size);
   height: var(--application-icon-undo-glyph-size);
   filter: var(--icon-filter);
-}
-
-.search-result-path {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--settings-action-gap);
 }
