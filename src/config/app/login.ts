@@ -5,13 +5,24 @@
 
 import { PRODUCT } from "./paths";
 
-export const LOGIN_ENTRY = Object.freeze({ configEnvironment: "XDG_CONFIG_HOME", configDirectoriesEnvironment: "XDG_CONFIG_DIRS", defaultSystemConfigDirectory: "/etc/xdg",
+export const LOGIN_ENTRY = Object.freeze({
+  configEnvironment: "XDG_CONFIG_HOME",
+  configDirectoriesEnvironment: "XDG_CONFIG_DIRS",
+  defaultSystemConfigDirectory: "/etc/xdg",
+  appImageEnvironment: "APPIMAGE",
+  defaultConfigDirectory: ".config",
+  autostartDirectory: "autostart",
+  file: `${PRODUCT.appId}.desktop`,
 
-  appImageEnvironment: "APPIMAGE", defaultConfigDirectory: ".config", autostartDirectory: "autostart", file: `${PRODUCT.appId}.desktop`, owner: `X-Ousia-Managed=${PRODUCT.appId}`,
+  group: "[Desktop Entry]",
+  type: "Type=Application",
+  hidden: "Hidden=false",
+  disabled: "Hidden=true",
+  owner: `X-Ousia-Managed=${PRODUCT.appId}`,
 
-  group: "[Desktop Entry]", type: "Type=Application", hidden: "Hidden=false", disabled: "Hidden=true",
-
-  temporaryPrefix: `${PRODUCT.appId}-`, temporaryMode: 0o600 });
+  temporaryPrefix: `${PRODUCT.appId}-`,
+  temporaryMode: 0o600
+});
 
 export function desktopEntryExec(executable: string): string {
   // The Exec quoting layer precedes the Desktop Entry string escaping layer.

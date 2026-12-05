@@ -97,7 +97,10 @@ function compact(file, text) {
 
   function structuredCollection(node, list) {
     if (!collectionKinds.has(node.kind)) return false;
-    return list.getChildren(source).some((item) => compositeKinds.has(item.kind) || compositeKinds.has(item.initializer?.kind) || compositeKinds.has(item.name?.kind) || compositeKinds.has(item.expression?.kind));
+    const items = list.getChildren(source);
+    const grouped = items.some((item, index) => index > 0 && /\n[\t ]*\r?\n/u.test(text.slice(items[index - 1].end, item.getStart(source))));
+
+    return grouped || items.some((item) => compositeKinds.has(item.kind) || compositeKinds.has(item.initializer?.kind) || compositeKinds.has(item.name?.kind) || compositeKinds.has(item.expression?.kind));
   }
 
   function blockIndent(left) {
