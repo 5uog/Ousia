@@ -7,7 +7,7 @@ import { useState } from "react";
 import { desktopSettingTarget } from "../../config/settings/desktop";
 import { DEFAULT_WINDOW_SIZE, isDefaultWindowSize, isWindowSize } from "../../config/settings/window-geometry";
 import { WINDOW } from "../../config/app/window";
-import { DesktopSettingLabel } from "./desktop-setting";
+import { DesktopSettingLabel, desktopSettingLabelId } from "./desktop-setting";
 import type { DesktopControlProps } from "./desktop-setting";
 
 export function WindowSizeSetting(props: DesktopControlProps) {
@@ -26,12 +26,11 @@ function WindowSizeFields({ width, height, text, desktopSettings, changeDesktop,
   const valid = widthInput.trim() !== "" && heightInput.trim() !== "" && isDefaultWindowSize(value);
   const target = desktopSettingTarget("defaultSize");
 
-  return (<form className="settings-category-fields" onSubmit={(event) => {
+  return (<form className="settings-framed-column" aria-labelledby={desktopSettingLabelId("defaultSize")} onSubmit={(event) => {
     event.preventDefault();
     if (!busy && valid) changeDesktop("defaultSize", value);
   }}>
     <div className="field">
-      <DesktopSettingLabel setting="defaultSize" desktopSettings={desktopSettings} text={text} />
       <label htmlFor={target}>{text({ id: "ui.desktop.width" })}</label>
       <input id={target} type="number" min={WINDOW.minWidth} required value={widthInput} disabled={busy} onChange={(event) => setWidth(event.target.value)} />
     </div>
@@ -39,6 +38,9 @@ function WindowSizeFields({ width, height, text, desktopSettings, changeDesktop,
       <label htmlFor={`${target}-height`}>{text({ id: "ui.desktop.height" })}</label>
       <input id={`${target}-height`} type="number" min={WINDOW.minHeight} required value={heightInput} disabled={busy} onChange={(event) => setHeight(event.target.value)} />
     </div>
-    <button type="submit" className="quiet-button" disabled={busy || !valid}>{text({ id: "ui.desktop.apply" })}</button>
+    <div className="field">
+      <DesktopSettingLabel setting="defaultSize" desktopSettings={desktopSettings} text={text} />
+      <button type="submit" className="quiet-button" disabled={busy || !valid}>{text({ id: "ui.desktop.apply" })}</button>
+    </div>
   </form>);
 }

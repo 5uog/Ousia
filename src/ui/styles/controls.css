@@ -102,7 +102,29 @@ input[type="checkbox"]:disabled {
   gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
 }
 
+.settings-unframed-column,
+.settings-framed-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+}
+
+.settings-unframed-column {
+  padding-block: var(--settings-group-padding);
+  border-block: var(--settings-group-border-width) solid transparent;
+}
+
+.settings-aligned-fields .field {
+  grid-template-rows: 1fr auto;
+  align-content: stretch;
+}
+
+.settings-framed-column,
 .debug-build-info-group {
+  margin: 0;
   padding: var(--settings-group-padding);
   border: var(--settings-group-border-width) solid var(--settings-glass-edge);
   border-radius: var(--control-radius);
@@ -133,7 +155,8 @@ input[type="checkbox"]:disabled {
   overflow-wrap: normal;
 }
 
-.field-grid > .field > .quiet-button {
+.field-grid > .field > .quiet-button,
+.settings-aligned-fields .field > .quiet-button {
   width: 100%;
   min-width: 0;
   height: var(--control-height);
