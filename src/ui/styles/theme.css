@@ -143,6 +143,9 @@
   --custom-panel: initial;
   --theme-default-panel: var(--mono-settings-glass);
   --theme-panel: var(--custom-panel, var(--theme-default-panel));
+  --custom-sidebar: initial;
+  --theme-default-sidebar: var(--mono-chrome-glass);
+  --theme-sidebar: var(--custom-sidebar, var(--theme-default-sidebar));
   --theme-selection: var(--custom-accent, var(--mono-checkbox-selected));
   --theme-nav-edge: var(--custom-accent, var(--nav-selected-edge));
 

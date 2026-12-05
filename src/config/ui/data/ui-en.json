@@ -283,5 +283,7 @@
   "ui.theme.color.background": "Background colour",
   "ui.log.color.background": "background colour",
   "ui.theme.color.panel": "Panel colour",
-  "ui.log.color.panel": "panel colour"
+  "ui.log.color.panel": "panel colour",
+  "ui.theme.color.sidebar": "Sidebar colour",
+  "ui.log.color.sidebar": "sidebar colour"
 }

@@ -283,5 +283,7 @@
   "ui.theme.color.background": "背景色",
   "ui.log.color.background": "背景色",
   "ui.theme.color.panel": "パネル配色",
-  "ui.log.color.panel": "パネル配色"
+  "ui.log.color.panel": "パネル配色",
+  "ui.theme.color.sidebar": "サイドバー配色",
+  "ui.log.color.sidebar": "サイドバー配色"
 }

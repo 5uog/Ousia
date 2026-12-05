@@ -405,7 +405,7 @@ h3 {
   padding: var(--sidebar-block-padding) var(--sidebar-inline-padding);
   overflow: visible;
   border-right: var(--chrome-divider-width) solid transparent;
-  background: var(--mono-chrome-glass);
+  background: var(--theme-sidebar);
   border-radius: 0;
   backdrop-filter: var(--chrome-blur);
 }
@@ -426,6 +426,10 @@ h3 {
   .sidebar {
     background: transparent;
     backdrop-filter: none;
+  }
+
+  .sidebar {
+    background: var(--custom-sidebar, transparent);
   }
 }
 
