@@ -28,6 +28,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
   function failed(job: JobRecord, error: unknown) {
     const id = failureId(error);
     if (job.state === "queued" || job.state === "running") store.transition(job.id, job.state, "failed", id);
+
     report(id);
     notify();
   }
@@ -68,6 +69,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
 
       const execution = runtime.execute(requestId, job.manifest.input, job.manifest.engineSha256, (value) => {
         if (store.get(id).state !== "running") return;
+
         store.progress(id, value);
         notify();
       });

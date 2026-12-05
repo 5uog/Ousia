@@ -63,6 +63,7 @@ export function createRuntime(executable: string) {
         try {
           buffer += chunk;
           let newline = buffer.indexOf("\n");
+
           while (newline >= 0) {
             const line = buffer.slice(0, newline);
             buffer = buffer.slice(newline + 1);
@@ -85,6 +86,7 @@ export function createRuntime(executable: string) {
 
             newline = buffer.indexOf("\n");
           }
+
           if (Buffer.byteLength(buffer) >= WORKER.maxFrameBytes) throw new ApplicationFailure({ id: "error.runtime.protocol" });
         } catch (error) {
           fail(error instanceof ApplicationFailure ? error : new ApplicationFailure({ id: "error.runtime.protocol" }));

@@ -48,6 +48,7 @@ export function decodeEvent(line: string, requestId: string, input: CalculationI
   if (kind === "progress" && values.length === WORKER_FIELDS.progress) {
     const [processed, total, stage] = values;
     if (!processed || !/^(?:0|[1-9][0-9]*)$/u.test(processed) || (total !== "unknown" && (!total || !/^[1-9][0-9]*$/u.test(total)))) invalid();
+
     const value = { processed: Number(processed), total: total === "unknown" ? null : Number(total), stage };
     if (isWorkerProgress(value) && (input.kind !== "projection" || value.total === input.months)) return { kind, value };
   }
@@ -55,6 +56,7 @@ export function decodeEvent(line: string, requestId: string, input: CalculationI
   if (kind === "result" && values[0] === "projection" && values.length >= WORKER_FIELDS.projectionHeader + WORKER_FIELDS.minimumProjectionPoints * WORKER_FIELDS.projectionPoint && (values.length - WORKER_FIELDS.projectionHeader) % WORKER_FIELDS.projectionPoint === 0) {
     const [, currency, contributed, gain, ...series] = values;
     const points = [];
+
     for (let index = 0; index < series.length; index += WORKER_FIELDS.projectionPoint) {
       const month = series[index];
       if (month === undefined || !/^(?:0|[1-9][0-9]*)$/u.test(month)) invalid();

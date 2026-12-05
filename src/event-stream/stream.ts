@@ -20,8 +20,10 @@ export function createEventStream() {
       revision += 1;
       const previous = entries.at(-1);
       const entry = updateEntry(previous, message, level, revision, diagnostic, source);
+
       if (entry.id === previous?.id) entries[entries.length - 1] = entry;
       else entries.push(entry);
+
       if (entries.length > LOG_LIMIT) entries.splice(0, entries.length - LOG_LIMIT);
       return entry;
     },
