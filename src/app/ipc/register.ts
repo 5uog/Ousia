@@ -62,7 +62,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         return { version: CONTRACT_VERSION, ok: true, value: await handler(request.input) };
       } catch (error) {
         const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
-        application.log(message, "error", diagnosticOf(error), "ipc");
+        application.log(message, "error", operation === "relocateStorage" ? undefined : diagnosticOf(error), "ipc");
         return failure(message);
       }
     });
@@ -83,7 +83,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
 
     const destination = selected.filePaths[0];
-    return selected.canceled || !destination ? storage.fileRoot() : storage.relocate(destination);
+    if (selected.canceled || !destination) {
+      application.log({ id: "log.storage.relocation.cancelled" });
+      return storage.fileRoot();
+    }
+
+    const root = storage.relocate(destination);
+    application.log({ id: "log.storage.relocated" });
+    return root;
   });
 
   bind("clearCache", async () => {
