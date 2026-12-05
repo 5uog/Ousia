@@ -13,13 +13,12 @@ export function WindowSettings({ appearance, text, change, busy }: Pick<Settings
   return (<>
     <SettingsSection category="window" section="display" text={text}>
       <div className="field">
-        <span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span>
+        <span className="contextual-help-anchor"><span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span><SettingTiming timing={APPEARANCE_SETTINGS.showTaskbar.timing} text={text} /></span>
         <button id={UI_TARGETS.showTaskbar} className="setting-switch" type="button" role="switch" aria-checked={appearance.showTaskbar} aria-labelledby={UI_TARGETS.showTaskbarLabel} disabled={busy} onClick={() => change({ ...appearance, showTaskbar: !appearance.showTaskbar })}>
           <span className="setting-switch-track" aria-hidden="true" />
           <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
         </button>
       </div>
-      <SettingTiming timing={APPEARANCE_SETTINGS.showTaskbar.timing} text={text} />
     </SettingsSection>
   </>);
 }

@@ -820,9 +820,3 @@ select:disabled {
   margin: 0;
   overflow-wrap: anywhere;
 }
-
-.setting-timing {
-  margin-block-start: var(--settings-action-gap);
-  color: var(--mono-muted);
-  font: inherit;
-}

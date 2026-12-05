@@ -13,16 +13,15 @@ import type { SettingsProps } from "../../client/settings-types";
 export function GeneralSettings({ appearance, text, change, busy, restart }: Pick<SettingsProps, "appearance" | "text" | "change" | "busy" | "restart">) {
   return (<>
     <SettingsSection category="general" section="language" text={text}>
-      <label className="field">
-        <span>{text({ id: "ui.language" })}</span>
+      <div className="field">
+        <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.language}>{text({ id: "ui.language" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.language.timing} text={text} /></span>
         <select id={UI_TARGETS.language} value={appearance.language} disabled={busy} onChange={(event) => {
           const language = LANGUAGES.find((value) => value === event.target.value);
           if (language) change({ ...appearance, language });
         }}>
           {LANGUAGES.map((language) => (<option key={language} value={language}>{text({ id: `ui.language.${language}` })}</option>))}
         </select>
-      </label>
-      <SettingTiming timing={APPEARANCE_SETTINGS.language.timing} text={text} />
+      </div>
     </SettingsSection>
     <SettingsSection category="general" section="exit" text={text}>
       <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button>
