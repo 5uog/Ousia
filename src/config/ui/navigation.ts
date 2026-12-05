@@ -31,7 +31,7 @@ export const SEARCH_TARGETS = [
   { page: "settings", category: "splash", label: "ui.splash_minimum_seconds", target: UI_TARGETS.splashMinimumSeconds },
   { page: "settings", category: "splash", label: "ui.play_splash_gif", target: UI_TARGETS.playSplashGif },
   { page: "settings", category: "application-icon", label: "ui.icon", target: UI_TARGETS.applicationIcon },
-  { page: "settings", category: "general", label: "ui.storage.location", target: UI_TARGETS.storage },
+  { page: "settings", category: "storage", label: "ui.storage.location", target: UI_TARGETS.storage },
   { page: "settings", category: "general", label: "ui.restart", target: UI_TARGETS.restart },
   { page: "logs", label: "ui.logs", target: UI_TARGETS.logs }
 ] as const satisfies readonly {

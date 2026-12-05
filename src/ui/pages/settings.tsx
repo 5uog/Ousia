@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useEffect, useState } from "react";
-import { desktop } from "../client/transport";
+import type { StorageSettingsState } from "../client/storage-settings";
+import type { MaintenanceState } from "../client/maintenance";
 import { LANGUAGES, normalizeSplashMinimumSeconds, SPLASH_DURATION, THEMES } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import type { SettingsCategory } from "../../config/ui/settings-categories";
@@ -19,6 +19,8 @@ import { DebugSettings } from "../components/debug-settings";
 
 type Props = {
   category: SettingsCategory;
+  storage: StorageSettingsState;
+  maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;
   icon: ApplicationIconState;
   iconPreview: IconAsset | null;
@@ -33,43 +35,10 @@ type Props = {
   toggleGrid: () => void
 };
 
-function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
-  const [root, setRoot] = useState<string | null>(null);
-  const [changing, setChanging] = useState(false);
-  const [error, setError] = useState<Message | null>(null);
+function StorageSettings({ text, busy, storage }: Pick<Props, "text" | "busy" | "storage">) {
+  const { root, changing, error, relocate } = storage;
 
-  useEffect(() => {
-    let active = true;
-    void desktop.storageRoot().then((result) => {
-      if (!active) return;
-
-      if (result.ok) setRoot(result.value);
-      else setError(result.error);
-    }).catch(() => {
-      if (active) setError({ id: "error.request.failed" });
-    });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  async function relocate() {
-    setChanging(true);
-    setError(null);
-
-    try {
-      const result = await desktop.relocateStorage();
-      if (result.ok) setRoot(result.value);
-      else setError(result.error);
-    } catch {
-      setError({ id: "error.request.failed" });
-    } finally {
-      setChanging(false);
-    }
-  }
-
-  return (<section className="settings-section">
+  return (<SettingsSection category="storage" section="filesystem" text={text}>
     <div className="settings-section-title">
       <h3 className="contextual-help-anchor">{text({ id: "ui.storage.location" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.storage.preserve" })} /></h3>
     </div>
@@ -80,14 +49,14 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
       </div>
     </div>
     {error && (<p role="alert">{text(error)}</p>)}
-  </section>);
+  </SettingsSection>);
 }
 
-export function Settings({ category, appearance, icon, iconPreview, changeIcon, text, change, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
+export function Settings({ category, storage, maintenance, appearance, icon, iconPreview, changeIcon, text, change, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
 
-  if (category !== "general" && category !== "window" && category !== "theme" && category !== "application-icon" && category !== "splash") return (<section className="tab-panel application-panel" data-panel="settings">
+  if (category !== "general" && category !== "window" && category !== "theme" && category !== "application-icon" && category !== "splash" && category !== "storage") return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>
   </section>);
 
@@ -151,6 +120,12 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
         </div>
         </SettingsSection>
       </>)}
+      {category === "storage" && (<>
+        <StorageSettings text={text} busy={busy} storage={storage} />
+        <SettingsSection category="storage" section="cache" text={text}>
+          <button className="quiet-button" type="button" disabled={busy} onClick={() => void maintenance.clearCache()}>{text({ id: "ui.debug.cache" })}</button>
+        </SettingsSection>
+      </>)}
       {category === "general" && (<>
       <SettingsSection category="general" section="language" text={text}>
         <label className="field">
@@ -166,7 +141,6 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
       <SettingsSection category="general" section="exit" text={text}>
         <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button>
       </SettingsSection>
-      <StorageSettings text={text} busy={busy} />
       <DebugSettings text={text} busy={busy} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />
       </>)}
     </div>

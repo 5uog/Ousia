@@ -15,6 +15,8 @@ import type { Snapshot } from "../../config/ipc/contract";
 import type { NavigationIntent } from "../../config/ui/navigation";
 import { translate } from "../../config/shared/messages/catalog";
 import type { Message } from "../../config/shared/messages/types";
+import { useStorageSettings } from "../client/storage-settings";
+import { useMaintenance } from "../client/maintenance";
 import { useDesktop } from "../client/desktop-state";
 import { desktop, reportClientFailure } from "../client/transport";
 import { useLogView } from "../client/log-state";
@@ -33,7 +35,10 @@ export function App() {
 
   const [target, setTarget] = useState<{ id: string; revision: number; page: Snapshot["page"]; category: Snapshot["settingsCategory"] } | null>(null);
   const navigationRequest = useRef(0);
-  const [busy, setBusy] = useState(false);
+  const [changing, setBusy] = useState(false);
+  const storage = useStorageSettings();
+  const maintenance = useMaintenance();
+  const busy = changing || storage.changing || maintenance.working;
   const busyRef = useRef(false);
   const [confirmation, setConfirmation] = useState(false);
   const [debugOutline, setDebugOutline] = useState(false);
@@ -181,7 +186,7 @@ export function App() {
     <div className="app-shell">
       <Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} page={page} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings category={snapshot.settingsCategory} appearance={appearance} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
     </div>
     {debugGrid && (<LayoutGridOverlay />)}

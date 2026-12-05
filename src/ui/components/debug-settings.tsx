@@ -67,24 +67,11 @@ export function DebugSettings({ text, busy, debugOutline, debugGrid, toggleOutli
     }
   }
 
-  async function clearCache() {
-    setWorking(true);
-
-    try {
-      await desktop.clearCache();
-    } catch {
-      reportClientFailure();
-    } finally {
-      setWorking(false);
-    }
-  }
-
   return (<section className="settings-section">
     <div className="settings-section-title"><h3>{text({ id: "ui.debug" })}</h3></div>
     <div className="debug-settings-body">
       <div className="debug-settings-actions">
         <button className="quiet-button" type="button" disabled={disabled} onClick={() => void resetLocalData()}>{text({ id: "ui.debug.reset" })}</button>
-        <button className="quiet-button" type="button" disabled={disabled} onClick={() => void clearCache()}>{text({ id: "ui.debug.cache" })}</button>
       </div>
       <div className="debug-settings-options">
         <label className="setting-checkbox"><input type="checkbox" checked={debugOutline} disabled={disabled} onChange={toggleOutline} /><span>{text({ id: "ui.debug.outline" })}</span></label>
