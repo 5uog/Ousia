@@ -2734,7 +2734,7 @@ const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC
 test(messages.logText("test.settings.interface-scaling"), () => {
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
-  const values = { ...DEFAULT_INTERFACE, uiScale: UI_SCALE.maximum };
+  const values = { ...DEFAULT_INTERFACE, uiScale: UI_SCALE.choices.at(-1) };
   const saved = application.setAppearance({
     expectedRevision: initial.appearanceRevision,
     value: { ...initial.appearance, typography: values }
@@ -2756,7 +2756,19 @@ test(messages.logText("test.settings.interface-scaling"), () => {
   assertNaturalLog(applied.logs.at(-1).message);
   assert.deepEqual(application.confirmInterface({ revision: saved.appearanceRevision, values }), applied);
   assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(applied.appearance))), applied.appearance);
-  assert.equal(isInterfaceValues({ ...values, uiScale: UI_SCALE.maximum + UI_SCALE.step }), false);
+  assert.equal(isInterfaceValues({ ...values, uiScale: 200 }), false);
+  for (const uiScale of [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 133, 140, 150, 175]) {
+    assert.equal(isInterfaceValues({ ...values, uiScale }), true);
+  }
+  assert.equal(isInterfaceValues({ ...values, uiScale: 124 }), false);
+  assert.equal(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    typography: { ...values, uiScale: 124 }
+  }).typography.uiScale, 125);
+  assert.equal(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    typography: { ...values, uiScale: 200 }
+  }).typography.uiScale, 175);
   const legacy = { ...DEFAULT_APPEARANCE };
   delete legacy.typography;
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);

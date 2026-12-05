@@ -22,9 +22,8 @@ function FieldLabel({ field, text }: Pick<Props, "text"> & {
   </span>);
 }
 
-type NumericField = "uiScale" | "fontSize";
+type NumericField = "fontSize";
 const NUMERIC_FIELDS = {
-  uiScale: { definition: UI_SCALE, validate: isUiScale },
   fontSize: { definition: BASE_FONT_SIZE, validate: isBaseFontSize }
 } as const;
 
@@ -49,6 +48,24 @@ function NumberField({ field, appearance, text, change, busy }: Props & {
       <button type="submit" className="quiet-button" disabled={busy || !validate(value) || value === current}>{text({ id: "ui.desktop.apply" })}</button>
     </div>
   </form>);
+}
+
+function ScaleField({ appearance, text, change, busy }: Props) {
+  return (<div className="field">
+    <FieldLabel field="uiScale" text={text} />
+    <select id="uiScale" value={appearance.typography.uiScale} disabled={busy} onChange={(event) => {
+      const uiScale = Number(event.currentTarget.value);
+      if (isUiScale(uiScale)) change({
+        ...appearance,
+        typography: { ...appearance.typography, uiScale }
+      });
+    }}>
+      {UI_SCALE.choices.map((value) => <option key={value} value={value}>{text({
+        id: "ui.interface.percent",
+        params: { value }
+      })}</option>)}
+    </select>
+  </div>);
 }
 
 function FontField({ appearance, text, change, busy, localFonts }: Props) {
@@ -107,7 +124,7 @@ function DensityField({ appearance, text, change, busy }: Props) {
 export function InterfaceSettings(props: Props) {
   return (<SettingsSection {...INTERFACE_LOCATION} text={props.text}>
     <div className="settings-paired-fields settings-aligned-fields settings-typography-fields">
-      <NumberField key={`uiScale-${props.appearance.typography.uiScale}`} field="uiScale" {...props} />
+      <ScaleField {...props} />
       <FontField {...props} />
       <NumberField key={`fontSize-${props.appearance.typography.fontSize}`} field="fontSize" {...props} />
       <NumericFontField {...props} />
