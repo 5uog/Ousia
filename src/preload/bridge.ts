@@ -28,6 +28,7 @@ const api: DesktopApi = {
   ready: () => invoke("ready", null),
   setDesktopSetting: (value) => invoke("desktopSetting", value),
   setAppearance: (value) => invoke("appearance", value),
+  confirmAppearance: (revision) => invoke("appearanceApplied", revision),
   setApplicationIcon: (command) => invoke("applicationIcon", command),
   iconPreview: () => invoke("iconPreview", null),
   iconUpload: (value) => invoke("iconUpload", value),

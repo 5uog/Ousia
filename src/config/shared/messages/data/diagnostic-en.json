@@ -48,10 +48,10 @@
   "error.job.interrupted": "The calculation was interrupted before its result was committed.",
   "error.job.relocation": "The data file location cannot be changed while calculations are pending.",
   "error.job.engine": "The calculation worker differs from the recorded input manifest.",
-  "log.appearance.language.en": "Interface language changed from Japanese to English.",
-  "log.appearance.language.ja": "Interface language changed from English to Japanese.",
-  "log.appearance.theme.dark": "Theme changed from light to dark.",
-  "log.appearance.theme.light": "Theme changed from dark to light.",
+  "log.appearance.language.en": "Interface language was saved as English (immediate application).",
+  "log.appearance.language.ja": "Interface language was saved as Japanese (immediate application).",
+  "log.appearance.theme.dark": "Dark theme was saved (immediate application).",
+  "log.appearance.theme.light": "Light theme was saved (immediate application).",
   "log.appearance.taskbar.enabled": "Taskbar presence was enabled.",
   "log.appearance.taskbar.disabled": "Taskbar presence was disabled.",
   "log.appearance.dock.enabled": "Dock presence was enabled.",
@@ -90,5 +90,7 @@
   "log.desktop.tray.cancelled": "The tray visibility change was cancelled.",
   "log.window.hidden_to_tray": "The desktop window was hidden to the system tray.",
   "log.window.revealed": "The desktop window was restored.",
-  "log.app.quit.requested": "Application termination was requested."
+  "log.app.quit.requested": "Application termination was requested.",
+  "log.appearance.language.applied": "Interface language was applied: {value} (revision {revision}).",
+  "log.appearance.theme.applied": "Interface theme was applied: {value} (revision {revision})."
 }

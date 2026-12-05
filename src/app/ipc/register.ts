@@ -34,7 +34,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   let disposed = false;
   const iconTransfer = createIconTransfer(application.iconPreview);
   const buildInfo = createBuildInfo(runtime.identity);
-  const settingOperations: ReadonlySet<Operation> = new Set(["appearance", "desktopSetting", "applicationIcon", "iconPreview", "iconUpload", "iconRead", "navigate", "restart", "quit", "reportRendererOperation", "storageRoot", "relocateStorage", "clearCache", "buildInfo", "copyBuildInfo", "resetLocalData"]);
+  const settingOperations: ReadonlySet<Operation> = new Set(["appearance", "appearanceApplied", "desktopSetting", "applicationIcon", "iconPreview", "iconUpload", "iconRead", "navigate", "restart", "quit", "reportRendererOperation", "storageRoot", "relocateStorage", "clearCache", "buildInfo", "copyBuildInfo", "resetLocalData"]);
 
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
     const channel = IPC[operation];
@@ -160,6 +160,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
   bind("appearance", application.setAppearance);
+  bind("appearanceApplied", application.confirmAppearance);
   bind("desktopSetting", application.setDesktopSetting);
   bind("applicationIcon", (command) => application.setApplicationIcon(iconTransfer.resolve(command)));
   bind("iconPreview", iconTransfer.describe);

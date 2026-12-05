@@ -58,13 +58,20 @@ export function App() {
   const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
   const iconPreview = useApplicationIconPreview(icon.customRevision);
   const page = snapshot?.page ?? DEFAULT_PAGE;
+  const appearanceRevision = snapshot?.appearanceRevision;
   const text = (message: Message) => translate(appearance.language, message.id === "ui.show_taskbar" && snapshot ? { id: snapshot.presenceLabel } : message);
 
   useLayoutEffect(() => {
     document.documentElement.lang = appearance.language;
     document.documentElement.dataset.theme = appearance.theme;
+    if (appearanceRevision !== undefined && document.documentElement.lang === appearance.language && document.documentElement.dataset.theme === appearance.theme) {
+      void desktop.confirmAppearance(appearanceRevision).catch(reportClientFailure);
+    }
+  }, [appearance.language, appearance.theme, appearanceRevision]);
+
+  useLayoutEffect(() => {
     document.body.dataset.activeTab = page;
-  }, [appearance.language, appearance.theme, page]);
+  }, [page]);
 
   useLayoutEffect(() => {
     document.body.classList.toggle("debug-outline", debugOutline);

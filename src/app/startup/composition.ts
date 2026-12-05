@@ -35,6 +35,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   let appearance: Appearance = { ...initial };
   let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
+  let projectedAppearance: Pick<Appearance, "language" | "theme"> | null = null;
   let page: Page = DEFAULT_PAGE;
   let settingsCategory = DEFAULT_SETTINGS_CATEGORY;
   let visible = false;
@@ -124,6 +125,23 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       appearanceRevision += 1;
       for (const message of changes) append(message);
 
+      return publish();
+    },
+    confirmAppearance(appliedRevision: number) {
+      if (appliedRevision !== appearanceRevision) return snapshot();
+
+      const { language, theme } = appearance;
+      if (projectedAppearance?.language === language && projectedAppearance.theme === theme) return snapshot();
+
+      if (projectedAppearance?.language !== language) append({
+        id: "log.appearance.language.applied",
+        params: { value: language, revision: appliedRevision }
+      });
+      if (projectedAppearance?.theme !== theme) append({
+        id: "log.appearance.theme.applied",
+        params: { value: theme, revision: appliedRevision }
+      });
+      projectedAppearance = { language, theme };
       return publish();
     },
     setApplicationIcon(command: IconCommand) {

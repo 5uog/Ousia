@@ -48,10 +48,10 @@
   "error.job.interrupted": "成果物の確定前に計算が異常終了しました。",
   "error.job.relocation": "未完了の計算が存在する間はデータファイル保存先を変更できません。",
   "error.job.engine": "記録された入力マニフェストと計算ワーカーが一致しません。",
-  "log.appearance.language.en": "表示言語を日本語から英語に変更しました。",
-  "log.appearance.language.ja": "表示言語を英語から日本語に変更しました。",
-  "log.appearance.theme.dark": "テーマをライトからダークに変更しました。",
-  "log.appearance.theme.light": "テーマをダークからライトに変更しました。",
+  "log.appearance.language.en": "表示言語を英語として保存しました（即時適用）。",
+  "log.appearance.language.ja": "表示言語を日本語として保存しました（即時適用）。",
+  "log.appearance.theme.dark": "ダークテーマを保存しました（即時適用）。",
+  "log.appearance.theme.light": "ライトテーマを保存しました（即時適用）。",
   "log.appearance.taskbar.enabled": "タスクバー表示を有効にしました。",
   "log.appearance.taskbar.disabled": "タスクバー表示を無効にしました。",
   "log.appearance.dock.enabled": "Dock表示を有効にしました。",
@@ -90,5 +90,7 @@
   "log.desktop.tray.cancelled": "システムトレイアイコンの表示設定変更を取り消しました。",
   "log.window.hidden_to_tray": "ウィンドウをシステムトレイに格納しました。",
   "log.window.revealed": "ウィンドウを復帰しました。",
-  "log.app.quit.requested": "アプリケーションの終了が要求されました。"
+  "log.app.quit.requested": "アプリケーションの終了が要求されました。",
+  "log.appearance.language.applied": "表示言語の適用を確認しました: {value}（版 {revision}）。",
+  "log.appearance.theme.applied": "テーマの適用を確認しました: {value}（版 {revision}）。"
 }

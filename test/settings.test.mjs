@@ -164,6 +164,27 @@ test("atomic category navigation preserves session selection and log read semant
   assert.equal(application.snapshot().unread, 0);
 });
 
+test("appearance projection acknowledges only the current committed revision", () => {
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const applied = application.confirmAppearance(initial.appearanceRevision);
+  assert.deepEqual(applied.logs.map(({ message }) => message.id), ["log.appearance.language.applied", "log.appearance.theme.applied"]);
+  assert.deepEqual(application.confirmAppearance(initial.appearanceRevision), applied);
+
+  const changed = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: { ...DEFAULT_APPEARANCE, theme: "light" }
+  });
+  assert.deepEqual(application.confirmAppearance(initial.appearanceRevision), changed);
+  const confirmed = application.confirmAppearance(changed.appearanceRevision);
+  assert.equal(confirmed.logs.at(-1).message.id, "log.appearance.theme.applied");
+  assert.equal(isRequest("appearanceApplied", { version: CONTRACT_VERSION, input: changed.appearanceRevision }), true);
+  assert.equal(isRequest("appearanceApplied", {
+    version: CONTRACT_VERSION,
+    input: { revision: changed.appearanceRevision }
+  }), false);
+});
+
 test("appearance writes reject stale and invalid requests and retain state on persistence failure", () => {
   let persisted = DEFAULT_APPEARANCE;
   let fail = false;

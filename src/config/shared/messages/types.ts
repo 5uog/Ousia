@@ -10,6 +10,14 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "log.appearance.language.applied": {
+    value: string;
+    revision: number
+  };
+  "log.appearance.theme.applied": {
+    value: string;
+    revision: number
+  };
   "log.desktop.saved": {
     setting: string;
     value: string;

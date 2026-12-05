@@ -57,6 +57,7 @@ export type Input = {
   snapshot: null;
   ready: null;
   appearance: AppearanceChange;
+  appearanceApplied: number;
   desktopSetting: DesktopSettingChange;
   applicationIcon: IconWireCommand;
   iconUpload: IconUpload;
@@ -84,6 +85,7 @@ export type Output = {
   snapshot: Snapshot;
   ready: boolean;
   appearance: Snapshot;
+  appearanceApplied: Snapshot;
   desktopSetting: Snapshot;
   applicationIcon: Snapshot;
   iconPreview: IconPreviewDescriptor | null;
@@ -121,6 +123,7 @@ export interface DesktopApi {
   snapshot(): Promise<Result<Snapshot>>;
   ready(): Promise<Result<boolean>>;
   setAppearance(value: AppearanceChange): Promise<Result<Snapshot>>;
+  confirmAppearance(revision: number): Promise<Result<Snapshot>>;
   setDesktopSetting(value: DesktopSettingChange): Promise<Result<Snapshot>>;
   setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;
   iconPreview(): Promise<Result<IconPreviewDescriptor | null>>;
