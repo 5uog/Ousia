@@ -3,12 +3,15 @@
 
 use crate::{Decimal, DecimalError, Rounding};
 
+const CURRENCY_CODE_LENGTH: usize = 3;
+const MAX_ISO_YEAR: u16 = 9999;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Currency(String);
 
 impl Currency {
   pub fn new(code: &str) -> Result<Self, DecimalError> {
-    if code.len() != 3 || !code.bytes().all(|byte| byte.is_ascii_uppercase()) {
+    if code.len() != CURRENCY_CODE_LENGTH || !code.bytes().all(|byte| byte.is_ascii_uppercase()) {
       return Err(DecimalError::Invalid);
     }
 
@@ -89,7 +92,7 @@ impl Date {
       _ => 0,
     };
 
-    if year == 0 || year > 9999 || day == 0 || day > days {
+    if year == 0 || year > MAX_ISO_YEAR || day == 0 || day > days {
       return Err(DecimalError::Invalid);
     }
 

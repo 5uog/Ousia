@@ -65,6 +65,7 @@ impl Decimal {
       .rescale(scale)?
       .checked_sub(other.rescale(scale)?)
       .ok_or(DecimalError::Overflow)?;
+
     Self::new(coefficient, scale)
   }
 
@@ -85,6 +86,7 @@ impl Decimal {
       .rescale(scale)?
       .checked_add(other.rescale(scale)?)
       .ok_or(DecimalError::Overflow)?;
+
     Self::new(coefficient, scale)
   }
 
@@ -151,6 +153,7 @@ impl Decimal {
     if !rounded.is_finite() || rounded < -boundary || rounded >= boundary {
       return Err(DecimalError::Overflow);
     }
+
     Self::new(rounded as i128, scale)
   }
 }
@@ -179,6 +182,7 @@ impl FromStr for Decimal {
       fraction
     );
     let coefficient = signed.parse::<i128>().map_err(|_| DecimalError::Overflow)?;
+
     Self::new(coefficient, fraction.len() as u32)
   }
 }
