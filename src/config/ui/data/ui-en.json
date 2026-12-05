@@ -214,5 +214,7 @@
   "ui.settings.section.debug.runtime": "Runtime Diagnostics",
   "ui.settings.section.debug.data": "Data Diagnostics",
   "ui.settings.section.debug.maintenance": "Maintenance",
-  "ui.settings.section.debug.build": "Build and Diagnostic Information"
+  "ui.settings.section.debug.build": "Build and Diagnostic Information",
+  "ui.settings.category.select": "Select settings category",
+  "ui.settings.category.empty": "No settings are available in this category yet."
 }

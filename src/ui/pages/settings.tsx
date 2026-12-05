@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { desktop } from "../client/transport";
 import { LANGUAGES, normalizeSplashMinimumSeconds, SPLASH_DURATION, THEMES } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
+import type { SettingsCategory } from "../../config/ui/settings-categories";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
 import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icon";
@@ -16,6 +17,7 @@ import { ApplicationIcon } from "../components/icons/editor";
 import { DebugSettings } from "../components/debug-settings";
 
 type Props = {
+  category: SettingsCategory;
   appearance: Readonly<Appearance>;
   icon: ApplicationIconState;
   iconPreview: IconAsset | null;
@@ -80,9 +82,13 @@ function StorageSettings({ text, busy }: Pick<Props, "text" | "busy">) {
   </section>);
 }
 
-export function Settings({ appearance, icon, iconPreview, changeIcon, text, change, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
+export function Settings({ category, appearance, icon, iconPreview, changeIcon, text, change, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
+
+  if (category !== "general") return (<section className="tab-panel application-panel" data-panel="settings">
+    <div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>
+  </section>);
 
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">

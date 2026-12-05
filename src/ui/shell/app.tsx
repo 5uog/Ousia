@@ -11,12 +11,13 @@ import { sendApplicationIcon, useApplicationIconPreview } from "../client/icons/
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";
-import type { Page } from "../../config/ui/navigation";
+import type { NavigationIntent } from "../../config/ui/navigation";
 import { translate } from "../../config/shared/messages/catalog";
 import type { Message } from "../../config/shared/messages/types";
 import { useDesktop } from "../client/desktop-state";
 import { desktop, reportClientFailure } from "../client/transport";
 import { useLogView } from "../client/log-state";
+import { SettingsCategorySelect } from "../components/settings-category";
 import { Sidebar } from "../components/navigation";
 import { RestartConfirmation } from "../components/confirmation";
 import { LayoutGridOverlay } from "../components/layout-grid-overlay";
@@ -115,7 +116,7 @@ export function App() {
     }
   }
 
-  async function navigate(next: Page, focusTarget?: string) {
+  async function navigate(next: NavigationIntent, focusTarget?: string) {
     try {
       const result = await desktop.navigate(next);
       if (result.ok) {
@@ -162,7 +163,7 @@ export function App() {
 
   return (<>
     <header className="topbar">
-      <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2></div>
+      <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>
       {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={() => logView.clear(snapshot.logRevision)} exportLogs={() => void exportLogs()} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({
         id: "ui.version.short",
         params: { version: snapshot.version }
@@ -171,7 +172,7 @@ export function App() {
     <div className="app-shell">
       <Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} page={page} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings appearance={appearance} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings category={snapshot.settingsCategory} appearance={appearance} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
     </div>
     {debugGrid && (<LayoutGridOverlay />)}

@@ -214,5 +214,7 @@
   "ui.settings.section.debug.runtime": "実行時診断",
   "ui.settings.section.debug.data": "データ診断",
   "ui.settings.section.debug.maintenance": "メンテナンス",
-  "ui.settings.section.debug.build": "ビルド・診断情報"
+  "ui.settings.section.debug.build": "ビルド・診断情報",
+  "ui.settings.category.select": "設定カテゴリを選択",
+  "ui.settings.category.empty": "このカテゴリには現在利用可能な設定がありません。"
 }
