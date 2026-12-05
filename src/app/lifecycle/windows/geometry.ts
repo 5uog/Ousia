@@ -41,7 +41,7 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
 
   function applied(window: BrowserWindow, requested: ReturnType<typeof initialOptions>) {
     const bounds = window.getNormalBounds();
-    const { options, display, requestedPosition, startup, rememberPosition, rememberSize, preference, usedRememberedSize } = requested;
+    const { options, display, requestedPosition, startup, rememberPosition, rememberSize, preference } = requested;
     const positionMatches = positionAvailable && ("x" in options && bounds.x === options.x && bounds.y === options.y);
     const positionApplied = !rememberPosition || (positionAvailable && (!requestedPosition || positionMatches));
     preferences.recordEffective("rememberPosition", rememberPosition && positionApplied, positionApplied ? undefined : positionAvailable ? "error.desktop.apply" : "error.desktop.unsupported", startup.rememberPosition.record.revision);
@@ -55,7 +55,7 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
     const matches = positionAvailable && !missing && actualDisplay === display.id;
     preferences.recordEffective("display", matches ? preference : positionAvailable ? actualDisplay : null, matches ? undefined : positionAvailable ? "error.desktop.apply" : "error.desktop.unsupported", startup.display.record.revision);
 
-    preferences.recordEffective("defaultSize", actualSize, usedRememberedSize || (bounds.width === options.width && bounds.height === options.height) ? undefined : "error.desktop.apply", startup.defaultSize.record.revision);
+    preferences.recordEffective("defaultSize", actualSize, bounds.width === options.width && bounds.height === options.height ? undefined : "error.desktop.apply", startup.defaultSize.record.revision);
   }
 
   async function resize(window: BrowserWindow, size: WindowSize): Promise<WindowSize> {
