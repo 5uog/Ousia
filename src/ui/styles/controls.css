@@ -751,17 +751,13 @@ select:disabled {
 
 .theme-background-preview-column {
   display: grid;
-  grid-template-rows: minmax(var(--application-icon-choice-width), 1fr);
-  gap: var(--settings-field-row-gap);
+  grid-template-rows: minmax(0, 1fr);
   min-width: 0;
-}
-
-.theme-background-preview-column:has(> .settings-category-fields) {
-  grid-template-rows: minmax(var(--application-icon-choice-width), 1fr) auto;
 }
 
 .theme-background-stage {
   aspect-ratio: auto;
+  height: 100%;
   min-height: var(--application-icon-choice-width);
 }
 
@@ -812,6 +808,7 @@ select:disabled {
   }
 
   .theme-background-stage {
+    height: auto;
     aspect-ratio: 1;
   }
 

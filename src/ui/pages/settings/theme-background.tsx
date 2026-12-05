@@ -59,7 +59,10 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
   const valid = isThemeVisualValue("backgroundBrightness", visuals.backgroundBrightness) && isThemeVisualValue("backgroundBlur", visuals.backgroundBlur);
   const preview = draft ?? backgroundPreview;
   const gif = preview?.source.mime === GIF_MIME ? preview.source : null;
-  const canSelectFrame = gif !== null && gif.metadata.frameCount > 1;
+  const frameCount = gif?.metadata.frameCount ?? (preview ? 1 : 0);
+  const frameNumber = frameCount ? (gif?.frame ?? 0) + 1 : 0;
+  const canSelectFrame = gif !== null && frameCount > 1;
+  const animated = gif?.animated ?? false;
   const disabled = busy || loading;
   const hasImage = appearance.backgroundImage !== null;
   const pickImage = text({ id: "ui.icon.pick_image" });
@@ -163,35 +166,33 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
             {preview ? <img src={preview.url} alt={text({ id: "ui.theme.background.preview" })} /> : pickImage}
           </button>
         </div>
-        {gif && (<div className="settings-category-fields">
-          <label className="field">
-            <span>{text({
-              id: "ui.icon.gif_frame",
-              params: { frame: gif.frame + 1, count: gif.metadata.frameCount }
-            })}</span>
-            <input id={UI_TARGETS.themeBackgroundFrame} key={gif.frame} type="number" min={1} max={gif.metadata.frameCount} step={1} defaultValue={gif.frame + 1} disabled={disabled || !canSelectFrame} onBlur={(event) => {
-              const frame = event.currentTarget.valueAsNumber;
-              event.currentTarget.value = String(gif.frame + 1);
-
-              void changeGif(frame - 1, gif.animated);
-            }} onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
-            }} />
-          </label>
-          <div className="field">
-            <span className="contextual-help-anchor">
-              <span id={UI_TARGETS.themeBackgroundPlay}>{text({ id: "ui.theme.background.gif.play" })}</span>
-              <SettingTiming timing={APPEARANCE_SETTINGS.backgroundImage.timing} text={text} description={{ id: "ui.theme.background.gif.help" }} />
-            </span>
-            <button className="setting-switch" type="button" role="switch" aria-checked={gif.animated} aria-labelledby={UI_TARGETS.themeBackgroundPlay} disabled={disabled || !canSelectFrame} onClick={() => void changeGif(gif.frame, !gif.animated)}>
-              <span className="setting-switch-track" aria-hidden="true" />
-              <span>{text({ id: gif.animated ? "ui.enabled" : "ui.disabled" })}</span>
-            </button>
-          </div>
-        </div>)}
       </div>
       <div className="settings-category-fields">
         <button className="quiet-button" type="button" disabled={disabled || !hasImage} onClick={() => void remove()}>{text({ id: "ui.theme.background.remove" })}</button>
+        <label className="field">
+          <span>{text({
+            id: "ui.icon.gif_frame",
+            params: { frame: frameNumber, count: frameCount }
+          })}</span>
+          <input id={UI_TARGETS.themeBackgroundFrame} key={frameNumber} type="number" min={1} max={Math.max(1, frameCount)} step={1} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
+            const frame = event.currentTarget.valueAsNumber;
+            event.currentTarget.value = frameNumber ? String(frameNumber) : "";
+
+            void changeGif(frame - 1, animated);
+          }} onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+          }} />
+        </label>
+        <div className="field">
+          <span className="contextual-help-anchor">
+            <span id={UI_TARGETS.themeBackgroundPlay}>{text({ id: "ui.theme.background.gif.play" })}</span>
+            <SettingTiming timing={APPEARANCE_SETTINGS.backgroundImage.timing} text={text} description={{ id: "ui.theme.background.gif.help" }} />
+          </span>
+          <button className="setting-switch" type="button" role="switch" aria-checked={animated} aria-labelledby={UI_TARGETS.themeBackgroundPlay} disabled={disabled || !canSelectFrame} onClick={() => void changeGif(frameNumber - 1, !animated)}>
+            <span className="setting-switch-track" aria-hidden="true" />
+            <span>{text({ id: animated ? "ui.enabled" : "ui.disabled" })}</span>
+          </button>
+        </div>
         <form className="settings-framed-column theme-background-fields" onSubmit={(event) => {
           event.preventDefault();
 
