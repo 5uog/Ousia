@@ -15,6 +15,7 @@ import type { CalculationInput } from "../runtime/contract";
 import type { JobRecord, JobArtifact } from "../jobs/contract";
 import type { SettingsCategory } from "../ui/settings-categories";
 import type { NavigationIntent, Page } from "../ui/navigation";
+import type { RendererOperation } from "./renderer-operation";
 import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
@@ -66,6 +67,7 @@ export type Input = {
   quit: null;
   exportLogs: null;
   reportClientFailure: IconClientFailure | null;
+  reportRendererOperation: RendererOperation;
   storageRoot: null;
   relocateStorage: null;
   jobList: null;
@@ -92,6 +94,7 @@ export type Output = {
   quit: boolean;
   exportLogs: boolean;
   reportClientFailure: boolean;
+  reportRendererOperation: boolean;
   storageRoot: string;
   relocateStorage: string;
   jobList: JobRecord[];
@@ -128,6 +131,7 @@ export interface DesktopApi {
   quit(): Promise<Result<boolean>>;
   exportLogs(): Promise<Result<boolean>>;
   reportClientFailure(error?: IconClientFailure): Promise<Result<boolean>>;
+  reportRendererOperation(action: RendererOperation): Promise<Result<boolean>>;
   storageRoot(): Promise<Result<string>>;
   relocateStorage(): Promise<Result<string>>;
   jobList(): Promise<Result<JobRecord[]>>;

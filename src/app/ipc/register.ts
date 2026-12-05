@@ -8,6 +8,7 @@ import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
+import { RENDERER_OPERATIONS } from "../../config/ipc/renderer-operation";
 import { translate } from "../../config/shared/messages/catalog";
 import { exactRecord } from "../../config/shared/validation";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
@@ -33,6 +34,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   let disposed = false;
   const iconTransfer = createIconTransfer(application.iconPreview);
   const buildInfo = createBuildInfo(runtime.identity);
+  const settingOperations: ReadonlySet<Operation> = new Set(["appearance", "desktopSetting", "applicationIcon", "iconPreview", "iconUpload", "iconRead", "navigate", "restart", "quit", "reportRendererOperation", "storageRoot", "relocateStorage", "clearCache", "buildInfo", "copyBuildInfo", "resetLocalData"]);
 
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
     const channel = IPC[operation];
@@ -62,7 +64,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         return { version: CONTRACT_VERSION, ok: true, value: await handler(request.input) };
       } catch (error) {
         const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
-        application.log(message, "error", operation === "relocateStorage" ? undefined : diagnosticOf(error), "ipc");
+        const diagnostic = operation === "desktopSetting" && isRequest("desktopSetting", request) ? request.input.key : settingOperations.has(operation) ? operation : diagnosticOf(error);
+        application.log(message, "error", diagnostic, "ipc");
         return failure(message);
       }
     });
@@ -164,6 +167,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("iconRead", iconTransfer.read);
   bind("navigate", application.navigate);
   bind("exportLogs", () => exportLogs(window, application));
+  bind("reportRendererOperation", (action) => {
+    application.log({ id: RENDERER_OPERATIONS[action] }, undefined, undefined, "renderer");
+    return true;
+  });
   bind("reportClientFailure", (error) => {
     application.log({ id: error ?? "log.request.failed" }, "error", undefined, "renderer");
     return true;

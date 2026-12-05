@@ -37,6 +37,7 @@ const api: DesktopApi = {
   quit: () => invoke("quit", null),
   exportLogs: () => invoke("exportLogs", null),
   reportClientFailure: (error) => invoke("reportClientFailure", error ?? null),
+  reportRendererOperation: (action) => invoke("reportRendererOperation", action),
   storageRoot: () => invoke("storageRoot", null),
   relocateStorage: () => invoke("relocateStorage", null),
   jobList: () => invoke("jobList", null),

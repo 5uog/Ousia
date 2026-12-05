@@ -81,5 +81,9 @@
   "log.storage.relocation.cancelled": "Data file relocation was cancelled.",
   "log.desktop.saved": "Desktop setting {setting} was saved: {value} (revision {revision}, application: {timing}).",
   "log.desktop.applied": "Desktop setting {setting} was applied: saved {stored}, effective {effective} (revision {revision}).",
-  "log.desktop.deferred": "Desktop setting {setting} remains pending (revision {revision})."
+  "log.desktop.deferred": "Desktop setting {setting} remains pending (revision {revision}).",
+  "log.debug.outline.enabled": "Element boundary visualization was enabled.",
+  "log.debug.outline.disabled": "Element boundary visualization was disabled.",
+  "log.debug.grid.enabled": "Layout grid visualization was enabled.",
+  "log.debug.grid.disabled": "Layout grid visualization was disabled."
 }

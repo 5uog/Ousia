@@ -131,9 +131,9 @@ function drawGrid(context: CanvasRenderingContext2D, element: HTMLElement, style
   context.restore();
 }
 
-export function attachLayoutGrid(canvas: HTMLCanvasElement): () => void {
+export function attachLayoutGrid(canvas: HTMLCanvasElement): (() => void) | undefined {
   const context = canvas.getContext("2d");
-  if (!context) return () => {};
+  if (!context) return undefined;
 
   let frame: number | undefined;
   const observed = new Set<HTMLElement>();

@@ -19,7 +19,7 @@ import type { Message } from "../../config/shared/messages/types";
 import { useStorageSettings } from "../client/storage-settings";
 import { useMaintenance } from "../client/maintenance";
 import { useDesktop } from "../client/desktop-state";
-import { desktop, reportClientFailure } from "../client/transport";
+import { desktop, reportClientFailure, reportRendererOperation } from "../client/transport";
 import { useLogView } from "../client/log-state";
 import { SettingsCategorySelect } from "../components/settings-category";
 import { Sidebar } from "../components/navigation";
@@ -50,6 +50,8 @@ export function App() {
   const [trayConfirmation, setTrayConfirmation] = useState(false);
   const [debugOutline, setDebugOutline] = useState(false);
   const [debugGrid, setDebugGrid] = useState(false);
+  const previousDebugOutline = useRef(false);
+  const appliedDebugGrid = useRef(false);
 
   const logView = useLogView();
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
@@ -66,6 +68,10 @@ export function App() {
 
   useLayoutEffect(() => {
     document.body.classList.toggle("debug-outline", debugOutline);
+    if (previousDebugOutline.current !== debugOutline) {
+      previousDebugOutline.current = debugOutline;
+      reportRendererOperation(debugOutline ? "outline-enabled" : "outline-disabled");
+    }
 
     return () => {
       document.body.classList.remove("debug-outline");
@@ -73,11 +79,16 @@ export function App() {
   }, [debugOutline]);
 
   useLayoutEffect(() => {
+    if (!debugGrid && appliedDebugGrid.current) {
+      appliedDebugGrid.current = false;
+      reportRendererOperation("grid-disabled");
+    }
+  }, [debugGrid]);
+
+  useLayoutEffect(() => {
     if (!ready) return;
 
-    void desktop.ready().then((result) => {
-      if (!result.ok) reportClientFailure();
-    }, reportClientFailure);
+    void desktop.ready().catch(reportClientFailure);
   }, [ready]);
 
   useLayoutEffect(() => {
@@ -196,8 +207,7 @@ export function App() {
     setBusy(true);
 
     try {
-      const result = await (restart ? desktop.restart() : desktop.quit());
-      if (!result.ok) reportClientFailure();
+      await (restart ? desktop.restart() : desktop.quit());
     } catch {
       reportClientFailure();
     } finally {
@@ -208,8 +218,7 @@ export function App() {
 
   async function exportLogs() {
     try {
-      const result = await desktop.exportLogs();
-      if (!result.ok) reportClientFailure();
+      await desktop.exportLogs();
     } catch {
       reportClientFailure();
     }
@@ -236,7 +245,9 @@ export function App() {
         {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
     </div>
-    {debugGrid && (<LayoutGridOverlay />)}
+    {debugGrid && (<LayoutGridOverlay applied={() => {
+      appliedDebugGrid.current = true;
+    }} failed={() => setDebugGrid(false)} />)}
     {trayConfirmation && (<TrayVisibilityConfirmation text={text} close={() => setTrayConfirmation(false)} confirm={() => {
       setTrayConfirmation(false);
       void changeDesktop("tray", false, true);

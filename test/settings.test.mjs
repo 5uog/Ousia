@@ -91,6 +91,17 @@ test("canonical hierarchy and navigation validation", () => {
   assert.equal(isNavigationIntent({ page: "jobs", category: DEFAULT_SETTINGS_CATEGORY }), false);
   assert.equal(isNavigationIntent({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, target: "unknown" }), false);
   assert.equal(Object.hasOwn(IPC, "settingsMenu"), false);
+  for (const action of ["outline-enabled", "outline-disabled", "grid-enabled", "grid-disabled"]) {
+    assert.equal(isRequest("reportRendererOperation", { version: CONTRACT_VERSION, input: action }), true);
+  }
+  for (const input of [
+    null,
+    "arbitrary",
+    { id: "log.started" },
+    { level: "error" }
+  ]) {
+    assert.equal(isRequest("reportRendererOperation", { version: CONTRACT_VERSION, input }), false);
+  }
   assert.equal(isRequest("navigate", {
     version: CONTRACT_VERSION,
     input: { x: 0, y: 0 }

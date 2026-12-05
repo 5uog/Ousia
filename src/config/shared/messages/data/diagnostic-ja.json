@@ -81,5 +81,9 @@
   "log.storage.relocation.cancelled": "データファイル保存先の移動が取り消されました。",
   "log.desktop.saved": "デスクトップ設定 {setting} を保存しました: {value}（版 {revision}、適用時期: {timing}）。",
   "log.desktop.applied": "デスクトップ設定 {setting} の適用を確認しました: 保存値 {stored}、実効値 {effective}（版 {revision}）。",
-  "log.desktop.deferred": "デスクトップ設定 {setting} の適用は保留中です（版 {revision}）。"
+  "log.desktop.deferred": "デスクトップ設定 {setting} の適用は保留中です（版 {revision}）。",
+  "log.debug.outline.enabled": "要素境界線の表示を有効にしました。",
+  "log.debug.outline.disabled": "要素境界線の表示を無効にしました。",
+  "log.debug.grid.enabled": "レイアウトグリッドの表示を有効にしました。",
+  "log.debug.grid.disabled": "レイアウトグリッドの表示を無効にしました。"
 }

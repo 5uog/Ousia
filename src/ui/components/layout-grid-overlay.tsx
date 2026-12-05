@@ -5,12 +5,32 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { attachLayoutGrid } from "../client/layout-grid";
+import { reportRendererOperation, reportClientFailure } from "../client/transport";
 
-export function LayoutGridOverlay() {
+export function LayoutGridOverlay({ applied, failed }: {
+  applied: () => void;
+  failed: () => void
+}) {
   const overlay = useRef<HTMLCanvasElement>(null);
+  const reported = useRef(false);
+  const callbacks = useRef({ applied, failed });
 
   useLayoutEffect(() => {
-    if (overlay.current) return attachLayoutGrid(overlay.current);
+    if (!overlay.current) return;
+
+    const dispose = attachLayoutGrid(overlay.current);
+    if (!reported.current) {
+      reported.current = true;
+      if (dispose) {
+        callbacks.current.applied();
+        reportRendererOperation("grid-enabled");
+      } else {
+        reportClientFailure();
+        callbacks.current.failed();
+      }
+    }
+
+    return dispose;
   }, []);
 
   return (<canvas ref={overlay} className="debug-grid-overlay" aria-hidden="true" />);

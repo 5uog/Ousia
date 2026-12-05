@@ -4,6 +4,7 @@
  */
 
 import { BRIDGE_KEY } from "../../config/ipc/channels";
+import type { RendererOperation } from "../../config/ipc/renderer-operation";
 import type { DesktopApi, IconClientFailure } from "../../config/ipc/contract";
 
 declare global {
@@ -19,4 +20,8 @@ export function reportIconFailure(error: IconClientFailure) {
 
 export function reportClientFailure() {
   void desktop.reportClientFailure().catch(() => {});
+}
+
+export function reportRendererOperation(action: RendererOperation) {
+  void desktop.reportRendererOperation(action).catch(reportClientFailure);
 }
