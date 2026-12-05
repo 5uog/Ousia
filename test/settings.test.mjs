@@ -179,7 +179,7 @@ test("appearance projection acknowledges only the current committed revision", (
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
   const applied = application.confirmAppearance(initial.appearanceRevision);
-  assert.deepEqual(applied.logs.map(({ message }) => message.id), ["log.appearance.language.applied", "log.appearance.theme.applied"]);
+  assert.deepEqual(applied.logs.map(({ message }) => message.id), ["log.appearance.language.applied.en", "log.appearance.theme.applied.dark"]);
   assert.deepEqual(application.confirmAppearance(initial.appearanceRevision), applied);
 
   const changed = application.setAppearance({
@@ -188,7 +188,18 @@ test("appearance projection acknowledges only the current committed revision", (
   });
   assert.deepEqual(application.confirmAppearance(initial.appearanceRevision), changed);
   const confirmed = application.confirmAppearance(changed.appearanceRevision);
-  assert.equal(confirmed.logs.at(-1).message.id, "log.appearance.theme.applied");
+  assert.equal(confirmed.logs.at(-1).message.id, "log.appearance.theme.applied.light");
+  assert.equal(translate("ja", confirmed.logs.at(-1).message), "ライトテーマが適用されたことを確認しました。");
+  assert.equal(translate("en", confirmed.logs.at(-1).message), "Confirmed that the light theme is applied.");
+  const japanese = application.setAppearance({
+    expectedRevision: confirmed.appearanceRevision,
+    value: { ...confirmed.appearance, language: "ja" }
+  });
+  const projected = application.confirmAppearance(japanese.appearanceRevision);
+  assert.equal(translate("ja", projected.logs.at(-1).message), "表示言語が日本語であることを確認しました。");
+  assert.equal(translate("en", projected.logs.at(-1).message), "Confirmed that the interface language is Japanese.");
+  assert.equal(projected.logs.at(-1).message.params, undefined);
+  assert.deepEqual(application.confirmAppearance(japanese.appearanceRevision), projected);
   assert.equal(isRequest("appearanceApplied", { version: CONTRACT_VERSION, input: changed.appearanceRevision }), true);
   assert.equal(isRequest("appearanceApplied", {
     version: CONTRACT_VERSION,

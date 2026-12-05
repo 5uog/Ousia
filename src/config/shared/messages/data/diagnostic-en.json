@@ -87,8 +87,6 @@
   "log.window.hidden_to_tray": "The desktop window was hidden to the system tray.",
   "log.window.revealed": "The desktop window was restored.",
   "log.app.quit.requested": "Application termination was requested.",
-  "log.appearance.language.applied": "Interface language was applied: {value} (revision {revision}).",
-  "log.appearance.theme.applied": "Interface theme was applied: {value} (revision {revision}).",
   "log.appearance.presence.applied": "Window presence policy was applied: {value}.",
   "log.appearance.presence.unverified": "The window presence request was submitted: {value}; native readback is unavailable.",
   "log.app.icon.selection.saved": "Application icon selection was saved: {selection} (custom revision {revision}).",
@@ -103,5 +101,9 @@
   "log.desktop.applied": "Confirmed that the {setting} setting is applied as {value}.",
   "log.desktop.adjusted": "The {setting} setting was saved as {stored} and applied as {effective}.",
   "log.desktop.deferred": "Application of the {setting} setting as {value} is pending.",
-  "log.desktop.failed": "Application of the {setting} setting could not be confirmed. {reason}"
+  "log.desktop.failed": "Application of the {setting} setting could not be confirmed. {reason}",
+  "log.appearance.language.applied.en": "Confirmed that the interface language is English.",
+  "log.appearance.language.applied.ja": "Confirmed that the interface language is Japanese.",
+  "log.appearance.theme.applied.dark": "Confirmed that the dark theme is applied.",
+  "log.appearance.theme.applied.light": "Confirmed that the light theme is applied."
 }

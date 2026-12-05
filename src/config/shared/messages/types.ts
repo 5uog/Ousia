@@ -60,14 +60,6 @@ type Parameters = {
   "log.appearance.presence.unverified": {
     value: string
   };
-  "log.appearance.language.applied": {
-    value: string;
-    revision: number
-  };
-  "log.appearance.theme.applied": {
-    value: string;
-    revision: number
-  };
   "log.desktop.saved.immediate": DesktopSavedParameters;
   "log.desktop.saved.startup": DesktopSavedParameters;
   "log.desktop.saved.calculation": DesktopSavedParameters;

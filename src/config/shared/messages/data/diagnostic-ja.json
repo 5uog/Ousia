@@ -87,8 +87,6 @@
   "log.window.hidden_to_tray": "ウィンドウをシステムトレイに格納しました。",
   "log.window.revealed": "ウィンドウを復帰しました。",
   "log.app.quit.requested": "アプリケーションの終了が要求されました。",
-  "log.appearance.language.applied": "表示言語の適用を確認しました: {value}（版 {revision}）。",
-  "log.appearance.theme.applied": "テーマの適用を確認しました: {value}（版 {revision}）。",
   "log.appearance.presence.applied": "ウィンドウ表示方針の適用を確認しました: {value}。",
   "log.appearance.presence.unverified": "ウィンドウ表示要求を送信しました: {value}。OS側の実効値は照会できません。",
   "log.app.icon.selection.saved": "アプリケーションアイコンの選択を保存しました: {selection}（カスタム版 {revision}）。",
@@ -103,5 +101,9 @@
   "log.desktop.applied": "「{setting}」の設定が{value}で適用されたことを確認しました。",
   "log.desktop.adjusted": "「{setting}」は保存値の{stored}に対し、実際には{effective}で適用されました。",
   "log.desktop.deferred": "「{setting}」の設定を{value}にする処理は保留中です。",
-  "log.desktop.failed": "「{setting}」の適用を確認できませんでした。{reason}"
+  "log.desktop.failed": "「{setting}」の適用を確認できませんでした。{reason}",
+  "log.appearance.language.applied.en": "表示言語が英語であることを確認しました。",
+  "log.appearance.language.applied.ja": "表示言語が日本語であることを確認しました。",
+  "log.appearance.theme.applied.dark": "ダークテーマが適用されたことを確認しました。",
+  "log.appearance.theme.applied.light": "ライトテーマが適用されたことを確認しました。"
 }

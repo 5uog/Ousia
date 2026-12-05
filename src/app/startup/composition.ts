@@ -139,14 +139,9 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       const { language, theme } = appearance;
       if (projectedAppearance?.language === language && projectedAppearance.theme === theme) return snapshot();
 
-      if (projectedAppearance?.language !== language) append({
-        id: "log.appearance.language.applied",
-        params: { value: language, revision: appliedRevision }
-      });
-      if (projectedAppearance?.theme !== theme) append({
-        id: "log.appearance.theme.applied",
-        params: { value: theme, revision: appliedRevision }
-      });
+      if (projectedAppearance?.language !== language) append({ id: `log.appearance.language.applied.${language}` });
+      if (projectedAppearance?.theme !== theme) append({ id: `log.appearance.theme.applied.${theme}` });
+
       projectedAppearance = { language, theme };
       return publish();
     },
