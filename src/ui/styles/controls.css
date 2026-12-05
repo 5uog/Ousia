@@ -740,7 +740,46 @@ select:disabled {
   .application-icon-crop-stage {
     width: min(100%, var(--application-icon-preview-size));
   }
+}
 
+.theme-background-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--settings-field-column-gap);
+  min-width: 0;
+}
+
+.theme-background-preview-column {
+  display: grid;
+  grid-template-rows: minmax(var(--application-icon-choice-width), 1fr);
+  gap: var(--settings-field-row-gap);
+  min-width: 0;
+}
+
+.theme-background-preview-column:has(> .settings-category-fields) {
+  grid-template-rows: minmax(var(--application-icon-choice-width), 1fr) auto;
+}
+
+.theme-background-stage {
+  aspect-ratio: auto;
+  min-height: var(--application-icon-choice-width);
+}
+
+.theme-background-picker img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.theme-background-editor > .settings-category-fields > .quiet-button {
+  min-width: 0;
+}
+
+.theme-background-fields {
+  grid-row: auto;
+  grid-template-rows: none;
 }
 
 @container workspace (max-width: 1000px) {
@@ -768,6 +807,14 @@ select:disabled {
 }
 
 @container workspace (max-width: 560px) {
+  .theme-background-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .theme-background-stage {
+    aspect-ratio: 1;
+  }
+
   .field-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -925,56 +972,6 @@ select:disabled {
 .debug-build-info dd {
   margin: 0;
   overflow-wrap: anywhere;
-}
-
-.theme-background-editor {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--settings-field-column-gap);
-  min-width: 0;
-}
-
-.theme-background-preview-column {
-  display: grid;
-  grid-template-rows: minmax(var(--application-icon-choice-width), 1fr);
-  gap: var(--settings-field-row-gap);
-  min-width: 0;
-}
-
-.theme-background-preview-column:has(> .settings-category-fields) {
-  grid-template-rows: minmax(var(--application-icon-choice-width), 1fr) auto;
-}
-
-.theme-background-stage {
-  aspect-ratio: auto;
-  min-height: var(--application-icon-choice-width);
-}
-
-.theme-background-picker img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.theme-background-editor > .settings-category-fields > .quiet-button {
-  min-width: 0;
-}
-
-.theme-background-fields {
-  grid-row: auto;
-  grid-template-rows: none;
-}
-
-@container workspace (max-width: 560px) {
-  .theme-background-editor {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .theme-background-stage {
-    aspect-ratio: 1;
-  }
 }
 
 .theme-preset-fields {

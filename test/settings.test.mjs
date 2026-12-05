@@ -2603,9 +2603,9 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
   const original = updateTheme(application, {
     theme: "custom",
     customTheme: {
-    base: "dark",
-    colors: { background: "#123abc" }
-  }
+      base: "dark",
+      colors: { background: "#123abc" }
+    }
   });
   application.confirmAppearance(observeTheme(original));
   const enabled = updateTheme(application, { highContrast: true });

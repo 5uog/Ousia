@@ -52,6 +52,7 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
   const [brightness, setBrightness] = useState(String(appearance.visuals.backgroundBrightness));
   const [blur, setBlur] = useState(String(appearance.visuals.backgroundBlur));
   const [loading, setLoading] = useState(false);
+
   const dirty = draft !== null || mode !== appearance.backgroundMode || brightness !== String(appearance.visuals.backgroundBrightness) || blur !== String(appearance.visuals.backgroundBlur);
   const visuals = { backgroundBrightness: brightness.trim() ? Number(brightness) : NaN, backgroundBlur: blur.trim() ? Number(blur) : NaN };
 
@@ -61,9 +62,11 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
   const canSelectFrame = gif !== null && gif.metadata.frameCount > 1;
   const disabled = busy || loading;
   const hasImage = appearance.backgroundImage !== null;
+  const pickImage = text({ id: "ui.icon.pick_image" });
 
   useEffect(() => {
     request.current += 1;
+
     setDraft(null);
     setLoading(false);
 
@@ -122,7 +125,7 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
   }
 
   async function remove() {
-    if (busy || loading || !hasImage) return;
+    if (disabled || !hasImage) return;
 
     const { backgroundBrightness, backgroundBlur } = appearance.visuals;
     const current = request.current;
@@ -137,7 +140,7 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
   }
 
   async function apply() {
-    if (busy || loading || !valid || !dirty) return;
+    if (disabled || !valid || !dirty) return;
 
     const current = request.current;
 
@@ -156,8 +159,8 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
 
             if (file) void load(file);
           }} />
-          <button id={UI_TARGETS.themeBackground} className="application-icon-crop-empty theme-background-picker" type="button" aria-label={text({ id: "ui.icon.pick_image" })} title={text({ id: "ui.icon.pick_image" })} disabled={disabled} onClick={() => input.current?.click()}>
-            {preview ? <img src={preview.url} alt={text({ id: "ui.theme.background.preview" })} /> : text({ id: "ui.icon.pick_image" })}
+          <button id={UI_TARGETS.themeBackground} className="application-icon-crop-empty theme-background-picker" type="button" aria-label={pickImage} title={pickImage} disabled={disabled} onClick={() => input.current?.click()}>
+            {preview ? <img src={preview.url} alt={text({ id: "ui.theme.background.preview" })} /> : pickImage}
           </button>
         </div>
         {gif && (<div className="settings-category-fields">
@@ -176,7 +179,10 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
             }} />
           </label>
           <div className="field">
-            <span className="contextual-help-anchor"><span id={UI_TARGETS.themeBackgroundPlay}>{text({ id: "ui.theme.background.gif.play" })}</span><SettingTiming timing={APPEARANCE_SETTINGS.backgroundImage.timing} text={text} description={{ id: "ui.theme.background.gif.help" }} /></span>
+            <span className="contextual-help-anchor">
+              <span id={UI_TARGETS.themeBackgroundPlay}>{text({ id: "ui.theme.background.gif.play" })}</span>
+              <SettingTiming timing={APPEARANCE_SETTINGS.backgroundImage.timing} text={text} description={{ id: "ui.theme.background.gif.help" }} />
+            </span>
             <button className="setting-switch" type="button" role="switch" aria-checked={gif.animated} aria-labelledby={UI_TARGETS.themeBackgroundPlay} disabled={disabled || !canSelectFrame} onClick={() => void changeGif(gif.frame, !gif.animated)}>
               <span className="setting-switch-track" aria-hidden="true" />
               <span>{text({ id: gif.animated ? "ui.enabled" : "ui.disabled" })}</span>
@@ -185,13 +191,17 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
         </div>)}
       </div>
       <div className="settings-category-fields">
-        <button className="quiet-button" type="button" disabled={busy || loading || !hasImage} onClick={() => void remove()}>{text({ id: "ui.theme.background.remove" })}</button>
+        <button className="quiet-button" type="button" disabled={disabled || !hasImage} onClick={() => void remove()}>{text({ id: "ui.theme.background.remove" })}</button>
         <form className="settings-framed-column theme-background-fields" onSubmit={(event) => {
           event.preventDefault();
+
           void apply();
         }}>
           <div className="field">
-            <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.themeBackgroundMode}>{text({ id: "ui.theme.background.mode" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.backgroundMode.timing} text={text} description={{ id: "ui.theme.background.mode.help" }} /></span>
+            <span className="contextual-help-anchor">
+              <label htmlFor={UI_TARGETS.themeBackgroundMode}>{text({ id: "ui.theme.background.mode" })}</label>
+              <SettingTiming timing={APPEARANCE_SETTINGS.backgroundMode.timing} text={text} description={{ id: "ui.theme.background.mode.help" }} />
+            </span>
             <select id={UI_TARGETS.themeBackgroundMode} value={mode} disabled={busy} onChange={(event) => {
               const next = event.currentTarget.value;
 
@@ -201,7 +211,7 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
           <ThemeVisualField visual="backgroundBrightness" value={brightness} text={text} busy={busy} change={setBrightness} />
           <ThemeVisualField visual="backgroundBlur" value={blur} text={text} busy={busy} change={setBlur} />
           <div className="settings-paired-actions settings-paired-actions--label-gap">
-            <button className="quiet-button" type="submit" disabled={busy || loading || !valid || !dirty}>{text({ id: "ui.desktop.apply" })}</button>
+            <button className="quiet-button" type="submit" disabled={disabled || !valid || !dirty}>{text({ id: "ui.desktop.apply" })}</button>
             <button className="quiet-button" type="button" disabled={busy || (!loading && !dirty)} onClick={cancel}>{text({ id: "ui.cancel" })}</button>
           </div>
         </form>
