@@ -46,6 +46,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let initialOpening = true;
   let revealRequested = startupRevealRequested;
   let startupStatePending = true;
+  let shownGeometry: ReturnType<typeof geometry.initialOptions> | null = null;
+  let geometryObserved = false;
   const startupState = desktopSettings.get("startupState");
   const startupFocusPreference = desktopSettings.get("startupFocus");
   let startupSplash = initialSplash;
@@ -92,6 +94,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (quitting || window.isDestroyed()) return;
       if (window.isMinimized()) window.restore();
       window.show();
+      if (!geometryObserved && shownGeometry) {
+        await delay(COMPOSITOR_SETTLE);
+        if (quitting || window.isDestroyed()) return;
+        geometry.applied(window, shownGeometry);
+        geometryObserved = true;
+      }
       await completeStartupState(window, true);
       if (quitting || window.isDestroyed()) return;
       if (window.isMinimized()) window.restore();
@@ -124,7 +132,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const geometryOptions = geometry.initialOptions();
     const window = new BrowserWindow({
       ...WINDOW,
-      ...geometryOptions,
+      ...geometryOptions.options,
       alwaysOnTop: desktopSettings.get("alwaysOnTop"),
       title: PRODUCT.name,
       icon: icon(),
@@ -135,6 +143,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
     });
 
     current = window;
+    shownGeometry = geometryOptions;
+    geometryObserved = false;
     desktopSettings.applyStored("alwaysOnTop");
     let ready = false;
     let initialized = false;
@@ -234,8 +244,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       if (background && !revealRequested) {
         ready = true;
-        geometry.applied(window, geometryOptions);
-        desktopSettings.recordEffective("startupFocus", false, startupFocusPreference ? "error.desktop.apply" : undefined);
+        // Geometry and activation cannot be verified before the first visible presentation.
         desktopSettings.recordEffective("background", true);
         application.desktopChanged();
         updateVisibility();
@@ -258,6 +267,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!explicit) desktopSettings.recordEffective("startupFocus", window.isFocused(), window.isFocused() === startupFocus ? undefined : "error.desktop.apply");
       ready = true;
       geometry.applied(window, geometryOptions);
+      geometryObserved = true;
       await completeStartupState(window, explicitlyRevealed);
       if (!canReveal()) return;
       application.desktopChanged();
@@ -311,7 +321,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   }
   application.desktopChanged();
   const beforeQuit = () => {
-    if (!quitting && current && !current.isDestroyed()) {
+    if (!quitting && geometryObserved && current && !current.isDestroyed()) {
       try {
         geometry.save(current);
       } catch (error) {
