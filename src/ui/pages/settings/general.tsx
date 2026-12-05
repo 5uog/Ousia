@@ -27,7 +27,7 @@ export function GeneralSettings(props: Pick<SettingsProps, "appearance" | "chang
       </div>
     </SettingsSection>
     <SettingsSection category="general" section="startup" text={text}>
-      <div className="settings-category-fields">
+      <div className="settings-paired-fields">
         <DesktopSwitch {...props} setting="login" />
         <DesktopSwitch {...props} setting="background" />
       </div>

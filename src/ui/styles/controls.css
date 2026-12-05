@@ -95,6 +95,13 @@ input[type="checkbox"]:disabled {
   gap: var(--settings-field-row-gap);
 }
 
+.settings-paired-fields {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
+}
+
 .debug-build-info-group {
   padding: var(--settings-group-padding);
   border: var(--settings-group-border-width) solid var(--settings-glass-edge);
