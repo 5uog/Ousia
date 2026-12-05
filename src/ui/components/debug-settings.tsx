@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SettingsSection } from "./settings-section";
+import type { MaintenanceState } from "../client/maintenance";
 import { useEffect, useState } from "react";
 import { buildInfoRows } from "../../config/app/build-info";
 import type { BuildInfo } from "../../config/app/build-info";
@@ -12,17 +14,17 @@ import type { Message } from "../../config/shared/messages/types";
 type Props = {
   text: (message: Message) => string;
   busy: boolean;
+  maintenance: MaintenanceState;
   debugOutline: boolean;
   debugGrid: boolean;
   toggleOutline: () => void;
   toggleGrid: () => void
 };
 
-export function DebugSettings({ text, busy, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
-  const [working, setWorking] = useState(false);
+export function DebugSettings({ text, busy, maintenance, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
   const [info, setInfo] = useState<BuildInfo | null>(null);
   const [infoLoading, setInfoLoading] = useState(true);
-  const disabled = busy || working;
+  const disabled = busy;
 
   useEffect(() => {
     let active = true;
@@ -41,42 +43,17 @@ export function DebugSettings({ text, busy, debugOutline, debugGrid, toggleOutli
     };
   }, []);
 
-  async function copyInfo() {
-    setWorking(true);
-
-    try {
-      await desktop.copyBuildInfo();
-    } catch {
-      reportClientFailure();
-    } finally {
-      setWorking(false);
-    }
-  }
-
-  async function resetLocalData() {
-    setWorking(true);
-
-    let restarting = false;
-    try {
-      const result = await desktop.resetLocalData();
-      restarting = result.ok && result.value;
-    } catch {
-      reportClientFailure();
-    } finally {
-      if (!restarting) setWorking(false);
-    }
-  }
-
-  return (<section className="settings-section">
-    <div className="settings-section-title"><h3>{text({ id: "ui.debug" })}</h3></div>
-    <div className="debug-settings-body">
-      <div className="debug-settings-actions">
-        <button className="quiet-button" type="button" disabled={disabled} onClick={() => void resetLocalData()}>{text({ id: "ui.debug.reset" })}</button>
-      </div>
+  return (<>
+    <SettingsSection category="debug" section="interface" text={text}>
       <div className="debug-settings-options">
         <label className="setting-checkbox"><input type="checkbox" checked={debugOutline} disabled={disabled} onChange={toggleOutline} /><span>{text({ id: "ui.debug.outline" })}</span></label>
         <label className="setting-checkbox"><input type="checkbox" checked={debugGrid} disabled={disabled} onChange={toggleGrid} /><span>{text({ id: "ui.debug.grid" })}</span></label>
       </div>
+    </SettingsSection>
+    <SettingsSection category="debug" section="maintenance" text={text}>
+      <button className="quiet-button" type="button" disabled={disabled} onClick={() => void maintenance.resetLocalData()}>{text({ id: "ui.debug.reset" })}</button>
+    </SettingsSection>
+    <SettingsSection category="debug" section="build" text={text}>
       <div className="debug-build-info-group" role="group" aria-label={text({ id: "ui.debug.info" })}>
         {info ? (<dl className="debug-build-info">
           {buildInfoRows(info, text).map(({ key, label, value }) => (<div key={key}>
@@ -84,8 +61,8 @@ export function DebugSettings({ text, busy, debugOutline, debugGrid, toggleOutli
             <dd>{value}</dd>
           </div>))}
         </dl>) : (<p>{text({ id: infoLoading ? "ui.loading" : "ui.debug.unavailable" })}</p>)}
-        <button className="quiet-button" type="button" disabled={disabled || !info} onClick={() => void copyInfo()}>{text({ id: "ui.debug.copy" })}</button>
+        <button className="quiet-button" type="button" disabled={disabled || !info} onClick={() => void maintenance.copyInfo()}>{text({ id: "ui.debug.copy" })}</button>
       </div>
-    </div>
-  </section>);
+    </SettingsSection>
+  </>);
 }

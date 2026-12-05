@@ -56,7 +56,7 @@ export function Settings({ category, storage, maintenance, appearance, icon, ico
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
 
-  if (category !== "general" && category !== "window" && category !== "theme" && category !== "application-icon" && category !== "splash" && category !== "storage") return (<section className="tab-panel application-panel" data-panel="settings">
+  if (category !== "general" && category !== "window" && category !== "theme" && category !== "application-icon" && category !== "splash" && category !== "storage" && category !== "debug") return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>
   </section>);
 
@@ -126,6 +126,7 @@ export function Settings({ category, storage, maintenance, appearance, icon, ico
           <button className="quiet-button" type="button" disabled={busy} onClick={() => void maintenance.clearCache()}>{text({ id: "ui.debug.cache" })}</button>
         </SettingsSection>
       </>)}
+      {category === "debug" && (<DebugSettings maintenance={maintenance} text={text} busy={busy} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
       {category === "general" && (<>
       <SettingsSection category="general" section="language" text={text}>
         <label className="field">
@@ -141,7 +142,7 @@ export function Settings({ category, storage, maintenance, appearance, icon, ico
       <SettingsSection category="general" section="exit" text={text}>
         <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button>
       </SettingsSection>
-      <DebugSettings text={text} busy={busy} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />
+
       </>)}
     </div>
   </section>);
