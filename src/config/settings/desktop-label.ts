@@ -7,6 +7,7 @@ import type { DesktopSettingId, DesktopValue } from "./desktop";
 import { isWindowSize } from "./window-geometry";
 import type { WindowSize } from "./window-geometry";
 import { isStartupWindowState, isCloseBehavior } from "./window-behavior";
+import { FOLLOW_ACTIVE_OPACITY } from "../app/window";
 import type { DesktopLabelReference, DesktopLogValueReference, DesktopValueReference } from "../shared/messages/types";
 
 function dimensionsMessage(value: WindowSize): Extract<DesktopValueReference, {
@@ -23,7 +24,8 @@ function percentageMessage(value: number): Extract<DesktopValueReference, { id: 
 }
 
 export function desktopValueMessage(value: DesktopValue, key?: DesktopSettingId): DesktopValueReference {
-  if (key === "opacity" && typeof value === "number") return percentageMessage(value);
+  if ((key === "opacity" || key === "inactiveOpacity") && typeof value === "number") return percentageMessage(value);
+  if (value === FOLLOW_ACTIVE_OPACITY) return { id: "ui.desktop.inactiveOpacity.follow-active" };
   if (typeof value === "boolean") return { id: value ? "ui.enabled" : "ui.disabled" };
   if (isWindowSize(value)) return dimensionsMessage(value);
   if (isStartupWindowState(value)) return { id: `ui.desktop.startupState.${value}` };
@@ -46,7 +48,7 @@ export function presenceLogSubject(label: keyof typeof PRESENCE_LOG_SUBJECTS): D
 }
 
 export function desktopLogValue(value: DesktopValue, key?: DesktopSettingId): DesktopLogValueReference {
-  if (key === "opacity" && typeof value === "number") return percentageMessage(value);
+  if ((key === "opacity" || key === "inactiveOpacity") && typeof value === "number") return percentageMessage(value);
   if (typeof value === "boolean") return { id: value ? "ui.log.value.enabled" : "ui.log.value.disabled" };
   if (isWindowSize(value)) return dimensionsMessage(value);
   if (typeof value === "number") return {

@@ -79,6 +79,7 @@
   "test.settings.topmost-rejected": ["最前面設定の再試行及び不一致の報告"],
   "test.settings.topmost-retry": ["最前面設定の再試行成功"],
   "test.settings.opacity": ["ウィンドウ不透明度の保存、実効値確認、適用失敗及び復帰"],
+  "test.settings.inactive-opacity": ["フォーカス遷移、非表示及び最小化に伴う非アクティブ時の不透明度"],
   "test.settings.diagnostic-aggregation": ["同一診断の重複排除と異なる原因及び分割受信データの保持"],
   "test.settings.failure-details": ["警告・エラーの要約と診断詳細の分離及び連続集約"],
   "test.settings.ipc-details": ["IPCの拒否・操作失敗・Renderer診断の詳細記録"],

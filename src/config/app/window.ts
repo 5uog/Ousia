@@ -20,6 +20,13 @@ export function opacityPercent(fraction: number) {
   return Math.round(fraction * WINDOW_OPACITY_PERCENT.maximum);
 }
 
+export const FOLLOW_ACTIVE_OPACITY = "follow-active" as const;
+export type InactiveWindowOpacity = number | typeof FOLLOW_ACTIVE_OPACITY;
+
+export function isInactiveWindowOpacity(value: unknown): value is InactiveWindowOpacity {
+  return value === FOLLOW_ACTIVE_OPACITY || isWindowOpacityPercent(value);
+}
+
 export const SPLASH = Object.freeze({ size: 300, logoSize: 220, startupDeadline: 30000, fadeIn: 220, fadeOut: 260, mainFadeIn: 220, frameInterval: 16 });
 
 export const COMPOSITOR_SETTLE = SPLASH.frameInterval * 2;

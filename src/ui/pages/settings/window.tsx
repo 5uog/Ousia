@@ -9,7 +9,7 @@ import { SettingTiming } from "../../components/setting-timing";
 import { DisplaySetting } from "../../components/display-setting";
 import { WindowSizeSetting } from "../../components/window-size-setting";
 import { CLOSE_BEHAVIORS, STARTUP_WINDOW_STATES } from "../../../config/settings/window-behavior";
-import { WINDOW_OPACITY_PERCENT } from "../../../config/app/window";
+import { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY } from "../../../config/app/window";
 import { DesktopSelect, DesktopSwitch } from "../../components/desktop-setting";
 import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
@@ -38,6 +38,7 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
         </div>
         <DesktopSwitch {...props} setting="tray" />
         <DesktopSelect {...props} setting="opacity" choices={opacityChoices} />
+        <DesktopSelect {...props} setting="inactiveOpacity" choices={[{ value: FOLLOW_ACTIVE_OPACITY, label: text({ id: "ui.desktop.inactiveOpacity.follow-active" }) }, ...opacityChoices]} />
       </div>
     </SettingsSection>
     <SettingsSection category="window" section="geometry" text={text}>

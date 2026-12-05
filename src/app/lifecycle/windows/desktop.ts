@@ -30,7 +30,7 @@ import { canPositionWindow } from "./platform";
 import { applyStartupWindowState } from "./startup-state";
 import type { createWindowGeometry } from "./geometry";
 import { createWindowTopmost } from "./topmost";
-import { createWindowOpacity } from "./opacity";
+import { connectWindowOpacity } from "./opacity";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop-label";
@@ -48,7 +48,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let topmostReady = false;
   const topmost = createWindowTopmost(() => topmostReady ? current : null);
   let opacityReady = false;
-  const opacity = createWindowOpacity(() => opacityReady ? current : null, process.platform !== DESKTOP_PLATFORMS.linux);
+  const opacity = connectWindowOpacity(desktopSettings, () => opacityReady ? current : null, process.platform !== DESKTOP_PLATFORMS.linux);
   let quitting = false;
   let restartDevelopment = false;
   let opening = false;
@@ -281,6 +281,18 @@ export async function startDesktop(application: Application, onFailure: (error: 
     });
     window.on("restore", updateVisibility);
 
+    const reconcileOpacity = () => {
+      if (!opacityReady || quitting || current !== window || window.isDestroyed()) return;
+
+      void opacity.reconcile().then(() => {
+        if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
+      }).catch(onFailure);
+    };
+    window.on("focus", reconcileOpacity);
+    window.on("blur", reconcileOpacity);
+    window.on("show", reconcileOpacity);
+    window.on("restore", reconcileOpacity);
+
     const reconcileTopmost = () => {
       if (!ready || opening || quitting || current !== window || window.isDestroyed() || !window.isVisible() || window.isMinimized()) return;
 
@@ -374,7 +386,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       window.setOpacity(WINDOW_OPACITY.opaque);
       opacityReady = true;
-      await desktopSettings.applyStored("opacity");
+      await opacity.reconcile();
       if (!canReveal()) return;
 
       await applyPresence(window, showTaskbar);
@@ -452,7 +464,6 @@ export async function startDesktop(application: Application, onFailure: (error: 
   }, tray.visible);
   desktopSettings.connect("closeBehavior", (value) => value === "tray" && !tray.visible() ? "quit" : value, () => tray.visible() ? desktopSettings.get("closeBehavior") : "quit");
   desktopSettings.connect("alwaysOnTop", topmost.apply, topmost.read);
-  desktopSettings.connect("opacity", opacity.apply, opacity.read);
   desktopSettings.connect("defaultSize", (value) => current && !current.isDestroyed() ? geometry.resize(current, value) : null, () => {
     if (!current || current.isDestroyed()) return null;
 

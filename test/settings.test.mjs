@@ -370,8 +370,8 @@ test(messages.logText("test.settings.application-state"), async () => {
 const { createDesktopSettings } = load(join(root, "src/app/startup/desktop-settings.js"));
 const { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } = load(join(root, "src/config/settings/window-geometry.js"));
 const { WINDOW, TOPMOST_CONFIRMATION, SPLASH } = load(join(root, "src/config/app/window.js"));
-const { WINDOW_OPACITY_PERCENT, opacityFraction } = load(join(root, "src/config/app/window.js"));
-const { createWindowOpacity } = load(join(root, "src/app/lifecycle/windows/opacity.js"));
+const { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, opacityFraction } = load(join(root, "src/config/app/window.js"));
+const { createWindowOpacity, connectWindowOpacity } = load(join(root, "src/app/lifecycle/windows/opacity.js"));
 const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/topmost.js"));
 const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js"));
 const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/login.js"));
@@ -384,8 +384,8 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, 12);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 12);
+    assert.equal(DESKTOP_SETTING_IDS.length, 13);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 13);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
@@ -1027,6 +1027,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
       startupState: ["normal", "maximized", "minimized", "fullscreen"],
       tray: [true, false],
       opacity: [WINDOW_OPACITY_PERCENT.minimum, WINDOW_OPACITY_PERCENT.maximum],
+      inactiveOpacity: [WINDOW_OPACITY_PERCENT.minimum, FOLLOW_ACTIVE_OPACITY],
       rememberPosition: [true, false],
       rememberSize: [true, false],
       defaultSize: [size],
@@ -1639,6 +1640,63 @@ test(messages.logText("test.settings.opacity"), async () => {
     assert.equal(DESKTOP_SETTINGS.opacity.validate(minimum - 1), false);
     assert.equal(DESKTOP_SETTINGS.opacity.validate(maximum + 1), false);
     assert.equal(DESKTOP_SETTINGS.opacity.validate(Number.NaN), false);
+    for (const message of operations) assertNaturalLog(message);
+  } finally {
+    database.close();
+  }
+});
+
+test(messages.logText("test.settings.inactive-opacity"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
+  try {
+    const preferences = createDesktopSettings(createSettings(database));
+    const operations = [];
+    preferences.setOperationReporter((message) => operations.push(message));
+    const { minimum, maximum } = WINDOW_OPACITY_PERCENT;
+    let focused = true;
+    let visible = true;
+    let minimized = false;
+    let effective = opacityFraction(maximum);
+    const window = {
+      isDestroyed: () => false,
+      isFocused: () => focused,
+      isVisible: () => visible,
+      isMinimized: () => minimized,
+      getOpacity: () => effective,
+      setOpacity: (value) => { effective = value; }
+    };
+    const opacity = connectWindowOpacity(preferences, () => window, true);
+    const pending = await preferences.update({ key: "inactiveOpacity", expectedRevision: INITIAL_SETTING_REVISION, value: minimum });
+    assert.equal(pending.application.status, "pending");
+    assert.deepEqual(operations.map(({ id }) => id), ["log.desktop.saved"]);
+    assert.equal(effective, opacityFraction(maximum));
+
+    focused = false;
+    await opacity.reconcile();
+    assert.equal(effective, opacityFraction(minimum));
+    assert.equal(preferences.snapshot().inactiveOpacity.application.status, "applied");
+    focused = true;
+    await opacity.reconcile();
+    assert.equal(effective, opacityFraction(maximum));
+
+    minimized = true;
+    focused = false;
+    await opacity.reconcile();
+    assert.equal(effective, opacityFraction(maximum));
+    minimized = false;
+    visible = false;
+    await opacity.reconcile();
+    assert.equal(effective, opacityFraction(maximum));
+    visible = true;
+    await opacity.reconcile();
+    assert.equal(effective, opacityFraction(minimum));
+
+    await preferences.update({ key: "inactiveOpacity", expectedRevision: pending.record.revision, value: FOLLOW_ACTIVE_OPACITY });
+    assert.equal(effective, opacityFraction(maximum));
+    assert.equal(preferences.snapshot().inactiveOpacity.application.effective, FOLLOW_ACTIVE_OPACITY);
+    const count = operations.length;
+    await opacity.reconcile();
+    assert.equal(operations.length, count);
     for (const message of operations) assertNaturalLog(message);
   } finally {
     database.close();
