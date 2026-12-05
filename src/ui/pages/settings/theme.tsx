@@ -32,6 +32,10 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
   const lowTextContrast = [sampleColors["text-primary"], sampleColors["text-secondary"]].some((color) => color !== undefined && contrastTargets.some((background) => themeContrast(color, background) < THEME_CONTRAST.text));
   const accent = sampleColors.accent;
   const lowFocusContrast = accent !== undefined && contrastTargets.some((background) => themeContrast(accent, background) < THEME_CONTRAST.focus);
+  const contrastDetails = [text({ id: "ui.theme.sample.contrast" })];
+
+  if (lowTextContrast) contrastDetails.push(text({ id: "ui.theme.sample.low_text" }));
+  if (lowFocusContrast) contrastDetails.push(text({ id: "ui.theme.sample.low_focus" }));
 
   useLayoutEffect(() => {
     previewTheme(dirty ? draft : null);
@@ -78,7 +82,7 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
         <ThemeScheduleFields key={`${appearance.themeSchedule.light}-${appearance.themeSchedule.dark}`} appearance={appearance} text={text} change={change} busy={busy} />
       </div>
     </SettingsSection>
-    <SettingsSection category="theme" section="colors" text={text} titleAction={<SettingTiming timing={APPEARANCE_SETTINGS.customTheme.timing} text={text} description={{ id: "ui.theme.custom.colors.help" }} />}>
+    <SettingsSection category="theme" section="colors" text={text} titleAction={<SettingTiming timing={APPEARANCE_SETTINGS.customTheme.timing} text={text} description={{ id: "ui.theme.custom.colors.help" }} details={contrastDetails} />}>
       <form className="settings-category-fields" onSubmit={(event) => {
         event.preventDefault();
 
@@ -96,14 +100,6 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
               </div>
             </div>);
           })}
-        </div>
-        <div className="theme-contrast-preview" style={{ backgroundColor: sampleColors.panel, color: sampleColors["text-primary"] }}>
-          <strong>{text({ id: "ui.theme.sample.primary" })}</strong>
-          <p style={{ color: sampleColors["text-secondary"] }}>{text({ id: "ui.theme.sample.secondary" })}</p>
-          <div className="field"><input type="text" aria-label={text({ id: "ui.theme.sample.disabled" })} value={text({ id: "ui.theme.sample.disabled" })} style={{ color: sampleColors["text-primary"] }} disabled readOnly /></div>
-          <p>{text({ id: "ui.theme.sample.contrast" })}</p>
-          {lowTextContrast && <p role="status">{text({ id: "ui.theme.sample.low_text" })}</p>}
-          {lowFocusContrast && <p role="status">{text({ id: "ui.theme.sample.low_focus" })}</p>}
         </div>
         <div className="settings-paired-actions">
           <button type="submit" className="quiet-button" disabled={busy || !dirty}>{text({ id: "ui.desktop.apply" })}</button>

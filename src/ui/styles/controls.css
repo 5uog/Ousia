@@ -126,16 +126,6 @@ input[type="checkbox"]:disabled {
   gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
 }
 
-.theme-contrast-preview {
-  display: grid;
-  min-width: 0;
-  gap: var(--settings-action-gap);
-  padding: var(--settings-group-padding);
-  border: var(--settings-group-border-width) solid var(--custom-border, var(--settings-glass-edge));
-  border-radius: var(--control-radius);
-  overflow-wrap: anywhere;
-}
-
 .settings-category-fields {
   display: grid;
   min-width: 0;
