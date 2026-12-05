@@ -126,11 +126,11 @@ body {
 
 body::before {
   position: fixed;
-  inset: 0;
+  inset: calc(-1 * var(--theme-background-blur-bleed));
   z-index: var(--theme-background-layer);
   pointer-events: none;
   content: "";
-  filter: brightness(var(--theme-background-brightness));
+  filter: brightness(var(--theme-background-brightness)) blur(var(--theme-background-blur-radius));
   background-image: var(--theme-background-image);
   background-position: center;
   background-repeat: var(--theme-background-repeat);

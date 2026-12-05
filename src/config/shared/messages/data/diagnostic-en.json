@@ -202,5 +202,7 @@
   "log.appearance.background.mode.repeat.saved": "Saved tile as the background image layout.",
   "log.appearance.background.mode.repeat.applied": "Confirmed the tile background image layout.",
   "log.appearance.visual.backgroundBrightness.saved": "Saved background image brightness at {percent}%.",
-  "log.appearance.visual.backgroundBrightness.applied": "Confirmed background image brightness at {percent}%."
+  "log.appearance.visual.backgroundBrightness.applied": "Confirmed background image brightness at {percent}%.",
+  "log.appearance.visual.backgroundBlur.saved": "Saved background image blur at {percent}%.",
+  "log.appearance.visual.backgroundBlur.applied": "Confirmed background image blur at {percent}%."
 }

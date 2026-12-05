@@ -325,5 +325,7 @@
   "ui.theme.background.mode.center": "Centre",
   "ui.theme.background.mode.repeat": "Tile",
   "ui.theme.visual.backgroundBrightness": "Background image brightness (%)",
-  "ui.theme.visual.backgroundBrightness.help": "Changes the image layer brightness without affecting text or panel opacity."
+  "ui.theme.visual.backgroundBrightness.help": "Changes the image layer brightness without affecting text or panel opacity.",
+  "ui.theme.visual.backgroundBlur": "Background image blur (%)",
+  "ui.theme.visual.backgroundBlur.help": "Changes the blur applied to the image layer only."
 }

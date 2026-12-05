@@ -325,5 +325,7 @@
   "ui.theme.background.mode.center": "中央配置",
   "ui.theme.background.mode.repeat": "繰返し",
   "ui.theme.visual.backgroundBrightness": "背景画像の明度（%）",
-  "ui.theme.visual.backgroundBrightness.help": "画像レイヤーの明度のみを変更します。文字やパネルの不透明度には作用しません。"
+  "ui.theme.visual.backgroundBrightness.help": "画像レイヤーの明度のみを変更します。文字やパネルの不透明度には作用しません。",
+  "ui.theme.visual.backgroundBlur": "背景画像のぼかし（%）",
+  "ui.theme.visual.backgroundBlur.help": "画像レイヤーのみにぼかしを適用します。"
 }

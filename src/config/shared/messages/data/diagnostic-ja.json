@@ -202,5 +202,7 @@
   "log.appearance.background.mode.repeat.saved": "背景画像の表示方式を繰返しに設定して保存しました。",
   "log.appearance.background.mode.repeat.applied": "背景画像の表示方式が繰返しで適用されたことを確認しました。",
   "log.appearance.visual.backgroundBrightness.saved": "背景画像の明度を{percent}%で保存しました。",
-  "log.appearance.visual.backgroundBrightness.applied": "背景画像の明度が{percent}%で適用されたことを確認しました。"
+  "log.appearance.visual.backgroundBrightness.applied": "背景画像の明度が{percent}%で適用されたことを確認しました。",
+  "log.appearance.visual.backgroundBlur.saved": "背景画像のぼかしを{percent}%で保存しました。",
+  "log.appearance.visual.backgroundBlur.applied": "背景画像のぼかしが{percent}%で適用されたことを確認しました。"
 }

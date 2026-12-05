@@ -6,6 +6,9 @@
 :root,
 .theme-default-sample {
   --theme-background-layer: -1;
+  --background-blur: 0;
+  --theme-background-blur-radius: calc(var(--background-blur) * 0.2px);
+  --theme-background-blur-bleed: calc(var(--theme-background-blur-radius) * 3);
   --background-brightness: 100;
   --theme-background-brightness: calc(var(--background-brightness) / 100);
   --theme-background-image: none;
