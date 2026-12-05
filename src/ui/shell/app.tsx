@@ -16,7 +16,7 @@ import { EMPTY_THEME_COLORS } from "../../config/settings/theme-colors";
 import type { ThemeColors } from "../../config/settings/theme-colors";
 import type { ThemeBackgroundEdit } from "../../config/settings/theme-background";
 import { projectBackground, useThemeBackground } from "../client/theme-background";
-import { projectTheme, projectThemeVisuals, readThemeDefaults } from "../client/theme";
+import { projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
 import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme, sameAppearanceProjection } from "../../config/settings/theme";
 import type { AppearanceProjection } from "../../config/settings/theme";
@@ -51,9 +51,11 @@ export function App() {
     category: Snapshot["settingsCategory"]
   } | null>(null);
   const navigationRequest = useRef(0);
+
   const lastAppearanceReport = useRef<AppearanceProjection | null>(null);
   const [themePreview, setThemePreview] = useState<CustomTheme | null>(null);
   const [themeDefaults, setThemeDefaults] = useState<Readonly<Record<Theme, ThemeColors>>>({ dark: EMPTY_THEME_COLORS, light: EMPTY_THEME_COLORS });
+
   const [changing, setBusy] = useState(false);
   const storage = useStorageSettings();
   const maintenance = useMaintenance();
@@ -84,8 +86,8 @@ export function App() {
   }, []);
 
   useLayoutEffect(() => {
-    document.documentElement.lang = appearance.language;
     const root = document.documentElement;
+    root.lang = appearance.language;
     root.dataset.highContrast = String(appearance.highContrast);
     const observation = projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance, resolvedTheme));
 
@@ -93,7 +95,7 @@ export function App() {
     const backgroundProjection = projectBackground(root, background, appearance.backgroundMode);
 
     if (projectionRevision !== undefined && !activeThemePreview && (backgroundId === null || background !== null)) {
-      const projected = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: getComputedStyle(root).getPropertyValue("--theme-high-contrast").trim() === "1", ...backgroundProjection };
+      const projected: AppearanceProjection = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: readHighContrast(root), ...backgroundProjection };
       if (lastAppearanceReport.current && sameAppearanceProjection(lastAppearanceReport.current, projected)) return;
 
       lastAppearanceReport.current = projected;
@@ -182,8 +184,10 @@ export function App() {
 
     busyRef.current = true;
     setBusy(true);
+
     try {
       const result = await desktop.saveThemeBackground({ expectedRevision: snapshot.appearanceRevision, ...edit });
+
       if (result.ok) state.accept(result.value);
       return result.ok;
     } catch {

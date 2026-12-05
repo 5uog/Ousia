@@ -9,6 +9,9 @@ import { EMPTY_THEME_COLORS, isThemeColor, THEME_COLOR_ROLES, themeColorProperty
 import type { ThemeColorRole, ThemeColors } from "../../config/settings/theme-colors";
 import type { Theme } from "../../config/settings/appearance";
 
+const HIGH_CONTRAST_PROPERTY = "--theme-high-contrast";
+const HIGH_CONTRAST_ENABLED = 1;
+
 const RGB_CHANNELS = 3;
 const HEX_RADIX = 16;
 const HEX_CHANNEL_LENGTH = 2;
@@ -72,4 +75,8 @@ export function projectThemeVisuals(root: HTMLElement, values: ThemeVisuals): Th
 
   const style = getComputedStyle(root);
   return Object.fromEntries(THEME_VISUAL_KEYS.map((key) => [key, Number(style.getPropertyValue(THEME_VISUALS[key].property).trim())])) as ThemeVisuals;
+}
+
+export function readHighContrast(root: HTMLElement): boolean {
+  return Number(getComputedStyle(root).getPropertyValue(HIGH_CONTRAST_PROPERTY).trim()) === HIGH_CONTRAST_ENABLED;
 }

@@ -5,24 +5,27 @@
 
 :root,
 .theme-default-sample {
+  --theme-percent-standard: 100;
   --theme-high-contrast: 0;
   --theme-background-layer: -1;
   --background-blur: 0;
-  --theme-background-blur-radius: calc(var(--background-blur) * 0.2px);
-  --theme-background-blur-bleed: calc(var(--theme-background-blur-radius) * 3);
-  --background-brightness: 100;
-  --theme-background-brightness: calc(var(--background-brightness) / 100);
+  --theme-background-blur-unit: 0.2px;
+  --theme-background-blur-bleed-factor: 3;
+  --theme-background-blur-radius: calc(var(--background-blur) * var(--theme-background-blur-unit));
+  --theme-background-blur-bleed: calc(var(--theme-background-blur-radius) * var(--theme-background-blur-bleed-factor));
+  --background-brightness: var(--theme-percent-standard);
+  --theme-background-brightness: calc(var(--background-brightness) / var(--theme-percent-standard));
   --theme-background-image: none;
   --theme-background-size: cover;
   --theme-background-repeat: no-repeat;
-  --corner-scale: 100;
-  --corner-ratio: calc(var(--corner-scale) / 100);
-  --shadow-strength: 100;
-  --shadow-ratio: calc(var(--shadow-strength) / 100);
-  --glass-transparency: 100;
-  --glass-blur-strength: 100;
-  --glass-transparency-ratio: calc(var(--glass-transparency) / 100);
-  --glass-blur-ratio: calc(var(--glass-blur-strength) / 100);
+  --corner-scale: var(--theme-percent-standard);
+  --corner-ratio: calc(var(--corner-scale) / var(--theme-percent-standard));
+  --shadow-strength: var(--theme-percent-standard);
+  --shadow-ratio: calc(var(--shadow-strength) / var(--theme-percent-standard));
+  --glass-transparency: var(--theme-percent-standard);
+  --glass-blur-strength: var(--theme-percent-standard);
+  --glass-transparency-ratio: calc(var(--glass-transparency) / var(--theme-percent-standard));
+  --glass-blur-ratio: calc(var(--glass-blur-strength) / var(--theme-percent-standard));
   --font-family-monospace: ui-monospace, "SFMono-Regular", "Consolas", monospace;
 
   --panel-padding: 20px;
