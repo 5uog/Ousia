@@ -51,11 +51,11 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
     </SettingsSection>
     <SettingsSection category="window" section="geometry" text={text}>
       <div className="settings-paired-fields settings-aligned-fields">
-        <div className="settings-unframed-column">
+        <div className="settings-unframed-column settings-unframed-column--four-rows">
           <DesktopSwitch {...props} setting="rememberPosition" />
           <DesktopSwitch {...props} setting="rememberSize" />
-          <DesktopSwitch {...props} setting="sizeLocked" />
           <DisplaySetting {...props} />
+          <DesktopSwitch {...props} setting="sizeLocked" />
         </div>
         <WindowSizeSetting {...props} />
       </div>

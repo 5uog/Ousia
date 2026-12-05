@@ -1762,7 +1762,9 @@ test(messages.logText("test.settings.size-lock"), async () => {
       isMinimized: () => minimized,
       isFullScreen: () => fullscreen,
       isResizable: () => resizable,
-      setResizable: (value) => { if (accept) resizable = value; }
+      setResizable: (value) => {
+        if (accept) resizable = value;
+      }
     };
     const lock = createWindowSizeLock(() => window);
     preferences.connect("sizeLocked", lock.apply, lock.read);
@@ -1784,7 +1786,9 @@ test(messages.logText("test.settings.size-lock"), async () => {
     const rejected = await preferences.update({ key: "sizeLocked", expectedRevision: pending.record.revision, value: false });
     assert.equal(rejected.application.status, "failed");
     assert.equal(rejected.application.effective, true);
-    assert.deepEqual(failures, [{ key: "sizeLocked", error: "error.desktop.apply" }]);
+    assert.deepEqual(failures, [
+      { key: "sizeLocked", error: "error.desktop.apply" }
+    ]);
     assert.equal(createDesktopSettings(createSettings(database)).get("sizeLocked"), false);
     accept = true;
     await preferences.applyStored("sizeLocked");
