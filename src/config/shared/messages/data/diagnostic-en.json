@@ -117,6 +117,7 @@
   "ui.log.subject.rememberSize": "window size memory",
   "ui.log.subject.sizeLocked": "window size lock",
   "log.window.geometry.recovery.failed": "Window geometry recovery failed.",
+  "log.window.title_bar.palette.failed": "Failed to update window control colours.",
   "ui.log.subject.defaultSize": "the default window size",
   "ui.log.subject.display": "the startup display",
   "ui.log.subject.closeBehavior": "the close button action",

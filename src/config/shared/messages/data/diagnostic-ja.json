@@ -117,6 +117,7 @@
   "ui.log.subject.rememberSize": "ウィンドウサイズの記憶",
   "ui.log.subject.sizeLocked": "ウィンドウサイズの固定",
   "log.window.geometry.recovery.failed": "ウィンドウ寸法の回復処理に失敗しました。",
+  "log.window.title_bar.palette.failed": "ウィンドウ操作ボタンの配色を更新できませんでした。",
   "ui.log.subject.defaultSize": "既定のウィンドウサイズ",
   "ui.log.subject.display": "起動時のディスプレイ",
   "ui.log.subject.closeBehavior": "閉じるボタンの動作",

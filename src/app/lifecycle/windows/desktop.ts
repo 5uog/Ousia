@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../../config/shared/messages/catalog";
-import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY, TITLE_BAR_OPTIONS } from "../../../config/app/window";
+import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../config/app/window";
 import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../../config/shared/messages/failure";
 import type { Jobs } from "../../../jobs/entry";
 import type { Runtime } from "../../../runtime/entry";
@@ -32,6 +32,7 @@ import type { createWindowGeometry } from "./geometry";
 import { createWindowTopmost } from "./topmost";
 import { createWindowSizeLock } from "./size-lock";
 import { connectWindowOpacity } from "./opacity";
+import { createWindowTitleBar } from "./title-bar";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop-label";
@@ -240,12 +241,13 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const geometryOptions = geometry.initialOptions();
     const titleBar = desktopSettings.snapshot().titleBar.record;
     const titleBarStyle = desktopSettings.get("titleBar");
+    const windowTitleBar = createWindowTitleBar(titleBarStyle, process.platform, application.snapshot());
     if (splash) positionSplash(splash.window, geometryOptions.display.workArea);
 
     const window = new BrowserWindow({
       ...WINDOW,
       ...geometryOptions.options,
-      ...TITLE_BAR_OPTIONS[titleBarStyle],
+      ...windowTitleBar.options,
       alwaysOnTop: desktopSettings.get("alwaysOnTop"),
       title: PRODUCT.name,
       icon: icon(),
@@ -296,9 +298,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
     let currentIcon = icon();
 
     setDesktopIcon(window, currentIcon);
-    const unsubscribeAppearance = application.subscribe(({ appearance }) => {
+    const unsubscribeAppearance = application.subscribe((snapshot) => {
       if (window.isDestroyed()) return;
 
+      const { appearance } = snapshot;
       if (appearance.showTaskbar !== showTaskbar) {
         showTaskbar = appearance.showTaskbar;
         void applyPresence(window, showTaskbar);
@@ -308,6 +311,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (nextIcon !== currentIcon) {
         setDesktopIcon(window, nextIcon);
         currentIcon = nextIcon;
+      }
+
+      if (quitting || current !== window || window.isDestroyed()) return;
+
+      try {
+        windowTitleBar.synchronize(snapshot, (palette) => window.setTitleBarOverlay(palette));
+      } catch (error) {
+        application.log({ id: "log.window.title_bar.palette.failed" }, "warning", diagnosticOf(error));
       }
     });
 

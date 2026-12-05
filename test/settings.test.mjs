@@ -1756,6 +1756,103 @@ test(messages.logText("test.settings.title-bar"), async () => {
   }
 });
 
+test(messages.logText("test.settings.title-bar-palette"), () => {
+  const { createWindowTitleBar } = /** @type {typeof import("../src/app/lifecycle/windows/title-bar.js")} */ (load(join(root, "src/app/lifecycle/windows/title-bar.js")));
+  const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/platform.js"));
+  const { TITLE_BAR_OPTIONS } = load(join(root, "src/config/app/window.js"));
+  let systemDark = false;
+  let now = new Date(2026, 0, 1, 6, 59);
+  const application = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, theme: "dark" }, undefined, undefined, undefined, undefined, () => systemDark, () => now);
+  const initial = application.snapshot();
+  const titleBar = createWindowTitleBar("custom", DESKTOP_PLATFORMS.windows, initial);
+  const dark = { color: "#00000000", symbolColor: "#ffffff" };
+  const light = { color: "#00000000", symbolColor: "#000000" };
+  assert.deepEqual(titleBar.options, { titleBarStyle: "hidden", titleBarOverlay: dark });
+
+  for (const platform of [DESKTOP_PLATFORMS.windows, DESKTOP_PLATFORMS.linux, DESKTOP_PLATFORMS.mac]) {
+    const standard = createWindowTitleBar("system", platform, initial);
+    assert.deepEqual(standard.options, TITLE_BAR_OPTIONS.system);
+    standard.synchronize(initial, () => assert.fail());
+    if (platform === DESKTOP_PLATFORMS.windows) continue;
+
+    const custom = createWindowTitleBar("custom", platform, initial);
+    assert.deepEqual(custom.options, TITLE_BAR_OPTIONS.custom);
+    custom.synchronize(initial, () => assert.fail());
+  }
+
+  /** @type {{ color: string, symbolColor: string }[]} */
+  const submitted = [];
+  const unsubscribe = application.subscribe((snapshot) => titleBar.synchronize(snapshot, (palette) => submitted.push(palette)));
+  /** @param {Partial<import("../src/config/settings/appearance.js").Appearance>} change */
+  function update(change) {
+    const current = application.snapshot();
+    return application.setAppearance({
+      expectedRevision: current.appearanceRevision,
+      value: { ...current.appearance, ...change }
+    });
+  }
+
+  try {
+    application.refreshTheme();
+    assert.deepEqual(submitted, []);
+    const manualLight = update({ theme: "light" });
+    assert.deepEqual(submitted, [light]);
+    assert.deepEqual(createWindowTitleBar("custom", DESKTOP_PLATFORMS.windows, manualLight).options.titleBarOverlay, light);
+    update({ theme: "dark" });
+    assert.deepEqual(submitted, [light, dark]);
+    update({ theme: "system" });
+    assert.deepEqual(submitted, [light, dark, light]);
+    systemDark = true;
+    application.refreshTheme();
+    assert.deepEqual(submitted, [light, dark, light, dark]);
+    update({ theme: "scheduled" });
+    assert.equal(submitted.length, 4);
+    now = new Date(2026, 0, 1, 7, 0);
+    application.refreshScheduledTheme();
+    assert.deepEqual(submitted.at(-1), light);
+    update({
+      theme: "custom",
+      customTheme: {
+        base: "dark",
+        colors: {}
+      }
+    });
+    assert.deepEqual(submitted.at(-1), dark);
+    update({
+      customTheme: {
+        base: "dark",
+        colors: { background: "#f0f0f0" }
+      }
+    });
+    assert.deepEqual(submitted.at(-1), light);
+    update({
+      customTheme: {
+        base: "light",
+        colors: { background: "#101010" }
+      }
+    });
+    assert.deepEqual(submitted.at(-1), dark);
+    assert.equal(submitted.length, 8);
+    application.desktopChanged();
+    titleBar.synchronize(manualLight, () => assert.fail());
+    assert.equal(submitted.length, 8);
+
+    const current = application.snapshot();
+    const failure = new Error();
+    const retry = createWindowTitleBar("custom", DESKTOP_PLATFORMS.windows, manualLight);
+    assert.throws(() => retry.synchronize(current, () => {
+      throw failure;
+    }), (error) => error === failure);
+    retry.synchronize(current, () => assert.fail());
+    const next = update({ theme: "dark" });
+    retry.synchronize(next, (palette) => assert.deepEqual(palette, dark));
+    retry.synchronize(next, () => assert.fail());
+    assertFixedLog({ id: "log.window.title_bar.palette.failed" }, "log.window.title_bar.palette.failed");
+  } finally {
+    unsubscribe();
+  }
+});
+
 test(messages.logText("test.settings.size-lock"), async () => {
   const database = openDatabase(MEMORY_DATABASE);
   try {

@@ -38,5 +38,7 @@ export const TITLE_BAR_OPTIONS = Object.freeze({
   custom: { titleBarStyle: "hidden", titleBarOverlay: true }
 } as const);
 
+export const TITLE_BAR_COLORS = Object.freeze({ background: "#00000000", lightSymbol: "#ffffff", darkSymbol: "#000000" });
+
 export const WINDOW_SECURITY = Object.freeze({ contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false });
 export const SPLASH_WINDOW = Object.freeze({ frame: false, transparent: true, backgroundColor: "#00000000", hasShadow: false, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, focusable: false, alwaysOnTop: true });
