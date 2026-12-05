@@ -4,14 +4,13 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { desktop } from "./transport";
-import type { Message } from "../../config/shared/messages/types";
+import { desktop, reportClientFailure } from "./transport";
 
 export function useStorageSettings() {
   const pending = useRef(false);
+  const [loading, setLoading] = useState(true);
   const [root, setRoot] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
-  const [error, setError] = useState<Message | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -19,9 +18,10 @@ export function useStorageSettings() {
       if (!active) return;
 
       if (result.ok) setRoot(result.value);
-      else setError(result.error);
     }).catch(() => {
-      if (active) setError({ id: "error.request.failed" });
+      reportClientFailure();
+    }).finally(() => {
+      if (active) setLoading(false);
     });
 
     return () => {
@@ -34,21 +34,19 @@ export function useStorageSettings() {
 
     pending.current = true;
     setChanging(true);
-    setError(null);
 
     try {
       const result = await desktop.relocateStorage();
       if (result.ok) setRoot(result.value);
-      else setError(result.error);
     } catch {
-      setError({ id: "error.request.failed" });
+      reportClientFailure();
     } finally {
       pending.current = false;
       setChanging(false);
     }
   }
 
-  return { root, changing, error, relocate };
+  return { root, loading, changing, relocate };
 }
 
 export type StorageSettingsState = ReturnType<typeof useStorageSettings>;

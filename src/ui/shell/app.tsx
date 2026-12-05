@@ -48,7 +48,6 @@ export function App() {
   const busyRef = useRef(false);
   const [confirmation, setConfirmation] = useState(false);
   const [trayConfirmation, setTrayConfirmation] = useState(false);
-  const [settingsError, setSettingsError] = useState<Message | null>(null);
   const [debugOutline, setDebugOutline] = useState(false);
   const [debugGrid, setDebugGrid] = useState(false);
 
@@ -98,14 +97,11 @@ export function App() {
 
     busyRef.current = true;
     setBusy(true);
-    setSettingsError(null);
 
     try {
       const result = await desktop.setAppearance({ expectedRevision: snapshot.appearanceRevision, value });
       if (result.ok) state.accept(result.value);
-      else setSettingsError(result.error);
     } catch {
-      setSettingsError({ id: "error.request.failed" });
       reportClientFailure();
     } finally {
       busyRef.current = false;
@@ -124,14 +120,10 @@ export function App() {
 
     busyRef.current = true;
     setBusy(true);
-    setSettingsError(null);
     let current = snapshot;
 
     function accept(result: Result<Snapshot>) {
-      if (!result.ok) {
-        setSettingsError(result.error);
-        return false;
-      }
+      if (!result.ok) return false;
       current = result.value;
       state.accept(current);
       return true;
@@ -140,10 +132,7 @@ export function App() {
     async function update<T extends DesktopSettingId>(setting: T, next: DesktopValues[T]) {
       const result = await desktop.setDesktopSetting({ key: setting, expectedRevision: current.desktopSettings[setting].record.revision, value: next });
       if (!accept(result)) return false;
-      const application = current.desktopSettings[setting].application;
-      if (application.status !== "failed") return true;
-      setSettingsError(application.error);
-      return false;
+      return current.desktopSettings[setting].application.status !== "failed";
     }
 
     try {
@@ -157,7 +146,6 @@ export function App() {
       }
       await update(key, value);
     } catch {
-      setSettingsError({ id: "error.request.failed" });
       reportClientFailure();
     } finally {
       busyRef.current = false;
@@ -165,21 +153,17 @@ export function App() {
     }
   }
 
-  async function changeIcon(command: IconCommand): Promise<Message | null> {
-    if (busyRef.current) return { id: "ui.unknown" };
+  async function changeIcon(command: IconCommand): Promise<void> {
+    if (busyRef.current) return;
 
     busyRef.current = true;
     setBusy(true);
 
     try {
       const result = await sendApplicationIcon(command);
-      if (!result.ok) return result.error;
-
-      state.accept(result.value);
-      return null;
+      if (result.ok) state.accept(result.value);
     } catch {
       reportClientFailure();
-      return { id: "ui.unknown" };
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -248,7 +232,7 @@ export function App() {
     <div className="app-shell">
       <Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings error={settingsError} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
     </div>
     {debugGrid && (<LayoutGridOverlay />)}

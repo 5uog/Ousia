@@ -17,12 +17,12 @@ type Props = {
   icon: ApplicationIconState;
   preview: IconAsset | null;
   text: (message: Message) => string;
-  change: (command: IconCommand) => Promise<Message | null>;
+  change: (command: IconCommand) => Promise<void>;
   busy: boolean
 };
 
 export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
-  const { input, canvas, editor, controls, source, crop, disabled, registered, fileName, frameCount, frameNumber, canSelectFrame, sidebarAnimated, error, load, selectFrame, adjust, beginDrag, move, finish, apply, save, toggleSidebar } = useIconEditor(preview, change, busy);
+  const { input, canvas, editor, controls, source, crop, disabled, registered, fileName, frameCount, frameNumber, canSelectFrame, sidebarAnimated, load, selectFrame, adjust, beginDrag, move, finish, apply, save, toggleSidebar } = useIconEditor(preview, change, busy);
 
   return (<>
     <SettingsSection category="application-icon" section="selection" text={text}>
@@ -80,7 +80,6 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
               <button className="quiet-button" type="button" disabled={disabled || !source} onClick={() => void save()}>{text({ id: "ui.icon.save" })}</button>
             </div>
           </div>
-          {error && (<p className="application-icon-error" role="alert">{text(error)}</p>)}
         </div>
       </div>
     </section>

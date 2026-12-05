@@ -82,6 +82,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     return publish();
   }
 
+  desktopSettings?.setFailureReporter((key, error) => append({ id: error }, "warning", key));
+
   return {
     snapshot,
     jobsChanged() {

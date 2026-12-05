@@ -54,15 +54,16 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       }
 
       if (resetPending) {
-        if (operation === "clearCache" || operation === "copyBuildInfo" || operation === "resetLocalData" || operation === "buildInfo") application.log({ id: "error.debug.reset.pending" }, "warning", undefined, "ipc");
+        application.log({ id: "error.debug.reset.pending" }, "warning", undefined, "ipc");
         return failure({ id: "error.debug.reset.pending" });
       }
 
       try {
         return { version: CONTRACT_VERSION, ok: true, value: await handler(request.input) };
       } catch (error) {
-        application.log({ id: "log.request.failed" }, "error", diagnosticOf(error), "ipc");
-        return failure(error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" });
+        const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
+        application.log(message, "error", diagnosticOf(error), "ipc");
+        return failure(message);
       }
     });
     registered.push(channel);
@@ -151,8 +152,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("iconRead", iconTransfer.read);
   bind("navigate", application.navigate);
   bind("exportLogs", () => exportLogs(window, application));
-  bind("reportClientFailure", () => {
-    application.log({ id: "log.request.failed" }, "error", undefined, "renderer");
+  bind("reportClientFailure", (error) => {
+    application.log({ id: error ?? "log.request.failed" }, "error", undefined, "renderer");
     return true;
   });
   bind("quit", () => {

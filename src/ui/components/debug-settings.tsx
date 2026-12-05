@@ -60,7 +60,7 @@ export function DebugSettings({ text, busy, maintenance, debugOutline, debugGrid
             <dt>{label}</dt>
             <dd>{value}</dd>
           </div>))}
-        </dl>) : (<p>{text({ id: infoLoading ? "ui.loading" : "ui.debug.unavailable" })}</p>)}
+        </dl>) : infoLoading ? (<p>{text({ id: "ui.loading" })}</p>) : null}
         <button className="quiet-button" type="button" disabled={disabled || !info} onClick={() => void maintenance.copyInfo()}>{text({ id: "ui.debug.copy" })}</button>
       </div>
     </SettingsSection>

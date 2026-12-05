@@ -46,6 +46,8 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed">;
 
+export type IconClientFailure = Extract<ErrorId, "error.app.icon.decode_failed" | "error.app.icon.source_too_large">;
+
 export type Input = {
   clearCache: null;
   buildInfo: null;
@@ -63,7 +65,7 @@ export type Input = {
   restart: null;
   quit: null;
   exportLogs: null;
-  reportClientFailure: null;
+  reportClientFailure: IconClientFailure | null;
   storageRoot: null;
   relocateStorage: null;
   jobList: null;
@@ -125,7 +127,7 @@ export interface DesktopApi {
   restart(): Promise<Result<boolean>>;
   quit(): Promise<Result<boolean>>;
   exportLogs(): Promise<Result<boolean>>;
-  reportClientFailure(): Promise<Result<boolean>>;
+  reportClientFailure(error?: IconClientFailure): Promise<Result<boolean>>;
   storageRoot(): Promise<Result<string>>;
   relocateStorage(): Promise<Result<string>>;
   jobList(): Promise<Result<JobRecord[]>>;

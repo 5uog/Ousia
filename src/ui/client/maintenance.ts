@@ -18,7 +18,6 @@ export function useMaintenance() {
     let restarting = false;
     try {
       const result = await operation();
-      if (!result.ok) reportClientFailure();
       restarting = restartOnSuccess && result.ok && result.value;
     } catch {
       reportClientFailure();

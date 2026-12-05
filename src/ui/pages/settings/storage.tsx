@@ -9,7 +9,7 @@ import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
 function FileStorageSettings({ text, busy, storage }: Pick<SettingsProps, "text" | "busy" | "storage">) {
-  const { root, changing, error, relocate } = storage;
+  const { root, loading, changing, relocate } = storage;
 
   return (<SettingsSection category="storage" section="filesystem" text={text}>
     <div className="settings-section-title">
@@ -17,11 +17,10 @@ function FileStorageSettings({ text, busy, storage }: Pick<SettingsProps, "text"
     </div>
     <div className="field">
       <div className="field-action-row">
-        <input type="text" readOnly aria-label={text({ id: "ui.storage.location" })} value={root ?? text({ id: "ui.loading" })} />
+        <input type="text" readOnly aria-label={text({ id: "ui.storage.location" })} value={root ?? (loading ? text({ id: "ui.loading" }) : "")} />
         <button id={UI_TARGETS.storage} className="quiet-button" type="button" disabled={busy || changing || root === null} onClick={() => void relocate()}>{text({ id: "ui.storage.relocate" })}</button>
       </div>
     </div>
-    {error && (<p role="alert">{text(error)}</p>)}
   </SettingsSection>);
 }
 

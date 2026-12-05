@@ -1,4 +1,6 @@
 {
+  "error.app.icon.decode_failed": "The image could not be decoded or cropped.",
+  "error.app.icon.source_too_large": "The selected image exceeds the file size or pixel limit.",
   "log.started": "Application started.",
   "log.request.failed": "An application request failed.",
   "log.renderer.failed": "Renderer process terminated unexpectedly.",

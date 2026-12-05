@@ -15,7 +15,6 @@ import type { IconAsset } from "./icons/preview";
 
 export type SettingsProps = {
   category: SettingsCategory;
-  error: Message | null;
   storage: StorageSettingsState;
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;
@@ -24,7 +23,7 @@ export type SettingsProps = {
   changeDesktop: <K extends DesktopSettingId>(key: K, value: DesktopValues[K]) => void;
   icon: ApplicationIconState;
   iconPreview: IconAsset | null;
-  changeIcon: (command: IconCommand) => Promise<Message | null>;
+  changeIcon: (command: IconCommand) => Promise<void>;
   text: (message: Message) => string;
   change: (value: Appearance) => void;
   busy: boolean;

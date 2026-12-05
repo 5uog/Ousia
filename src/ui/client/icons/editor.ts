@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { ICON_CROP, PNG_MIME, GIF_SIGNATURE_LENGTH, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/application-icon";
 import type { Crop, IconCommand } from "../../../config/settings/application-icon";
-import type { Message } from "../../../config/shared/messages/types";
+import { reportIconFailure } from "../transport";
 import { ICON_EDITOR_PREVIEW_SIZE_PROPERTY } from "../../../config/ui/assets";
 import { constrainCrop, INITIAL_CROP } from "../../../config/settings/icon-crop";
 import { drawIconCrop } from "./crop";
@@ -28,7 +28,7 @@ type Drag = {
   y: number
 };
 
-export function useIconEditor(preview: IconAsset | null, change: (command: IconCommand) => Promise<Message | null>, busy: boolean) {
+export function useIconEditor(preview: IconAsset | null, change: (command: IconCommand) => Promise<void>, busy: boolean) {
   const input = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const editor = useRef<HTMLDivElement>(null);
@@ -39,7 +39,6 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   const [crop, setCrop] = useState<Crop>(INITIAL_CROP);
   const [decoding, setDecoding] = useState(false);
   const [playSidebar, setPlaySidebar] = useState<boolean>(DEFAULT_SIDEBAR_ANIMATION);
-  const [error, setError] = useState<Message | null>(null);
   const disabled = busy || decoding;
   const registered = preview?.animation;
   const fileName = source?.name ?? registered?.file.name;
@@ -58,7 +57,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   useEffect(() => () => bitmap?.close(), [bitmap]);
   useEffect(() => () => gif?.decoder.close(), [gif]);
   useLayoutEffect(() => {
-    if (canvas.current && !drawIconCrop(canvas.current, source?.bitmap ?? null, crop)) setError({ id: "ui.icon.decode_failed" });
+    if (canvas.current && !drawIconCrop(canvas.current, source?.bitmap ?? null, crop)) reportIconFailure("error.app.icon.decode_failed");
   }, [source, crop]);
 
   useLayoutEffect(() => {
@@ -88,14 +87,13 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
 
   async function load(file: File, registered?: RegisteredGif) {
     const sequence = ++loading.current;
-    setError(null);
     setDecoding(true);
     let animation: GifSource | null = null;
     let bitmap: ImageBitmap | null = null;
     try {
       const animated = isGif(new Uint8Array(await file.slice(0, GIF_SIGNATURE_LENGTH).arrayBuffer()));
       if (!animated && file.size > ICON_CROP.maxSourceBytes) {
-        if (sequence === loading.current) setError({ id: "ui.icon.source_too_large" });
+        if (sequence === loading.current) reportIconFailure("error.app.icon.source_too_large");
         return;
       }
 
@@ -107,11 +105,11 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
       if (sequence !== loading.current) return;
 
       if (!bitmap) {
-        setError({ id: "ui.icon.decode_failed" });
+        reportIconFailure("error.app.icon.decode_failed");
         return;
       }
       if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > ICON_CROP.maxSourcePixels) {
-        setError({ id: "ui.icon.source_too_large" });
+        reportIconFailure("error.app.icon.source_too_large");
         return;
       }
 
@@ -122,7 +120,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
       bitmap = null;
       animation = null;
     } catch {
-      if (sequence === loading.current) setError({ id: "ui.icon.decode_failed" });
+      if (sequence === loading.current) reportIconFailure("error.app.icon.decode_failed");
     } finally {
       bitmap?.close();
       animation?.decoder.close();
@@ -134,7 +132,6 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
     if (!source?.gif || disabled || frame === source.frame || !Number.isInteger(frame) || frame < 0 || frame >= source.gif.metadata.frameCount) return;
 
     const sequence = ++loading.current;
-    setError(null);
     setDecoding(true);
 
     try {
@@ -145,14 +142,14 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
       }
 
       if (!next) {
-        setError({ id: "ui.icon.decode_failed" });
+        reportIconFailure("error.app.icon.decode_failed");
         return;
       }
 
       drag.current = null;
       setSource({ ...source, bitmap: next, frame });
     } catch {
-      if (sequence === loading.current) setError({ id: "ui.icon.decode_failed" });
+      if (sequence === loading.current) reportIconFailure("error.app.icon.decode_failed");
     } finally {
       if (sequence === loading.current) setDecoding(false);
     }
@@ -189,7 +186,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   }
 
   async function apply(command: IconCommand) {
-    setError(await change(command));
+    await change(command);
   }
 
   async function save() {
@@ -200,7 +197,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
 
     try {
       if (!drawIconCrop(canvas.current, source.bitmap, crop)) {
-        setError({ id: "ui.icon.decode_failed" });
+        reportIconFailure("error.app.icon.decode_failed");
         return;
       }
 
@@ -210,7 +207,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
 
       await apply({ action: "save", pngDataUrl, animation });
     } catch {
-      if (sequence === loading.current) setError({ id: "ui.icon.decode_failed" });
+      if (sequence === loading.current) reportIconFailure("error.app.icon.decode_failed");
     } finally {
       if (sequence === loading.current) setDecoding(false);
     }
@@ -230,7 +227,6 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
     frameNumber,
     canSelectFrame,
     sidebarAnimated,
-    error,
     load,
     selectFrame,
     adjust,

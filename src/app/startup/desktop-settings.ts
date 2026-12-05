@@ -17,6 +17,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     read: () => DesktopValue | null
   }>();
   let guard: (change: DesktopSettingChange) => void = () => undefined;
+  let reportFailure: (key: DesktopSettingId, error: ErrorId) => void = () => undefined;
 
   function read<K extends DesktopSettingId>(key: K): StoredSetting<DesktopValues[K]> {
     const definition: SettingDefinition<DesktopValues[K]> = DESKTOP_SETTINGS[key];
@@ -48,6 +49,8 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       effective,
       error: { id: error ?? "error.desktop.apply" }
     } : { ...base, status: "applied", effective } };
+    const application = states[key].application;
+    if (application.status === "failed") reportFailure(key, application.error.id);
   }
 
   function apply(key: DesktopSettingId, value: DesktopValue) {
@@ -75,6 +78,9 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       const definition: SettingDefinition<DesktopValues[K]> = DESKTOP_SETTINGS[key];
       if (!definition.validate(value)) throw new ApplicationFailure({ id: "error.storage.settings" });
       return value;
+    },
+    setFailureReporter(reporter: typeof reportFailure) {
+      reportFailure = reporter;
     },
     setGuard(next: typeof guard) {
       guard = next;

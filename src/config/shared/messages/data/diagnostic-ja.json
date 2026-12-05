@@ -1,4 +1,6 @@
 {
+  "error.app.icon.decode_failed": "画像のデコード又は切り抜きに失敗しました。",
+  "error.app.icon.source_too_large": "選択した画像のファイルサイズ又は画素数が上限を超えています。",
   "log.started": "アプリケーションを起動しました。",
   "log.request.failed": "アプリケーションの要求処理に失敗しました。",
   "log.renderer.failed": "画面プロセスが異常終了しました。",

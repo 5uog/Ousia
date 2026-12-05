@@ -61,8 +61,6 @@
   "ui.icon.reset_zoom": "切り抜き倍率をリセット",
   "ui.icon.reset_rotation": "回転をリセット",
   "ui.icon.save": "保存",
-  "ui.icon.decode_failed": "画像のデコード又は切り抜きに失敗しました。",
-  "ui.icon.source_too_large": "選択した画像のファイルサイズ又は画素数が上限を超えています。",
   "ui.icon.gif_frame": "固定フレーム：{frame} / {count}",
   "ui.icon.edit_gif": "登録済みGIFを編集",
   "ui.icon.animate_sidebar": "サイドバーのアイコンをアニメーション表示",

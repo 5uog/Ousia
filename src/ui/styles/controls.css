@@ -605,15 +605,6 @@ select:disabled {
   overflow-wrap: anywhere;
 }
 
-.application-icon-error {
-  grid-column: 2;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  margin: 0;
-  color: var(--red);
-  font-size: 11px;
-}
-
 @container application-icon (max-width: 820px) {
   .application-icon-controls {
     gap: var(--settings-action-gap);
@@ -643,9 +634,6 @@ select:disabled {
     width: min(100%, var(--application-icon-preview-size));
   }
 
-  .application-icon-error {
-    grid-column: 1;
-  }
 }
 
 @container workspace (max-width: 1000px) {

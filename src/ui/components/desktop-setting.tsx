@@ -34,7 +34,7 @@ export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<Des
 }) {
   const definition = DESKTOP_SETTINGS[setting];
   const { application } = desktopSettings[setting];
-  const details = application.status === "failed" ? [text(application.error)] : [];
+  const details: string[] = [];
   const { effective, stored } = application;
   if (effective !== null && (application.status !== "applied" || (isWindowSize(effective) && isWindowSize(stored) && (effective.width !== stored.width || effective.height !== stored.height)) || (!isWindowSize(effective) && effective !== stored))) {
     const value = effectiveLabel(effective, text);
@@ -59,7 +59,6 @@ export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, b
       <span className="setting-switch-track" aria-hidden="true" />
       <span>{text({ id: checked ? "ui.enabled" : "ui.disabled" })}</span>
     </button>
-    {application.status === "failed" && (<><p role="alert">{text(application.error)}</p>{application.timing === "immediate" && (<button className="quiet-button" type="button" disabled={busy} onClick={() => changeDesktop(setting, checked)}>{text({ id: "ui.retry" })}</button>)}</>)}
   </div>);
 }
 
@@ -82,6 +81,5 @@ export function DesktopSelect<K extends DesktopSettingId>({ setting, choices, de
     }}>
       {choices.map(({ value, label, disabled }) => (<option key={String(value)} value={String(value)} disabled={disabled}>{label}</option>))}
     </select>
-    {application.status === "failed" && (<p role="alert">{text(application.error)}</p>)}
   </div>);
 }

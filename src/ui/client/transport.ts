@@ -4,7 +4,7 @@
  */
 
 import { BRIDGE_KEY } from "../../config/ipc/channels";
-import type { DesktopApi } from "../../config/ipc/contract";
+import type { DesktopApi, IconClientFailure } from "../../config/ipc/contract";
 
 declare global {
   interface Window {
@@ -12,6 +12,10 @@ declare global {
   }
 }
 export const desktop = window[BRIDGE_KEY];
+
+export function reportIconFailure(error: IconClientFailure) {
+  void desktop.reportClientFailure(error).catch(() => {});
+}
 
 export function reportClientFailure() {
   void desktop.reportClientFailure().catch(() => {});

@@ -25,7 +25,6 @@ function WindowSizeFields({ width, height, text, desktopSettings, changeDesktop,
   const value = { width: Number(widthInput), height: Number(heightInput) };
   const valid = widthInput.trim() !== "" && heightInput.trim() !== "" && isDefaultWindowSize(value);
   const target = desktopSettingTarget("defaultSize");
-  const { application } = desktopSettings.defaultSize;
 
   return (<form className="settings-category-fields" onSubmit={(event) => {
     event.preventDefault();
@@ -41,6 +40,5 @@ function WindowSizeFields({ width, height, text, desktopSettings, changeDesktop,
       <input id={`${target}-height`} type="number" min={WINDOW.minHeight} required value={heightInput} disabled={busy} onChange={(event) => setHeight(event.target.value)} />
     </div>
     <button type="submit" className="quiet-button" disabled={busy || !valid || (width === value.width && height === value.height)}>{text({ id: "ui.desktop.apply" })}</button>
-    {application.status === "failed" && (<p role="alert">{text(application.error)}</p>)}
   </form>);
 }
