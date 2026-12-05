@@ -12,6 +12,7 @@ import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
 import { reportRendererOperation } from "../../client/transport";
 import { THEMES, THEME_MODES } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
+import { iconUrl } from "../../../config/ui/assets";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
@@ -83,17 +84,19 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
 
         if (!busy && dirty) change({ ...appearance, customTheme: draft });
       }}>
-        {THEME_COLOR_ROLES.map((role) => {
-          const value = draft.colors[role] ?? (role.startsWith("gain-") ? draft.colors["text-primary"] : undefined) ?? themeDefaults[draft.base][role];
-          const target = themeColorTarget(role);
-          return (<div className="field" key={role}>
-            <label htmlFor={target}>{text({ id: `ui.theme.color.${role}` })}</label>
-            <div className="field-action-row">
-              {value !== undefined && <input id={target} type="color" value={value} disabled={busy} onChange={(event) => setColor(role, event.currentTarget.value)} />}
-              <button className="quiet-button" type="button" disabled={busy || draft.colors[role] === undefined} onClick={() => setColor(role, undefined)}>{text({ id: "ui.theme.color.inherit" })}</button>
-            </div>
-          </div>);
-        })}
+        <div className="theme-color-grid settings-aligned-fields">
+          {THEME_COLOR_ROLES.map((role) => {
+            const value = draft.colors[role] ?? (role.startsWith("gain-") ? draft.colors["text-primary"] : undefined) ?? themeDefaults[draft.base][role];
+            const target = themeColorTarget(role);
+            return (<div className="field" key={role}>
+              <label htmlFor={target}>{text({ id: `ui.theme.color.${role}` })}</label>
+              <div className="settings-control-with-undo">
+                {value !== undefined && <input id={target} type="color" value={value} disabled={busy} onChange={(event) => setColor(role, event.currentTarget.value)} />}
+                <button className="settings-undo" type="button" aria-label={text({ id: "ui.theme.color.inherit" })} title={text({ id: "ui.theme.color.inherit" })} disabled={busy || draft.colors[role] === undefined} onClick={() => setColor(role, undefined)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+              </div>
+            </div>);
+          })}
+        </div>
         <div className="theme-contrast-preview" style={{ backgroundColor: sampleColors.panel, color: sampleColors["text-primary"] }}>
           <strong>{text({ id: "ui.theme.sample.primary" })}</strong>
           <p style={{ color: sampleColors["text-secondary"] }}>{text({ id: "ui.theme.sample.secondary" })}</p>

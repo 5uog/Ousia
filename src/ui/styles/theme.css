@@ -122,8 +122,8 @@
   --application-icon-choice-label-height: 18px;
   --application-icon-pick-width: 40px;
   --application-icon-pick-gap: 4px;
-  --application-icon-undo-size: 24px;
-  --application-icon-undo-glyph-size: 16px;
+  --settings-undo-size: 24px;
+  --settings-undo-glyph-size: 16px;
   --application-icon-crop-radius: 14px;
   --application-icon-crop-hint-inset: 10px;
   --application-icon-crop-hint-padding: 5px 8px;

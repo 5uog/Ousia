@@ -22,7 +22,7 @@
   --switch-transition: 150ms;
   --quiet-button-padding: 14px;
 
-  --icon-undo-hover-opacity: 0.7;
+  --settings-undo-hover-opacity: 0.7;
   --icon-controls-medium-field-gap: 5px;
   --icon-controls-narrow-gap: 6px;
   --icon-controls-narrow-field-gap: 4px;
@@ -140,6 +140,13 @@ input[type="checkbox"]:disabled {
   display: grid;
   min-width: 0;
   gap: var(--settings-field-row-gap);
+}
+
+.theme-color-grid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
 }
 
 .settings-paired-fields {
@@ -661,19 +668,20 @@ select:disabled {
   cursor: default;
 }
 
-.application-icon-slider {
+.settings-control-with-undo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--application-icon-undo-size);
+  grid-template-columns: minmax(0, 1fr) var(--settings-undo-size);
   align-items: center;
   gap: var(--settings-action-gap);
   min-width: 0;
 }
 
-.application-icon-undo {
+.settings-undo {
   display: grid;
+  grid-column: 2;
   place-items: center;
-  width: var(--application-icon-undo-size);
-  height: var(--application-icon-undo-size);
+  width: var(--settings-undo-size);
+  height: var(--settings-undo-size);
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -682,18 +690,18 @@ select:disabled {
   cursor: pointer;
 }
 
-.application-icon-undo:hover:not(:disabled) img {
-  opacity: var(--icon-undo-hover-opacity);
+.settings-undo:hover:not(:disabled) img {
+  opacity: var(--settings-undo-hover-opacity);
 }
 
-.application-icon-undo:disabled {
+.settings-undo:disabled {
   opacity: var(--disabled-action-opacity);
   cursor: default;
 }
 
-.application-icon-undo img {
-  width: var(--application-icon-undo-glyph-size);
-  height: var(--application-icon-undo-glyph-size);
+.settings-undo img {
+  width: var(--settings-undo-glyph-size);
+  height: var(--settings-undo-glyph-size);
   filter: var(--icon-filter);
 }
 
@@ -746,6 +754,10 @@ select:disabled {
 }
 
 @container workspace (max-width: 1000px) {
+  .theme-color-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .field-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -756,6 +768,12 @@ select:disabled {
 
   .field-grid > .field:nth-child(-n+2) {
     grid-column: span 3;
+  }
+}
+
+@container workspace (max-width: 720px) {
+  .theme-color-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
