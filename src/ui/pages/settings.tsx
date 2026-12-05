@@ -87,7 +87,7 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
 
-  if (category !== "general" && category !== "window") return (<section className="tab-panel application-panel" data-panel="settings">
+  if (category !== "general" && category !== "window" && category !== "theme") return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>
   </section>);
 
@@ -102,6 +102,19 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
             <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
           </button>
         </div>
+        </SettingsSection>
+      </>)}
+      {category === "theme" && (<>
+        <SettingsSection category="theme" section="management" text={text}>
+        <label className="field">
+          <span>{text({ id: "ui.theme" })}</span>
+          <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
+            const theme = THEMES.find((value) => value === event.target.value);
+            if (theme) change({ ...appearance, theme });
+          }}>
+            {THEMES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
+          </select>
+        </label>
         </SettingsSection>
       </>)}
       {category === "general" && (<>
@@ -123,15 +136,6 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
         <div className="settings-section-title"><h3>{text({ id: "ui.appearance" })}</h3></div>
         <div className="appearance-fields">
           <div className="appearance-general">
-            <label className="field">
-              <span>{text({ id: "ui.theme" })}</span>
-              <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
-                const theme = THEMES.find((value) => value === event.target.value);
-                if (theme) change({ ...appearance, theme });
-              }}>
-                {THEMES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
-              </select>
-            </label>
           </div>
           <div className="splash-settings" role="group" aria-label={text({ id: "ui.splash_settings" })}>
             <div className="field">
