@@ -55,10 +55,10 @@ const compositionRequire = createRequire(composition);
 const exports = {};
 const iconFixture = {
   createApplicationIcons: () => ({
-  snapshot: () => DEFAULT_ICON,
-  preview: () => null,
-  image: () => null
-})
+    snapshot: () => DEFAULT_ICON,
+    preview: () => null,
+    image: () => null
+  })
 };
 compileFunction(readFileSync(composition, "utf8"), ["exports", "require"])(exports, (name) => name === "../icons/state" ? iconFixture : compositionRequire(name));
 const { createApplication, createSettingApplication } = /** @type {typeof import("../src/app/startup/composition.js")} */ (exports);
