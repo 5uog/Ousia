@@ -71,6 +71,11 @@ export function ThemeBackgroundSettings({ appearance, text, changeBackground, ch
     }
   }
 
+  function saveImage(data: ArrayBuffer | null) {
+    const { backgroundBrightness, backgroundBlur } = appearance.visuals;
+    return changeBackground({ data, backgroundMode: appearance.backgroundMode, visuals: { backgroundBrightness, backgroundBlur } });
+  }
+
   function cancel() {
     request.current += 1;
     setLoading(false);
@@ -89,7 +94,7 @@ export function ThemeBackgroundSettings({ appearance, text, changeBackground, ch
         }} />
         <div className="settings-paired-actions">
           <button id="themeBackground" className="quiet-button" type="button" disabled={busy || loading} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>
-          <button className="quiet-button" type="button" disabled={busy || loading || appearance.backgroundImage === null} onClick={() => void changeBackground(null)}>{text({ id: "ui.theme.background.remove" })}</button>
+          <button className="quiet-button" type="button" disabled={busy || loading || appearance.backgroundImage === null} onClick={() => void saveImage(null)}>{text({ id: "ui.theme.background.remove" })}</button>
         </div>
       </div>
       <div className="field">
@@ -102,7 +107,7 @@ export function ThemeBackgroundSettings({ appearance, text, changeBackground, ch
       {preview && <img className="theme-background-preview" src={preview} alt={text({ id: "ui.theme.background.preview" })} />}
       <div className="settings-paired-actions">
         <button className="quiet-button" type="button" disabled={busy || loading || draft === null} onClick={() => {
-          if (draft !== null) void changeBackground(draft).then((saved) => {
+          if (draft !== null) void saveImage(draft).then((saved) => {
             if (saved) setDraft(null);
           });
         }}>{text({ id: "ui.desktop.apply" })}</button>

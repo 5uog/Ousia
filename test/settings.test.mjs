@@ -1367,6 +1367,32 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(afterAppearance.unread, beforeAppearance.unread + 1);
     assert.equal(afterAppearance.appearance.showTaskbar, true);
 
+    const { KEEP_THEME_BACKGROUND } = load(join(root, "src/config/settings/theme-background.js"));
+    const { THEME_VISUALS } = load(join(root, "src/config/settings/theme-visuals.js"));
+    const command = {
+      expectedRevision: afterAppearance.appearanceRevision,
+      data: KEEP_THEME_BACKGROUND,
+      backgroundMode: "repeat",
+      visuals: { backgroundBrightness: THEME_VISUALS.backgroundBrightness.minimum, backgroundBlur: THEME_VISUALS.backgroundBlur.maximum }
+    };
+    const invalidBackground = await invoke("themeBackgroundSave", {
+      ...command,
+      visuals: { ...command.visuals, shadowStrength: THEME_VISUALS.shadowStrength.minimum }
+    });
+    assert.equal(invalidBackground.ok, false);
+    assert.deepEqual(application.snapshot().appearance, afterAppearance.appearance);
+    const updatedBackground = await invoke("themeBackgroundSave", command);
+    assert.equal(updatedBackground.ok, true);
+    assert.equal(updatedBackground.value.appearanceRevision, afterAppearance.appearanceRevision + 1);
+    assert.equal(updatedBackground.value.appearance.backgroundMode, command.backgroundMode);
+    assert.deepEqual(updatedBackground.value.appearance.visuals, { ...afterAppearance.appearance.visuals, ...command.visuals });
+    assert.equal(updatedBackground.value.appearance.backgroundImage, afterAppearance.appearance.backgroundImage);
+    assert.ok(updatedBackground.value.logs.some(({ message }) => message.id === "log.appearance.background.mode.repeat.saved"));
+    assert.ok(!updatedBackground.value.logs.some(({ message }) => message.id === "log.appearance.background.mode.repeat.applied"));
+    const staleBackground = await invoke("themeBackgroundSave", command);
+    assert.equal(staleBackground.ok, false);
+    assert.deepEqual(application.snapshot().appearance, updatedBackground.value.appearance);
+
     const storageResult = await invoke("storageRoot", null);
     assert.equal(storageResult.ok, false);
     const storageFailure = application.snapshot().logs.at(-1);

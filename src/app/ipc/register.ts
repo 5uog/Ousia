@@ -11,7 +11,7 @@ import { themeDefinition } from "../../config/settings/theme-presets";
 import { themeTransferDifferences } from "./theme-transfer-detail";
 import { dialog, ipcMain, nativeImage } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
-import { themeImageDimensions } from "../../config/settings/theme-background";
+import { KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme-background";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
@@ -215,12 +215,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (image.isEmpty() || size.width !== dimensions.width || size.height !== dimensions.height) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
   }
 
-  bind("themeBackgroundSave", ({ expectedRevision, data }) => {
+  bind("themeBackgroundSave", ({ expectedRevision, data, backgroundMode, visuals }) => {
     const current = application.snapshot();
     if (expectedRevision !== current.appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
 
-    let backgroundImage: string | null = null;
-    if (data !== null) {
+    let backgroundImage = data === KEEP_THEME_BACKGROUND ? current.appearance.backgroundImage : null;
+    if (data instanceof ArrayBuffer) {
       validateBackground(data);
 
       backgroundImage = storage.appearance.commit(data);
@@ -228,7 +228,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
 
     return application.setAppearance({
       expectedRevision,
-      value: { ...current.appearance, backgroundImage }
+      value: {
+        ...current.appearance,
+        backgroundImage,
+        backgroundMode,
+        visuals: { ...current.appearance.visuals, ...visuals }
+      }
     });
   });
   bind("themeBackgroundRead", () => {

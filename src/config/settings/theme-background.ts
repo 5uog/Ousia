@@ -6,6 +6,8 @@
 import { ICON_CROP, PNG_SIGNATURE, PNG_STRUCTURE } from "./application-icon";
 import { FILE_ID_PATTERN } from "../storage/contract";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
+import { BACKGROUND_VISUAL_KEYS, isThemeVisualValue } from "./theme-visuals";
+import type { ThemeVisuals } from "./theme-visuals";
 
 export const THEME_IMAGE_LIMITS = Object.freeze({ bytes: ICON_CROP.maxSourceBytes, pixels: ICON_CROP.maxSourcePixels });
 export const THEME_BACKGROUND_PROPERTY = "--theme-background-image";
@@ -19,9 +21,14 @@ export function isBackgroundMode(value: unknown): value is BackgroundMode {
 }
 
 export type ThemeBackground = string | null;
-export type ThemeBackgroundChange = Readonly<{
-  expectedRevision: number;
-  data: ArrayBuffer | null
+export const KEEP_THEME_BACKGROUND = "retain";
+export type ThemeBackgroundEdit = Readonly<{
+  data: ArrayBuffer | null | typeof KEEP_THEME_BACKGROUND;
+  backgroundMode: BackgroundMode;
+  visuals: Pick<ThemeVisuals, (typeof BACKGROUND_VISUAL_KEYS)[number]>
+}>;
+export type ThemeBackgroundChange = ThemeBackgroundEdit & Readonly<{
+  expectedRevision: number
 }>;
 export type ThemeBackgroundAsset = Readonly<{
   id: string;
@@ -33,7 +40,9 @@ export function isThemeBackground(value: unknown): value is ThemeBackground {
 }
 
 export function isThemeBackgroundChange(value: unknown): value is ThemeBackgroundChange {
-  return exactRecord(value, ["expectedRevision", "data"]) && isNonnegativeInteger(value.expectedRevision) && (value.data === null || (value.data instanceof ArrayBuffer && value.data.byteLength > 0 && value.data.byteLength <= THEME_IMAGE_LIMITS.bytes));
+  if (!exactRecord(value, ["expectedRevision", "data", "backgroundMode", "visuals"]) || !isNonnegativeInteger(value.expectedRevision) || !isBackgroundMode(value.backgroundMode)) return false;
+  const { data, visuals } = value;
+  return (data === KEEP_THEME_BACKGROUND || data === null || (data instanceof ArrayBuffer && data.byteLength > 0 && data.byteLength <= THEME_IMAGE_LIMITS.bytes)) && exactRecord(visuals, BACKGROUND_VISUAL_KEYS) && BACKGROUND_VISUAL_KEYS.every((key) => isThemeVisualValue(key, visuals[key]));
 }
 
 export function themeImageDimensions(data: ArrayBuffer): Readonly<{

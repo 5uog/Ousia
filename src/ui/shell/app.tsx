@@ -14,6 +14,7 @@ import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
 import { EMPTY_THEME_COLORS } from "../../config/settings/theme-colors";
 import type { ThemeColors } from "../../config/settings/theme-colors";
+import type { ThemeBackgroundEdit } from "../../config/settings/theme-background";
 import { projectBackground, useThemeBackground } from "../client/theme-background";
 import { projectTheme, projectThemeVisuals, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
@@ -176,13 +177,13 @@ export function App() {
     }
   }
 
-  async function changeBackground(data: ArrayBuffer | null): Promise<boolean> {
+  async function changeBackground(edit: ThemeBackgroundEdit): Promise<boolean> {
     if (busyRef.current || !snapshot || busy) return false;
 
     busyRef.current = true;
     setBusy(true);
     try {
-      const result = await desktop.saveThemeBackground({ expectedRevision: snapshot.appearanceRevision, data });
+      const result = await desktop.saveThemeBackground({ expectedRevision: snapshot.appearanceRevision, ...edit });
       if (result.ok) state.accept(result.value);
       return result.ok;
     } catch {

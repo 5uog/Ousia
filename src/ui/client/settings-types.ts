@@ -7,6 +7,7 @@ import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
 import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettingId, DesktopSettingsSnapshot, DesktopValues } from "../../config/settings/desktop";
+import type { ThemeBackgroundEdit } from "../../config/settings/theme-background";
 import type { ThemeColors } from "../../config/settings/theme-colors";
 import type { ThemePresetAction } from "../../config/settings/theme-presets";
 import type { CustomTheme } from "../../config/settings/custom-theme";
@@ -22,7 +23,7 @@ export type SettingsProps = {
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;
   previewTheme: (value: CustomTheme | null) => void;
-  changeBackground: (data: ArrayBuffer | null) => Promise<boolean>;
+  changeBackground: (edit: ThemeBackgroundEdit) => Promise<boolean>;
   changePreset: (command: ThemePresetAction) => Promise<boolean>;
   transferTheme: (action: "import" | "export", id: string | null) => Promise<boolean>;
   themeDefaults: Readonly<Record<Theme, ThemeColors>>;
