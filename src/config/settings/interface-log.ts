@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_FONT, DEFAULT_INTERFACE, INTERFACE_FIELDS, INTERFACE_LABELS } from "./interface";
+import { DEFAULT_FONT, DEFAULT_INTERFACE, DEFAULT_NUMERIC_FONT, numericFontFamily, INTERFACE_FIELDS, INTERFACE_LABELS } from "./interface";
 import type { InterfaceField, InterfaceObservation, InterfaceValues } from "./interface";
 import type { InterfaceLabelReference, InterfaceValueReference, LogId, Message } from "../shared/messages/types";
 
@@ -21,6 +21,14 @@ export function interfaceValue(key: InterfaceField, value: InterfaceValues[Inter
       id: "ui.interface.pixels",
       params: { value: Number(value) }
     };
+    case "numericFont": {
+      if (value === DEFAULT_NUMERIC_FONT) return { id: "ui.interface.fontDefault" };
+      if (value === "monospace" || value === "proportional") return { id: `ui.interface.numericFont.${value}` };
+      return {
+        id: "ui.interface.fontName",
+        params: { value: numericFontFamily(String(value)) ?? String(value) }
+      };
+    }
     case "fontFamily": return value === DEFAULT_FONT ? { id: "ui.interface.fontDefault" } : {
       id: "ui.interface.fontName",
       params: { value: String(value) }

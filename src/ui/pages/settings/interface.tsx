@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { INTERFACE_LOCATION, INTERFACE_LABELS, UI_SCALE, isUiScale, DEFAULT_FONT, BASE_FONT_SIZE, isBaseFontSize } from "../../../config/settings/interface";
+import { INTERFACE_LOCATION, INTERFACE_LABELS, UI_SCALE, isUiScale, DEFAULT_FONT, BASE_FONT_SIZE, isBaseFontSize, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, DEFAULT_NUMERIC_FONT, numericFontFamily } from "../../../config/settings/interface";
 import type { InterfaceField } from "../../../config/settings/interface";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingsSection } from "../../components/settings-section";
@@ -71,12 +71,31 @@ function FontField({ appearance, text, change, busy, localFonts }: Props) {
   </div>);
 }
 
+function NumericFontField({ appearance, text, change, busy, localFonts }: Props) {
+  const current = appearance.typography.numericFont;
+  const family = numericFontFamily(current);
+  const families = localFonts.families ?? [];
+
+  return (<div className="field">
+    <FieldLabel field="numericFont" text={text} />
+    <select id="numericFont" value={current} disabled={busy} onChange={(event) => change({
+      ...appearance,
+      typography: { ...appearance.typography, numericFont: event.currentTarget.value }
+    })}>
+      {NUMERIC_FONT_MODES.map((mode) => <option key={mode} value={mode}>{text({ id: mode === DEFAULT_NUMERIC_FONT ? "ui.interface.fontDefault" : `ui.interface.numericFont.${mode}` })}</option>)}
+      {family !== null && !families.includes(family) && (<option value={current} disabled>{family}</option>)}
+      {families.map((name) => <option key={name} value={`${NUMERIC_FONT_PREFIX}${name}`}>{name}</option>)}
+    </select>
+  </div>);
+}
+
 export function InterfaceSettings(props: Props) {
   return (<SettingsSection {...INTERFACE_LOCATION} text={props.text}>
     <div className="settings-category-fields">
       <NumberField key={`uiScale-${props.appearance.typography.uiScale}`} field="uiScale" {...props} />
       <FontField {...props} />
       <NumberField key={`fontSize-${props.appearance.typography.fontSize}`} field="fontSize" {...props} />
+      <NumericFontField {...props} />
     </div>
   </SettingsSection>);
 }

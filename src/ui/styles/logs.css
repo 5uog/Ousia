@@ -217,3 +217,8 @@ body[data-active-tab="logs"] .workspace {
     overflow-x: auto;
   }
 }
+
+.log-time,
+.log-repeat {
+  font-family: var(--ui-numeric-font, var(--font-family-monospace));
+}

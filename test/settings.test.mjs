@@ -2729,7 +2729,7 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
   assertFixedLog(restored.logs.find(({ message }) => message.id === "log.appearance.contrast.disabled.applied").message, "log.appearance.contrast.disabled.applied");
 });
 
-const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
+const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
 
 test(messages.logText("test.settings.interface-scaling"), () => {
   const application = createApplication(fixtureVersion);
@@ -2798,4 +2798,20 @@ test(messages.logText("test.settings.interface-font-size"), () => {
   assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
   assert.equal(applied.appearance.typography.uiScale, initial.appearance.typography.uiScale);
   assert.equal(isInterfaceValues({ ...values, fontSize: BASE_FONT_SIZE.maximum + BASE_FONT_SIZE.step }), false);
+});
+
+test(messages.logText("test.settings.interface-numeric-font"), () => {
+  const application = createApplication(fixtureVersion);
+  for (const numericFont of [...NUMERIC_FONT_MODES, `${NUMERIC_FONT_PREFIX}Inter`]) {
+    const initial = application.snapshot();
+    const values = { ...initial.appearance.typography, numericFont };
+    const saved = application.setAppearance({
+      expectedRevision: initial.appearanceRevision,
+      value: { ...initial.appearance, typography: values }
+    });
+    const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+    assert.equal(applied.appearance.typography.numericFont, numericFont);
+    if (initial.appearance.typography.numericFont !== numericFont) assertNaturalLog(applied.logs.at(-1).message);
+  }
+  assert.equal(isInterfaceValues({ ...DEFAULT_INTERFACE, numericFont: NUMERIC_FONT_PREFIX }), false);
 });

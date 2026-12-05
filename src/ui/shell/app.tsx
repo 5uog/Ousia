@@ -17,7 +17,7 @@ import type { ThemeColors } from "../../config/settings/theme-colors";
 import type { ThemeBackgroundEdit } from "../../config/settings/theme-background";
 import { projectBackground, sendThemeBackground, useThemeBackground } from "../client/theme-background";
 import { useLocalFonts } from "../client/local-fonts";
-import { DEFAULT_FONT } from "../../config/settings/interface";
+import { DEFAULT_FONT, numericFontFamily } from "../../config/settings/interface";
 import { projectInterface } from "../client/interface";
 import { projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
@@ -81,8 +81,9 @@ export function App() {
   const page = snapshot?.page ?? DEFAULT_PAGE;
   const projectionRevision = snapshot?.projectionRevision;
   const appearanceRevision = snapshot?.appearanceRevision;
-  const { uiScale, fontFamily, fontSize } = appearance.typography;
-  const localFonts = useLocalFonts(ready && (appearance.typography.fontFamily !== DEFAULT_FONT || (page === "settings" && snapshot?.settingsCategory === "interface")));
+  const { uiScale, fontFamily, fontSize, numericFont } = appearance.typography;
+  const customFonts = appearance.typography.fontFamily !== DEFAULT_FONT || numericFontFamily(appearance.typography.numericFont) !== null;
+  const localFonts = useLocalFonts(ready && (customFonts || (page === "settings" && snapshot?.settingsCategory === "interface")));
   const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
   const activeThemePreview = !appearance.highContrast && page === "settings" && snapshot?.settingsCategory === "theme" ? themePreview : null;
   const text = (message: Message) => translate(appearance.language, message.id === "ui.show_taskbar" && snapshot ? { id: snapshot.presenceLabel } : message);
@@ -113,13 +114,13 @@ export function App() {
     if (appearanceRevision === undefined) return;
 
     try {
-      const values = projectInterface(document.documentElement, { uiScale, fontFamily, fontSize }, localFonts.families);
-      if (appearance.typography.fontFamily !== DEFAULT_FONT && localFonts.families === null) return;
+      const values = projectInterface(document.documentElement, { uiScale, fontFamily, fontSize, numericFont }, localFonts.families);
+      if (customFonts && localFonts.families === null) return;
       void desktop.confirmInterface({ revision: appearanceRevision, values }).catch(reportClientFailure);
     } catch {
       reportClientFailure();
     }
-  }, [appearanceRevision, uiScale, fontFamily, fontSize, localFonts.families]);
+  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, customFonts, localFonts.families]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;

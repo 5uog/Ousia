@@ -26,24 +26,41 @@ export function isBaseFontSize(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= BASE_FONT_SIZE.minimum && value <= BASE_FONT_SIZE.maximum;
 }
 
+export const NUMERIC_FONT_MODES = ["default", "monospace", "proportional"] as const;
+export const NUMERIC_FONT_PREFIX = "family:";
+export const DEFAULT_NUMERIC_FONT = NUMERIC_FONT_MODES[0];
+
+export function numericFontFamily(value: string): string | null {
+  return value.startsWith(NUMERIC_FONT_PREFIX) ? value.slice(NUMERIC_FONT_PREFIX.length) : null;
+}
+
+export function isNumericFont(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  if (NUMERIC_FONT_MODES.some((mode) => mode === value)) return true;
+
+  const family = numericFontFamily(value);
+  return family !== null && family !== DEFAULT_FONT && isFontFamily(family);
+}
+
 export interface InterfaceValues {
   uiScale: number;
   fontFamily: string;
   fontSize: number;
+  numericFont: string;
 }
 
-export const INTERFACE_FIELDS = ["uiScale", "fontFamily", "fontSize"] as const satisfies readonly (keyof InterfaceValues)[];
+export const INTERFACE_FIELDS = ["uiScale", "fontFamily", "fontSize", "numericFont"] as const satisfies readonly (keyof InterfaceValues)[];
 export type InterfaceField = (typeof INTERFACE_FIELDS)[number];
-export const DEFAULT_INTERFACE: Readonly<InterfaceValues> = Object.freeze({ uiScale: UI_SCALE.initial, fontFamily: DEFAULT_FONT, fontSize: BASE_FONT_SIZE.initial });
+export const DEFAULT_INTERFACE: Readonly<InterfaceValues> = Object.freeze({ uiScale: UI_SCALE.initial, fontFamily: DEFAULT_FONT, fontSize: BASE_FONT_SIZE.initial, numericFont: DEFAULT_NUMERIC_FONT });
 export const INTERFACE_LOCATION = { category: "interface", section: "typography" } as const;
-export const INTERFACE_LABELS = { uiScale: "ui.interface.uiScale", fontFamily: "ui.interface.fontFamily", fontSize: "ui.interface.fontSize" } as const satisfies Record<InterfaceField, ParameterlessMessageId>;
+export const INTERFACE_LABELS = { uiScale: "ui.interface.uiScale", fontFamily: "ui.interface.fontFamily", fontSize: "ui.interface.fontSize", numericFont: "ui.interface.numericFont" } as const satisfies Record<InterfaceField, ParameterlessMessageId>;
 
 export function isUiScale(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= UI_SCALE.minimum && value <= UI_SCALE.maximum;
 }
 
 export function isInterfaceValues(value: unknown): value is InterfaceValues {
-  return exactRecord(value, INTERFACE_FIELDS) && isUiScale(value.uiScale) && isFontFamily(value.fontFamily) && isBaseFontSize(value.fontSize);
+  return exactRecord(value, INTERFACE_FIELDS) && isUiScale(value.uiScale) && isFontFamily(value.fontFamily) && isBaseFontSize(value.fontSize) && isNumericFont(value.numericFont);
 }
 
 export function restoreInterface(value: unknown): InterfaceValues | null {
@@ -65,5 +82,5 @@ export type InterfaceObservation = Readonly<{
 export function isInterfaceObservation(value: unknown): value is InterfaceObservation {
   if (!exactRecord(value, ["revision", "values"]) || !isNonnegativeInteger(value.revision) || !exactRecord(value.values, INTERFACE_FIELDS)) return false;
 
-  return (value.values.uiScale === null || isUiScale(value.values.uiScale)) && (value.values.fontFamily === null || isFontFamily(value.values.fontFamily)) && (value.values.fontSize === null || isBaseFontSize(value.values.fontSize));
+  return (value.values.uiScale === null || isUiScale(value.values.uiScale)) && (value.values.fontFamily === null || isFontFamily(value.values.fontFamily)) && (value.values.fontSize === null || isBaseFontSize(value.values.fontSize)) && (value.values.numericFont === null || isNumericFont(value.values.numericFont));
 }

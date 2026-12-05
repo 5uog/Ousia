@@ -360,5 +360,9 @@
   "ui.interface.fontRefresh": "再取得",
   "ui.interface.fontSize": "基本文字サイズ",
   "ui.interface.fontSize.help": "基準文字サイズをCSSピクセルで指定します。文字寸法はUI表示倍率とは独立して基準値に連動します。",
-  "ui.interface.pixels": "{value} px"
+  "ui.interface.pixels": "{value} px",
+  "ui.interface.numericFont": "数値表示専用フォント",
+  "ui.interface.numericFont.help": "数値入力欄及び計算結果等の数値表示に使用するフォントを選択します。未導入のフォントには既定のフォントを使用します。計算及び入力値の解析には影響しません。",
+  "ui.interface.numericFont.monospace": "等幅",
+  "ui.interface.numericFont.proportional": "プロポーショナル"
 }

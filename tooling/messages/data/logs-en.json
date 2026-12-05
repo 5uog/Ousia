@@ -108,5 +108,6 @@
   "test.settings.theme-contrast-layer": ["reversible high contrast palette"],
   "test.settings.interface-scaling": ["Interface scaling is persisted and acknowledged independently."],
   "test.settings.interface-font": ["Installed font preference migration and fallback are distinguished."],
-  "test.settings.interface-font-size": ["Base text size uses an independent validated preference."]
+  "test.settings.interface-font-size": ["Base text size uses an independent validated preference."],
+  "test.settings.interface-numeric-font": ["Numeric font modes retain an independent saved and observed value."]
 }

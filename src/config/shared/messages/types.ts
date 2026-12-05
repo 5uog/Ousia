@@ -63,7 +63,7 @@ export type InterfaceValueReference = {
   value: string
 }
 } | {
-  id: "ui.interface.fontDefault"
+  id: "ui.interface.fontDefault" | "ui.interface.numericFont.monospace" | "ui.interface.numericFont.proportional"
 };
 
 export type LocalizedParameter = InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
