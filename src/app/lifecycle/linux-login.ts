@@ -52,5 +52,14 @@ export function createLinuxLogin(home: string, configuredDirectory: string | und
     return read();
   }
 
-  return { read, write };
+  function reconcile(enabled: boolean) {
+    const value = existing();
+    if (enabled && value !== null && read() === null) {
+      const entryShape = (entry: string) => entry.split("\n").filter((line) => !line.startsWith("Exec="));
+      if (value.split("\n").filter((line) => line.startsWith("Exec=")).length === 1 && JSON.stringify(entryShape(value)) === JSON.stringify(entryShape(loginEntry(executable, true)))) return write(true);
+    }
+    return read();
+  }
+
+  return { read, write, reconcile };
 }

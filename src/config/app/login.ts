@@ -25,7 +25,7 @@ export const LOGIN_ENTRY = Object.freeze({
 export function desktopEntryExec(executable: string): string {
   // The Exec quoting layer precedes the Desktop Entry string escaping layer.
   const quoted = executable.replace(/[%]/gu, "%%").replace(/["`$\\]/gu, "\\$&");
-  return `"${quoted.replace(/\\/gu, "\\\\")}"`;
+  return `"${quoted.replace(/\\/gu, "\\\\").replace(/\t/gu, "\\t")}"`;
 }
 
 export function loginEntry(executable: string, enabled: boolean): string {

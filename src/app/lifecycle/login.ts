@@ -4,7 +4,7 @@
  */
 
 import { app } from "electron";
-import { isAbsolute } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 import { existsSync } from "node:fs";
 import { DESKTOP_PLATFORMS } from "../../config/app/platform";
 import { LOGIN_ENTRY } from "../../config/app/login";
@@ -43,5 +43,15 @@ export function createLoginRegistration() {
     return read();
   }
 
-  return { read, write, available };
+  function reconcile(enabled: boolean) {
+    if (!available()) return null;
+    if (linuxEntry) return linuxEntry.reconcile(enabled);
+    if (windows && enabled && read() !== true) {
+      const owned = app.getLoginItemSettings(options).launchItems.find((item) => item.name === PRODUCT.appId && item.scope === "user" && item.enabled && item.args.length === 0);
+      if (owned && resolve(owned.path).toLowerCase() !== resolve(executable).toLowerCase()) return write(true);
+    }
+    return read();
+  }
+
+  return { read, write, available, reconcile };
 }

@@ -334,7 +334,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   desktopSettings.applyStored("tray");
   if (!tray.visible()) desktopSettings.applyStored("closeBehavior");
   try {
-    const loginEffective = login.read();
+    const loginEffective = login.reconcile(desktopSettings.get("login"));
     if (loginEffective === null && !desktopSettings.get("login")) desktopSettings.recordEffective("login", false);
     else desktopSettings.recordEffective("login", loginEffective, loginEffective === desktopSettings.get("login") ? undefined : "error.desktop.login");
   } catch (error) {
