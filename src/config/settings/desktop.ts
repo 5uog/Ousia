@@ -9,7 +9,7 @@ import { DEFAULT_DISPLAY, isDisplayPreference, DEFAULT_WINDOW_SIZE, isDefaultWin
 import type { DisplayPreference, WindowSize } from "./window-geometry";
 import { SETTING_KEYS } from "../storage/paths";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
-import type { MessageId } from "../shared/messages/types";
+import type { ParameterlessMessageId } from "../shared/messages/types";
 import type { ApplicationTiming, SettingDefinition, SettingLocation, StoredSetting, SettingApplication, RestoredValue } from "./definition";
 import { INITIAL_SETTING_REVISION } from "./definition";
 
@@ -32,8 +32,8 @@ export interface DesktopValues {
 export type DesktopSettingId = keyof DesktopValues;
 export type DesktopValue = DesktopValues[DesktopSettingId];
 export type DesktopDefinition<T> = SettingDefinition<T> & Readonly<{
-  label: Extract<MessageId, `ui.desktop.${string}`>;
-  help: Extract<MessageId, `ui.desktop.${string}`>
+  label: Extract<ParameterlessMessageId, `ui.desktop.${string}`>;
+  help: Extract<ParameterlessMessageId, `ui.desktop.${string}`>
 }>;
 type DesktopDefinitions = { [K in DesktopSettingId]: DesktopDefinition<DesktopValues[K]> };
 export type DesktopSettingState = Readonly<{

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { MessageId } from "../shared/messages/types";
+import type { ParameterlessMessageId } from "../shared/messages/types";
 import { exactRecord } from "../shared/validation";
 import { isSettingsCategory } from "./settings-categories";
 import type { SettingsCategory } from "./settings-categories";
@@ -16,7 +16,7 @@ export const PAGES = [
   { id: "settings", label: "ui.settings", icon: "settings" }
 ] as const satisfies readonly {
   id: string;
-  label: MessageId;
+  label: ParameterlessMessageId;
   icon: keyof typeof assets
 }[];
 export type Page = (typeof PAGES)[number]["id"];
@@ -39,7 +39,7 @@ export const SEARCH_TARGETS = [
 ] as const satisfies readonly {
   page: Page;
   category?: SettingsCategory;
-  label: MessageId;
+  label: ParameterlessMessageId;
   target: string
 }[];
 export type SearchTarget = (typeof SEARCH_TARGETS)[number];
