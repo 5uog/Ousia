@@ -110,7 +110,7 @@ function fixture(t) {
   return { directory, write, commands, run };
 }
 
-test("quality execution captures both streams and preserves every configured gate", (t) => {
+test(messages.logText("test.quality-gate.streams"), (t) => {
   const { run, directory, commands, write } = fixture(t);
 
   const { result, latest } = run(["ci"]);
@@ -155,7 +155,7 @@ test("quality execution captures both streams and preserves every configured gat
   assert.equal(deferredReport.passed, 0);
 });
 
-test("standalone diagnostics and runner initialization failures remain in files", (t) => {
+test(messages.logText("test.quality-gate.diagnostics"), (t) => {
   const { run, write } = fixture(t);
 
   const direct = run([failedStep]);
@@ -174,7 +174,7 @@ test("standalone diagnostics and runner initialization failures remain in files"
   assert.match(readFileSync(join(broken.latest, QUALITY_REPORT.initializationLog), "utf8"), /SyntaxError/u);
 });
 
-test("format executes all six formatters in order and records incomplete runs", (t) => {
+test(messages.logText("test.quality-gate.format"), (t) => {
   const { run, write, commands } = fixture(t);
   const names = ["deps:check", "format:line-endings", "format:prettier", "format:json", "format:js", "format:css", "format:rust"];
 
@@ -277,7 +277,7 @@ if (args[0] === "--version") {
   return { run, npmVersion, npmFailure, guardCall };
 }
 
-test("dependency installation rejects mismatched toolchains before probing processes or installing packages", (t) => {
+test(messages.logText("test.quality-gate.toolchains"), (t) => {
   const { run, npmVersion } = dependencyInstallationFixture(t);
   const mismatch = "0.0.0";
 
@@ -297,7 +297,7 @@ test("dependency installation rejects mismatched toolchains before probing proce
   }
 });
 
-test("dependency installation distinguishes unavailable version checks from failed installation commands", (t) => {
+test(messages.logText("test.quality-gate.dependency-failure"), (t) => {
   const { run, npmFailure, guardCall } = dependencyInstallationFixture(t);
 
   for (const language of languageConfig.LANGUAGES) {

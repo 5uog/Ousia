@@ -4,6 +4,7 @@
  */
 
 import assert from "node:assert/strict";
+import messages from "../tooling/messages/src/catalog.cjs";
 import { test } from "node:test";
 import { join } from "node:path";
 import { distribution } from "../tooling/build/src/distribution.mjs";
@@ -14,7 +15,7 @@ import { MANIFEST_PATH } from "../tooling/repository/config/paths.mjs";
 
 const { version } = readJson(MANIFEST_PATH);
 
-test("Windows x64 distribution includes both installer formats", () => {
+test(messages.logText("test.distribution.windows"), () => {
   const target = distribution("win32", "x64");
   assert.deepEqual(target.args, ["--win", "--x64", "--publish", "never"]);
   assert.deepEqual(target.installers, [join("dist", `${PRODUCT_NAME}-${version}-Windows-x64.exe`), join("dist", `${PRODUCT_NAME}-${version}-Windows-x64.msi`)]);
@@ -23,7 +24,7 @@ test("Windows x64 distribution includes both installer formats", () => {
   assert.equal(target.rustTarget, "x86_64-pc-windows-msvc");
 });
 
-test("macOS distributions select native architecture and bundle resources", () => {
+test(messages.logText("test.distribution.macos"), () => {
   for (const [arch, rustTarget, directory] of [
     ["x64", "x86_64-apple-darwin", "mac"],
     ["arm64", "aarch64-apple-darwin", "mac-arm64"]
@@ -43,7 +44,7 @@ test("macOS distributions select native architecture and bundle resources", () =
   }
 });
 
-test("Linux distributions select AppImage and native Rust targets", () => {
+test(messages.logText("test.distribution.linux"), () => {
   for (const [arch, rustTarget, directory] of [
     ["x64", "x86_64-unknown-linux-gnu", "linux-unpacked"],
     ["arm64", "aarch64-unknown-linux-gnu", "linux-arm64-unpacked"]
@@ -62,12 +63,12 @@ test("Linux distributions select AppImage and native Rust targets", () => {
   }
 });
 
-test("unsupported targets are rejected", () => {
+test(messages.logText("test.distribution.unsupported"), () => {
   assert.throws(() => distribution("win32", "arm64"));
   assert.throws(() => distribution("freebsd", "x64"));
 });
 
-test("native process inventory matches only relevant executable paths", () => {
+test(messages.logText("test.distribution.process-inventory"), () => {
   const windows = "C:\\Project\\node_modules\\electron\\dist\\electron.exe";
   assert.equal(hasActiveApplication([
     { Name: "electron.exe", ExecutablePath: windows.toUpperCase() }
@@ -84,7 +85,7 @@ test("native process inventory matches only relevant executable paths", () => {
   assert.equal(hasActivePosixApplication(["/elsewhere/electron"], ["/project/electron"], "linux"), false);
 });
 
-test("dependency installation detects only executables inside its own dependency tree", () => {
+test(messages.logText("test.distribution.dependency-tree"), () => {
   const root = "C:\\Project\\node_modules";
   const executable = `${root}\\@esbuild\\win32-x64\\esbuild.exe`;
   assert.deepEqual(dependencyExecutables([executable, executable, "C:\\Elsewhere\\node_modules\\esbuild.exe", "C:\\Project\\node_modules-other\\esbuild.exe", "D:\\Project\\node_modules\\esbuild.exe"], [root], "win32"), [executable]);
@@ -98,7 +99,7 @@ test("dependency installation detects only executables inside its own dependency
   assert.deepEqual(dependencyExecutables([], [root], "win32"), []);
 });
 
-test("product version policy accepts release candidate revisions and rejects malformed identifiers", () => {
+test(messages.logText("test.distribution.version-policy"), () => {
   for (const candidate of ["0.1.1", "0.1.1-rc.4", "0.1.1-rc.4.1", "0.1.1-rc.5"]) assert.match(candidate, PRODUCT_VERSION_PATTERN);
 
   for (const candidate of ["0.1.1-rc.0", "0.1.1-rc.04", "0.1.1-rc.4.0", "0.1.1-rc.4.01", "0.1.1-rc.4.1.1", "00.1.1", "0.1.1-rc.4+patch.1"]) assert.doesNotMatch(candidate, PRODUCT_VERSION_PATTERN);

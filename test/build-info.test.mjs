@@ -4,6 +4,7 @@
  */
 
 import assert from "node:assert/strict";
+import messages from "../tooling/messages/src/catalog.cjs";
 import { test, after } from "node:test";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -93,7 +94,7 @@ function diagnostics(packaged, metadata, identity, versions) {
 const versions = { electron: "44.9.1", node: "24.18.0", chrome: "150.0.0.0", v8: "15.0.0", sqlite: "3.51.0" };
 
 for (const packaged of [false, true]) {
-  test(`diagnostics and clipboard share the same observed build (${packaged})`, async () => {
+  test(messages.logText(packaged ? "test.build-info.packaged" : "test.build-info.development"), async () => {
     const runtime = createRuntime(executable);
     const service = diagnostics(packaged, JSON.stringify(build), runtime.identity, versions);
     const info = await service.read();
@@ -124,7 +125,7 @@ for (const packaged of [false, true]) {
 }
 
 for (const metadata of [undefined, "{", JSON.stringify({ gitCommit: "invalid", sourceDirty: true, compiledAt: "invalid", number: "123", model: "fixture" })]) {
-  test(`unavailable fields are omitted (${metadata === undefined ? "missing" : metadata === "{" ? "malformed" : "invalid"})`, async () => {
+  test(messages.logText(metadata === undefined ? "test.build-info.missing" : metadata === "{" ? "test.build-info.malformed" : "test.build-info.invalid"), async () => {
     const runtime = createRuntime(join(root, "absent-worker"));
     const service = diagnostics(false, metadata, runtime.identity, { node: versions.node, chrome: " " });
     const info = await service.read();
@@ -146,7 +147,7 @@ for (const metadata of [undefined, "{", JSON.stringify({ gitCommit: "invalid", s
   });
 }
 
-test("build metadata and distribution configuration do not depend on a CI build number", () => {
+test(messages.logText("test.build-info.ci-number"), () => {
   const prior = process.env.BUILD_NUMBER;
   try {
     process.env.BUILD_NUMBER = "123";
@@ -162,7 +163,7 @@ test("build metadata and distribution configuration do not depend on a CI build 
   }
 });
 
-test("source archives do not inherit an unrelated parent Git revision", async () => {
+test(messages.logText("test.build-info.archive"), async () => {
   const parent = mkdtempSync(join(root, "parent-repository-"));
   const project = join(parent, "archive");
   const git = (args) => execFileSync("git", args, {

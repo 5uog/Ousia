@@ -4,6 +4,7 @@
  */
 
 import assert from "node:assert/strict";
+import messages from "../tooling/messages/src/catalog.cjs";
 import { randomUUID, createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, copyFileSync, rmSync, renameSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -71,7 +72,7 @@ function manifest(storage) {
   };
 }
 
-test("migration retains old settings and job recovery distinguishes committed results", () => {
+test(messages.logText("test.calculation.migration"), () => {
   const directory = fresh();
   const db = new DatabaseSync(join(directory, STORAGE_PATHS.database));
   db.exec(queries.initialize);
@@ -123,7 +124,7 @@ test("migration retains old settings and job recovery distinguishes committed re
   storage.close();
 });
 
-test("file commit recovery preserves prepared and moved objects and rejects corrupt staging", () => {
+test(messages.logText("test.calculation.file-commit"), () => {
   const directory = fresh();
   let storage = openStorage(directory);
   const base = storage.fileRoot();
@@ -157,7 +158,7 @@ test("file commit recovery preserves prepared and moved objects and rejects corr
   storage.close();
 });
 
-test("queue cancellation discards late results and continues following jobs", async () => {
+test(messages.logText("test.calculation.queue-cancel"), async () => {
   const storage = openStorage(fresh());
   const controls = [];
   const errors = [];
@@ -210,7 +211,7 @@ test("queue cancellation discards late results and continues following jobs", as
   storage.close();
 });
 
-test("protocol rejects malformed frames and mismatched identities", () => {
+test(messages.logText("test.calculation.protocol"), () => {
   const id = randomUUID();
   assert.equal(JSON.parse(encodeRequest(id, input))[1], id);
   assert.throws(() => decodeEvent("{", id, input));
@@ -232,7 +233,7 @@ const projectionResult = {
   ]
 };
 
-test("projection frames and stored artefacts preserve principal, interval and currency", () => {
+test(messages.logText("test.calculation.projection"), () => {
   const id = randomUUID();
   const { isCalculationInput } = load("config/runtime/validation.js");
   assert.equal(isCalculationInput(projection), true);
@@ -278,7 +279,7 @@ test("projection frames and stored artefacts preserve principal, interval and cu
   storage.close();
 });
 
-test("monthly projection frames retain exact observations and accept historical checkpoints", () => {
+test(messages.logText("test.calculation.monthly"), () => {
   const id = randomUUID();
   const monthly = {
     ...projectionResult,
@@ -318,7 +319,7 @@ test("monthly projection frames retain exact observations and accept historical 
   assert.deepEqual(decodeEvent(longFrame, id, long).value.points, points);
 });
 
-test("terminal job deletion removes only its own files and survives restart", () => {
+test(messages.logText("test.calculation.job-delete"), () => {
   const directory = fresh();
   let storage = openStorage(directory);
   const job = storage.jobs.insert(manifest(storage));
@@ -346,7 +347,7 @@ test("terminal job deletion removes only its own files and survives restart", ()
   storage.close();
 });
 
-test("file deletion recovery completes a committed deletion intent", () => {
+test(messages.logText("test.calculation.delete-recovery"), () => {
   const directory = fresh();
   let storage = openStorage(directory);
   const job = storage.jobs.insert(manifest(storage));
@@ -374,7 +375,7 @@ test("file deletion recovery completes a committed deletion intent", () => {
   storage.close();
 });
 
-test("appearance changes preserve independent log identities and duration parameters", () => {
+test(messages.logText("test.calculation.appearance"), () => {
   const { appearanceMessages } = load("config/settings/appearance-log.js");
   const { SPLASH_DURATION } = load("config/settings/appearance.js");
   const { DEFAULT_APPEARANCE } = load("config/settings/defaults.js");
@@ -401,7 +402,7 @@ test("appearance changes preserve independent log identities and duration parame
   ]);
 });
 
-test("local reset preserves external copies and recovers registered deletions on restart", () => {
+test(messages.logText("test.calculation.reset"), () => {
   const directory = fresh();
   let storage = openStorage(directory);
   const original = storage.fileRoot();
@@ -446,7 +447,7 @@ test("local reset preserves external copies and recovers registered deletions on
   storage.close();
 });
 
-test("native worker executes arithmetic and numerical reference contracts", async () => {
+test(messages.logText("test.calculation.native-worker"), async () => {
   run(cargoCommand(), ["test", "--locked", "--workspace", "--manifest-path", requirePath(BUILD_PATHS.native)]);
   const runtime = createRuntime(buildWorker());
   const execute = (value) => runtime.execute(randomUUID(), value, runtime.identity(), () => {}).promise;
