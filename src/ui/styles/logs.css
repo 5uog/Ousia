@@ -50,11 +50,7 @@
   align-items: center;
   gap: var(--log-filter-label-gap);
   color: var(--gray-71);
-  font:
-    600 var(--log-filter-font-size)/1 ui-monospace,
-    SFMono-Regular,
-    Consolas,
-    monospace;
+  font: 600 var(--log-filter-font-size)/1 var(--font-family-monospace);
   cursor: pointer;
 }
 
@@ -82,11 +78,7 @@ body[data-active-tab="logs"] .workspace {
   overflow-y: auto;
   scrollbar-gutter: stable;
   background: var(--mono-translucent-glass);
-  font:
-    var(--log-font-size)/var(--log-line-height) ui-monospace,
-    SFMono-Regular,
-    Consolas,
-    monospace;
+  font: var(--log-font-size)/var(--log-line-height) var(--font-family-monospace);
 }
 
 .log-view:has(> .log-entry) {

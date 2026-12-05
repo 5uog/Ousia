@@ -9,7 +9,7 @@
   --heading-weight: 650;
   --page-heading-tracking: -0.035em;
 
-  --topbar-version-font: 600 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+  --topbar-version-font: 600 11px/1.3 var(--font-family-monospace);
   --topbar-gap: 28px;
   --workspace-inline-padding: clamp(24px, 3vw, 48px);
   --topbar-heading-size: clamp(23px, 2.3vw, 31px);
@@ -43,7 +43,7 @@
 
   --nav-selection-duration: 220ms;
   --nav-selection-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --nav-subtitle-font: 650 9px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  --nav-subtitle-font: 650 9px/1.2 var(--font-family-monospace);
   --nav-subtitle-tracking: 0.14em;
   --nav-icon-opacity: 0.76;
   --nav-logo-size: 42px;

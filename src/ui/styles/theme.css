@@ -4,6 +4,8 @@
  */
 
 :root {
+  --font-family-monospace: ui-monospace, "SFMono-Regular", "Consolas", monospace;
+
   --panel-padding: 20px;
   --surface-border-width: 1px;
   --field-inline-padding: 10px;
