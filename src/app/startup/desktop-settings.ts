@@ -7,7 +7,7 @@ import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, defaultDesktopSettings, isDeskto
 import type { DesktopSettingId, DesktopSettingChange, DesktopSettingState, DesktopSettingsSnapshot, DesktopValue, DesktopValues } from "../../config/settings/desktop";
 import type { SettingDefinition, StoredSetting } from "../../config/settings/definition";
 import type { Storage } from "../../storage/entry";
-import { ApplicationFailure } from "../../config/shared/messages/failure";
+import { ApplicationFailure, failureDetailOf } from "../../config/shared/messages/failure";
 import { desktopLogSubject, desktopLogValue } from "../../config/settings/desktop-label";
 import { isWindowSize } from "../../config/settings/window-geometry";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
@@ -32,27 +32,32 @@ export function createDesktopSettings(settings: Storage["settings"]) {
   const applications = new Map<DesktopSettingId, symbol>();
   let updating = false;
   let guard: (change: DesktopSettingChange) => void = () => undefined;
-  let reportFailure: (key: DesktopSettingId, error: ErrorId) => void = () => undefined;
+  let reportFailure: (key: DesktopSettingId, error: ErrorId, detail?: string) => void = () => undefined;
   let reportOperation: (message: Message<LogId>) => void = () => undefined;
   const reported = new Map<DesktopSettingId, {
     revision: number;
-    application: DesktopSettingState["application"]
+    application: DesktopSettingState["application"];
+    detail: string | undefined
   }>();
 
-  function reportOutcome(key: DesktopSettingId) {
+  function reportOutcome(key: DesktopSettingId, detail?: string) {
     const { record, application } = states[key];
     const previous = reported.get(key);
-    if (previous?.revision === record.revision && sameApplication(previous.application, application)) return;
+    if (previous?.revision === record.revision && sameApplication(previous.application, application) && previous.detail === detail) return;
 
-    reported.set(key, { revision: record.revision, application });
+    reported.set(key, { revision: record.revision, application, detail });
 
     if (application.status === "pending") return;
+
+    if (application.status === "failed") {
+      reportFailure(key, application.error.id, detail);
+      return;
+    }
 
     const setting = desktopLogSubject(key);
     const value = desktopLogValue(record.value);
 
-    if (application.status === "failed") reportFailure(key, application.error.id);
-    else if (sameDesktopValue(record.value, application.effective)) reportOperation({
+    if (sameDesktopValue(record.value, application.effective)) reportOperation({
       id: "log.desktop.applied",
       params: { setting, value }
     });
@@ -75,7 +80,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     };
   }
 
-  function recordEffective(key: DesktopSettingId, effective: DesktopValue | null, error?: ErrorId, appliedRevision?: number) {
+  function recordEffective(key: DesktopSettingId, effective: DesktopValue | null, error?: ErrorId, appliedRevision?: number, detail?: string) {
     const { record } = states[key];
     const timing = DESKTOP_SETTINGS[key].timing;
     const base = { stored: record.value, timing };
@@ -96,7 +101,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       effective,
       error: { id: error ?? "error.desktop.apply" }
     } : { ...base, status: "applied", effective } };
-    reportOutcome(key);
+    reportOutcome(key, detail);
   }
 
   async function apply(key: DesktopSettingId, value: DesktopValue) {
@@ -129,7 +134,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       }
 
       const matches = effective !== null && sameDesktopValue(effective, value);
-      recordEffective(key, effective, matches ? undefined : "error.desktop.apply", revision);
+      recordEffective(key, effective, matches ? undefined : key === "login" ? "error.desktop.login" : "error.desktop.apply", revision);
     } catch (error) {
       if (applications.get(key) !== attempt) return;
 
@@ -140,7 +145,8 @@ export function createDesktopSettings(settings: Storage["settings"]) {
         effective = null;
       }
 
-      recordEffective(key, effective, error instanceof ApplicationFailure ? error.error.id : "error.desktop.apply", revision);
+      const reason = error instanceof ApplicationFailure ? error.error.id : key === "login" ? "error.desktop.login" : "error.desktop.apply";
+      recordEffective(key, effective, reason, revision, failureDetailOf(error));
     }
   }
 

@@ -8,9 +8,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
-import { translate } from "../../../config/shared/messages/catalog";
+import { failureDiagnostic, translate } from "../../../config/shared/messages/catalog";
 import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../config/app/window";
-import { ApplicationFailure } from "../../../config/shared/messages/failure";
+import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../../config/shared/messages/failure";
 import type { Jobs } from "../../../jobs/entry";
 import type { Runtime } from "../../../runtime/entry";
 import type { Storage } from "../../../storage/entry";
@@ -105,17 +105,15 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!relevant()) return;
 
       effective = process.platform === DESKTOP_PLATFORMS.mac ? app.dock?.isVisible() ?? null : process.platform === DESKTOP_PLATFORMS.linux ? requested : null;
-    } catch {
+    } catch (error) {
       if (relevant()) {
         presenceOutcome = undefined;
         application.log({
           id: "log.desktop.failed",
-          params: {
-            setting,
-            reason: { id: "error.desktop.apply" }
-          }
-        }, "warning");
+          params: { setting }
+        }, "warning", failureDiagnostic(application.snapshot().appearance.language, { id: "error.desktop.apply" }, failureDetailOf(error)));
       }
+
       return;
     }
 
@@ -126,11 +124,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     if (effective !== requested) application.log({
       id: "log.desktop.failed",
-      params: {
-        setting,
-        reason: { id: "error.desktop.apply" }
-      }
-    }, "warning");
+      params: { setting }
+    }, "warning", failureDiagnostic(application.snapshot().appearance.language, { id: "error.desktop.apply" }));
     else application.log({
       id: "log.desktop.applied",
       params: { setting, value: desktopLogValue(effective) }
@@ -360,10 +355,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!canReveal()) return;
 
       if (splash && !splash.window.isDestroyed() && splash.window.isVisible()) {
-        application.log({
-          id: splash.presentation === SPLASH_PRESENTATION.animated ? "log.splash.animated" : "log.splash.static"
-        });
-        if (splash.gifRequested && splash.presentation === SPLASH_PRESENTATION.static) application.log({ id: "log.splash.gif.fallback" }, "warning");
+        application.log({ id: splash.presentation === SPLASH_PRESENTATION.animated ? "log.splash.animated" : "log.splash.static" });
+        if (splash.gifRequested && splash.presentation === SPLASH_PRESENTATION.static) {
+          application.log({ id: "log.splash.gif.fallback" }, "warning", translate(application.snapshot().appearance.language, { id: "ui.log.detail.splash.fallback" }));
+        }
       }
 
       initialized = true;
@@ -462,7 +457,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (loginEffective === null && !desktopSettings.get("login")) desktopSettings.recordEffective("login", false);
     else desktopSettings.recordEffective("login", loginEffective, loginEffective === desktopSettings.get("login") ? undefined : "error.desktop.login");
   } catch (error) {
-    desktopSettings.recordEffective("login", null, error instanceof ApplicationFailure ? error.error.id : "error.desktop.login");
+    desktopSettings.recordEffective("login", null, error instanceof ApplicationFailure ? error.error.id : "error.desktop.login", undefined, failureDetailOf(error));
   }
 
   if (!tray.visible() && !application.snapshot().appearance.showTaskbar) {
@@ -480,7 +475,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       try {
         geometry.save(current);
       } catch (error) {
-        application.log({ id: "error.storage.settings" }, "error");
+        application.log({ id: "error.storage.settings" }, "error", diagnosticOf(error));
         console.error(translate(application.snapshot().appearance.language, { id: "error.storage.settings" }), error);
       }
     }

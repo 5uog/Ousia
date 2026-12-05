@@ -18,3 +18,7 @@ export function diagnosticOf(error: unknown): string {
 
   return error instanceof Error ? (error.stack ?? error.message) : String(error);
 }
+
+export function failureDetailOf(error: unknown): string | undefined {
+  return error instanceof ApplicationFailure ? error.diagnostic : diagnosticOf(error);
+}

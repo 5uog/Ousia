@@ -77,5 +77,7 @@
   "test.settings.topmost-hidden": ["非表示状態の最前面設定の保留"],
   "test.settings.topmost-superseded": ["最前面設定の旧要求及び破棄済みウィンドウの除外"],
   "test.settings.topmost-rejected": ["最前面設定の再試行及び不一致の報告"],
-  "test.settings.topmost-retry": ["最前面設定の再試行成功"]
+  "test.settings.topmost-retry": ["最前面設定の再試行成功"],
+  "test.settings.failure-details": ["警告・エラーの要約と診断詳細の分離及び連続集約"],
+  "test.settings.ipc-details": ["IPCの拒否・操作失敗・Renderer診断の詳細記録"]
 }

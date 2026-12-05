@@ -17,6 +17,7 @@ import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
 import { DEFAULT_SETTINGS_CATEGORY } from "../../config/ui/settings-categories";
 import { isNavigationIntent } from "../../config/ui/navigation";
 import { isNonnegativeInteger } from "../../config/shared/validation";
+import { failureDiagnostic } from "../../config/shared/messages/catalog";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
 import type { Snapshot } from "../../config/ipc/contract";
@@ -86,13 +87,10 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     return publish();
   }
 
-  desktopSettings?.setFailureReporter((key, error) => append({
+  desktopSettings?.setFailureReporter((key, error, detail) => append({
     id: "log.desktop.failed",
-    params: {
-      setting: desktopLogSubject(key),
-      reason: { id: error }
-    }
-  }, "warning"));
+    params: { setting: desktopLogSubject(key) }
+  }, "warning", failureDiagnostic(appearance.language, { id: error }, detail)));
   desktopSettings?.setOperationReporter((message) => append(message));
 
   return {

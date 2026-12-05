@@ -9,9 +9,9 @@ import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
 import { RENDERER_OPERATIONS } from "../../config/ipc/renderer-operation";
-import { translate } from "../../config/shared/messages/catalog";
+import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { exactRecord } from "../../config/shared/validation";
-import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
+import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../config/shared/messages/failure";
 import type { Message, ErrorId } from "../../config/shared/messages/types";
 import { desktopLogSubject } from "../../config/settings/desktop-label";
 import type { Jobs } from "../../jobs/entry";
@@ -60,23 +60,23 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const channel = IPC[operation];
     ipcMain.handle(channel, async (event: IpcMainInvokeEvent, ...args: unknown[]): Promise<Result<Output[K]>> => {
       if (!trustedSender(window, url, event)) {
-        application.log({ id: "log.ipc.denied" }, "warning", undefined, "ipc");
+        application.log({ id: "log.ipc.denied" }, "warning", translate(application.snapshot().appearance.language, { id: "error.ipc.denied" }), "ipc");
         return failure({ id: "error.ipc.denied" });
       }
 
       const request = args[0];
       if (args.length === 1 && exactRecord(request, ["version", "input"]) && request.version !== CONTRACT_VERSION) {
-        application.log({ id: "log.ipc.invalid" }, "warning", undefined, "ipc");
+        application.log({ id: "log.ipc.invalid" }, "warning", translate(application.snapshot().appearance.language, { id: "error.ipc.version" }), "ipc");
         return failure({ id: "error.ipc.version" });
       }
 
       if (args.length !== 1 || !isRequest(operation, request)) {
-        application.log({ id: "log.ipc.invalid" }, "warning", undefined, "ipc");
+        application.log({ id: "log.ipc.invalid" }, "warning", translate(application.snapshot().appearance.language, { id: "error.invalid.request" }), "ipc");
         return failure({ id: "error.invalid.request" });
       }
 
       if (resetPending) {
-        application.log({ id: "error.debug.reset.pending" }, "warning", undefined, "ipc");
+        application.log({ id: "log.ipc.rejected" }, "warning", translate(application.snapshot().appearance.language, { id: "error.debug.reset.pending" }), "ipc");
         return failure({ id: "error.debug.reset.pending" });
       }
 
@@ -84,20 +84,19 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         return { version: CONTRACT_VERSION, ok: true, value: await handler(request.input) };
       } catch (error) {
         const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
-        const reason = { id: message.id };
         const label = SETTING_OPERATION_LABELS[operation];
+        const diagnostic = failureDiagnostic(application.snapshot().appearance.language, message, failureDetailOf(error));
 
         if (operation === "desktopSetting" && isRequest("desktopSetting", request)) application.log({
           id: "log.desktop.change.failed",
-          params: { setting: desktopLogSubject(request.input.key), reason }
-        }, "error", undefined, "ipc");
+          params: { setting: desktopLogSubject(request.input.key) }
+        }, "error", diagnostic, "ipc");
         else if (label) application.log({
           id: "log.settings.operation.failed",
           params: {
-            operation: { id: label },
-            reason
+            operation: { id: label }
           }
-        }, "error", undefined, "ipc");
+        }, "error", diagnostic, "ipc");
         else application.log(message, "error", diagnosticOf(error), "ipc");
 
         return failure(message);
@@ -178,7 +177,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       committed = true;
 
       try {
-        application.log({ id: "log.debug.reset" }, "warning");
+        application.log({ id: "log.debug.reset" }, "warning", translate(application.snapshot().appearance.language, { id: "ui.log.detail.reset.cleanup" }));
       } finally {
         setImmediate(restart);
       }
@@ -207,7 +206,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
   bind("reportClientFailure", (error) => {
-    application.log({ id: error ?? "log.request.failed" }, "error", undefined, "renderer");
+    if (error) application.log({ id: "log.app.icon.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
+    else application.log({ id: "log.request.failed" }, "error", undefined, "renderer");
     return true;
   });
   bind("quit", () => {

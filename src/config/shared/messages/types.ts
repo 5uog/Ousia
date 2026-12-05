@@ -28,9 +28,6 @@ export type DesktopValueReference = {
   id: "ui.desktop.display.identifier";
   params: DisplayIdentifierParameters
 };
-type ErrorReference = {
-  id: Extract<MessageId, `error.${string}`>
-};
 export type DesktopLogValueReference = {
   id: Exclude<Extract<MessageId, `ui.log.value.${string}`>, "ui.log.value.display">
 } | {
@@ -43,7 +40,7 @@ export type DesktopLogValueReference = {
 type OperationLabelReference = {
   id: Extract<MessageId, `ui.log.operation.${string}` | "ui.log.value.quit">
 };
-export type LocalizedParameter = DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference | ErrorReference;
+export type LocalizedParameter = DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
 
 type DesktopSavedParameters = {
   setting: DesktopLabelReference;
@@ -59,16 +56,13 @@ type Parameters = {
     effective: DesktopLogValueReference
   };
   "log.desktop.failed": {
-    setting: DesktopLabelReference;
-    reason: ErrorReference
+    setting: DesktopLabelReference
   };
   "log.desktop.change.failed": {
-    setting: DesktopLabelReference;
-    reason: ErrorReference
+    setting: DesktopLabelReference
   };
   "log.settings.operation.failed": {
-    operation: OperationLabelReference;
-    reason: ErrorReference
+    operation: OperationLabelReference
   };
   "ui.desktop.display.identifier": DisplayIdentifierParameters;
   "ui.log.value.display": DisplayIdentifierParameters;

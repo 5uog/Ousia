@@ -10,6 +10,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyF
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
 import { compileFunction } from "node:vm";
 import ts from "typescript";
 import messages from "../tooling/messages/src/catalog.cjs";
@@ -35,7 +36,7 @@ function emit(relative) {
   }
 }
 
-for (const owner of ["config", "event-stream", "storage/database", "storage/settings", "app/startup", "app/lifecycle"]) emit(`src/${owner}`);
+for (const owner of ["config", "event-stream", "storage/database", "storage/settings", "app/startup", "app/lifecycle", "app/ipc"]) emit(`src/${owner}`);
 copyFileSync(requirePath(MANIFEST_PATH), join(root, MANIFEST_PATH));
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/settings-categories.js"));
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop.js"));
@@ -51,7 +52,7 @@ const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/defini
 const { DEFAULT_ICON } = load(join(root, "src/config/settings/application-icon.js"));
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
-const { ApplicationFailure } = load(join(root, "src/config/shared/messages/failure.js"));
+const { ApplicationFailure, diagnosticOf } = load(join(root, "src/config/shared/messages/failure.js"));
 const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 const { LANGUAGES, SPLASH_DURATION } = load(join(root, "src/config/settings/appearance.js"));
 const diagnosticCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/shared/messages/data/diagnostic-${language}.json`))]));
@@ -995,6 +996,19 @@ test(messages.logText("test.settings.desktop-logs"), async () => {
 });
 
 test(messages.logText("test.settings.log-localization"), async () => {
+  const informationalSettingLog = /^log\.(?:appearance\.|desktop\.(?:saved|applied|adjusted)$|splash\.(?:animated|static)$|window\.startup_state\.explicit_reveal$|app\.icon\.)/u;
+  const incidentalQualification = /ただし|但し|次回(?:起動|表示|計算)時に|直ちに適用|\b(?:however|nevertheless|provided that|will be applied)\b/iu;
+
+  for (const language of LANGUAGES) {
+    const catalog = diagnosticCatalogs[language];
+    for (const [id, template] of Object.entries(catalog)) {
+      if (!informationalSettingLog.test(id)) continue;
+
+      assert.doesNotMatch(template, incidentalQualification);
+      assert.match(template, /^[^.。]+[.。]$/u);
+    }
+  }
+
   const database = openDatabase(MEMORY_DATABASE);
   try {
     const preferences = createDesktopSettings(createSettings(database));
@@ -1093,7 +1107,11 @@ test(messages.logText("test.settings.application-failure"), async () => {
     const initial = application.desktopChanged();
     const initialFailure = initial.logs.at(-1).message;
     assert.equal(initialFailure.id, "log.desktop.failed");
-    assert.equal(initialFailure.params.reason.id, "error.desktop.unsupported");
+    assert.deepEqual(initialFailure.params, { setting: desktopLogSubject("display") });
+    assert.equal(initial.logs.at(-1).diagnostic, translate(DEFAULT_APPEARANCE.language, { id: "error.desktop.unsupported" }));
+    assert.deepEqual(initial.logs.at(-1).diagnosticParts, [
+      { text: initial.logs.at(-1).diagnostic, level: "warning" }
+    ]);
     assertNaturalLog(initialFailure);
     assert.equal(initial.unread, 1);
     preferences.connect("login", () => {
@@ -1103,7 +1121,8 @@ test(messages.logText("test.settings.application-failure"), async () => {
     assert.equal(changed.desktopSettings.login.application.status, "failed");
     const changedFailure = changed.logs.at(-1).message;
     assert.equal(changedFailure.id, "log.desktop.failed");
-    assert.equal(changedFailure.params.reason.id, "error.desktop.unsupported");
+    assert.deepEqual(changedFailure.params, { setting: desktopLogSubject("login") });
+    assert.equal(changed.logs.at(-1).diagnostic, translate(DEFAULT_APPEARANCE.language, { id: "error.desktop.unsupported" }));
     assertNaturalLog(changedFailure);
     assert.equal(changed.logs.at(-2).message.id, "log.desktop.saved");
     assert.deepEqual(changed.logs.at(-2).message.params, { setting: desktopLogSubject("login"), value: desktopLogValue(true) });
@@ -1111,6 +1130,152 @@ test(messages.logText("test.settings.application-failure"), async () => {
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "error.app.icon.decode_failed" }), true);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "arbitrary" }), false);
   } finally {
+    database.close();
+  }
+});
+
+function fixtureException() {
+  try {
+    JSON.parse("{");
+  } catch (error) {
+    return error;
+  }
+}
+
+test(messages.logText("test.settings.failure-details"), async () => {
+  for (const language of LANGUAGES) {
+    const database = openDatabase(MEMORY_DATABASE);
+    try {
+      const preferences = createDesktopSettings(createSettings(database));
+      const application = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, language }, undefined, undefined, undefined, preferences);
+      const login = /** @type {const} */ ({ key: "login", expectedRevision: INITIAL_SETTING_REVISION, value: true });
+      const reason = { id: "error.desktop.login" };
+      preferences.connect(login.key, () => false);
+      const changed = await application.setDesktopSetting(login);
+      const warning = changed.logs.at(-1);
+      assert.equal(warning.message.id, "log.desktop.failed");
+      assert.deepEqual(warning.message.params, { setting: desktopLogSubject(login.key) });
+      assert.equal(warning.level, "warning");
+      assert.equal(warning.diagnostic, translate(language, reason));
+      assert.doesNotMatch(translate(language, warning.message), /[.。].+/u);
+
+      const raw = fixtureException();
+      assert.ok(raw instanceof Error);
+      const diagnostic = diagnosticOf(raw);
+      preferences.connect(login.key, () => {
+        throw raw;
+      });
+      await preferences.applyStored(login.key);
+      const repeated = application.desktopChanged().logs.at(-1);
+      assert.equal(repeated.id, warning.id);
+      assert.equal(repeated.count, warning.count + 1);
+      assert.ok(repeated.diagnostic.endsWith(diagnostic));
+      assert.equal(repeated.diagnosticParts.at(-1).level, "warning");
+      assert.ok(repeated.diagnosticParts.at(-1).text.includes(translate(language, reason)));
+      assert.ok(!translate(language, repeated.message).includes(diagnostic));
+
+      application.setVisible(true);
+      assert.equal(application.navigate("logs").unread, 0);
+      assert.equal(application.navigate("settings").unread, 0);
+    } finally {
+      database.close();
+    }
+  }
+});
+
+test(messages.logText("test.settings.ipc-details"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
+  const handlers = new Map();
+  const ipcMain = {
+    handle: (channel, handler) => handlers.set(channel, handler),
+    removeHandler: (channel) => handlers.delete(channel)
+  };
+  const { registerIpc } = injected("src/app/ipc/register.js", {
+    electron: {
+      ipcMain,
+      dialog: {}
+    },
+    "./build-info": {
+      createBuildInfo: () => ({
+        read: () => undefined,
+        copy: () => true
+      })
+    },
+    "./icon-transfer": {
+      createIconTransfer: () => ({
+        describe: () => undefined,
+        upload: () => undefined,
+        read: () => undefined,
+        cancel: () => undefined
+      })
+    },
+    "./log-export": {
+      exportLogs: () => true
+    }
+  });
+  const url = pathToFileURL(join(root, MANIFEST_PATH)).href;
+  const frame = { url };
+  const webContents = {
+    mainFrame: frame,
+    isDestroyed: () => false,
+    isCrashed: () => false,
+    getURL: () => url,
+    send: () => undefined
+  };
+  const window = {
+    webContents,
+    isDestroyed: () => false
+  };
+  const trusted = { sender: webContents, senderFrame: frame };
+  const invoke = (operation, input, event = trusted, version = CONTRACT_VERSION) => handlers.get(IPC[operation])(event, { version, input });
+  const preferences = createDesktopSettings(createSettings(database));
+  const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
+  const language = DEFAULT_APPEARANCE.language;
+  const readFailure = { id: "error.desktop.recovery" };
+  preferences.setGuard(() => {
+    throw new ApplicationFailure(readFailure);
+  });
+  const raw = fixtureException();
+  assert.ok(raw instanceof Error);
+  const storage = {
+    fileRoot: () => {
+      throw raw;
+    }
+  };
+  const dispose = registerIpc(window, url, application, () => undefined, () => undefined, () => undefined, storage, {}, {}, () => null);
+  try {
+    const denied = await invoke("snapshot", null, { ...trusted, senderFrame: null });
+    assert.equal(denied.ok, false);
+    assert.equal(application.snapshot().logs.at(-1).diagnostic, translate(language, denied.error));
+    const invalid = await invoke("snapshot", null, trusted, CONTRACT_VERSION + 1);
+    assert.equal(invalid.ok, false);
+    assert.equal(application.snapshot().logs.at(-1).diagnostic, translate(language, invalid.error));
+
+    const refused = await invoke("desktopSetting", { key: "tray", expectedRevision: INITIAL_SETTING_REVISION, value: false });
+    assert.equal(refused.ok, false);
+    const settingFailure = application.snapshot().logs.at(-1);
+    assert.equal(settingFailure.message.id, "log.desktop.change.failed");
+    assert.deepEqual(settingFailure.message.params, { setting: desktopLogSubject("tray") });
+    assert.equal(settingFailure.diagnostic, translate(language, refused.error));
+    assert.equal(settingFailure.level, "error");
+
+    const storageResult = await invoke("storageRoot", null);
+    assert.equal(storageResult.ok, false);
+    const storageFailure = application.snapshot().logs.at(-1);
+    assert.equal(storageFailure.message.id, "log.settings.operation.failed");
+    assert.ok(storageFailure.diagnostic.startsWith(translate(language, storageResult.error)));
+    assert.ok(storageFailure.diagnostic.endsWith(diagnosticOf(raw)));
+    assert.ok(storageFailure.diagnosticParts.length);
+
+    const iconError = "error.app.icon.decode_failed";
+    const iconResult = await invoke("reportClientFailure", iconError);
+    assert.equal(iconResult.ok, true);
+    const iconFailure = application.snapshot().logs.at(-1);
+    assert.equal(iconFailure.message.id, "log.app.icon.failed");
+    assert.equal(iconFailure.diagnostic, translate(language, { id: iconError }));
+    assert.equal(iconFailure.source, "renderer");
+  } finally {
+    dispose();
     database.close();
   }
 });

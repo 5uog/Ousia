@@ -77,5 +77,7 @@
   "test.settings.topmost-hidden": ["topmost confirmation defers hidden and minimized windows until visible restoration"],
   "test.settings.topmost-superseded": ["topmost confirmation discards observations superseded by a new revision or a replaced window"],
   "test.settings.topmost-rejected": ["topmost confirmation retries an unapplied native request and reports persistent mismatch"],
-  "test.settings.topmost-retry": ["topmost confirmation accepts a successful retry without reporting the first mismatch"]
+  "test.settings.topmost-retry": ["topmost confirmation accepts a successful retry without reporting the first mismatch"],
+  "test.settings.failure-details": ["warning and error summaries retain expandable diagnostics and consecutive aggregation"],
+  "test.settings.ipc-details": ["IPC rejection, operation failure and renderer diagnostic details"]
 }
