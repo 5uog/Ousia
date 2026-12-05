@@ -55,7 +55,7 @@ const { resolveTheme } = load(join(root, "src/config/settings/theme.js"));
 const { DEFAULT_APPEARANCE, restoreAppearance } = load(join(root, "src/config/settings/defaults.js"));
 const { APPEARANCE_STORAGE } = load(join(root, "src/config/settings/appearance-definition.js"));
 const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/definition.js"));
-const { DEFAULT_ICON, GIF_MIME } = load(join(root, "src/config/settings/application-icon.js"));
+const { DEFAULT_ICON, GIF_MIME, ICON_CROP, GIF_STRUCTURE, GIF_TRANSFER_CHUNK_BYTES } = load(join(root, "src/config/settings/application-icon.js"));
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 const { ApplicationFailure, diagnosticOf } = /** @type {typeof import("../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
@@ -1286,14 +1286,6 @@ test(messages.logText("test.settings.ipc-details"), async () => {
         copy: () => true
       })
     },
-    "./icon-transfer": {
-      createIconTransfer: () => ({
-        describe: () => undefined,
-        upload: () => undefined,
-        read: () => undefined,
-        cancel: () => undefined
-      })
-    },
     "./log-export": {
       exportLogs: () => true
     }
@@ -1323,10 +1315,13 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   });
   const raw = fixtureException();
   assert.ok(raw instanceof Error);
+  const backgroundDirectory = mkdtempSync(join(tmpdir(), "ousia-background-ipc-"));
+  const backgroundStorage = openStorage(backgroundDirectory);
   const storage = {
     fileRoot: () => {
       throw raw;
-    }
+    },
+    appearance: backgroundStorage.appearance
   };
   const dispose = registerIpc(window, url, application, () => undefined, () => undefined, () => undefined, storage, {}, {}, () => null);
   try {
@@ -1393,6 +1388,46 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(staleBackground.ok, false);
     assert.deepEqual(application.snapshot().appearance, updatedBackground.value.appearance);
 
+    const asset = encodeBackgroundGif(largeBackgroundGif(), 1, false);
+    assert.ok(asset && asset.byteLength > ICON_CROP.maxSourceBytes);
+    const uploadCommand = {
+      ...command,
+      expectedRevision: updatedBackground.value.appearanceRevision,
+      data: { byteLength: asset.byteLength }
+    };
+    const incomplete = await invoke("themeBackgroundUpload", { action: "begin", byteLength: asset.byteLength });
+    assert.equal(incomplete.ok, true);
+    assert.equal((await invoke("themeBackgroundSave", uploadCommand)).ok, false);
+    assert.equal(application.snapshot().appearance.backgroundImage, null);
+    assert.equal((await invoke("themeBackgroundUpload", { action: "begin", byteLength: asset.byteLength })).ok, true);
+    assert.equal((await invoke("themeBackgroundUpload", { action: "append", offset: GIF_TRANSFER_CHUNK_BYTES, data: asset.slice(0, GIF_TRANSFER_CHUNK_BYTES) })).ok, false);
+    assert.equal((await invoke("themeBackgroundUpload", { action: "cancel" })).ok, true);
+    const beforeUpload = application.snapshot();
+    assert.equal((await invoke("themeBackgroundUpload", { action: "begin", byteLength: asset.byteLength })).ok, true);
+    for (let offset = 0; offset < asset.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
+      assert.equal((await invoke("themeBackgroundUpload", { action: "append", offset, data: asset.slice(offset, offset + GIF_TRANSFER_CHUNK_BYTES) })).ok, true);
+    }
+    assert.deepEqual(application.snapshot(), beforeUpload);
+    const savedBackground = await invoke("themeBackgroundSave", uploadCommand);
+    assert.equal(savedBackground.ok, true);
+    const id = savedBackground.value.appearance.backgroundImage;
+    assert.ok(id);
+    backgroundStorage.appearance.save(savedBackground.value.appearance);
+    const descriptor = await invoke("themeBackgroundRead", null);
+    assert.deepEqual(descriptor.value, { id, byteLength: asset.byteLength });
+    const received = new Uint8Array(asset.byteLength);
+    for (let offset = 0; offset < asset.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
+      const chunk = await invoke("themeBackgroundChunk", { id, offset });
+      assert.equal(chunk.ok, true);
+      received.set(new Uint8Array(chunk.value), offset);
+    }
+    assert.deepEqual(received.buffer, asset);
+    assert.equal((await invoke("themeBackgroundChunk", { id, offset: 0 })).ok, false);
+    assert.deepEqual(backgroundStorage.appearance.gifSelection(id), { frame: 1, animated: false });
+    const portable = { version: THEME_TRANSFER.gifVersion, name: "GIF", definition: themeDefinition(DEFAULT_APPEARANCE), backgroundAsset: Buffer.from(asset).toString("base64") };
+    assert.ok(isThemeTransfer(portable));
+    assert.deepEqual(Uint8Array.from(Buffer.from(themeTransferImage(portable), "base64")).buffer, asset);
+
     const storageResult = await invoke("storageRoot", null);
     assert.equal(storageResult.ok, false);
     const storageFailure = application.snapshot().logs.at(-1);
@@ -1410,6 +1445,8 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(iconFailure.source, "renderer");
   } finally {
     dispose();
+    backgroundStorage.close();
+    rmSync(backgroundDirectory, { recursive: true, force: true });
     database.close();
   }
 });
@@ -2482,6 +2519,20 @@ const singleFrameGifFixture = "R0lGODdhIAAYAIEAANwUHgAAAAAAAAAAACwAAAAAIAAYAEAIL
 
 function backgroundGifBytes(fixture = backgroundGifFixture) {
   return Uint8Array.from(Buffer.from(fixture, "base64")).buffer;
+}
+
+function largeBackgroundGif() {
+  const original = new Uint8Array(backgroundGifBytes());
+  const commentExtensionLabel = 0xfe;
+  const subBlockPayload = 255;
+  const subBlockLength = subBlockPayload + 1;
+  const blockCount = Math.ceil(ICON_CROP.maxSourceBytes / subBlockLength);
+  const blocks = new Uint8Array(blockCount * subBlockLength);
+  for (let offset = 0; offset < blocks.length; offset += subBlockLength) blocks[offset] = subBlockPayload;
+
+  const extensionHeader = Uint8Array.of(GIF_STRUCTURE.marker.extension, commentExtensionLabel);
+  const extensionEnd = Uint8Array.of(0, GIF_STRUCTURE.marker.trailer);
+  return Uint8Array.from(Buffer.concat([original.subarray(0, -1), extensionHeader, blocks, extensionEnd])).buffer;
 }
 
 test(messages.logText("test.settings.theme-background-gif"), () => {

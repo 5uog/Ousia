@@ -45,12 +45,19 @@ export type ThemeBackgroundEdit = Readonly<{
   backgroundMode: BackgroundMode;
   visuals: Pick<ThemeVisuals, (typeof BACKGROUND_VISUAL_KEYS)[number]>
 }>;
-export type ThemeBackgroundChange = ThemeBackgroundEdit & Readonly<{
-  expectedRevision: number
+export type ThemeBackgroundChange = Omit<ThemeBackgroundEdit, "data"> & Readonly<{
+  expectedRevision: number;
+  data: Readonly<{
+    byteLength: number
+  }> | null | typeof KEEP_THEME_BACKGROUND
 }>;
 export type ThemeBackgroundAsset = Readonly<{
   id: string;
-  data: ArrayBuffer
+  byteLength: number
+}>;
+export type ThemeBackgroundRead = Readonly<{
+  id: string;
+  offset: number
 }>;
 
 export function isThemeBackground(value: unknown): value is ThemeBackground {
@@ -61,7 +68,7 @@ export function isThemeBackgroundChange(value: unknown): value is ThemeBackgroun
   if (!exactRecord(value, ["expectedRevision", "data", "backgroundMode", "visuals"]) || !isNonnegativeInteger(value.expectedRevision) || !isBackgroundMode(value.backgroundMode)) return false;
   const { data, visuals } = value;
 
-  return (data === KEEP_THEME_BACKGROUND || data === null || (data instanceof ArrayBuffer && data.byteLength > 0)) && exactRecord(visuals, BACKGROUND_VISUAL_KEYS) && BACKGROUND_VISUAL_KEYS.every((key) => isThemeVisualValue(key, visuals[key]));
+  return (data === KEEP_THEME_BACKGROUND || data === null || (exactRecord(data, ["byteLength"]) && isNonnegativeInteger(data.byteLength) && data.byteLength > 0)) && exactRecord(visuals, BACKGROUND_VISUAL_KEYS) && BACKGROUND_VISUAL_KEYS.every((key) => isThemeVisualValue(key, visuals[key]));
 }
 
 export function themeImageDimensions(data: ArrayBuffer): Readonly<{

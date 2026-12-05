@@ -10,7 +10,7 @@ import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import { isDesktopSettingChange } from "../settings/desktop";
 import { isThemeTransferCommand } from "../settings/theme-transfer";
 import { isThemePresetCommand } from "../settings/theme-presets";
-import { isThemeBackgroundChange } from "../settings/theme-background";
+import { isThemeBackground, isThemeBackgroundChange } from "../settings/theme-background";
 import { isAppearanceProjection } from "../settings/theme";
 import { isAppearance } from "../settings/appearance";
 import { DEFAULT_ICON, GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
@@ -19,7 +19,7 @@ import { isJobId } from "../jobs/validation";
 import { isCalculationInput } from "../runtime/validation";
 import { isNavigationIntent } from "../ui/navigation";
 
-function isIconUpload(input: unknown): boolean {
+function isBinaryUpload(input: unknown): boolean {
   if (exactRecord(input, ["action"])) return input.action === "cancel";
   if (exactRecord(input, ["action", "byteLength"])) return input.action === "begin" && isNonnegativeInteger(input.byteLength) && input.byteLength > 0;
   return exactRecord(input, ["action", "offset", "data"]) && input.action === "append" && isNonnegativeInteger(input.offset) && input.data instanceof ArrayBuffer && input.data.byteLength > 0 && input.data.byteLength <= GIF_TRANSFER_CHUNK_BYTES;
@@ -53,7 +53,9 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "appearanceApplied": return isAppearanceProjection(value.input);
     case "appearance": return exactRecord(value.input, ["expectedRevision", "value"]) && isNonnegativeInteger(value.input.expectedRevision) && isAppearance(value.input.value);
     case "applicationIcon": return isIconCommand(value.input);
-    case "iconUpload": return isIconUpload(value.input);
+    case "themeBackgroundUpload":
+    case "iconUpload": return isBinaryUpload(value.input);
+    case "themeBackgroundChunk": return exactRecord(value.input, ["id", "offset"]) && value.input.id !== null && isThemeBackground(value.input.id) && isNonnegativeInteger(value.input.offset);
     case "iconRead": return isIconRead(value.input);
     case "jobSubmit": return isCalculationInput(value.input);
     case "jobRemove":

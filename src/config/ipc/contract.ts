@@ -12,7 +12,7 @@ import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/
 import type { Appearance, Theme } from "../settings/appearance";
 import type { ThemeTransferCommand } from "../settings/theme-transfer";
 import type { ThemePresetCommand } from "../settings/theme-presets";
-import type { ThemeBackgroundChange, ThemeBackgroundAsset } from "../settings/theme-background";
+import type { ThemeBackgroundChange, ThemeBackgroundAsset, ThemeBackgroundRead } from "../settings/theme-background";
 import type { AppearanceProjection } from "../settings/theme";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
@@ -66,6 +66,8 @@ export type Input = {
   appearanceApplied: AppearanceProjection;
   themeBackgroundSave: ThemeBackgroundChange;
   themeBackgroundRead: null;
+  themeBackgroundUpload: IconUpload;
+  themeBackgroundChunk: ThemeBackgroundRead;
   themePreset: ThemePresetCommand;
   themeImport: ThemeTransferCommand;
   themeExport: ThemeTransferCommand;
@@ -100,6 +102,8 @@ export type Output = {
   appearanceApplied: Snapshot;
   themeBackgroundSave: Snapshot;
   themeBackgroundRead: ThemeBackgroundAsset | null;
+  themeBackgroundUpload: boolean;
+  themeBackgroundChunk: ArrayBuffer;
   themePreset: Snapshot;
   themeImport: Snapshot;
   themeExport: boolean;
@@ -144,6 +148,8 @@ export interface DesktopApi {
   confirmAppearance(value: AppearanceProjection): Promise<Result<Snapshot>>;
   saveThemeBackground(value: ThemeBackgroundChange): Promise<Result<Snapshot>>;
   readThemeBackground(): Promise<Result<ThemeBackgroundAsset | null>>;
+  uploadThemeBackground(value: IconUpload): Promise<Result<boolean>>;
+  readThemeBackgroundChunk(value: ThemeBackgroundRead): Promise<Result<ArrayBuffer>>;
   changeThemePreset(command: ThemePresetCommand): Promise<Result<Snapshot>>;
   importTheme(command: ThemeTransferCommand): Promise<Result<Snapshot>>;
   exportTheme(command: ThemeTransferCommand): Promise<Result<boolean>>;

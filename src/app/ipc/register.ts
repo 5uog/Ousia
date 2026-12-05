@@ -29,7 +29,7 @@ import { trustedSender } from "./sender";
 import { exportLogs } from "./log-export";
 import { createBuildInfo } from "./build-info";
 import type { Runtime } from "../../runtime/entry";
-import { createIconTransfer } from "./icon-transfer";
+import { createBinaryUpload, createIconTransfer, readBinaryChunk } from "./icon-transfer";
 
 const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
 const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({
@@ -37,6 +37,8 @@ const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.
   appearanceApplied: "ui.log.operation.appearance",
   themeBackgroundSave: "ui.log.operation.themeBackground",
   themeBackgroundRead: "ui.log.operation.themeBackgroundRead",
+  themeBackgroundChunk: "ui.log.operation.themeBackgroundRead",
+  themeBackgroundUpload: "ui.log.operation.themeBackground",
   themePreset: "ui.log.operation.themePreset",
   themeImport: "ui.log.operation.themeImport",
   themeExport: "ui.log.operation.themeExport",
@@ -67,6 +69,11 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   let resetPending = false;
   let disposed = false;
   const iconTransfer = createIconTransfer(application.iconPreview);
+  const backgroundUpload = createBinaryUpload();
+  let backgroundDownload: {
+    id: string;
+    data: ArrayBuffer
+  } | null = null;
   const buildInfo = createBuildInfo(runtime.identity);
 
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
@@ -228,11 +235,11 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (expectedRevision !== current.appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
 
     let backgroundImage = data === KEEP_THEME_BACKGROUND ? current.appearance.backgroundImage : null;
-    if (data instanceof ArrayBuffer) {
-      validateBackground(data);
-
-      backgroundImage = storage.appearance.commit(data);
-    }
+    if (data !== null && data !== KEEP_THEME_BACKGROUND) {
+      const bytes = backgroundUpload.resolve(data.byteLength);
+      validateBackground(bytes);
+      backgroundImage = storage.appearance.commit(bytes);
+    } else backgroundUpload.cancel();
 
     return application.setAppearance({
       expectedRevision,
@@ -244,9 +251,19 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       }
     });
   });
+  bind("themeBackgroundUpload", backgroundUpload.upload);
   bind("themeBackgroundRead", () => {
     const id = application.snapshot().appearance.backgroundImage;
-    return id === null ? null : { id, data: storage.appearance.read(id) };
+    backgroundDownload = id === null ? null : { id, data: storage.appearance.read(id) };
+
+    return backgroundDownload ? { id: backgroundDownload.id, byteLength: backgroundDownload.data.byteLength } : null;
+  });
+  bind("themeBackgroundChunk", ({ id, offset }) => {
+    if (!backgroundDownload || backgroundDownload.id !== id || application.snapshot().appearance.backgroundImage !== id) throw new ApplicationFailure({ id: "error.settings.conflict" });
+
+    const chunk = readBinaryChunk(backgroundDownload.data, offset);
+    if (offset + chunk.byteLength === backgroundDownload.data.byteLength) backgroundDownload = null;
+    return chunk;
   });
   bind("themePreset", application.changeThemePreset);
 
@@ -419,6 +436,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     disposed = true;
     unsubscribe();
     iconTransfer.cancel();
+    backgroundUpload.cancel();
+    backgroundDownload = null;
 
     for (const channel of registered) ipcMain.removeHandler(channel);
   };

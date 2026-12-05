@@ -6,10 +6,11 @@
 import { useEffect, useState } from "react";
 import { GIF_MIME, PNG_MIME } from "../../config/settings/application-icon";
 import { BACKGROUND_MODE_LAYOUTS, BACKGROUND_MODE_PROPERTIES, BACKGROUND_MODES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, DEFAULT_BACKGROUND_GIF_PLAYBACK, encodeBackgroundGif, THEME_BACKGROUND_PROPERTY } from "../../config/settings/theme-background";
-import type { ThemeBackground, BackgroundMode, BackgroundImageSource } from "../../config/settings/theme-background";
+import type { ThemeBackground, ThemeBackgroundEdit, BackgroundMode, BackgroundImageSource } from "../../config/settings/theme-background";
 import { decodeGifFrame, openGif } from "./icons/gif";
 import { closeImageSource, loadImageSource } from "./image-source";
 import type { ImageSourceFailure } from "./image-source";
+import { readBinaryChunks, sendBinary } from "./binary-transfer";
 import { desktop } from "./transport";
 
 export type BackgroundPreview = Readonly<{
@@ -110,6 +111,17 @@ export async function prepareBackgroundFile(file: File): Promise<BackgroundFileR
   }
 }
 
+export function sendThemeBackground(expectedRevision: number, edit: ThemeBackgroundEdit) {
+  const { data, ...settings } = edit;
+  if (!(data instanceof ArrayBuffer)) return desktop.saveThemeBackground({ expectedRevision, data, ...settings });
+
+  return sendBinary(data, desktop.uploadThemeBackground, (byteLength) => desktop.saveThemeBackground({
+    expectedRevision,
+    data: { byteLength },
+    ...settings
+  }));
+}
+
 export function useThemeBackground(id: ThemeBackground): BackgroundProjection | null {
   const [asset, setAsset] = useState<BackgroundProjection | null>(null);
 
@@ -123,7 +135,12 @@ export function useThemeBackground(id: ThemeBackground): BackgroundProjection | 
     void desktop.readThemeBackground().then(async (result) => {
       if (!active || !result.ok || result.value?.id !== id) return;
 
-      preview = await createBackgroundPreview(result.value.data);
+      const chunks = await readBinaryChunks(result.value.byteLength, (offset) => desktop.readThemeBackgroundChunk({ id, offset }), () => active);
+      if (!chunks || !active) return;
+
+      const bytes = await new Blob(chunks).arrayBuffer();
+      if (!active) return;
+      preview = await createBackgroundPreview(bytes);
       if (!active) {
         if (preview) URL.revokeObjectURL(preview.url);
         return;

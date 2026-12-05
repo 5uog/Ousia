@@ -17,7 +17,7 @@ function invalidTransfer(): never {
   throw new ApplicationFailure({ id: "error.invalid.request" });
 }
 
-export function createIconTransfer(preview: () => IconPreview | null) {
+export function createBinaryUpload() {
   let pending: Upload | null = null;
 
   function cancel() {
@@ -43,13 +43,9 @@ export function createIconTransfer(preview: () => IconPreview | null) {
     return true;
   }
 
-  function resolve(command: IconWireCommand): IconCommand {
+  function resolve(byteLength: number): ArrayBuffer {
     const staged = pending;
     cancel();
-    if (command.action === "select") return command;
-    if (!command.animation) return { action: "save", pngDataUrl: command.pngDataUrl, animation: null };
-
-    const { byteLength, ...descriptor } = command.animation;
     if (!staged || staged.byteLength !== byteLength || staged.received !== byteLength) invalidTransfer();
 
     const bytes = new Uint8Array(byteLength);
@@ -59,10 +55,31 @@ export function createIconTransfer(preview: () => IconPreview | null) {
       offset += chunk.byteLength;
     }
 
+    return bytes.buffer;
+  }
+
+  return { upload, resolve, cancel };
+}
+
+export function readBinaryChunk(data: ArrayBuffer, offset: number): ArrayBuffer {
+  if (offset >= data.byteLength) invalidTransfer();
+  return data.slice(offset, offset + GIF_TRANSFER_CHUNK_BYTES);
+}
+
+export function createIconTransfer(preview: () => IconPreview | null) {
+  const staged = createBinaryUpload();
+
+  function resolve(command: IconWireCommand): IconCommand {
+    if (command.action === "select" || !command.animation) {
+      staged.cancel();
+      return command.action === "select" ? command : { action: "save", pngDataUrl: command.pngDataUrl, animation: null };
+    }
+
+    const { byteLength, ...descriptor } = command.animation;
     return {
       action: "save",
       pngDataUrl: command.pngDataUrl,
-      animation: { ...descriptor, data: bytes.buffer }
+      animation: { ...descriptor, data: staged.resolve(byteLength) }
     };
   }
 
@@ -84,9 +101,9 @@ export function createIconTransfer(preview: () => IconPreview | null) {
 
   function read(value: IconRead): ArrayBuffer {
     const current = preview();
-    if (!current?.animation || current.revision !== value.revision || value.offset >= current.animation.data.byteLength) invalidTransfer();
-    return current.animation.data.slice(value.offset, value.offset + GIF_TRANSFER_CHUNK_BYTES);
+    if (!current?.animation || current.revision !== value.revision) invalidTransfer();
+    return readBinaryChunk(current.animation.data, value.offset);
   }
 
-  return { upload, resolve, describe, read, cancel };
+  return { upload: staged.upload, resolve, describe, read, cancel: staged.cancel };
 }
