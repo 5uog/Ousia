@@ -67,5 +67,6 @@
   "error.debug.reset.pending": "ローカルデータの初期化処理中です。",
   "log.debug.reset": "ローカルデータの初期化を確定しました。次回起動時にファイルの削除処理を再開します。",
   "log.debug.info.copied": "ビルド情報をクリップボードにコピーしました。",
-  "log.debug.reset.cancelled": "ローカルデータの初期化を取り消しました。"
+  "log.debug.reset.cancelled": "ローカルデータの初期化を取り消しました。",
+  "error.settings.conflict": "設定の読込み後に値が変更されました。現在値を確認して再試行してください。"
 }

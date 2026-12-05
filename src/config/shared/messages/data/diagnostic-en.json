@@ -67,5 +67,6 @@
   "error.debug.reset.pending": "Local data reset is in progress.",
   "log.debug.reset": "Local data reset was committed; file deletion will resume at startup.",
   "log.debug.info.copied": "Build information was copied to the clipboard.",
-  "log.debug.reset.cancelled": "Local data reset was cancelled."
+  "log.debug.reset.cancelled": "Local data reset was cancelled.",
+  "error.settings.conflict": "The setting changed after it was read. Review the current value and retry."
 }
