@@ -78,9 +78,6 @@
   "error.desktop.login.conflict": "ログイン項目は別の設定によって管理されています。既存の項目を変更しませんでした。",
   "log.storage.relocated": "データファイル保存先の移動が確定しました。",
   "log.storage.relocation.cancelled": "データファイル保存先の移動が取り消されました。",
-  "log.desktop.saved": "デスクトップ設定 {setting} を保存しました: {value}（版 {revision}、適用時期: {timing}）。",
-  "log.desktop.applied": "デスクトップ設定 {setting} の適用を確認しました: 保存値 {stored}、実効値 {effective}（版 {revision}）。",
-  "log.desktop.deferred": "デスクトップ設定 {setting} の適用は保留中です（版 {revision}）。",
   "log.debug.outline.enabled": "要素境界線の表示を有効にしました。",
   "log.debug.outline.disabled": "要素境界線の表示を無効にしました。",
   "log.debug.grid.enabled": "レイアウトグリッドの表示を有効にしました。",
@@ -99,5 +96,12 @@
   "log.splash.animated": "起動画面のGIFをデコードし、最小表示時間{seconds}秒が経過しました。",
   "log.splash.static": "起動画面の静止画像をデコードし、最小表示時間{seconds}秒が経過しました。",
   "log.splash.gif.fallback": "起動画面のGIFを表示できなかったため、静止画像を使用しました。",
-  "log.window.startup_state.explicit_reveal": "明示的なウィンドウ復帰を優先したため、保存された最小化起動状態を解除しました。"
+  "log.window.startup_state.explicit_reveal": "明示的なウィンドウ復帰を優先したため、保存された最小化起動状態を解除しました。",
+  "log.desktop.saved.immediate": "「{setting}」の設定を{value}として保存しました（即時適用）。",
+  "log.desktop.saved.startup": "「{setting}」の設定を{value}として保存しました（次回起動時）。",
+  "log.desktop.saved.calculation": "「{setting}」の設定を{value}として保存しました（次回計算時）。",
+  "log.desktop.applied": "「{setting}」の設定が{value}で適用されたことを確認しました。",
+  "log.desktop.adjusted": "「{setting}」は保存値の{stored}に対し、実際には{effective}で適用されました。",
+  "log.desktop.deferred": "「{setting}」の設定を{value}にする処理は保留中です。",
+  "log.desktop.failed": "「{setting}」の適用を確認できませんでした。{reason}"
 }

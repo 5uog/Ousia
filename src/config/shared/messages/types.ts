@@ -9,6 +9,35 @@ import type diagnosticEn from "./data/diagnostic-en.json";
 export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
+type DesktopLabelReference = {
+  id: Exclude<Extract<MessageId, `ui.desktop.${string}` | "ui.show_taskbar" | "ui.show_dock" | "ui.keep_minimized_window">, "ui.desktop.dimensions" | "ui.desktop.display.identifier">
+};
+type DimensionParameters = {
+  width: number;
+  height: number
+};
+type DisplayIdentifierParameters = {
+  identifier: number
+};
+export type DesktopValueReference = {
+  id: Extract<MessageId, "ui.enabled" | "ui.disabled" | `ui.desktop.startupState.${string}` | `ui.desktop.closeBehavior.${string}` | "ui.desktop.display.primary" | "ui.desktop.display.previous">
+} | {
+  id: "ui.desktop.dimensions";
+  params: DimensionParameters
+} | {
+  id: "ui.desktop.display.identifier";
+  params: DisplayIdentifierParameters
+};
+type ErrorReference = {
+  id: Extract<MessageId, `error.${string}`>
+};
+export type LocalizedParameter = DesktopLabelReference | DesktopValueReference | ErrorReference;
+
+type DesktopSavedParameters = {
+  setting: DesktopLabelReference;
+  value: DesktopValueReference
+};
+
 type Parameters = {
   "log.splash.animated": {
     seconds: number
@@ -39,26 +68,22 @@ type Parameters = {
     value: string;
     revision: number
   };
-  "log.desktop.saved": {
-    setting: string;
-    value: string;
-    revision: number;
-    timing: string
+  "log.desktop.saved.immediate": DesktopSavedParameters;
+  "log.desktop.saved.startup": DesktopSavedParameters;
+  "log.desktop.saved.calculation": DesktopSavedParameters;
+  "log.desktop.applied": DesktopSavedParameters;
+  "log.desktop.adjusted": {
+    setting: DesktopLabelReference;
+    stored: DesktopValueReference;
+    effective: DesktopValueReference
   };
-  "log.desktop.applied": {
-    setting: string;
-    stored: string;
-    effective: string;
-    revision: number
+  "log.desktop.deferred": DesktopSavedParameters;
+  "log.desktop.failed": {
+    setting: DesktopLabelReference;
+    reason: ErrorReference
   };
-  "log.desktop.deferred": {
-    setting: string;
-    revision: number
-  };
-  "ui.desktop.dimensions": {
-    width: number;
-    height: number
-  };
+  "ui.desktop.display.identifier": DisplayIdentifierParameters;
+  "ui.desktop.dimensions": DimensionParameters;
   "ui.setting.effective": {
     value: string
   };

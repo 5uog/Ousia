@@ -253,5 +253,6 @@
   "ui.desktop.tray.confirm": "Hide the system tray icon?",
   "ui.desktop.tray.confirm.detail": "If necessary, the taskbar or Dock entry will be enabled, the close button will be set to quit, and background startup will be disabled.",
   "ui.desktop.tray.confirm.action": "Hide tray icon",
-  "ui.desktop.dimensions": "{width} × {height} DIP"
+  "ui.desktop.dimensions": "{width} × {height} DIP",
+  "ui.desktop.display.identifier": "Display (identifier {identifier})"
 }

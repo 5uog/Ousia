@@ -78,9 +78,6 @@
   "error.desktop.login.conflict": "The login entry is owned by another configuration. It was left unchanged.",
   "log.storage.relocated": "Data file relocation was committed.",
   "log.storage.relocation.cancelled": "Data file relocation was cancelled.",
-  "log.desktop.saved": "Desktop setting {setting} was saved: {value} (revision {revision}, application: {timing}).",
-  "log.desktop.applied": "Desktop setting {setting} was applied: saved {stored}, effective {effective} (revision {revision}).",
-  "log.desktop.deferred": "Desktop setting {setting} remains pending (revision {revision}).",
   "log.debug.outline.enabled": "Element boundary visualization was enabled.",
   "log.debug.outline.disabled": "Element boundary visualization was disabled.",
   "log.debug.grid.enabled": "Layout grid visualization was enabled.",
@@ -99,5 +96,12 @@
   "log.splash.animated": "Splash GIF decoded and the minimum display interval of {seconds} seconds elapsed.",
   "log.splash.static": "Static splash image decoded and the minimum display interval of {seconds} seconds elapsed.",
   "log.splash.gif.fallback": "Splash GIF could not be presented; a static image was used.",
-  "log.window.startup_state.explicit_reveal": "Explicit restoration took precedence over the saved minimized startup state."
+  "log.window.startup_state.explicit_reveal": "Explicit restoration took precedence over the saved minimized startup state.",
+  "log.desktop.saved.immediate": "The {setting} setting was saved as {value} for immediate application.",
+  "log.desktop.saved.startup": "The {setting} setting was saved as {value} for the next startup.",
+  "log.desktop.saved.calculation": "The {setting} setting was saved as {value} for the next calculation.",
+  "log.desktop.applied": "Confirmed that the {setting} setting is applied as {value}.",
+  "log.desktop.adjusted": "The {setting} setting was saved as {stored} and applied as {effective}.",
+  "log.desktop.deferred": "Application of the {setting} setting as {value} is pending.",
+  "log.desktop.failed": "Application of the {setting} setting could not be confirmed. {reason}"
 }

@@ -51,6 +51,8 @@ const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 const { ApplicationFailure } = load(join(root, "src/config/shared/messages/failure.js"));
 const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
+const { createEventStream } = load(join(root, "src/event-stream/stream.js"));
+const { desktopValueMessage } = load(join(root, "src/config/settings/desktop-label.js"));
 
 const composition = join(root, "src/app/startup/composition.js");
 const compositionRequire = createRequire(composition);
@@ -887,12 +889,12 @@ test("desktop operation logs distinguish persistence, pending application and co
     preferences.connect("alwaysOnTop", (value) => value);
     const initial = application.snapshot();
     const changed = await application.setDesktopSetting({ key: "alwaysOnTop", expectedRevision: initial.desktopSettings.alwaysOnTop.record.revision, value: true });
-    assert.deepEqual(changed.logs.map(({ message }) => message.id), ["log.desktop.saved", "log.desktop.applied"]);
+    assert.deepEqual(changed.logs.map(({ message }) => message.id), ["log.desktop.saved.immediate", "log.desktop.applied"]);
     await preferences.applyStored("alwaysOnTop");
     assert.deepEqual(application.desktopChanged().logs, changed.logs);
 
     const delayed = await application.setDesktopSetting({ key: "background", expectedRevision: initial.desktopSettings.background.record.revision, value: true });
-    assert.equal(delayed.logs.at(-1).message.id, "log.desktop.saved");
+    assert.equal(delayed.logs.at(-1).message.id, "log.desktop.saved.startup");
     preferences.recordEffective("background", false, undefined, initial.desktopSettings.background.record.revision);
     assert.deepEqual(application.desktopChanged().logs, delayed.logs);
     preferences.recordEffective("background", true, undefined, delayed.desktopSettings.background.record.revision);
@@ -907,6 +909,87 @@ test("desktop operation logs distinguish persistence, pending application and co
   }
 });
 
+test("desktop logs localize setting values and preserve consecutive event aggregation", async () => {
+  const database = openDatabase(":memory:");
+  try {
+    const preferences = createDesktopSettings(createSettings(database));
+    const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
+    const size = { width: 1480, height: 1200 };
+    const fitted = { width: 1201, height: 960 };
+    const displayIdentifier = 42;
+    const cases = {
+      login: [true, false],
+      background: [true, false],
+      alwaysOnTop: [true, false],
+      startupFocus: [true, false],
+      startupState: ["normal", "maximized", "minimized", "fullscreen"],
+      tray: [true, false],
+      rememberPosition: [true, false],
+      rememberSize: [true, false],
+      defaultSize: [size],
+      display: ["primary", "previous", displayIdentifier],
+      closeBehavior: ["quit", "tray"]
+    };
+    assert.deepEqual(Object.keys(cases).sort(), [...DESKTOP_SETTING_IDS].sort());
+
+    for (const key of DESKTOP_SETTING_IDS) {
+      preferences.connect(key, (value) => value);
+      for (const value of cases[key]) {
+        const before = application.snapshot();
+        const updated = await application.setDesktopSetting({ key, expectedRevision: before.desktopSettings[key].record.revision, value });
+        const saved = updated.logs.slice(before.logs.length).find(({ message }) => message.id.startsWith("log.desktop.saved."));
+        assert.ok(saved);
+        preferences.recordEffective(key, value, undefined, updated.desktopSettings[key].record.revision);
+        const applied = application.desktopChanged().logs.at(-1);
+        assert.equal(applied.message.id, "log.desktop.applied");
+        for (const language of ["ja", "en"]) {
+          const label = translate(language, { id: DESKTOP_SETTINGS[key].label });
+          const renderedValue = translate(language, desktopValueMessage(value));
+          for (const entry of [saved, applied]) {
+            const text = translate(language, entry.message);
+            assert.ok(text.includes(label) && text.includes(renderedValue));
+            assert.doesNotMatch(text, /[{}"：:]|\b(?:true|false|revision|next-startup|defaultSize|alwaysOnTop)\b|版/u);
+            assert.equal(Object.hasOwn(entry.message.params, "revision"), false);
+          }
+        }
+      }
+    }
+
+    preferences.recordEffective("defaultSize", fitted);
+    const adjusted = application.desktopChanged().logs.at(-1).message;
+    assert.equal(adjusted.id, "log.desktop.adjusted");
+    assert.equal(translate("ja", adjusted), "「既定のウィンドウサイズ」は保存値の1480 × 1200 DIPに対し、実際には1201 × 960 DIPで適用されました。");
+    assert.equal(translate("en", adjusted), "The Default window size setting was saved as 1480 × 1200 DIP and applied as 1201 × 960 DIP.");
+    assert.equal(translate("ja", desktopValueMessage("previous")), "前回使用したディスプレイ");
+    assert.equal(translate("en", desktopValueMessage("previous")), "Last-used display");
+
+    const stream = createEventStream();
+    const first = stream.append(adjusted);
+    const equivalent = {
+      id: adjusted.id,
+      params: {
+      effective: {
+      params: { height: fitted.height, width: fitted.width },
+      id: "ui.desktop.dimensions"
+    },
+      stored: adjusted.params.stored,
+      setting: adjusted.params.setting
+    }
+    };
+    const repeated = stream.append(equivalent);
+    assert.equal(repeated.id, first.id);
+    assert.equal(repeated.count, 2);
+    assert.equal(stream.read().logs.length, 1);
+    stream.append({
+      ...adjusted,
+      params: { ...adjusted.params, effective: desktopValueMessage(size) }
+    });
+    assert.equal(stream.read().logs.length, 2);
+  } finally {
+    database.close();
+  }
+});
+
 test("desktop application failures enter the application event stream without a renderer request", async () => {
   const database = openDatabase(":memory:");
   try {
@@ -914,16 +997,23 @@ test("desktop application failures enter the application event stream without a 
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
     preferences.recordEffective("display", null, "error.desktop.unsupported");
     const initial = application.desktopChanged();
-    assert.equal(initial.logs.at(-1).message.id, "error.desktop.unsupported");
+    const initialFailure = initial.logs.at(-1).message;
+    assert.equal(initialFailure.id, "log.desktop.failed");
+    assert.equal(initialFailure.params.reason.id, "error.desktop.unsupported");
     assert.equal(initial.unread, 1);
     preferences.connect("login", () => {
       throw new ApplicationFailure({ id: "error.desktop.unsupported" });
     });
     const changed = await application.setDesktopSetting({ key: "login", expectedRevision: INITIAL_SETTING_REVISION, value: true });
     assert.equal(changed.desktopSettings.login.application.status, "failed");
-    assert.equal(changed.logs.at(-1).message.id, "error.desktop.unsupported");
-    assert.equal(changed.logs.at(-2).message.id, "log.desktop.saved");
-    assert.deepEqual(changed.logs.at(-2).message.params, { setting: "login", value: "true", revision: changed.desktopSettings.login.record.revision, timing: DESKTOP_SETTINGS.login.timing });
+    const changedFailure = changed.logs.at(-1).message;
+    assert.equal(changedFailure.id, "log.desktop.failed");
+    assert.equal(changedFailure.params.reason.id, "error.desktop.unsupported");
+    assert.equal(changed.logs.at(-2).message.id, "log.desktop.saved.immediate");
+    assert.deepEqual(changed.logs.at(-2).message.params, {
+      setting: { id: DESKTOP_SETTINGS.login.label },
+      value: { id: "ui.enabled" }
+    });
     assert.ok(changed.unread >= 1);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "error.app.icon.decode_failed" }), true);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "arbitrary" }), false);

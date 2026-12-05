@@ -10,7 +10,10 @@ import type { Level } from "../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
 
 function parameterIdentity(message: Message<LogId | ErrorId>): string {
-  return JSON.stringify(Object.entries(message.params ?? {}).sort(([left], [right]) => left.localeCompare(right)));
+  return JSON.stringify(message.params ?? {}, (_key, value: unknown) => {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+    return Object.fromEntries(Object.entries(value).sort(([left], [right]) => left.localeCompare(right)));
+  });
 }
 
 function matchesEntry(entry: LogEntry, message: Message<LogId | ErrorId>, level: Level, source: LogSource, diagnostic: LogDiagnostic | undefined): boolean {

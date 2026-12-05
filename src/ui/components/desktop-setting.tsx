@@ -4,9 +4,9 @@
  */
 
 import { DESKTOP_SETTINGS, desktopSettingTarget } from "../../config/settings/desktop";
-import type { DesktopSettingId, DesktopValue, DesktopValues } from "../../config/settings/desktop";
+import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
 import { isWindowSize } from "../../config/settings/window-geometry";
-import { isStartupWindowState, isCloseBehavior } from "../../config/settings/window-behavior";
+import { desktopValueMessage } from "../../config/settings/desktop-label";
 import { SettingTiming } from "./setting-timing";
 import type { SettingsProps } from "../client/settings-types";
 
@@ -15,18 +15,6 @@ type BooleanSetting = { [K in DesktopSettingId]: DesktopValues[K] extends boolea
 
 export function desktopSettingLabelId(key: DesktopSettingId) {
   return `${desktopSettingTarget(key)}-label`;
-}
-
-function effectiveLabel(effective: DesktopValue, text: DesktopControlProps["text"]) {
-  if (typeof effective === "boolean") return text({ id: effective ? "ui.enabled" : "ui.disabled" });
-  if (isWindowSize(effective)) return text({
-    id: "ui.desktop.dimensions",
-    params: { width: effective.width, height: effective.height }
-  });
-  if (isStartupWindowState(effective)) return text({ id: `ui.desktop.startupState.${effective}` });
-  if (isCloseBehavior(effective)) return text({ id: `ui.desktop.closeBehavior.${effective}` });
-  if (typeof effective === "number") return `${text({ id: "ui.desktop.display.number" })} (${effective})`;
-  return text({ id: `ui.desktop.display.${effective}` });
 }
 
 export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<DesktopControlProps, "desktopSettings" | "text"> & {
@@ -38,7 +26,7 @@ export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<Des
   const { effective, stored } = application;
 
   if (effective !== null && (application.status !== "applied" || (isWindowSize(effective) && isWindowSize(stored) && (effective.width !== stored.width || effective.height !== stored.height)) || (!isWindowSize(effective) && effective !== stored))) {
-    const value = effectiveLabel(effective, text);
+    const value = text(desktopValueMessage(effective));
     details.push(text({
       id: "ui.setting.effective",
       params: { value }
