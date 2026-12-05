@@ -60,17 +60,17 @@ export function JobResult({ job, language, text }: Props) {
     {result?.kind === "money" && <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary">
         <dt>{text({ id: "ui.jobs.result" })}</dt>
-        <dd>{formatDecimal(result.amount, language)}<small>{result.currency}</small></dd>
+        <dd><span className="calculation-number">{formatDecimal(result.amount, language)}</span><small>{result.currency}</small></dd>
       </div>
     </dl>}
     {result?.kind === "reference" && <dl className="calculation-input-summary">
       <div>
         <dt className="contextual-help-anchor">{text({ id: "ui.jobs.expected_price" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.reference" })} /></dt>
-        <dd>{result.expectedPrice}</dd>
+        <dd><span className="calculation-number">{result.expectedPrice}</span></dd>
       </div>
       <div>
         <dt>{text({ id: "ui.jobs.variance" })}</dt>
-        <dd>{result.thirdPeriodVariance}</dd>
+        <dd><span className="calculation-number">{result.thirdPeriodVariance}</span></dd>
       </div>
     </dl>}
   </>);

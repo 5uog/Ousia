@@ -165,8 +165,7 @@
 .calculation-input-summary dd,
 .calculation-metric dd {
   margin: 0;
-  font-family: var(--ui-numeric-font, inherit);
-  font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
+  font-variant-numeric: tabular-nums;
   color: var(--custom-text-primary, var(--mono-light-label));
   overflow-wrap: anywhere;
 }
@@ -287,8 +286,7 @@
   box-shadow: var(--popup-shadow);
   backdrop-filter: var(--popup-blur);
   font-size: var(--popup-content-font-size);
-  font-family: var(--ui-numeric-font, inherit);
-  font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   pointer-events: none;
 }
@@ -311,8 +309,7 @@
   justify-content: space-between;
   padding-block: var(--calculation-axis-padding);
   text-align: end;
-  font-family: var(--ui-numeric-font, inherit);
-  font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
+  font-variant-numeric: tabular-nums;
 }
 
 .calculation-gridlines {
@@ -345,8 +342,7 @@
   justify-content: space-between;
   gap: var(--settings-action-gap);
   flex-wrap: wrap;
-  font-family: var(--ui-numeric-font, inherit);
-  font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
+  font-variant-numeric: tabular-nums;
 }
 
 .calculation-legend span {
@@ -407,16 +403,14 @@
   flex-wrap: wrap;
   gap: var(--calculation-history-gap) var(--settings-action-gap);
   min-width: 0;
-  font-family: var(--ui-numeric-font, inherit);
-  font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .calculation-history-row time {
   color: var(--theme-text-secondary);
   font-size: var(--calculation-detail-size);
-  font-family: var(--ui-numeric-font, inherit);
-  font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
+  font-variant-numeric: tabular-nums;
 }
 
 .calculation-history-row:hover,
@@ -433,4 +427,11 @@
     border-inline-start: 0;
     border-block-start: 1px solid var(--settings-glass-edge);
   }
+}
+
+.calculation-number,
+.calculation-axis,
+.calculation-history-row time {
+  font-family: var(--ui-numeric-font, inherit);
+  font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
 }

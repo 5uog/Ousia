@@ -873,8 +873,10 @@ h3 {
 }
 
 input[type="number"],
+input[inputmode="decimal"],
 .nav-log-badge {
   font-family: var(--ui-numeric-font, inherit);
+  font-variant-numeric: var(--ui-numeric-variant, normal);
 }
 
 .topbar-version {

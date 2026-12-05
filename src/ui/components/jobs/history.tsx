@@ -67,10 +67,10 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
         <button className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
           <time dateTime={job.manifest.createdAt}>{new Date(job.manifest.createdAt).toLocaleString(language)}</time>
           {input.kind === "projection" ? <span className="calculation-history-conditions">
-            <span title={text({ id: "ui.jobs.initial" })}>{formatDecimal(input.initial, language)}{` ${input.currency}`}</span>
-            <span title={text({ id: "ui.jobs.contribution" })}>{formatDecimal(input.contribution, language)}{` ${input.currency} / `}{text({ id: "ui.jobs.month_unit" })}</span>
-            <span title={text({ id: "ui.jobs.monthly_rate" })}>{formatDecimal(input.monthlyRate, language)}{"%"}</span>
-            <span title={text({ id: "ui.jobs.months" })}>{input.months}{" "}{text({ id: "ui.jobs.month_unit" })}</span>
+            <span title={text({ id: "ui.jobs.initial" })}><span className="calculation-number">{formatDecimal(input.initial, language)}</span>{` ${input.currency}`}</span>
+            <span title={text({ id: "ui.jobs.contribution" })}><span className="calculation-number">{formatDecimal(input.contribution, language)}</span>{` ${input.currency} / `}{text({ id: "ui.jobs.month_unit" })}</span>
+            <span title={text({ id: "ui.jobs.monthly_rate" })}><span className="calculation-number">{formatDecimal(input.monthlyRate, language)}</span>{"%"}</span>
+            <span title={text({ id: "ui.jobs.months" })}><span className="calculation-number">{input.months}</span>{" "}{text({ id: "ui.jobs.month_unit" })}</span>
           </span> : <span>{text({ id: `ui.jobs.kind.${input.kind}` })}</span>}
           {(job.state === "failed" || job.state === "cancelled") && <span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span>}
         </button>
