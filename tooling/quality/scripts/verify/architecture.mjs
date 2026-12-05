@@ -35,11 +35,12 @@ const owner = (file) => relative(root, file).split(sep)[0];
 
 function connect(file, specifier) {
   const isProduct = relativeToProject(file).startsWith("src/");
+
   if (!specifier.startsWith(".")) {
     if (isProduct) {
       const from = owner(file);
       const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
-      assert.ok((isBuiltin(specifier) && ["app", "event-stream", "storage"].includes(from) && !["node:sqlite", "sqlite", "node:child_process", "child_process"].includes(specifier)) || APPLICATION_EXTERNALS[from]?.includes(name), `${file}: ${specifier}`);
+      assert.ok((isBuiltin(specifier) && ["app", "event-stream", "storage"].includes(from) && !["node:sqlite", "sqlite", "node:child_process", "child_process"].includes(specifier)) || APPLICATION_EXTERNALS[from]?.includes(name), messages.errorText("tooling.architecture.import", file, specifier));
     }
     return;
   }
@@ -55,38 +56,38 @@ function connect(file, specifier) {
   }
 
   if (!target && existsSync(resolve(dirname(file), specifier))) target = resolve(dirname(file), specifier);
-  assert.ok(target, `${file}: ${specifier}`);
+  assert.ok(target, messages.errorText("tooling.architecture.import", file, specifier));
   target = resolve(target);
 
   if (isProduct) {
     if (owner(file) === "config" && relativeToProject(target) === MANIFEST_PATH) return;
 
-    assert.ok(relativeToProject(target).startsWith("src/"), `${file}: ${target}`);
+    assert.ok(relativeToProject(target).startsWith("src/"), messages.errorText("tooling.architecture.import", file, target));
     const from = owner(file),
       to = owner(target);
-    assert.ok(APPLICATION_OWNERS[from]?.includes(to), `${from} -> ${to}`);
+    assert.ok(APPLICATION_OWNERS[from]?.includes(to), messages.errorText("tooling.architecture.import", from, to));
 
     if (from === "ui" && to === "ui") {
       const fromLayer = relative(root, file).split(sep)[1];
       const toLayer = relative(root, target).split(sep)[1];
-      assert.ok(UI_OWNERS[fromLayer]?.includes(toLayer), `${file}: ${target}`);
+      assert.ok(UI_OWNERS[fromLayer]?.includes(toLayer), messages.errorText("tooling.architecture.import", file, target));
     }
 
-    if (from !== to && to !== "config") assert.ok(PUBLIC_ENTRY.test(relativeToProject(target)), `${file}: ${target}`);
+    if (from !== to && to !== "config") assert.ok(PUBLIC_ENTRY.test(relativeToProject(target)), messages.errorText("tooling.architecture.import", file, target));
   }
 
   const fromPath = relativeToProject(file);
   const toPath = relativeToProject(target);
   if (fromPath.startsWith("test/")) {
-    assert.ok(/^(?:test|tooling|src)\//u.test(toPath), `${fromPath}: ${toPath}`);
+    assert.ok(/^(?:test|tooling|src)\//u.test(toPath), messages.errorText("tooling.architecture.import", fromPath, toPath));
   }
 
   if (fromPath.startsWith("tooling/")) {
-    assert.ok(toPath.startsWith("tooling/"), `${fromPath}: ${toPath}`);
+    assert.ok(toPath.startsWith("tooling/"), messages.errorText("tooling.architecture.import", fromPath, toPath));
     const [, from, fromLayer] = fromPath.split("/");
     const [, to, toLayer] = toPath.split("/");
     const allowedConfig = fromLayer === "scripts" && toLayer === "config" && SCRIPT_CONFIG_DEPENDENCIES[from]?.includes(to);
-    assert.ok(TOOLING_OWNERS[from]?.includes(to) || allowedConfig, `${fromPath}: ${toPath}`);
+    assert.ok(TOOLING_OWNERS[from]?.includes(to) || allowedConfig, messages.errorText("tooling.architecture.import", fromPath, toPath));
     assert.ok(toLayer !== "scripts" || fromPath === toPath, messages.errorText("tooling.architecture.entrypoint", toPath));
   }
 
@@ -95,11 +96,13 @@ function connect(file, specifier) {
 
 for (const file of paths) {
   const path = relativeToProject(file);
+
   if (path.startsWith("src/") || path.startsWith("tooling/")) assert.ok(path.split("/").every((segment) => SOURCE_NAME_PATTERN.test(segment)), messages.errorText("tooling.architecture.source_name", path));
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
   if (path.startsWith("src/")) {
     function inspectSql(node) {
       if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) assert.ok(!SQL_LITERAL_PATTERN.test(node.text), messages.errorText("tooling.architecture.embedded_sql", file));
+
       ts.forEachChild(node, inspectSql);
     }
 

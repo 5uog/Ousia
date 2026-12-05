@@ -34,7 +34,7 @@ function cliPath(name) {
   if (!Object.hasOwn(devDependencies, name)) throw new Error(messages.errorText("tooling.invalid", name));
 
   const directory = join(DEPENDENCY_DIRECTORY, name);
-  const manifest = readJson(join(directory, "package.json"));
+  const manifest = readJson(join(directory, MANIFEST_PATH));
   const bin = typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.[name];
   if (manifest.version !== devDependencies[name] || typeof bin !== "string") throw new Error(messages.errorText("tooling.dependencies.incomplete", name));
   return requirePath(join(directory, bin));
@@ -75,6 +75,7 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
 
     if (command === "npm") {
       if (!process.env.npm_execpath) throw new Error(messages.errorText("tooling.requirement", "npm_execpath"));
+
       args.unshift(process.env.npm_execpath);
     } else if (command === "cli") args[0] = cliPath(args[0]);
     else if (command !== "node") throw new Error(messages.errorText("tooling.invalid", command));

@@ -16,7 +16,7 @@ import { SOURCE_PATTERN } from "../../config/policy.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { npmCommand } from "../../../repository/src/process.mjs";
 import messages from "../../../messages/src/catalog.cjs";
-import { MANIFEST_PATH, LOCK_PATH, SOURCE_ROOTS } from "../../../repository/config/paths.mjs";
+import { DEPENDENCY_DIRECTORY, MANIFEST_PATH, LOCK_PATH, SOURCE_ROOTS } from "../../../repository/config/paths.mjs";
 
 const manifest = readJson(MANIFEST_PATH);
 const lock = readJson(LOCK_PATH);
@@ -28,13 +28,15 @@ for (const group of ["dependencies", "devDependencies", "optionalDependencies"])
 const missing = [];
 
 for (const [name, version] of Object.entries(dependencies)) {
-  const entry = lock.packages[`node_modules/${name}`];
+  const entry = lock.packages[`${DEPENDENCY_DIRECTORY}/${name}`];
   assert.ok(entry, name);
   assert.match(version, /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/u, name);
   assert.equal(entry.version, version, name);
   assert.ok(entry.integrity || entry.link, name);
-  if (!existsSync(absolute(`node_modules/${name}/package.json`))) missing.push(name);
-  else assert.equal(readJson(`node_modules/${name}/package.json`).version, version, name);
+
+  const installedManifest = `${DEPENDENCY_DIRECTORY}/${name}/${MANIFEST_PATH}`;
+  if (!existsSync(absolute(installedManifest))) missing.push(name);
+  else assert.equal(readJson(installedManifest).version, version, name);
 }
 
 assert.equal(missing.length, 0, messages.errorText("tooling.dependencies.missing", missing.join(", ")));
@@ -45,7 +47,7 @@ function inspect(file, specifier) {
   if (specifier.startsWith(".") || isBuiltin(specifier)) return;
 
   const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
-  assert.ok(names.has(name), `${relativeToProject(file)}: ${specifier}`);
+  assert.ok(names.has(name), messages.errorText("tooling.dependencies.import", relativeToProject(file), specifier));
   createRequire(file).resolve(specifier);
 }
 
