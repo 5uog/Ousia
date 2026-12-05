@@ -172,5 +172,5 @@
   "log.appearance.color.applied": "Confirmed the {color} as {value}.",
   "log.appearance.color.reset.saved": "Saved the base theme colour for {color}.",
   "log.appearance.color.reset.applied": "Confirmed the base theme colour for {color}.",
-  "error.appearance.projection.detail": "Expected {expected}; observed {observed}."
+  "diagnostic.appearance.projection": "Expected {expected}; observed {observed}."
 }

@@ -62,7 +62,7 @@ type ThemeColorParameters = {
 };
 
 type Parameters = {
-  "error.appearance.projection.detail": {
+  "diagnostic.appearance.projection": {
     expected: string;
     observed: string
   };

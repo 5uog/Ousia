@@ -168,7 +168,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, activeThemeColors(appearance))) {
         const detail: string[] = [];
         const difference = (expected: string, actual: string) => translate(language, {
-          id: "error.appearance.projection.detail",
+          id: "diagnostic.appearance.projection",
           params: { expected, observed: actual }
         });
         if (observed.language !== language) detail.push(difference(translate(language, { id: `ui.language.${language}` }), translate(language, { id: `ui.language.${observed.language}` })));

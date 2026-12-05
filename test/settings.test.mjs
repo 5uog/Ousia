@@ -46,6 +46,7 @@ const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(roo
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
+const { isErrorId } = load(join(root, "src/config/jobs/validation.js"));
 const { gainTone } = load(join(root, "src/config/ui/projection.js"));
 const { THEME_COLOR_ROLES, isThemeColors, themeContrast } = load(join(root, "src/config/settings/theme-colors.js"));
 const { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme } = load(join(root, "src/config/settings/custom-theme.js"));
@@ -57,7 +58,7 @@ const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/defini
 const { DEFAULT_ICON } = load(join(root, "src/config/settings/application-icon.js"));
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
-const { ApplicationFailure, diagnosticOf } = load(join(root, "src/config/shared/messages/failure.js"));
+const { ApplicationFailure, diagnosticOf } = /** @type {typeof import("../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
 const { failureDiagnostic, translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 const { LANGUAGES, SPLASH_DURATION } = load(join(root, "src/config/settings/appearance.js"));
 const diagnosticCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/shared/messages/data/diagnostic-${language}.json`))]));
@@ -1311,6 +1312,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   const preferences = createDesktopSettings(createSettings(database));
   const application = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, showTaskbar: true }, undefined, undefined, undefined, preferences);
   const language = DEFAULT_APPEARANCE.language;
+  /** @type {import("../src/config/shared/messages/types.js").Message<"error.desktop.recovery">} */
   const readFailure = { id: "error.desktop.recovery" };
   preferences.setGuard(() => {
     throw new ApplicationFailure(readFailure);
@@ -1838,6 +1840,30 @@ test(messages.logText("test.settings.system-theme"), () => {
   assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.applied.light");
   assert.deepEqual(application.refreshTheme(), confirmed);
   assert.equal(resolveTheme({ ...DEFAULT_APPEARANCE, theme: "light" }, true), "light");
+
+  assert.equal(isErrorId("error.appearance.projection"), true);
+  assert.equal(isErrorId("diagnostic.appearance.projection"), false);
+  for (const language of LANGUAGES) {
+    const localized = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, language, theme: "light" });
+    const before = localized.snapshot();
+    const expected = translate(language, { id: "ui.theme.light" });
+    const observed = translate(language, { id: "ui.theme.dark" });
+    const detail = diagnosticCatalogs[language]["diagnostic.appearance.projection"].replace("{expected}", expected).replace("{observed}", observed);
+
+    assert.throws(() => localized.confirmAppearance({ ...observe(before), theme: "dark" }), (error) => {
+      assert.ok(error instanceof ApplicationFailure);
+      assert.deepEqual(error.error, { id: "error.appearance.projection" });
+      assert.equal(error.diagnostic, detail);
+      return true;
+    });
+    assert.deepEqual(localized.snapshot(), before);
+
+    for (const [id, template] of Object.entries(diagnosticCatalogs[language])) {
+      if (!isErrorId(id)) continue;
+
+      assert.doesNotMatch(template, /\{\w+\}/u);
+    }
+  }
 });
 
 test(messages.logText("test.settings.theme-schedule"), () => {
