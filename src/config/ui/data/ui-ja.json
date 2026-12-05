@@ -306,5 +306,7 @@
   "ui.theme.visual.glassTransparency": "ガラス効果の透過度（%）",
   "ui.theme.visual.glassTransparency.help": "0%で不透明となり、100%で従来の透過度になります。",
   "ui.theme.visual.glassBlur": "ガラス効果のぼかし（%）",
-  "ui.theme.visual.glassBlur.help": "0%でぼかしを無効にし、100%で従来のぼかし量になります。"
+  "ui.theme.visual.glassBlur.help": "0%でぼかしを無効にし、100%で従来のぼかし量になります。",
+  "ui.theme.visual.shadowStrength": "シャドウの強度（%）",
+  "ui.theme.visual.shadowStrength.help": "0%で陰影を無効にし、100%で従来の強度になります。"
 }

@@ -5,6 +5,8 @@
 
 :root,
 .theme-default-sample {
+  --shadow-strength: 100;
+  --shadow-ratio: calc(var(--shadow-strength) / 100);
   --glass-transparency: 100;
   --glass-blur-strength: 100;
   --glass-transparency-ratio: calc(var(--glass-transparency) / 100);
@@ -29,8 +31,8 @@
   --yellow: #f2c14e;
   --red: #ff6b6b;
 
-  --relief-highlight: rgb(255 255 255 / 10%);
-  --relief-shadow: rgb(0 0 0 / 50%);
+  --relief-highlight: rgb(255 255 255 / calc(10% * var(--shadow-ratio)));
+  --relief-shadow: rgb(0 0 0 / calc(50% * var(--shadow-ratio)));
 
   --settings-glass-edge: rgb(255 255 255 / 17%);
   --settings-glass-reflection: -6px -6px 18px var(--relief-highlight), 8px 8px 24px var(--relief-shadow), inset 0 1px 0 var(--relief-highlight);
@@ -240,8 +242,8 @@
   --mono-translucent-glass: rgb(255 255 255 / calc(100% - (100% - 55%) * var(--glass-transparency-ratio)));
   --mono-popup-glass: rgb(244 244 244 / calc(100% - (100% - 72%) * var(--glass-transparency-ratio)));
 
-  --relief-highlight: rgb(255 255 255 / 80%);
-  --relief-shadow: rgb(0 0 0 / 18%);
+  --relief-highlight: rgb(255 255 255 / calc(80% * var(--shadow-ratio)));
+  --relief-shadow: rgb(0 0 0 / calc(18% * var(--shadow-ratio)));
   --popup-edge: rgb(0 0 0 / 15%);
 
   --chrome-divider: rgb(0 0 0 / 15%);

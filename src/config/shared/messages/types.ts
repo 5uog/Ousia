@@ -70,6 +70,8 @@ type Parameters = {
   "log.appearance.visual.glassTransparency.applied": VisualParameters;
   "log.appearance.visual.glassBlur.saved": VisualParameters;
   "log.appearance.visual.glassBlur.applied": VisualParameters;
+  "log.appearance.visual.shadowStrength.saved": VisualParameters;
+  "log.appearance.visual.shadowStrength.applied": VisualParameters;
   "diagnostic.appearance.projection": {
     expected: string;
     observed: string

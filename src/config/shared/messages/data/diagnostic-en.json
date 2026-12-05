@@ -178,5 +178,7 @@
   "log.appearance.visual.glassTransparency.applied": "Confirmed glass transparency at {percent}%.",
   "log.appearance.visual.glassBlur.saved": "Saved glass blur strength at {percent}%.",
   "log.appearance.visual.glassBlur.applied": "Confirmed glass blur strength at {percent}%.",
-  "log.appearance.visual.cancelled": "Cancelled visual effect editing."
+  "log.appearance.visual.cancelled": "Cancelled visual effect editing.",
+  "log.appearance.visual.shadowStrength.saved": "Saved shadow strength at {percent}%.",
+  "log.appearance.visual.shadowStrength.applied": "Confirmed shadow strength at {percent}%."
 }

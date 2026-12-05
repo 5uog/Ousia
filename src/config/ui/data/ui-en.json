@@ -306,5 +306,7 @@
   "ui.theme.visual.glassTransparency": "Glass transparency (%)",
   "ui.theme.visual.glassTransparency.help": "Zero makes translucent surfaces opaque; 100 preserves the original transparency.",
   "ui.theme.visual.glassBlur": "Glass blur strength (%)",
-  "ui.theme.visual.glassBlur.help": "Zero disables blur; 100 preserves the original blur radius."
+  "ui.theme.visual.glassBlur.help": "Zero disables blur; 100 preserves the original blur radius.",
+  "ui.theme.visual.shadowStrength": "Shadow strength (%)",
+  "ui.theme.visual.shadowStrength.help": "Zero removes relief shadows; 100 preserves their original strength."
 }

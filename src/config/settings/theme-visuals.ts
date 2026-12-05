@@ -8,7 +8,8 @@ import { exactRecord, isRecord } from "../shared/validation";
 export const THEME_PERCENT = Object.freeze({ minimum: 0, standard: 100, maximum: 200, step: 1 });
 export const THEME_VISUALS = {
   glassTransparency: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.standard, initial: THEME_PERCENT.standard, property: "--glass-transparency" },
-  glassBlur: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--glass-blur-strength" }
+  glassBlur: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--glass-blur-strength" },
+  shadowStrength: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--shadow-strength" }
 } as const;
 
 export type ThemeVisualKey = keyof typeof THEME_VISUALS;
