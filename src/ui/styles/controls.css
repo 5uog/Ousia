@@ -922,3 +922,11 @@ select:disabled {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.theme-background-preview {
+  display: block;
+  width: 100%;
+  max-height: var(--theme-background-preview-height);
+  object-fit: contain;
+  border-radius: var(--field-radius);
+}

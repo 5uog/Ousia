@@ -121,8 +121,8 @@ async function bootstrap() {
     }
 
     storage.recover();
-    storage.settings.writeTyped(APPEARANCE_STORAGE, appearance);
-    application = createApplication(app.getVersion(), appearance, (value) => storage.settings.writeTyped(APPEARANCE_STORAGE, value), storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors);
+    storage.appearance.save(appearance);
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors);
     const currentApplication = application;
     const refreshTheme = () => currentApplication.refreshTheme();
     nativeTheme.on("updated", refreshTheme);

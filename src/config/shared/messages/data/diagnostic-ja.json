@@ -182,5 +182,15 @@
   "log.appearance.visual.shadowStrength.saved": "シャドウの強度を{percent}%で保存しました。",
   "log.appearance.visual.shadowStrength.applied": "シャドウの強度が{percent}%で適用されたことを確認しました。",
   "log.appearance.visual.cornerScale.saved": "UIの角丸を{percent}%で保存しました。",
-  "log.appearance.visual.cornerScale.applied": "UIの角丸が{percent}%で適用されたことを確認しました。"
+  "log.appearance.visual.cornerScale.applied": "UIの角丸が{percent}%で適用されたことを確認しました。",
+  "ui.log.operation.themeBackground": "背景画像の変更",
+  "ui.log.operation.themeBackgroundRead": "背景画像の取得",
+  "error.theme.background.invalid": "背景画像が無効であるか、処理可能な容量又は画素数を超えています。",
+  "diagnostic.theme.background.mismatch": "表示中の背景画像が確定済みの画像と一致しません。",
+  "log.theme.background.failed": "背景画像の準備に失敗しました。",
+  "log.appearance.background.saved": "背景画像を保存しました。",
+  "log.appearance.background.removed": "保存済みの背景画像を削除しました。",
+  "log.appearance.background.applied": "背景画像が表示されたことを確認しました。",
+  "log.appearance.background.cleared": "背景画像が解除されたことを確認しました。",
+  "log.appearance.background.cancelled": "背景画像の編集を取り消しました。"
 }

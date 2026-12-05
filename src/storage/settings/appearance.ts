@@ -1,0 +1,54 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import type { DatabaseSync } from "node:sqlite";
+import { APPEARANCE_STORAGE } from "../../config/settings/appearance-definition";
+import type { Appearance } from "../../config/settings/appearance";
+import { THEME_BACKGROUND_FILES } from "../../config/storage/paths";
+import { ApplicationFailure } from "../../config/shared/messages/failure";
+import { transaction } from "../database/transaction";
+import type { Catalog } from "../files/catalog";
+import type { Settings } from "./values";
+
+export function createAppearanceSettings(database: DatabaseSync, settings: Settings, files: Catalog) {
+  const { key } = APPEARANCE_STORAGE;
+  const { activeRole, kind, origin } = THEME_BACKGROUND_FILES;
+
+  function references(value: Appearance): Map<string, string> {
+    const result = new Map<string, string>();
+    if (value.backgroundImage !== null) result.set(activeRole, value.backgroundImage);
+    return result;
+  }
+
+  function requireBackground(id: string): void {
+    if (files.get(id).kind !== kind) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+  }
+
+  function scheduleUnused(retained: ReadonlySet<string>) {
+    for (const file of files.list()) if (file.kind === kind && !retained.has(file.id)) files.scheduleDeletion(file);
+  }
+
+  return {
+    save(value: Appearance): void {
+      if (!APPEARANCE_STORAGE.validate(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
+      const next = references(value);
+      for (const id of next.values()) requireBackground(id);
+
+      settings.writeWithFiles(key, value, next, () => scheduleUnused(new Set(next.values())));
+    },
+    recover(): void {
+      transaction(database, () => scheduleUnused(new Set(settings.references(key).values())));
+      files.recoverDeletions();
+    },
+    commit(data: ArrayBuffer): string {
+      return files.commit({ kind, origin, data: new Uint8Array(data) }).id;
+    },
+    read(id: string): ArrayBuffer {
+      if (![...settings.references(key).values()].includes(id)) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+      requireBackground(id);
+      return Uint8Array.from(files.read(id)).buffer;
+    }
+  };
+}

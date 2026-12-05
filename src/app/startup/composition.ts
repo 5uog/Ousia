@@ -166,7 +166,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (observed.revision !== projectionRevision) return snapshot();
 
       const { language } = appearance;
-      if (observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, activeThemeColors(appearance)) || !sameThemeVisuals(observed.visuals, appearance.visuals)) {
+      if (observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, activeThemeColors(appearance)) || !sameThemeVisuals(observed.visuals, appearance.visuals) || observed.backgroundImage !== appearance.backgroundImage) {
         const detail: string[] = [];
         const difference = (expected: string, actual: string) => translate(language, {
           id: "diagnostic.appearance.projection",
@@ -186,6 +186,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
           const label = translate(language, { id: `ui.theme.visual.${key}` });
           detail.push(difference(`${label} ${appearance.visuals[key]}%`, `${label} ${observed.visuals[key]}%`));
         }
+        if (observed.backgroundImage !== appearance.backgroundImage) detail.push(translate(language, { id: "diagnostic.theme.background.mismatch" }));
         throw new ApplicationFailure({ id: "error.appearance.projection" }, detail.join("\n"));
       }
       if (projectedAppearance?.revision === projectionRevision) return snapshot();
@@ -204,6 +205,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       }
 
       for (const message of themeVisualMessages(projectedAppearance?.visuals ?? DEFAULT_THEME_VISUALS, observed.visuals, "applied")) append(message);
+
+      if ((projectedAppearance?.backgroundImage ?? null) !== observed.backgroundImage) append({ id: observed.backgroundImage === null ? "log.appearance.background.cleared" : "log.appearance.background.applied" });
 
       projectedSchedule = appearance.theme === "scheduled" ? appearance.themeSchedule : null;
       projectedMode = appearance.theme;

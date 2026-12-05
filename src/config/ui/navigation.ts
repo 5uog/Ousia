@@ -39,6 +39,7 @@ export const SEARCH_TARGETS = [
   { page: "logs", label: "ui.logs", target: UI_TARGETS.logs },
   { page: "settings", category: "theme", label: "ui.theme.scheduled", target: UI_TARGETS.themeSchedule },
   { page: "settings", category: "theme", label: "ui.theme.custom", target: UI_TARGETS.customTheme },
+  { page: "settings", category: "theme", label: "ui.theme.background.image", target: "themeBackground" },
   ...THEME_VISUAL_KEYS.map((key) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.visual.${key}` as const, target: key })),
   ...THEME_COLOR_ROLES.map((role) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.color.${role}` as const, target: themeColorTarget(role) })),
   ...DESKTOP_SETTING_IDS.map((key) => ({ page: "settings" as const, category: DESKTOP_SETTINGS[key].location.category, label: DESKTOP_SETTINGS[key].label, target: desktopSettingTarget(key) }))

@@ -5,6 +5,9 @@
 
 :root,
 .theme-default-sample {
+  --theme-background-layer: -1;
+  --theme-background-image: none;
+  --theme-background-preview-height: 160px;
   --corner-scale: 100;
   --corner-ratio: calc(var(--corner-scale) / 100);
   --shadow-strength: 100;

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isThemeBackground } from "./theme-background";
+import type { ThemeBackground } from "./theme-background";
 import { isThemeVisuals, sameThemeVisuals } from "./theme-visuals";
 import type { ThemeVisuals } from "./theme-visuals";
 import { isCustomTheme, sameCustomTheme } from "./custom-theme";
@@ -39,10 +41,11 @@ export interface Appearance extends SplashPreferences {
   themeSchedule: ThemeSchedule;
   customTheme: CustomTheme;
   visuals: ThemeVisuals;
+  backgroundImage: ThemeBackground;
   showTaskbar: boolean;
 }
 
-export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "customTheme", "visuals", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
+export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
 
 export function sameAppearance(left: Appearance, right: Appearance): boolean {
   return APPEARANCE_FIELDS.every((field) => {
@@ -58,5 +61,5 @@ export function normalizeSplashMinimumSeconds(value: number, fallback: number): 
 }
 
 export function isAppearance(value: unknown): value is Appearance {
-  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && THEME_MODES.some((theme) => theme === value.theme);
+  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && isThemeBackground(value.backgroundImage) && THEME_MODES.some((theme) => theme === value.theme);
 }

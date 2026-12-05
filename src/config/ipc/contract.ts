@@ -10,6 +10,7 @@ import type { AppearanceChange } from "../settings/appearance-definition";
 import type { DisplayOption } from "../settings/window-geometry";
 import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/desktop";
 import type { Appearance, Theme } from "../settings/appearance";
+import type { ThemeBackgroundChange, ThemeBackgroundAsset } from "../settings/theme-background";
 import type { AppearanceProjection } from "../settings/theme";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
@@ -50,7 +51,7 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed">;
 
-export type IconClientFailure = Extract<ErrorId, "error.app.icon.decode_failed" | "error.app.icon.source_too_large">;
+export type IconClientFailure = Extract<ErrorId, "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid">;
 
 export type Input = {
   clearCache: null;
@@ -61,6 +62,8 @@ export type Input = {
   ready: null;
   appearance: AppearanceChange;
   appearanceApplied: AppearanceProjection;
+  themeBackgroundSave: ThemeBackgroundChange;
+  themeBackgroundRead: null;
   desktopSetting: DesktopSettingChange;
   titleBarObserved: boolean;
   applicationIcon: IconWireCommand;
@@ -90,6 +93,8 @@ export type Output = {
   ready: boolean;
   appearance: Snapshot;
   appearanceApplied: Snapshot;
+  themeBackgroundSave: Snapshot;
+  themeBackgroundRead: ThemeBackgroundAsset | null;
   desktopSetting: Snapshot;
   titleBarObserved: boolean;
   applicationIcon: Snapshot;
@@ -129,6 +134,8 @@ export interface DesktopApi {
   ready(): Promise<Result<boolean>>;
   setAppearance(value: AppearanceChange): Promise<Result<Snapshot>>;
   confirmAppearance(value: AppearanceProjection): Promise<Result<Snapshot>>;
+  saveThemeBackground(value: ThemeBackgroundChange): Promise<Result<Snapshot>>;
+  readThemeBackground(): Promise<Result<ThemeBackgroundAsset | null>>;
   setDesktopSetting(value: DesktopSettingChange): Promise<Result<Snapshot>>;
   observeTitleBar(visible: boolean): Promise<Result<boolean>>;
   setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;

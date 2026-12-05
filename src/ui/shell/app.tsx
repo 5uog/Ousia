@@ -13,6 +13,7 @@ import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
 import { EMPTY_THEME_COLORS } from "../../config/settings/theme-colors";
 import type { ThemeColors } from "../../config/settings/theme-colors";
+import { projectBackground, useThemeBackground } from "../client/theme-background";
 import { projectTheme, projectThemeVisuals, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
 import { activeThemeColors, resolveTheme } from "../../config/settings/theme";
@@ -63,6 +64,7 @@ export function App() {
 
   const logView = useLogView();
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
+  const background = useThemeBackground(appearance.backgroundImage);
   const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
   const iconPreview = useApplicationIconPreview(icon.customRevision);
   const page = snapshot?.page ?? DEFAULT_PAGE;
@@ -81,11 +83,12 @@ export function App() {
     const observation = projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance));
 
     const visuals = projectThemeVisuals(root, appearance.visuals);
+    const backgroundImage = projectBackground(root, background);
 
-    if (projectionRevision !== undefined && !activeThemePreview) {
-      void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals }).catch(reportClientFailure);
+    if (projectionRevision !== undefined && !activeThemePreview && (appearance.backgroundImage === null || background !== null)) {
+      void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, backgroundImage }).catch(reportClientFailure);
     }
-  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals]);
+  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals, appearance.backgroundImage, background]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;
@@ -157,6 +160,24 @@ export function App() {
       if (result.ok) state.accept(result.value);
     } catch {
       reportClientFailure();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function changeBackground(data: ArrayBuffer | null): Promise<boolean> {
+    if (busyRef.current || !snapshot || busy) return false;
+
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const result = await desktop.saveThemeBackground({ expectedRevision: snapshot.appearanceRevision, data });
+      if (result.ok) state.accept(result.value);
+      return result.ok;
+    } catch {
+      reportClientFailure();
+      return false;
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -286,7 +307,7 @@ export function App() {
     <div className="app-shell">
       <Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} changeBackground={changeBackground} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
     </div>
     {debugGrid && (<LayoutGridOverlay applied={() => {

@@ -313,5 +313,9 @@
   "ui.theme.visual.cornerScale.help": "Zero produces sharp corners; 100 is standard and 150 is rounded. Custom percentages are permitted.",
   "ui.theme.corner.sharp": "Sharp",
   "ui.theme.corner.standard": "Standard",
-  "ui.theme.corner.rounded": "Rounded"
+  "ui.theme.corner.rounded": "Rounded",
+  "ui.theme.background.image": "Custom background image",
+  "ui.theme.background.image.help": "Select a local image and apply it after previewing. The image is copied into managed storage.",
+  "ui.theme.background.remove": "Remove image",
+  "ui.theme.background.preview": "Background image preview"
 }

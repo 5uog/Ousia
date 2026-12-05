@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { dialog, ipcMain } from "electron";
+import { dialog, ipcMain, nativeImage } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
+import { themeImageDimensions } from "../../config/settings/theme-background";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
@@ -27,6 +28,8 @@ const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
 const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({
   appearance: "ui.log.operation.appearance",
   appearanceApplied: "ui.log.operation.appearance",
+  themeBackgroundSave: "ui.log.operation.themeBackground",
+  themeBackgroundRead: "ui.log.operation.themeBackgroundRead",
   applicationIcon: "ui.log.operation.icon",
   iconPreview: "ui.log.operation.iconPreview",
   iconUpload: "ui.log.operation.iconUpload",
@@ -194,6 +197,30 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   });
   bind("appearance", application.setAppearance);
   bind("appearanceApplied", application.confirmAppearance);
+  bind("themeBackgroundSave", ({ expectedRevision, data }) => {
+    const current = application.snapshot();
+    if (expectedRevision !== current.appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
+
+    let backgroundImage: string | null = null;
+    if (data !== null) {
+      const dimensions = themeImageDimensions(data);
+      if (!dimensions) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+      const image = nativeImage.createFromBuffer(Buffer.from(data));
+      const size = image.getSize();
+      if (image.isEmpty() || size.width !== dimensions.width || size.height !== dimensions.height) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+
+      backgroundImage = storage.appearance.commit(data);
+    }
+
+    return application.setAppearance({
+      expectedRevision,
+      value: { ...current.appearance, backgroundImage }
+    });
+  });
+  bind("themeBackgroundRead", () => {
+    const id = application.snapshot().appearance.backgroundImage;
+    return id === null ? null : { id, data: storage.appearance.read(id) };
+  });
   bind("desktopSetting", application.setDesktopSetting);
   bind("titleBarObserved", (visible) => {
     observeTitleBar(visible);
@@ -210,7 +237,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
   bind("reportClientFailure", (error) => {
-    if (error) application.log({ id: "log.app.icon.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
+    if (error === "error.theme.background.invalid") application.log({ id: "log.theme.background.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
+    else if (error) application.log({ id: "log.app.icon.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
     else application.log({ id: "log.request.failed" }, "error", undefined, "renderer");
     return true;
   });

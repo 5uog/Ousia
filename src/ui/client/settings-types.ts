@@ -21,6 +21,7 @@ export type SettingsProps = {
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;
   previewTheme: (value: CustomTheme | null) => void;
+  changeBackground: (data: ArrayBuffer | null) => Promise<boolean>;
   themeDefaults: Readonly<Record<Theme, ThemeColors>>;
   desktopSettings: DesktopSettingsSnapshot;
   displays: readonly DisplayOption[];

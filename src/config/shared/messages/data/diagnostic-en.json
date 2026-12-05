@@ -182,5 +182,15 @@
   "log.appearance.visual.shadowStrength.saved": "Saved shadow strength at {percent}%.",
   "log.appearance.visual.shadowStrength.applied": "Confirmed shadow strength at {percent}%.",
   "log.appearance.visual.cornerScale.saved": "Saved ui corner radius at {percent}%.",
-  "log.appearance.visual.cornerScale.applied": "Confirmed ui corner radius at {percent}%."
+  "log.appearance.visual.cornerScale.applied": "Confirmed ui corner radius at {percent}%.",
+  "ui.log.operation.themeBackground": "the background image change",
+  "ui.log.operation.themeBackgroundRead": "the background image retrieval",
+  "error.theme.background.invalid": "The background image is invalid or exceeds the supported resource budget.",
+  "diagnostic.theme.background.mismatch": "The displayed background image does not match the committed image.",
+  "log.theme.background.failed": "Failed to prepare the background image.",
+  "log.appearance.background.saved": "Saved the background image.",
+  "log.appearance.background.removed": "Removed the saved background image.",
+  "log.appearance.background.applied": "Confirmed that the background image is displayed.",
+  "log.appearance.background.cleared": "Confirmed that the background image is cleared.",
+  "log.appearance.background.cancelled": "Cancelled background image editing."
 }

@@ -9,6 +9,7 @@ import queries from "../config/storage/data/queries.json";
 import { transaction } from "./database/transaction";
 import { openDatabase } from "./database/connection";
 import { createSettings } from "./settings/values";
+import { createAppearanceSettings } from "./settings/appearance";
 import { createIconSettings } from "./settings/icons";
 import { createCatalog } from "./files/catalog";
 import { relocateFiles } from "./files/relocation";
@@ -26,6 +27,7 @@ export function openStorage(directory: string, options: {
     const initialRoot = typeof configured === "string" ? configured : configured === undefined ? join(directory, STORAGE_PATHS.files) : invalidFile();
     let root = layout(initialRoot, configured === undefined);
     const files = createCatalog(database, () => root);
+    const appearance = createAppearanceSettings(database, settings, files);
     const jobs = createJobStore(database, files, () => root);
     let recovered = false;
 
@@ -33,6 +35,7 @@ export function openStorage(directory: string, options: {
       if (recovered) return;
 
       files.recover();
+      appearance.recover();
       jobs.recover();
       if (settings.read(SETTING_KEYS.resetPending) === true) {
         const destination = layout(join(directory, STORAGE_PATHS.files), true);
@@ -50,6 +53,7 @@ export function openStorage(directory: string, options: {
 
     return {
       settings,
+      appearance,
       recover,
       files,
       jobs,

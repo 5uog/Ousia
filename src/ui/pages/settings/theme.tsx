@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { ThemeBackgroundSettings } from "./theme-background";
 import { ThemeVisualSettings } from "./theme-visuals";
 import { useLayoutEffect, useState } from "react";
 import { isThemeSchedule, sameThemeSchedule } from "../../../config/settings/theme-schedule";
@@ -19,13 +20,13 @@ import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
-type ThemeProps = Pick<SettingsProps, "appearance" | "previewTheme" | "themeDefaults" | "text" | "change" | "busy">;
+type ThemeProps = Pick<SettingsProps, "appearance" | "changeBackground" | "previewTheme" | "themeDefaults" | "text" | "change" | "busy">;
 
 export function ThemeSettings(props: ThemeProps) {
   return <ThemeFields key={`${props.appearance.theme}-${JSON.stringify(props.appearance.customTheme)}`} {...props} />;
 }
 
-function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
+function ThemeFields({ appearance, changeBackground, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
   const [draft, setDraft] = useState(appearance.customTheme);
   const dirty = !sameCustomTheme(draft, appearance.customTheme);
   const sampleColors = { ...themeDefaults[draft.base], ...draft.colors };
@@ -109,6 +110,7 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
       </form>
     </SettingsSection>
     <ThemeVisualSettings appearance={appearance} text={text} change={change} busy={busy} />
+    <ThemeBackgroundSettings appearance={appearance} text={text} changeBackground={changeBackground} busy={busy} />
   </>);
 }
 

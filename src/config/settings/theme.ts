@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isThemeBackground } from "./theme-background";
+import type { ThemeBackground } from "./theme-background";
 import { isThemeVisuals } from "./theme-visuals";
 import type { ThemeVisuals } from "./theme-visuals";
 import { EMPTY_THEME_COLORS, isThemeColors } from "./theme-colors";
@@ -17,7 +19,8 @@ export type AppearanceProjection = Readonly<{
   language: Language;
   theme: Theme;
   colors: ThemeColors;
-  visuals: ThemeVisuals
+  visuals: ThemeVisuals;
+  backgroundImage: ThemeBackground
 }>;
 
 export function resolveTheme(appearance: Appearance, systemDark: boolean, now = new Date()): Theme {
@@ -28,7 +31,7 @@ export function resolveTheme(appearance: Appearance, systemDark: boolean, now = 
 }
 
 export function isAppearanceProjection(value: unknown): value is AppearanceProjection {
-  return exactRecord(value, ["revision", "language", "theme", "colors", "visuals"]) && isThemeVisuals(value.visuals) && isThemeColors(value.colors) && isNonnegativeInteger(value.revision) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
+  return exactRecord(value, ["revision", "language", "theme", "colors", "visuals", "backgroundImage"]) && isThemeBackground(value.backgroundImage) && isThemeVisuals(value.visuals) && isThemeColors(value.colors) && isNonnegativeInteger(value.revision) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
 }
 
 export function activeThemeColors(appearance: Appearance): ThemeColors {

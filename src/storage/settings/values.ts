@@ -84,13 +84,14 @@ export function createSettings(database: DatabaseSync) {
 
       return references;
     },
-    writeWithFiles(key: string, value: unknown, references: ReadonlyMap<string, string>): void {
+    writeWithFiles(key: string, value: unknown, references: ReadonlyMap<string, string>, afterWrite?: () => void): void {
       try {
         transaction(database, () => {
           writeValue(key, value);
           database.prepare(queries.deleteReferences).run(key);
 
           for (const [role, file] of references) database.prepare(queries.writeReference).run(key, role, file);
+          afterWrite?.();
         });
       } catch (error) {
         if (error instanceof ApplicationFailure) throw error;

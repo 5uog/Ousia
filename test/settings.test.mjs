@@ -232,6 +232,7 @@ test(messages.logText("test.settings.appearance-projection"), () => {
     language: snapshot.appearance.language,
     theme: snapshot.resolvedTheme,
     visuals: DEFAULT_APPEARANCE.visuals,
+    backgroundImage: null,
     colors: {}
   });
   const initial = application.snapshot();
@@ -1924,6 +1925,7 @@ test(messages.logText("test.settings.system-theme"), () => {
     language: snapshot.appearance.language,
     theme: snapshot.resolvedTheme,
     visuals: DEFAULT_APPEARANCE.visuals,
+    backgroundImage: null,
     colors: {}
   });
   assert.equal(selected.resolvedTheme, "dark");
@@ -2004,6 +2006,7 @@ test(messages.logText("test.settings.theme-schedule"), () => {
     language: before.appearance.language,
     theme: before.resolvedTheme,
     visuals: DEFAULT_APPEARANCE.visuals,
+    backgroundImage: null,
     colors: {}
   };
   scheduled.confirmAppearance(observed);
@@ -2052,6 +2055,7 @@ test(messages.logText("test.settings.custom-theme"), () => {
     language: next.appearance.language,
     theme: "light",
     visuals: DEFAULT_APPEARANCE.visuals,
+    backgroundImage: null,
     colors: {}
   });
   assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.custom.applied");
@@ -2083,6 +2087,7 @@ test(messages.logText("test.settings.theme-accent"), () => {
     language: saved.appearance.language,
     theme: saved.resolvedTheme,
     visuals: DEFAULT_APPEARANCE.visuals,
+    backgroundImage: null,
     colors: {}
   };
   assert.throws(() => application.confirmAppearance(observed), errorId("error.appearance.projection"));
@@ -2120,6 +2125,7 @@ test(messages.logText("test.settings.theme-accent"), () => {
       language: stored.appearance.language,
       theme: stored.resolvedTheme,
       visuals: DEFAULT_APPEARANCE.visuals,
+      backgroundImage: null,
       colors: {}
     });
     assert.equal(inactive.logs.some(({ message }) => message.id === "log.appearance.color.applied"), false);
@@ -2153,7 +2159,7 @@ test(messages.logText("test.settings.theme-background"), () => {
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -2178,7 +2184,7 @@ test(messages.logText("test.settings.theme-panel"), () => {
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -2203,7 +2209,7 @@ test(messages.logText("test.settings.theme-sidebar"), () => {
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -2230,7 +2236,7 @@ test(messages.logText("test.settings.theme-text-primary"), () => {
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -2255,7 +2261,7 @@ test(messages.logText("test.settings.theme-border"), () => {
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -2284,7 +2290,7 @@ test(messages.logText("test.settings.theme-gain-positive"), () => {
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -2309,7 +2315,7 @@ test(messages.logText("test.settings.theme-badge-background"), () => {
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
