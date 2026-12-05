@@ -36,5 +36,6 @@ export function constrainCrop(bitmap: ImageDimensions, crop: Readonly<Crop>): Cr
 
 export function isCrop(value: unknown): value is Crop {
   if (!exactRecord(value, ["zoom", "rotation", "offsetX", "offsetY"])) return false;
+
   return typeof value.zoom === "number" && Number.isFinite(value.zoom) && value.zoom >= ICON_CROP.zoomMin && value.zoom <= ICON_CROP.zoomMax && typeof value.rotation === "number" && Number.isFinite(value.rotation) && value.rotation >= ICON_CROP.rotationMin && value.rotation <= ICON_CROP.rotationMax && typeof value.offsetX === "number" && Number.isFinite(value.offsetX) && typeof value.offsetY === "number" && Number.isFinite(value.offsetY);
 }

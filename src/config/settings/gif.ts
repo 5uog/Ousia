@@ -56,8 +56,10 @@ export function inspectGif(bytes: Uint8Array): GifMetadata | null {
 
     offset += GIF_STRUCTURE.image.bytes + colorTableSize(view.getUint8(offset + GIF_STRUCTURE.image.packedOffset));
     if (offset >= bytes.length) return null;
+
     const codeSize = view.getUint8(offset++);
     if (codeSize < GIF_STRUCTURE.lzw.minimumCodeSize || codeSize > GIF_STRUCTURE.lzw.maximumCodeSize || !skipBlocks()) return null;
+
     frameCount += 1;
   }
 
