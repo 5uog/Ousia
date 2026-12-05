@@ -4,8 +4,8 @@
  */
 
 :root {
-  --calculation-text-size: 12px;
-  --calculation-detail-size: 11px;
+  --calculation-text-size: 0.75rem;
+  --calculation-detail-size: 0.6875rem;
 
   --calculation-error-bottom-padding: 14px;
   --calculation-summary-gap: 10px;
@@ -13,9 +13,9 @@
   --calculation-metric-gap: 5px;
   --calculation-metrics-gap: 16px 12px;
   --calculation-plot-height: 180px;
-  --calculation-metric-value-size: 18px;
-  --calculation-primary-value-size: clamp(20px, 3vw, 32px);
-  --calculation-unit-size: 10px;
+  --calculation-metric-value-size: 1.125rem;
+  --calculation-primary-value-size: clamp(1.25rem, 3vw, 2rem);
+  --calculation-unit-size: 0.625rem;
   --calculation-unit-gap: 6px;
   --calculation-figure-gap: 5px;
   --calculation-plot-gap: 8px;

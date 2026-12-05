@@ -107,5 +107,6 @@
   "test.settings.theme-transfer-validation": ["theme transfer schema validation"],
   "test.settings.theme-contrast-layer": ["reversible high contrast palette"],
   "test.settings.interface-scaling": ["Interface scaling is persisted and acknowledged independently."],
-  "test.settings.interface-font": ["Installed font preference migration and fallback are distinguished."]
+  "test.settings.interface-font": ["Installed font preference migration and fallback are distinguished."],
+  "test.settings.interface-font-size": ["Base text size uses an independent validated preference."]
 }

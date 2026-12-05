@@ -357,5 +357,8 @@
   "ui.interface.fontFamily.help": "Choose an installed font family. Missing families and glyphs use the default font stack.",
   "ui.interface.fontDefault": "Default",
   "ui.interface.fontName": "{value}",
-  "ui.interface.fontRefresh": "Refresh"
+  "ui.interface.fontRefresh": "Refresh",
+  "ui.interface.fontSize": "Base font size",
+  "ui.interface.fontSize.help": "Set the root text size in CSS pixels. Text sizes follow the root independently of UI scaling.",
+  "ui.interface.pixels": "{value} px"
 }

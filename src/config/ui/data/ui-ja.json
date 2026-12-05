@@ -357,5 +357,8 @@
   "ui.interface.fontFamily.help": "インストール済みのフォントを選択します。未導入のフォント及び欠落文字には既定のフォントを使用します。",
   "ui.interface.fontDefault": "既定",
   "ui.interface.fontName": "{value}",
-  "ui.interface.fontRefresh": "再取得"
+  "ui.interface.fontRefresh": "再取得",
+  "ui.interface.fontSize": "基本文字サイズ",
+  "ui.interface.fontSize.help": "基準文字サイズをCSSピクセルで指定します。文字寸法はUI表示倍率とは独立して基準値に連動します。",
+  "ui.interface.pixels": "{value} px"
 }

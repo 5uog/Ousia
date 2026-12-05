@@ -32,10 +32,10 @@
   --surface-border-width: 1px;
   --field-inline-padding: 10px;
   --field-label-gap: 7px;
-  --field-label-font-size: 11px;
+  --field-label-font-size: 0.6875rem;
   --field-label-font-weight: 600;
   --popup-content-padding: 7px 9px;
-  --popup-content-font-size: 11px;
+  --popup-content-font-size: 0.6875rem;
   --focus-outline-offset: 2px;
   --focus-outline-width: 2px;
   --compact-focus-outline-width: 1px;
@@ -70,11 +70,10 @@
   --log-toolbar-gap: 14px;
   --log-filter-gap: 12px;
   --log-filter-label-gap: 7px;
-  --log-filter-font-size: 10px;
-  --log-font-size: 12px;
+  --log-filter-font-size: 0.625rem;
+  --log-font-size: 0.75rem;
   --log-line-height: 1.55;
   --log-empty-padding: 24px;
-  --log-time-width: 74px;
   --log-repeat-min-width: 2ch;
   --log-entry-gap: 10px;
   --log-entry-padding: 6px 10px;
@@ -83,7 +82,7 @@
   --topbar-height: 76px;
   --sidebar-width: 292px;
 
-  --nav-link-icon-column: 42px;
+  --nav-link-icon-column: 2.625rem;
   --nav-link-gap: 12px;
   --nav-link-border-width: 1px;
   --nav-link-radius: calc(10px * var(--corner-ratio));
@@ -106,7 +105,7 @@
   --button-hover-glass: rgb(255 255 255 / 10%);
   --control-edge: rgb(255 255 255 / 19%);
   --control-radius: calc(11px * var(--corner-ratio));
-  --control-height: 38px;
+  --control-height: 2.375rem;
 
   --scrollbar-size: 9px;
   --scrollbar-thumb-inset: 2px;
@@ -126,11 +125,11 @@
   --settings-menu-padding: 4px;
   --settings-menu-item-padding: 6px 8px;
   --settings-menu-item-radius: calc(6px * var(--corner-ratio));
-  --settings-menu-font-size: 12px;
+  --settings-menu-font-size: 0.75rem;
   --settings-menu-check-width: 8px;
   --settings-menu-check-height: 5px;
   --settings-menu-check-stroke: 2px;
-  --help-trigger-size: 14px;
+  --help-trigger-size: 0.875rem;
   --help-icon-size: 12px;
   --help-popup-radius: calc(8px * var(--corner-ratio));
   --switch-track-width: 36px;
@@ -140,7 +139,7 @@
   --switch-thumb-shadow: -1px -1px 2px var(--relief-highlight), 1px 2px 3px var(--relief-shadow);
   --application-icon-choice-width: 112px;
   --application-icon-choice-padding: 10px;
-  --application-icon-choice-label-height: 18px;
+  --application-icon-choice-label-height: 1.125rem;
   --application-icon-pick-width: 40px;
   --application-icon-pick-gap: 4px;
   --settings-undo-size: 24px;
@@ -149,7 +148,7 @@
   --application-icon-crop-hint-inset: 10px;
   --application-icon-crop-hint-padding: 5px 8px;
   --application-icon-crop-hint-radius: calc(6px * var(--corner-ratio));
-  --application-icon-crop-hint-font-size: 10px;
+  --application-icon-crop-hint-font-size: 0.625rem;
   --application-icon-crop-hint-background: color-mix(in srgb, var(--mono-translucent-glass), var(--mono-bg) 20%);
   --application-icon-checker-size: 18px;
   --application-icon-checker-offset: 9px;

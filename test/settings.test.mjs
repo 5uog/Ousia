@@ -2729,7 +2729,7 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
   assertFixedLog(restored.logs.find(({ message }) => message.id === "log.appearance.contrast.disabled.applied").message, "log.appearance.contrast.disabled.applied");
 });
 
-const { UI_SCALE, DEFAULT_INTERFACE, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
+const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
 
 test(messages.logText("test.settings.interface-scaling"), () => {
   const application = createApplication(fixtureVersion);
@@ -2783,4 +2783,19 @@ test(messages.logText("test.settings.interface-font"), () => {
     typography: { uiScale: UI_SCALE.initial }
   }).typography, DEFAULT_INTERFACE);
   assert.equal(isInterfaceValues({ ...values, fontFamily: "\n" }), false);
+});
+
+test(messages.logText("test.settings.interface-font-size"), () => {
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const values = { ...DEFAULT_INTERFACE, fontSize: BASE_FONT_SIZE.maximum };
+  const saved = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: { ...initial.appearance, typography: values }
+  });
+  assertNaturalLog(saved.logs.at(-1).message);
+  const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+  assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
+  assert.equal(applied.appearance.typography.uiScale, initial.appearance.typography.uiScale);
+  assert.equal(isInterfaceValues({ ...values, fontSize: BASE_FONT_SIZE.maximum + BASE_FONT_SIZE.step }), false);
 });

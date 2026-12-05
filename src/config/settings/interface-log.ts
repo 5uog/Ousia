@@ -17,6 +17,10 @@ export function interfaceValue(key: InterfaceField, value: InterfaceValues[Inter
       id: "ui.interface.percent",
       params: { value: Number(value) }
     };
+    case "fontSize": return {
+      id: "ui.interface.pixels",
+      params: { value: Number(value) }
+    };
     case "fontFamily": return value === DEFAULT_FONT ? { id: "ui.interface.fontDefault" } : {
       id: "ui.interface.fontName",
       params: { value: String(value) }

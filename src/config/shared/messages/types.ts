@@ -53,7 +53,7 @@ export type InterfaceLabelReference = {
   id: Extract<MessageId, `ui.interface.${string}`> & ParameterlessMessageId
 };
 export type InterfaceValueReference = {
-  id: "ui.interface.percent";
+  id: "ui.interface.percent" | "ui.interface.pixels";
   params: {
   value: number
 }
@@ -84,6 +84,9 @@ type VisualParameters = {
 
 type Parameters = {
   "ui.interface.percent": {
+    value: number
+  };
+  "ui.interface.pixels": {
     value: number
   };
   "ui.interface.fontName": {

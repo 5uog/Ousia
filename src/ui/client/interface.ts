@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_FONT } from "../../config/settings/interface";
+import { DEFAULT_FONT, isBaseFontSize } from "../../config/settings/interface";
 import type { InterfaceObservation, InterfaceValues } from "../../config/settings/interface";
 import { desktop } from "./transport";
 
+const FONT_SIZE_PROPERTY = "--ui-base-font-size";
 const FONT_PROPERTY = "--ui-selected-font";
 
 function quotedFamily(family: string) {
@@ -32,5 +33,7 @@ export function projectInterface(root: HTMLElement, values: InterfaceValues, fam
     // Report the unconfirmed value through the same revision-bound observation.
   }
 
-  return { uiScale, fontFamily: projectFont(root, values.fontFamily, families) };
+  root.style.setProperty(FONT_SIZE_PROPERTY, `${values.fontSize}px`);
+  const size = Number.parseFloat(getComputedStyle(root).fontSize);
+  return { uiScale, fontFamily: projectFont(root, values.fontFamily, families), fontSize: isBaseFontSize(size) ? size : null };
 }
