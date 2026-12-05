@@ -11,6 +11,7 @@ import { sendApplicationIcon, useApplicationIconPreview } from "../client/icons/
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";
+import type { Snapshot } from "../../config/ipc/contract";
 import type { NavigationIntent } from "../../config/ui/navigation";
 import { translate } from "../../config/shared/messages/catalog";
 import type { Message } from "../../config/shared/messages/types";
@@ -30,7 +31,8 @@ export function App() {
   const { snapshot } = state;
   const ready = snapshot !== null;
 
-  const [target, setTarget] = useState<string | null>(null);
+  const [target, setTarget] = useState<{ id: string; revision: number; page: Snapshot["page"]; category: Snapshot["settingsCategory"] } | null>(null);
+  const navigationRequest = useRef(0);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [confirmation, setConfirmation] = useState(false);
@@ -67,15 +69,16 @@ export function App() {
   }, [ready]);
 
   useLayoutEffect(() => {
-    if (!target) return;
+    if (!target || !snapshot || snapshot.revision < target.revision) return;
 
-    const element = document.getElementById(target);
-    if (element) {
+    const element = document.getElementById(target.id);
+    if (element && snapshot.page === target.page && snapshot.settingsCategory === target.category) {
       element.scrollIntoView({ block: "center" });
       element.focus();
-      setTarget(null);
     }
-  }, [page, target]);
+
+    setTarget(null);
+  }, [snapshot, target]);
 
   async function change(value: Appearance) {
     if (busyRef.current) return;
@@ -117,12 +120,18 @@ export function App() {
   }
 
   async function navigate(next: NavigationIntent, focusTarget?: string) {
+    const request = ++navigationRequest.current;
+    setTarget(null);
+
     try {
       const result = await desktop.navigate(next);
-      if (result.ok) {
-        state.accept(result.value);
-        setTarget(focusTarget ?? null);
-      } else reportClientFailure();
+      if (!result.ok) {
+        reportClientFailure();
+        return;
+      }
+
+      state.accept(result.value);
+      if (request === navigationRequest.current && focusTarget) setTarget({ id: focusTarget, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
     } catch {
       reportClientFailure();
     }

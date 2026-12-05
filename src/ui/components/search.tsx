@@ -5,14 +5,15 @@
 
 import { useState } from "react";
 import { PAGES, SEARCH_TARGETS, UI_TARGETS } from "../../config/ui/navigation";
-import type { Page, SearchTarget } from "../../config/ui/navigation";
+import type { NavigationIntent, SearchTarget } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
+import { SETTINGS_CATEGORIES } from "../../config/ui/settings-categories";
 import { SearchField } from "./search-field";
 
 type Props = {
   product: string;
   text: (message: Message) => string;
-  navigate: (page: Page, target?: string) => void;
+  navigate: (page: NavigationIntent, target?: string) => void;
 };
 
 export function GlobalSearch({ product, text, navigate }: Props) {
@@ -26,7 +27,7 @@ export function GlobalSearch({ product, text, navigate }: Props) {
   function select(target: SearchTarget) {
     setQuery("");
     setFocused(false);
-    navigate(target.page, target.target);
+    navigate("category" in target ? { page: "settings", category: target.category } : target.page, target.target);
   }
 
   return (<div className={`global-search${open ? " is-open" : ""}`} onBlur={(event) => {
@@ -48,6 +49,7 @@ export function GlobalSearch({ product, text, navigate }: Props) {
           <span className="search-result-label">{text({ id: target.label })}</span>
           <span className="search-result-path">
             {text({ id: PAGES.find((page) => page.id === target.page)?.label ?? "ui.workspace" })}
+            {"category" in target && SETTINGS_CATEGORIES.filter(({ id }) => id === target.category).map(({ id, label }) => (<span key={id}>{text({ id: label })}</span>))}
           </span>
         </button>))}
       </div>)}

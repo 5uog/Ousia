@@ -24,18 +24,19 @@ export const LOG_PAGE: Page = "logs";
 export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", showSplashLabel: "applicationShowSplashLabel", playSplashGif: "applicationPlaySplashGif", playSplashGifLabel: "applicationPlaySplashGifLabel", splashMinimumSeconds: "applicationSplashMinimumSeconds", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", logs: "logSearch", storage: "fileStorageLocation", jobs: "projectionInitial", projectionContribution: "projectionContribution", projectionRate: "projectionRate", projectionMonths: "projectionMonths", projectionCurrency: "projectionCurrency", projectionScale: "projectionScale", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
 export const SEARCH_TARGETS = [
   { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
-  { page: "settings", label: "ui.language", target: UI_TARGETS.language },
-  { page: "settings", label: "ui.theme", target: UI_TARGETS.theme },
-  { page: "settings", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },
-  { page: "settings", label: "ui.show_splash", target: UI_TARGETS.showSplash },
-  { page: "settings", label: "ui.splash_minimum_seconds", target: UI_TARGETS.splashMinimumSeconds },
-  { page: "settings", label: "ui.play_splash_gif", target: UI_TARGETS.playSplashGif },
-  { page: "settings", label: "ui.icon", target: UI_TARGETS.applicationIcon },
-  { page: "settings", label: "ui.storage.location", target: UI_TARGETS.storage },
-  { page: "settings", label: "ui.restart", target: UI_TARGETS.restart },
+  { page: "settings", category: "general", label: "ui.language", target: UI_TARGETS.language },
+  { page: "settings", category: "general", label: "ui.theme", target: UI_TARGETS.theme },
+  { page: "settings", category: "general", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },
+  { page: "settings", category: "general", label: "ui.show_splash", target: UI_TARGETS.showSplash },
+  { page: "settings", category: "general", label: "ui.splash_minimum_seconds", target: UI_TARGETS.splashMinimumSeconds },
+  { page: "settings", category: "general", label: "ui.play_splash_gif", target: UI_TARGETS.playSplashGif },
+  { page: "settings", category: "general", label: "ui.icon", target: UI_TARGETS.applicationIcon },
+  { page: "settings", category: "general", label: "ui.storage.location", target: UI_TARGETS.storage },
+  { page: "settings", category: "general", label: "ui.restart", target: UI_TARGETS.restart },
   { page: "logs", label: "ui.logs", target: UI_TARGETS.logs }
 ] as const satisfies readonly {
   page: Page;
+  category?: SettingsCategory;
   label: MessageId;
   target: string
 }[];

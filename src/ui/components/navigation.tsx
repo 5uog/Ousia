@@ -7,7 +7,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import type { RegisteredGif } from "../client/icons/preview";
 import { PAGES, LOG_PAGE } from "../../config/ui/navigation";
 import { desktop, reportClientFailure } from "../client/transport";
-import type { Page } from "../../config/ui/navigation";
+import type { NavigationIntent, Page } from "../../config/ui/navigation";
 import { iconUrl } from "../../config/ui/assets";
 import { BADGE_LIMIT } from "../../config/ui/logs";
 import type { Message } from "../../config/shared/messages/types";
@@ -21,7 +21,7 @@ type Props = {
   page: Page;
   unread: number;
   text: (message: Message) => string;
-  navigate: (page: Page, target?: string) => void;
+  navigate: (page: NavigationIntent, target?: string) => void;
   quit: () => void;
   quitting: boolean;
 };
