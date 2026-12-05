@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use crate::protocol::MALFORMED;
+use crate::protocol::{MALFORMED, PROJECTION};
 use ousia_domain::{Currency, Decimal, DecimalError, MAX_SCALE, Rounding};
 
 const MAX_MONTHS: u32 = 1200;
@@ -61,6 +61,7 @@ pub fn calculate(
   let contribution = quantize(contribution)?;
   let mut contributed = balance;
   let mut series = vec!["0".into(), balance.to_string()];
+
   progress(0, months)?;
 
   for month in 1..=months {
@@ -82,11 +83,12 @@ pub fn calculate(
     .checked_sub(contributed)
     .map_err(|error| error.code())?;
   let mut result = vec![
-    "projection".into(),
+    PROJECTION.into(),
     currency.code().into(),
     contributed.to_string(),
     gain.to_string(),
   ];
   result.extend(series);
+
   Ok(result)
 }

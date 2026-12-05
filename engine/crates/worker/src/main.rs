@@ -6,7 +6,8 @@ mod projection;
 mod protocol;
 
 use protocol::{
-  MALFORMED, MAX_FRAME, REFERENCE_MISMATCH, VERSION, VERSION_MISMATCH, decode, encode, valid_id,
+  CALCULATION, ERROR, MALFORMED, MAX_FRAME, PROGRESS, PROJECTION, REFERENCE_MISMATCH, RESULT,
+  VERSION, VERSION_MISMATCH, decode, encode, valid_id,
 };
 use std::io::{self, BufRead, Read, Write};
 
@@ -31,25 +32,25 @@ fn main() -> io::Result<()> {
   };
 
   let Some(fields) = request else {
-    return send(&[VERSION, "", "error", MALFORMED]);
+    return send(&[VERSION, "", ERROR, MALFORMED]);
   };
   let Some(id) = fields.get(1).filter(|id| valid_id(id)) else {
-    return send(&[VERSION, "", "error", MALFORMED]);
+    return send(&[VERSION, "", ERROR, MALFORMED]);
   };
 
   if fields.first().copied() != Some(VERSION) {
-    return send(&[VERSION, id, "error", VERSION_MISMATCH]);
+    return send(&[VERSION, id, ERROR, VERSION_MISMATCH]);
   }
 
-  let is_projection = fields.get(2).copied() == Some("projection");
+  let is_projection = fields.get(2).copied() == Some(PROJECTION);
   let mut progress = |processed: u32, total: u32| {
     send(&[
       VERSION,
       id,
-      "progress",
+      PROGRESS,
       &processed.to_string(),
       &total.to_string(),
-      "calculation",
+      CALCULATION,
     ])
     .map_err(|_| REFERENCE_MISMATCH)
   };
@@ -67,11 +68,12 @@ fn main() -> io::Result<()> {
 
   match calculation {
     Ok(Ok(result)) => {
-      let mut response = vec![VERSION, id, "result"];
+      let mut response = vec![VERSION, id, RESULT];
       response.extend(result.iter().map(String::as_str));
+
       send(&response)
     }
-    Ok(Err(code)) => send(&[VERSION, id, "error", code]),
-    Err(_) => send(&[VERSION, id, "error", REFERENCE_MISMATCH]),
+    Ok(Err(code)) => send(&[VERSION, id, ERROR, code]),
+    Err(_) => send(&[VERSION, id, ERROR, REFERENCE_MISMATCH]),
   }
 }

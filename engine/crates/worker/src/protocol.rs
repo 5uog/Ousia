@@ -4,6 +4,14 @@
 pub const VERSION: &str = "1";
 pub const MAX_FRAME: u64 = 131072;
 
+pub const PROJECTION: &str = "projection";
+pub const REFERENCE: &str = "reference";
+pub const MONEY: &str = "money";
+pub const ERROR: &str = "error";
+pub const RESULT: &str = "result";
+pub const PROGRESS: &str = "progress";
+pub const CALCULATION: &str = "calculation";
+
 pub const MALFORMED: &str = "malformed";
 pub const VERSION_MISMATCH: &str = "version";
 pub const UNKNOWN_OPERATION: &str = "unknown_operation";
@@ -38,6 +46,7 @@ pub fn decode(input: &str) -> Option<Vec<&str>> {
 
     fields.push(value);
     rest = tail.trim_start();
+
     if rest == "]" {
       return Some(fields);
     }
