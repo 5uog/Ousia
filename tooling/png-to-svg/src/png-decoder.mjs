@@ -5,29 +5,13 @@
 
 import { createRequire } from "node:module";
 import { inflateSync } from "node:zlib";
-import { PNG_COLOR, PNG_FILTER, PNG_SAMPLE, PNG_METHOD } from "../config/profile.mjs";
+import { PNG_COLOR, PNG_FILTER, PNG_SAMPLE, PNG_METHOD, CHANNELS_BY_COLOR_TYPE, ALLOWED_BIT_DEPTHS } from "../config/profile.mjs";
 import { PNG_STRUCTURE } from "../../repository/config/image-formats.mjs";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../../messages/src/catalog.cjs");
 
 const PNG_SIGNATURE = Buffer.from(PNG_STRUCTURE.signature);
-
-const CHANNELS_BY_COLOR_TYPE = new Map([
-  [PNG_COLOR.grayscale, 1],
-  [PNG_COLOR.truecolor, 3],
-  [PNG_COLOR.indexed, 1],
-  [PNG_COLOR.grayscaleAlpha, 2],
-  [PNG_COLOR.truecolorAlpha, 4]
-]);
-
-const ALLOWED_BIT_DEPTHS = new Map([
-  [PNG_COLOR.grayscale, new Set([1, 2, 4, 8, 16])],
-  [PNG_COLOR.truecolor, new Set([8, 16])],
-  [PNG_COLOR.indexed, new Set([1, 2, 4, 8])],
-  [PNG_COLOR.grayscaleAlpha, new Set([8, 16])],
-  [PNG_COLOR.truecolorAlpha, new Set([8, 16])]
-]);
 
 function assertPng(condition, id, ...values) {
   if (!condition) throw new Error(errorText("tooling.png_to_svg.invalid_png", () => errorText(id, ...values)));
