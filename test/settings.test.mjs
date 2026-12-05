@@ -39,6 +39,7 @@ copyFileSync(requirePath(MANIFEST_PATH), join(root, MANIFEST_PATH));
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/settings-categories.js"));
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop.js"));
 const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation.js"));
+const { RENDERER_OPERATION } = load(join(root, "src/config/ipc/renderer-operation.js"));
 const { CONTRACT_VERSION, IPC, SPLASH_IPC } = load(join(root, "src/config/ipc/channels.js"));
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
@@ -131,7 +132,7 @@ test("canonical hierarchy and navigation validation", () => {
   assert.equal(isNavigationIntent({ page: "jobs", category: DEFAULT_SETTINGS_CATEGORY }), false);
   assert.equal(isNavigationIntent({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, target: "unknown" }), false);
   assert.equal(Object.hasOwn(IPC, "settingsMenu"), false);
-  for (const action of ["outline-enabled", "outline-disabled", "grid-enabled", "grid-disabled", "restart-cancelled", "tray-cancelled"]) {
+  for (const action of Object.values(RENDERER_OPERATION)) {
     assert.equal(isRequest("reportRendererOperation", { version: CONTRACT_VERSION, input: action }), true);
   }
   for (const input of [

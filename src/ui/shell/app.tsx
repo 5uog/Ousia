@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { RENDERER_OPERATION } from "../../config/ipc/renderer-operation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { DEFAULT_ICON } from "../../config/settings/application-icon";
 import type { IconCommand } from "../../config/settings/application-icon";
@@ -64,6 +65,7 @@ export function App() {
   useLayoutEffect(() => {
     document.documentElement.lang = appearance.language;
     document.documentElement.dataset.theme = appearance.theme;
+
     if (appearanceRevision !== undefined && document.documentElement.lang === appearance.language && document.documentElement.dataset.theme === appearance.theme) {
       void desktop.confirmAppearance(appearanceRevision).catch(reportClientFailure);
     }
@@ -75,9 +77,10 @@ export function App() {
 
   useLayoutEffect(() => {
     document.body.classList.toggle("debug-outline", debugOutline);
+
     if (previousDebugOutline.current !== debugOutline) {
       previousDebugOutline.current = debugOutline;
-      reportRendererOperation(debugOutline ? "outline-enabled" : "outline-disabled");
+      reportRendererOperation(debugOutline ? RENDERER_OPERATION.outlineEnabled : RENDERER_OPERATION.outlineDisabled);
     }
 
     return () => {
@@ -88,7 +91,7 @@ export function App() {
   useLayoutEffect(() => {
     if (!debugGrid && appliedDebugGrid.current) {
       appliedDebugGrid.current = false;
-      reportRendererOperation("grid-disabled");
+      reportRendererOperation(RENDERER_OPERATION.gridDisabled);
     }
   }, [debugGrid]);
 
@@ -257,14 +260,14 @@ export function App() {
     }} failed={() => setDebugGrid(false)} />)}
     {trayConfirmation && (<TrayVisibilityConfirmation text={text} close={() => {
       setTrayConfirmation(false);
-      reportRendererOperation("tray-cancelled");
+      reportRendererOperation(RENDERER_OPERATION.trayCancelled);
     }} confirm={() => {
       setTrayConfirmation(false);
       void changeDesktop("tray", false, true);
     }} />)}
     {confirmation && (<RestartConfirmation text={text} close={() => {
       setConfirmation(false);
-      reportRendererOperation("restart-cancelled");
+      reportRendererOperation(RENDERER_OPERATION.restartCancelled);
     }} confirm={() => {
       setConfirmation(false);
       void exit(true);

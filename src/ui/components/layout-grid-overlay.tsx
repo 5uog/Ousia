@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { RENDERER_OPERATION } from "../../config/ipc/renderer-operation";
 import { useLayoutEffect, useRef } from "react";
 import { attachLayoutGrid } from "../client/layout-grid";
 import { reportRendererOperation, reportClientFailure } from "../client/transport";
@@ -19,11 +20,12 @@ export function LayoutGridOverlay({ applied, failed }: {
     if (!overlay.current) return;
 
     const dispose = attachLayoutGrid(overlay.current);
+
     if (!reported.current) {
       reported.current = true;
       if (dispose) {
         callbacks.current.applied();
-        reportRendererOperation("grid-enabled");
+        reportRendererOperation(RENDERER_OPERATION.gridEnabled);
       } else {
         reportClientFailure();
         callbacks.current.failed();

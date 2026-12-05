@@ -6,7 +6,38 @@
 export const BRIDGE_KEY = "ousia";
 export const CONTRACT_VERSION = 4;
 const channel = (name: string) => `${BRIDGE_KEY}:${name}`;
-export const IPC = Object.freeze({ snapshot: channel("snapshot"), ready: channel("ready"), appearance: channel("appearance"), appearanceApplied: channel("appearance:applied"), desktopSetting: channel("desktop-setting"), applicationIcon: channel("application-icon"), iconPreview: channel("application-icon:preview"), iconUpload: channel("application-icon:upload"), iconRead: channel("application-icon:read"), navigate: channel("navigate"), restart: channel("restart"), quit: channel("quit"), exportLogs: channel("logs:export"), reportClientFailure: channel("logs:client-failure"), reportRendererOperation: channel("logs:renderer-operation"), storageRoot: channel("storage:root"), relocateStorage: channel("storage:relocate"), jobList: channel("jobs:list"), jobSubmit: channel("jobs:submit"), jobResult: channel("jobs:result"), jobRemove: channel("jobs:remove"), clearCache: channel("debug:clear-cache"), buildInfo: channel("debug:build-info"), copyBuildInfo: channel("debug:copy-build-info"), resetLocalData: channel("debug:reset-local-data"), changed: channel("changed") });
+export const IPC = Object.freeze({
+  snapshot: channel("snapshot"),
+  ready: channel("ready"),
+  changed: channel("changed"),
+
+  appearance: channel("appearance"),
+  appearanceApplied: channel("appearance:applied"),
+  desktopSetting: channel("desktop-setting"),
+  applicationIcon: channel("application-icon"),
+  iconPreview: channel("application-icon:preview"),
+  iconUpload: channel("application-icon:upload"),
+  iconRead: channel("application-icon:read"),
+
+  navigate: channel("navigate"),
+  restart: channel("restart"),
+  quit: channel("quit"),
+  exportLogs: channel("logs:export"),
+  reportClientFailure: channel("logs:client-failure"),
+  reportRendererOperation: channel("logs:renderer-operation"),
+
+  storageRoot: channel("storage:root"),
+  relocateStorage: channel("storage:relocate"),
+  jobList: channel("jobs:list"),
+  jobSubmit: channel("jobs:submit"),
+  jobResult: channel("jobs:result"),
+  jobRemove: channel("jobs:remove"),
+
+  clearCache: channel("debug:clear-cache"),
+  buildInfo: channel("debug:build-info"),
+  copyBuildInfo: channel("debug:copy-build-info"),
+  resetLocalData: channel("debug:reset-local-data")
+});
 
 export const SPLASH_BRIDGE_KEY = `${BRIDGE_KEY}Splash` as const;
 export const SPLASH_IPC = Object.freeze({ logo: channel("splash:logo"), read: channel("splash:read"), ready: channel("splash:ready") });

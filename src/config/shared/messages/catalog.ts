@@ -18,6 +18,7 @@ const catalogs: Record<Language, Catalog> = {
 export function translate(language: Language, message: Message): string {
   const template = catalogs[language][message.id] ?? catalogs[language]["ui.unknown"];
   const parameters: Record<string, string | number | LocalizedParameter> = message.params ?? {};
+
   return template.replace(/\{(\w+)\}/gu, (_, name: string) => {
     const value = parameters[name];
     return typeof value === "object" ? translate(language, value) : String(value ?? "");

@@ -12,6 +12,7 @@ import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
 function parameterIdentity(message: Message<LogId | ErrorId>): string {
   return JSON.stringify(message.params ?? {}, (_key, value: unknown) => {
     if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+
     return Object.fromEntries(Object.entries(value).sort(([left], [right]) => left.localeCompare(right)));
   });
 }
@@ -34,6 +35,7 @@ export function updateEntry(previous: LogEntry | undefined, message: Message<Log
   const part = diagnostic === undefined ? undefined : diagnosticPart(matched?.diagnostic, diagnostic, level);
   const parts = part ? [...(matched?.diagnosticParts ?? []), part] : [];
   let length = parts.reduce((total, item) => total + item.text.length, 0);
+
   while (length > DIAGNOSTIC_LIMIT && parts.length > 1) {
     const removed = parts.shift();
     if (removed) length -= removed.text.length;
