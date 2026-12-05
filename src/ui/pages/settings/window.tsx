@@ -8,7 +8,8 @@ import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definit
 import { SettingTiming } from "../../components/setting-timing";
 import { DisplaySetting } from "../../components/display-setting";
 import { WindowSizeSetting } from "../../components/window-size-setting";
-import { DesktopSwitch } from "../../components/desktop-setting";
+import { CLOSE_BEHAVIORS } from "../../../config/settings/window-behavior";
+import { DesktopSelect, DesktopSwitch } from "../../components/desktop-setting";
 import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
@@ -37,6 +38,9 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
         <WindowSizeSetting {...props} />
         <DisplaySetting {...props} />
       </div>
+    </SettingsSection>
+    <SettingsSection category="window" section="close" text={text}>
+      <DesktopSelect {...props} setting="closeBehavior" choices={CLOSE_BEHAVIORS.map((value) => ({ value, label: text({ id: `ui.desktop.closeBehavior.${value}` }) }))} />
     </SettingsSection>
   </>);
 }

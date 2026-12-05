@@ -162,7 +162,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (quitting) return;
 
       event.preventDefault();
-      setImmediate(quit);
+      if (desktopSettings.snapshot().closeBehavior.application.effective === "tray" && tray.visible()) window.hide();
+      else setImmediate(quit);
     });
 
     window.once("closed", () => {
@@ -234,9 +235,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const tray = createTrayController(icon, application, revealWindow, quit);
   desktopSettings.setGuard(({ key, value }) => {
     if (key === "display" && typeof value === "number" && !geometry.displays().some(({ id }) => id === value)) throw new ApplicationFailure({ id: "error.invalid.request" });
-    if (key === "tray" && value === false && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
+    if (key === "closeBehavior" && value === "tray" && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
+    if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray")) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
   desktopSettings.connect("tray", tray.setVisible);
+  desktopSettings.connect("closeBehavior", (value) => value === "tray" && !tray.visible() ? "quit" : value);
   desktopSettings.connect("alwaysOnTop", (value) => {
     if (!current || current.isDestroyed()) return null;
 
@@ -244,6 +247,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     return current.isAlwaysOnTop();
   });
   desktopSettings.applyStored("tray");
+  desktopSettings.applyStored("closeBehavior");
   if (!tray.visible() && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   application.desktopChanged();
   const beforeQuit = () => {

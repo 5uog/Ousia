@@ -217,7 +217,7 @@
   "ui.settings.timing.startup": "Application timing: next startup",
   "ui.settings.timing.calculation": "Application timing: next calculation",
   "ui.desktop.tray": "System tray icon",
-  "ui.desktop.tray.help": "Keep the tray icon available for reopening Ousia. Enable the taskbar or Dock entry before hiding the tray.",
+  "ui.desktop.tray.help": "Keep the tray icon available for reopening Ousia. Before hiding it, enable the taskbar or Dock entry and set the close button to quit.",
   "ui.desktop.alwaysOnTop": "Always on top",
   "ui.desktop.alwaysOnTop.help": "Keep the main window above other windows.",
   "ui.desktop.startupFocus": "Acquire focus at startup",
@@ -236,5 +236,9 @@
   "ui.desktop.display.primary": "Primary display",
   "ui.desktop.display.previous": "Last-used display",
   "ui.desktop.display.unavailable": "Unavailable display",
-  "ui.desktop.display.number": "Display"
+  "ui.desktop.display.number": "Display",
+  "ui.desktop.closeBehavior": "Close button behaviour",
+  "ui.desktop.closeBehavior.help": "Quit Ousia or hide the main window in the tray. Explicit Quit and Restart retain their existing shutdown paths.",
+  "ui.desktop.closeBehavior.quit": "Quit application",
+  "ui.desktop.closeBehavior.tray": "Hide in tray"
 }
