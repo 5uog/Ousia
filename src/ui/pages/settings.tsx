@@ -87,7 +87,7 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
 
-  if (category !== "general" && category !== "window" && category !== "theme") return (<section className="tab-panel application-panel" data-panel="settings">
+  if (category !== "general" && category !== "window" && category !== "theme" && category !== "application-icon") return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>
   </section>);
 
@@ -117,6 +117,7 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
         </label>
         </SettingsSection>
       </>)}
+      {category === "application-icon" && (<ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />)}
       {category === "general" && (<>
       <SettingsSection category="general" section="language" text={text}>
         <label className="field">
@@ -166,7 +167,6 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
           </div>
         </div>
       </section>
-      <ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />
       <StorageSettings text={text} busy={busy} />
       <DebugSettings text={text} busy={busy} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />
       </>)}
