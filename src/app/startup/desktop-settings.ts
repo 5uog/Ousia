@@ -8,14 +8,21 @@ import type { DesktopSettingId, DesktopSettingChange, DesktopSettingState, Deskt
 import type { ApplicationTiming, SettingDefinition, StoredSetting } from "../../config/settings/definition";
 import type { Storage } from "../../storage/entry";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
-import { desktopValueMessage } from "../../config/settings/desktop-label";
+import { desktopLogSubject, desktopLogValue } from "../../config/settings/desktop-label";
 import { isWindowSize } from "../../config/settings/window-geometry";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
 
 const SAVED_MESSAGES = { immediate: "log.desktop.saved.immediate", "next-startup": "log.desktop.saved.startup", "next-calculation": "log.desktop.saved.calculation" } as const satisfies Record<ApplicationTiming, LogId>;
 
-function sameDesktopValue(left: DesktopValue, right: DesktopValue) {
+function sameDesktopValue(left: DesktopValue | null, right: DesktopValue | null) {
   return isWindowSize(left) && isWindowSize(right) ? left.width === right.width && left.height === right.height : left === right;
+}
+
+function sameApplication(left: DesktopSettingState["application"], right: DesktopSettingState["application"]): boolean {
+  if (left.status !== right.status || left.timing !== right.timing) return false;
+  if (!sameDesktopValue(left.stored, right.stored) || !sameDesktopValue(left.effective, right.effective)) return false;
+
+  return left.status !== "failed" || (right.status === "failed" && left.error.id === right.error.id);
 }
 
 export function createDesktopSettings(settings: Storage["settings"]) {
@@ -37,11 +44,12 @@ export function createDesktopSettings(settings: Storage["settings"]) {
   function reportOutcome(key: DesktopSettingId) {
     const { record, application } = states[key];
     const previous = reported.get(key);
-    if (previous?.revision === record.revision && JSON.stringify(previous.application) === JSON.stringify(application)) return;
+    if (previous?.revision === record.revision && sameApplication(previous.application, application)) return;
 
     reported.set(key, { revision: record.revision, application });
-    const setting = { id: DESKTOP_SETTINGS[key].label };
-    const value = desktopValueMessage(record.value);
+    const setting = desktopLogSubject(key);
+    const value = desktopLogValue(record.value);
+
     if (application.status === "failed") reportFailure(key, application.error.id);
     else if (application.status === "pending") reportOperation({
       id: "log.desktop.deferred",
@@ -53,7 +61,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     });
     else reportOperation({
       id: "log.desktop.adjusted",
-      params: { setting, stored: value, effective: desktopValueMessage(application.effective) }
+      params: { setting, stored: value, effective: desktopLogValue(application.effective) }
     });
   }
 
@@ -189,10 +197,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
         };
         reportOperation({
           id: SAVED_MESSAGES[definition.timing],
-          params: {
-            setting: { id: DESKTOP_SETTINGS[key].label },
-            value: desktopValueMessage(record.value)
-          }
+          params: { setting: desktopLogSubject(key), value: desktopLogValue(record.value) }
         });
 
         if (definition.timing === "immediate") await apply(key, record.value);

@@ -3,17 +3,24 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { DesktopValue } from "./desktop";
+import type { DesktopSettingId, DesktopValue } from "./desktop";
 import { isWindowSize } from "./window-geometry";
+import type { WindowSize } from "./window-geometry";
 import { isStartupWindowState, isCloseBehavior } from "./window-behavior";
-import type { DesktopValueReference } from "../shared/messages/types";
+import type { DesktopLabelReference, DesktopLogValueReference, DesktopValueReference } from "../shared/messages/types";
 
-export function desktopValueMessage(value: DesktopValue): DesktopValueReference {
-  if (typeof value === "boolean") return { id: value ? "ui.enabled" : "ui.disabled" };
-  if (isWindowSize(value)) return {
+function dimensionsMessage(value: WindowSize): Extract<DesktopValueReference, {
+  id: "ui.desktop.dimensions"
+}> {
+  return {
     id: "ui.desktop.dimensions",
     params: { width: value.width, height: value.height }
   };
+}
+
+export function desktopValueMessage(value: DesktopValue): DesktopValueReference {
+  if (typeof value === "boolean") return { id: value ? "ui.enabled" : "ui.disabled" };
+  if (isWindowSize(value)) return dimensionsMessage(value);
   if (isStartupWindowState(value)) return { id: `ui.desktop.startupState.${value}` };
   if (isCloseBehavior(value)) return { id: `ui.desktop.closeBehavior.${value}` };
   if (typeof value === "number") return {
@@ -21,4 +28,25 @@ export function desktopValueMessage(value: DesktopValue): DesktopValueReference 
     params: { identifier: value }
   };
   return { id: `ui.desktop.display.${value}` };
+}
+
+const PRESENCE_LOG_SUBJECTS = { "ui.show_taskbar": "ui.log.subject.taskbar", "ui.show_dock": "ui.log.subject.dock", "ui.keep_minimized_window": "ui.log.subject.minimized" } as const satisfies Record<string, DesktopLabelReference["id"]>;
+
+export function desktopLogSubject(key: DesktopSettingId): DesktopLabelReference {
+  return { id: `ui.log.subject.${key}` };
+}
+
+export function presenceLogSubject(label: keyof typeof PRESENCE_LOG_SUBJECTS): DesktopLabelReference {
+  return { id: PRESENCE_LOG_SUBJECTS[label] };
+}
+
+export function desktopLogValue(value: DesktopValue): DesktopLogValueReference {
+  if (typeof value === "boolean") return { id: value ? "ui.log.value.enabled" : "ui.log.value.disabled" };
+  if (isWindowSize(value)) return dimensionsMessage(value);
+  if (typeof value === "number") return {
+    id: "ui.log.value.display",
+    params: { identifier: value }
+  };
+
+  return { id: `ui.log.value.${value}` };
 }

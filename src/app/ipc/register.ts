@@ -13,7 +13,7 @@ import { translate } from "../../config/shared/messages/catalog";
 import { exactRecord } from "../../config/shared/validation";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import type { Message, ErrorId } from "../../config/shared/messages/types";
-import { DESKTOP_SETTINGS } from "../../config/settings/desktop";
+import { desktopLogSubject } from "../../config/settings/desktop-label";
 import type { Jobs } from "../../jobs/entry";
 import type { Storage } from "../../storage/entry";
 import type { Application } from "../startup/composition";
@@ -24,7 +24,26 @@ import type { Runtime } from "../../runtime/entry";
 import { createIconTransfer } from "./icon-transfer";
 
 const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
-const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({ appearance: "ui.appearance", appearanceApplied: "ui.appearance", applicationIcon: "ui.icon", iconPreview: "ui.icon.crop_preview", iconUpload: "ui.icon.pick_image", iconRead: "ui.icon.edit_gif", navigate: "ui.workspace", restart: "ui.restart", quit: "ui.quit", reportRendererOperation: "ui.settings", storageRoot: "ui.storage.location", relocateStorage: "ui.storage.relocate", clearCache: "ui.debug.cache", buildInfo: "ui.debug.info", copyBuildInfo: "ui.debug.copy", resetLocalData: "ui.debug.reset" });
+const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({
+  appearance: "ui.log.operation.appearance",
+  appearanceApplied: "ui.log.operation.appearance",
+  applicationIcon: "ui.log.operation.icon",
+  iconPreview: "ui.log.operation.iconPreview",
+  iconUpload: "ui.log.operation.iconUpload",
+  iconRead: "ui.log.operation.iconRead",
+
+  navigate: "ui.log.operation.navigate",
+  restart: "ui.log.operation.restart",
+  quit: "ui.log.value.quit",
+  reportRendererOperation: "ui.log.operation.report",
+
+  storageRoot: "ui.log.operation.storageRoot",
+  relocateStorage: "ui.log.operation.relocate",
+  clearCache: "ui.log.operation.cache",
+  buildInfo: "ui.log.operation.buildInfo",
+  copyBuildInfo: "ui.log.operation.copy",
+  resetLocalData: "ui.log.operation.reset"
+});
 
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
@@ -65,8 +84,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         return { version: CONTRACT_VERSION, ok: true, value: await handler(request.input) };
       } catch (error) {
         const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
-        const label = operation === "desktopSetting" && isRequest("desktopSetting", request) ? DESKTOP_SETTINGS[request.input.key].label : SETTING_OPERATION_LABELS[operation];
-        if (label) application.log({
+        const reason = { id: message.id };
+        const label = SETTING_OPERATION_LABELS[operation];
+
+        if (operation === "desktopSetting" && isRequest("desktopSetting", request)) application.log({
+          id: "log.desktop.change.failed",
+          params: { setting: desktopLogSubject(request.input.key), reason }
+        }, "error", undefined, "ipc");
+        else if (label) application.log({
           id: "log.settings.operation.failed",
           params: {
           operation: { id: label },

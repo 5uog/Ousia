@@ -9,8 +9,8 @@ import type diagnosticEn from "./data/diagnostic-en.json";
 export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
-type DesktopLabelReference = {
-  id: Exclude<Extract<MessageId, `ui.desktop.${string}` | "ui.show_taskbar" | "ui.show_dock" | "ui.keep_minimized_window">, "ui.desktop.dimensions" | "ui.desktop.display.identifier">
+export type DesktopLabelReference = {
+  id: Extract<MessageId, `ui.log.subject.${string}`>
 };
 type DimensionParameters = {
   width: number;
@@ -31,14 +31,23 @@ export type DesktopValueReference = {
 type ErrorReference = {
   id: Extract<MessageId, `error.${string}`>
 };
+export type DesktopLogValueReference = {
+  id: Exclude<Extract<MessageId, `ui.log.value.${string}`>, "ui.log.value.display">
+} | {
+  id: "ui.log.value.display";
+  params: DisplayIdentifierParameters
+} | Extract<DesktopValueReference, {
+  id: "ui.desktop.dimensions"
+}>;
+
 type OperationLabelReference = {
-  id: DesktopLabelReference["id"] | Extract<MessageId, "ui.appearance" | "ui.icon" | "ui.icon.crop_preview" | "ui.icon.pick_image" | "ui.icon.edit_gif" | "ui.workspace" | "ui.restart" | "ui.quit" | "ui.settings" | "ui.storage.location" | "ui.storage.relocate" | "ui.debug.cache" | "ui.debug.info" | "ui.debug.copy" | "ui.debug.reset">
+  id: Extract<MessageId, `ui.log.operation.${string}` | "ui.log.value.quit">
 };
-export type LocalizedParameter = OperationLabelReference | DesktopValueReference | ErrorReference;
+export type LocalizedParameter = DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference | ErrorReference;
 
 type DesktopSavedParameters = {
   setting: DesktopLabelReference;
-  value: DesktopValueReference
+  value: DesktopLogValueReference
 };
 
 type Parameters = {
@@ -55,11 +64,15 @@ type Parameters = {
   "log.desktop.applied": DesktopSavedParameters;
   "log.desktop.adjusted": {
     setting: DesktopLabelReference;
-    stored: DesktopValueReference;
-    effective: DesktopValueReference
+    stored: DesktopLogValueReference;
+    effective: DesktopLogValueReference
   };
   "log.desktop.deferred": DesktopSavedParameters;
   "log.desktop.failed": {
+    setting: DesktopLabelReference;
+    reason: ErrorReference
+  };
+  "log.desktop.change.failed": {
     setting: DesktopLabelReference;
     reason: ErrorReference
   };
@@ -68,6 +81,7 @@ type Parameters = {
     reason: ErrorReference
   };
   "ui.desktop.display.identifier": DisplayIdentifierParameters;
+  "ui.log.value.display": DisplayIdentifierParameters;
   "ui.desktop.dimensions": DimensionParameters;
   "ui.setting.effective": {
     value: string

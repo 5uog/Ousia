@@ -25,7 +25,8 @@ import { DEFAULT_LOG_LEVEL } from "../../config/event-stream/logging";
 import { DEFAULT_LOG_SOURCE } from "../../config/event-stream/entry";
 import type { Level } from "../../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
-import { DESKTOP_SETTINGS, defaultDesktopSettings } from "../../config/settings/desktop";
+import { defaultDesktopSettings } from "../../config/settings/desktop";
+import { desktopLogSubject } from "../../config/settings/desktop-label";
 import type { DesktopSettingChange } from "../../config/settings/desktop";
 import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettings } from "./desktop-settings";
@@ -88,7 +89,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   desktopSettings?.setFailureReporter((key, error) => append({
     id: "log.desktop.failed",
     params: {
-      setting: { id: DESKTOP_SETTINGS[key].label },
+      setting: desktopLogSubject(key),
       reason: { id: error }
     }
   }, "warning"));

@@ -51,8 +51,29 @@ const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 const { ApplicationFailure } = load(join(root, "src/config/shared/messages/failure.js"));
 const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
+const { LANGUAGES } = load(join(root, "src/config/settings/appearance.js"));
+const diagnosticCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/shared/messages/data/diagnostic-${language}.json`))]));
+const uiCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/ui/data/ui-${language}.json`))]));
+const forbiddenLogSyntax = /[{}"「」『』“”：:]|\b(?:true|false|revision|next-startup|defaultSize|alwaysOnTop)\b|版/u;
+
+function assertNaturalLog(message) {
+  for (const language of LANGUAGES) {
+    const text = translate(language, message);
+    assert.notEqual(text, uiCatalogs[language]["ui.unknown"]);
+    assert.doesNotMatch(text, forbiddenLogSyntax);
+  }
+}
+
+function assertFixedLog(message, expectedId) {
+  assert.equal(message.id, expectedId);
+  assert.equal(message.params, undefined);
+  for (const language of LANGUAGES) assert.equal(translate(language, message), diagnosticCatalogs[language][expectedId]);
+
+  assertNaturalLog(message);
+}
+
 const { createEventStream } = load(join(root, "src/event-stream/stream.js"));
-const { desktopValueMessage } = load(join(root, "src/config/settings/desktop-label.js"));
+const { desktopLogSubject, desktopLogValue, desktopValueMessage } = load(join(root, "src/config/settings/desktop-label.js"));
 
 const composition = join(root, "src/app/startup/composition.js");
 const compositionRequire = createRequire(composition);
@@ -100,7 +121,7 @@ test("canonical hierarchy and navigation validation", () => {
       version: CONTRACT_VERSION,
       input: { page: "settings", category: category.id }
     }));
-    for (const language of ["en", "ja"]) {
+    for (const language of LANGUAGES) {
       assert.notEqual(translate(language, { id: category.label }), translate(language, { id: "ui.unknown" }));
       for (const section of category.sections) assert.notEqual(translate(language, { id: section.label }), translate(language, { id: "ui.unknown" }));
     }
@@ -205,17 +226,13 @@ test("appearance projection acknowledges only the current committed revision", (
   });
   assert.deepEqual(application.confirmAppearance(initial.appearanceRevision), changed);
   const confirmed = application.confirmAppearance(changed.appearanceRevision);
-  assert.equal(confirmed.logs.at(-1).message.id, "log.appearance.theme.applied.light");
-  assert.equal(translate("ja", confirmed.logs.at(-1).message), "ライトテーマが適用されたことを確認しました。");
-  assert.equal(translate("en", confirmed.logs.at(-1).message), "Confirmed that the light theme is applied.");
+  assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.applied.light");
   const japanese = application.setAppearance({
     expectedRevision: confirmed.appearanceRevision,
     value: { ...confirmed.appearance, language: "ja" }
   });
   const projected = application.confirmAppearance(japanese.appearanceRevision);
-  assert.equal(translate("ja", projected.logs.at(-1).message), "表示言語が日本語であることを確認しました。");
-  assert.equal(translate("en", projected.logs.at(-1).message), "Confirmed that the interface language is Japanese.");
-  assert.equal(projected.logs.at(-1).message.params, undefined);
+  assertFixedLog(projected.logs.at(-1).message, "log.appearance.language.applied.ja");
   assert.deepEqual(application.confirmAppearance(japanese.appearanceRevision), projected);
   assert.equal(isRequest("appearanceApplied", { version: CONTRACT_VERSION, input: changed.appearanceRevision }), true);
   assert.equal(isRequest("appearanceApplied", {
@@ -228,17 +245,16 @@ test("icon selection and editing logs describe saved states without exposing rev
   const application = createApplication(fixtureVersion);
   const staticImage = { action: /** @type {const} */ ("save"), pngDataUrl: "", animation: null };
   const still = application.setApplicationIcon(staticImage).logs.at(-1).message;
-  assert.equal(translate("ja", still), "編集した静止画像をカスタムアイコンとして保存しました。");
-  assert.equal(translate("en", still), "Saved the edited static image as the custom icon.");
+  assertFixedLog(still, "log.app.icon.edit.saved.static");
   const repeated = application.setApplicationIcon(staticImage).logs.at(-1);
   assert.equal(repeated.count, 2);
   assert.equal(repeated.message.params, undefined);
 
   const selected = application.setApplicationIcon({ action: "select", selection: "default" });
-  assert.equal(translate("ja", selected.logs.at(-1).message), "既定のアプリケーションアイコンを選択して保存しました。");
+  assertFixedLog(selected.logs.at(-1).message, "log.app.icon.selection.saved.default");
   assert.deepEqual(application.setApplicationIcon({ action: "select", selection: "default" }), selected);
   const custom = application.setApplicationIcon({ action: "select", selection: "custom" });
-  assert.equal(translate("en", custom.logs.at(-1).message), "Selected and saved the custom application icon.");
+  assertFixedLog(custom.logs.at(-1).message, "log.app.icon.selection.saved.custom");
 
   for (const playSidebar of [true, false]) {
     const command = {
@@ -246,9 +262,7 @@ test("icon selection and editing logs describe saved states without exposing rev
       animation: { playSidebar }
     };
     const message = application.setApplicationIcon(/** @type {never} */ (command)).logs.at(-1).message;
-    assert.equal(message.id, `log.app.icon.edit.saved.gif.sidebar.${playSidebar ? "enabled" : "disabled"}`);
-    assert.equal(message.params, undefined);
-    for (const language of ["ja", "en"]) assert.doesNotMatch(translate(language, message), /[{}":]|\b(?:true|false|revision)\b|版/u);
+    assertFixedLog(message, `log.app.icon.edit.saved.gif.sidebar.${playSidebar ? "enabled" : "disabled"}`);
   }
 });
 
@@ -998,13 +1012,15 @@ test("desktop logs localize setting values and preserve consecutive event aggreg
         preferences.recordEffective(key, value, undefined, updated.desktopSettings[key].record.revision);
         const applied = application.desktopChanged().logs.at(-1);
         assert.equal(applied.message.id, "log.desktop.applied");
-        for (const language of ["ja", "en"]) {
-          const label = translate(language, { id: DESKTOP_SETTINGS[key].label });
-          const renderedValue = translate(language, desktopValueMessage(value));
+        for (const language of LANGUAGES) {
+          const label = translate(language, desktopLogSubject(key));
+          const renderedValue = translate(language, desktopLogValue(value));
           for (const entry of [saved, applied]) {
             const text = translate(language, entry.message);
             assert.ok(text.includes(label) && text.includes(renderedValue));
-            assert.doesNotMatch(text, /[{}"：:]|\b(?:true|false|revision|next-startup|defaultSize|alwaysOnTop)\b|版/u);
+            assert.doesNotMatch(text, forbiddenLogSyntax);
+            assert.notEqual(label, uiCatalogs[language]["ui.unknown"]);
+            assert.notEqual(renderedValue, uiCatalogs[language]["ui.unknown"]);
             assert.equal(Object.hasOwn(entry.message.params, "revision"), false);
           }
         }
@@ -1014,23 +1030,28 @@ test("desktop logs localize setting values and preserve consecutive event aggreg
     preferences.recordEffective("defaultSize", fitted);
     const adjusted = application.desktopChanged().logs.at(-1).message;
     assert.equal(adjusted.id, "log.desktop.adjusted");
-    assert.equal(translate("ja", adjusted), "「既定のウィンドウサイズ」は保存値の1480 × 1200 DIPに対し、実際には1201 × 960 DIPで適用されました。");
-    assert.equal(translate("en", adjusted), "The Default window size setting was saved as 1480 × 1200 DIP and applied as 1201 × 960 DIP.");
-    assert.equal(translate("ja", desktopValueMessage("previous")), "前回使用したディスプレイ");
-    assert.equal(translate("en", desktopValueMessage("previous")), "Last-used display");
+    assert.deepEqual(adjusted.params, { setting: desktopLogSubject("defaultSize"), stored: desktopLogValue(size), effective: desktopLogValue(fitted) });
+    for (const language of LANGUAGES) {
+      const text = translate(language, adjusted);
+      assert.ok(text.includes(translate(language, desktopLogSubject("defaultSize"))));
+      assert.ok(text.includes(translate(language, desktopLogValue(size))));
+      assert.ok(text.includes(translate(language, desktopLogValue(fitted))));
+      assert.equal(translate(language, desktopValueMessage("previous")), uiCatalogs[language]["ui.desktop.display.previous"]);
+    }
+    assertNaturalLog(adjusted);
 
     const stream = createEventStream();
     const first = stream.append(adjusted);
     const equivalent = {
       id: adjusted.id,
       params: {
-      effective: {
-      params: { height: fitted.height, width: fitted.width },
-      id: "ui.desktop.dimensions"
-    },
-      stored: adjusted.params.stored,
-      setting: adjusted.params.setting
-    }
+        effective: {
+          params: { height: fitted.height, width: fitted.width },
+          id: "ui.desktop.dimensions"
+        },
+        stored: adjusted.params.stored,
+        setting: adjusted.params.setting
+      }
     };
     const repeated = stream.append(equivalent);
     assert.equal(repeated.id, first.id);
@@ -1038,7 +1059,7 @@ test("desktop logs localize setting values and preserve consecutive event aggreg
     assert.equal(stream.read().logs.length, 1);
     stream.append({
       ...adjusted,
-      params: { ...adjusted.params, effective: desktopValueMessage(size) }
+      params: { ...adjusted.params, effective: desktopLogValue(size) }
     });
     assert.equal(stream.read().logs.length, 2);
   } finally {
@@ -1056,6 +1077,7 @@ test("desktop application failures enter the application event stream without a 
     const initialFailure = initial.logs.at(-1).message;
     assert.equal(initialFailure.id, "log.desktop.failed");
     assert.equal(initialFailure.params.reason.id, "error.desktop.unsupported");
+    assertNaturalLog(initialFailure);
     assert.equal(initial.unread, 1);
     preferences.connect("login", () => {
       throw new ApplicationFailure({ id: "error.desktop.unsupported" });
@@ -1065,11 +1087,9 @@ test("desktop application failures enter the application event stream without a 
     const changedFailure = changed.logs.at(-1).message;
     assert.equal(changedFailure.id, "log.desktop.failed");
     assert.equal(changedFailure.params.reason.id, "error.desktop.unsupported");
+    assertNaturalLog(changedFailure);
     assert.equal(changed.logs.at(-2).message.id, "log.desktop.saved.immediate");
-    assert.deepEqual(changed.logs.at(-2).message.params, {
-      setting: { id: DESKTOP_SETTINGS.login.label },
-      value: { id: "ui.enabled" }
-    });
+    assert.deepEqual(changed.logs.at(-2).message.params, { setting: desktopLogSubject("login"), value: desktopLogValue(true) });
     assert.ok(changed.unread >= 1);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "error.app.icon.decode_failed" }), true);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "arbitrary" }), false);
