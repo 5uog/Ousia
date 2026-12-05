@@ -7,20 +7,18 @@ import { useEffect, useState } from "react";
 import { buildInfoRows } from "../../config/app/build-info";
 import type { BuildInfo } from "../../config/app/build-info";
 import { desktop, reportClientFailure } from "../client/transport";
-import { UI_TARGETS } from "../../config/ui/navigation";
 import type { Message } from "../../config/shared/messages/types";
 
 type Props = {
   text: (message: Message) => string;
   busy: boolean;
-  restart: () => void;
   debugOutline: boolean;
   debugGrid: boolean;
   toggleOutline: () => void;
   toggleGrid: () => void
 };
 
-export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
+export function DebugSettings({ text, busy, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
   const [working, setWorking] = useState(false);
   const [info, setInfo] = useState<BuildInfo | null>(null);
   const [infoLoading, setInfoLoading] = useState(true);
@@ -85,7 +83,6 @@ export function DebugSettings({ text, busy, restart, debugOutline, debugGrid, to
     <div className="settings-section-title"><h3>{text({ id: "ui.debug" })}</h3></div>
     <div className="debug-settings-body">
       <div className="debug-settings-actions">
-        <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={disabled} onClick={restart}>{text({ id: "ui.restart" })}</button>
         <button className="quiet-button" type="button" disabled={disabled} onClick={() => void resetLocalData()}>{text({ id: "ui.debug.reset" })}</button>
         <button className="quiet-button" type="button" disabled={disabled} onClick={() => void clearCache()}>{text({ id: "ui.debug.cache" })}</button>
       </div>

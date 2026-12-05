@@ -14,6 +14,7 @@ import type { ApplicationIconState, IconCommand } from "../../config/settings/ap
 import type { IconAsset } from "../client/icons/preview";
 import { ContextualHelp } from "../components/contextual-help";
 import { ApplicationIcon } from "../components/icons/editor";
+import { SettingsSection } from "../components/settings-section";
 import { DebugSettings } from "../components/debug-settings";
 
 type Props = {
@@ -92,19 +93,24 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
 
   return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
+      <SettingsSection category="general" section="language" text={text}>
+        <label className="field">
+          <span>{text({ id: "ui.language" })}</span>
+          <select id={UI_TARGETS.language} value={appearance.language} disabled={busy} onChange={(event) => {
+            const language = LANGUAGES.find((value) => value === event.target.value);
+            if (language) change({ ...appearance, language });
+          }}>
+            {LANGUAGES.map((language) => (<option key={language} value={language}>{text({ id: `ui.language.${language}` })}</option>))}
+          </select>
+        </label>
+      </SettingsSection>
+      <SettingsSection category="general" section="exit" text={text}>
+        <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button>
+      </SettingsSection>
       <section className="settings-section">
         <div className="settings-section-title"><h3>{text({ id: "ui.appearance" })}</h3></div>
         <div className="appearance-fields">
           <div className="appearance-general">
-            <label className="field">
-              <span>{text({ id: "ui.language" })}</span>
-              <select id={UI_TARGETS.language} value={appearance.language} disabled={busy} onChange={(event) => {
-                const language = LANGUAGES.find((value) => value === event.target.value);
-                if (language) change({ ...appearance, language });
-              }}>
-                {LANGUAGES.map((language) => (<option key={language} value={language}>{text({ id: `ui.language.${language}` })}</option>))}
-              </select>
-            </label>
             <label className="field">
               <span>{text({ id: "ui.theme" })}</span>
               <select id={UI_TARGETS.theme} value={appearance.theme} disabled={busy} onChange={(event) => {
@@ -153,7 +159,7 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
       </section>
       <ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />
       <StorageSettings text={text} busy={busy} />
-      <DebugSettings text={text} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />
+      <DebugSettings text={text} busy={busy} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />
     </div>
   </section>);
 }
