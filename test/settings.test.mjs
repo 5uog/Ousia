@@ -76,6 +76,7 @@ function assertFixedLog(message, expectedId) {
 }
 
 const { createEventStream } = load(join(root, "src/event-stream/stream.js"));
+const { DIAGNOSTIC_LIMIT } = load(join(root, "src/config/event-stream/logging.js"));
 const { desktopLogSubject, desktopLogValue, desktopValueMessage } = load(join(root, "src/config/settings/desktop-label.js"));
 
 const composition = join(root, "src/app/startup/composition.js");
@@ -1142,6 +1143,67 @@ function fixtureException() {
   }
 }
 
+test(messages.logText("test.settings.diagnostic-aggregation"), () => {
+  const message = {
+    id: "log.settings.operation.failed",
+    params: {
+      operation: { id: "ui.log.operation.appearance" }
+    }
+  };
+  const repeatCount = 6;
+
+  for (const language of LANGUAGES) {
+    const reason = translate(language, { id: "error.desktop.recovery" });
+    const alternative = translate(language, { id: "error.settings.conflict" });
+    const stream = createEventStream();
+    const first = stream.append(message, "error", reason, "ipc");
+
+    for (let index = 1; index < repeatCount; index += 1) stream.append(message, "error", reason, "ipc");
+
+    const repeated = stream.read().logs.at(-1);
+    assert.equal(repeated.id, first.id);
+    assert.equal(repeated.count, repeatCount);
+    assert.equal(repeated.revision, repeatCount);
+    assert.equal(stream.read().logRevision, repeatCount);
+    assert.equal(stream.read().logs.length, 1);
+    assert.equal(repeated.diagnostic, reason);
+    assert.deepEqual(repeated.diagnosticParts, [
+      { text: reason, level: "error" }
+    ]);
+
+    stream.append(message, "warning", alternative, "ipc");
+    stream.append(message, "error", alternative, "ipc");
+    const combined = stream.append(message, "error", reason, "ipc");
+    assert.equal(combined.id, first.id);
+    assert.equal(combined.count, repeatCount + 3);
+    assert.equal(combined.diagnostic, `${reason}\n${alternative}`);
+    assert.deepEqual(combined.diagnosticParts, [
+      { text: reason, level: "error" },
+      { text: `\n${alternative}`, level: "error" }
+    ]);
+    assert.deepEqual(first.diagnosticParts, [
+      { text: reason, level: "error" }
+    ]);
+
+    const chunks = createEventStream();
+    chunks.append(message, "warning", { chunk: reason }, "ipc");
+    chunks.append(message, "warning", { chunk: reason }, "ipc");
+    const withDiscrete = chunks.append(message, "error", reason, "ipc");
+    assert.equal(withDiscrete.diagnostic, `${reason}${reason}\n${reason}`);
+    assert.equal(withDiscrete.diagnosticParts.length, 3);
+    assert.equal(chunks.append(message, "error", reason, "ipc").diagnostic, withDiscrete.diagnostic);
+
+    const bounded = createEventStream();
+    const oversized = reason.repeat(Math.ceil(DIAGNOSTIC_LIMIT / reason.length) + 1);
+    const clipped = bounded.append(message, "error", oversized, "ipc");
+    assert.equal(clipped.diagnostic.length, DIAGNOSTIC_LIMIT);
+    assert.equal(bounded.append(message, "error", oversized, "ipc").diagnostic, clipped.diagnostic);
+    const afterClipping = bounded.append(message, "error", alternative, "ipc");
+    assert.equal(afterClipping.diagnostic, `\n${alternative}`);
+    assert.equal(bounded.append(message, "error", alternative, "ipc").diagnostic, afterClipping.diagnostic);
+  }
+});
+
 test(messages.logText("test.settings.failure-details"), async () => {
   for (const language of LANGUAGES) {
     const database = openDatabase(MEMORY_DATABASE);
@@ -1229,7 +1291,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   const trusted = { sender: webContents, senderFrame: frame };
   const invoke = (operation, input, event = trusted, version = CONTRACT_VERSION) => handlers.get(IPC[operation])(event, { version, input });
   const preferences = createDesktopSettings(createSettings(database));
-  const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
+  const application = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, showTaskbar: true }, undefined, undefined, undefined, preferences);
   const language = DEFAULT_APPEARANCE.language;
   const readFailure = { id: "error.desktop.recovery" };
   preferences.setGuard(() => {
@@ -1258,6 +1320,28 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.deepEqual(settingFailure.message.params, { setting: desktopLogSubject("tray") });
     assert.equal(settingFailure.diagnostic, translate(language, refused.error));
     assert.equal(settingFailure.level, "error");
+
+    const beforeAppearance = application.snapshot();
+    const appearanceChange = {
+      expectedRevision: beforeAppearance.appearanceRevision,
+      value: { ...beforeAppearance.appearance, showTaskbar: false }
+    };
+    const firstRejection = await invoke("appearance", appearanceChange);
+    const firstLog = application.snapshot().logs.at(-1);
+    const secondRejection = await invoke("appearance", appearanceChange);
+    const afterAppearance = application.snapshot();
+    const aggregated = afterAppearance.logs.at(-1);
+
+    assert.equal(firstRejection.ok, false);
+    assert.equal(firstRejection.error.id, readFailure.id);
+    assert.deepEqual(secondRejection, firstRejection);
+    assert.equal(aggregated.id, firstLog.id);
+    assert.equal(aggregated.count, firstLog.count + 1);
+    assert.equal(aggregated.diagnostic, translate(language, readFailure));
+    assert.deepEqual(aggregated.diagnosticParts, firstLog.diagnosticParts);
+    assert.equal(afterAppearance.logs.length, beforeAppearance.logs.length + 1);
+    assert.equal(afterAppearance.unread, beforeAppearance.unread + 1);
+    assert.equal(afterAppearance.appearance.showTaskbar, true);
 
     const storageResult = await invoke("storageRoot", null);
     assert.equal(storageResult.ok, false);

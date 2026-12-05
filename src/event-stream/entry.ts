@@ -9,6 +9,15 @@ import { DIAGNOSTIC_LIMIT, highestLevel } from "../config/event-stream/logging";
 import type { Level } from "../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
 
+type DiagnosticRecord = DiagnosticPart & Readonly<{
+  separator?: string
+}>;
+
+type StreamEntry = Readonly<{
+  entry: LogEntry;
+  records: readonly DiagnosticRecord[]
+}>;
+
 function parameterIdentity(message: Message<LogId | ErrorId>): string {
   return JSON.stringify(message.params ?? {}, (_key, value: unknown) => {
     if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
@@ -19,30 +28,48 @@ function parameterIdentity(message: Message<LogId | ErrorId>): string {
 
 function matchesEntry(entry: LogEntry, message: Message<LogId | ErrorId>, level: Level, source: LogSource, diagnostic: LogDiagnostic | undefined): boolean {
   const hasDetail = diagnostic !== undefined;
-  return (entry.message.id === message.id && entry.source === source && (entry.diagnostic !== undefined) === hasDetail && (hasDetail || entry.level === level) && parameterIdentity(entry.message) === parameterIdentity(message));
+  return entry.message.id === message.id && entry.source === source && (entry.diagnostic !== undefined) === hasDetail && (hasDetail || entry.level === level) && parameterIdentity(entry.message) === parameterIdentity(message);
 }
 
-function diagnosticPart(previous: string | undefined, diagnostic: LogDiagnostic, level: Level): DiagnosticPart {
-  if (typeof diagnostic !== "string") return { text: diagnostic.chunk, level };
+function retainDiagnostics(previous: StreamEntry | undefined, diagnostic: LogDiagnostic, level: Level): DiagnosticRecord[] {
+  const records = [...(previous?.records ?? [])];
 
-  const separator = previous && !previous.endsWith("\n") && !diagnostic.startsWith("\n") ? "\n" : "";
-  return { text: separator + diagnostic, level };
-}
+  if (typeof diagnostic === "string") {
+    const index = records.findIndex((record) => record.separator !== undefined && record.text === record.separator + diagnostic);
+    const existing = records[index];
 
-export function updateEntry(previous: LogEntry | undefined, message: Message<LogId | ErrorId>, level: Level, revision: number, diagnostic: LogDiagnostic | undefined, source: LogSource): LogEntry {
-  const timestamp = Date.now();
-  const matched = previous && matchesEntry(previous, message, level, source, diagnostic) ? previous : undefined;
-  const part = diagnostic === undefined ? undefined : diagnosticPart(matched?.diagnostic, diagnostic, level);
-  const parts = part ? [...(matched?.diagnosticParts ?? []), part] : [];
-  let length = parts.reduce((total, item) => total + item.text.length, 0);
+    if (existing) {
+      records[index] = { ...existing, level: highestLevel(existing.level, level) };
+      return records;
+    }
 
-  while (length > DIAGNOSTIC_LIMIT && parts.length > 1) {
-    const removed = parts.shift();
+    const detail = previous?.entry.diagnostic;
+    const separator = detail && !detail.endsWith("\n") && !diagnostic.startsWith("\n") ? "\n" : "";
+    records.push({ text: separator + diagnostic, level, separator });
+  } else records.push({ text: diagnostic.chunk, level });
+
+  let length = records.reduce((total, record) => total + record.text.length, 0);
+
+  while (length > DIAGNOSTIC_LIMIT && records.length > 1) {
+    const removed = records.shift();
     if (removed) length -= removed.text.length;
   }
 
-  const first = parts[0];
-  if (length > DIAGNOSTIC_LIMIT && first) parts[0] = { ...first, text: first.text.slice(-DIAGNOSTIC_LIMIT) };
+  const first = records[0];
+  if (length > DIAGNOSTIC_LIMIT && first) records[0] = { text: first.text.slice(-DIAGNOSTIC_LIMIT), level: first.level };
 
-  return { id: matched?.id ?? randomUUID(), message, level: matched ? highestLevel(matched.level, level) : level, source, timestamp, revision, count: (matched?.count ?? 0) + 1, ...(part === undefined ? {} : { diagnostic: parts.map(({ text }) => text).join(""), diagnosticParts: parts }) };
+  return records;
+}
+
+export function updateEntry(previous: StreamEntry | undefined, message: Message<LogId | ErrorId>, level: Level, revision: number, diagnostic: LogDiagnostic | undefined, source: LogSource): StreamEntry {
+  const timestamp = Date.now();
+  const matched = previous && matchesEntry(previous.entry, message, level, source, diagnostic) ? previous : undefined;
+  const records = diagnostic === undefined ? [] : retainDiagnostics(matched, diagnostic, level);
+  const diagnosticParts = records.map(({ text, level }) => ({ text, level }));
+  const entry = matched?.entry;
+
+  return {
+    records,
+    entry: { id: entry?.id ?? randomUUID(), message, level: entry ? highestLevel(entry.level, level) : level, source, timestamp, revision, count: (entry?.count ?? 0) + 1, ...(diagnostic === undefined ? {} : { diagnostic: diagnosticParts.map(({ text }) => text).join(""), diagnosticParts }) }
+  };
 }
