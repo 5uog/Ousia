@@ -22,7 +22,7 @@ export function createLoginRegistration() {
   const linuxEntry = linux ? createLinuxLogin(app.getPath("home"), process.env[LOGIN_ENTRY.configEnvironment], executable, process.env[LOGIN_ENTRY.configDirectoriesEnvironment]) : null;
 
   function available() {
-    return app.isPackaged && (windows || mac || linux) && isAbsolute(executable) && existsSync(executable) && !/[\r\n\u0000]/u.test(executable);
+    return app.isPackaged && (windows || mac || linux) && isAbsolute(executable) && existsSync(executable) && !/[\r\n]/u.test(executable) && !executable.includes("\0");
   }
 
   function read(): boolean | null {
