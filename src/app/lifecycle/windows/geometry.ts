@@ -26,7 +26,8 @@ export function createWindowGeometry(settings: Settings, preferences: DesktopSet
   function initialOptions() {
     const position = positionAvailable && preferences.get("rememberPosition") ? remembered.position : null;
     const display = position ? screen.getDisplayNearestPoint(position) : screen.getPrimaryDisplay();
-    const { x, y, ...size } = fitWindowGeometry(display.workArea, WINDOW, position);
+    const dimensions = preferences.get("rememberSize") ? remembered.size ?? WINDOW : WINDOW;
+    const { x, y, ...size } = fitWindowGeometry(display.workArea, dimensions, position);
     return positionAvailable ? { ...size, x, y } : size;
   }
 
@@ -35,13 +36,19 @@ export function createWindowGeometry(settings: Settings, preferences: DesktopSet
     const bounds = window.getNormalBounds();
     const effective = !remember || (positionAvailable && (!("x" in requested) || (bounds.x === requested.x && bounds.y === requested.y)));
     preferences.recordEffective("rememberPosition", remember && effective, effective ? undefined : positionAvailable ? "error.desktop.apply" : "error.desktop.unsupported");
+    const rememberSize = preferences.get("rememberSize");
+    const sizeApplied = !rememberSize || (bounds.width === requested.width && bounds.height === requested.height);
+    preferences.recordEffective("rememberSize", rememberSize && sizeApplied, sizeApplied ? undefined : "error.desktop.apply");
   }
 
   function save(window: BrowserWindow) {
     if (settings.read(SETTING_KEYS.resetPending) === true) return;
 
-    const { x, y } = window.getNormalBounds();
-    remembered = { position: preferences.get("rememberPosition") ? positionAvailable ? { x, y } : remembered.position : null };
+    const { x, y, width, height } = window.getNormalBounds();
+    remembered = {
+      position: preferences.get("rememberPosition") ? positionAvailable ? { x, y } : remembered.position : null,
+      size: preferences.get("rememberSize") ? { width, height } : null
+    };
     settings.writeTyped(WINDOW_GEOMETRY, remembered);
   }
 

@@ -12,6 +12,7 @@ import { INITIAL_SETTING_REVISION } from "./definition";
 const DESKTOP_SETTING_VERSION = 1;
 
 export interface DesktopValues {
+  rememberSize: boolean;
   rememberPosition: boolean;
   startupFocus: boolean;
   alwaysOnTop: boolean;
@@ -46,6 +47,7 @@ function definition<T>(key: string, defaultValue: T, validate: (value: unknown) 
 }
 
 export const DESKTOP_SETTINGS: DesktopDefinitions = {
+  rememberSize: definition(SETTING_KEYS.rememberSize, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberSize", "ui.desktop.rememberSize.help"),
   rememberPosition: definition(SETTING_KEYS.rememberPosition, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberPosition", "ui.desktop.rememberPosition.help"),
   startupFocus: definition(SETTING_KEYS.startupFocus, true, isBoolean, { category: "window", section: "display" }, "next-startup", "ui.desktop.startupFocus", "ui.desktop.startupFocus.help"),
   alwaysOnTop: definition(SETTING_KEYS.alwaysOnTop, false, isBoolean, { category: "window", section: "display" }, "immediate", "ui.desktop.alwaysOnTop", "ui.desktop.alwaysOnTop.help"),

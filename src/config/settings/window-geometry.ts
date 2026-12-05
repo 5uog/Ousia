@@ -12,7 +12,8 @@ export type WindowPosition = Readonly<{ x: number; y: number }>;
 export type WindowSize = Readonly<{ width: number; height: number }>;
 export type WindowRectangle = WindowPosition & WindowSize;
 export type WindowGeometry = Readonly<{
-  position: WindowPosition | null
+  position: WindowPosition | null;
+  size: WindowSize | null
 }>;
 
 export function isWindowPosition(value: unknown): value is WindowPosition {
@@ -24,14 +25,17 @@ export function isWindowSize(value: unknown): value is WindowSize {
 }
 
 function isWindowGeometry(value: unknown): value is WindowGeometry {
-  return exactRecord(value, ["position"]) && (value.position === null || isWindowPosition(value.position));
+  return exactRecord(value, ["position", "size"]) && (value.position === null || isWindowPosition(value.position)) && (value.size === null || isWindowSize(value.size));
 }
 
 export const WINDOW_GEOMETRY: SettingCodec<WindowGeometry> = Object.freeze({
   key: SETTING_KEYS.windowGeometry,
-  defaultValue: { position: null },
+  defaultValue: { position: null, size: null },
   validate: isWindowGeometry,
-  restore: (value) => isWindowGeometry(value) ? { ok: true, value } : { ok: false }
+  restore: (value) => {
+    const restored = exactRecord(value, ["position"]) ? { ...value, size: null } : value;
+    return isWindowGeometry(restored) ? { ok: true, value: restored } : { ok: false };
+  }
 });
 
 export function fitWindowGeometry(area: WindowRectangle, size: WindowSize, position: WindowPosition | null) {

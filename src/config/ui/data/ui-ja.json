@@ -223,5 +223,7 @@
   "ui.desktop.startupFocus": "起動時のフォーカス取得",
   "ui.desktop.startupFocus.help": "起動完了時に入力フォーカスを要求します。明示的な再表示では本設定にかかわらずフォーカスを要求します。",
   "ui.desktop.rememberPosition": "ウィンドウ位置の記憶",
-  "ui.desktop.rememberPosition.help": "通常状態の座標をDIP単位で復元します。位置の指定可否は表示サーバーに依存します。"
+  "ui.desktop.rememberPosition.help": "通常状態の座標をDIP単位で復元します。位置の指定可否は表示サーバーに依存します。",
+  "ui.desktop.rememberSize": "ウィンドウサイズの記憶",
+  "ui.desktop.rememberSize.help": "最大化または全画面で終了した場合も通常状態の幅と高さを復元します。"
 }
