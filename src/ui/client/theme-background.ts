@@ -10,7 +10,8 @@ import type { ThemeBackground, ThemeBackgroundEdit, BackgroundMode, BackgroundIm
 import { decodeGifFrame, openGif } from "./icons/gif";
 import { closeImageSource, loadImageSource } from "./image-source";
 import type { ImageSourceFailure } from "./image-source";
-import { readBinaryChunks, sendBinary } from "./binary-transfer";
+import { readBinaryChunks } from "./binary-read";
+import { sendBinary } from "./binary-transfer";
 import { desktop } from "./transport";
 
 export type BackgroundPreview = Readonly<{
@@ -135,7 +136,10 @@ export function useThemeBackground(id: ThemeBackground): BackgroundProjection | 
     void desktop.readThemeBackground().then(async (result) => {
       if (!active || !result.ok || result.value?.id !== id) return;
 
-      const chunks = await readBinaryChunks(result.value.byteLength, (offset) => desktop.readThemeBackgroundChunk({ id, offset }), () => active);
+      const chunks = await readBinaryChunks(result.value.byteLength, async (offset) => {
+        const chunk = await desktop.readThemeBackgroundChunk({ id, offset });
+        return chunk.ok ? chunk.value : null;
+      }, () => active);
       if (!chunks || !active) return;
 
       const bytes = await new Blob(chunks).arrayBuffer();

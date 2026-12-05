@@ -66,7 +66,7 @@
   "test.settings.linux-login": ["Linux login registration reconciles owned executable paths and respects disabled entries"],
   "test.settings.startup-state": ["startup state waits for native fullscreen completion and handles destruction"],
   "test.settings.windows-login": ["Windows login registration verifies a quoted executable path and preserves operating-system approval"],
-  "test.settings.splash-placement": ["startup splash follows resolved display geometry and real window placement"],
+  "test.settings.splash-placement": ["startup splash follows resolved display geometry and verifies segmented GIF retrieval"],
   "test.settings.tray": ["tray controller disposes subscriptions and supports recreation and localized menus"],
   "test.settings.normal-bounds": ["normal bounds are persisted independently of maximized bounds"],
   "test.settings.default-size": ["explicit window dimensions resize immediately and remembered manual dimensions take precedence at restart"],

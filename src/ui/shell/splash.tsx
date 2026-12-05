@@ -9,8 +9,9 @@ import { ROOT_ID } from "../../config/ui/document";
 import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
 import type { SplashApi, SplashLogo } from "../../config/ipc/contract";
 import { SPLASH } from "../../config/app/window";
-import { GIF_MIME, GIF_TRANSFER_CHUNK_BYTES, ICON_CROP } from "../../config/settings/application-icon";
+import { GIF_MIME, ICON_CROP } from "../../config/settings/application-icon";
 import { cropGeometry } from "../../config/settings/icon-crop";
+import { readBinaryChunks } from "../client/binary-read";
 
 declare global {
   interface Window {
@@ -39,16 +40,8 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
   let url: string | undefined;
 
   try {
-    if (!Number.isSafeInteger(animation.byteLength) || animation.byteLength <= 0 || animation.byteLength > ICON_CROP.maxSourceBytes) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
-
-    const chunks: ArrayBuffer[] = [];
-
-    for (let offset = 0; offset < animation.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
-      const chunk = await splash.read(offset);
-      if (chunk.byteLength !== Math.min(GIF_TRANSFER_CHUNK_BYTES, animation.byteLength - offset)) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
-
-      chunks.push(chunk);
-    }
+    const chunks = await readBinaryChunks(animation.byteLength, (offset) => splash.read(offset));
+    if (!chunks) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
     const source = URL.createObjectURL(new Blob(chunks, { type: GIF_MIME }));
     url = source;

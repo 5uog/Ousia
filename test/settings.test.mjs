@@ -678,9 +678,16 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       electron: { screen },
       "./platform": platform
     });
+    const handlers = new Map();
+    /** @type {() => import("../src/config/ipc/contract.js").SplashPresentation | Promise<import("../src/config/ipc/contract.js").SplashPresentation>} */
+    let inspectSplash = () => SPLASH_PRESENTATION.static;
     const ipcMain = Object.assign(new EventEmitter(), {
-      handle() {},
-      removeHandler() {}
+      handle(channel, handler) {
+        handlers.set(channel, handler);
+      },
+      removeHandler(channel) {
+        handlers.delete(channel);
+      }
     });
 
     class SplashWindow extends EventEmitter {
@@ -708,7 +715,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       show() {}
       async loadFile() {
         this.emit("ready-to-show");
-        ipcMain.emit(SPLASH_IPC.ready, {}, SPLASH_PRESENTATION.static);
+        ipcMain.emit(SPLASH_IPC.ready, {}, await inspectSplash());
       }
     }
 
@@ -779,6 +786,52 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     assert.equal(Object.hasOwn(unmanaged.window.options, "y"), false);
     positionSplash(unmanaged.window, secondary.workArea);
     assert.equal(unmanaged.window.moves, 0);
+    assert.equal(handlers.size, 0);
+
+    const { inspectGif } = load(join(root, "src/config/settings/gif.js"));
+    const { INITIAL_CROP } = load(join(root, "src/config/settings/icon-crop.js"));
+    const readModule = "src/ui/client/binary-read.ts";
+    const readPath = join(root, readModule.replace(/\.ts$/u, ".js"));
+    mkdirSync(dirname(readPath), { recursive: true });
+    writeFileSync(readPath, ts.transpileModule(readFileSync(requirePath(readModule), "utf8"), { compilerOptions }).outputText);
+    const { readBinaryChunks } = load(readPath);
+
+    for (const data of [backgroundGifBytes(), largeBackgroundGif()]) {
+      const metadata = inspectGif(new Uint8Array(data));
+      assert.ok(metadata && metadata.frameCount > 1);
+      const animation = { data, metadata, name: "fixture.gif", frame: 0, crop: INITIAL_CROP, playSidebar: false };
+
+      inspectSplash = async () => {
+        const logo = handlers.get(SPLASH_IPC.logo)({});
+        assert.deepEqual(logo.animation, { byteLength: data.byteLength, metadata, crop: INITIAL_CROP });
+        const read = async (offset) => handlers.get(SPLASH_IPC.read)({}, offset);
+        for (const offset of [-1, 1, data.byteLength, Math.ceil(data.byteLength / GIF_TRANSFER_CHUNK_BYTES) * GIF_TRANSFER_CHUNK_BYTES]) await assert.rejects(read(offset), errorId("error.invalid.request"));
+
+        const chunks = await readBinaryChunks(logo.animation.byteLength, read);
+        assert.deepEqual(await new Blob(chunks).arrayBuffer(), data);
+        await assert.rejects(readBinaryChunks(data.byteLength, async () => new ArrayBuffer(0)), errorId("error.invalid.request"));
+        assert.equal(await readBinaryChunks(data.byteLength, async () => null), null);
+        assert.equal(await readBinaryChunks(data.byteLength, read, () => false), null);
+        return SPLASH_PRESENTATION.animated;
+      };
+
+      const animated = await showSplash(icon, minimumSeconds, primary.workArea, animation);
+      assert.equal(animated.presentation, SPLASH_PRESENTATION.animated);
+      assert.equal(animated.gifRequested, true);
+      assert.equal(handlers.size, 0);
+    }
+
+    const data = backgroundGifBytes(singleFrameGifFixture);
+    const metadata = inspectGif(new Uint8Array(data));
+    assert.equal(metadata.frameCount, 1);
+    inspectSplash = () => {
+      assert.equal(handlers.get(SPLASH_IPC.logo)({}).animation, null);
+      return SPLASH_PRESENTATION.static;
+    };
+    const still = await showSplash(icon, minimumSeconds, primary.workArea, { data, metadata, name: "fixture.gif", frame: 0, crop: INITIAL_CROP, playSidebar: false });
+    assert.equal(still.presentation, SPLASH_PRESENTATION.static);
+    assert.equal(still.gifRequested, false);
+    assert.equal(handlers.size, 0);
   } finally {
     database.close();
   }

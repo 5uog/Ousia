@@ -66,7 +66,7 @@
   "test.settings.linux-login": ["Linuxログイン項目の所有権及び無効状態"],
   "test.settings.startup-state": ["起動時ウィンドウ状態の確定"],
   "test.settings.windows-login": ["Windowsログイン項目の実行パスと承認状態"],
-  "test.settings.splash-placement": ["スプラッシュ画面の表示先及び配置"],
+  "test.settings.splash-placement": ["スプラッシュ画面の表示先・配置及びGIF分割読込み"],
   "test.settings.tray": ["トレイの購読解除と再生成及び言語切替"],
   "test.settings.normal-bounds": ["通常状態のウィンドウ寸法の保存"],
   "test.settings.default-size": ["既定寸法の即時適用と記憶済み寸法の優先"],

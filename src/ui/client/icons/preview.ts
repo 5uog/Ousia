@@ -6,7 +6,8 @@
 import { useEffect, useState } from "react";
 import { DEFAULT_ICON, GIF_MIME, PNG_DATA_URL_PREFIX, PNG_MIME } from "../../../config/settings/application-icon";
 import type { Crop, GifMetadata, IconCommand } from "../../../config/settings/application-icon";
-import { readBinaryChunks, sendBinary } from "../binary-transfer";
+import { readBinaryChunks } from "../binary-read";
+import { sendBinary } from "../binary-transfer";
 import { desktop, reportClientFailure } from "../transport";
 
 export type RegisteredGif = Readonly<{
@@ -67,7 +68,10 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
       let gif: RegisteredGif | null = null;
       if (animation) {
         const { byteLength, name, metadata, frame, crop, playSidebar } = animation;
-        const chunks = await readBinaryChunks(byteLength, (offset) => desktop.iconRead({ revision, offset }), () => active);
+        const chunks = await readBinaryChunks(byteLength, async (offset) => {
+          const result = await desktop.iconRead({ revision, offset });
+          return result.ok ? result.value : null;
+        }, () => active);
         if (!chunks) return;
 
         const file = new File(chunks, name, { type: GIF_MIME });
