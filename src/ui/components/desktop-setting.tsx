@@ -4,7 +4,7 @@
  */
 
 import { DESKTOP_SETTINGS, desktopSettingTarget } from "../../config/settings/desktop";
-import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
+import type { DesktopSettingId, DesktopValue, DesktopValues } from "../../config/settings/desktop";
 import { isWindowSize } from "../../config/settings/window-geometry";
 import { isStartupWindowState, isCloseBehavior } from "../../config/settings/window-behavior";
 import { SettingTiming } from "./setting-timing";
@@ -17,20 +17,39 @@ export function desktopSettingLabelId(key: DesktopSettingId) {
   return `${desktopSettingTarget(key)}-label`;
 }
 
-export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<DesktopControlProps, "desktopSettings" | "text"> & { setting: DesktopSettingId }) {
+function effectiveLabel(effective: DesktopValue, text: DesktopControlProps["text"]) {
+  if (typeof effective === "boolean") return text({ id: effective ? "ui.enabled" : "ui.disabled" });
+  if (isWindowSize(effective)) return text({
+    id: "ui.desktop.dimensions",
+    params: { width: effective.width, height: effective.height }
+  });
+  if (isStartupWindowState(effective)) return text({ id: `ui.desktop.startupState.${effective}` });
+  if (isCloseBehavior(effective)) return text({ id: `ui.desktop.closeBehavior.${effective}` });
+  if (typeof effective === "number") return `${text({ id: "ui.desktop.display.number" })} (${effective})`;
+  return text({ id: `ui.desktop.display.${effective}` });
+}
+
+export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<DesktopControlProps, "desktopSettings" | "text"> & {
+  setting: DesktopSettingId
+}) {
   const definition = DESKTOP_SETTINGS[setting];
   const { application } = desktopSettings[setting];
   const details = application.status === "failed" ? [text(application.error)] : [];
   const { effective, stored } = application;
   if (effective !== null && (application.status !== "applied" || (isWindowSize(effective) && isWindowSize(stored) && (effective.width !== stored.width || effective.height !== stored.height)) || (!isWindowSize(effective) && effective !== stored))) {
-    const value = typeof effective === "boolean" ? text({ id: effective ? "ui.enabled" : "ui.disabled" }) : isWindowSize(effective) ? text({ id: "ui.desktop.dimensions", params: { width: effective.width, height: effective.height } }) : isStartupWindowState(effective) ? text({ id: `ui.desktop.startupState.${effective}` }) : isCloseBehavior(effective) ? text({ id: `ui.desktop.closeBehavior.${effective}` }) : typeof effective === "number" ? `${text({ id: "ui.desktop.display.number" })} (${effective})` : text({ id: `ui.desktop.display.${effective}` });
-    details.push(text({ id: "ui.setting.effective", params: { value } }));
+    const value = effectiveLabel(effective, text);
+    details.push(text({
+      id: "ui.setting.effective",
+      params: { value }
+    }));
   }
 
   return (<span className="contextual-help-anchor"><span id={desktopSettingLabelId(setting)}>{text({ id: definition.label })}</span><SettingTiming timing={definition.timing} text={text} description={{ id: definition.help }} details={details} /></span>);
 }
 
-export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, busy }: DesktopControlProps & { setting: BooleanSetting }) {
+export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, busy }: DesktopControlProps & {
+  setting: BooleanSetting
+}) {
   const { record, application } = desktopSettings[setting];
   const checked = record.value === true;
 
@@ -44,9 +63,16 @@ export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, b
   </div>);
 }
 
-export type DesktopChoice<T extends DesktopValues[DesktopSettingId]> = Readonly<{ value: T; label: string; disabled?: boolean }>;
+export type DesktopChoice<T extends DesktopValues[DesktopSettingId]> = Readonly<{
+  value: T;
+  label: string;
+  disabled?: boolean
+}>;
 
-export function DesktopSelect<K extends DesktopSettingId>({ setting, choices, desktopSettings, text, changeDesktop, busy }: DesktopControlProps & { setting: K; choices: readonly DesktopChoice<DesktopValues[K]>[] }) {
+export function DesktopSelect<K extends DesktopSettingId>({ setting, choices, desktopSettings, text, changeDesktop, busy }: DesktopControlProps & {
+  setting: K;
+  choices: readonly DesktopChoice<DesktopValues[K]>[]
+}) {
   const { record, application } = desktopSettings[setting];
   return (<div className="field">
     <DesktopSettingLabel setting={setting} desktopSettings={desktopSettings} text={text} />

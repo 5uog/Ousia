@@ -54,11 +54,11 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
     if (settings.read(SETTING_KEYS.resetPending) === true) return;
 
     const { x, y, width, height } = window.getNormalBounds();
-    remembered = {
-      position: preferences.get("rememberPosition") ? positionAvailable ? { x, y } : remembered.position : null,
-      size: preferences.get("rememberSize") ? { width, height } : null,
-      displayId: positionAvailable ? screen.getDisplayMatching(window.getBounds()).id : remembered.displayId
-    };
+    const position = preferences.get("rememberPosition") ? positionAvailable ? { x, y } : remembered.position : null;
+    const size = preferences.get("rememberSize") ? { width, height } : null;
+    const displayId = positionAvailable ? screen.getDisplayMatching(window.getBounds()).id : remembered.displayId;
+
+    remembered = { position, size, displayId };
     settings.writeTyped(WINDOW_GEOMETRY, remembered);
   }
 

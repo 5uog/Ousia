@@ -8,8 +8,14 @@ import { SETTING_KEYS } from "../storage/paths";
 import { exactRecord } from "../shared/validation";
 import type { SettingCodec } from "./definition";
 
-export type WindowPosition = Readonly<{ x: number; y: number }>;
-export type WindowSize = Readonly<{ width: number; height: number }>;
+export type WindowPosition = Readonly<{
+  x: number;
+  y: number
+}>;
+export type WindowSize = Readonly<{
+  width: number;
+  height: number
+}>;
 export type WindowRectangle = WindowPosition & WindowSize;
 export const DEFAULT_WINDOW_SIZE: WindowSize = Object.freeze({ width: WINDOW.width, height: WINDOW.height });
 
@@ -19,7 +25,12 @@ export function isDefaultWindowSize(value: unknown): value is WindowSize {
 
 export const DISPLAY_MODES = ["primary", "previous"] as const;
 export type DisplayPreference = (typeof DISPLAY_MODES)[number] | number;
-export type DisplayOption = Readonly<{ id: number; label: string; workArea: WindowRectangle; scaleFactor: number }>;
+export type DisplayOption = Readonly<{
+  id: number;
+  label: string;
+  workArea: WindowRectangle;
+  scaleFactor: number
+}>;
 export const DEFAULT_DISPLAY: DisplayPreference = "previous";
 
 export function isDisplayPreference(value: unknown): value is DisplayPreference {

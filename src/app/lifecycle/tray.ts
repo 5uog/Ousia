@@ -76,5 +76,9 @@ export function createTrayController(icon: () => NativeImage, application: Appli
     return visible();
   }
 
-  return { setVisible, visible, dispose: () => setVisible(false) };
+  return {
+    setVisible,
+    visible,
+    dispose: () => setVisible(false)
+  };
 }

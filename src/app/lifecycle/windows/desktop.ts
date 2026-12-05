@@ -342,7 +342,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
   }
   if (!tray.visible() && !application.snapshot().appearance.showTaskbar) {
     const { appearance, appearanceRevision } = application.snapshot();
-    application.setAppearance({ expectedRevision: appearanceRevision, value: { ...appearance, showTaskbar: true } });
+    application.setAppearance({
+      expectedRevision: appearanceRevision,
+      value: { ...appearance, showTaskbar: true }
+    });
     await setDockVisibility(true);
   }
   application.desktopChanged();

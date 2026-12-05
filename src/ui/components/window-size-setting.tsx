@@ -16,7 +16,10 @@ export function WindowSizeSetting(props: DesktopControlProps) {
   return <WindowSizeFields key={record.revision} {...props} width={size.width} height={size.height} />;
 }
 
-function WindowSizeFields({ width, height, text, desktopSettings, changeDesktop, busy }: DesktopControlProps & { width: number; height: number }) {
+function WindowSizeFields({ width, height, text, desktopSettings, changeDesktop, busy }: DesktopControlProps & {
+  width: number;
+  height: number
+}) {
   const [widthInput, setWidth] = useState(String(width));
   const [heightInput, setHeight] = useState(String(height));
   const value = { width: Number(widthInput), height: Number(heightInput) };

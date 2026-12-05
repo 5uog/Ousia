@@ -12,7 +12,10 @@ import type { ErrorId } from "../../config/shared/messages/types";
 
 export function createDesktopSettings(settings: Storage["settings"]) {
   const states = { ...defaultDesktopSettings() };
-  const effects = new Map<DesktopSettingId, { apply: (value: DesktopValue) => DesktopValue | null; read: () => DesktopValue | null }>();
+  const effects = new Map<DesktopSettingId, {
+    apply: (value: DesktopValue) => DesktopValue | null;
+    read: () => DesktopValue | null
+  }>();
   let guard: (change: DesktopSettingChange) => void = () => undefined;
 
   function read<K extends DesktopSettingId>(key: K): StoredSetting<DesktopValues[K]> {
@@ -22,7 +25,10 @@ export function createDesktopSettings(settings: Storage["settings"]) {
 
   for (const key of DESKTOP_SETTING_IDS) {
     const record = read(key);
-    states[key] = { record, application: { stored: record.value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: null } };
+    states[key] = {
+      record,
+      application: { stored: record.value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: null }
+    };
   }
 
   function recordEffective(key: DesktopSettingId, effective: DesktopValue | null, error?: ErrorId, appliedRevision?: number) {
@@ -30,10 +36,18 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     const timing = DESKTOP_SETTINGS[key].timing;
     const base = { stored: record.value, timing };
     if (appliedRevision !== undefined && record.revision !== appliedRevision) {
-      states[key] = { record, application: { ...base, status: "pending", effective } };
+      states[key] = {
+        record,
+        application: { ...base, status: "pending", effective }
+      };
       return;
     }
-    states[key] = { record, application: error || effective === null ? { ...base, status: "failed", effective, error: { id: error ?? "error.desktop.apply" } } : { ...base, status: "applied", effective } };
+    states[key] = { record, application: error || effective === null ? {
+      ...base,
+      status: "failed",
+      effective,
+      error: { id: error ?? "error.desktop.apply" }
+    } : { ...base, status: "applied", effective } };
   }
 
   function apply(key: DesktopSettingId, value: DesktopValue) {
@@ -86,7 +100,10 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       const previous = states[key];
       const definition: SettingDefinition<DesktopValue> = DESKTOP_SETTINGS[key];
       const record = settings.writeVersioned(definition, expectedRevision, value);
-      states[key] = { record, application: { stored: record.value, timing: definition.timing, status: "pending", effective: previous.application.effective } };
+      states[key] = {
+        record,
+        application: { stored: record.value, timing: definition.timing, status: "pending", effective: previous.application.effective }
+      };
       if (definition.timing === "immediate") apply(key, record.value);
       return states[key];
     }

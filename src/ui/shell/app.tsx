@@ -148,7 +148,10 @@ export function App() {
 
     try {
       if (hidingTray && reconcileTray) {
-        if (!current.appearance.showTaskbar && !accept(await desktop.setAppearance({ expectedRevision: current.appearanceRevision, value: { ...current.appearance, showTaskbar: true } }))) return;
+        if (!current.appearance.showTaskbar && !accept(await desktop.setAppearance({
+          expectedRevision: current.appearanceRevision,
+          value: { ...current.appearance, showTaskbar: true }
+        }))) return;
         if (current.desktopSettings.closeBehavior.record.value === "tray" && !await update("closeBehavior", "quit")) return;
         if (current.desktopSettings.background.record.value === true && !await update("background", false)) return;
       }
