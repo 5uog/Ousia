@@ -55,13 +55,13 @@ export type InterfaceLabelReference = {
 export type InterfaceValueReference = {
   id: "ui.interface.percent" | "ui.interface.pixels";
   params: {
-  value: number
-}
+    value: number
+  }
 } | {
   id: "ui.interface.fontName";
   params: {
-  value: string
-}
+    value: string
+  }
 } | {
   id: "ui.interface.fontDefault" | "ui.interface.numericFont.monospace" | "ui.interface.numericFont.proportional" | `ui.interface.density.${"compact" | "standard" | "comfortable"}`
 };
