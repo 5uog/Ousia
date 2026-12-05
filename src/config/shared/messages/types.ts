@@ -54,12 +54,7 @@ type Parameters = {
     animated: string;
     sidebar: string
   };
-  "log.appearance.presence.applied": {
-    value: string
-  };
-  "log.appearance.presence.unverified": {
-    value: string
-  };
+  "log.appearance.presence.unverified": DesktopSavedParameters;
   "log.desktop.saved.immediate": DesktopSavedParameters;
   "log.desktop.saved.startup": DesktopSavedParameters;
   "log.desktop.saved.calculation": DesktopSavedParameters;

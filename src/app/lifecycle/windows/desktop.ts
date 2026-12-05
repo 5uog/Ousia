@@ -31,6 +31,7 @@ import { applyStartupWindowState } from "./startup-state";
 import type { createWindowGeometry } from "./geometry";
 import { createWindowTopmost } from "./topmost";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
+import { desktopValueMessage } from "../../../config/settings/desktop-label";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false) {
   const defaultIcon = defaultApplicationIcon();
@@ -95,6 +96,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const attempt = Symbol();
     presenceAttempt = attempt;
     const relevant = () => presenceAttempt === attempt && current === window && !window.isDestroyed() && application.snapshot().appearance.showTaskbar === requested;
+    const setting = { id: application.snapshot().presenceLabel };
     let effective: boolean | null;
 
     try {
@@ -105,22 +107,34 @@ export async function startDesktop(application: Application, onFailure: (error: 
     } catch {
       if (relevant()) {
         presenceOutcome = undefined;
-        application.log({ id: "error.desktop.apply" }, "warning", "showTaskbar");
+        application.log({
+          id: "log.desktop.failed",
+          params: {
+            setting,
+            reason: { id: "error.desktop.apply" }
+          }
+        }, "warning");
       }
       return;
     }
 
-    if (presenceOutcome?.window === window && presenceOutcome.requested === requested && presenceOutcome.effective === effective) return;
+    if (presenceOutcome && presenceOutcome.window === window && presenceOutcome.requested === requested && presenceOutcome.effective === effective) return;
 
     presenceOutcome = { window, requested, effective };
     if (effective === null) application.log({
       id: "log.appearance.presence.unverified",
-      params: { value: String(requested) }
+      params: { setting, value: desktopValueMessage(requested) }
     });
-    else if (effective !== requested) application.log({ id: "error.desktop.apply" }, "warning", "showTaskbar");
+    else if (effective !== requested) application.log({
+      id: "log.desktop.failed",
+      params: {
+        setting,
+        reason: { id: "error.desktop.apply" }
+      }
+    }, "warning");
     else application.log({
-      id: "log.appearance.presence.applied",
-      params: { value: String(effective) }
+      id: "log.desktop.applied",
+      params: { setting, value: desktopValueMessage(effective) }
     });
   }
 
