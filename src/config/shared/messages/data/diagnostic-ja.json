@@ -168,5 +168,9 @@
   "log.appearance.custom.base.dark": "カスタムテーマの基底をダークに設定して保存しました。",
   "log.appearance.custom.base.light": "カスタムテーマの基底をライトに設定して保存しました。",
   "log.appearance.custom.cancelled": "カスタムテーマの編集を取り消しました。",
+  "log.appearance.color.saved": "{color}を{value}に設定して保存しました。",
+  "log.appearance.color.applied": "{color}が{value}に適用されたことを確認しました。",
+  "log.appearance.color.reset.saved": "{color}を基底の配色に戻して保存しました。",
+  "log.appearance.color.reset.applied": "{color}が基底の配色に戻ったことを確認しました。",
   "error.appearance.projection.detail": "期待値は{expected}、観測値は{observed}です。"
 }

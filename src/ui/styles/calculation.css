@@ -239,7 +239,7 @@
 }
 
 .calculation-plot-surface:focus-visible {
-  outline: var(--compact-focus-outline-width) solid var(--mono-accent);
+  outline: var(--compact-focus-outline-width) solid var(--theme-accent);
   outline-offset: var(--focus-outline-offset);
 }
 
@@ -254,7 +254,7 @@
   width: var(--calculation-marker-size);
   height: var(--calculation-marker-size);
   border-radius: 50%;
-  background: var(--mono-accent);
+  background: var(--theme-accent);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -309,7 +309,7 @@
 .calculation-balance-line,
 .calculation-principal-line {
   fill: none;
-  stroke: var(--mono-accent);
+  stroke: var(--theme-accent);
   stroke-linejoin: round;
   stroke-width: var(--calculation-series-stroke);
 }
@@ -343,7 +343,7 @@
 .calculation-legend-principal::before {
   content: "";
   width: var(--calculation-legend-swatch-width);
-  border-block-start: var(--calculation-series-stroke) solid var(--mono-accent);
+  border-block-start: var(--calculation-series-stroke) solid var(--theme-accent);
 }
 
 .calculation-legend-principal::before {

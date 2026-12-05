@@ -46,6 +46,7 @@ const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(roo
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
+const { THEME_COLOR_ROLES, isThemeColors } = load(join(root, "src/config/settings/theme-colors.js"));
 const { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme } = load(join(root, "src/config/settings/custom-theme.js"));
 const { DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme } = load(join(root, "src/config/settings/theme-schedule.js"));
 const { resolveTheme } = load(join(root, "src/config/settings/theme.js"));
@@ -224,7 +225,12 @@ test(messages.logText("test.settings.navigation"), () => {
 
 test(messages.logText("test.settings.appearance-projection"), () => {
   const application = createApplication(fixtureVersion);
-  const observe = (snapshot) => ({ revision: snapshot.projectionRevision, language: snapshot.appearance.language, theme: snapshot.resolvedTheme });
+  const observe = (snapshot) => ({
+    revision: snapshot.projectionRevision,
+    language: snapshot.appearance.language,
+    theme: snapshot.resolvedTheme,
+    colors: {}
+  });
   const initial = application.snapshot();
   const applied = application.confirmAppearance(observe(initial));
   assert.deepEqual(applied.logs.map(({ message }) => message.id), ["log.appearance.language.applied.en", "log.appearance.theme.applied.dark"]);
@@ -1812,7 +1818,12 @@ test(messages.logText("test.settings.system-theme"), () => {
     expectedRevision: initial.appearanceRevision,
     value: { ...initial.appearance, theme: "system" }
   });
-  const observe = (snapshot) => ({ revision: snapshot.projectionRevision, language: snapshot.appearance.language, theme: snapshot.resolvedTheme });
+  const observe = (snapshot) => ({
+    revision: snapshot.projectionRevision,
+    language: snapshot.appearance.language,
+    theme: snapshot.resolvedTheme,
+    colors: {}
+  });
   assert.equal(selected.resolvedTheme, "dark");
   application.confirmAppearance(observe(selected));
   dark = false;
@@ -1862,7 +1873,12 @@ test(messages.logText("test.settings.theme-schedule"), () => {
   let now = at(6, 59);
   const scheduled = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, theme: "scheduled" }, undefined, undefined, undefined, undefined, () => false, () => now);
   const before = scheduled.snapshot();
-  const observed = { revision: before.projectionRevision, language: before.appearance.language, theme: before.resolvedTheme };
+  const observed = {
+    revision: before.projectionRevision,
+    language: before.appearance.language,
+    theme: before.resolvedTheme,
+    colors: {}
+  };
   scheduled.confirmAppearance(observed);
   now = at(7, 0);
   scheduled.refreshScheduledTheme();
@@ -1879,8 +1895,15 @@ test(messages.logText("test.settings.theme-schedule"), () => {
 test(messages.logText("test.settings.custom-theme"), () => {
   const { customTheme: _custom, ...legacy } = DEFAULT_APPEARANCE;
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
-  assert.equal(isCustomTheme({ base: "system" }), false);
-  assert.equal(isCustomTheme({ base: "dark", css: "body {}" }), false);
+  assert.equal(isCustomTheme({
+    base: "system",
+    colors: {}
+  }), false);
+  assert.equal(isCustomTheme({
+    base: "dark",
+    colors: {},
+    css: "body {}"
+  }), false);
   assert.equal(sameCustomTheme(DEFAULT_CUSTOM_THEME, structuredClone(DEFAULT_CUSTOM_THEME)), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
@@ -1889,13 +1912,96 @@ test(messages.logText("test.settings.custom-theme"), () => {
     value: {
     ...initial.appearance,
     theme: "custom",
-    customTheme: { base: "light" }
+    customTheme: {
+      base: "light",
+      colors: {}
+    }
   }
   });
   assert.equal(next.resolvedTheme, "light");
   assertFixedLog(next.logs.at(-1).message, "log.appearance.custom.base.light");
-  const confirmed = application.confirmAppearance({ revision: next.projectionRevision, language: next.appearance.language, theme: "light" });
+  const confirmed = application.confirmAppearance({
+    revision: next.projectionRevision,
+    language: next.appearance.language,
+    theme: "light",
+    colors: {}
+  });
   assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.custom.applied");
   assert.equal(isRequest("reportRendererOperation", { version: CONTRACT_VERSION, input: RENDERER_OPERATION.themeCancelled }), true);
   assert.deepEqual(application.setAppearance({ expectedRevision: confirmed.appearanceRevision, value: structuredClone(confirmed.appearance) }), confirmed);
+});
+
+test(messages.logText("test.settings.theme-accent"), () => {
+  assert.ok(THEME_COLOR_ROLES.includes("accent"));
+  assert.equal(isThemeColors({ accent: "#123abc" }), true);
+  for (const invalid of ["red", "url(https://invalid)", "#123", "#123456; color: red"]) assert.equal(isThemeColors({ accent: invalid }), false);
+  assert.equal(isThemeColors({ unsupported: "#123abc" }), false);
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const value = {
+    ...initial.appearance,
+    theme: "custom",
+    customTheme: {
+    base: "dark",
+    colors: { accent: "#123abc" }
+  }
+  };
+  const saved = application.setAppearance({ expectedRevision: initial.appearanceRevision, value });
+  assert.equal(saved.logs.at(-1).message.id, "log.appearance.color.saved");
+  assertNaturalLog(saved.logs.at(-1).message);
+  const observed = {
+    revision: saved.projectionRevision,
+    language: saved.appearance.language,
+    theme: saved.resolvedTheme,
+    colors: {}
+  };
+  assert.throws(() => application.confirmAppearance(observed), errorId("error.appearance.projection"));
+  const applied = application.confirmAppearance({ ...observed, colors: value.customTheme.colors });
+  assert.equal(applied.logs.at(-1).message.id, "log.appearance.color.applied");
+  assertNaturalLog(applied.logs.at(-1).message);
+  assert.deepEqual(application.confirmAppearance({ ...observed, colors: value.customTheme.colors }), applied);
+  const reset = application.setAppearance({
+    expectedRevision: saved.appearanceRevision,
+    value: {
+    ...value,
+    customTheme: {
+    ...value.customTheme,
+    colors: {}
+  }
+  }
+  });
+  assert.equal(reset.logs.at(-1).message.id, "log.appearance.color.reset.saved");
+  assert.deepEqual(application.confirmAppearance({ ...observed, colors: value.customTheme.colors }), reset);
+  const confirmed = application.confirmAppearance({ ...observed, revision: reset.projectionRevision });
+  assert.equal(confirmed.logs.at(-1).message.id, "log.appearance.color.reset.applied");
+  assertNaturalLog(confirmed.logs.at(-1).message);
+  const path = join(root, "theme-settings.sqlite3");
+  let database = openDatabase(path);
+  try {
+    const settings = createSettings(database);
+    const persisted = createApplication(fixtureVersion, DEFAULT_APPEARANCE, (appearance) => settings.writeTyped(APPEARANCE_STORAGE, appearance));
+    const before = persisted.snapshot();
+    const stored = persisted.setAppearance({
+      expectedRevision: before.appearanceRevision,
+      value: { ...value, theme: "dark" }
+    });
+    const inactive = persisted.confirmAppearance({
+      revision: stored.projectionRevision,
+      language: stored.appearance.language,
+      theme: stored.resolvedTheme,
+      colors: {}
+    });
+    assert.equal(inactive.logs.some(({ message }) => message.id === "log.appearance.color.applied"), false);
+    database.exec(READ_ONLY_FIXTURE_SQL);
+    assert.throws(() => persisted.setAppearance({
+      expectedRevision: stored.appearanceRevision,
+      value: { ...value, theme: "custom" }
+    }), errorId("error.storage.settings"));
+    assert.deepEqual(persisted.snapshot(), inactive);
+    database.close();
+    database = openDatabase(path);
+    assert.deepEqual(createSettings(database).readTyped(APPEARANCE_STORAGE), stored.appearance);
+  } finally {
+    database.close();
+  }
 });

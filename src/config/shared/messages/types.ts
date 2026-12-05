@@ -46,17 +46,33 @@ export type DesktopLogValueReference = {
 type OperationLabelReference = {
   id: Extract<MessageId, `ui.log.operation.${string}` | "ui.log.value.quit">
 };
-export type LocalizedParameter = DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
+export type ThemeColorLabel = {
+  id: Extract<MessageId, `ui.log.color.${string}`>
+};
+export type LocalizedParameter = ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
 
 type DesktopSavedParameters = {
   setting: DesktopLabelReference;
   value: DesktopLogValueReference
 };
 
+type ThemeColorParameters = {
+  color: ThemeColorLabel;
+  value: string
+};
+
 type Parameters = {
   "error.appearance.projection.detail": {
     expected: string;
     observed: string
+  };
+  "log.appearance.color.saved": ThemeColorParameters;
+  "log.appearance.color.applied": ThemeColorParameters;
+  "log.appearance.color.reset.saved": {
+    color: ThemeColorLabel
+  };
+  "log.appearance.color.reset.applied": {
+    color: ThemeColorLabel
   };
   "log.appearance.schedule.saved": {
     lightHour: string;

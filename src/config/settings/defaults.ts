@@ -20,6 +20,7 @@ export function restoreAppearance(value: unknown): Appearance | null {
 
   if ((value.theme === "scheduled" && missing.includes("themeSchedule")) || (value.theme === "custom" && missing.includes("customTheme"))) return null;
 
-  const restored = { playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, ...value };
+  const customTheme = exactRecord(value.customTheme, ["base"]) ? { ...value.customTheme, colors: DEFAULT_CUSTOM_THEME.colors } : value.customTheme;
+  const restored = { playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, ...value, ...(Object.hasOwn(value, "customTheme") ? { customTheme } : {}) };
   return isAppearance(restored) ? restored : null;
 }

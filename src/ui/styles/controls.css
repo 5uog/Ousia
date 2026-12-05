@@ -87,7 +87,7 @@ input[type="checkbox"]::before {
 }
 
 input[type="checkbox"]:checked {
-  background: var(--mono-checkbox-selected);
+  background: var(--theme-selection);
   border-color: transparent;
   box-shadow: none;
 }
@@ -345,7 +345,7 @@ select:disabled {
 }
 
 .setting-switch[aria-checked="true"] .setting-switch-track {
-  background: var(--mono-checkbox-selected);
+  background: var(--theme-selection);
   box-shadow: none;
 }
 
@@ -425,7 +425,7 @@ select:disabled {
 }
 
 .application-icon-choice[aria-pressed="true"] {
-  border-color: var(--mono-accent);
+  border-color: var(--theme-accent);
   background: var(--mono-control-selected);
   box-shadow: var(--mono-field-inset);
 }
@@ -613,6 +613,7 @@ select:disabled {
   white-space: nowrap;
 }
 
+.field input[type="color"],
 .field input[type="number"],
 .field input[type="time"],
 .field input[type="text"] {
@@ -627,6 +628,7 @@ select:disabled {
   box-shadow: var(--mono-field-inset);
 }
 
+.field input[type="color"]:disabled,
 .field input[type="number"]:disabled,
 .field input[type="time"]:disabled,
 .field input[type="text"]:disabled {
@@ -674,7 +676,7 @@ select:disabled {
   width: 100%;
   min-width: 0;
   margin: 0;
-  accent-color: var(--mono-accent);
+  accent-color: var(--theme-accent);
 }
 
 .application-icon-actions {
@@ -797,7 +799,7 @@ select:disabled {
 }
 
 .contextual-help-trigger:focus-visible {
-  outline: var(--compact-focus-outline-width) solid var(--mono-accent);
+  outline: var(--compact-focus-outline-width) solid var(--theme-accent);
   outline-offset: var(--focus-outline-offset);
 }
 

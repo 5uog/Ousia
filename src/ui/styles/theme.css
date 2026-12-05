@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-:root {
+:root,
+.theme-default-sample {
   --font-family-monospace: ui-monospace, "SFMono-Regular", "Consolas", monospace;
 
   --panel-padding: 20px;
@@ -133,6 +134,11 @@
   --application-icon-checker-offset: 9px;
 
   --mono-accent: #d0d0d0;
+  --custom-accent: initial;
+  --theme-default-accent: var(--mono-accent);
+  --theme-accent: var(--custom-accent, var(--theme-default-accent));
+  --theme-selection: var(--custom-accent, var(--mono-checkbox-selected));
+  --theme-nav-edge: var(--custom-accent, var(--nav-selected-edge));
 
   --gray-0e: #0e0e0e;
   --gray-19: #191919;
@@ -180,7 +186,8 @@
   --icon-filter: none;
 }
 
-:root[data-theme="light"] {
+:root[data-theme="light"],
+.theme-default-sample[data-theme="light"] {
   color-scheme: light;
 
   --glass-wallpaper: radial-gradient(ellipse at 8% 10%, #fff, transparent 55%), radial-gradient(ellipse at 95% 24%, #d6d6d6, transparent 54%), #e4e4e4;

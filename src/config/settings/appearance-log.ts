@@ -3,15 +3,18 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { THEME_COLOR_ROLES } from "./theme-colors";
+import type { ThemeColors } from "./theme-colors";
 import { sameThemeSchedule, scheduleParameters } from "./theme-schedule";
 import type { Appearance } from "./appearance";
-import type { LogId, Message } from "../shared/messages/types";
+import type { LogId, Message, ThemeColorLabel } from "../shared/messages/types";
 import { DESKTOP_PLATFORMS } from "../app/platform";
 
 export function appearanceMessages(previous: Appearance, value: Appearance, platform: string): Message<LogId>[] {
   const messages: Message<LogId>[] = [];
   if (previous.language !== value.language) messages.push({ id: `log.appearance.language.${value.language}` });
   if (previous.theme !== value.theme) messages.push({ id: `log.appearance.theme.${value.theme}` });
+  messages.push(...themeColorMessages(previous.customTheme.colors, value.customTheme.colors, "saved"));
   if (previous.customTheme.base !== value.customTheme.base) messages.push({ id: `log.appearance.custom.base.${value.customTheme.base}` });
   if (!sameThemeSchedule(previous.themeSchedule, value.themeSchedule)) messages.push({ id: "log.appearance.schedule.saved", params: scheduleParameters(value.themeSchedule) });
 
@@ -26,6 +29,26 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
     params: { previous: previous.splashMinimumSeconds, current: value.splashMinimumSeconds }
   });
   if (previous.playSplashGif !== value.playSplashGif) messages.push({ id: `log.appearance.gif.${value.playSplashGif ? "enabled" : "disabled"}` });
+
+  return messages;
+}
+
+export function themeColorMessages(previous: ThemeColors, current: ThemeColors, phase: "saved" | "applied"): Message<LogId>[] {
+  const messages: Message<LogId>[] = [];
+  for (const role of THEME_COLOR_ROLES) {
+    const value = current[role];
+    if (previous[role]?.toLowerCase() === value?.toLowerCase()) continue;
+
+    const color: ThemeColorLabel = { id: `ui.log.color.${role}` };
+    if (value === undefined) messages.push({
+      id: `log.appearance.color.reset.${phase}`,
+      params: { color }
+    });
+    else messages.push({
+      id: `log.appearance.color.${phase}`,
+      params: { color, value }
+    });
+  }
 
   return messages;
 }

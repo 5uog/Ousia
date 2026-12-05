@@ -168,5 +168,9 @@
   "log.appearance.custom.base.dark": "Saved the dark base for the custom theme.",
   "log.appearance.custom.base.light": "Saved the light base for the custom theme.",
   "log.appearance.custom.cancelled": "Cancelled custom theme editing.",
+  "log.appearance.color.saved": "Saved the {color} as {value}.",
+  "log.appearance.color.applied": "Confirmed the {color} as {value}.",
+  "log.appearance.color.reset.saved": "Saved the base theme colour for {color}.",
+  "log.appearance.color.reset.applied": "Confirmed the base theme colour for {color}.",
   "error.appearance.projection.detail": "Expected {expected}; observed {observed}."
 }

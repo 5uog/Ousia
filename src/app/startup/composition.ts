@@ -8,12 +8,13 @@ import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { IconCommand, IconSnapshot } from "../../config/settings/application-icon";
 import { createApplicationIcons } from "../icons/state";
-import { appearanceMessages } from "../../config/settings/appearance-log";
+import { appearanceMessages, themeColorMessages } from "../../config/settings/appearance-log";
 import { INITIAL_SETTING_REVISION } from "../../config/settings/definition";
 import type { AppearanceChange } from "../../config/settings/appearance-definition";
 import { sameThemeSchedule } from "../../config/settings/theme-schedule";
 import type { ThemeSchedule } from "../../config/settings/theme-schedule";
-import { isAppearanceProjection, resolveTheme } from "../../config/settings/theme";
+import { EMPTY_THEME_COLORS, sameThemeColors, THEME_COLOR_ROLES } from "../../config/settings/theme-colors";
+import { activeThemeColors, isAppearanceProjection, resolveTheme } from "../../config/settings/theme";
 import type { AppearanceProjection } from "../../config/settings/theme";
 import { isAppearance, sameAppearance } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
@@ -164,7 +165,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (observed.revision !== projectionRevision) return snapshot();
 
       const { language } = appearance;
-      if (observed.language !== language || observed.theme !== resolvedTheme) {
+      if (observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, activeThemeColors(appearance))) {
         const detail: string[] = [];
         const difference = (expected: string, actual: string) => translate(language, {
           id: "error.appearance.projection.detail",
@@ -172,18 +173,29 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
         });
         if (observed.language !== language) detail.push(difference(translate(language, { id: `ui.language.${language}` }), translate(language, { id: `ui.language.${observed.language}` })));
         if (observed.theme !== resolvedTheme) detail.push(difference(translate(language, { id: `ui.theme.${resolvedTheme}` }), translate(language, { id: `ui.theme.${observed.theme}` })));
+        const expectedColors = activeThemeColors(appearance);
+        for (const role of THEME_COLOR_ROLES) {
+          if (expectedColors[role]?.toLowerCase() === observed.colors[role]?.toLowerCase()) continue;
+          const label = translate(language, { id: `ui.theme.color.${role}` });
+          const inherited = translate(language, { id: "ui.theme.color.inherit" });
+          detail.push(difference(`${label} ${expectedColors[role] ?? inherited}`, `${label} ${observed.colors[role] ?? inherited}`));
+        }
         throw new ApplicationFailure({ id: "error.appearance.projection" }, detail.join("\n"));
       }
       if (projectedAppearance?.revision === projectionRevision) return snapshot();
 
       if (projectedAppearance?.language !== language) append({ id: `log.appearance.language.applied.${language}` });
-      if (projectedAppearance?.theme !== resolvedTheme) append({ id: `log.appearance.theme.applied.${resolvedTheme}` });
+      if (projectedAppearance?.theme !== resolvedTheme || (projectedMode !== appearance.theme && (appearance.theme === "dark" || appearance.theme === "light"))) append({ id: `log.appearance.theme.applied.${resolvedTheme}` });
 
       if (appearance.theme === "system" && projectedMode !== "system") append({ id: "log.appearance.theme.system.applied" });
 
       if (appearance.theme === "scheduled" && (projectedMode !== "scheduled" || !projectedSchedule || !sameThemeSchedule(projectedSchedule, appearance.themeSchedule))) append({ id: "log.appearance.theme.scheduled.applied" });
 
       if (appearance.theme === "custom" && projectedMode !== "custom") append({ id: "log.appearance.theme.custom.applied" });
+
+      if (appearance.theme === "custom") {
+        for (const message of themeColorMessages(projectedMode === "custom" ? projectedAppearance?.colors ?? EMPTY_THEME_COLORS : EMPTY_THEME_COLORS, observed.colors, "applied")) append(message);
+      }
 
       projectedSchedule = appearance.theme === "scheduled" ? appearance.themeSchedule : null;
       projectedMode = appearance.theme;

@@ -88,5 +88,6 @@
   "test.settings.job-details": ["計算ジョブの失敗原因及び実例外の保持"],
   "test.settings.system-theme": ["OSテーマの解決、反映確認及び保存"],
   "test.settings.theme-schedule": ["時刻別テーマの深夜境界及び旧設定の移行"],
-  "test.settings.custom-theme": ["カスタムテーマの基底、移行、取消及び反映確認"]
+  "test.settings.custom-theme": ["カスタムテーマの基底、移行、取消及び反映確認"],
+  "test.settings.theme-accent": ["アクセントカラーの入力検証及びプレビューと反映確認の分離"]
 }

@@ -141,7 +141,7 @@ input:focus-visible,
 select:focus-visible,
 a.quiet-button:focus-visible,
 a.log-icon-action:focus-visible {
-  outline: var(--focus-outline-width) solid var(--mono-accent);
+  outline: var(--focus-outline-width) solid var(--theme-accent);
   outline-offset: var(--focus-outline-offset);
 }
 
@@ -259,7 +259,7 @@ h3 {
 .global-search:focus-within .global-search-box,
 .global-search.is-open .global-search-box,
 .global-search-box:focus-within {
-  border-color: var(--mono-accent);
+  border-color: var(--theme-accent);
   background: var(--search-glass-active);
 }
 
@@ -369,7 +369,7 @@ h3 {
 }
 
 .search-result-button:focus-visible {
-  outline: var(--compact-focus-outline-width) solid var(--mono-accent);
+  outline: var(--compact-focus-outline-width) solid var(--theme-accent);
   outline-offset: var(--search-result-focus-offset);
 }
 
@@ -519,7 +519,7 @@ h3 {
   box-sizing: border-box;
   height: var(--selection-height);
 
-  border: var(--nav-link-border-width) solid var(--nav-selected-edge);
+  border: var(--nav-link-border-width) solid var(--theme-nav-edge);
   border-radius: var(--nav-link-radius);
   background: var(--mono-nav-selected);
   box-shadow: var(--mono-field-inset);
@@ -606,7 +606,7 @@ h3 {
 .nav-link.active {
   background: var(--mono-nav-selected);
   color: var(--mono-text);
-  border-color: var(--nav-selected-edge);
+  border-color: var(--theme-nav-edge);
   box-shadow: var(--mono-field-inset);
 }
 
@@ -812,7 +812,7 @@ h3 {
 }
 
 .settings-overflow-item:focus-visible {
-  outline: var(--settings-group-border-width) solid var(--mono-accent);
+  outline: var(--settings-group-border-width) solid var(--theme-accent);
   outline-offset: calc(-1 * var(--settings-group-border-width));
 }
 

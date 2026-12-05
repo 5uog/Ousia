@@ -275,5 +275,9 @@
   "ui.theme.custom": "Custom theme",
   "ui.theme.custom.base": "Custom theme base",
   "ui.theme.custom.preview": "Unsaved custom theme preview.",
-  "ui.theme.resolved": "Resolved theme: {value}"
+  "ui.theme.resolved": "Resolved theme: {value}",
+  "ui.theme.color.accent": "Accent colour",
+  "ui.theme.color.inherit": "Use base colour",
+  "ui.theme.custom.colors.help": "The custom colours are applied when the custom theme is selected. Editing previews the custom theme until it is applied or cancelled.",
+  "ui.log.color.accent": "accent colour"
 }
