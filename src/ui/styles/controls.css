@@ -803,8 +803,25 @@ select:disabled {
 }
 
 @container workspace (max-width: 560px) {
-  .settings-typography-fields {
+  .settings-paired-fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-paired-fields > .settings-unframed-column,
+  .settings-paired-fields > .settings-framed-column {
+    grid-row: auto;
+    grid-template-rows: none;
+    margin-block-end: 0;
+  }
+
+  .settings-paired-fields--display > .field {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .settings-paired-fields > .settings-unframed-column {
+    padding-block: 0;
+    border-block: 0;
   }
 
   .theme-background-editor {

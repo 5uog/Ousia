@@ -42,6 +42,9 @@
   --chrome-divider-width: 1px;
   --sidebar-container-gap: calc(16px * var(--ui-density-ratio));
   --sidebar-group-gap: calc(12px * var(--ui-density-ratio));
+  --sidebar-effective-width: var(--sidebar-width);
+  --sidebar-compact-width: 40vw;
+  --sidebar-compact-icon-column: 1.5rem;
 
   --nav-selection-duration: 220ms;
   --nav-selection-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -115,8 +118,9 @@
 
 html,
 body {
-  min-height: 100%;
+  height: 100%;
   max-width: 100%;
+  overflow: hidden;
 }
 
 body {
@@ -193,10 +197,9 @@ h3 {
 }
 
 .topbar {
-  position: fixed;
-  top: var(--titlebar-inset);
-  right: 0;
-  left: var(--sidebar-width);
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
   z-index: 80;
 
   min-width: 0;
@@ -324,7 +327,7 @@ h3 {
   left: 0;
 
   width: 100%;
-  max-height: min(var(--search-popup-height), calc(100vh - var(--search-popup-viewport-inset)));
+  max-height: min(var(--search-popup-height), calc(100vh - var(--titlebar-inset) - var(--search-popup-viewport-inset)));
   overflow: auto;
   padding: var(--search-popup-padding);
 
@@ -406,18 +409,22 @@ h3 {
 }
 
 .app-shell {
-  min-height: 100vh;
-  padding-top: var(--titlebar-bottom);
-  padding-left: var(--sidebar-width);
+  display: grid;
+  grid-template-columns: var(--sidebar-effective-width) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  min-height: 0;
+  padding-top: var(--titlebar-inset);
 }
 
 .sidebar {
-  position: fixed;
-  inset: var(--titlebar-inset) auto 0 0;
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / -1;
   z-index: 100;
 
-  width: var(--sidebar-width);
-  height: calc(100vh - var(--titlebar-inset));
+  min-width: 0;
+  min-height: 0;
   padding: var(--sidebar-block-padding) var(--sidebar-inline-padding);
   overflow: visible;
   border-right: var(--chrome-divider-width) solid transparent;
@@ -426,7 +433,7 @@ h3 {
   backdrop-filter: var(--chrome-blur);
 }
 
-@media (min-width: 821px) {
+@media (width > 820px) {
   body::before {
     position: fixed;
     inset: 0;
@@ -445,10 +452,10 @@ h3 {
   }
 }
 
-@media (min-width: 821px) {
+@media (width > 820px) {
   .sidebar::after {
-    position: fixed;
-    inset: var(--titlebar-bottom) auto 0 calc(var(--sidebar-width) - var(--chrome-divider-width));
+    position: absolute;
+    inset: var(--topbar-height) 0 0 auto;
     width: var(--chrome-divider-width);
     background: var(--chrome-divider);
     pointer-events: none;
@@ -467,7 +474,9 @@ h3 {
 
 .sidebar-main {
   display: grid;
-  gap: var(--sidebar-group-gap);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  gap: var(--nav-section-gap);
 }
 
 .sidebar-footer {
@@ -512,7 +521,15 @@ h3 {
 }
 
 .nav-list {
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
   gap: var(--nav-section-gap);
+}
+
+.nav-list .nav-link:focus-visible {
+  outline-offset: calc(-1 * var(--focus-outline-width));
 }
 
 .nav-items {
@@ -674,8 +691,13 @@ h3 {
 .workspace {
   --workspace-top-spacing: 16px;
 
+  grid-column: 2;
+  grid-row: 2;
   min-width: 0;
+  min-height: 0;
   max-width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: var(--workspace-top-spacing) var(--workspace-inline-padding) var(--workspace-bottom-padding);
   container: workspace / inline-size;
 }
@@ -715,20 +737,6 @@ h3 {
   min-height: 100vh;
   display: grid;
   place-items: center;
-}
-
-@media (min-width: 821px) and (max-height: 895px) {
-  .sidebar {
-    position: absolute;
-    bottom: auto;
-    height: auto;
-    min-height: calc(100vh - var(--titlebar-inset));
-  }
-
-  .sidebar-container {
-    height: auto;
-    min-height: calc(100vh - var(--titlebar-inset) - 2 * var(--sidebar-block-padding));
-  }
 }
 
 .topbar-title-region:has(.settings-category-select) {
@@ -850,16 +858,12 @@ h3 {
 }
 
 @media (max-width: 820px) {
-  .sidebar {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: auto;
+  :root {
+    --sidebar-effective-width: min(var(--sidebar-width), var(--sidebar-compact-width));
+    --workspace-inline-padding: var(--sidebar-inline-padding);
   }
 
   .topbar {
-    left: 0;
-    position: sticky;
     min-height: var(--topbar-height);
     height: auto;
     flex-wrap: wrap;
@@ -867,8 +871,31 @@ h3 {
     padding-block: var(--field-label-gap);
   }
 
-  .app-shell {
-    padding: 0;
+  .nav-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --nav-link-icon-column: var(--sidebar-compact-icon-column);
+    --nav-link-gap: var(--settings-action-gap);
+    --search-popup-viewport-inset: calc(2 * var(--sidebar-block-padding) + var(--nav-logo-size) + var(--nav-link-gap) + var(--control-height) + var(--search-popup-offset));
+  }
+
+  .nav-logo {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topbar-title-region {
+    flex-wrap: wrap;
+  }
+
+  .topbar-title-region > h2 {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

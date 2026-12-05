@@ -78,6 +78,7 @@
   --log-line-height: 1.55;
   --log-empty-padding: 24px;
   --log-repeat-min-width: 2ch;
+  --log-message-min-width: 12ch;
   --log-entry-gap: calc(10px * var(--ui-density-ratio));
   --log-entry-padding: calc(6px * var(--ui-density-ratio)) calc(10px * var(--ui-density-ratio));
   --log-entry-border: 1px;
