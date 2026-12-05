@@ -14,9 +14,10 @@ import type { ErrorId } from "../../config/shared/messages/types";
 export function createDesktopSettings(settings: Storage["settings"]) {
   const states = { ...defaultDesktopSettings() };
   const effects = new Map<DesktopSettingId, {
-    apply: (value: DesktopValue) => DesktopValue | null | Promise<DesktopValue | null>;
+    apply: (value: DesktopValue) => DesktopValue | null | undefined | Promise<DesktopValue | null | undefined>;
     read: () => DesktopValue | null
   }>();
+  const applications = new Map<DesktopSettingId, symbol>();
   let updating = false;
   let guard: (change: DesktopSettingChange) => void = () => undefined;
   let reportFailure: (key: DesktopSettingId, error: ErrorId) => void = () => undefined;
@@ -58,15 +59,33 @@ export function createDesktopSettings(settings: Storage["settings"]) {
   }
 
   async function apply(key: DesktopSettingId, value: DesktopValue) {
-    const revision = states[key].record.revision;
+    const { record, application } = states[key];
+    const revision = record.revision;
+    const attempt = Symbol();
+    applications.set(key, attempt);
+    states[key] = {
+      record,
+      application: { stored: value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: application.effective }
+    };
     try {
       const effect = effects.get(key);
       if (!effect) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
 
       const effective = await effect.apply(value);
+      if (applications.get(key) !== attempt) return;
+      if (typeof effective === "undefined") {
+        if (states[key].record.revision === revision) states[key] = {
+          record,
+          application: { stored: record.value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: null }
+        };
+        return;
+      }
+
       const matches = isWindowSize(effective) && isWindowSize(value) ? effective.width === value.width && effective.height === value.height : effective === value;
       recordEffective(key, effective, matches ? undefined : "error.desktop.apply", revision);
     } catch (error) {
+      if (applications.get(key) !== attempt) return;
+
       let effective: DesktopValue | null;
       try {
         effective = effects.get(key)?.read() ?? null;
@@ -91,7 +110,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     setGuard(next: typeof guard) {
       guard = next;
     },
-    connect<K extends DesktopSettingId>(key: K, effect: (value: DesktopValues[K]) => DesktopValues[K] | null | Promise<DesktopValues[K] | null>, readEffective: () => DesktopValues[K] | null = () => null) {
+    connect<K extends DesktopSettingId>(key: K, effect: (value: DesktopValues[K]) => DesktopValues[K] | null | undefined | Promise<DesktopValues[K] | null | undefined>, readEffective: () => DesktopValues[K] | null = () => null) {
       const definition: SettingDefinition<DesktopValues[K]> = DESKTOP_SETTINGS[key];
       effects.set(key, {
         apply: (value) => {

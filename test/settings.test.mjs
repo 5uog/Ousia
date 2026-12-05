@@ -241,7 +241,8 @@ test("application distinguishes accepted persisted values from effective values 
 
 const { createDesktopSettings } = load(join(root, "src/app/startup/desktop-settings.js"));
 const { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } = load(join(root, "src/config/settings/window-geometry.js"));
-const { WINDOW } = load(join(root, "src/config/app/window.js"));
+const { WINDOW, TOPMOST_CONFIRMATION } = load(join(root, "src/config/app/window.js"));
+const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/topmost.js"));
 const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js"));
 const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/login.js"));
 const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/startup-state.js"));
@@ -628,4 +629,172 @@ test("desktop application failures enter the application event stream without a 
   } finally {
     database.close();
   }
+});
+
+function topmostFixture() {
+  let effective = false;
+  let visible = true;
+  let minimized = false;
+  let destroyed = false;
+  let accept = true;
+  let delayed = false;
+  let ignoreFirst = false;
+  let attempts = 0;
+  let reads = 0;
+  let desired = false;
+  const delayedObservations = 4;
+  const window = {
+    isDestroyed: () => destroyed,
+    isVisible: () => visible,
+    isMinimized: () => minimized,
+    setAlwaysOnTop(value) {
+      attempts += 1;
+      desired = value;
+      reads = 0;
+      if (accept && !delayed && (!ignoreFirst || attempts > 1)) effective = value;
+    },
+    isAlwaysOnTop() {
+      if (accept && delayed && ++reads >= delayedObservations) effective = desired;
+      return effective;
+    }
+  };
+  return {
+    window,
+    attempts: () => attempts,
+    delayApplication: () => {
+      delayed = true;
+    },
+    rejectApplication: () => {
+      accept = false;
+    },
+    ignoreFirstApplication: () => {
+      ignoreFirst = true;
+    },
+    acceptApplication: () => {
+      accept = true;
+      delayed = false;
+    },
+    setVisible: (value) => {
+      visible = value;
+    },
+    setMinimized: (value) => {
+      minimized = value;
+    },
+    destroy: () => {
+      destroyed = true;
+    }
+  };
+}
+
+test("topmost confirmation accommodates delayed native observations without a false warning", async () => {
+  const database = openDatabase(":memory:");
+  try {
+    const fixture = topmostFixture();
+    fixture.delayApplication();
+    const topmost = createWindowTopmost(() => fixture.window);
+    const preferences = createDesktopSettings(createSettings(database));
+    const failures = [];
+    preferences.setFailureReporter((key, error) => failures.push({ key, error }));
+    preferences.connect("alwaysOnTop", topmost.apply, topmost.read);
+    const pending = preferences.update({ key: "alwaysOnTop", expectedRevision: INITIAL_SETTING_REVISION, value: true });
+    assert.equal(preferences.snapshot().alwaysOnTop.application.status, "pending");
+    const result = await pending;
+    assert.equal(result.application.status, "applied");
+    assert.equal(result.application.effective, true);
+    assert.equal(fixture.attempts(), 1);
+    assert.deepEqual(failures, []);
+  } finally {
+    database.close();
+  }
+});
+
+test("topmost confirmation defers hidden and minimized windows until visible restoration", async () => {
+  const database = openDatabase(":memory:");
+  try {
+    const fixture = topmostFixture();
+    const topmost = createWindowTopmost(() => fixture.window);
+    const preferences = createDesktopSettings(createSettings(database));
+    const failures = [];
+    preferences.setFailureReporter((key, error) => failures.push({ key, error }));
+    preferences.connect("alwaysOnTop", topmost.apply, topmost.read);
+    fixture.setVisible(false);
+    const result = await preferences.update({ key: "alwaysOnTop", expectedRevision: INITIAL_SETTING_REVISION, value: true });
+    assert.equal(result.application.status, "pending");
+    assert.equal(fixture.attempts(), 0);
+    fixture.setVisible(true);
+    fixture.setMinimized(true);
+    await preferences.applyStored("alwaysOnTop");
+    assert.equal(preferences.snapshot().alwaysOnTop.application.status, "pending");
+    assert.equal(fixture.attempts(), 0);
+    fixture.setMinimized(false);
+    await preferences.applyStored("alwaysOnTop");
+    assert.equal(preferences.snapshot().alwaysOnTop.application.effective, true);
+    assert.equal(preferences.snapshot().alwaysOnTop.application.status, "applied");
+    assert.deepEqual(failures, []);
+  } finally {
+    database.close();
+  }
+});
+
+test("topmost confirmation discards observations superseded by a new revision or a replaced window", async () => {
+  const database = openDatabase(":memory:");
+  try {
+    const first = topmostFixture();
+    let fixture = first;
+    const topmost = createWindowTopmost(() => fixture.window);
+    const preferences = createDesktopSettings(createSettings(database));
+    const failures = [];
+    preferences.setFailureReporter((key, error) => failures.push({ key, error }));
+    preferences.connect("alwaysOnTop", topmost.apply, topmost.read);
+    first.rejectApplication();
+    const old = preferences.applyStored("alwaysOnTop");
+    first.acceptApplication();
+    const updated = preferences.update({ key: "alwaysOnTop", expectedRevision: INITIAL_SETTING_REVISION, value: true });
+    await Promise.all([old, updated]);
+    assert.equal(preferences.snapshot().alwaysOnTop.application.effective, true);
+    const superseded = preferences.applyStored("alwaysOnTop");
+    first.destroy();
+    fixture = topmostFixture();
+    await preferences.applyStored("alwaysOnTop");
+    await superseded;
+    assert.equal(preferences.snapshot().alwaysOnTop.application.status, "applied");
+    assert.equal(preferences.snapshot().alwaysOnTop.application.effective, true);
+    assert.deepEqual(failures, []);
+  } finally {
+    database.close();
+  }
+});
+
+test("topmost confirmation retries an unapplied native request and reports persistent mismatch", async () => {
+  const database = openDatabase(":memory:");
+  try {
+    const fixture = topmostFixture();
+    fixture.rejectApplication();
+    const topmost = createWindowTopmost(() => fixture.window);
+    const preferences = createDesktopSettings(createSettings(database));
+    const failures = [];
+    preferences.setFailureReporter((key, error) => failures.push({ key, error }));
+    preferences.connect("alwaysOnTop", topmost.apply, topmost.read);
+    const rejected = await preferences.update({ key: "alwaysOnTop", expectedRevision: INITIAL_SETTING_REVISION, value: true });
+    assert.equal(fixture.attempts(), TOPMOST_CONFIRMATION.attempts);
+    assert.equal(rejected.application.status, "failed");
+    assert.equal(rejected.application.effective, false);
+    assert.equal(failures.length, 1);
+    assert.deepEqual(failures.at(0), { key: "alwaysOnTop", error: "error.desktop.apply" });
+    fixture.acceptApplication();
+    await preferences.applyStored("alwaysOnTop");
+    assert.equal(preferences.snapshot().alwaysOnTop.application.effective, true);
+    assert.equal(preferences.snapshot().alwaysOnTop.application.status, "applied");
+    assert.equal(failures.length, 1);
+  } finally {
+    database.close();
+  }
+});
+
+test("topmost confirmation accepts a successful retry without reporting the first mismatch", async () => {
+  const fixture = topmostFixture();
+  fixture.ignoreFirstApplication();
+  const topmost = createWindowTopmost(() => fixture.window);
+  assert.equal(await topmost.apply(true), true);
+  assert.equal(fixture.attempts(), TOPMOST_CONFIRMATION.attempts);
 });

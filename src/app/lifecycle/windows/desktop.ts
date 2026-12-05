@@ -29,6 +29,7 @@ import { setDesktopIcon, setDockVisibility, setWindowPresence } from "./presence
 import { canPositionWindow } from "./platform";
 import { applyStartupWindowState } from "./startup-state";
 import { createWindowGeometry } from "./geometry";
+import { createWindowTopmost } from "./topmost";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, startupRevealRequested = false) {
@@ -41,6 +42,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
   ]) : null);
 
   let current: BrowserWindow | null = null;
+  let topmostReady = false;
+  const topmost = createWindowTopmost(() => topmostReady ? current : null);
   let quitting = false;
   let restartDevelopment = false;
   let opening = false;
@@ -113,6 +116,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (quitting || window.isDestroyed()) return;
       if (window.isMinimized()) window.restore();
       window.focus();
+      topmostReady = true;
+      await desktopSettings.applyStored("alwaysOnTop");
+      if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
       return;
     }
 
@@ -155,10 +161,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
       webPreferences: { preload: join(__dirname, APP_FILES.preload), ...WINDOW_SECURITY }
     });
 
+    topmostReady = false;
     current = window;
     shownGeometry = geometryOptions;
     geometryObserved = false;
-    await desktopSettings.applyStored("alwaysOnTop");
     let ready = false;
     let initialized = false;
     const rendererReady = deferredSignal();
@@ -197,6 +203,20 @@ export async function startDesktop(application: Application, onFailure: (error: 
       updateVisibility();
     });
     window.on("restore", updateVisibility);
+
+    const reconcileTopmost = () => {
+      if (!ready || opening || quitting || current !== window || window.isDestroyed() || !window.isVisible() || window.isMinimized()) return;
+
+      void desktopSettings.applyStored("alwaysOnTop").then(() => {
+        if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
+      }).catch(onFailure);
+    };
+    window.on("show", reconcileTopmost);
+    window.on("restore", reconcileTopmost);
+    window.on("maximize", reconcileTopmost);
+    window.on("unmaximize", reconcileTopmost);
+    window.on("enter-full-screen", reconcileTopmost);
+    window.on("leave-full-screen", reconcileTopmost);
     protectWindow(window);
 
     window.webContents.on("render-process-gone", (_event, details) => {
@@ -223,6 +243,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       unsubscribeAppearance();
       dispose();
       if (current === window) {
+        topmostReady = false;
         current = null;
         application.setVisible(false);
         application.log({ id: "log.window.closed" });
@@ -295,6 +316,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
         const focused = window.isFocused();
         desktopSettings.recordEffective("startupFocus", focused, focused === startupFocus ? undefined : "error.desktop.apply", startupPreferences.startupFocus.record.revision);
       }
+      topmostReady = true;
+      await desktopSettings.applyStored("alwaysOnTop");
+      if (!canReveal()) return;
       application.desktopChanged();
       updateVisibility();
       application.log({ id: "log.window.ready" });
@@ -324,13 +348,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     return effective;
   }, tray.visible);
   desktopSettings.connect("closeBehavior", (value) => value === "tray" && !tray.visible() ? "quit" : value, () => tray.visible() ? desktopSettings.get("closeBehavior") : "quit");
-  const currentTop = () => current && !current.isDestroyed() ? current.isAlwaysOnTop() : null;
-  desktopSettings.connect("alwaysOnTop", (value) => {
-    if (!current || current.isDestroyed()) return null;
-
-    current.setAlwaysOnTop(value);
-    return current.isAlwaysOnTop();
-  }, currentTop);
+  desktopSettings.connect("alwaysOnTop", topmost.apply, topmost.read);
   desktopSettings.connect("defaultSize", (value) => current && !current.isDestroyed() ? geometry.resize(current, value) : null, () => {
     if (!current || current.isDestroyed()) return null;
 
