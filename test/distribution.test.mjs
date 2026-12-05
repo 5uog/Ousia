@@ -99,5 +99,6 @@ test("dependency installation detects only executables inside its own dependency
 
 test("product version policy accepts release candidate revisions and rejects malformed identifiers", () => {
   for (const candidate of ["0.1.1", "0.1.1-rc.4", "0.1.1-rc.4.1", "0.1.1-rc.5"]) assert.match(candidate, PRODUCT_VERSION_PATTERN);
+
   for (const candidate of ["0.1.1-rc.0", "0.1.1-rc.04", "0.1.1-rc.4.0", "0.1.1-rc.4.01", "0.1.1-rc.4.1.1", "00.1.1", "0.1.1-rc.4+patch.1"]) assert.doesNotMatch(candidate, PRODUCT_VERSION_PATTERN);
 });

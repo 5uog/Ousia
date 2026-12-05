@@ -192,6 +192,7 @@ test("format executes all six formatters in order and records incomplete runs", 
 
   for (const name of names) assert.ok(success.result.stdout.includes(` ${name}\n> `));
   for (const name of names.slice(1)) assert.ok(success.result.stdout.includes(`${outputMarker} ${name}`));
+
   for (const entry of report.results.slice(1)) assert.ok(readFileSync(entry.log, "utf8").includes(outputMarker));
 
   commands["format:json"] = [
@@ -259,6 +260,7 @@ if (args[0] === "--version") {
       engines: { ...manifest.engines, node: requiredNode }
     }));
     if (missingManifest) rmSync(join(directory, MANIFEST_PATH));
+
     write(scenario, JSON.stringify({ npmVersion: detectedNpm, versionFails, installFails }));
     write(calls, "");
 

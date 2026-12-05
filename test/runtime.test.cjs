@@ -35,6 +35,7 @@ async function verify() {
       assert.throws(() => db.exec("INSERT INTO child VALUES(2)"));
       db.exec("BEGIN; INSERT INTO parent VALUES(2); ROLLBACK");
     }
+
     assert.equal(db.prepare("SELECT COUNT(*) AS count FROM parent").get().count, 1);
   } finally {
     db.close();

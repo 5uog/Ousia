@@ -79,6 +79,7 @@ test("migration retains old settings and job recovery distinguishes committed re
 
   for (const migration of migrations.migrations.slice(0, 2)) {
     for (const sql of migration.statements) db.exec(sql);
+
     db.prepare(queries.recordMigration).run(migration.version, digest(JSON.stringify(migration)), new Date().toISOString());
   }
 
@@ -150,6 +151,7 @@ test("file commit recovery preserves prepared and moved objects and rejects corr
   db.close();
   storage = openStorage(directory);
   for (const id of ids.slice(0, 3)) assert.deepEqual(storage.files.read(id), bytes);
+
   assert.throws(() => storage.files.get(ids[3]));
   assert.equal(existsSync(join(base, STORAGE_PATHS.staging, ids[3])), false);
   storage.close();

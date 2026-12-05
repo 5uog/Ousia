@@ -86,6 +86,7 @@ test("canonical hierarchy and navigation validation", () => {
       for (const section of category.sections) assert.notEqual(translate(language, { id: section.label }), translate(language, { id: "ui.unknown" }));
     }
   }
+
   assert.equal(isNavigationIntent({ page: "settings", category: invalidCategory }), false);
   assert.equal(isNavigationIntent({ page: "jobs", category: DEFAULT_SETTINGS_CATEGORY }), false);
   assert.equal(isNavigationIntent({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, target: "unknown" }), false);
@@ -152,6 +153,7 @@ test("appearance writes reject stale and invalid requests and retain state on pe
   let fail = false;
   const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, (value) => {
     if (fail) throw new ApplicationFailure({ id: "error.storage.settings" });
+
     persisted = value;
   });
   const previous = application.snapshot();
@@ -217,6 +219,7 @@ test("application distinguishes accepted persisted values from effective values 
     let fail = false;
     const service = createSettingApplication(settings, definition, () => effective, (value) => {
       if (fail) throw new ApplicationFailure({ id: "error.request.failed" });
+
       effective = value;
       return effective;
     });
