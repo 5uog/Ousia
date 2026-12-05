@@ -99,5 +99,6 @@
   "log.app.icon.edit.saved": "カスタムアイコンの編集を保存しました（版 {revision}、GIF: {animated}、サイドバー再生: {sidebar}）。",
   "log.splash.animated": "起動画面のGIFをデコードし、最小表示時間{seconds}秒が経過しました。",
   "log.splash.static": "起動画面の静止画像をデコードし、最小表示時間{seconds}秒が経過しました。",
-  "log.splash.gif.fallback": "起動画面のGIFを表示できなかったため、静止画像を使用しました。"
+  "log.splash.gif.fallback": "起動画面のGIFを表示できなかったため、静止画像を使用しました。",
+  "log.window.startup_state.explicit_reveal": "明示的なウィンドウ復帰を優先したため、保存された最小化起動状態を解除しました。"
 }

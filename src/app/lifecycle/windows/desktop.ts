@@ -130,7 +130,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
     startupStatePending = false;
     const requested = explicit && startupState === "minimized" ? "normal" : startupState;
     const actual = await applyStartupWindowState(window, requested);
-    desktopSettings.recordEffective("startupState", actual, actual === startupState ? undefined : "error.desktop.apply", startupPreferences.startupState.record.revision);
+    desktopSettings.recordEffective("startupState", actual, actual === requested ? undefined : "error.desktop.apply", startupPreferences.startupState.record.revision);
+    if (requested !== startupState && actual === requested) application.log({ id: "log.window.startup_state.explicit_reveal" });
     application.desktopChanged();
   }
 

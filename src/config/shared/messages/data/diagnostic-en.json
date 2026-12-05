@@ -99,5 +99,6 @@
   "log.app.icon.edit.saved": "Custom application icon editing was saved (revision {revision}, GIF: {animated}, sidebar playback: {sidebar}).",
   "log.splash.animated": "Splash GIF decoded and the minimum display interval of {seconds} seconds elapsed.",
   "log.splash.static": "Static splash image decoded and the minimum display interval of {seconds} seconds elapsed.",
-  "log.splash.gif.fallback": "Splash GIF could not be presented; a static image was used."
+  "log.splash.gif.fallback": "Splash GIF could not be presented; a static image was used.",
+  "log.window.startup_state.explicit_reveal": "Explicit restoration took precedence over the saved minimized startup state."
 }
