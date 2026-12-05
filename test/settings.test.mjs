@@ -556,14 +556,15 @@ test("explicit window dimensions resize immediately and remembered manual dimens
     const geometry = createWindowGeometry(settings, preferences);
     let bounds = { x: 0, y: 0, ...geometry.initialOptions().options };
     let maximized = true;
-    const window = Object.assign(new EventEmitter(), {
+    const events = new EventEmitter();
+    const window = Object.assign(events, {
       isDestroyed: () => false,
       isFullScreen: () => false,
       isMinimized: () => false,
       isMaximized: () => maximized,
       unmaximize() {
         maximized = false;
-        this.emit("unmaximize");
+        events.emit("unmaximize");
       },
       getNormalBounds: () => bounds,
       getBounds: () => bounds,
