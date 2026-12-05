@@ -48,7 +48,7 @@ export function projectBackground(root: HTMLElement, asset: BackgroundProjection
 
   root.style.setProperty(BACKGROUND_MODE_PROPERTIES.size, mode === "cover" || mode === "contain" ? mode : "auto");
   root.style.setProperty(BACKGROUND_MODE_PROPERTIES.repeat, mode === "repeat" ? "repeat" : "no-repeat");
-  const projected = getComputedStyle(root.ownerDocument.body, "::before");
+  const projected = getComputedStyle(root.ownerDocument.body, "::after");
   const backgroundMode: BackgroundMode = projected.backgroundSize === "cover" || projected.backgroundSize === "contain" ? projected.backgroundSize : projected.backgroundRepeat === "repeat" ? "repeat" : "center";
   return { backgroundImage: asset && projected.backgroundImage.includes(asset.url) ? asset.id : null, backgroundMode };
 }
