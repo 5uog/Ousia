@@ -169,9 +169,9 @@ h3 {
 
 .titlebar-drag-region {
   position: fixed;
-  top: env(titlebar-area-y, 0px);
-  left: env(titlebar-area-x, 0px);
-  width: env(titlebar-area-width, 0px);
+  top: env(titlebar-area-y, 0);
+  left: env(titlebar-area-x, 0);
+  width: env(titlebar-area-width, 0);
   height: var(--titlebar-inset);
   -webkit-app-region: drag;
 }

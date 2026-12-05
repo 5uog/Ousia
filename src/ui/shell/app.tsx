@@ -104,7 +104,11 @@ export function App() {
   useLayoutEffect(() => {
     if (!ready) return;
 
-    const { windowControlsOverlay: overlay } = navigator as Navigator & { windowControlsOverlay?: EventTarget & { readonly visible: boolean } };
+    const { windowControlsOverlay: overlay } = navigator as Navigator & {
+      windowControlsOverlay?: EventTarget & {
+        readonly visible: boolean
+      }
+    };
     const observe = () => {
       void desktop.observeTitleBar(overlay?.visible === true).catch(reportClientFailure);
     };
