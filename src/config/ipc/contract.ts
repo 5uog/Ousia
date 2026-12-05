@@ -40,7 +40,10 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed">;
 
+export type SettingsMenuAnchor = Readonly<{ x: number; y: number }>;
+
 export type Input = {
+  settingsMenu: SettingsMenuAnchor;
   clearCache: null;
   buildInfo: null;
   copyBuildInfo: null;
@@ -66,6 +69,7 @@ export type Input = {
 };
 
 export type Output = {
+  settingsMenu: boolean;
   clearCache: boolean;
   buildInfo: BuildInfo;
   copyBuildInfo: boolean;
@@ -101,6 +105,7 @@ export type ChangeEvent = {
 };
 
 export interface DesktopApi {
+  settingsMenu(anchor: SettingsMenuAnchor): Promise<Result<boolean>>;
   clearCache(): Promise<Result<boolean>>;
   buildInfo(): Promise<Result<BuildInfo>>;
   copyBuildInfo(): Promise<Result<boolean>>;
