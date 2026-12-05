@@ -6,6 +6,7 @@
 import { CONTRACT_VERSION } from "./channels";
 import type { Operation, Request } from "./contract";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
+import { isDesktopSettingChange } from "../settings/desktop";
 import { isAppearance } from "../settings/appearance";
 import { GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/icon-validation";
@@ -36,6 +37,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
 
   switch (operation) {
+    case "desktopSetting": return isDesktopSettingChange(value.input);
     case "appearance": return exactRecord(value.input, ["expectedRevision", "value"]) && isNonnegativeInteger(value.input.expectedRevision) && isAppearance(value.input.value);
     case "applicationIcon": return isIconCommand(value.input);
     case "iconUpload": return isIconUpload(value.input);

@@ -215,5 +215,7 @@
   "ui.settings.category.empty": "No settings are available in this category yet.",
   "ui.settings.timing.immediate": "Application timing: immediate",
   "ui.settings.timing.startup": "Application timing: next startup",
-  "ui.settings.timing.calculation": "Application timing: next calculation"
+  "ui.settings.timing.calculation": "Application timing: next calculation",
+  "ui.desktop.tray": "System tray icon",
+  "ui.desktop.tray.help": "Keep the tray icon available for reopening Ousia. Enable the taskbar or Dock entry before hiding the tray."
 }

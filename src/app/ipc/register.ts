@@ -137,6 +137,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
   bind("appearance", application.setAppearance);
+  bind("desktopSetting", application.setDesktopSetting);
   bind("applicationIcon", (command) => application.setApplicationIcon(iconTransfer.resolve(command)));
   bind("iconPreview", iconTransfer.describe);
   bind("iconUpload", iconTransfer.upload);

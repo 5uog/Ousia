@@ -1,0 +1,71 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { SETTING_KEYS } from "../storage/paths";
+import { exactRecord, isNonnegativeInteger } from "../shared/validation";
+import type { MessageId } from "../shared/messages/types";
+import type { ApplicationTiming, SettingDefinition, SettingLocation, StoredSetting, SettingApplication, RestoredValue } from "./definition";
+import { INITIAL_SETTING_REVISION } from "./definition";
+
+const DESKTOP_SETTING_VERSION = 1;
+
+export interface DesktopValues {
+  tray: boolean;
+}
+
+export type DesktopSettingId = keyof DesktopValues;
+export type DesktopValue = DesktopValues[DesktopSettingId];
+export type DesktopDefinition<T> = SettingDefinition<T> & Readonly<{
+  label: Extract<MessageId, `ui.desktop.${string}`>;
+  help: Extract<MessageId, `ui.desktop.${string}`>
+}>;
+type DesktopDefinitions = { [K in DesktopSettingId]: DesktopDefinition<DesktopValues[K]> };
+export type DesktopSettingState = Readonly<{
+  record: StoredSetting<DesktopValue>;
+  application: SettingApplication<DesktopValue>
+}>;
+export type DesktopSettingsSnapshot = Readonly<Record<DesktopSettingId, DesktopSettingState>>;
+export type DesktopSettingChange = Readonly<{
+  key: DesktopSettingId;
+  expectedRevision: number;
+  value: DesktopValue
+}>;
+
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === "boolean";
+}
+
+function definition<T>(key: string, defaultValue: T, validate: (value: unknown) => value is T, location: SettingLocation, timing: ApplicationTiming, label: DesktopDefinition<T>["label"], help: DesktopDefinition<T>["help"]): DesktopDefinition<T> {
+  const restore = (value: unknown): RestoredValue<T> => validate(value) ? { ok: true, value } : { ok: false };
+  return Object.freeze({ key, defaultValue, validate, restore, location, timing, label, help, version: DESKTOP_SETTING_VERSION, earlyStartup: true, importable: true, resettable: true, migrate: (_version: number, value: unknown) => restore(value) });
+}
+
+export const DESKTOP_SETTINGS: DesktopDefinitions = {
+  tray: definition(SETTING_KEYS.tray, true, isBoolean, { category: "window", section: "display" }, "immediate", "ui.desktop.tray", "ui.desktop.tray.help")
+};
+
+export const DESKTOP_SETTING_IDS = Object.keys(DESKTOP_SETTINGS) as DesktopSettingId[];
+
+export function desktopSettingTarget(key: DesktopSettingId) {
+  return `desktop-${key}`;
+}
+
+export function isDesktopSettingId(value: unknown): value is DesktopSettingId {
+  return typeof value === "string" && Object.hasOwn(DESKTOP_SETTINGS, value);
+}
+
+export function isDesktopSettingChange(value: unknown): value is DesktopSettingChange {
+  return exactRecord(value, ["key", "expectedRevision", "value"]) && isDesktopSettingId(value.key) && isNonnegativeInteger(value.expectedRevision) && DESKTOP_SETTINGS[value.key].validate(value.value);
+}
+
+export function defaultDesktopSettings(): DesktopSettingsSnapshot {
+  return Object.fromEntries(DESKTOP_SETTING_IDS.map((key) => {
+    const definition = DESKTOP_SETTINGS[key];
+    return [key, {
+      record: { version: definition.version, revision: INITIAL_SETTING_REVISION, value: definition.defaultValue },
+      application: { stored: definition.defaultValue, timing: definition.timing, status: "pending", effective: null }
+    }];
+  })) as Record<DesktopSettingId, DesktopSettingState>;
+}

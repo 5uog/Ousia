@@ -26,6 +26,7 @@ const api: DesktopApi = {
   resetLocalData: () => invoke("resetLocalData", null),
   snapshot: () => invoke("snapshot", null),
   ready: () => invoke("ready", null),
+  setDesktopSetting: (value) => invoke("desktopSetting", value),
   setAppearance: (value) => invoke("appearance", value),
   setApplicationIcon: (command) => invoke("applicationIcon", command),
   iconPreview: () => invoke("iconPreview", null),

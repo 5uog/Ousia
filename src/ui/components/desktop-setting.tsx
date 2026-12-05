@@ -1,0 +1,39 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { DESKTOP_SETTINGS, desktopSettingTarget } from "../../config/settings/desktop";
+import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
+import { SettingTiming } from "./setting-timing";
+import type { SettingsProps } from "../client/settings-types";
+import type { Message } from "../../config/shared/messages/types";
+
+export type DesktopControlProps = Pick<SettingsProps, "desktopSettings" | "changeDesktop" | "text" | "busy">;
+type BooleanSetting = { [K in DesktopSettingId]: DesktopValues[K] extends boolean ? K : never }[DesktopSettingId];
+
+function labelId(key: DesktopSettingId) {
+  return `${desktopSettingTarget(key)}-label`;
+}
+
+export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<DesktopControlProps, "desktopSettings" | "text"> & { setting: DesktopSettingId }) {
+  const definition = DESKTOP_SETTINGS[setting];
+  const { application } = desktopSettings[setting];
+  const description: Message = application.status === "failed" ? application.error : { id: definition.help };
+
+  return (<span className="contextual-help-anchor"><span id={labelId(setting)}>{text({ id: definition.label })}</span><SettingTiming timing={definition.timing} text={text} description={description} /></span>);
+}
+
+export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, busy }: DesktopControlProps & { setting: BooleanSetting }) {
+  const { record, application } = desktopSettings[setting];
+  const checked = record.value === true;
+
+  return (<div className="field">
+    <DesktopSettingLabel setting={setting} desktopSettings={desktopSettings} text={text} />
+    <button id={desktopSettingTarget(setting)} className="setting-switch" type="button" role="switch" aria-checked={checked} aria-labelledby={labelId(setting)} aria-invalid={application.status === "failed"} disabled={busy} onClick={() => changeDesktop(setting, !checked)}>
+      <span className="setting-switch-track" aria-hidden="true" />
+      <span>{text({ id: checked ? "ui.enabled" : "ui.disabled" })}</span>
+    </button>
+    {application.status === "failed" && (<p role="alert">{text(application.error)}</p>)}
+  </div>);
+}

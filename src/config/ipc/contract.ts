@@ -7,6 +7,7 @@ import type { CONTRACT_VERSION, IPC } from "./channels";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/application-icon";
 import type { BuildInfo } from "../app/build-info";
 import type { AppearanceChange } from "../settings/appearance-definition";
+import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/desktop";
 import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
@@ -21,6 +22,7 @@ export type Snapshot = Readonly<{
   version: string;
   appearance: Readonly<Appearance>;
   appearanceRevision: number;
+  desktopSettings: DesktopSettingsSnapshot;
   applicationIcon: ApplicationIconState;
   page: Page;
   settingsCategory: SettingsCategory;
@@ -50,6 +52,7 @@ export type Input = {
   snapshot: null;
   ready: null;
   appearance: AppearanceChange;
+  desktopSetting: DesktopSettingChange;
   applicationIcon: IconWireCommand;
   iconUpload: IconUpload;
   iconRead: IconRead;
@@ -75,6 +78,7 @@ export type Output = {
   snapshot: Snapshot;
   ready: boolean;
   appearance: Snapshot;
+  desktopSetting: Snapshot;
   applicationIcon: Snapshot;
   iconPreview: IconPreviewDescriptor | null;
   iconUpload: boolean;
@@ -110,6 +114,7 @@ export interface DesktopApi {
   snapshot(): Promise<Result<Snapshot>>;
   ready(): Promise<Result<boolean>>;
   setAppearance(value: AppearanceChange): Promise<Result<Snapshot>>;
+  setDesktopSetting(value: DesktopSettingChange): Promise<Result<Snapshot>>;
   setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;
   iconPreview(): Promise<Result<IconPreviewDescriptor | null>>;
   iconUpload(value: IconUpload): Promise<Result<boolean>>;

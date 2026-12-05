@@ -5,6 +5,7 @@
 
 import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
+import type { DesktopSettingId, DesktopSettingsSnapshot, DesktopValues } from "../../config/settings/desktop";
 import type { Appearance } from "../../config/settings/appearance";
 import type { SettingsCategory } from "../../config/ui/settings-categories";
 import type { Message } from "../../config/shared/messages/types";
@@ -17,6 +18,8 @@ export type SettingsProps = {
   storage: StorageSettingsState;
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;
+  desktopSettings: DesktopSettingsSnapshot;
+  changeDesktop: <K extends DesktopSettingId>(key: K, value: DesktopValues[K]) => void;
   icon: ApplicationIconState;
   iconPreview: IconAsset | null;
   changeIcon: (command: IconCommand) => Promise<Message | null>;

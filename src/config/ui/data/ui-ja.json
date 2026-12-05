@@ -215,5 +215,7 @@
   "ui.settings.category.empty": "このカテゴリには現在利用可能な設定がありません。",
   "ui.settings.timing.immediate": "適用時期：即時",
   "ui.settings.timing.startup": "適用時期：次回起動",
-  "ui.settings.timing.calculation": "適用時期：次回計算"
+  "ui.settings.timing.calculation": "適用時期：次回計算",
+  "ui.desktop.tray": "システムトレイアイコン",
+  "ui.desktop.tray.help": "トレイからOusiaを再表示できます。トレイを非表示にする前にタスクバーまたはDockへの表示を有効にしてください。"
 }

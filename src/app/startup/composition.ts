@@ -25,9 +25,12 @@ import { DEFAULT_LOG_LEVEL } from "../../config/event-stream/logging";
 import { DEFAULT_LOG_SOURCE } from "../../config/event-stream/entry";
 import type { Level } from "../../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
+import { defaultDesktopSettings } from "../../config/settings/desktop";
+import type { DesktopSettingChange } from "../../config/settings/desktop";
+import type { DesktopSettings } from "./desktop-settings";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings) {
   let appearance: Appearance = { ...initial };
   let appearanceRevision = INITIAL_SETTING_REVISION;
   let page: Page = DEFAULT_PAGE;
@@ -46,6 +49,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     version,
     appearance: { ...appearance },
     appearanceRevision,
+    desktopSettings: desktopSettings?.snapshot() ?? defaultDesktopSettings(),
     applicationIcon: icons.snapshot(),
     page,
     settingsCategory,
@@ -88,6 +92,13 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       return () => {
         listeners.delete(listener);
       };
+    },
+    desktopChanged: publish,
+    setDesktopSetting(change: DesktopSettingChange) {
+      if (!desktopSettings) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
+
+      desktopSettings.update(change);
+      return publish();
     },
     setAppearance({ expectedRevision, value }: AppearanceChange) {
       if (!isNonnegativeInteger(expectedRevision) || !isAppearance(value)) throw new ApplicationFailure({ id: "error.invalid.request" });

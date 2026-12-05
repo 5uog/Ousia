@@ -7,6 +7,7 @@ import type { MessageId } from "../shared/messages/types";
 import { exactRecord } from "../shared/validation";
 import { isSettingsCategory } from "./settings-categories";
 import type { SettingsCategory } from "./settings-categories";
+import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } from "../settings/desktop";
 import assets from "../app/data/assets.json";
 
 export const PAGES = [
@@ -33,7 +34,8 @@ export const SEARCH_TARGETS = [
   { page: "settings", category: "application-icon", label: "ui.icon", target: UI_TARGETS.applicationIcon },
   { page: "settings", category: "storage", label: "ui.storage.location", target: UI_TARGETS.storage },
   { page: "settings", category: "general", label: "ui.restart", target: UI_TARGETS.restart },
-  { page: "logs", label: "ui.logs", target: UI_TARGETS.logs }
+  { page: "logs", label: "ui.logs", target: UI_TARGETS.logs },
+  ...DESKTOP_SETTING_IDS.map((key) => ({ page: "settings" as const, category: DESKTOP_SETTINGS[key].location.category, label: DESKTOP_SETTINGS[key].label, target: desktopSettingTarget(key) }))
 ] as const satisfies readonly {
   page: Page;
   category?: SettingsCategory;

@@ -36,6 +36,7 @@ function emit(relative) {
 for (const owner of ["config", "event-stream", "storage/database", "storage/settings", "app/startup"]) emit(`src/${owner}`);
 copyFileSync(requirePath(MANIFEST_PATH), join(root, MANIFEST_PATH));
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/settings-categories.js"));
+const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop.js"));
 const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation.js"));
 const { CONTRACT_VERSION, IPC } = load(join(root, "src/config/ipc/channels.js"));
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
@@ -97,7 +98,8 @@ test("canonical hierarchy and navigation validation", () => {
     input: { page: "settings", category: invalidCategory }
   }), false);
   const expectedSearch = ["jobs", "general", "theme", "window", "splash", "splash", "splash", "application-icon", "storage", "general", "logs"];
-  assert.deepEqual(SEARCH_TARGETS.map((target) => target.category ?? target.page), expectedSearch);
+  assert.deepEqual(SEARCH_TARGETS.slice(0, expectedSearch.length).map((target) => target.category ?? target.page), expectedSearch);
+  for (const key of DESKTOP_SETTING_IDS) assert.ok(SEARCH_TARGETS.some((target) => target.target === desktopSettingTarget(key) && target.category === DESKTOP_SETTINGS[key].location.category));
 });
 
 test("settings menu placement stays within the renderer viewport", () => {
