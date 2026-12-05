@@ -173,5 +173,10 @@
   "log.appearance.color.applied": "Confirmed the {color} as {value}.",
   "log.appearance.color.reset.saved": "Saved the base theme colour for {color}.",
   "log.appearance.color.reset.applied": "Confirmed the base theme colour for {color}.",
-  "diagnostic.appearance.projection": "Expected {expected}; observed {observed}."
+  "diagnostic.appearance.projection": "Expected {expected}; observed {observed}.",
+  "log.appearance.visual.glassTransparency.saved": "Saved glass transparency at {percent}%.",
+  "log.appearance.visual.glassTransparency.applied": "Confirmed glass transparency at {percent}%.",
+  "log.appearance.visual.glassBlur.saved": "Saved glass blur strength at {percent}%.",
+  "log.appearance.visual.glassBlur.applied": "Confirmed glass blur strength at {percent}%.",
+  "log.appearance.visual.cancelled": "Cancelled visual effect editing."
 }

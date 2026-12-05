@@ -13,7 +13,7 @@ import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
 import { EMPTY_THEME_COLORS } from "../../config/settings/theme-colors";
 import type { ThemeColors } from "../../config/settings/theme-colors";
-import { projectTheme, readThemeDefaults } from "../client/theme";
+import { projectTheme, projectThemeVisuals, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
 import { activeThemeColors, resolveTheme } from "../../config/settings/theme";
 import type { Appearance, Theme } from "../../config/settings/appearance";
@@ -80,10 +80,12 @@ export function App() {
     const root = document.documentElement;
     const observation = projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance));
 
+    const visuals = projectThemeVisuals(root, appearance.visuals);
+
     if (projectionRevision !== undefined && !activeThemePreview) {
-      void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors }).catch(reportClientFailure);
+      void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals }).catch(reportClientFailure);
     }
-  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview]);
+  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;

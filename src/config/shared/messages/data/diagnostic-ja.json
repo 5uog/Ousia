@@ -173,5 +173,10 @@
   "log.appearance.color.applied": "{color}が{value}に適用されたことを確認しました。",
   "log.appearance.color.reset.saved": "{color}を基底の配色に戻して保存しました。",
   "log.appearance.color.reset.applied": "{color}が基底の配色に戻ったことを確認しました。",
-  "diagnostic.appearance.projection": "期待値は{expected}、観測値は{observed}です。"
+  "diagnostic.appearance.projection": "期待値は{expected}、観測値は{observed}です。",
+  "log.appearance.visual.glassTransparency.saved": "ガラス効果の透過度を{percent}%で保存しました。",
+  "log.appearance.visual.glassTransparency.applied": "ガラス効果の透過度が{percent}%で適用されたことを確認しました。",
+  "log.appearance.visual.glassBlur.saved": "ガラス効果のぼかしを{percent}%で保存しました。",
+  "log.appearance.visual.glassBlur.applied": "ガラス効果のぼかしが{percent}%で適用されたことを確認しました。",
+  "log.appearance.visual.cancelled": "視覚効果の編集を取り消しました。"
 }

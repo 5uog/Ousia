@@ -8,7 +8,8 @@ import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { IconCommand, IconSnapshot } from "../../config/settings/application-icon";
 import { createApplicationIcons } from "../icons/state";
-import { appearanceMessages, themeColorMessages } from "../../config/settings/appearance-log";
+import { DEFAULT_THEME_VISUALS, sameThemeVisuals, THEME_VISUAL_KEYS } from "../../config/settings/theme-visuals";
+import { appearanceMessages, themeColorMessages, themeVisualMessages } from "../../config/settings/appearance-log";
 import { INITIAL_SETTING_REVISION } from "../../config/settings/definition";
 import type { AppearanceChange } from "../../config/settings/appearance-definition";
 import { sameThemeSchedule } from "../../config/settings/theme-schedule";
@@ -165,7 +166,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (observed.revision !== projectionRevision) return snapshot();
 
       const { language } = appearance;
-      if (observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, activeThemeColors(appearance))) {
+      if (observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, activeThemeColors(appearance)) || !sameThemeVisuals(observed.visuals, appearance.visuals)) {
         const detail: string[] = [];
         const difference = (expected: string, actual: string) => translate(language, {
           id: "diagnostic.appearance.projection",
@@ -179,6 +180,11 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
           const label = translate(language, { id: `ui.theme.color.${role}` });
           const inherited = translate(language, { id: "ui.theme.color.inherit" });
           detail.push(difference(`${label} ${expectedColors[role] ?? inherited}`, `${label} ${observed.colors[role] ?? inherited}`));
+        }
+        for (const key of THEME_VISUAL_KEYS) {
+          if (observed.visuals[key] === appearance.visuals[key]) continue;
+          const label = translate(language, { id: `ui.theme.visual.${key}` });
+          detail.push(difference(`${label} ${appearance.visuals[key]}%`, `${label} ${observed.visuals[key]}%`));
         }
         throw new ApplicationFailure({ id: "error.appearance.projection" }, detail.join("\n"));
       }
@@ -196,6 +202,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (appearance.theme === "custom") {
         for (const message of themeColorMessages(projectedMode === "custom" ? projectedAppearance?.colors ?? EMPTY_THEME_COLORS : EMPTY_THEME_COLORS, observed.colors, "applied")) append(message);
       }
+
+      for (const message of themeVisualMessages(projectedAppearance?.visuals ?? DEFAULT_THEME_VISUALS, observed.visuals, "applied")) append(message);
 
       projectedSchedule = appearance.theme === "scheduled" ? appearance.themeSchedule : null;
       projectedMode = appearance.theme;

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { THEME_VISUAL_KEYS } from "./theme-visuals";
+import type { ThemeVisuals } from "./theme-visuals";
 import { THEME_COLOR_ROLES } from "./theme-colors";
 import type { ThemeColors } from "./theme-colors";
 import { sameThemeSchedule, scheduleParameters } from "./theme-schedule";
@@ -30,6 +32,7 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
   });
   if (previous.playSplashGif !== value.playSplashGif) messages.push({ id: `log.appearance.gif.${value.playSplashGif ? "enabled" : "disabled"}` });
 
+  messages.push(...themeVisualMessages(previous.visuals, value.visuals, "saved"));
   return messages;
 }
 
@@ -51,4 +54,11 @@ export function themeColorMessages(previous: ThemeColors, current: ThemeColors, 
   }
 
   return messages;
+}
+
+export function themeVisualMessages(previous: ThemeVisuals, current: ThemeVisuals, phase: "saved" | "applied"): Message<LogId>[] {
+  return THEME_VISUAL_KEYS.filter((key) => previous[key] !== current[key]).map((key) => ({
+    id: `log.appearance.visual.${key}.${phase}`,
+    params: { percent: current[key] }
+  }));
 }

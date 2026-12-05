@@ -5,7 +5,7 @@
 
 :root {
   --settings-form-gap: 14px;
-  --settings-section-blur: blur(26px) saturate(120%);
+  --settings-section-blur: blur(calc(26px * var(--glass-blur-ratio))) saturate(120%);
   --settings-title-spacing: 16px;
 
   --checkbox-size: 16px;

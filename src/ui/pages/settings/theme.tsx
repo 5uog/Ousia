@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { ThemeVisualSettings } from "./theme-visuals";
 import { useLayoutEffect, useState } from "react";
 import { isThemeSchedule, sameThemeSchedule } from "../../../config/settings/theme-schedule";
 import { isThemeColor, THEME_COLOR_ROLES, THEME_CONTRAST, themeColorTarget, themeContrast } from "../../../config/settings/theme-colors";
@@ -107,6 +108,7 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
         </div>
       </form>
     </SettingsSection>
+    <ThemeVisualSettings appearance={appearance} text={text} change={change} busy={busy} />
   </>);
 }
 

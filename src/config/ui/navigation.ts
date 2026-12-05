@@ -7,6 +7,7 @@ import type { ParameterlessMessageId } from "../shared/messages/types";
 import { exactRecord } from "../shared/validation";
 import { isSettingsCategory } from "./settings-categories";
 import type { SettingsCategory } from "./settings-categories";
+import { THEME_VISUAL_KEYS } from "../settings/theme-visuals";
 import { THEME_COLOR_ROLES, themeColorTarget } from "../settings/theme-colors";
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } from "../settings/desktop";
 import assets from "../app/data/assets.json";
@@ -38,6 +39,7 @@ export const SEARCH_TARGETS = [
   { page: "logs", label: "ui.logs", target: UI_TARGETS.logs },
   { page: "settings", category: "theme", label: "ui.theme.scheduled", target: UI_TARGETS.themeSchedule },
   { page: "settings", category: "theme", label: "ui.theme.custom", target: UI_TARGETS.customTheme },
+  ...THEME_VISUAL_KEYS.map((key) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.visual.${key}` as const, target: key })),
   ...THEME_COLOR_ROLES.map((role) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.color.${role}` as const, target: themeColorTarget(role) })),
   ...DESKTOP_SETTING_IDS.map((key) => ({ page: "settings" as const, category: DESKTOP_SETTINGS[key].location.category, label: DESKTOP_SETTINGS[key].label, target: desktopSettingTarget(key) }))
 ] as const satisfies readonly {

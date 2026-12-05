@@ -5,22 +5,24 @@
 
 import { APPEARANCE_FIELDS, isAppearance, SPLASH_DURATION } from "./appearance";
 import type { Appearance, SplashPreferences } from "./appearance";
+import { DEFAULT_THEME_VISUALS, restoreThemeVisuals } from "./theme-visuals";
 import { DEFAULT_CUSTOM_THEME } from "./custom-theme";
 import { DEFAULT_THEME_SCHEDULE } from "./theme-schedule";
 import { exactRecord, isRecord } from "../shared/validation";
 
 export const DEFAULT_SPLASH_PREFERENCES: Readonly<SplashPreferences> = Object.freeze({ showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: false });
-export const DEFAULT_APPEARANCE: Appearance = { language: "en", theme: "dark", themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, showTaskbar: false, ...DEFAULT_SPLASH_PREFERENCES };
+export const DEFAULT_APPEARANCE: Appearance = { language: "en", theme: "dark", themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, visuals: DEFAULT_THEME_VISUALS, showTaskbar: false, ...DEFAULT_SPLASH_PREFERENCES };
 
 export function restoreAppearance(value: unknown): Appearance | null {
   if (isAppearance(value)) return value;
   if (!isRecord(value)) return null;
   const missing = APPEARANCE_FIELDS.filter((field) => !Object.hasOwn(value, field));
-  if (missing.some((field) => field !== "playSplashGif" && field !== "themeSchedule" && field !== "customTheme") || !exactRecord(value, APPEARANCE_FIELDS.filter((field) => !missing.includes(field)))) return null;
+  if (missing.some((field) => field !== "playSplashGif" && field !== "themeSchedule" && field !== "customTheme" && field !== "visuals") || !exactRecord(value, APPEARANCE_FIELDS.filter((field) => !missing.includes(field)))) return null;
 
   if ((value.theme === "scheduled" && missing.includes("themeSchedule")) || (value.theme === "custom" && missing.includes("customTheme"))) return null;
 
   const customTheme = exactRecord(value.customTheme, ["base"]) ? { ...value.customTheme, colors: DEFAULT_CUSTOM_THEME.colors } : value.customTheme;
-  const restored = { playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, ...value, ...(Object.hasOwn(value, "customTheme") ? { customTheme } : {}) };
+  const visuals = Object.hasOwn(value, "visuals") ? restoreThemeVisuals(value.visuals) : DEFAULT_THEME_VISUALS;
+  const restored = { playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, ...value, visuals, ...(Object.hasOwn(value, "customTheme") ? { customTheme } : {}) };
   return isAppearance(restored) ? restored : null;
 }

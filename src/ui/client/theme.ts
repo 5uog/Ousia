@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { THEME_VISUAL_KEYS, THEME_VISUALS } from "../../config/settings/theme-visuals";
+import type { ThemeVisuals } from "../../config/settings/theme-visuals";
 import { EMPTY_THEME_COLORS, isThemeColor, THEME_COLOR_ROLES, themeColorProperty } from "../../config/settings/theme-colors";
 import type { ThemeColorRole, ThemeColors } from "../../config/settings/theme-colors";
 import type { Theme } from "../../config/settings/appearance";
@@ -63,4 +65,11 @@ export function projectTheme(root: HTMLElement, base: Theme, colors: ThemeColors
   }
 
   return { theme: style.colorScheme as Theme, colors: observed };
+}
+
+export function projectThemeVisuals(root: HTMLElement, values: ThemeVisuals): ThemeVisuals {
+  for (const key of THEME_VISUAL_KEYS) root.style.setProperty(THEME_VISUALS[key].property, String(values[key]));
+
+  const style = getComputedStyle(root);
+  return Object.fromEntries(THEME_VISUAL_KEYS.map((key) => [key, Number(style.getPropertyValue(THEME_VISUALS[key].property).trim())])) as ThemeVisuals;
 }

@@ -5,9 +5,9 @@
 
 import type { LogId, ParameterlessMessageId } from "../shared/messages/types";
 
-export const RENDERER_OPERATION = Object.freeze({ outlineEnabled: "outline-enabled", outlineDisabled: "outline-disabled", gridEnabled: "grid-enabled", gridDisabled: "grid-disabled", restartCancelled: "restart-cancelled", trayCancelled: "tray-cancelled", themeCancelled: "theme-cancelled" } as const);
+export const RENDERER_OPERATION = Object.freeze({ outlineEnabled: "outline-enabled", outlineDisabled: "outline-disabled", gridEnabled: "grid-enabled", gridDisabled: "grid-disabled", restartCancelled: "restart-cancelled", trayCancelled: "tray-cancelled", themeCancelled: "theme-cancelled", visualsCancelled: "visuals-cancelled" } as const);
 
-export const RENDERER_OPERATIONS = Object.freeze({ [RENDERER_OPERATION.outlineEnabled]: "log.debug.outline.enabled", [RENDERER_OPERATION.outlineDisabled]: "log.debug.outline.disabled", [RENDERER_OPERATION.gridEnabled]: "log.debug.grid.enabled", [RENDERER_OPERATION.gridDisabled]: "log.debug.grid.disabled", [RENDERER_OPERATION.restartCancelled]: "log.app.restart.cancelled", [RENDERER_OPERATION.trayCancelled]: "log.desktop.tray.cancelled", [RENDERER_OPERATION.themeCancelled]: "log.appearance.custom.cancelled" } as const satisfies Record<string, Extract<LogId, ParameterlessMessageId>>);
+export const RENDERER_OPERATIONS = Object.freeze({ [RENDERER_OPERATION.outlineEnabled]: "log.debug.outline.enabled", [RENDERER_OPERATION.outlineDisabled]: "log.debug.outline.disabled", [RENDERER_OPERATION.gridEnabled]: "log.debug.grid.enabled", [RENDERER_OPERATION.gridDisabled]: "log.debug.grid.disabled", [RENDERER_OPERATION.restartCancelled]: "log.app.restart.cancelled", [RENDERER_OPERATION.trayCancelled]: "log.desktop.tray.cancelled", [RENDERER_OPERATION.themeCancelled]: "log.appearance.custom.cancelled", [RENDERER_OPERATION.visualsCancelled]: "log.appearance.visual.cancelled" } as const satisfies Record<string, Extract<LogId, ParameterlessMessageId>>);
 
 export type RendererOperation = keyof typeof RENDERER_OPERATIONS;
 

@@ -26,7 +26,7 @@
   --search-icon-size: 18px;
   --search-control-gap: 8px;
   --search-control-radius: 10px;
-  --search-control-blur: blur(20px) saturate(125%);
+  --search-control-blur: blur(calc(20px * var(--glass-blur-ratio))) saturate(125%);
   --search-font-size: 12px;
   --search-popup-offset: 4px;
   --search-popup-height: 540px;

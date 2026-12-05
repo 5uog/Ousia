@@ -5,6 +5,10 @@
 
 :root,
 .theme-default-sample {
+  --glass-transparency: 100;
+  --glass-blur-strength: 100;
+  --glass-transparency-ratio: calc(var(--glass-transparency) / 100);
+  --glass-blur-ratio: calc(var(--glass-blur-strength) / 100);
   --font-family-monospace: ui-monospace, "SFMono-Regular", "Consolas", monospace;
 
   --panel-padding: 20px;
@@ -33,10 +37,10 @@
   --settings-glass-radius: 18px;
 
   --popup-edge: rgb(255 255 255 / 25%);
-  --popup-blur: blur(24px) saturate(150%);
+  --popup-blur: blur(calc(24px * var(--glass-blur-ratio))) saturate(150%);
   --popup-shadow: -2px -2px 8px var(--relief-highlight), 4px 6px 16px var(--relief-shadow), inset 0 1px 0 var(--relief-highlight);
 
-  --chrome-blur: blur(28px) saturate(150%);
+  --chrome-blur: blur(calc(28px * var(--glass-blur-ratio))) saturate(150%);
   --chrome-divider: rgb(255 255 255 / 15%);
 
   --debug-outline-color: var(--yellow);
@@ -75,8 +79,8 @@
   --field-edge: rgb(255 255 255 / 19%);
   --field-radius: 9px;
 
-  --search-glass: rgb(255 255 255 / 8%);
-  --search-glass-active: rgb(255 255 255 / 13%);
+  --search-glass: rgb(255 255 255 / calc(100% - (100% - 8%) * var(--glass-transparency-ratio)));
+  --search-glass-active: rgb(255 255 255 / calc(100% - (100% - 13%) * var(--glass-transparency-ratio)));
   --search-glass-edge: rgb(255 255 255 / 17%);
   --search-glass-edge-hover: rgb(255 255 255 / 28%);
 
@@ -197,19 +201,19 @@
   --gray-a0: #a0a0a0;
   --ui-tone-117: #ffffff;
   --mono-checkbox-selected: #d8d8d8;
-  --mono-chrome-glass: rgb(18 18 18 / 52%);
+  --mono-chrome-glass: rgb(18 18 18 / calc(100% - (100% - 52%) * var(--glass-transparency-ratio)));
   --mono-control-selected: rgb(176 176 176 / 18%);
-  --mono-field-glass: rgb(12 12 12 / 29%);
+  --mono-field-glass: rgb(12 12 12 / calc(100% - (100% - 29%) * var(--glass-transparency-ratio)));
   --mono-field-inset: inset 2px 2px 5px var(--relief-shadow), inset -2px -2px 5px var(--relief-highlight);
   --mono-light-label: #e3e3e3;
-  --mono-translucent-glass: rgb(11 11 11 / 55%);
+  --mono-translucent-glass: rgb(11 11 11 / calc(100% - (100% - 55%) * var(--glass-transparency-ratio)));
   --mono-muted: #cacaca;
   --mono-nav-selected: rgb(176 176 176 / 18%);
   --mono-nested-surface: #1b1b1b;
-  --mono-popup-glass: rgb(25 25 25 / 68%);
+  --mono-popup-glass: rgb(25 25 25 / calc(100% - (100% - 68%) * var(--glass-transparency-ratio)));
   --mono-recessed-surface: #111111;
   --mono-scrollbar-thumb: #3f3f3f;
-  --mono-settings-glass: rgb(15 15 15 / 35%);
+  --mono-settings-glass: rgb(15 15 15 / calc(100% - (100% - 35%) * var(--glass-transparency-ratio)));
   --mono-text: #ebebeb;
   --ui-tone-105: #d7e4ea;
 
@@ -229,12 +233,12 @@
   --mono-muted: #555;
   --mono-accent: #555;
 
-  --mono-chrome-glass: rgb(255 255 255 / 52%);
-  --mono-settings-glass: rgb(255 255 255 / 48%);
+  --mono-chrome-glass: rgb(255 255 255 / calc(100% - (100% - 52%) * var(--glass-transparency-ratio)));
+  --mono-settings-glass: rgb(255 255 255 / calc(100% - (100% - 48%) * var(--glass-transparency-ratio)));
   --mono-nav-selected: rgb(60 60 60 / 12%);
-  --mono-field-glass: rgb(255 255 255 / 60%);
-  --mono-translucent-glass: rgb(255 255 255 / 55%);
-  --mono-popup-glass: rgb(244 244 244 / 72%);
+  --mono-field-glass: rgb(255 255 255 / calc(100% - (100% - 60%) * var(--glass-transparency-ratio)));
+  --mono-translucent-glass: rgb(255 255 255 / calc(100% - (100% - 55%) * var(--glass-transparency-ratio)));
+  --mono-popup-glass: rgb(244 244 244 / calc(100% - (100% - 72%) * var(--glass-transparency-ratio)));
 
   --relief-highlight: rgb(255 255 255 / 80%);
   --relief-shadow: rgb(0 0 0 / 18%);
@@ -252,8 +256,8 @@
   --control-edge: rgb(0 0 0 / 19%);
   --control-raised: rgb(255 255 255 / 52%);
 
-  --search-glass: rgb(255 255 255 / 52%);
-  --search-glass-active: rgb(255 255 255 / 82%);
+  --search-glass: rgb(255 255 255 / calc(100% - (100% - 52%) * var(--glass-transparency-ratio)));
+  --search-glass-active: rgb(255 255 255 / calc(100% - (100% - 82%) * var(--glass-transparency-ratio)));
   --search-glass-edge: rgb(0 0 0 / 17%);
   --search-glass-edge-hover: rgb(0 0 0 / 28%);
 
@@ -289,4 +293,10 @@
 .debug-outline :is(header, main, aside, nav, section, form, div, label, button, input, select):not(:focus-visible) {
   outline: var(--debug-line-width) solid var(--debug-outline-color);
   outline-offset: calc(-1 * var(--debug-line-width));
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --glass-transparency-ratio: 0;
+  }
 }

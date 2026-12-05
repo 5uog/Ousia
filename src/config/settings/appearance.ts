@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isThemeVisuals, sameThemeVisuals } from "./theme-visuals";
+import type { ThemeVisuals } from "./theme-visuals";
 import { isCustomTheme, sameCustomTheme } from "./custom-theme";
 import type { CustomTheme } from "./custom-theme";
 import { isThemeSchedule, sameThemeSchedule } from "./theme-schedule";
@@ -36,15 +38,17 @@ export interface Appearance extends SplashPreferences {
   theme: ThemeMode;
   themeSchedule: ThemeSchedule;
   customTheme: CustomTheme;
+  visuals: ThemeVisuals;
   showTaskbar: boolean;
 }
 
-export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "customTheme", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
+export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "customTheme", "visuals", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
 
 export function sameAppearance(left: Appearance, right: Appearance): boolean {
   return APPEARANCE_FIELDS.every((field) => {
     if (field === "themeSchedule") return sameThemeSchedule(left.themeSchedule, right.themeSchedule);
     if (field === "customTheme") return sameCustomTheme(left.customTheme, right.customTheme);
+    if (field === "visuals") return sameThemeVisuals(left.visuals, right.visuals);
     return left[field] === right[field];
   });
 }
@@ -54,5 +58,5 @@ export function normalizeSplashMinimumSeconds(value: number, fallback: number): 
 }
 
 export function isAppearance(value: unknown): value is Appearance {
-  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && THEME_MODES.some((theme) => theme === value.theme);
+  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && THEME_MODES.some((theme) => theme === value.theme);
 }
