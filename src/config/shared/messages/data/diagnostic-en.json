@@ -87,5 +87,8 @@
   "log.debug.grid.enabled": "Layout grid visualization was enabled.",
   "log.debug.grid.disabled": "Layout grid visualization was disabled.",
   "log.app.restart.cancelled": "Application restart was cancelled.",
-  "log.desktop.tray.cancelled": "The tray visibility change was cancelled."
+  "log.desktop.tray.cancelled": "The tray visibility change was cancelled.",
+  "log.window.hidden_to_tray": "The desktop window was hidden to the system tray.",
+  "log.window.revealed": "The desktop window was restored.",
+  "log.app.quit.requested": "Application termination was requested."
 }

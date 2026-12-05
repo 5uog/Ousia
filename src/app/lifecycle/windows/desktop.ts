@@ -71,7 +71,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const url = pathToFileURL(html).href;
 
   function quit() {
-    if (!quitting) app.quit();
+    if (quitting) return;
+
+    application.log({ id: "log.app.quit.requested" });
+    app.quit();
   }
 
   function restart() {
@@ -107,6 +110,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     if (current && !current.isDestroyed()) {
       const window = current;
+      const restoring = explicit && (!window.isVisible() || window.isMinimized());
       await setWindowPresence(window, application.snapshot().appearance.showTaskbar);
       if (quitting || window.isDestroyed()) return;
 
@@ -128,7 +132,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
       topmostReady = true;
       await desktopSettings.applyStored("alwaysOnTop");
 
-      if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
+      if (!quitting && current === window && !window.isDestroyed()) {
+        if (restoring && window.isVisible() && !window.isMinimized()) application.log({ id: "log.window.revealed" });
+        else application.desktopChanged();
+      }
+
       return;
     }
 
@@ -253,8 +261,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (quitting) return;
 
       event.preventDefault();
-      if (desktopSettings.snapshot().closeBehavior.application.effective === "tray" && tray.visible()) window.hide();
-      else setImmediate(quit);
+      if (desktopSettings.snapshot().closeBehavior.application.effective === "tray" && tray.visible()) {
+        const wasVisible = window.isVisible();
+        window.hide();
+        if (wasVisible && !window.isVisible()) application.log({ id: "log.window.hidden_to_tray" });
+      } else setImmediate(quit);
     });
 
     window.once("closed", () => {

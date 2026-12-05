@@ -87,5 +87,8 @@
   "log.debug.grid.enabled": "レイアウトグリッドの表示を有効にしました。",
   "log.debug.grid.disabled": "レイアウトグリッドの表示を無効にしました。",
   "log.app.restart.cancelled": "アプリケーションの再起動を取り消しました。",
-  "log.desktop.tray.cancelled": "システムトレイアイコンの表示設定変更を取り消しました。"
+  "log.desktop.tray.cancelled": "システムトレイアイコンの表示設定変更を取り消しました。",
+  "log.window.hidden_to_tray": "ウィンドウをシステムトレイに格納しました。",
+  "log.window.revealed": "ウィンドウを復帰しました。",
+  "log.app.quit.requested": "アプリケーションの終了が要求されました。"
 }
