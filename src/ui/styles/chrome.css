@@ -672,3 +672,36 @@ h3 {
   background: var(--mono-bg);
   color: var(--mono-text);
 }
+
+.nav-items {
+  grid-template-columns: minmax(0, 1fr) var(--control-height);
+}
+
+.nav-items > :not([data-tab="settings"], .settings-overflow) {
+  grid-column: 1 / -1;
+}
+
+.settings-overflow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.settings-overflow:hover,
+.settings-overflow[aria-expanded="true"] {
+  background: var(--nav-hover-subtle);
+}
+
+.settings-overflow img {
+  width: var(--application-icon-undo-glyph-size);
+  height: var(--application-icon-undo-glyph-size);
+  filter: var(--icon-filter);
+}
