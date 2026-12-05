@@ -17,6 +17,7 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
     <SettingsSection category="window" section="display" text={text}>
       <div className="settings-category-fields">
         <DesktopSwitch {...props} setting="alwaysOnTop" />
+        <DesktopSwitch {...props} setting="startupFocus" />
         <div className="field">
           <span className="contextual-help-anchor"><span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span><SettingTiming timing={APPEARANCE_SETTINGS.showTaskbar.timing} text={text} /></span>
           <button id={UI_TARGETS.showTaskbar} className="setting-switch" type="button" role="switch" aria-checked={appearance.showTaskbar} aria-labelledby={UI_TARGETS.showTaskbarLabel} disabled={busy} onClick={() => change({ ...appearance, showTaskbar: !appearance.showTaskbar })}>

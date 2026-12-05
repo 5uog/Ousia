@@ -40,6 +40,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let quitting = false;
   let restartDevelopment = false;
   let opening = false;
+  let initialOpening = true;
+  let revealRequested = false;
   let startupSplash = initialSplash;
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
@@ -56,9 +58,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
     app.quit();
   }
 
-  async function reveal() {
+  async function reveal(explicit: boolean) {
     if (quitting) return;
     if (opening) {
+      revealRequested ||= explicit;
       if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.showInactive();
       return;
     }
@@ -82,7 +85,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
         startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, animation);
       }
       if (quitting) return;
-      await openWindow(startupSplash);
+      await openWindow(startupSplash, explicit || !initialOpening);
+      initialOpening = false;
     } catch (error) {
       if (!quitting) throw error;
     } finally {
@@ -92,7 +96,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
   }
 
-  async function openWindow(splash: StartupSplash | undefined) {
+  async function openWindow(splash: StartupSplash | undefined, explicit: boolean) {
     const window = new BrowserWindow({
       ...WINDOW,
       alwaysOnTop: desktopSettings.get("alwaysOnTop"),
@@ -194,9 +198,20 @@ export async function startDesktop(application: Application, onFailure: (error: 
       await setWindowPresence(window, showTaskbar);
       if (!canReveal()) return;
 
-      window.show();
-      window.focus();
+      const startupFocus = desktopSettings.get("startupFocus");
+      const focus = explicit || revealRequested || startupFocus;
+      revealRequested = false;
+      if (focus) {
+        window.show();
+        window.focus();
+      } else window.showInactive();
+
+      await delay(COMPOSITOR_SETTLE);
+      if (!canReveal()) return;
+      if (!explicit && focus === startupFocus) desktopSettings.recordEffective("startupFocus", window.isFocused(), window.isFocused() === startupFocus ? undefined : "error.desktop.apply");
+      else if (!explicit) desktopSettings.recordEffective("startupFocus", window.isFocused());
       ready = true;
+      application.desktopChanged();
       updateVisibility();
       application.log({ id: "log.window.ready" });
       console.info(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application.snapshot().appearance.language), { id: "log.window.ready" }));
@@ -207,7 +222,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   }
 
   const revealWindow = () => {
-    void reveal().catch(onFailure);
+    void reveal(true).catch(onFailure);
   };
   const tray = createTrayController(icon, application, revealWindow, quit);
   desktopSettings.setGuard(({ key, value }) => {
@@ -241,5 +256,5 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (current && !current.isDestroyed()) current.destroy();
     if (restartDevelopment) setImmediate(() => app.exit(DEVELOPMENT_RESTART.exitCode));
   });
-  await reveal();
+  await reveal(false);
 }

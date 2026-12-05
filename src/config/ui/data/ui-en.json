@@ -219,5 +219,7 @@
   "ui.desktop.tray": "System tray icon",
   "ui.desktop.tray.help": "Keep the tray icon available for reopening Ousia. Enable the taskbar or Dock entry before hiding the tray.",
   "ui.desktop.alwaysOnTop": "Always on top",
-  "ui.desktop.alwaysOnTop.help": "Keep the main window above other windows."
+  "ui.desktop.alwaysOnTop.help": "Keep the main window above other windows.",
+  "ui.desktop.startupFocus": "Acquire focus at startup",
+  "ui.desktop.startupFocus.help": "Request input focus when startup completes. Explicit reopening always requests focus."
 }
