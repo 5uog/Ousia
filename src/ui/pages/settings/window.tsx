@@ -28,5 +28,10 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
         <DesktopSwitch {...props} setting="tray" />
       </div>
     </SettingsSection>
+    <SettingsSection category="window" section="geometry" text={text}>
+      <div className="settings-category-fields">
+        <DesktopSwitch {...props} setting="rememberPosition" />
+      </div>
+    </SettingsSection>
   </>);
 }

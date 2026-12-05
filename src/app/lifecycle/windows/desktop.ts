@@ -25,6 +25,7 @@ import { defaultApplicationIcon } from "../../icons/native-image";
 import { protectWindow } from "./security";
 import { delay, fade } from "./animation";
 import { setDesktopIcon, setWindowPresence } from "./presence";
+import { createWindowGeometry } from "./geometry";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings) {
@@ -43,6 +44,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let initialOpening = true;
   let revealRequested = false;
   let startupSplash = initialSplash;
+  const geometry = createWindowGeometry(storage.settings, desktopSettings);
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
 
@@ -97,8 +99,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
   }
 
   async function openWindow(splash: StartupSplash | undefined, explicit: boolean) {
+    const geometryOptions = geometry.initialOptions();
     const window = new BrowserWindow({
       ...WINDOW,
+      ...geometryOptions,
       alwaysOnTop: desktopSettings.get("alwaysOnTop"),
       title: PRODUCT.name,
       icon: icon(),
@@ -211,6 +215,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!explicit && focus === startupFocus) desktopSettings.recordEffective("startupFocus", window.isFocused(), window.isFocused() === startupFocus ? undefined : "error.desktop.apply");
       else if (!explicit) desktopSettings.recordEffective("startupFocus", window.isFocused());
       ready = true;
+      geometry.applied(window, geometryOptions);
       application.desktopChanged();
       updateVisibility();
       application.log({ id: "log.window.ready" });
@@ -239,6 +244,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
   if (!tray.visible() && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   application.desktopChanged();
   const beforeQuit = () => {
+    if (!quitting && current && !current.isDestroyed()) {
+      try {
+        geometry.save(current);
+      } catch (error) {
+        application.log({ id: "error.storage.settings" }, "error");
+        console.error(translate(application.snapshot().appearance.language, { id: "error.storage.settings" }), error);
+      }
+    }
     quitting = true;
   };
 

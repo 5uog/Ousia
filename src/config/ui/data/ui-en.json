@@ -221,5 +221,7 @@
   "ui.desktop.alwaysOnTop": "Always on top",
   "ui.desktop.alwaysOnTop.help": "Keep the main window above other windows.",
   "ui.desktop.startupFocus": "Acquire focus at startup",
-  "ui.desktop.startupFocus.help": "Request input focus when startup completes. Explicit reopening always requests focus."
+  "ui.desktop.startupFocus.help": "Request input focus when startup completes. Explicit reopening always requests focus.",
+  "ui.desktop.rememberPosition": "Remember window position",
+  "ui.desktop.rememberPosition.help": "Restore normal-state coordinates in device-independent pixels. Positioning depends on the display server."
 }
