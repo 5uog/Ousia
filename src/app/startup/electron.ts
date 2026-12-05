@@ -14,8 +14,8 @@ import type { Jobs } from "../../jobs/entry";
 import { createRuntime } from "../../runtime/entry";
 import { WORKER } from "../../config/runtime/contract";
 import { openStorage } from "../../storage/entry";
-import { SETTING_KEYS } from "../../config/storage/paths";
-import { DEFAULT_APPEARANCE, restoreAppearance } from "../../config/settings/defaults";
+import { APPEARANCE_STORAGE } from "../../config/settings/appearance-definition";
+import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
 import { translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
@@ -93,9 +93,7 @@ async function bootstrap() {
   });
 
   app.once("will-quit", () => storage.close());
-  const persisted = storage.settings.read(SETTING_KEYS.appearance);
-  const appearance = persisted === undefined ? { ...DEFAULT_APPEARANCE, language } : restoreAppearance(persisted);
-  if (!appearance) throw new ApplicationFailure({ id: "error.storage.settings" });
+  const appearance = storage.settings.readTyped(APPEARANCE_STORAGE, { ...DEFAULT_APPEARANCE, language });
 
   await setDockVisibility(appearance.showTaskbar);
   let splash: StartupSplash | undefined;
@@ -108,8 +106,8 @@ async function bootstrap() {
     }
 
     storage.recover();
-    storage.settings.write(SETTING_KEYS.appearance, appearance);
-    application = createApplication(app.getVersion(), appearance, (value) => storage.settings.write(SETTING_KEYS.appearance, value), storage.icons.load(), storage.icons.save);
+    storage.settings.writeTyped(APPEARANCE_STORAGE, appearance);
+    application = createApplication(app.getVersion(), appearance, (value) => storage.settings.writeTyped(APPEARANCE_STORAGE, value), storage.icons.load(), storage.icons.save);
     const currentApplication = application;
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id) => currentApplication.log({ id }, "error", undefined, "native"));
     application.log({ id: "log.started" });
