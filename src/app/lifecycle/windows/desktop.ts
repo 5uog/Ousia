@@ -95,6 +95,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   async function openWindow(splash: StartupSplash | undefined) {
     const window = new BrowserWindow({
       ...WINDOW,
+      alwaysOnTop: desktopSettings.get("alwaysOnTop"),
       title: PRODUCT.name,
       icon: icon(),
       show: false,
@@ -104,6 +105,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     });
 
     current = window;
+    desktopSettings.applyStored("alwaysOnTop");
     let ready = false;
     let initialized = false;
     const rendererReady = deferredSignal();
@@ -212,6 +214,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (key === "tray" && value === false && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
   desktopSettings.connect("tray", tray.setVisible);
+  desktopSettings.connect("alwaysOnTop", (value) => {
+    if (!current || current.isDestroyed()) return null;
+
+    current.setAlwaysOnTop(value);
+    return current.isAlwaysOnTop();
+  });
   desktopSettings.applyStored("tray");
   if (!tray.visible() && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   application.desktopChanged();

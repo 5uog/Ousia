@@ -12,6 +12,7 @@ import { INITIAL_SETTING_REVISION } from "./definition";
 const DESKTOP_SETTING_VERSION = 1;
 
 export interface DesktopValues {
+  alwaysOnTop: boolean;
   tray: boolean;
 }
 
@@ -43,6 +44,7 @@ function definition<T>(key: string, defaultValue: T, validate: (value: unknown) 
 }
 
 export const DESKTOP_SETTINGS: DesktopDefinitions = {
+  alwaysOnTop: definition(SETTING_KEYS.alwaysOnTop, false, isBoolean, { category: "window", section: "display" }, "immediate", "ui.desktop.alwaysOnTop", "ui.desktop.alwaysOnTop.help"),
   tray: definition(SETTING_KEYS.tray, true, isBoolean, { category: "window", section: "display" }, "immediate", "ui.desktop.tray", "ui.desktop.tray.help")
 };
 
