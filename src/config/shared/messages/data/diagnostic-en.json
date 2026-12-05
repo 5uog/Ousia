@@ -89,7 +89,7 @@
   "log.splash.animated": "Decoded the splash screen GIF.",
   "log.splash.static": "Decoded the static splash screen image.",
   "log.splash.gif.fallback": "Used a static splash screen image after GIF presentation failed.",
-  "log.window.startup_state.explicit_reveal": "Restored the window to its normal state while retaining the minimized startup preference.",
+  "log.window.startup_state.explicit_reveal": "Restored the window to its normal state.",
   "log.desktop.saved": "Saved {setting} as {value}.",
   "log.desktop.applied": "Confirmed {setting} as {value}.",
   "log.desktop.adjusted": "The effective value of {setting} is {effective} against the saved value of {stored}.",

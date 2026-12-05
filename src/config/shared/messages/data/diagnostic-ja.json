@@ -89,7 +89,7 @@
   "log.splash.animated": "スプラッシュ画面のGIFをデコードしました。",
   "log.splash.static": "スプラッシュ画面の静止画像をデコードしました。",
   "log.splash.gif.fallback": "GIFの表示に失敗したため静止画像を使用しました。",
-  "log.window.startup_state.explicit_reveal": "最小化起動の設定を維持したままウィンドウを通常状態で再表示しました。",
+  "log.window.startup_state.explicit_reveal": "ウィンドウを通常状態で再表示しました。",
   "log.desktop.saved": "{setting}を{value}に設定して保存しました。",
   "log.desktop.applied": "{setting}が{value}であることを確認しました。",
   "log.desktop.adjusted": "{setting}の保存値{stored}に対し、実効値は{effective}です。",
