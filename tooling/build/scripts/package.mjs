@@ -51,6 +51,7 @@ for (const file of [...target.installers, target.executable, join(target.resourc
   assert.ok(stats.isFile() && stats.size > 0, path);
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(path)) hash.update(chunk);
+
   files.push({ file, size: stats.size, sha256: hash.digest("hex") });
 }
 

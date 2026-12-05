@@ -94,6 +94,7 @@ for (const file of collectFiles(["tooling"], (path) => SOURCE_PATTERN.test(path)
       const location = () => `${relativeToProject(file)}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}`;
       if (index !== undefined) assert.ok(!hasLiteralProse(args[index]), messages.errorText("tooling.messages.literal", location()));
       const rule = DIAGNOSTIC_POLICY.catalogueCalls[name];
+
       if (rule && args[rule.index] && ts.isStringLiteralLike(args[rule.index])) {
         const id = args[rule.index].text;
         const catalogue = toolingCatalogues.get(rule.kind);

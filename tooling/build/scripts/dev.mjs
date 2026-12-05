@@ -20,6 +20,7 @@ const acceptedStatuses = [0, exitCode];
 
 if (process.argv[2] === sessionArgument) {
   if (process.argv[3] === restartArgument) await waitForBuildIdle();
+
   prepareDesktop();
   const executable = electronExecutable();
   console.log(messages.logText("tooling.dev.launch", PRODUCT_NAME));

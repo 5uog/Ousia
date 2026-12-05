@@ -60,6 +60,7 @@ function runStep(step, directory, forwarded, aggregate, showOutput) {
   } catch (error) {
     diagnostic = error instanceof Error ? error.message : String(error);
     if (error instanceof CommandLaunchError) signal = error.signal;
+
     writeSync(fd, `${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
   } finally {
     try {
@@ -125,6 +126,7 @@ export function runGate(argv, directory) {
     console.log(messages.logText("tooling.quality.report", report));
   } else if (counts.failed > 0) {
     if (gate === "format" && results.length < steps.length) console.log(messages.logText("tooling.format.remaining", steps.length - results.length));
+
     console.log(messages.logText("tooling.quality.report", report));
   }
 

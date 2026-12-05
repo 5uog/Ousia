@@ -48,6 +48,7 @@ function verifyBalancedSyntax(source, relativePath) {
     ["(", ")"],
     ["[", "]"]
   ]);
+
   const closing = new Set(pairs.values());
   const stack = [];
   let quote = null;

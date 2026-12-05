@@ -142,6 +142,7 @@ export async function waitForBuildIdle() {
   const deadline = Date.now() + restartWaitMs;
   while (probeActiveApplication()) {
     if (Date.now() >= deadline) rejectActiveApplication();
+
     await delay(restartPollMs);
   }
 }
