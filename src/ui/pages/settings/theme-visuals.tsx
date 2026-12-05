@@ -20,7 +20,6 @@ export function ThemeVisualSettings(props: Props) {
   return <VisualFields key={JSON.stringify(THEME_EFFECT_KEYS.map((key) => props.appearance.visuals[key]))} {...props} />;
 }
 
-
 function effectDraft(appearance: Props["appearance"]) {
   return Object.fromEntries(THEME_EFFECT_KEYS.map((key) => [key, String(appearance.visuals[key])]));
 }
