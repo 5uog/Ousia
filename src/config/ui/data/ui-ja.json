@@ -244,5 +244,11 @@
   "ui.desktop.login": "OSログイン時に起動",
   "ui.desktop.login.help": "配布版をOSのログイン項目へ登録します。開発版では登録を変更できません。",
   "ui.desktop.background": "バックグラウンド起動",
-  "ui.desktop.background.help": "メインウィンドウとスプラッシュ画面を表示せずにOusiaを起動します。再表示にはトレイアイコンが必要です。"
+  "ui.desktop.background.help": "メインウィンドウとスプラッシュ画面を表示せずにOusiaを起動します。再表示にはトレイアイコンが必要です。",
+  "ui.desktop.startupState": "起動時のウィンドウ状態",
+  "ui.desktop.startupState.help": "起動時のウィンドウ状態を指定します。バックグラウンド起動では初回表示まで保留し、明示的な再表示では操作可能な状態に復帰します。",
+  "ui.desktop.startupState.normal": "通常",
+  "ui.desktop.startupState.maximized": "最大化",
+  "ui.desktop.startupState.minimized": "最小化",
+  "ui.desktop.startupState.fullscreen": "全画面"
 }

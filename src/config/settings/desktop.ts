@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_CLOSE_BEHAVIOR, isCloseBehavior } from "./window-behavior";
-import type { CloseBehavior } from "./window-behavior";
+import { DEFAULT_CLOSE_BEHAVIOR, DEFAULT_STARTUP_WINDOW_STATE, isCloseBehavior, isStartupWindowState } from "./window-behavior";
+import type { CloseBehavior, StartupWindowState } from "./window-behavior";
 import { DEFAULT_DISPLAY, isDisplayPreference, DEFAULT_WINDOW_SIZE, isDefaultWindowSize } from "./window-geometry";
 import type { DisplayPreference, WindowSize } from "./window-geometry";
 import { SETTING_KEYS } from "../storage/paths";
@@ -16,6 +16,7 @@ import { INITIAL_SETTING_REVISION } from "./definition";
 const DESKTOP_SETTING_VERSION = 1;
 
 export interface DesktopValues {
+  startupState: StartupWindowState;
   background: boolean;
   login: boolean;
   closeBehavior: CloseBehavior;
@@ -56,6 +57,7 @@ function definition<T>(key: string, defaultValue: T, validate: (value: unknown) 
 }
 
 export const DESKTOP_SETTINGS: DesktopDefinitions = {
+  startupState: definition(SETTING_KEYS.startupState, DEFAULT_STARTUP_WINDOW_STATE, isStartupWindowState, { category: "window", section: "display" }, "next-startup", "ui.desktop.startupState", "ui.desktop.startupState.help"),
   background: definition(SETTING_KEYS.background, false, isBoolean, { category: "general", section: "startup" }, "next-startup", "ui.desktop.background", "ui.desktop.background.help"),
   login: definition(SETTING_KEYS.login, false, isBoolean, { category: "general", section: "startup" }, "immediate", "ui.desktop.login", "ui.desktop.login.help"),
   closeBehavior: definition(SETTING_KEYS.closeBehavior, DEFAULT_CLOSE_BEHAVIOR, isCloseBehavior, { category: "window", section: "close" }, "immediate", "ui.desktop.closeBehavior", "ui.desktop.closeBehavior.help"),

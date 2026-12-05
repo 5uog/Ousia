@@ -244,5 +244,11 @@
   "ui.desktop.login": "Launch at OS login",
   "ui.desktop.login.help": "Register the installed application with the operating system. Development launches cannot change login registration.",
   "ui.desktop.background": "Start in background",
-  "ui.desktop.background.help": "Initialize Ousia without displaying its main window or splash screen. The tray icon must remain available for reopening."
+  "ui.desktop.background.help": "Initialize Ousia without displaying its main window or splash screen. The tray icon must remain available for reopening.",
+  "ui.desktop.startupState": "Startup window state",
+  "ui.desktop.startupState.help": "Choose the initial window state. Background startup defers it until the first reveal; an explicit reveal always makes the window accessible.",
+  "ui.desktop.startupState.normal": "Normal",
+  "ui.desktop.startupState.maximized": "Maximized",
+  "ui.desktop.startupState.minimized": "Minimized",
+  "ui.desktop.startupState.fullscreen": "Full screen"
 }

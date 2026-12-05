@@ -8,7 +8,7 @@ import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definit
 import { SettingTiming } from "../../components/setting-timing";
 import { DisplaySetting } from "../../components/display-setting";
 import { WindowSizeSetting } from "../../components/window-size-setting";
-import { CLOSE_BEHAVIORS } from "../../../config/settings/window-behavior";
+import { CLOSE_BEHAVIORS, STARTUP_WINDOW_STATES } from "../../../config/settings/window-behavior";
 import { DesktopSelect, DesktopSwitch } from "../../components/desktop-setting";
 import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
@@ -21,6 +21,7 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
       <div className="settings-category-fields">
         <DesktopSwitch {...props} setting="alwaysOnTop" />
         <DesktopSwitch {...props} setting="startupFocus" />
+        <DesktopSelect {...props} setting="startupState" choices={STARTUP_WINDOW_STATES.map((value) => ({ value, label: text({ id: `ui.desktop.startupState.${value}` }) }))} />
         <div className="field">
           <span className="contextual-help-anchor"><span id={UI_TARGETS.showTaskbarLabel}>{text({ id: "ui.show_taskbar" })}</span><SettingTiming timing={APPEARANCE_SETTINGS.showTaskbar.timing} text={text} /></span>
           <button id={UI_TARGETS.showTaskbar} className="setting-switch" type="button" role="switch" aria-checked={appearance.showTaskbar} aria-labelledby={UI_TARGETS.showTaskbarLabel} disabled={busy} onClick={() => change({ ...appearance, showTaskbar: !appearance.showTaskbar })}>

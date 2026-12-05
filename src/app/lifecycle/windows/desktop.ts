@@ -26,6 +26,7 @@ import { defaultApplicationIcon } from "../../icons/native-image";
 import { protectWindow } from "./security";
 import { delay, fade } from "./animation";
 import { setDesktopIcon, setDockVisibility, setWindowPresence } from "./presence";
+import { applyStartupWindowState } from "./startup-state";
 import { createWindowGeometry } from "./geometry";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 
@@ -44,6 +45,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let opening = false;
   let initialOpening = true;
   let revealRequested = startupRevealRequested;
+  let startupStatePending = true;
+  const startupState = desktopSettings.get("startupState");
+  const startupFocusPreference = desktopSettings.get("startupFocus");
   let startupSplash = initialSplash;
   const login = createLoginRegistration();
   const geometry = createWindowGeometry(storage.settings, desktopSettings);
@@ -64,6 +68,16 @@ export async function startDesktop(application: Application, onFailure: (error: 
     app.quit();
   }
 
+  async function completeStartupState(window: BrowserWindow, explicit: boolean) {
+    if (!startupStatePending || window.isDestroyed()) return;
+
+    startupStatePending = false;
+    const requested = explicit && startupState === "minimized" ? "normal" : startupState;
+    const actual = await applyStartupWindowState(window, requested);
+    desktopSettings.recordEffective("startupState", actual, actual === startupState ? undefined : "error.desktop.apply");
+    application.desktopChanged();
+  }
+
   async function reveal(explicit: boolean) {
     if (quitting) return;
     if (opening) {
@@ -78,6 +92,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (quitting || window.isDestroyed()) return;
       if (window.isMinimized()) window.restore();
       window.show();
+      await completeStartupState(window, true);
+      if (quitting || window.isDestroyed()) return;
+      if (window.isMinimized()) window.restore();
       window.focus();
       return;
     }
@@ -214,6 +231,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       if (background && !revealRequested) {
         ready = true;
+        geometry.applied(window, geometryOptions);
+        desktopSettings.recordEffective("startupFocus", false, startupFocusPreference ? "error.desktop.apply" : undefined);
         desktopSettings.recordEffective("background", true);
         application.desktopChanged();
         updateVisibility();
@@ -221,8 +240,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
         return;
       }
 
-      const startupFocus = desktopSettings.get("startupFocus");
-      const focus = explicit || revealRequested || startupFocus;
+      const startupFocus = startupFocusPreference;
+      const explicitlyRevealed = explicit || revealRequested;
+      const focus = explicitlyRevealed || startupFocus;
       revealRequested = false;
       if (focus) {
         window.show();
@@ -232,10 +252,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
       await delay(COMPOSITOR_SETTLE);
       if (!canReveal()) return;
       if (!explicit) desktopSettings.recordEffective("background", false, desktopSettings.get("background") && !tray.visible() ? "error.desktop.recovery" : undefined);
-      if (!explicit && focus === startupFocus) desktopSettings.recordEffective("startupFocus", window.isFocused(), window.isFocused() === startupFocus ? undefined : "error.desktop.apply");
-      else if (!explicit) desktopSettings.recordEffective("startupFocus", window.isFocused());
+      if (!explicit) desktopSettings.recordEffective("startupFocus", window.isFocused(), window.isFocused() === startupFocus ? undefined : "error.desktop.apply");
       ready = true;
       geometry.applied(window, geometryOptions);
+      await completeStartupState(window, explicitlyRevealed);
+      if (!canReveal()) return;
       application.desktopChanged();
       updateVisibility();
       application.log({ id: "log.window.ready" });
