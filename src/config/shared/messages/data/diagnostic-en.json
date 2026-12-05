@@ -75,5 +75,6 @@
   "error.desktop.apply": "The operating system did not apply the requested desktop setting.",
   "error.desktop.unsupported": "This desktop setting is unavailable in the current operating environment.",
   "error.desktop.login": "The operating system did not confirm the login registration. Check the system startup settings.",
-  "error.desktop.login.conflict": "The login entry is owned by another configuration. It was left unchanged."
+  "error.desktop.login.conflict": "The login entry is owned by another configuration. It was left unchanged.",
+  "log.navigation.changed": "Navigation changed from {previousPage}/{previousCategory} to {page}/{category}."
 }

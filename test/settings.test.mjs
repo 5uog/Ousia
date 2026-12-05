@@ -133,7 +133,12 @@ test("atomic category navigation preserves session selection and log read semant
     const next = application.navigate({ page: "settings", category: category.id });
     assert.equal(next.page, "settings");
     assert.equal(next.settingsCategory, category.id);
-    assert.equal(next.revision, previous.revision + Number(previous.settingsCategory !== category.id));
+    const changed = previous.settingsCategory !== category.id;
+    assert.equal(next.revision, previous.revision + Number(changed));
+    if (changed) {
+      assert.equal(next.logs.at(-1).message.id, "log.navigation.changed");
+      assert.deepEqual(next.logs.at(-1).message.params, { previousPage: previous.page, previousCategory: previous.settingsCategory, page: next.page, category: next.settingsCategory });
+    } else assert.deepEqual(next.logs, previous.logs);
   }
   const selected = application.snapshot();
   assert.throws(() => application.navigate(/** @type {never} */ ({ page: "settings", category: invalidCategory })), errorId("error.invalid.request"));

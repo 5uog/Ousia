@@ -10,6 +10,12 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "log.navigation.changed": {
+    previousPage: string;
+    previousCategory: string;
+    page: string;
+    category: string
+  };
   "ui.desktop.dimensions": {
     width: number;
     height: number

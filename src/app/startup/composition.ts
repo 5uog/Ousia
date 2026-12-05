@@ -138,8 +138,15 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       const nextCategory = typeof value === "string" ? settingsCategory : value.category;
       if (page === nextPage && settingsCategory === nextCategory) return snapshot();
 
+      const previousPage = page;
+      const previousCategory = settingsCategory;
       page = nextPage;
       settingsCategory = nextCategory;
+      append({
+        id: "log.navigation.changed",
+        params: { previousPage, previousCategory, page, category: settingsCategory }
+      });
+
       return publish();
     },
     setVisible(value: boolean) {

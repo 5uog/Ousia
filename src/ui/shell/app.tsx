@@ -179,10 +179,7 @@ export function App() {
 
     try {
       const result = await desktop.navigate(next);
-      if (!result.ok) {
-        reportClientFailure();
-        return;
-      }
+      if (!result.ok) return;
 
       state.accept(result.value);
 
