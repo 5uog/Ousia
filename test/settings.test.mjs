@@ -99,7 +99,7 @@ test("canonical hierarchy and navigation validation", () => {
   }), false);
   const expectedSearch = ["jobs", "general", "theme", "window", "splash", "splash", "splash", "application-icon", "storage", "general", "logs"];
   assert.deepEqual(SEARCH_TARGETS.slice(0, expectedSearch.length).map((target) => target.category ?? target.page), expectedSearch);
-  for (const key of DESKTOP_SETTING_IDS) assert.ok(SEARCH_TARGETS.some((target) => target.target === desktopSettingTarget(key) && target.category === DESKTOP_SETTINGS[key].location.category));
+  for (const key of DESKTOP_SETTING_IDS) assert.ok(SEARCH_TARGETS.some((target) => target.target === desktopSettingTarget(key) && "category" in target && target.category === DESKTOP_SETTINGS[key].location.category));
 });
 
 test("settings menu placement stays within the renderer viewport", () => {

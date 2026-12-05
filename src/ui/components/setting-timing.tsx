@@ -9,13 +9,14 @@ import { ContextualHelp } from "./contextual-help";
 
 const TIMING_LABELS = { immediate: "ui.settings.timing.immediate", "next-startup": "ui.settings.timing.startup", "next-calculation": "ui.settings.timing.calculation" } as const satisfies Record<ApplicationTiming, MessageId>;
 
-export function SettingTiming({ timing, text, description }: {
+export function SettingTiming({ timing, text, description, details }: {
   timing: ApplicationTiming;
   text: (message: Message) => string;
-  description?: Message
+  description?: Message;
+  details?: readonly string[]
 }) {
   const timingText = text({ id: TIMING_LABELS[timing] });
-  const detail = description ? `${text(description)}\n\n${timingText}` : timingText;
+  const detail = [...(description ? [text(description)] : []), timingText, ...(details ?? [])].join("\n\n");
 
   return (<ContextualHelp label={text({ id: "ui.help.info" })} description={detail} />);
 }

@@ -10,6 +10,9 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "ui.setting.effective": {
+    value: string
+  };
   "log.appearance.duration": {
     previous: number;
     current: number

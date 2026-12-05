@@ -12,7 +12,7 @@ import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";
-import type { Snapshot } from "../../config/ipc/contract";
+import type { Result, Snapshot } from "../../config/ipc/contract";
 import type { NavigationIntent } from "../../config/ui/navigation";
 import { translate } from "../../config/shared/messages/catalog";
 import type { Message } from "../../config/shared/messages/types";
@@ -23,7 +23,7 @@ import { desktop, reportClientFailure } from "../client/transport";
 import { useLogView } from "../client/log-state";
 import { SettingsCategorySelect } from "../components/settings-category";
 import { Sidebar } from "../components/navigation";
-import { RestartConfirmation } from "../components/confirmation";
+import { RestartConfirmation, TrayVisibilityConfirmation } from "../components/confirmation";
 import { LayoutGridOverlay } from "../components/layout-grid-overlay";
 import { JobsPage } from "../pages/jobs";
 import { Settings } from "../pages/settings";
@@ -47,6 +47,7 @@ export function App() {
   const busy = changing || storage.changing || maintenance.working;
   const busyRef = useRef(false);
   const [confirmation, setConfirmation] = useState(false);
+  const [trayConfirmation, setTrayConfirmation] = useState(false);
   const [settingsError, setSettingsError] = useState<Message | null>(null);
   const [debugOutline, setDebugOutline] = useState(false);
   const [debugGrid, setDebugGrid] = useState(false);
@@ -112,16 +113,46 @@ export function App() {
     }
   }
 
-  async function changeDesktop<K extends DesktopSettingId>(key: K, value: DesktopValues[K]) {
+  async function changeDesktop<K extends DesktopSettingId>(key: K, value: DesktopValues[K], reconcileTray = false) {
     if (busyRef.current || !snapshot || busy) return;
+
+    const hidingTray = key === "tray" && value === false;
+    if (hidingTray && !reconcileTray && (!snapshot.appearance.showTaskbar || snapshot.desktopSettings.closeBehavior.record.value === "tray" || snapshot.desktopSettings.background.record.value === true)) {
+      setTrayConfirmation(true);
+      return;
+    }
 
     busyRef.current = true;
     setBusy(true);
     setSettingsError(null);
+    let current = snapshot;
+
+    function accept(result: Result<Snapshot>) {
+      if (!result.ok) {
+        setSettingsError(result.error);
+        return false;
+      }
+      current = result.value;
+      state.accept(current);
+      return true;
+    }
+
+    async function update<T extends DesktopSettingId>(setting: T, next: DesktopValues[T]) {
+      const result = await desktop.setDesktopSetting({ key: setting, expectedRevision: current.desktopSettings[setting].record.revision, value: next });
+      if (!accept(result)) return false;
+      const application = current.desktopSettings[setting].application;
+      if (application.status !== "failed") return true;
+      setSettingsError(application.error);
+      return false;
+    }
+
     try {
-      const result = await desktop.setDesktopSetting({ key, expectedRevision: snapshot.desktopSettings[key].record.revision, value });
-      if (result.ok) state.accept(result.value);
-      else setSettingsError(result.error);
+      if (hidingTray && reconcileTray) {
+        if (!current.appearance.showTaskbar && !accept(await desktop.setAppearance({ expectedRevision: current.appearanceRevision, value: { ...current.appearance, showTaskbar: true } }))) return;
+        if (current.desktopSettings.closeBehavior.record.value === "tray" && !await update("closeBehavior", "quit")) return;
+        if (current.desktopSettings.background.record.value === true && !await update("background", false)) return;
+      }
+      await update(key, value);
     } catch {
       setSettingsError({ id: "error.request.failed" });
       reportClientFailure();
@@ -218,6 +249,10 @@ export function App() {
       </main>
     </div>
     {debugGrid && (<LayoutGridOverlay />)}
+    {trayConfirmation && (<TrayVisibilityConfirmation text={text} close={() => setTrayConfirmation(false)} confirm={() => {
+      setTrayConfirmation(false);
+      void changeDesktop("tray", false, true);
+    }} />)}
     {confirmation && (<RestartConfirmation text={text} close={() => setConfirmation(false)} confirm={() => {
       setConfirmation(false);
       void exit(true);

@@ -6,13 +6,13 @@
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, defaultDesktopSettings, isDesktopSettingChange } from "../../config/settings/desktop";
 import type { DesktopSettingId, DesktopSettingChange, DesktopSettingState, DesktopSettingsSnapshot, DesktopValue, DesktopValues } from "../../config/settings/desktop";
 import type { SettingDefinition, StoredSetting } from "../../config/settings/definition";
-import type { Settings } from "../../storage/settings/values";
+import type { Storage } from "../../storage/entry";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import type { ErrorId } from "../../config/shared/messages/types";
 
-export function createDesktopSettings(settings: Settings) {
+export function createDesktopSettings(settings: Storage["settings"]) {
   const states = { ...defaultDesktopSettings() };
-  const effects = new Map<DesktopSettingId, (value: DesktopValue) => DesktopValue | null>();
+  const effects = new Map<DesktopSettingId, { apply: (value: DesktopValue) => DesktopValue | null; read: () => DesktopValue | null }>();
   let guard: (change: DesktopSettingChange) => void = () => undefined;
 
   function read<K extends DesktopSettingId>(key: K): StoredSetting<DesktopValues[K]> {
@@ -25,10 +25,14 @@ export function createDesktopSettings(settings: Settings) {
     states[key] = { record, application: { stored: record.value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: null } };
   }
 
-  function recordEffective(key: DesktopSettingId, effective: DesktopValue | null, error?: ErrorId) {
+  function recordEffective(key: DesktopSettingId, effective: DesktopValue | null, error?: ErrorId, appliedRevision?: number) {
     const { record } = states[key];
     const timing = DESKTOP_SETTINGS[key].timing;
     const base = { stored: record.value, timing };
+    if (appliedRevision !== undefined && record.revision !== appliedRevision) {
+      states[key] = { record, application: { ...base, status: "pending", effective } };
+      return;
+    }
     states[key] = { record, application: error || effective === null ? { ...base, status: "failed", effective, error: { id: error ?? "error.desktop.apply" } } : { ...base, status: "applied", effective } };
   }
 
@@ -38,27 +42,38 @@ export function createDesktopSettings(settings: Settings) {
       const effect = effects.get(key);
       if (!effect) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
 
-      const effective = effect(value);
+      const effective = effect.apply(value);
       recordEffective(key, effective, effective === value ? undefined : "error.desktop.apply");
     } catch (error) {
-      recordEffective(key, previous, error instanceof ApplicationFailure ? error.error.id : "error.desktop.apply");
+      let effective: DesktopValue | null = previous;
+      try {
+        effective = effects.get(key)?.read() ?? null;
+      } catch {
+        effective = null;
+      }
+      recordEffective(key, effective, error instanceof ApplicationFailure ? error.error.id : "error.desktop.apply");
     }
   }
 
   return {
     snapshot: (): DesktopSettingsSnapshot => ({ ...states }),
     get<K extends DesktopSettingId>(key: K): DesktopValues[K] {
-      // Every record entered the projection through its own validated definition.
-      return states[key].record.value as DesktopValues[K];
+      const value = states[key].record.value;
+      const definition: SettingDefinition<DesktopValues[K]> = DESKTOP_SETTINGS[key];
+      if (!definition.validate(value)) throw new ApplicationFailure({ id: "error.storage.settings" });
+      return value;
     },
     setGuard(next: typeof guard) {
       guard = next;
     },
-    connect<K extends DesktopSettingId>(key: K, effect: (value: DesktopValues[K]) => DesktopValues[K] | null) {
+    connect<K extends DesktopSettingId>(key: K, effect: (value: DesktopValues[K]) => DesktopValues[K] | null, readEffective: () => DesktopValues[K] | null = () => null) {
       const definition: SettingDefinition<DesktopValues[K]> = DESKTOP_SETTINGS[key];
-      effects.set(key, (value) => {
-        if (!definition.validate(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
-        return effect(value);
+      effects.set(key, {
+        apply: (value) => {
+          if (!definition.validate(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
+          return effect(value);
+        },
+        read: readEffective
       });
     },
     applyStored(key: DesktopSettingId) {

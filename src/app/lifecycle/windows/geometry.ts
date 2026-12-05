@@ -9,7 +9,7 @@ import { DESKTOP_PLATFORMS, LINUX_DISPLAY } from "../../../config/app/platform";
 import { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } from "../../../config/settings/window-geometry";
 import type { DisplayOption } from "../../../config/settings/window-geometry";
 import { SETTING_KEYS } from "../../../config/storage/paths";
-import type { Settings } from "../../../storage/settings/values";
+import type { Storage } from "../../../storage/entry";
 import type { DesktopSettings } from "../../startup/desktop-settings";
 
 function canPosition() {
@@ -19,7 +19,7 @@ function canPosition() {
   return platform === LINUX_DISPLAY.x11 || (platform !== LINUX_DISPLAY.wayland && process.env[LINUX_DISPLAY.sessionVariable] !== LINUX_DISPLAY.wayland && !process.env[LINUX_DISPLAY.waylandVariable]);
 }
 
-export function createWindowGeometry(settings: Settings, preferences: DesktopSettings) {
+export function createWindowGeometry(settings: Storage["settings"], preferences: DesktopSettings) {
   let remembered = settings.readTyped(WINDOW_GEOMETRY);
   const positionAvailable = canPosition();
 

@@ -177,7 +177,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
       const diagnostic = JSON.stringify(details);
       application.log({ id: "log.renderer.failed" }, "error", diagnostic);
       console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application.snapshot().appearance.language), { id: "log.renderer.failed" }), diagnostic);
-      if (initialized && !window.isDestroyed()) window.destroy();
+      if (initialized && !window.isDestroyed()) {
+        if (!tray.visible()) quit();
+        else window.destroy();
+      }
     });
 
     window.on("close", (event) => {
@@ -279,16 +282,21 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray" || desktopSettings.get("background"))) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
   desktopSettings.connect("login", login.write);
-  desktopSettings.connect("tray", tray.setVisible);
-  desktopSettings.connect("closeBehavior", (value) => value === "tray" && !tray.visible() ? "quit" : value);
+  desktopSettings.connect("tray", (value) => {
+    const effective = tray.setVisible(value);
+    desktopSettings.applyStored("closeBehavior");
+    return effective;
+  }, tray.visible);
+  desktopSettings.connect("closeBehavior", (value) => value === "tray" && !tray.visible() ? "quit" : value, () => tray.visible() ? desktopSettings.get("closeBehavior") : "quit");
+  const currentTop = () => current && !current.isDestroyed() ? current.isAlwaysOnTop() : null;
   desktopSettings.connect("alwaysOnTop", (value) => {
     if (!current || current.isDestroyed()) return null;
 
     current.setAlwaysOnTop(value);
     return current.isAlwaysOnTop();
-  });
+  }, currentTop);
   desktopSettings.applyStored("tray");
-  desktopSettings.applyStored("closeBehavior");
+  if (!tray.visible()) desktopSettings.applyStored("closeBehavior");
   try {
     const loginEffective = login.read();
     if (loginEffective === null && !desktopSettings.get("login")) desktopSettings.recordEffective("login", false);

@@ -7,7 +7,6 @@ import { DESKTOP_SETTINGS, desktopSettingTarget } from "../../config/settings/de
 import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
 import { SettingTiming } from "./setting-timing";
 import type { SettingsProps } from "../client/settings-types";
-import type { Message } from "../../config/shared/messages/types";
 
 export type DesktopControlProps = Pick<SettingsProps, "desktopSettings" | "changeDesktop" | "text" | "busy">;
 type BooleanSetting = { [K in DesktopSettingId]: DesktopValues[K] extends boolean ? K : never }[DesktopSettingId];
@@ -19,9 +18,10 @@ export function desktopSettingLabelId(key: DesktopSettingId) {
 export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<DesktopControlProps, "desktopSettings" | "text"> & { setting: DesktopSettingId }) {
   const definition = DESKTOP_SETTINGS[setting];
   const { application } = desktopSettings[setting];
-  const description: Message = application.status === "failed" ? application.error : { id: definition.help };
+  const details = application.status === "failed" ? [text(application.error)] : [];
+  if (application.status !== "applied" && typeof application.effective === "boolean") details.push(text({ id: "ui.setting.effective", params: { value: text({ id: application.effective ? "ui.enabled" : "ui.disabled" }) } }));
 
-  return (<span className="contextual-help-anchor"><span id={desktopSettingLabelId(setting)}>{text({ id: definition.label })}</span><SettingTiming timing={definition.timing} text={text} description={description} /></span>);
+  return (<span className="contextual-help-anchor"><span id={desktopSettingLabelId(setting)}>{text({ id: definition.label })}</span><SettingTiming timing={definition.timing} text={text} description={{ id: definition.help }} details={details} /></span>);
 }
 
 export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, busy }: DesktopControlProps & { setting: BooleanSetting }) {

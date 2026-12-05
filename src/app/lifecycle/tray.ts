@@ -54,23 +54,27 @@ export function createTray(icon: () => NativeImage, application: Application, re
     }
   });
 
-  return () => {
-    unsubscribe();
-    if (!tray.isDestroyed()) tray.destroy();
+  return {
+    visible: () => !tray.isDestroyed(),
+    dispose() {
+      unsubscribe();
+      if (!tray.isDestroyed()) tray.destroy();
+    }
   };
 }
 
 export function createTrayController(icon: () => NativeImage, application: Application, reveal: () => void, quit: () => void) {
-  let dispose: (() => void) | null = null;
+  let current: ReturnType<typeof createTray> | null = null;
+  const visible = () => current?.visible() ?? false;
 
   function setVisible(value: boolean) {
-    if (value && !dispose) dispose = createTray(icon, application, reveal, quit);
-    if (!value && dispose) {
-      dispose();
-      dispose = null;
+    if (current && (!value || !current.visible())) {
+      current.dispose();
+      current = null;
     }
-    return dispose !== null;
+    if (value && !current) current = createTray(icon, application, reveal, quit);
+    return visible();
   }
 
-  return { setVisible, visible: () => dispose !== null, dispose: () => setVisible(false) };
+  return { setVisible, visible, dispose: () => setVisible(false) };
 }

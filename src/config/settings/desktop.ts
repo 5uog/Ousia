@@ -16,17 +16,17 @@ import { INITIAL_SETTING_REVISION } from "./definition";
 const DESKTOP_SETTING_VERSION = 1;
 
 export interface DesktopValues {
-  startupState: StartupWindowState;
-  background: boolean;
   login: boolean;
-  closeBehavior: CloseBehavior;
-  display: DisplayPreference;
-  defaultSize: WindowSize;
-  rememberSize: boolean;
-  rememberPosition: boolean;
-  startupFocus: boolean;
+  background: boolean;
   alwaysOnTop: boolean;
+  startupFocus: boolean;
+  startupState: StartupWindowState;
   tray: boolean;
+  rememberPosition: boolean;
+  rememberSize: boolean;
+  defaultSize: WindowSize;
+  display: DisplayPreference;
+  closeBehavior: CloseBehavior;
 }
 
 export type DesktopSettingId = keyof DesktopValues;
@@ -41,10 +41,10 @@ export type DesktopSettingState = Readonly<{
   application: SettingApplication<DesktopValue>
 }>;
 export type DesktopSettingsSnapshot = Readonly<Record<DesktopSettingId, DesktopSettingState>>;
-export type DesktopSettingChange = Readonly<{
-  key: DesktopSettingId;
+export type DesktopSettingChange<K extends DesktopSettingId = DesktopSettingId> = Readonly<{
+  key: K;
   expectedRevision: number;
-  value: DesktopValue
+  value: DesktopValues[K]
 }>;
 
 function isBoolean(value: unknown): value is boolean {
@@ -57,17 +57,17 @@ function definition<T>(key: string, defaultValue: T, validate: (value: unknown) 
 }
 
 export const DESKTOP_SETTINGS: DesktopDefinitions = {
-  startupState: definition(SETTING_KEYS.startupState, DEFAULT_STARTUP_WINDOW_STATE, isStartupWindowState, { category: "window", section: "display" }, "next-startup", "ui.desktop.startupState", "ui.desktop.startupState.help"),
-  background: definition(SETTING_KEYS.background, false, isBoolean, { category: "general", section: "startup" }, "next-startup", "ui.desktop.background", "ui.desktop.background.help"),
   login: definition(SETTING_KEYS.login, false, isBoolean, { category: "general", section: "startup" }, "immediate", "ui.desktop.login", "ui.desktop.login.help"),
-  closeBehavior: definition(SETTING_KEYS.closeBehavior, DEFAULT_CLOSE_BEHAVIOR, isCloseBehavior, { category: "window", section: "close" }, "immediate", "ui.desktop.closeBehavior", "ui.desktop.closeBehavior.help"),
-  display: definition(SETTING_KEYS.display, DEFAULT_DISPLAY, isDisplayPreference, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.display", "ui.desktop.display.help"),
-  defaultSize: definition(SETTING_KEYS.defaultSize, DEFAULT_WINDOW_SIZE, isDefaultWindowSize, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.defaultSize", "ui.desktop.defaultSize.help"),
-  rememberSize: definition(SETTING_KEYS.rememberSize, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberSize", "ui.desktop.rememberSize.help"),
-  rememberPosition: definition(SETTING_KEYS.rememberPosition, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberPosition", "ui.desktop.rememberPosition.help"),
-  startupFocus: definition(SETTING_KEYS.startupFocus, true, isBoolean, { category: "window", section: "display" }, "next-startup", "ui.desktop.startupFocus", "ui.desktop.startupFocus.help"),
+  background: definition(SETTING_KEYS.background, false, isBoolean, { category: "general", section: "startup" }, "next-startup", "ui.desktop.background", "ui.desktop.background.help"),
   alwaysOnTop: definition(SETTING_KEYS.alwaysOnTop, false, isBoolean, { category: "window", section: "display" }, "immediate", "ui.desktop.alwaysOnTop", "ui.desktop.alwaysOnTop.help"),
-  tray: definition(SETTING_KEYS.tray, true, isBoolean, { category: "window", section: "display" }, "immediate", "ui.desktop.tray", "ui.desktop.tray.help")
+  startupFocus: definition(SETTING_KEYS.startupFocus, true, isBoolean, { category: "window", section: "display" }, "next-startup", "ui.desktop.startupFocus", "ui.desktop.startupFocus.help"),
+  startupState: definition(SETTING_KEYS.startupState, DEFAULT_STARTUP_WINDOW_STATE, isStartupWindowState, { category: "window", section: "display" }, "next-startup", "ui.desktop.startupState", "ui.desktop.startupState.help"),
+  tray: definition(SETTING_KEYS.tray, true, isBoolean, { category: "window", section: "display" }, "immediate", "ui.desktop.tray", "ui.desktop.tray.help"),
+  rememberPosition: definition(SETTING_KEYS.rememberPosition, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberPosition", "ui.desktop.rememberPosition.help"),
+  rememberSize: definition(SETTING_KEYS.rememberSize, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberSize", "ui.desktop.rememberSize.help"),
+  defaultSize: definition(SETTING_KEYS.defaultSize, DEFAULT_WINDOW_SIZE, isDefaultWindowSize, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.defaultSize", "ui.desktop.defaultSize.help"),
+  display: definition(SETTING_KEYS.display, DEFAULT_DISPLAY, isDisplayPreference, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.display", "ui.desktop.display.help"),
+  closeBehavior: definition(SETTING_KEYS.closeBehavior, DEFAULT_CLOSE_BEHAVIOR, isCloseBehavior, { category: "window", section: "close" }, "immediate", "ui.desktop.closeBehavior", "ui.desktop.closeBehavior.help")
 };
 
 export const DESKTOP_SETTING_IDS = Object.keys(DESKTOP_SETTINGS) as DesktopSettingId[];

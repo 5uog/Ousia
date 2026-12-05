@@ -250,5 +250,9 @@
   "ui.desktop.startupState.normal": "通常",
   "ui.desktop.startupState.maximized": "最大化",
   "ui.desktop.startupState.minimized": "最小化",
-  "ui.desktop.startupState.fullscreen": "全画面"
+  "ui.desktop.startupState.fullscreen": "全画面",
+  "ui.setting.effective": "実効値：{value}",
+  "ui.desktop.tray.confirm": "システムトレイアイコンを非表示にしますか？",
+  "ui.desktop.tray.confirm.detail": "必要に応じてタスクバーまたはDockへの表示を有効化し、閉じるボタンを終了動作に設定してバックグラウンド起動を無効化します。",
+  "ui.desktop.tray.confirm.action": "トレイアイコンを非表示"
 }
