@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isCustomTheme, sameCustomTheme } from "./custom-theme";
+import type { CustomTheme } from "./custom-theme";
 import { isThemeSchedule, sameThemeSchedule } from "./theme-schedule";
 import type { ThemeSchedule } from "./theme-schedule";
 import { exactRecord } from "../shared/validation";
@@ -14,7 +16,7 @@ export type { Theme } from "./theme-base";
 export const SPLASH_DURATION = Object.freeze({ minimum: 5, maximum: 20, initial: 5, step: 1, millisecondsPerSecond: 1000 });
 
 export const LANGUAGES = ["en", "ja"] as const;
-export const THEME_MODES = [...THEMES, "system", "scheduled"] as const;
+export const THEME_MODES = [...THEMES, "system", "scheduled", "custom"] as const;
 
 export type Language = (typeof LANGUAGES)[number];
 export type ThemeMode = (typeof THEME_MODES)[number];
@@ -33,13 +35,18 @@ export interface Appearance extends SplashPreferences {
   language: Language;
   theme: ThemeMode;
   themeSchedule: ThemeSchedule;
+  customTheme: CustomTheme;
   showTaskbar: boolean;
 }
 
-export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
+export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "customTheme", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
 
 export function sameAppearance(left: Appearance, right: Appearance): boolean {
-  return APPEARANCE_FIELDS.every((field) => field === "themeSchedule" ? sameThemeSchedule(left.themeSchedule, right.themeSchedule) : left[field] === right[field]);
+  return APPEARANCE_FIELDS.every((field) => {
+    if (field === "themeSchedule") return sameThemeSchedule(left.themeSchedule, right.themeSchedule);
+    if (field === "customTheme") return sameCustomTheme(left.customTheme, right.customTheme);
+    return left[field] === right[field];
+  });
 }
 
 export function normalizeSplashMinimumSeconds(value: number, fallback: number): number {
@@ -47,5 +54,5 @@ export function normalizeSplashMinimumSeconds(value: number, fallback: number): 
 }
 
 export function isAppearance(value: unknown): value is Appearance {
-  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && THEME_MODES.some((theme) => theme === value.theme);
+  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && THEME_MODES.some((theme) => theme === value.theme);
 }

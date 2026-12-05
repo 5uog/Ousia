@@ -3,16 +3,19 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { isThemeSchedule, sameThemeSchedule } from "../../../config/settings/theme-schedule";
-import { THEME_MODES } from "../../../config/settings/appearance";
+import { sameCustomTheme } from "../../../config/settings/custom-theme";
+import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
+import { reportRendererOperation } from "../../client/transport";
+import { THEMES, THEME_MODES } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
-export function ThemeSettings({ appearance, resolvedTheme, text, change, busy }: Pick<SettingsProps, "appearance" | "resolvedTheme" | "text" | "change" | "busy">) {
+export function ThemeSettings({ appearance, resolvedTheme, previewTheme, text, change, busy }: Pick<SettingsProps, "appearance" | "resolvedTheme" | "previewTheme" | "text" | "change" | "busy">) {
   return (<>
     <SettingsSection category="theme" section="management" text={text}>
       <div className="settings-category-fields">
@@ -30,6 +33,7 @@ export function ThemeSettings({ appearance, resolvedTheme, text, change, busy }:
           })}</small>
         </div>
         <ThemeScheduleFields key={`${appearance.themeSchedule.light}-${appearance.themeSchedule.dark}`} appearance={appearance} text={text} change={change} busy={busy} />
+        {appearance.theme === "custom" && <CustomThemeFields key={JSON.stringify(appearance.customTheme)} appearance={appearance} previewTheme={previewTheme} text={text} change={change} busy={busy} />}
       </div>
     </SettingsSection>
   </>);
@@ -52,6 +56,42 @@ function ThemeScheduleFields({ appearance, text, change, busy }: Pick<SettingsPr
     {!valid && <p role="status">{text({ id: "ui.theme.schedule.invalid" })}</p>}
     <div className="settings-actions">
       <button type="submit" className="quiet-button" disabled={busy || !valid || !dirty}>{text({ id: "ui.desktop.apply" })}</button>
+    </div>
+  </form>);
+}
+
+function CustomThemeFields({ appearance, previewTheme, text, change, busy }: Pick<SettingsProps, "appearance" | "previewTheme" | "text" | "change" | "busy">) {
+  const [draft, setDraft] = useState(appearance.customTheme);
+  const dirty = !sameCustomTheme(draft, appearance.customTheme);
+
+  useLayoutEffect(() => {
+    previewTheme(dirty ? draft : null);
+    return () => previewTheme(null);
+  }, [draft, dirty, previewTheme]);
+
+  function cancel() {
+    setDraft(appearance.customTheme);
+    reportRendererOperation(RENDERER_OPERATION.themeCancelled);
+  }
+
+  return (<form className="settings-category-fields" onSubmit={(event) => {
+    event.preventDefault();
+
+    if (!busy && dirty) change({ ...appearance, customTheme: draft });
+  }}>
+    <label className="field">
+      <span>{text({ id: "ui.theme.custom.base" })}</span>
+      <select id={UI_TARGETS.customTheme} value={draft.base} disabled={busy} onChange={(event) => {
+        const base = THEMES.find((theme) => theme === event.currentTarget.value);
+        if (base) setDraft({ ...draft, base });
+      }}>
+        {THEMES.map((theme) => <option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>)}
+      </select>
+    </label>
+    {dirty && <p role="status">{text({ id: "ui.theme.custom.preview" })}</p>}
+    <div className="settings-actions">
+      <button type="submit" className="quiet-button" disabled={busy || !dirty}>{text({ id: "ui.desktop.apply" })}</button>
+      <button type="button" className="quiet-button" disabled={busy || !dirty} onClick={cancel}>{text({ id: "ui.cancel" })}</button>
     </div>
   </form>);
 }

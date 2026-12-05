@@ -163,5 +163,10 @@
   "log.appearance.theme.scheduled": "Saved time-based theme switching.",
   "log.appearance.theme.scheduled.applied": "Confirmed that time-based theme switching is active.",
   "log.appearance.schedule.saved": "Saved the light theme start at {lightHour} h {lightMinute} min and the dark theme start at {darkHour} h {darkMinute} min.",
+  "log.appearance.theme.custom": "Saved the custom theme selection.",
+  "log.appearance.theme.custom.applied": "Confirmed that the custom theme is applied.",
+  "log.appearance.custom.base.dark": "Saved the dark base for the custom theme.",
+  "log.appearance.custom.base.light": "Saved the light base for the custom theme.",
+  "log.appearance.custom.cancelled": "Cancelled custom theme editing.",
   "error.appearance.projection.detail": "Expected {expected}; observed {observed}."
 }

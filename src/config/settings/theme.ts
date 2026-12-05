@@ -15,6 +15,7 @@ export type AppearanceProjection = Readonly<{
 }>;
 
 export function resolveTheme(appearance: Appearance, systemDark: boolean, now = new Date()): Theme {
+  if (appearance.theme === "custom") return appearance.customTheme.base;
   if (appearance.theme === "scheduled") return scheduledTheme(appearance.themeSchedule, now);
 
   return appearance.theme === "system" ? (systemDark ? "dark" : "light") : appearance.theme;

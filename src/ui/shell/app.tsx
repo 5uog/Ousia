@@ -11,6 +11,7 @@ import { LOGO_URL } from "../../config/ui/assets";
 import { sendApplicationIcon, useApplicationIconPreview } from "../client/icons/preview";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
+import type { CustomTheme } from "../../config/settings/custom-theme";
 import { resolveTheme } from "../../config/settings/theme";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";
@@ -43,6 +44,7 @@ export function App() {
     category: Snapshot["settingsCategory"]
   } | null>(null);
   const navigationRequest = useRef(0);
+  const [themePreview, setThemePreview] = useState<CustomTheme | null>(null);
   const [changing, setBusy] = useState(false);
   const storage = useStorageSettings();
   const maintenance = useMaintenance();
@@ -62,17 +64,18 @@ export function App() {
   const page = snapshot?.page ?? DEFAULT_PAGE;
   const projectionRevision = snapshot?.projectionRevision;
   const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
+  const activeThemePreview = page === "settings" && snapshot?.settingsCategory === "theme" && appearance.theme === "custom" ? themePreview : null;
   const text = (message: Message) => translate(appearance.language, message.id === "ui.show_taskbar" && snapshot ? { id: snapshot.presenceLabel } : message);
 
   useLayoutEffect(() => {
     document.documentElement.lang = appearance.language;
     const root = document.documentElement;
-    root.dataset.theme = resolvedTheme;
+    root.dataset.theme = activeThemePreview?.base ?? resolvedTheme;
 
-    if (projectionRevision !== undefined) {
+    if (projectionRevision !== undefined && !activeThemePreview) {
       void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: getComputedStyle(root).colorScheme as typeof resolvedTheme }).catch(reportClientFailure);
     }
-  }, [appearance.language, resolvedTheme, projectionRevision]);
+  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;
@@ -273,7 +276,7 @@ export function App() {
     <div className="app-shell">
       <Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} resolvedTheme={resolvedTheme} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} resolvedTheme={resolvedTheme} previewTheme={setThemePreview} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
     </div>
     {debugGrid && (<LayoutGridOverlay applied={() => {

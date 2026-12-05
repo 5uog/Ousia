@@ -12,6 +12,7 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
   const messages: Message<LogId>[] = [];
   if (previous.language !== value.language) messages.push({ id: `log.appearance.language.${value.language}` });
   if (previous.theme !== value.theme) messages.push({ id: `log.appearance.theme.${value.theme}` });
+  if (previous.customTheme.base !== value.customTheme.base) messages.push({ id: `log.appearance.custom.base.${value.customTheme.base}` });
   if (!sameThemeSchedule(previous.themeSchedule, value.themeSchedule)) messages.push({ id: "log.appearance.schedule.saved", params: scheduleParameters(value.themeSchedule) });
 
   if (previous.showTaskbar !== value.showTaskbar) {

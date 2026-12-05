@@ -272,5 +272,8 @@
   "ui.theme.schedule.light": "ライトテーマの開始時刻",
   "ui.theme.schedule.dark": "ダークテーマの開始時刻",
   "ui.theme.schedule.invalid": "異なる二つのローカル時刻を指定してください。",
-  "ui.theme.resolved": "解決済みテーマ：{value}"
+  "ui.theme.custom": "カスタムテーマ",
+  "ui.theme.custom.base": "カスタムテーマの基底",
+  "ui.theme.custom.preview": "未保存のカスタムテーマをプレビューしています。",
+  "ui.theme.resolved": "解決後のテーマ：{value}"
 }

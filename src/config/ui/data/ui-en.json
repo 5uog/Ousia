@@ -272,5 +272,8 @@
   "ui.theme.schedule.light": "Light theme start time",
   "ui.theme.schedule.dark": "Dark theme start time",
   "ui.theme.schedule.invalid": "Specify two different local times.",
+  "ui.theme.custom": "Custom theme",
+  "ui.theme.custom.base": "Custom theme base",
+  "ui.theme.custom.preview": "Unsaved custom theme preview.",
   "ui.theme.resolved": "Resolved theme: {value}"
 }

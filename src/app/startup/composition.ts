@@ -183,6 +183,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
       if (appearance.theme === "scheduled" && (projectedMode !== "scheduled" || !projectedSchedule || !sameThemeSchedule(projectedSchedule, appearance.themeSchedule))) append({ id: "log.appearance.theme.scheduled.applied" });
 
+      if (appearance.theme === "custom" && projectedMode !== "custom") append({ id: "log.appearance.theme.custom.applied" });
+
       projectedSchedule = appearance.theme === "scheduled" ? appearance.themeSchedule : null;
       projectedMode = appearance.theme;
       projectedAppearance = observed;

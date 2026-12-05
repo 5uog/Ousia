@@ -46,6 +46,7 @@ const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(roo
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
+const { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme } = load(join(root, "src/config/settings/custom-theme.js"));
 const { DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme } = load(join(root, "src/config/settings/theme-schedule.js"));
 const { resolveTheme } = load(join(root, "src/config/settings/theme.js"));
 const { DEFAULT_APPEARANCE, restoreAppearance } = load(join(root, "src/config/settings/defaults.js"));
@@ -1873,4 +1874,28 @@ test(messages.logText("test.settings.theme-schedule"), () => {
   assertFixedLog(applied.logs.at(-1).message, "log.appearance.theme.applied.light");
   scheduled.refreshScheduledTheme();
   assert.deepEqual(scheduled.snapshot(), applied);
+});
+
+test(messages.logText("test.settings.custom-theme"), () => {
+  const { customTheme: _custom, ...legacy } = DEFAULT_APPEARANCE;
+  assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
+  assert.equal(isCustomTheme({ base: "system" }), false);
+  assert.equal(isCustomTheme({ base: "dark", css: "body {}" }), false);
+  assert.equal(sameCustomTheme(DEFAULT_CUSTOM_THEME, structuredClone(DEFAULT_CUSTOM_THEME)), true);
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const next = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: {
+    ...initial.appearance,
+    theme: "custom",
+    customTheme: { base: "light" }
+  }
+  });
+  assert.equal(next.resolvedTheme, "light");
+  assertFixedLog(next.logs.at(-1).message, "log.appearance.custom.base.light");
+  const confirmed = application.confirmAppearance({ revision: next.projectionRevision, language: next.appearance.language, theme: "light" });
+  assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.custom.applied");
+  assert.equal(isRequest("reportRendererOperation", { version: CONTRACT_VERSION, input: RENDERER_OPERATION.themeCancelled }), true);
+  assert.deepEqual(application.setAppearance({ expectedRevision: confirmed.appearanceRevision, value: structuredClone(confirmed.appearance) }), confirmed);
 });
