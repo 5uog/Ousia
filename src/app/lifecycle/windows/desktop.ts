@@ -25,11 +25,11 @@ import type { StartupSplash } from "./splash";
 import { defaultApplicationIcon } from "../../icons/native-image";
 import { protectWindow } from "./security";
 import { delay, fade } from "./animation";
-import { setDesktopIcon, setWindowPresence } from "./presence";
+import { setDesktopIcon, setDockVisibility, setWindowPresence } from "./presence";
 import { createWindowGeometry } from "./geometry";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 
-export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings) {
+export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, startupRevealRequested = false) {
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
   Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
@@ -43,7 +43,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let restartDevelopment = false;
   let opening = false;
   let initialOpening = true;
-  let revealRequested = false;
+  let revealRequested = startupRevealRequested;
   let startupSplash = initialSplash;
   const login = createLoginRegistration();
   const geometry = createWindowGeometry(storage.settings, desktopSettings);
@@ -86,12 +86,13 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     try {
       const { appearance, applicationIcon } = application.snapshot();
-      if (appearance.showSplash && !startupSplash) {
+      if (appearance.showSplash && !startupSplash && !(initialOpening && desktopSettings.get("background") && tray.visible() && !explicit && !revealRequested)) {
         const animation = appearance.playSplashGif && applicationIcon.selection === "custom" ? application.iconPreview()?.animation ?? null : null;
         startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, animation);
       }
       if (quitting) return;
-      await openWindow(startupSplash, explicit || !initialOpening);
+      const background = initialOpening && desktopSettings.get("background") && tray.visible() && !explicit && !revealRequested;
+      await openWindow(startupSplash, explicit || !initialOpening, background);
       initialOpening = false;
     } catch (error) {
       if (!quitting) throw error;
@@ -102,7 +103,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
   }
 
-  async function openWindow(splash: StartupSplash | undefined, explicit: boolean) {
+  async function openWindow(splash: StartupSplash | undefined, explicit: boolean, background: boolean) {
     const geometryOptions = geometry.initialOptions();
     const window = new BrowserWindow({
       ...WINDOW,
@@ -194,20 +195,31 @@ export async function startDesktop(application: Application, onFailure: (error: 
         await Promise.all([window.loadFile(html), painted, rendererReady.promise]);
         if (!canReveal()) return;
 
-        window.showInactive();
-        await delay(COMPOSITOR_SETTLE);
+        if (!background) {
+          window.showInactive();
+          await delay(COMPOSITOR_SETTLE);
+        }
       }
 
       await waitForStartup(window, () => [prepareWindow(), ...(splash ? [splash.shown, splash.minimumElapsed] : [])]);
       if (!canReveal()) return;
 
       initialized = true;
-      await Promise.all([fade(window, 0, 1, SPLASH.mainFadeIn), ...(splash ? [fade(splash.window, 1, 0, SPLASH.fadeOut)] : [])]);
+      await Promise.all([...(background ? [] : [fade(window, 0, 1, SPLASH.mainFadeIn)]), ...(splash ? [fade(splash.window, 1, 0, SPLASH.fadeOut)] : [])]);
       if (!canReveal()) return;
 
       window.setOpacity(1);
       await setWindowPresence(window, showTaskbar);
       if (!canReveal()) return;
+
+      if (background && !revealRequested) {
+        ready = true;
+        desktopSettings.recordEffective("background", true);
+        application.desktopChanged();
+        updateVisibility();
+        application.log({ id: "log.window.ready" });
+        return;
+      }
 
       const startupFocus = desktopSettings.get("startupFocus");
       const focus = explicit || revealRequested || startupFocus;
@@ -219,6 +231,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       await delay(COMPOSITOR_SETTLE);
       if (!canReveal()) return;
+      if (!explicit) desktopSettings.recordEffective("background", false, desktopSettings.get("background") && !tray.visible() ? "error.desktop.recovery" : undefined);
       if (!explicit && focus === startupFocus) desktopSettings.recordEffective("startupFocus", window.isFocused(), window.isFocused() === startupFocus ? undefined : "error.desktop.apply");
       else if (!explicit) desktopSettings.recordEffective("startupFocus", window.isFocused());
       ready = true;
@@ -240,8 +253,9 @@ export async function startDesktop(application: Application, onFailure: (error: 
   desktopSettings.setGuard(({ key, value }) => {
     if (key === "login" && !login.available()) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
     if (key === "display" && typeof value === "number" && !geometry.displays().some(({ id }) => id === value)) throw new ApplicationFailure({ id: "error.invalid.request" });
+    if (key === "background" && value === true && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
     if (key === "closeBehavior" && value === "tray" && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
-    if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray")) throw new ApplicationFailure({ id: "error.desktop.recovery" });
+    if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray" || desktopSettings.get("background"))) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
   desktopSettings.connect("login", login.write);
   desktopSettings.connect("tray", tray.setVisible);
@@ -261,7 +275,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
   } catch (error) {
     desktopSettings.recordEffective("login", null, error instanceof ApplicationFailure ? error.error.id : "error.desktop.login");
   }
-  if (!tray.visible() && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
+  if (!tray.visible() && !application.snapshot().appearance.showTaskbar) {
+    const { appearance, appearanceRevision } = application.snapshot();
+    application.setAppearance({ expectedRevision: appearanceRevision, value: { ...appearance, showTaskbar: true } });
+    await setDockVisibility(true);
+  }
   application.desktopChanged();
   const beforeQuit = () => {
     if (!quitting && current && !current.isDestroyed()) {

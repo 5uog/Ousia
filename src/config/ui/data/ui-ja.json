@@ -217,7 +217,7 @@
   "ui.settings.timing.startup": "適用時期：次回起動",
   "ui.settings.timing.calculation": "適用時期：次回計算",
   "ui.desktop.tray": "システムトレイアイコン",
-  "ui.desktop.tray.help": "トレイからOusiaを再表示できます。非表示にする前にタスクバーまたはDockへの表示を有効にし、閉じるボタンを終了動作に設定してください。",
+  "ui.desktop.tray.help": "トレイからOusiaを再表示できます。非表示にする前にタスクバーまたはDockへの表示を有効にし、閉じるボタンを終了動作に設定してバックグラウンド起動を無効にしてください。",
   "ui.desktop.alwaysOnTop": "常に最前面に表示",
   "ui.desktop.alwaysOnTop.help": "メインウィンドウを他のウィンドウより前面に保持します。",
   "ui.desktop.startupFocus": "起動時のフォーカス取得",
@@ -242,5 +242,7 @@
   "ui.desktop.closeBehavior.quit": "アプリケーションを終了",
   "ui.desktop.closeBehavior.tray": "トレイに格納",
   "ui.desktop.login": "OSログイン時に起動",
-  "ui.desktop.login.help": "配布版をOSのログイン項目へ登録します。開発版では登録を変更できません。"
+  "ui.desktop.login.help": "配布版をOSのログイン項目へ登録します。開発版では登録を変更できません。",
+  "ui.desktop.background": "バックグラウンド起動",
+  "ui.desktop.background.help": "メインウィンドウとスプラッシュ画面を表示せずにOusiaを起動します。再表示にはトレイアイコンが必要です。"
 }

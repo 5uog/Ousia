@@ -57,6 +57,12 @@ async function bootstrap() {
     return;
   }
 
+  let startupRevealRequested = false;
+  const requestStartupReveal = () => {
+    startupRevealRequested = true;
+  };
+  app.on("second-instance", requestStartupReveal);
+  app.on("activate", requestStartupReveal);
   app.on("window-all-closed", () => {});
   app.on("child-process-gone", (_event, details) => {
     if (details.type !== "GPU" || details.reason === "clean-exit") return;
@@ -100,7 +106,7 @@ async function bootstrap() {
   await setDockVisibility(appearance.showTaskbar);
   let splash: StartupSplash | undefined;
   try {
-    if (appearance.showSplash) {
+    if (appearance.showSplash && !desktopSettings.get("background")) {
       const png = storage.icons.selectedPng();
       const animation = png && appearance.playSplashGif ? storage.icons.load().preview?.animation ?? null : null;
       splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, animation);
@@ -113,7 +119,9 @@ async function bootstrap() {
     const currentApplication = application;
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id) => currentApplication.log({ id }, "error", undefined, "native"));
     application.log({ id: "log.started" });
-    await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings);
+    app.removeListener("second-instance", requestStartupReveal);
+    app.removeListener("activate", requestStartupReveal);
+    await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, startupRevealRequested);
     jobs.start();
   } finally {
     if (splash && !splash.window.isDestroyed()) splash.window.destroy();

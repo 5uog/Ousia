@@ -217,7 +217,7 @@
   "ui.settings.timing.startup": "Application timing: next startup",
   "ui.settings.timing.calculation": "Application timing: next calculation",
   "ui.desktop.tray": "System tray icon",
-  "ui.desktop.tray.help": "Keep the tray icon available for reopening Ousia. Before hiding it, enable the taskbar or Dock entry and set the close button to quit.",
+  "ui.desktop.tray.help": "Keep the tray icon available for reopening Ousia. Before hiding it, enable the taskbar or Dock entry, set the close button to quit and disable background startup.",
   "ui.desktop.alwaysOnTop": "Always on top",
   "ui.desktop.alwaysOnTop.help": "Keep the main window above other windows.",
   "ui.desktop.startupFocus": "Acquire focus at startup",
@@ -242,5 +242,7 @@
   "ui.desktop.closeBehavior.quit": "Quit application",
   "ui.desktop.closeBehavior.tray": "Hide in tray",
   "ui.desktop.login": "Launch at OS login",
-  "ui.desktop.login.help": "Register the installed application with the operating system. Development launches cannot change login registration."
+  "ui.desktop.login.help": "Register the installed application with the operating system. Development launches cannot change login registration.",
+  "ui.desktop.background": "Start in background",
+  "ui.desktop.background.help": "Initialize Ousia without displaying its main window or splash screen. The tray icon must remain available for reopening."
 }
