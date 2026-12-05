@@ -85,5 +85,6 @@
   "test.settings.diagnostic-aggregation": ["repeated diagnostics are retained once without discarding distinct causes or streaming chunks"],
   "test.settings.failure-details": ["warning and error summaries retain expandable diagnostics and consecutive aggregation"],
   "test.settings.ipc-details": ["IPC rejection, operation failure and renderer diagnostic details"],
-  "test.settings.job-details": ["calculation job failures preserve their reason and original exception"]
+  "test.settings.job-details": ["calculation job failures preserve their reason and original exception"],
+  "test.settings.system-theme": ["system theme resolution, current projection and persistence"]
 }

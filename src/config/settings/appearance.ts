@@ -9,9 +9,11 @@ export const SPLASH_DURATION = Object.freeze({ minimum: 5, maximum: 20, initial:
 
 export const LANGUAGES = ["en", "ja"] as const;
 export const THEMES = ["dark", "light"] as const;
+export const THEME_MODES = [...THEMES, "system"] as const;
 
 export type Language = (typeof LANGUAGES)[number];
 export type Theme = (typeof THEMES)[number];
+export type ThemeMode = (typeof THEME_MODES)[number];
 
 export interface SplashPreferences {
   showSplash: boolean;
@@ -25,7 +27,7 @@ export function isSplashMinimumSeconds(value: unknown): value is number {
 
 export interface Appearance extends SplashPreferences {
   language: Language;
-  theme: Theme;
+  theme: ThemeMode;
   showTaskbar: boolean;
 }
 
@@ -40,5 +42,5 @@ export function normalizeSplashMinimumSeconds(value: number, fallback: number): 
 }
 
 export function isAppearance(value: unknown): value is Appearance {
-  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
+  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && THEME_MODES.some((theme) => theme === value.theme);
 }

@@ -156,5 +156,9 @@
   "ui.log.detail.reset.cleanup": "File deletion will resume at startup.",
   "log.app.icon.failed": "Could not process the icon image.",
   "log.ipc.rejected": "An IPC request was rejected.",
-  "log.job.failed": "Calculation job processing failed."
+  "log.job.failed": "Calculation job processing failed.",
+  "log.appearance.theme.system": "Saved OS theme synchronization.",
+  "error.appearance.projection": "The observed appearance differs from the current setting.",
+  "log.appearance.theme.system.applied": "Confirmed that OS theme synchronization is active.",
+  "error.appearance.projection.detail": "Expected {expected}; observed {observed}."
 }

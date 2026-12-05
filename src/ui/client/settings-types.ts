@@ -7,7 +7,7 @@ import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
 import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettingId, DesktopSettingsSnapshot, DesktopValues } from "../../config/settings/desktop";
-import type { Appearance } from "../../config/settings/appearance";
+import type { Appearance, Theme } from "../../config/settings/appearance";
 import type { SettingsCategory } from "../../config/ui/settings-categories";
 import type { Message } from "../../config/shared/messages/types";
 import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icon";
@@ -18,6 +18,7 @@ export type SettingsProps = {
   storage: StorageSettingsState;
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;
+  resolvedTheme: Theme;
   desktopSettings: DesktopSettingsSnapshot;
   displays: readonly DisplayOption[];
   changeDesktop: <K extends DesktopSettingId>(key: K, value: DesktopValues[K]) => void;

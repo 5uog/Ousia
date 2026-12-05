@@ -156,5 +156,9 @@
   "ui.log.detail.reset.cleanup": "次回起動時にファイルの削除処理を再開します。",
   "log.app.icon.failed": "アイコン画像の処理に失敗しました。",
   "log.ipc.rejected": "IPC要求を拒否しました。",
-  "log.job.failed": "計算ジョブの処理に失敗しました。"
+  "log.job.failed": "計算ジョブの処理に失敗しました。",
+  "log.appearance.theme.system": "OSテーマとの同期を保存しました。",
+  "error.appearance.projection": "確認した外観が現在の設定と一致しません。",
+  "log.appearance.theme.system.applied": "OSテーマとの同期が適用されたことを確認しました。",
+  "error.appearance.projection.detail": "期待値は{expected}、観測値は{observed}です。"
 }

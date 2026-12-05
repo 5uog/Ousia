@@ -46,6 +46,7 @@ const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(roo
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
+const { resolveTheme } = load(join(root, "src/config/settings/theme.js"));
 const { DEFAULT_APPEARANCE } = load(join(root, "src/config/settings/defaults.js"));
 const { APPEARANCE_STORAGE } = load(join(root, "src/config/settings/appearance-definition.js"));
 const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/definition.js"));
@@ -221,27 +222,28 @@ test(messages.logText("test.settings.navigation"), () => {
 
 test(messages.logText("test.settings.appearance-projection"), () => {
   const application = createApplication(fixtureVersion);
+  const observe = (snapshot) => ({ revision: snapshot.projectionRevision, language: snapshot.appearance.language, theme: snapshot.resolvedTheme });
   const initial = application.snapshot();
-  const applied = application.confirmAppearance(initial.appearanceRevision);
+  const applied = application.confirmAppearance(observe(initial));
   assert.deepEqual(applied.logs.map(({ message }) => message.id), ["log.appearance.language.applied.en", "log.appearance.theme.applied.dark"]);
-  assert.deepEqual(application.confirmAppearance(initial.appearanceRevision), applied);
+  assert.deepEqual(application.confirmAppearance(observe(initial)), applied);
 
   const changed = application.setAppearance({
     expectedRevision: initial.appearanceRevision,
     value: { ...DEFAULT_APPEARANCE, theme: "light" }
   });
-  assert.deepEqual(application.confirmAppearance(initial.appearanceRevision), changed);
-  const confirmed = application.confirmAppearance(changed.appearanceRevision);
+  assert.deepEqual(application.confirmAppearance(observe(initial)), changed);
+  const confirmed = application.confirmAppearance(observe(changed));
   assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.applied.light");
 
   const japanese = application.setAppearance({
     expectedRevision: confirmed.appearanceRevision,
     value: { ...confirmed.appearance, language: "ja" }
   });
-  const projected = application.confirmAppearance(japanese.appearanceRevision);
+  const projected = application.confirmAppearance(observe(japanese));
   assertFixedLog(projected.logs.at(-1).message, "log.appearance.language.applied.ja");
-  assert.deepEqual(application.confirmAppearance(japanese.appearanceRevision), projected);
-  assert.equal(isRequest("appearanceApplied", { version: CONTRACT_VERSION, input: changed.appearanceRevision }), true);
+  assert.deepEqual(application.confirmAppearance(observe(japanese)), projected);
+  assert.equal(isRequest("appearanceApplied", { version: CONTRACT_VERSION, input: observe(changed) }), true);
   assert.equal(isRequest("appearanceApplied", {
     version: CONTRACT_VERSION,
     input: { revision: changed.appearanceRevision }
@@ -1798,4 +1800,28 @@ test(messages.logText("test.settings.size-lock"), async () => {
   } finally {
     database.close();
   }
+});
+
+test(messages.logText("test.settings.system-theme"), () => {
+  let dark = true;
+  const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, undefined, () => dark);
+  const initial = application.snapshot();
+  const selected = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: { ...initial.appearance, theme: "system" }
+  });
+  const observe = (snapshot) => ({ revision: snapshot.projectionRevision, language: snapshot.appearance.language, theme: snapshot.resolvedTheme });
+  assert.equal(selected.resolvedTheme, "dark");
+  application.confirmAppearance(observe(selected));
+  dark = false;
+  const changed = application.refreshTheme();
+  assert.equal(changed.appearance.theme, "system");
+  assert.equal(changed.appearanceRevision, selected.appearanceRevision);
+  assert.equal(changed.resolvedTheme, "light");
+  assert.deepEqual(application.confirmAppearance(observe(selected)), changed);
+  assert.throws(() => application.confirmAppearance({ ...observe(changed), theme: "dark" }), errorId("error.appearance.projection"));
+  const confirmed = application.confirmAppearance(observe(changed));
+  assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.applied.light");
+  assert.deepEqual(application.refreshTheme(), confirmed);
+  assert.equal(resolveTheme({ ...DEFAULT_APPEARANCE, theme: "light" }, true), "light");
 });

@@ -8,6 +8,7 @@ import { isRendererOperation } from "./renderer-operation";
 import type { Operation, Request } from "./contract";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import { isDesktopSettingChange } from "../settings/desktop";
+import { isAppearanceProjection } from "../settings/theme";
 import { isAppearance } from "../settings/appearance";
 import { DEFAULT_ICON, GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/icon-validation";
@@ -42,7 +43,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "reportClientFailure": return value.input === null || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large";
     case "desktopSetting": return isDesktopSettingChange(value.input);
     case "titleBarObserved": return typeof value.input === "boolean";
-    case "appearanceApplied": return isNonnegativeInteger(value.input);
+    case "appearanceApplied": return isAppearanceProjection(value.input);
     case "appearance": return exactRecord(value.input, ["expectedRevision", "value"]) && isNonnegativeInteger(value.input.expectedRevision) && isAppearance(value.input.value);
     case "applicationIcon": return isIconCommand(value.input);
     case "iconUpload": return isIconUpload(value.input);

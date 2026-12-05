@@ -54,6 +54,10 @@ type DesktopSavedParameters = {
 };
 
 type Parameters = {
+  "error.appearance.projection.detail": {
+    expected: string;
+    observed: string
+  };
   "log.desktop.saved": DesktopSavedParameters;
   "log.desktop.applied": DesktopSavedParameters;
   "log.desktop.adjusted": {
@@ -74,6 +78,9 @@ type Parameters = {
   "ui.log.value.display": DisplayIdentifierParameters;
   "ui.desktop.dimensions": DimensionParameters;
   "ui.desktop.opacity.percent": OpacityParameters;
+  "ui.theme.resolved": {
+    value: string
+  };
   "ui.setting.effective": {
     value: string
   };

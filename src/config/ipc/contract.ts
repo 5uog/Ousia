@@ -9,7 +9,8 @@ import type { BuildInfo } from "../app/build-info";
 import type { AppearanceChange } from "../settings/appearance-definition";
 import type { DisplayOption } from "../settings/window-geometry";
 import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/desktop";
-import type { Appearance } from "../settings/appearance";
+import type { Appearance, Theme } from "../settings/appearance";
+import type { AppearanceProjection } from "../settings/theme";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
 import type { JobRecord, JobArtifact } from "../jobs/contract";
@@ -24,6 +25,8 @@ export type Snapshot = Readonly<{
   version: string;
   appearance: Readonly<Appearance>;
   appearanceRevision: number;
+  projectionRevision: number;
+  resolvedTheme: Theme;
   desktopSettings: DesktopSettingsSnapshot;
   displays: readonly DisplayOption[];
   applicationIcon: ApplicationIconState;
@@ -57,7 +60,7 @@ export type Input = {
   snapshot: null;
   ready: null;
   appearance: AppearanceChange;
-  appearanceApplied: number;
+  appearanceApplied: AppearanceProjection;
   desktopSetting: DesktopSettingChange;
   titleBarObserved: boolean;
   applicationIcon: IconWireCommand;
@@ -125,7 +128,7 @@ export interface DesktopApi {
   snapshot(): Promise<Result<Snapshot>>;
   ready(): Promise<Result<boolean>>;
   setAppearance(value: AppearanceChange): Promise<Result<Snapshot>>;
-  confirmAppearance(revision: number): Promise<Result<Snapshot>>;
+  confirmAppearance(value: AppearanceProjection): Promise<Result<Snapshot>>;
   setDesktopSetting(value: DesktopSettingChange): Promise<Result<Snapshot>>;
   observeTitleBar(visible: boolean): Promise<Result<boolean>>;
   setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;

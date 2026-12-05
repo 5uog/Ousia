@@ -11,13 +11,15 @@ import { createApplicationIcons } from "../icons/state";
 import { appearanceMessages } from "../../config/settings/appearance-log";
 import { INITIAL_SETTING_REVISION } from "../../config/settings/definition";
 import type { AppearanceChange } from "../../config/settings/appearance-definition";
+import { isAppearanceProjection, resolveTheme } from "../../config/settings/theme";
+import type { AppearanceProjection } from "../../config/settings/theme";
 import { isAppearance, sameAppearance } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
 import { DEFAULT_SETTINGS_CATEGORY } from "../../config/ui/settings-categories";
 import { isNavigationIntent } from "../../config/ui/navigation";
 import { isNonnegativeInteger } from "../../config/shared/validation";
-import { failureDiagnostic } from "../../config/shared/messages/catalog";
+import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
 import type { Snapshot } from "../../config/ipc/contract";
@@ -33,11 +35,14 @@ import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettings } from "./desktop-settings";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false) {
   let appearance: Appearance = { ...initial };
   let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
-  let projectedAppearance: Pick<Appearance, "language" | "theme"> | null = null;
+  let projectionRevision = INITIAL_SETTING_REVISION;
+  let resolvedTheme = resolveTheme(appearance, systemDark());
+  let projectedAppearance: AppearanceProjection | null = null;
+  let projectedMode: Appearance["theme"] | null = null;
   let page: Page = DEFAULT_PAGE;
   let settingsCategory = DEFAULT_SETTINGS_CATEGORY;
   let visible = false;
@@ -54,6 +59,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     version,
     appearance: { ...appearance },
     appearanceRevision,
+    projectionRevision,
+    resolvedTheme,
     desktopSettings: desktopSettings?.snapshot() ?? defaultDesktopSettings(),
     displays,
     applicationIcon: icons.snapshot(),
@@ -128,20 +135,44 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       const changes = appearanceMessages(appearance, value, process.platform);
       appearance = { ...value };
       appearanceRevision += 1;
+      projectionRevision += 1;
+      resolvedTheme = resolveTheme(appearance, systemDark());
       for (const message of changes) append(message);
 
       return publish();
     },
-    confirmAppearance(appliedRevision: number) {
-      if (appliedRevision !== appearanceRevision) return snapshot();
+    refreshTheme() {
+      const next = resolveTheme(appearance, systemDark());
+      if (next === resolvedTheme) return snapshot();
 
-      const { language, theme } = appearance;
-      if (projectedAppearance?.language === language && projectedAppearance.theme === theme) return snapshot();
+      resolvedTheme = next;
+      projectionRevision += 1;
+      return publish();
+    },
+    confirmAppearance(observed: AppearanceProjection) {
+      if (!isAppearanceProjection(observed)) throw new ApplicationFailure({ id: "error.invalid.request" });
+      if (observed.revision !== projectionRevision) return snapshot();
+
+      const { language } = appearance;
+      if (observed.language !== language || observed.theme !== resolvedTheme) {
+        const detail: string[] = [];
+        const difference = (expected: string, actual: string) => translate(language, {
+          id: "error.appearance.projection.detail",
+          params: { expected, observed: actual }
+        });
+        if (observed.language !== language) detail.push(difference(translate(language, { id: `ui.language.${language}` }), translate(language, { id: `ui.language.${observed.language}` })));
+        if (observed.theme !== resolvedTheme) detail.push(difference(translate(language, { id: `ui.theme.${resolvedTheme}` }), translate(language, { id: `ui.theme.${observed.theme}` })));
+        throw new ApplicationFailure({ id: "error.appearance.projection" }, detail.join("\n"));
+      }
+      if (projectedAppearance?.revision === projectionRevision) return snapshot();
 
       if (projectedAppearance?.language !== language) append({ id: `log.appearance.language.applied.${language}` });
-      if (projectedAppearance?.theme !== theme) append({ id: `log.appearance.theme.applied.${theme}` });
+      if (projectedAppearance?.theme !== resolvedTheme) append({ id: `log.appearance.theme.applied.${resolvedTheme}` });
 
-      projectedAppearance = { language, theme };
+      if (appearance.theme === "system" && projectedMode !== "system") append({ id: "log.appearance.theme.system.applied" });
+
+      projectedMode = appearance.theme;
+      projectedAppearance = observed;
       return publish();
     },
     setApplicationIcon(command: IconCommand) {

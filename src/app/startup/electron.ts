@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, dialog, session } from "electron";
+import { app, dialog, nativeTheme, session } from "electron";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
@@ -121,8 +121,12 @@ async function bootstrap() {
 
     storage.recover();
     storage.settings.writeTyped(APPEARANCE_STORAGE, appearance);
-    application = createApplication(app.getVersion(), appearance, (value) => storage.settings.writeTyped(APPEARANCE_STORAGE, value), storage.icons.load(), storage.icons.save, desktopSettings);
+    application = createApplication(app.getVersion(), appearance, (value) => storage.settings.writeTyped(APPEARANCE_STORAGE, value), storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors);
     const currentApplication = application;
+    const refreshTheme = () => currentApplication.refreshTheme();
+    nativeTheme.on("updated", refreshTheme);
+    refreshTheme();
+    app.once("will-quit", () => nativeTheme.removeListener("updated", refreshTheme));
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id, detail) => {
       const diagnostic = failureDiagnostic(currentApplication.snapshot().appearance.language, { id }, detail);
       currentApplication.log({ id: "log.job.failed" }, "error", diagnostic, "native");
