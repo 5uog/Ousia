@@ -58,11 +58,28 @@ const composition = join(root, "src/app/startup/composition.js");
 const compositionRequire = createRequire(composition);
 const exports = {};
 const iconFixture = {
-  createApplicationIcons: () => ({
-    snapshot: () => DEFAULT_ICON,
-    preview: () => null,
-    image: () => null
-  })
+  createApplicationIcons: () => {
+    let state = { ...DEFAULT_ICON };
+    let preview = null;
+    return {
+      snapshot: () => state,
+      preview: () => preview,
+      image: () => null,
+      change(command) {
+        if (command.action === "select") {
+          if (command.selection === state.selection) return false;
+
+          state = { ...state, selection: command.selection };
+        } else {
+          const customRevision = state.customRevision + 1;
+          state = { selection: "custom", customRevision };
+          preview = { animation: command.animation };
+        }
+
+        return true;
+      }
+    };
+  }
 };
 compileFunction(readFileSync(composition, "utf8"), ["exports", "require"])(exports, (name) => name === "../icons/state" ? iconFixture : compositionRequire(name));
 const { createApplication, createSettingApplication } = /** @type {typeof import("../src/app/startup/composition.js")} */ (exports);
@@ -205,6 +222,34 @@ test("appearance projection acknowledges only the current committed revision", (
     version: CONTRACT_VERSION,
     input: { revision: changed.appearanceRevision }
   }), false);
+});
+
+test("icon selection and editing logs describe saved states without exposing revisions", () => {
+  const application = createApplication(fixtureVersion);
+  const staticImage = { action: /** @type {const} */ ("save"), pngDataUrl: "", animation: null };
+  const still = application.setApplicationIcon(staticImage).logs.at(-1).message;
+  assert.equal(translate("ja", still), "編集した静止画像をカスタムアイコンとして保存しました。");
+  assert.equal(translate("en", still), "Saved the edited static image as the custom icon.");
+  const repeated = application.setApplicationIcon(staticImage).logs.at(-1);
+  assert.equal(repeated.count, 2);
+  assert.equal(repeated.message.params, undefined);
+
+  const selected = application.setApplicationIcon({ action: "select", selection: "default" });
+  assert.equal(translate("ja", selected.logs.at(-1).message), "既定のアプリケーションアイコンを選択して保存しました。");
+  assert.deepEqual(application.setApplicationIcon({ action: "select", selection: "default" }), selected);
+  const custom = application.setApplicationIcon({ action: "select", selection: "custom" });
+  assert.equal(translate("en", custom.logs.at(-1).message), "Selected and saved the custom application icon.");
+
+  for (const playSidebar of [true, false]) {
+    const command = {
+      ...staticImage,
+      animation: { playSidebar }
+    };
+    const message = application.setApplicationIcon(/** @type {never} */ (command)).logs.at(-1).message;
+    assert.equal(message.id, `log.app.icon.edit.saved.gif.sidebar.${playSidebar ? "enabled" : "disabled"}`);
+    assert.equal(message.params, undefined);
+    for (const language of ["ja", "en"]) assert.doesNotMatch(translate(language, message), /[{}":]|\b(?:true|false|revision)\b|版/u);
+  }
 });
 
 test("appearance writes reject stale and invalid requests and retain state on persistence failure", () => {

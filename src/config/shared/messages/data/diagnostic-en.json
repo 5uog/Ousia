@@ -24,7 +24,6 @@
   "error.app.renderer": "The desktop renderer terminated during initialization.",
   "error.app.icon.invalid": "The custom icon must be a valid cropped PNG image.",
   "error.app.icon.unavailable": "No custom application icon has been registered.",
-  "log.app.icon.changed": "Application icon changed.",
   "error.storage.database": "The local storage database could not be opened or updated.",
   "error.storage.schema": "The local storage schema or migration history is invalid.",
   "error.storage.settings": "The stored application settings could not be read or saved.",
@@ -88,8 +87,6 @@
   "log.window.revealed": "The desktop window was restored.",
   "log.app.quit.requested": "Application termination was requested.",
   "log.appearance.presence.unverified": "Requested that the operating system apply the {setting} setting as {value}. The actual window visibility policy cannot be queried.",
-  "log.app.icon.selection.saved": "Application icon selection was saved: {selection} (custom revision {revision}).",
-  "log.app.icon.edit.saved": "Custom application icon editing was saved (revision {revision}, GIF: {animated}, sidebar playback: {sidebar}).",
   "log.splash.animated": "Splash GIF decoded and the minimum display interval of {seconds} seconds elapsed.",
   "log.splash.static": "Static splash image decoded and the minimum display interval of {seconds} seconds elapsed.",
   "log.splash.gif.fallback": "Splash GIF could not be presented; a static image was used.",
@@ -104,5 +101,10 @@
   "log.appearance.language.applied.en": "Confirmed that the interface language is English.",
   "log.appearance.language.applied.ja": "Confirmed that the interface language is Japanese.",
   "log.appearance.theme.applied.dark": "Confirmed that the dark theme is applied.",
-  "log.appearance.theme.applied.light": "Confirmed that the light theme is applied."
+  "log.appearance.theme.applied.light": "Confirmed that the light theme is applied.",
+  "log.app.icon.selection.saved.default": "Selected and saved the default application icon.",
+  "log.app.icon.selection.saved.custom": "Selected and saved the custom application icon.",
+  "log.app.icon.edit.saved.static": "Saved the edited static image as the custom icon.",
+  "log.app.icon.edit.saved.gif.sidebar.enabled": "Saved the edited GIF as the custom icon with sidebar animation enabled.",
+  "log.app.icon.edit.saved.gif.sidebar.disabled": "Saved the edited GIF as the custom icon with sidebar animation disabled."
 }

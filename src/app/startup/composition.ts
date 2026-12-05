@@ -148,18 +148,13 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     setApplicationIcon(command: IconCommand) {
       if (!icons.change(command)) return snapshot();
 
-      const { selection, customRevision } = icons.snapshot();
-      if (command.action === "select") append({
-        id: "log.app.icon.selection.saved",
-        params: { selection, revision: customRevision }
-      });
+      if (command.action === "select") append({ id: `log.app.icon.selection.saved.${icons.snapshot().selection}` });
       else {
         const animation = icons.preview()?.animation;
-        append({
-          id: "log.app.icon.edit.saved",
-          params: { revision: customRevision, animated: String(Boolean(animation)), sidebar: String(animation?.playSidebar ?? false) }
-        });
+        const id = animation ? animation.playSidebar ? "log.app.icon.edit.saved.gif.sidebar.enabled" : "log.app.icon.edit.saved.gif.sidebar.disabled" : "log.app.icon.edit.saved.static";
+        append({ id });
       }
+
       return publish();
     },
     iconPreview: icons.preview,

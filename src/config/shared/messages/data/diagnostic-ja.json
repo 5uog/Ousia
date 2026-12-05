@@ -24,7 +24,6 @@
   "error.app.renderer": "初期化中にRendererプロセスが終了しました。",
   "error.app.icon.invalid": "カスタムアイコンには有効な切り抜き済みPNG画像を指定してください。",
   "error.app.icon.unavailable": "カスタムアプリケーションアイコンが登録されていません。",
-  "log.app.icon.changed": "アプリケーションアイコンを変更しました。",
   "error.storage.database": "ローカル保存データベースを開くか更新できませんでした。",
   "error.storage.schema": "ローカル保存データベースのスキーマ又はマイグレーション履歴が不正です。",
   "error.storage.settings": "アプリケーション設定を読み込むか保存できませんでした。",
@@ -88,8 +87,6 @@
   "log.window.revealed": "ウィンドウを復帰しました。",
   "log.app.quit.requested": "アプリケーションの終了が要求されました。",
   "log.appearance.presence.unverified": "「{setting}」を{value}にするようOSに要求しました。実際の表示状態は照会できません。",
-  "log.app.icon.selection.saved": "アプリケーションアイコンの選択を保存しました: {selection}（カスタム版 {revision}）。",
-  "log.app.icon.edit.saved": "カスタムアイコンの編集を保存しました（版 {revision}、GIF: {animated}、サイドバー再生: {sidebar}）。",
   "log.splash.animated": "起動画面のGIFをデコードし、最小表示時間{seconds}秒が経過しました。",
   "log.splash.static": "起動画面の静止画像をデコードし、最小表示時間{seconds}秒が経過しました。",
   "log.splash.gif.fallback": "起動画面のGIFを表示できなかったため、静止画像を使用しました。",
@@ -104,5 +101,10 @@
   "log.appearance.language.applied.en": "表示言語が英語であることを確認しました。",
   "log.appearance.language.applied.ja": "表示言語が日本語であることを確認しました。",
   "log.appearance.theme.applied.dark": "ダークテーマが適用されたことを確認しました。",
-  "log.appearance.theme.applied.light": "ライトテーマが適用されたことを確認しました。"
+  "log.appearance.theme.applied.light": "ライトテーマが適用されたことを確認しました。",
+  "log.app.icon.selection.saved.default": "既定のアプリケーションアイコンを選択して保存しました。",
+  "log.app.icon.selection.saved.custom": "カスタムアプリケーションアイコンを選択して保存しました。",
+  "log.app.icon.edit.saved.static": "編集した静止画像をカスタムアイコンとして保存しました。",
+  "log.app.icon.edit.saved.gif.sidebar.enabled": "編集したGIFをカスタムアイコンとして保存しました（サイドバーでのアニメーション再生は有効）。",
+  "log.app.icon.edit.saved.gif.sidebar.disabled": "編集したGIFをカスタムアイコンとして保存しました（サイドバーでのアニメーション再生は無効）。"
 }

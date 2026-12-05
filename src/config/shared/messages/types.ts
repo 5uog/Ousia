@@ -45,15 +45,6 @@ type Parameters = {
   "log.splash.static": {
     seconds: number
   };
-  "log.app.icon.selection.saved": {
-    selection: string;
-    revision: number
-  };
-  "log.app.icon.edit.saved": {
-    revision: number;
-    animated: string;
-    sidebar: string
-  };
   "log.appearance.presence.unverified": DesktopSavedParameters;
   "log.desktop.saved.immediate": DesktopSavedParameters;
   "log.desktop.saved.startup": DesktopSavedParameters;
