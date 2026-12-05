@@ -83,7 +83,7 @@ body[data-active-tab="logs"] .workspace {
 
 .log-view:has(> .log-entry) {
   display: grid;
-  grid-template-columns: var(--log-time-width) max-content minmax(var(--log-repeat-min-width), max-content) var(--log-source-width) minmax(0, 1fr);
+  grid-template-columns: var(--log-time-width) max-content minmax(var(--log-repeat-min-width), max-content) max-content minmax(0, 1fr);
   column-gap: var(--log-entry-gap);
   align-content: start;
 }
@@ -134,6 +134,7 @@ body[data-active-tab="logs"] .workspace {
 
 .log-source {
   color: var(--gray-8a);
+  white-space: nowrap;
   user-select: none;
 }
 
