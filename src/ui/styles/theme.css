@@ -155,6 +155,15 @@
   --custom-border: initial;
   --theme-default-border: var(--field-edge);
   --theme-border: var(--custom-border, var(--theme-default-border));
+  --custom-gain-positive: initial;
+  --theme-default-gain-positive: var(--custom-text-primary, var(--mono-light-label));
+  --theme-gain-positive: var(--custom-gain-positive, var(--theme-default-gain-positive));
+  --custom-gain-negative: initial;
+  --theme-default-gain-negative: var(--custom-text-primary, var(--mono-light-label));
+  --theme-gain-negative: var(--custom-gain-negative, var(--theme-default-gain-negative));
+  --custom-gain-neutral: initial;
+  --theme-default-gain-neutral: var(--custom-text-primary, var(--mono-light-label));
+  --theme-gain-neutral: var(--custom-gain-neutral, var(--theme-default-gain-neutral));
   --theme-selection: var(--custom-accent, var(--mono-checkbox-selected));
   --theme-nav-edge: var(--custom-accent, var(--nav-selected-edge));
 

@@ -87,7 +87,7 @@ function ThemeFields({ appearance, resolvedTheme, previewTheme, themeDefaults, t
       }}>
         <p>{text({ id: "ui.theme.custom.colors.help" })}</p>
         {THEME_COLOR_ROLES.map((role) => {
-          const value = draft.colors[role] ?? themeDefaults[draft.base][role];
+          const value = draft.colors[role] ?? (role.startsWith("gain-") ? draft.colors["text-primary"] : undefined) ?? themeDefaults[draft.base][role];
           const target = themeColorTarget(role);
           return (<div className="field" key={role}>
             <label htmlFor={target}>{text({ id: `ui.theme.color.${role}` })}</label>

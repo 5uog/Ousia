@@ -297,5 +297,11 @@
   "ui.theme.sample.low_text": "一部の文字色のコントラスト比がサンプル背景に対して4.5対1を下回っています。",
   "ui.theme.sample.low_focus": "アクセントカラーのコントラスト比がサンプル背景に対して3対1を下回っています。",
   "ui.theme.color.border": "境界線の色",
-  "ui.log.color.border": "境界線の色"
+  "ui.log.color.border": "境界線の色",
+  "ui.theme.color.gain-positive": "利益表示の配色",
+  "ui.log.color.gain-positive": "利益表示の配色",
+  "ui.theme.color.gain-negative": "損失表示の配色",
+  "ui.log.color.gain-negative": "損失表示の配色",
+  "ui.theme.color.gain-neutral": "損益ゼロの配色",
+  "ui.log.color.gain-neutral": "損益ゼロの配色"
 }

@@ -197,6 +197,18 @@
   font-weight: 600;
 }
 
+.calculation-metric dd[data-gain="positive"] {
+  color: var(--theme-gain-positive);
+}
+
+.calculation-metric dd[data-gain="negative"] {
+  color: var(--theme-gain-negative);
+}
+
+.calculation-metric dd[data-gain="neutral"] {
+  color: var(--theme-gain-neutral);
+}
+
 .calculation-metric-primary dd {
   font-size: var(--calculation-primary-value-size);
   letter-spacing: -0.035em;

@@ -297,5 +297,11 @@
   "ui.theme.sample.low_text": "Some text colours have a contrast ratio below 4.5 to 1 against the sampled backgrounds.",
   "ui.theme.sample.low_focus": "The accent colour has a contrast ratio below 3 to 1 against a sampled background.",
   "ui.theme.color.border": "Border colour",
-  "ui.log.color.border": "border colour"
+  "ui.log.color.border": "border colour",
+  "ui.theme.color.gain-positive": "Positive gain colour",
+  "ui.log.color.gain-positive": "positive gain colour",
+  "ui.theme.color.gain-negative": "Negative gain colour",
+  "ui.log.color.gain-negative": "negative gain colour",
+  "ui.theme.color.gain-neutral": "Neutral gain colour",
+  "ui.log.color.gain-neutral": "neutral gain colour"
 }

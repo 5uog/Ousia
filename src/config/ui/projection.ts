@@ -17,3 +17,8 @@ const height = 220;
 const verticalInset = 10;
 
 export const PROJECTION_CHART = Object.freeze({ width, height, top: verticalInset, bottom: height - verticalInset, plotHeight: height - 2 * verticalInset, midpoint: height / 2, tickPrecision: 1 });
+
+export function gainTone(value: string): "positive" | "negative" | "neutral" {
+  if (/^-?0(?:\.0+)?$/u.test(value)) return "neutral";
+  return value.startsWith("-") ? "negative" : "positive";
+}

@@ -4,7 +4,7 @@
  */
 
 import { useId, useState } from "react";
-import { PROJECTION_CHART } from "../../../config/ui/projection";
+import { PROJECTION_CHART, gainTone } from "../../../config/ui/projection";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
 import type { Language } from "../../../config/settings/appearance";
 import type { Message } from "../../../config/shared/messages/types";
@@ -113,7 +113,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
       </div>
       <div className="calculation-metric">
         <dt>{text({ id: "ui.jobs.gain" })}</dt>
-        <dd>{formatDecimal(result.gain, language)}<small>{result.currency}</small></dd>
+        <dd data-gain={gainTone(result.gain)}>{formatDecimal(result.gain, language)}<small>{result.currency}</small></dd>
       </div>
     </dl>
     <figure className="calculation-figure">

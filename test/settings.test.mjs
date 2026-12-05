@@ -46,6 +46,7 @@ const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(roo
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
+const { gainTone } = load(join(root, "src/config/ui/projection.js"));
 const { THEME_COLOR_ROLES, isThemeColors, themeContrast } = load(join(root, "src/config/settings/theme-colors.js"));
 const { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme } = load(join(root, "src/config/settings/custom-theme.js"));
 const { DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme } = load(join(root, "src/config/settings/theme-schedule.js"));
@@ -2110,6 +2111,35 @@ test(messages.logText("test.settings.theme-text-primary"), () => {
 
 test(messages.logText("test.settings.theme-border"), () => {
   const colors = { "border": "#123abc" };
+  assert.equal(isThemeColors(colors), true);
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const next = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: {
+      ...initial.appearance,
+      theme: "custom",
+      customTheme: { ...initial.appearance.customTheme, colors }
+    }
+  });
+  const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
+  assert.equal(saved.length, Object.keys(colors).length);
+  for (const entry of saved) assertNaturalLog(entry.message);
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, colors };
+  const applied = application.confirmAppearance(observed);
+  const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
+  assert.equal(confirmed.length, Object.keys(colors).length);
+  for (const entry of confirmed) assertNaturalLog(entry.message);
+  assert.deepEqual(application.confirmAppearance(observed), applied);
+  assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(next.appearance))), next.appearance);
+});
+
+test(messages.logText("test.settings.theme-gain-positive"), () => {
+  assert.equal(gainTone("0.00000000"), "neutral");
+  assert.equal(gainTone("-0.00000000"), "neutral");
+  assert.equal(gainTone("0.00000001"), "positive");
+  assert.equal(gainTone("-0.00000001"), "negative");
+  const colors = { "gain-positive": "#123abc", "gain-negative": "#abcdef", "gain-neutral": "#123abc" };
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
