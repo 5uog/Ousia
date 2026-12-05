@@ -28,6 +28,10 @@ export const APPEARANCE_SETTINGS = {
     location: { category: "theme", section: "management" },
     timing: "immediate"
   },
+  themeSchedule: {
+    location: { category: "theme", section: "management" },
+    timing: "immediate"
+  },
   showTaskbar: {
     location: { category: "window", section: "display" },
     timing: "immediate"

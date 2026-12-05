@@ -268,5 +268,9 @@
   "ui.desktop.dimensions": "{width} × {height} DIP",
   "ui.desktop.display.identifier": "Display (identifier {identifier})",
   "ui.theme.system": "Follow OS theme",
+  "ui.theme.scheduled": "Time-based theme switching",
+  "ui.theme.schedule.light": "Light theme start time",
+  "ui.theme.schedule.dark": "Dark theme start time",
+  "ui.theme.schedule.invalid": "Specify two different local times.",
   "ui.theme.resolved": "Resolved theme: {value}"
 }

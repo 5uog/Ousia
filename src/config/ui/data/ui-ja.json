@@ -268,5 +268,9 @@
   "ui.desktop.dimensions": "{width} × {height} DIP",
   "ui.desktop.display.identifier": "ディスプレイ（識別番号{identifier}）",
   "ui.theme.system": "OSテーマとの同期",
+  "ui.theme.scheduled": "時刻によるテーマ切替",
+  "ui.theme.schedule.light": "ライトテーマの開始時刻",
+  "ui.theme.schedule.dark": "ダークテーマの開始時刻",
+  "ui.theme.schedule.invalid": "異なる二つのローカル時刻を指定してください。",
   "ui.theme.resolved": "解決済みテーマ：{value}"
 }

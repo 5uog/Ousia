@@ -86,5 +86,6 @@
   "test.settings.failure-details": ["warning and error summaries retain expandable diagnostics and consecutive aggregation"],
   "test.settings.ipc-details": ["IPC rejection, operation failure and renderer diagnostic details"],
   "test.settings.job-details": ["calculation job failures preserve their reason and original exception"],
-  "test.settings.system-theme": ["system theme resolution, current projection and persistence"]
+  "test.settings.system-theme": ["system theme resolution, current projection and persistence"],
+  "test.settings.theme-schedule": ["local time theme schedules cross midnight and migrate legacy records"]
 }

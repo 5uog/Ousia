@@ -614,6 +614,7 @@ select:disabled {
 }
 
 .field input[type="number"],
+.field input[type="time"],
 .field input[type="text"] {
   width: 100%;
   min-width: 0;
@@ -627,6 +628,7 @@ select:disabled {
 }
 
 .field input[type="number"]:disabled,
+.field input[type="time"]:disabled,
 .field input[type="text"]:disabled {
   opacity: var(--disabled-action-opacity);
   cursor: default;

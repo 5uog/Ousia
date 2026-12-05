@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { scheduledTheme } from "./theme-schedule";
 import { THEMES, LANGUAGES } from "./appearance";
 import type { Appearance, Language, Theme } from "./appearance";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
@@ -13,7 +14,9 @@ export type AppearanceProjection = Readonly<{
   theme: Theme
 }>;
 
-export function resolveTheme(appearance: Appearance, systemDark: boolean): Theme {
+export function resolveTheme(appearance: Appearance, systemDark: boolean, now = new Date()): Theme {
+  if (appearance.theme === "scheduled") return scheduledTheme(appearance.themeSchedule, now);
+
   return appearance.theme === "system" ? (systemDark ? "dark" : "light") : appearance.theme;
 }
 

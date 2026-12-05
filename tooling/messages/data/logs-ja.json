@@ -86,5 +86,6 @@
   "test.settings.failure-details": ["警告・エラーの要約と診断詳細の分離及び連続集約"],
   "test.settings.ipc-details": ["IPCの拒否・操作失敗・Renderer診断の詳細記録"],
   "test.settings.job-details": ["計算ジョブの失敗原因及び実例外の保持"],
-  "test.settings.system-theme": ["OSテーマの解決、反映確認及び保存"]
+  "test.settings.system-theme": ["OSテーマの解決、反映確認及び保存"],
+  "test.settings.theme-schedule": ["時刻別テーマの深夜境界及び旧設定の移行"]
 }

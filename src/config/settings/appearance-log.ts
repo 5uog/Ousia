@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { sameThemeSchedule, scheduleParameters } from "./theme-schedule";
 import type { Appearance } from "./appearance";
 import type { LogId, Message } from "../shared/messages/types";
 import { DESKTOP_PLATFORMS } from "../app/platform";
@@ -11,6 +12,7 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
   const messages: Message<LogId>[] = [];
   if (previous.language !== value.language) messages.push({ id: `log.appearance.language.${value.language}` });
   if (previous.theme !== value.theme) messages.push({ id: `log.appearance.theme.${value.theme}` });
+  if (!sameThemeSchedule(previous.themeSchedule, value.themeSchedule)) messages.push({ id: "log.appearance.schedule.saved", params: scheduleParameters(value.themeSchedule) });
 
   if (previous.showTaskbar !== value.showTaskbar) {
     const presence = platform === DESKTOP_PLATFORMS.mac ? "dock" : platform === DESKTOP_PLATFORMS.linux ? "minimized" : "taskbar";

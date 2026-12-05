@@ -160,5 +160,8 @@
   "log.appearance.theme.system": "OSテーマとの同期を保存しました。",
   "error.appearance.projection": "確認した外観が現在の設定と一致しません。",
   "log.appearance.theme.system.applied": "OSテーマとの同期が適用されたことを確認しました。",
+  "log.appearance.theme.scheduled": "時刻によるテーマ切替を保存しました。",
+  "log.appearance.theme.scheduled.applied": "時刻によるテーマ切替が適用されたことを確認しました。",
+  "log.appearance.schedule.saved": "ライトテーマの開始時刻を{lightHour}時{lightMinute}分、ダークテーマの開始時刻を{darkHour}時{darkMinute}分に設定して保存しました。",
   "error.appearance.projection.detail": "期待値は{expected}、観測値は{observed}です。"
 }

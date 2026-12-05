@@ -58,6 +58,12 @@ type Parameters = {
     expected: string;
     observed: string
   };
+  "log.appearance.schedule.saved": {
+    lightHour: string;
+    lightMinute: string;
+    darkHour: string;
+    darkMinute: string
+  };
   "log.desktop.saved": DesktopSavedParameters;
   "log.desktop.applied": DesktopSavedParameters;
   "log.desktop.adjusted": {

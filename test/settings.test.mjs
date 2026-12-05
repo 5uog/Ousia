@@ -46,8 +46,9 @@ const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(roo
 const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
+const { DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme } = load(join(root, "src/config/settings/theme-schedule.js"));
 const { resolveTheme } = load(join(root, "src/config/settings/theme.js"));
-const { DEFAULT_APPEARANCE } = load(join(root, "src/config/settings/defaults.js"));
+const { DEFAULT_APPEARANCE, restoreAppearance } = load(join(root, "src/config/settings/defaults.js"));
 const { APPEARANCE_STORAGE } = load(join(root, "src/config/settings/appearance-definition.js"));
 const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/definition.js"));
 const { DEFAULT_ICON } = load(join(root, "src/config/settings/application-icon.js"));
@@ -1824,4 +1825,52 @@ test(messages.logText("test.settings.system-theme"), () => {
   assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.applied.light");
   assert.deepEqual(application.refreshTheme(), confirmed);
   assert.equal(resolveTheme({ ...DEFAULT_APPEARANCE, theme: "light" }, true), "light");
+});
+
+test(messages.logText("test.settings.theme-schedule"), () => {
+  const at = (hour, minute) => new Date(2026, 0, 1, hour, minute);
+  for (const [hour, minute, expected] of /** @type {[number, number, string][]} */ ([
+    [6, 59, "dark"],
+    [7, 0, "light"],
+    [18, 59, "light"],
+    [19, 0, "dark"],
+    [0, 0, "dark"]
+  ])) {
+    assert.equal(scheduledTheme(DEFAULT_THEME_SCHEDULE, at(hour, minute)), expected);
+  }
+  const overnight = { light: "20:00", dark: "06:00" };
+  assert.equal(scheduledTheme(overnight, at(0, 0)), "light");
+  assert.equal(scheduledTheme(overnight, at(6, 0)), "dark");
+  assert.equal(isThemeSchedule({ light: "24:00", dark: "06:00" }), false);
+  assert.equal(isThemeSchedule({ light: "06:00", dark: "06:00" }), false);
+  const { themeSchedule: _schedule, ...legacy } = DEFAULT_APPEARANCE;
+  assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
+  assert.equal(restoreAppearance({
+    ...legacy,
+    themeSchedule: { light: "12:00", dark: "12:00" }
+  }), null);
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const next = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: { ...initial.appearance, themeSchedule: overnight }
+  });
+  assertNaturalLog(next.logs.at(-1).message);
+  assert.equal(next.resolvedTheme, initial.resolvedTheme);
+  assert.deepEqual(application.setAppearance({ expectedRevision: next.appearanceRevision, value: structuredClone(next.appearance) }), next);
+  let now = at(6, 59);
+  const scheduled = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, theme: "scheduled" }, undefined, undefined, undefined, undefined, () => false, () => now);
+  const before = scheduled.snapshot();
+  const observed = { revision: before.projectionRevision, language: before.appearance.language, theme: before.resolvedTheme };
+  scheduled.confirmAppearance(observed);
+  now = at(7, 0);
+  scheduled.refreshScheduledTheme();
+  const transitioned = scheduled.snapshot();
+  assert.equal(transitioned.resolvedTheme, "light");
+  assert.equal(transitioned.appearanceRevision, before.appearanceRevision);
+  assert.deepEqual(scheduled.confirmAppearance(observed), transitioned);
+  const applied = scheduled.confirmAppearance({ ...observed, revision: transitioned.projectionRevision, theme: "light" });
+  assertFixedLog(applied.logs.at(-1).message, "log.appearance.theme.applied.light");
+  scheduled.refreshScheduledTheme();
+  assert.deepEqual(scheduled.snapshot(), applied);
 });

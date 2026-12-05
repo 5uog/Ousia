@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, dialog, nativeTheme, session } from "electron";
+import { app, dialog, nativeTheme, powerMonitor, session } from "electron";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
@@ -15,6 +15,7 @@ import { createRuntime } from "../../runtime/entry";
 import { WORKER } from "../../config/runtime/contract";
 import { openStorage } from "../../storage/entry";
 import { APPEARANCE_STORAGE } from "../../config/settings/appearance-definition";
+import { THEME_CLOCK_INTERVAL } from "../../config/settings/theme-schedule";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
@@ -126,7 +127,13 @@ async function bootstrap() {
     const refreshTheme = () => currentApplication.refreshTheme();
     nativeTheme.on("updated", refreshTheme);
     refreshTheme();
-    app.once("will-quit", () => nativeTheme.removeListener("updated", refreshTheme));
+    powerMonitor.on("resume", refreshTheme);
+    const themeClock = setInterval(() => currentApplication.refreshScheduledTheme(), THEME_CLOCK_INTERVAL);
+    app.once("will-quit", () => {
+      nativeTheme.removeListener("updated", refreshTheme);
+      powerMonitor.removeListener("resume", refreshTheme);
+      clearInterval(themeClock);
+    });
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id, detail) => {
       const diagnostic = failureDiagnostic(currentApplication.snapshot().appearance.language, { id }, detail);
       currentApplication.log({ id: "log.job.failed" }, "error", diagnostic, "native");

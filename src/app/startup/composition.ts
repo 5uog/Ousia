@@ -11,6 +11,8 @@ import { createApplicationIcons } from "../icons/state";
 import { appearanceMessages } from "../../config/settings/appearance-log";
 import { INITIAL_SETTING_REVISION } from "../../config/settings/definition";
 import type { AppearanceChange } from "../../config/settings/appearance-definition";
+import { sameThemeSchedule } from "../../config/settings/theme-schedule";
+import type { ThemeSchedule } from "../../config/settings/theme-schedule";
 import { isAppearanceProjection, resolveTheme } from "../../config/settings/theme";
 import type { AppearanceProjection } from "../../config/settings/theme";
 import { isAppearance, sameAppearance } from "../../config/settings/appearance";
@@ -35,14 +37,15 @@ import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettings } from "./desktop-settings";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date()) {
   let appearance: Appearance = { ...initial };
   let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
   let projectionRevision = INITIAL_SETTING_REVISION;
-  let resolvedTheme = resolveTheme(appearance, systemDark());
+  let resolvedTheme = resolveTheme(appearance, systemDark(), clock());
   let projectedAppearance: AppearanceProjection | null = null;
   let projectedMode: Appearance["theme"] | null = null;
+  let projectedSchedule: ThemeSchedule | null = null;
   let page: Page = DEFAULT_PAGE;
   let settingsCategory = DEFAULT_SETTINGS_CATEGORY;
   let visible = false;
@@ -94,6 +97,15 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     return publish();
   }
 
+  function refreshResolvedTheme() {
+    const next = resolveTheme(appearance, systemDark(), clock());
+    if (next === resolvedTheme) return;
+
+    resolvedTheme = next;
+    projectionRevision += 1;
+    return publish();
+  }
+
   desktopSettings?.setFailureReporter((key, error, detail) => append({
     id: "log.desktop.failed",
     params: { setting: desktopLogSubject(key) }
@@ -136,18 +148,16 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       appearance = { ...value };
       appearanceRevision += 1;
       projectionRevision += 1;
-      resolvedTheme = resolveTheme(appearance, systemDark());
+      resolvedTheme = resolveTheme(appearance, systemDark(), clock());
       for (const message of changes) append(message);
 
       return publish();
     },
+    refreshScheduledTheme() {
+      if (appearance.theme === "scheduled") refreshResolvedTheme();
+    },
     refreshTheme() {
-      const next = resolveTheme(appearance, systemDark());
-      if (next === resolvedTheme) return snapshot();
-
-      resolvedTheme = next;
-      projectionRevision += 1;
-      return publish();
+      return refreshResolvedTheme() ?? snapshot();
     },
     confirmAppearance(observed: AppearanceProjection) {
       if (!isAppearanceProjection(observed)) throw new ApplicationFailure({ id: "error.invalid.request" });
@@ -171,6 +181,9 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
       if (appearance.theme === "system" && projectedMode !== "system") append({ id: "log.appearance.theme.system.applied" });
 
+      if (appearance.theme === "scheduled" && (projectedMode !== "scheduled" || !projectedSchedule || !sameThemeSchedule(projectedSchedule, appearance.themeSchedule))) append({ id: "log.appearance.theme.scheduled.applied" });
+
+      projectedSchedule = appearance.theme === "scheduled" ? appearance.themeSchedule : null;
       projectedMode = appearance.theme;
       projectedAppearance = observed;
       return publish();

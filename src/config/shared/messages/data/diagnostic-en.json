@@ -160,5 +160,8 @@
   "log.appearance.theme.system": "Saved OS theme synchronization.",
   "error.appearance.projection": "The observed appearance differs from the current setting.",
   "log.appearance.theme.system.applied": "Confirmed that OS theme synchronization is active.",
+  "log.appearance.theme.scheduled": "Saved time-based theme switching.",
+  "log.appearance.theme.scheduled.applied": "Confirmed that time-based theme switching is active.",
+  "log.appearance.schedule.saved": "Saved the light theme start at {lightHour} h {lightMinute} min and the dark theme start at {darkHour} h {darkMinute} min.",
   "error.appearance.projection.detail": "Expected {expected}; observed {observed}."
 }

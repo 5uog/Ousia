@@ -377,9 +377,10 @@ test("file deletion recovery completes a committed deletion intent", () => {
 test("appearance changes preserve independent log identities and duration parameters", () => {
   const { appearanceMessages } = load("config/settings/appearance-log.js");
   const { SPLASH_DURATION } = load("config/settings/appearance.js");
+  const { DEFAULT_APPEARANCE } = load("config/settings/defaults.js");
   const { DESKTOP_PLATFORMS } = load("config/app/platform.js");
-  const previous = { language: "ja", theme: "light", showTaskbar: true, showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: true };
-  const value = { language: "en", theme: "dark", showTaskbar: false, showSplash: false, splashMinimumSeconds: SPLASH_DURATION.initial + SPLASH_DURATION.step, playSplashGif: false };
+  const previous = { ...DEFAULT_APPEARANCE, language: "ja", theme: "light", showTaskbar: true, showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: true };
+  const value = { ...DEFAULT_APPEARANCE, language: "en", theme: "dark", showTaskbar: false, showSplash: false, splashMinimumSeconds: SPLASH_DURATION.initial + SPLASH_DURATION.step, playSplashGif: false };
   assert.deepEqual(appearanceMessages(previous, previous, DESKTOP_PLATFORMS.windows), []);
   assert.deepEqual(appearanceMessages(previous, value, DESKTOP_PLATFORMS.windows), [
     { id: "log.appearance.language.en" },
