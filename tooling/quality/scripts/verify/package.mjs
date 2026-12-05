@@ -7,7 +7,7 @@ import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { COMMANDS, DISPATCHER, scriptDefinition } from "../../../repository/src/commands.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
+import { readJson, PRODUCT_VERSION_PATTERN } from "../../../repository/src/manifest.mjs";
 import { requirePath } from "../../../repository/src/paths.mjs";
 import { readFileSync } from "node:fs";
 import { GATES } from "../../config/gates.mjs";
@@ -34,7 +34,7 @@ for (const steps of Object.values(GATES)) {
 }
 
 assert.equal(typeof manifest.version, "string");
-assert.match(manifest.version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*)?$/u);
+assert.match(manifest.version, PRODUCT_VERSION_PATTERN);
 
 assert.deepEqual(Object.keys(manifest.scripts).sort(), Object.keys(COMMANDS).sort());
 requirePath(DISPATCHER);

@@ -11,4 +11,6 @@ export function readJson(path) {
   return JSON.parse(readFileSync(absolute(path), "utf8"));
 }
 
+export const PRODUCT_VERSION_PATTERN = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*(?:\.[1-9]\d*)?)?$/u;
+
 export const PRODUCT_NAME = readJson(MANIFEST_PATH).productName;

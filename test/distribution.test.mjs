@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { join } from "node:path";
 import { distribution } from "../tooling/build/src/distribution.mjs";
 import { dependencyExecutables, hasActiveApplication, hasActivePosixApplication } from "../tooling/build/src/availability.mjs";
-import { PRODUCT_NAME, readJson } from "../tooling/repository/src/manifest.mjs";
+import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN, readJson } from "../tooling/repository/src/manifest.mjs";
 import { MANIFEST_PATH } from "../tooling/repository/config/paths.mjs";
 
 const { version } = readJson(MANIFEST_PATH);
@@ -95,4 +95,9 @@ test("dependency installation detects only executables inside its own dependency
   }
 
   assert.deepEqual(dependencyExecutables([], [root], "win32"), []);
+});
+
+test("product version policy accepts release candidate revisions and rejects malformed identifiers", () => {
+  for (const candidate of ["0.1.1", "0.1.1-rc.4", "0.1.1-rc.4.1", "0.1.1-rc.5"]) assert.match(candidate, PRODUCT_VERSION_PATTERN);
+  for (const candidate of ["0.1.1-rc.0", "0.1.1-rc.04", "0.1.1-rc.4.0", "0.1.1-rc.4.01", "0.1.1-rc.4.1.1", "00.1.1", "0.1.1-rc.4+patch.1"]) assert.doesNotMatch(candidate, PRODUCT_VERSION_PATTERN);
 });
