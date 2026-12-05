@@ -150,7 +150,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
     let initialized = false;
     const rendererReady = deferredSignal();
     const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify, storage, jobs, runtime, () => {
-      if (login.available() && desktopSettings.get("login") && login.write(false) !== false) throw new ApplicationFailure({ id: "error.desktop.login" });
+      if (!login.available() || !desktopSettings.get("login")) return null;
+      const wasEnabled = login.read() === true;
+      if (login.write(false) !== false) throw new ApplicationFailure({ id: "error.desktop.login" });
+      return wasEnabled ? () => {
+        if (login.write(true) !== true) throw new ApplicationFailure({ id: "error.desktop.login" });
+      } : null;
     });
     let showTaskbar = application.snapshot().appearance.showTaskbar;
     let currentIcon = icon();
@@ -291,7 +296,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (key === "closeBehavior" && value === "tray" && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
     if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray" || desktopSettings.get("background"))) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
-  desktopSettings.connect("login", login.write);
+  desktopSettings.connect("login", login.write, login.read);
   desktopSettings.connect("tray", (value) => {
     const effective = tray.setVisible(value);
     desktopSettings.applyStored("closeBehavior");

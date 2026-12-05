@@ -7,6 +7,8 @@ import { PRODUCT } from "./paths";
 
 export const LOGIN_ENTRY = Object.freeze({
   configEnvironment: "XDG_CONFIG_HOME",
+  configDirectoriesEnvironment: "XDG_CONFIG_DIRS",
+  defaultSystemConfigDirectory: "/etc/xdg",
   appImageEnvironment: "APPIMAGE",
   defaultConfigDirectory: ".config",
   autostartDirectory: "autostart",

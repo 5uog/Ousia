@@ -4,18 +4,22 @@
  */
 
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { delimiter, isAbsolute, join } from "node:path";
 import { LOGIN_ENTRY, loginEntry } from "../../config/app/login";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 
-export function createLinuxLogin(home: string, configuredDirectory: string | undefined, executable: string) {
+export function createLinuxLogin(home: string, configuredDirectory: string | undefined, executable: string, systemDirectories?: string) {
   const config = configuredDirectory && isAbsolute(configuredDirectory) ? configuredDirectory : join(home, LOGIN_ENTRY.defaultConfigDirectory);
   const directory = join(config, LOGIN_ENTRY.autostartDirectory);
   const path = join(directory, LOGIN_ENTRY.file);
 
+  const systemRoots = (systemDirectories || LOGIN_ENTRY.defaultSystemConfigDirectory).split(delimiter).filter(isAbsolute);
+  const systemEntryExists = () => systemRoots.some((root) => existsSync(join(root, LOGIN_ENTRY.autostartDirectory, LOGIN_ENTRY.file)));
+
   function existing() {
-    if (!existsSync(path)) return null;
-    if (!lstatSync(path).isFile()) throw new ApplicationFailure({ id: "error.desktop.login.conflict" });
+    const stat = lstatSync(path, { throwIfNoEntry: false });
+    if (!stat) return null;
+    if (!stat.isFile()) throw new ApplicationFailure({ id: "error.desktop.login.conflict" });
 
     const value = readFileSync(path, "utf8");
     if (!value.split(/\r?\n/u).includes(LOGIN_ENTRY.owner)) throw new ApplicationFailure({ id: "error.desktop.login.conflict" });
@@ -24,13 +28,15 @@ export function createLinuxLogin(home: string, configuredDirectory: string | und
 
   function read() {
     const value = existing();
-    return value !== null && value === loginEntry(executable, true);
+    if (value === null) return systemEntryExists() ? null : false;
+    if (value.split(/\r?\n/u).includes(LOGIN_ENTRY.disabled)) return false;
+    return value === loginEntry(executable, true) ? true : null;
   }
 
   function write(enabled: boolean) {
     const previous = existing();
     const next = loginEntry(executable, enabled);
-    if (previous === next || (!enabled && previous === null)) return read();
+    if (previous === next || (!enabled && previous === null && !systemEntryExists())) return read();
 
     mkdirSync(directory, { recursive: true });
     const temporary = mkdtempSync(join(directory, LOGIN_ENTRY.temporaryPrefix));

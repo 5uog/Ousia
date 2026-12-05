@@ -27,7 +27,7 @@ function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
 }
 
-export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs, runtime: Runtime, resetDesktop: () => void) {
+export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs, runtime: Runtime, resetDesktop: () => (() => void) | null) {
   const registered: string[] = [];
   let resetPending = false;
   let disposed = false;
@@ -119,9 +119,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         return false;
       }
 
-      if (jobs.list().some((job) => job.status === "queued" || job.status === "running")) throw new ApplicationFailure({ id: "error.debug.reset.active" });
-      resetDesktop();
-      storage.reset();
+      if (storage.jobs.active().length) throw new ApplicationFailure({ id: "error.debug.reset.active" });
+      const restoreDesktop = resetDesktop();
+      try {
+        storage.reset();
+      } catch (error) {
+        restoreDesktop?.();
+        throw error;
+      }
       committed = true;
       try {
         application.log({ id: "log.debug.reset" }, "warning");

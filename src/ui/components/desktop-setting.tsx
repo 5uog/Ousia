@@ -34,7 +34,7 @@ export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, b
       <span className="setting-switch-track" aria-hidden="true" />
       <span>{text({ id: checked ? "ui.enabled" : "ui.disabled" })}</span>
     </button>
-    {application.status === "failed" && (<p role="alert">{text(application.error)}</p>)}
+    {application.status === "failed" && (<><p role="alert">{text(application.error)}</p>{application.timing === "immediate" && (<button className="quiet-button" type="button" disabled={busy} onClick={() => changeDesktop(setting, checked)}>{text({ id: "ui.retry" })}</button>)}</>)}
   </div>);
 }
 

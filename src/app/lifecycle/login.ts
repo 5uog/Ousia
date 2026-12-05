@@ -19,7 +19,7 @@ export function createLoginRegistration() {
   const image = process.env[LOGIN_ENTRY.appImageEnvironment];
   const executable = linux && image ? image : app.getPath("exe");
   const options = { path: executable, args: [] as string[] };
-  const linuxEntry = linux ? createLinuxLogin(app.getPath("home"), process.env[LOGIN_ENTRY.configEnvironment], executable) : null;
+  const linuxEntry = linux ? createLinuxLogin(app.getPath("home"), process.env[LOGIN_ENTRY.configEnvironment], executable, process.env[LOGIN_ENTRY.configDirectoriesEnvironment]) : null;
 
   function available() {
     return app.isPackaged && (windows || mac || linux) && isAbsolute(executable) && existsSync(executable) && !/[\r\n\u0000]/u.test(executable);
@@ -30,7 +30,7 @@ export function createLoginRegistration() {
     if (linuxEntry) return linuxEntry.read();
 
     const result = app.getLoginItemSettings(windows ? options : undefined);
-    if (windows) return result.openAtLogin && result.executableWillLaunchAtLogin;
+    if (windows) return result.openAtLogin && result.executableWillLaunchAtLogin && result.launchItems.some((item) => item.name === PRODUCT.appId && item.scope === "user" && item.enabled && item.args.length === 0);
     if (mac && result.status === "requires-approval") return false;
     return result.openAtLogin;
   }
