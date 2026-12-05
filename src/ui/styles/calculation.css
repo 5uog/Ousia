@@ -57,7 +57,7 @@
 }
 
 .calculation-right {
-  border-inline-start: var(--surface-border-width) solid var(--settings-glass-edge);
+  border-inline-start: var(--surface-border-width) solid var(--custom-border, var(--settings-glass-edge));
 }
 
 .calculation-form {
@@ -146,7 +146,7 @@
   gap: var(--calculation-summary-gap);
   margin: 0;
   padding-block-end: var(--calculation-summary-padding);
-  border-block-end: var(--surface-border-width) solid var(--settings-glass-edge);
+  border-block-end: var(--surface-border-width) solid var(--custom-border, var(--settings-glass-edge));
   font-size: var(--calculation-detail-size);
 }
 
@@ -185,7 +185,7 @@
   display: grid;
   place-items: center;
   min-height: var(--calculation-plot-height);
-  border-block: var(--surface-border-width) solid var(--chrome-divider);
+  border-block: var(--surface-border-width) solid var(--custom-border, var(--chrome-divider));
 }
 
 .calculation-metric-primary {
@@ -267,7 +267,7 @@
   width: max-content;
   max-width: calc(100% - 2 * var(--calculation-tooltip-inset));
   padding: var(--popup-content-padding);
-  border: var(--surface-border-width) solid var(--popup-edge);
+  border: var(--surface-border-width) solid var(--custom-border, var(--popup-edge));
   border-radius: var(--help-popup-radius);
   background: var(--mono-popup-glass);
   color: var(--custom-text-primary, var(--mono-light-label));

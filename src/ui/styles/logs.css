@@ -108,7 +108,7 @@ body[data-active-tab="logs"] .workspace {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   padding: var(--log-entry-padding);
-  border-bottom: var(--log-entry-border) solid var(--gray-19);
+  border-bottom: var(--log-entry-border) solid var(--custom-border, var(--gray-19));
 }
 
 .log-entry:hover {

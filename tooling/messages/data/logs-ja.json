@@ -93,5 +93,6 @@
   "test.settings.theme-background": ["カスタム配色の保存及び反映値照合（背景色）"],
   "test.settings.theme-panel": ["カスタム配色の保存及び反映値照合（パネル配色）"],
   "test.settings.theme-sidebar": ["カスタム配色の保存及び反映値照合（サイドバー配色）"],
-  "test.settings.theme-text-primary": ["カスタム配色の保存及び反映値照合（主要文字色）"]
+  "test.settings.theme-text-primary": ["カスタム配色の保存及び反映値照合（主要文字色）"],
+  "test.settings.theme-border": ["カスタム配色の保存及び反映値照合（境界線の色）"]
 }

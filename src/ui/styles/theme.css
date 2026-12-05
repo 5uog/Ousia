@@ -152,6 +152,9 @@
   --custom-text-secondary: initial;
   --theme-default-text-secondary: var(--mono-muted);
   --theme-text-secondary: var(--custom-text-secondary, var(--theme-default-text-secondary));
+  --custom-border: initial;
+  --theme-default-border: var(--field-edge);
+  --theme-border: var(--custom-border, var(--theme-default-border));
   --theme-selection: var(--custom-accent, var(--mono-checkbox-selected));
   --theme-nav-edge: var(--custom-accent, var(--nav-selected-edge));
 

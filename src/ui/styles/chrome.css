@@ -191,7 +191,7 @@ h3 {
   gap: var(--topbar-gap);
   padding: 0 var(--workspace-inline-padding);
 
-  border-bottom: var(--chrome-divider-width) solid var(--chrome-divider);
+  border-bottom: var(--chrome-divider-width) solid var(--custom-border, var(--chrome-divider));
   background: var(--mono-chrome-glass);
   border-radius: 0;
   backdrop-filter: var(--chrome-blur);
@@ -240,7 +240,7 @@ h3 {
   gap: var(--search-control-gap);
   padding: 0 var(--field-inline-padding);
 
-  border: var(--surface-border-width) solid var(--search-glass-edge);
+  border: var(--surface-border-width) solid var(--custom-border, var(--search-glass-edge));
   background: var(--search-glass);
 
   transition:
@@ -312,7 +312,7 @@ h3 {
   overflow: auto;
   padding: var(--search-popup-padding);
 
-  border: var(--surface-border-width) solid var(--popup-edge);
+  border: var(--surface-border-width) solid var(--custom-border, var(--popup-edge));
   background: var(--mono-popup-glass);
   box-shadow: var(--popup-shadow);
   opacity: 0;
@@ -785,7 +785,7 @@ h3 {
   overscroll-behavior: contain;
   padding: var(--settings-menu-padding);
 
-  border: var(--settings-group-border-width) solid var(--popup-edge);
+  border: var(--settings-group-border-width) solid var(--custom-border, var(--popup-edge));
   border-radius: var(--control-radius);
   background: var(--mono-popup-glass);
   box-shadow: var(--popup-shadow);

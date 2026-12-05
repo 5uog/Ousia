@@ -295,5 +295,7 @@
   "ui.theme.sample.disabled": "Disabled input preview",
   "ui.theme.sample.contrast": "Contrast estimates use the solid colours of the selected base and overrides. Translucent surfaces may differ.",
   "ui.theme.sample.low_text": "Some text colours have a contrast ratio below 4.5 to 1 against the sampled backgrounds.",
-  "ui.theme.sample.low_focus": "The accent colour has a contrast ratio below 3 to 1 against a sampled background."
+  "ui.theme.sample.low_focus": "The accent colour has a contrast ratio below 3 to 1 against a sampled background.",
+  "ui.theme.color.border": "Border colour",
+  "ui.log.color.border": "border colour"
 }

@@ -93,5 +93,6 @@
   "test.settings.theme-background": ["custom background colours persist and require matching projection"],
   "test.settings.theme-panel": ["custom panel colours persist and require matching projection"],
   "test.settings.theme-sidebar": ["custom sidebar colours persist and require matching projection"],
-  "test.settings.theme-text-primary": ["custom text primary colours persist and require matching projection"]
+  "test.settings.theme-text-primary": ["custom text primary colours persist and require matching projection"],
+  "test.settings.theme-border": ["custom border colours persist and require matching projection"]
 }
