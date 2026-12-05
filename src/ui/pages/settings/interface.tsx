@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { INTERFACE_LOCATION, INTERFACE_LABELS, UI_SCALE, isUiScale, DEFAULT_FONT, BASE_FONT_SIZE, isBaseFontSize, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, DEFAULT_NUMERIC_FONT, numericFontFamily, UI_DENSITIES, isUiDensity } from "../../../config/settings/interface";
 import type { InterfaceField } from "../../../config/settings/interface";
+import { iconUrl } from "../../../config/ui/assets";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
@@ -22,32 +23,41 @@ function FieldLabel({ field, text }: Pick<Props, "text"> & {
   </span>);
 }
 
-type NumericField = "fontSize";
-const NUMERIC_FIELDS = {
-  fontSize: { definition: BASE_FONT_SIZE, validate: isBaseFontSize }
-} as const;
-
-function NumberField({ field, appearance, text, change, busy }: Props & {
-  field: NumericField
-}) {
-  const { definition, validate } = NUMERIC_FIELDS[field];
-  const current = appearance.typography[field];
+function FontSizeField({ appearance, text, change, busy }: Props) {
+  const current = appearance.typography.fontSize;
+  const initial = String(BASE_FONT_SIZE.initial);
   const [draft, setDraft] = useState(String(current));
   const value = draft.trim() ? Number(draft) : NaN;
+  const valid = isBaseFontSize(value);
+  const reset = text({ id: "ui.interface.fontSize.reset" });
 
-  return (<form className="field" onSubmit={(event) => {
-    event.preventDefault();
-    if (!busy && validate(value) && value !== current) change({
+  function commit(fontSize: number) {
+    setDraft(String(current));
+    if (busy || !isBaseFontSize(fontSize) || fontSize === current) return;
+
+    change({
       ...appearance,
-      typography: { ...appearance.typography, [field]: value }
+      typography: { ...appearance.typography, fontSize }
     });
+  }
+
+  return (<div className="field" onBlur={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) commit(value);
   }}>
-    <FieldLabel field={field} text={text} />
-    <div className="field-action-row">
-      <input id={field} type="number" min={definition.minimum} max={definition.maximum} step={definition.step} value={draft} disabled={busy} aria-invalid={!validate(value)} onChange={(event) => setDraft(event.currentTarget.value)} />
-      <button type="submit" className="quiet-button" disabled={busy || !validate(value) || value === current}>{text({ id: "ui.desktop.apply" })}</button>
+    <FieldLabel field="fontSize" text={text} />
+    <div className="settings-control-with-undo">
+      <input id="fontSize" type="number" min={BASE_FONT_SIZE.minimum} max={BASE_FONT_SIZE.maximum} step={BASE_FONT_SIZE.step} value={draft} disabled={busy} aria-invalid={!valid} onChange={(event) => setDraft(event.currentTarget.value)} onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          commit(value);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          setDraft(String(current));
+        }
+      }} />
+      <button className="settings-undo" type="button" aria-label={reset} title={reset} disabled={busy || (current === BASE_FONT_SIZE.initial && draft === initial)} onClick={() => commit(BASE_FONT_SIZE.initial)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
     </div>
-  </form>);
+  </div>);
 }
 
 function ScaleField({ appearance, text, change, busy }: Props) {
@@ -142,7 +152,7 @@ export function InterfaceSettings(props: Props) {
         <FontField {...props} />
         <NumericFontField {...props} />
         <div className="typography-final-row">
-          <NumberField key={`fontSize-${props.appearance.typography.fontSize}`} field="fontSize" {...props} />
+          <FontSizeField key={props.appearance.typography.fontSize} {...props} />
           <ResetFonts {...props} />
         </div>
       </div>

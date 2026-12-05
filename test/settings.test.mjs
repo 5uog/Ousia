@@ -2828,6 +2828,17 @@ test(messages.logText("test.settings.interface-font-size"), () => {
   const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
   assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
   assert.equal(applied.appearance.typography.uiScale, initial.appearance.typography.uiScale);
+  const resetSize = { ...values, fontSize: BASE_FONT_SIZE.initial };
+  const reset = application.setAppearance({
+    expectedRevision: applied.appearanceRevision,
+    value: { ...applied.appearance, typography: resetSize }
+  });
+  assert.deepEqual(reset.appearance.typography, resetSize);
+  assert.equal(reset.logs.at(-1).message.id, "log.interface.saved");
+  assertNaturalLog(reset.logs.at(-1).message);
+  const resetApplied = application.confirmInterface({ revision: reset.appearanceRevision, values: resetSize });
+  assert.equal(resetApplied.logs.at(-1).message.id, "log.interface.applied");
+  assertNaturalLog(resetApplied.logs.at(-1).message);
   assert.equal(isInterfaceValues({ ...values, fontSize: BASE_FONT_SIZE.maximum + BASE_FONT_SIZE.step }), false);
 });
 
