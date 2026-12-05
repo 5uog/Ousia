@@ -283,12 +283,18 @@ export async function startDesktop(application: Application, onFailure: (error: 
       await delay(COMPOSITOR_SETTLE);
       if (!canReveal()) return;
       if (!explicit) desktopSettings.recordEffective("background", false, backgroundPreference && !tray.visible() ? "error.desktop.recovery" : undefined, startupPreferences.background.record.revision);
-      if (!explicit && startupState !== "minimized") desktopSettings.recordEffective("startupFocus", window.isFocused(), window.isFocused() === startupFocus ? undefined : "error.desktop.apply", startupPreferences.startupFocus.record.revision);
       ready = true;
       geometry.applied(window, geometryOptions);
       geometryObserved = true;
       await completeStartupState(window, explicitlyRevealed);
       if (!canReveal()) return;
+      if (!explicitlyRevealed && startupState !== "minimized") {
+        if (startupFocus) window.focus();
+        await delay(COMPOSITOR_SETTLE);
+        if (!canReveal()) return;
+        const focused = window.isFocused();
+        desktopSettings.recordEffective("startupFocus", focused, focused === startupFocus ? undefined : "error.desktop.apply", startupPreferences.startupFocus.record.revision);
+      }
       application.desktopChanged();
       updateVisibility();
       application.log({ id: "log.window.ready" });
@@ -309,7 +315,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (key === "display" && typeof value === "number" && !geometry.displays().some(({ id }) => id === value)) throw new ApplicationFailure({ id: "error.invalid.request" });
     if (key === "background" && value === true && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
     if (key === "closeBehavior" && value === "tray" && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
-    if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray" || desktopSettings.get("background"))) throw new ApplicationFailure({ id: "error.desktop.recovery" });
+    if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray" || desktopSettings.get("background") || (process.platform === DESKTOP_PLATFORMS.mac && !app.dock?.isVisible()))) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
   desktopSettings.connect("login", login.write, login.read);
   desktopSettings.connect("tray", (value) => {
