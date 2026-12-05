@@ -5,6 +5,7 @@
 
 import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
+import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettingId, DesktopSettingsSnapshot, DesktopValues } from "../../config/settings/desktop";
 import type { Appearance } from "../../config/settings/appearance";
 import type { SettingsCategory } from "../../config/ui/settings-categories";
@@ -19,6 +20,7 @@ export type SettingsProps = {
   maintenance: MaintenanceState;
   appearance: Readonly<Appearance>;
   desktopSettings: DesktopSettingsSnapshot;
+  displays: readonly DisplayOption[];
   changeDesktop: <K extends DesktopSettingId>(key: K, value: DesktopValues[K]) => void;
   icon: ApplicationIconState;
   iconPreview: IconAsset | null;

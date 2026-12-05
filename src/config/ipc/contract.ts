@@ -7,6 +7,7 @@ import type { CONTRACT_VERSION, IPC } from "./channels";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/application-icon";
 import type { BuildInfo } from "../app/build-info";
 import type { AppearanceChange } from "../settings/appearance-definition";
+import type { DisplayOption } from "../settings/window-geometry";
 import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/desktop";
 import type { Appearance } from "../settings/appearance";
 import type { LogEntry } from "../event-stream/entry";
@@ -23,6 +24,7 @@ export type Snapshot = Readonly<{
   appearance: Readonly<Appearance>;
   appearanceRevision: number;
   desktopSettings: DesktopSettingsSnapshot;
+  displays: readonly DisplayOption[];
   applicationIcon: ApplicationIconState;
   page: Page;
   settingsCategory: SettingsCategory;

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, BrowserWindow, Menu } from "electron";
+import { app, BrowserWindow, Menu, screen } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
@@ -45,6 +45,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let revealRequested = false;
   let startupSplash = initialSplash;
   const geometry = createWindowGeometry(storage.settings, desktopSettings);
+  const updateDisplays = () => application.setDisplays(geometry.displays());
+  updateDisplays();
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
 
@@ -231,6 +233,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   };
   const tray = createTrayController(icon, application, revealWindow, quit);
   desktopSettings.setGuard(({ key, value }) => {
+    if (key === "display" && typeof value === "number" && !geometry.displays().some(({ id }) => id === value)) throw new ApplicationFailure({ id: "error.invalid.request" });
     if (key === "tray" && value === false && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
   desktopSettings.connect("tray", tray.setVisible);
@@ -255,12 +258,18 @@ export async function startDesktop(application: Application, onFailure: (error: 
     quitting = true;
   };
 
+  screen.on("display-added", updateDisplays);
+  screen.on("display-removed", updateDisplays);
+  screen.on("display-metrics-changed", updateDisplays);
   app.on("before-quit", beforeQuit);
   app.on("activate", revealWindow);
   app.on("second-instance", revealWindow);
 
   app.once("will-quit", (event) => {
     if (restartDevelopment) event.preventDefault();
+    screen.removeListener("display-added", updateDisplays);
+    screen.removeListener("display-removed", updateDisplays);
+    screen.removeListener("display-metrics-changed", updateDisplays);
     app.removeListener("before-quit", beforeQuit);
     app.removeListener("activate", revealWindow);
     app.removeListener("second-instance", revealWindow);

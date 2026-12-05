@@ -230,5 +230,11 @@
   "ui.desktop.defaultSize.help": "Specify width and height in DIP. Remembered normal-state dimensions take priority when enabled; the available work area limits actual dimensions.",
   "ui.desktop.width": "Width (DIP)",
   "ui.desktop.height": "Height (DIP)",
-  "ui.desktop.apply": "Apply"
+  "ui.desktop.apply": "Apply",
+  "ui.desktop.display": "Startup display",
+  "ui.desktop.display.help": "Use the primary display, the last-used display, or a specific connected display. An unavailable display falls back to the primary display.",
+  "ui.desktop.display.primary": "Primary display",
+  "ui.desktop.display.previous": "Last-used display",
+  "ui.desktop.display.unavailable": "Unavailable display",
+  "ui.desktop.display.number": "Display"
 }

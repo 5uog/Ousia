@@ -6,13 +6,14 @@
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
+import { DisplaySetting } from "../../components/display-setting";
 import { WindowSizeSetting } from "../../components/window-size-setting";
 import { DesktopSwitch } from "../../components/desktop-setting";
 import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
-export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change"> & DesktopControlProps) {
+export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change" | "displays"> & DesktopControlProps) {
   const { appearance, text, change, busy } = props;
   return (<>
     <SettingsSection category="window" section="display" text={text}>
@@ -34,6 +35,7 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
         <DesktopSwitch {...props} setting="rememberPosition" />
         <DesktopSwitch {...props} setting="rememberSize" />
         <WindowSizeSetting {...props} />
+        <DisplaySetting {...props} />
       </div>
     </SettingsSection>
   </>);

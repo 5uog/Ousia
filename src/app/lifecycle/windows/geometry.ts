@@ -6,7 +6,8 @@
 import { app, screen } from "electron";
 import type { BrowserWindow } from "electron";
 import { DESKTOP_PLATFORMS, LINUX_DISPLAY } from "../../../config/app/platform";
-import { WINDOW_GEOMETRY, fitWindowGeometry } from "../../../config/settings/window-geometry";
+import { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } from "../../../config/settings/window-geometry";
+import type { DisplayOption } from "../../../config/settings/window-geometry";
 import { SETTING_KEYS } from "../../../config/storage/paths";
 import type { Settings } from "../../../storage/settings/values";
 import type { DesktopSettings } from "../../startup/desktop-settings";
@@ -22,9 +23,14 @@ export function createWindowGeometry(settings: Settings, preferences: DesktopSet
   let remembered = settings.readTyped(WINDOW_GEOMETRY);
   const positionAvailable = canPosition();
 
+  const displays = (): DisplayOption[] => screen.getAllDisplays().map(({ id, label, workArea, scaleFactor }) => ({ id, label, workArea, scaleFactor }));
+
   function initialOptions() {
     const position = positionAvailable && preferences.get("rememberPosition") ? remembered.position : null;
-    const display = position ? screen.getDisplayNearestPoint(position) : screen.getPrimaryDisplay();
+    const preference = preferences.get("display");
+    const primary = screen.getPrimaryDisplay();
+    const previous = remembered.displayId ?? (position ? screen.getDisplayNearestPoint(position).id : null);
+    const display = resolveDisplay(preference, previous, primary, displays());
     const fallback = preferences.get("defaultSize");
     const dimensions = preferences.get("rememberSize") ? remembered.size ?? fallback : fallback;
     const { x, y, ...size } = fitWindowGeometry(display.workArea, dimensions, position);
@@ -41,6 +47,13 @@ export function createWindowGeometry(settings: Settings, preferences: DesktopSet
     preferences.recordEffective("rememberSize", rememberSize && sizeApplied, sizeApplied ? undefined : "error.desktop.apply");
     const fallback = preferences.get("defaultSize");
     const actualSize = { width: bounds.width, height: bounds.height };
+    const preference = preferences.get("display");
+    const actualDisplay = screen.getDisplayMatching(bounds).id;
+    const primary = screen.getPrimaryDisplay();
+    const expected = resolveDisplay(preference, remembered.displayId, primary, displays());
+    const missing = typeof preference === "number" && !displays().some(({ id }) => id === preference);
+    const matches = positionAvailable && !missing && actualDisplay === expected.id;
+    preferences.recordEffective("display", matches ? preference : positionAvailable ? actualDisplay : null, matches ? undefined : positionAvailable ? "error.desktop.apply" : "error.desktop.unsupported");
     if (rememberSize && remembered.size) preferences.recordEffective("defaultSize", fallback);
     else preferences.recordEffective("defaultSize", actualSize, actualSize.width === fallback.width && actualSize.height === fallback.height ? undefined : "error.desktop.apply");
   }
@@ -51,10 +64,11 @@ export function createWindowGeometry(settings: Settings, preferences: DesktopSet
     const { x, y, width, height } = window.getNormalBounds();
     remembered = {
       position: preferences.get("rememberPosition") ? positionAvailable ? { x, y } : remembered.position : null,
-      size: preferences.get("rememberSize") ? { width, height } : null
+      size: preferences.get("rememberSize") ? { width, height } : null,
+      displayId: positionAvailable ? screen.getDisplayMatching(window.getBounds()).id : remembered.displayId
     };
     settings.writeTyped(WINDOW_GEOMETRY, remembered);
   }
 
-  return { initialOptions, applied, save };
+  return { initialOptions, applied, save, displays };
 }

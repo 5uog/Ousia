@@ -27,11 +27,13 @@ import type { Level } from "../../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
 import { defaultDesktopSettings } from "../../config/settings/desktop";
 import type { DesktopSettingChange } from "../../config/settings/desktop";
+import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettings } from "./desktop-settings";
 import { createEventStream } from "../../event-stream/stream";
 
 export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings) {
   let appearance: Appearance = { ...initial };
+  let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
   let page: Page = DEFAULT_PAGE;
   let settingsCategory = DEFAULT_SETTINGS_CATEGORY;
@@ -50,6 +52,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     appearance: { ...appearance },
     appearanceRevision,
     desktopSettings: desktopSettings?.snapshot() ?? defaultDesktopSettings(),
+    displays,
     applicationIcon: icons.snapshot(),
     page,
     settingsCategory,
@@ -94,6 +97,10 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       };
     },
     desktopChanged: publish,
+    setDisplays(value: readonly DisplayOption[]) {
+      displays = value;
+      return publish();
+    },
     setDesktopSetting(change: DesktopSettingChange) {
       if (!desktopSettings) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
 

@@ -37,3 +37,19 @@ export function DesktopSwitch({ setting, desktopSettings, text, changeDesktop, b
     {application.status === "failed" && (<p role="alert">{text(application.error)}</p>)}
   </div>);
 }
+
+export type DesktopChoice<T extends DesktopValues[DesktopSettingId]> = Readonly<{ value: T; label: string; disabled?: boolean }>;
+
+export function DesktopSelect<K extends DesktopSettingId>({ setting, choices, desktopSettings, text, changeDesktop, busy }: DesktopControlProps & { setting: K; choices: readonly DesktopChoice<DesktopValues[K]>[] }) {
+  const { record, application } = desktopSettings[setting];
+  return (<div className="field">
+    <DesktopSettingLabel setting={setting} desktopSettings={desktopSettings} text={text} />
+    <select id={desktopSettingTarget(setting)} aria-labelledby={desktopSettingLabelId(setting)} aria-invalid={application.status === "failed"} value={String(record.value)} disabled={busy} onChange={(event) => {
+      const choice = choices.find(({ value, disabled }) => !disabled && String(value) === event.target.value);
+      if (choice) changeDesktop(setting, choice.value);
+    }}>
+      {choices.map(({ value, label, disabled }) => (<option key={String(value)} value={String(value)} disabled={disabled}>{label}</option>))}
+    </select>
+    {application.status === "failed" && (<p role="alert">{text(application.error)}</p>)}
+  </div>);
+}

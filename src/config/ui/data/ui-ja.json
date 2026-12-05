@@ -230,5 +230,11 @@
   "ui.desktop.defaultSize.help": "幅と高さをDIP単位で指定します。ウィンドウサイズの記憶が有効で保存済み寸法がある場合はそちらを優先し、実寸法は作業領域に収めます。",
   "ui.desktop.width": "幅（DIP）",
   "ui.desktop.height": "高さ（DIP）",
-  "ui.desktop.apply": "適用"
+  "ui.desktop.apply": "適用",
+  "ui.desktop.display": "起動時のディスプレイ",
+  "ui.desktop.display.help": "メイン、前回使用したディスプレイ、または接続中の特定ディスプレイを指定します。指定先が利用できない場合はメインディスプレイへ復帰します。",
+  "ui.desktop.display.primary": "メインディスプレイ",
+  "ui.desktop.display.previous": "前回使用したディスプレイ",
+  "ui.desktop.display.unavailable": "利用できないディスプレイ",
+  "ui.desktop.display.number": "ディスプレイ"
 }

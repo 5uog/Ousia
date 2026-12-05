@@ -17,9 +17,24 @@ export function isDefaultWindowSize(value: unknown): value is WindowSize {
   return isWindowSize(value) && value.width >= WINDOW.minWidth && value.height >= WINDOW.minHeight;
 }
 
+export const DISPLAY_MODES = ["primary", "previous"] as const;
+export type DisplayPreference = (typeof DISPLAY_MODES)[number] | number;
+export type DisplayOption = Readonly<{ id: number; label: string; workArea: WindowRectangle; scaleFactor: number }>;
+export const DEFAULT_DISPLAY: DisplayPreference = "previous";
+
+export function isDisplayPreference(value: unknown): value is DisplayPreference {
+  return DISPLAY_MODES.some((mode) => value === mode) || (typeof value === "number" && Number.isSafeInteger(value));
+}
+
+export function resolveDisplay(preference: DisplayPreference, previous: number | null, primary: DisplayOption, displays: readonly DisplayOption[]): DisplayOption {
+  const id = preference === "previous" ? previous : preference === "primary" ? primary.id : preference;
+  return displays.find((display) => display.id === id) ?? primary;
+}
+
 export type WindowGeometry = Readonly<{
   position: WindowPosition | null;
-  size: WindowSize | null
+  size: WindowSize | null;
+  displayId: number | null
 }>;
 
 export function isWindowPosition(value: unknown): value is WindowPosition {
@@ -31,15 +46,15 @@ export function isWindowSize(value: unknown): value is WindowSize {
 }
 
 function isWindowGeometry(value: unknown): value is WindowGeometry {
-  return exactRecord(value, ["position", "size"]) && (value.position === null || isWindowPosition(value.position)) && (value.size === null || isWindowSize(value.size));
+  return exactRecord(value, ["position", "size", "displayId"]) && (value.position === null || isWindowPosition(value.position)) && (value.size === null || isWindowSize(value.size)) && (value.displayId === null || (typeof value.displayId === "number" && Number.isSafeInteger(value.displayId)));
 }
 
 export const WINDOW_GEOMETRY: SettingCodec<WindowGeometry> = Object.freeze({
   key: SETTING_KEYS.windowGeometry,
-  defaultValue: { position: null, size: null },
+  defaultValue: { position: null, size: null, displayId: null },
   validate: isWindowGeometry,
   restore: (value) => {
-    const restored = exactRecord(value, ["position"]) ? { ...value, size: null } : value;
+    const restored = exactRecord(value, ["position"]) ? { ...value, size: null, displayId: null } : exactRecord(value, ["position", "size"]) ? { ...value, displayId: null } : value;
     return isWindowGeometry(restored) ? { ok: true, value: restored } : { ok: false };
   }
 });
