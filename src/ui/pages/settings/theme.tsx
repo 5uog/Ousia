@@ -110,7 +110,7 @@ function ThemeFields({ appearance, changeBackground, previewTheme, themeDefaults
       </form>
     </SettingsSection>
     <ThemeVisualSettings appearance={appearance} text={text} change={change} busy={busy} />
-    <ThemeBackgroundSettings appearance={appearance} text={text} changeBackground={changeBackground} busy={busy} />
+    <ThemeBackgroundSettings appearance={appearance} text={text} changeBackground={changeBackground} change={change} busy={busy} />
   </>);
 }
 

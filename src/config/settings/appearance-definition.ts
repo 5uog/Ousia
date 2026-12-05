@@ -44,6 +44,10 @@ export const APPEARANCE_SETTINGS = {
     location: { category: "theme", section: "background" },
     timing: "immediate"
   },
+  backgroundMode: {
+    location: { category: "theme", section: "background" },
+    timing: "immediate"
+  },
   showTaskbar: {
     location: { category: "window", section: "display" },
     timing: "immediate"

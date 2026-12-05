@@ -317,5 +317,11 @@
   "ui.theme.background.image": "Custom background image",
   "ui.theme.background.image.help": "Select a local image and apply it after previewing. The image is copied into managed storage.",
   "ui.theme.background.remove": "Remove image",
-  "ui.theme.background.preview": "Background image preview"
+  "ui.theme.background.preview": "Background image preview",
+  "ui.theme.background.mode": "Background image layout",
+  "ui.theme.background.mode.help": "Choose how the image is fitted to the window without distorting its proportions.",
+  "ui.theme.background.mode.cover": "Cover",
+  "ui.theme.background.mode.contain": "Contain",
+  "ui.theme.background.mode.center": "Centre",
+  "ui.theme.background.mode.repeat": "Tile"
 }

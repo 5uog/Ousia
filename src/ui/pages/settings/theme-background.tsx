@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PNG_MIME } from "../../../config/settings/application-icon";
-import { THEME_IMAGE_LIMITS, themeImageDimensions } from "../../../config/settings/theme-background";
+import { BACKGROUND_MODES, isBackgroundMode, THEME_IMAGE_LIMITS, themeImageDimensions } from "../../../config/settings/theme-background";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
 import { desktop, reportClientFailure, reportRendererOperation } from "../../client/transport";
@@ -13,7 +13,7 @@ import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 
-type Props = Pick<SettingsProps, "appearance" | "text" | "changeBackground" | "busy">;
+type Props = Pick<SettingsProps, "appearance" | "text" | "changeBackground" | "change" | "busy">;
 
 async function normalize(file: File): Promise<ArrayBuffer | null> {
   if (file.size > THEME_IMAGE_LIMITS.bytes) return null;
@@ -34,7 +34,7 @@ async function normalize(file: File): Promise<ArrayBuffer | null> {
   }
 }
 
-export function ThemeBackgroundSettings({ appearance, text, changeBackground, busy }: Props) {
+export function ThemeBackgroundSettings({ appearance, text, changeBackground, change, busy }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
   const [draft, setDraft] = useState<ArrayBuffer | null>(null);
@@ -90,6 +90,13 @@ export function ThemeBackgroundSettings({ appearance, text, changeBackground, bu
           <button id="themeBackground" className="quiet-button" type="button" disabled={busy || loading} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>
           <button className="quiet-button" type="button" disabled={busy || loading || appearance.backgroundImage === null} onClick={() => void changeBackground(null)}>{text({ id: "ui.theme.background.remove" })}</button>
         </div>
+      </div>
+      <div className="field">
+        <span className="contextual-help-anchor"><label htmlFor="themeBackgroundMode">{text({ id: "ui.theme.background.mode" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.backgroundMode.timing} text={text} description={{ id: "ui.theme.background.mode.help" }} /></span>
+        <select id="themeBackgroundMode" value={appearance.backgroundMode} disabled={busy} onChange={(event) => {
+          const backgroundMode = event.currentTarget.value;
+          if (isBackgroundMode(backgroundMode)) change({ ...appearance, backgroundMode });
+        }}>{BACKGROUND_MODES.map((mode) => <option key={mode} value={mode}>{text({ id: `ui.theme.background.mode.${mode}` })}</option>)}</select>
       </div>
       {preview && <img className="theme-background-preview" src={preview} alt={text({ id: "ui.theme.background.preview" })} />}
       <div className="settings-paired-actions">

@@ -5,8 +5,8 @@
 
 import { useEffect, useState } from "react";
 import { PNG_MIME } from "../../config/settings/application-icon";
-import { THEME_BACKGROUND_PROPERTY } from "../../config/settings/theme-background";
-import type { ThemeBackground } from "../../config/settings/theme-background";
+import { BACKGROUND_MODE_PROPERTIES, THEME_BACKGROUND_PROPERTY } from "../../config/settings/theme-background";
+import type { ThemeBackground, BackgroundMode } from "../../config/settings/theme-background";
 import { desktop, reportClientFailure } from "./transport";
 
 export type BackgroundProjection = Readonly<{
@@ -42,10 +42,13 @@ export function useThemeBackground(id: ThemeBackground): BackgroundProjection | 
   return asset?.id === id ? asset : null;
 }
 
-export function projectBackground(root: HTMLElement, asset: BackgroundProjection | null): ThemeBackground {
+export function projectBackground(root: HTMLElement, asset: BackgroundProjection | null, mode: BackgroundMode) {
   if (asset === null) root.style.removeProperty(THEME_BACKGROUND_PROPERTY);
   else root.style.setProperty(THEME_BACKGROUND_PROPERTY, `url("${asset.url}")`);
 
-  const projected = getComputedStyle(root.ownerDocument.body, "::before").backgroundImage;
-  return asset && projected.includes(asset.url) ? asset.id : null;
+  root.style.setProperty(BACKGROUND_MODE_PROPERTIES.size, mode === "cover" || mode === "contain" ? mode : "auto");
+  root.style.setProperty(BACKGROUND_MODE_PROPERTIES.repeat, mode === "repeat" ? "repeat" : "no-repeat");
+  const projected = getComputedStyle(root.ownerDocument.body, "::before");
+  const backgroundMode: BackgroundMode = projected.backgroundSize === "cover" || projected.backgroundSize === "contain" ? projected.backgroundSize : projected.backgroundRepeat === "repeat" ? "repeat" : "center";
+  return { backgroundImage: asset && projected.backgroundImage.includes(asset.url) ? asset.id : null, backgroundMode };
 }

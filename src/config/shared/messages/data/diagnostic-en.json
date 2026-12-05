@@ -192,5 +192,13 @@
   "log.appearance.background.removed": "Removed the saved background image.",
   "log.appearance.background.applied": "Confirmed that the background image is displayed.",
   "log.appearance.background.cleared": "Confirmed that the background image is cleared.",
-  "log.appearance.background.cancelled": "Cancelled background image editing."
+  "log.appearance.background.cancelled": "Cancelled background image editing.",
+  "log.appearance.background.mode.cover.saved": "Saved cover as the background image layout.",
+  "log.appearance.background.mode.cover.applied": "Confirmed the cover background image layout.",
+  "log.appearance.background.mode.contain.saved": "Saved contain as the background image layout.",
+  "log.appearance.background.mode.contain.applied": "Confirmed the contain background image layout.",
+  "log.appearance.background.mode.center.saved": "Saved centre as the background image layout.",
+  "log.appearance.background.mode.center.applied": "Confirmed the centre background image layout.",
+  "log.appearance.background.mode.repeat.saved": "Saved tile as the background image layout.",
+  "log.appearance.background.mode.repeat.applied": "Confirmed the tile background image layout."
 }

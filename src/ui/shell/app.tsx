@@ -83,12 +83,12 @@ export function App() {
     const observation = projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance));
 
     const visuals = projectThemeVisuals(root, appearance.visuals);
-    const backgroundImage = projectBackground(root, background);
+    const backgroundProjection = projectBackground(root, background, appearance.backgroundMode);
 
     if (projectionRevision !== undefined && !activeThemePreview && (appearance.backgroundImage === null || background !== null)) {
-      void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, backgroundImage }).catch(reportClientFailure);
+      void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, ...backgroundProjection }).catch(reportClientFailure);
     }
-  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals, appearance.backgroundImage, background]);
+  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals, appearance.backgroundImage, appearance.backgroundMode, background]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;

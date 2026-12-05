@@ -192,5 +192,13 @@
   "log.appearance.background.removed": "保存済みの背景画像を削除しました。",
   "log.appearance.background.applied": "背景画像が表示されたことを確認しました。",
   "log.appearance.background.cleared": "背景画像が解除されたことを確認しました。",
-  "log.appearance.background.cancelled": "背景画像の編集を取り消しました。"
+  "log.appearance.background.cancelled": "背景画像の編集を取り消しました。",
+  "log.appearance.background.mode.cover.saved": "背景画像の表示方式を画面全体を覆うに設定して保存しました。",
+  "log.appearance.background.mode.cover.applied": "背景画像の表示方式が画面全体を覆うで適用されたことを確認しました。",
+  "log.appearance.background.mode.contain.saved": "背景画像の表示方式を全体を収めるに設定して保存しました。",
+  "log.appearance.background.mode.contain.applied": "背景画像の表示方式が全体を収めるで適用されたことを確認しました。",
+  "log.appearance.background.mode.center.saved": "背景画像の表示方式を中央配置に設定して保存しました。",
+  "log.appearance.background.mode.center.applied": "背景画像の表示方式が中央配置で適用されたことを確認しました。",
+  "log.appearance.background.mode.repeat.saved": "背景画像の表示方式を繰返しに設定して保存しました。",
+  "log.appearance.background.mode.repeat.applied": "背景画像の表示方式が繰返しで適用されたことを確認しました。"
 }

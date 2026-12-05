@@ -9,6 +9,15 @@ import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 
 export const THEME_IMAGE_LIMITS = Object.freeze({ bytes: ICON_CROP.maxSourceBytes, pixels: ICON_CROP.maxSourcePixels });
 export const THEME_BACKGROUND_PROPERTY = "--theme-background-image";
+export const BACKGROUND_MODES = ["cover", "contain", "center", "repeat"] as const;
+export type BackgroundMode = (typeof BACKGROUND_MODES)[number];
+export const DEFAULT_BACKGROUND_MODE: BackgroundMode = "cover";
+export const BACKGROUND_MODE_PROPERTIES = { size: "--theme-background-size", repeat: "--theme-background-repeat" } as const;
+
+export function isBackgroundMode(value: unknown): value is BackgroundMode {
+  return BACKGROUND_MODES.some((mode) => mode === value);
+}
+
 export type ThemeBackground = string | null;
 export type ThemeBackgroundChange = Readonly<{
   expectedRevision: number;

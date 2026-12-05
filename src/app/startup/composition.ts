@@ -8,6 +8,7 @@ import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import type { IconCommand, IconSnapshot } from "../../config/settings/application-icon";
 import { createApplicationIcons } from "../icons/state";
+import { DEFAULT_BACKGROUND_MODE } from "../../config/settings/theme-background";
 import { DEFAULT_THEME_VISUALS, sameThemeVisuals, THEME_VISUAL_KEYS } from "../../config/settings/theme-visuals";
 import { appearanceMessages, themeColorMessages, themeVisualMessages } from "../../config/settings/appearance-log";
 import { INITIAL_SETTING_REVISION } from "../../config/settings/definition";
@@ -166,7 +167,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (observed.revision !== projectionRevision) return snapshot();
 
       const { language } = appearance;
-      if (observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, activeThemeColors(appearance)) || !sameThemeVisuals(observed.visuals, appearance.visuals) || observed.backgroundImage !== appearance.backgroundImage) {
+      if (observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, activeThemeColors(appearance)) || !sameThemeVisuals(observed.visuals, appearance.visuals) || observed.backgroundImage !== appearance.backgroundImage || observed.backgroundMode !== appearance.backgroundMode) {
         const detail: string[] = [];
         const difference = (expected: string, actual: string) => translate(language, {
           id: "diagnostic.appearance.projection",
@@ -187,6 +188,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
           detail.push(difference(`${label} ${appearance.visuals[key]}%`, `${label} ${observed.visuals[key]}%`));
         }
         if (observed.backgroundImage !== appearance.backgroundImage) detail.push(translate(language, { id: "diagnostic.theme.background.mismatch" }));
+        if (observed.backgroundMode !== appearance.backgroundMode) detail.push(difference(translate(language, { id: `ui.theme.background.mode.${appearance.backgroundMode}` }), translate(language, { id: `ui.theme.background.mode.${observed.backgroundMode}` })));
         throw new ApplicationFailure({ id: "error.appearance.projection" }, detail.join("\n"));
       }
       if (projectedAppearance?.revision === projectionRevision) return snapshot();
@@ -207,6 +209,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       for (const message of themeVisualMessages(projectedAppearance?.visuals ?? DEFAULT_THEME_VISUALS, observed.visuals, "applied")) append(message);
 
       if ((projectedAppearance?.backgroundImage ?? null) !== observed.backgroundImage) append({ id: observed.backgroundImage === null ? "log.appearance.background.cleared" : "log.appearance.background.applied" });
+
+      if ((projectedAppearance?.backgroundMode ?? DEFAULT_BACKGROUND_MODE) !== observed.backgroundMode) append({ id: `log.appearance.background.mode.${observed.backgroundMode}.applied` });
 
       projectedSchedule = appearance.theme === "scheduled" ? appearance.themeSchedule : null;
       projectedMode = appearance.theme;

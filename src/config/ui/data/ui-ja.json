@@ -317,5 +317,11 @@
   "ui.theme.background.image": "カスタム背景画像",
   "ui.theme.background.image.help": "ローカル画像を選択してプレビュー後に適用します。画像は管理領域へ複製されます。",
   "ui.theme.background.remove": "画像を削除",
-  "ui.theme.background.preview": "背景画像のプレビュー"
+  "ui.theme.background.preview": "背景画像のプレビュー",
+  "ui.theme.background.mode": "背景画像の表示方式",
+  "ui.theme.background.mode.help": "縦横比を維持したまま画像の配置方法を指定します。",
+  "ui.theme.background.mode.cover": "画面全体を覆う",
+  "ui.theme.background.mode.contain": "全体を収める",
+  "ui.theme.background.mode.center": "中央配置",
+  "ui.theme.background.mode.repeat": "繰返し"
 }
