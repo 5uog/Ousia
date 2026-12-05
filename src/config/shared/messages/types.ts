@@ -58,9 +58,7 @@ type Parameters = {
     seconds: number
   };
   "log.appearance.presence.unverified": DesktopSavedParameters;
-  "log.desktop.saved.immediate": DesktopSavedParameters;
-  "log.desktop.saved.startup": DesktopSavedParameters;
-  "log.desktop.saved.calculation": DesktopSavedParameters;
+  "log.desktop.saved": DesktopSavedParameters;
   "log.desktop.applied": DesktopSavedParameters;
   "log.desktop.adjusted": {
     setting: DesktopLabelReference;

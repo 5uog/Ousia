@@ -964,12 +964,18 @@ test(messages.logText("test.settings.desktop-logs"), async () => {
     preferences.connect("alwaysOnTop", (value) => value);
     const initial = application.snapshot();
     const changed = await application.setDesktopSetting({ key: "alwaysOnTop", expectedRevision: initial.desktopSettings.alwaysOnTop.record.revision, value: true });
-    assert.deepEqual(changed.logs.map(({ message }) => message.id), ["log.desktop.saved.immediate", "log.desktop.applied"]);
+    assert.deepEqual(changed.logs.map(({ message }) => message.id), ["log.desktop.saved", "log.desktop.applied"]);
+    assert.equal(changed.desktopSettings.alwaysOnTop.application.timing, DESKTOP_SETTINGS.alwaysOnTop.timing);
+    assert.equal(changed.desktopSettings.alwaysOnTop.application.status, "applied");
+
     await preferences.applyStored("alwaysOnTop");
     assert.deepEqual(application.desktopChanged().logs, changed.logs);
 
     const delayed = await application.setDesktopSetting({ key: "background", expectedRevision: initial.desktopSettings.background.record.revision, value: true });
-    assert.equal(delayed.logs.at(-1).message.id, "log.desktop.saved.startup");
+    assert.equal(delayed.logs.at(-1).message.id, "log.desktop.saved");
+    assert.equal(delayed.desktopSettings.background.application.timing, DESKTOP_SETTINGS.background.timing);
+    assert.equal(delayed.desktopSettings.background.application.status, "pending");
+
     preferences.recordEffective("background", false, undefined, initial.desktopSettings.background.record.revision);
     assert.deepEqual(application.desktopChanged().logs, delayed.logs);
     preferences.recordEffective("background", true, undefined, delayed.desktopSettings.background.record.revision);
@@ -1012,7 +1018,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
       for (const value of cases[key]) {
         const before = application.snapshot();
         const updated = await application.setDesktopSetting({ key, expectedRevision: before.desktopSettings[key].record.revision, value });
-        const saved = updated.logs.slice(before.logs.length).find(({ message }) => message.id.startsWith("log.desktop.saved."));
+        const saved = updated.logs.slice(before.logs.length).find(({ message }) => message.id === "log.desktop.saved");
         assert.ok(saved);
 
         preferences.recordEffective(key, value, undefined, updated.desktopSettings[key].record.revision);
@@ -1095,7 +1101,7 @@ test(messages.logText("test.settings.application-failure"), async () => {
     assert.equal(changedFailure.id, "log.desktop.failed");
     assert.equal(changedFailure.params.reason.id, "error.desktop.unsupported");
     assertNaturalLog(changedFailure);
-    assert.equal(changed.logs.at(-2).message.id, "log.desktop.saved.immediate");
+    assert.equal(changed.logs.at(-2).message.id, "log.desktop.saved");
     assert.deepEqual(changed.logs.at(-2).message.params, { setting: desktopLogSubject("login"), value: desktopLogValue(true) });
     assert.ok(changed.unread >= 1);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "error.app.icon.decode_failed" }), true);

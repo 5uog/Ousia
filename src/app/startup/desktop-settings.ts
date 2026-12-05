@@ -5,14 +5,12 @@
 
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, defaultDesktopSettings, isDesktopSettingChange } from "../../config/settings/desktop";
 import type { DesktopSettingId, DesktopSettingChange, DesktopSettingState, DesktopSettingsSnapshot, DesktopValue, DesktopValues } from "../../config/settings/desktop";
-import type { ApplicationTiming, SettingDefinition, StoredSetting } from "../../config/settings/definition";
+import type { SettingDefinition, StoredSetting } from "../../config/settings/definition";
 import type { Storage } from "../../storage/entry";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { desktopLogSubject, desktopLogValue } from "../../config/settings/desktop-label";
 import { isWindowSize } from "../../config/settings/window-geometry";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
-
-const SAVED_MESSAGES = { immediate: "log.desktop.saved.immediate", "next-startup": "log.desktop.saved.startup", "next-calculation": "log.desktop.saved.calculation" } as const satisfies Record<ApplicationTiming, LogId>;
 
 function sameDesktopValue(left: DesktopValue | null, right: DesktopValue | null) {
   return isWindowSize(left) && isWindowSize(right) ? left.width === right.width && left.height === right.height : left === right;
@@ -47,6 +45,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     if (previous?.revision === record.revision && sameApplication(previous.application, application)) return;
 
     reported.set(key, { revision: record.revision, application });
+
     const setting = desktopLogSubject(key);
     const value = desktopLogValue(record.value);
 
@@ -195,8 +194,9 @@ export function createDesktopSettings(settings: Storage["settings"]) {
           record,
           application: { stored: record.value, timing: definition.timing, status: "pending", effective: previous.application.effective }
         };
+
         reportOperation({
-          id: SAVED_MESSAGES[definition.timing],
+          id: "log.desktop.saved",
           params: { setting: desktopLogSubject(key), value: desktopLogValue(record.value) }
         });
 
