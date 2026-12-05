@@ -52,12 +52,12 @@
   "log.appearance.language.ja": "Interface language was saved as Japanese (immediate application).",
   "log.appearance.theme.dark": "Dark theme was saved (immediate application).",
   "log.appearance.theme.light": "Light theme was saved (immediate application).",
-  "log.appearance.taskbar.enabled": "Taskbar presence was enabled.",
-  "log.appearance.taskbar.disabled": "Taskbar presence was disabled.",
-  "log.appearance.dock.enabled": "Dock presence was enabled.",
-  "log.appearance.dock.disabled": "Dock presence was disabled.",
-  "log.appearance.minimized.enabled": "Minimized window taskbar presence was enabled.",
-  "log.appearance.minimized.disabled": "Minimized window taskbar presence was disabled.",
+  "log.appearance.taskbar.enabled": "Taskbar presence preference was saved as enabled (immediate application).",
+  "log.appearance.taskbar.disabled": "Taskbar presence preference was saved as disabled (immediate application).",
+  "log.appearance.dock.enabled": "Dock presence preference was saved as enabled (immediate application).",
+  "log.appearance.dock.disabled": "Dock presence preference was saved as disabled (immediate application).",
+  "log.appearance.minimized.enabled": "Minimized window taskbar presence preference was saved as enabled (immediate application).",
+  "log.appearance.minimized.disabled": "Minimized window taskbar presence preference was saved as disabled (immediate application).",
   "log.appearance.splash.enabled": "Startup splash screen was enabled.",
   "log.appearance.splash.disabled": "Startup splash screen was disabled.",
   "log.appearance.gif.enabled": "Splash GIF playback was enabled.",
@@ -92,5 +92,7 @@
   "log.window.revealed": "The desktop window was restored.",
   "log.app.quit.requested": "Application termination was requested.",
   "log.appearance.language.applied": "Interface language was applied: {value} (revision {revision}).",
-  "log.appearance.theme.applied": "Interface theme was applied: {value} (revision {revision})."
+  "log.appearance.theme.applied": "Interface theme was applied: {value} (revision {revision}).",
+  "log.appearance.presence.applied": "Window presence policy was applied: {value}.",
+  "log.appearance.presence.unverified": "The window presence request was submitted: {value}; native readback is unavailable."
 }

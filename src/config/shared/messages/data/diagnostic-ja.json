@@ -52,12 +52,12 @@
   "log.appearance.language.ja": "表示言語を日本語として保存しました（即時適用）。",
   "log.appearance.theme.dark": "ダークテーマを保存しました（即時適用）。",
   "log.appearance.theme.light": "ライトテーマを保存しました（即時適用）。",
-  "log.appearance.taskbar.enabled": "タスクバー表示を有効にしました。",
-  "log.appearance.taskbar.disabled": "タスクバー表示を無効にしました。",
-  "log.appearance.dock.enabled": "Dock表示を有効にしました。",
-  "log.appearance.dock.disabled": "Dock表示を無効にしました。",
-  "log.appearance.minimized.enabled": "最小化時のタスクバー表示を有効にしました。",
-  "log.appearance.minimized.disabled": "最小化時のタスクバー表示を無効にしました。",
+  "log.appearance.taskbar.enabled": "タスクバー表示の設定を有効として保存しました（即時適用）。",
+  "log.appearance.taskbar.disabled": "タスクバー表示の設定を無効として保存しました（即時適用）。",
+  "log.appearance.dock.enabled": "Dock表示の設定を有効として保存しました（即時適用）。",
+  "log.appearance.dock.disabled": "Dock表示の設定を無効として保存しました（即時適用）。",
+  "log.appearance.minimized.enabled": "最小化時のタスクバー表示の設定を有効として保存しました（即時適用）。",
+  "log.appearance.minimized.disabled": "最小化時のタスクバー表示の設定を無効として保存しました（即時適用）。",
   "log.appearance.splash.enabled": "起動画面を有効にしました。",
   "log.appearance.splash.disabled": "起動画面を無効にしました。",
   "log.appearance.gif.enabled": "起動画面のGIF再生を有効にしました。",
@@ -92,5 +92,7 @@
   "log.window.revealed": "ウィンドウを復帰しました。",
   "log.app.quit.requested": "アプリケーションの終了が要求されました。",
   "log.appearance.language.applied": "表示言語の適用を確認しました: {value}（版 {revision}）。",
-  "log.appearance.theme.applied": "テーマの適用を確認しました: {value}（版 {revision}）。"
+  "log.appearance.theme.applied": "テーマの適用を確認しました: {value}（版 {revision}）。",
+  "log.appearance.presence.applied": "ウィンドウ表示方針の適用を確認しました: {value}。",
+  "log.appearance.presence.unverified": "ウィンドウ表示要求を送信しました: {value}。OS側の実効値は照会できません。"
 }

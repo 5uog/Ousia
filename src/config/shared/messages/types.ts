@@ -10,6 +10,12 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "log.appearance.presence.applied": {
+    value: string
+  };
+  "log.appearance.presence.unverified": {
+    value: string
+  };
   "log.appearance.language.applied": {
     value: string;
     revision: number

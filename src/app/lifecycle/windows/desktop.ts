@@ -54,6 +54,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let startupStatePending = true;
   let shownGeometry: ReturnType<typeof geometry.initialOptions> | null = null;
   let geometryObserved = false;
+  let presenceAttempt: symbol | undefined;
+  let presenceOutcome: {
+    window: BrowserWindow;
+    requested: boolean;
+    effective: boolean | null
+  } | undefined;
 
   const startupPreferences = desktopSettings.snapshot();
   const backgroundPreference = desktopSettings.get("background");
@@ -85,6 +91,39 @@ export async function startDesktop(application: Application, onFailure: (error: 
     app.quit();
   }
 
+  async function applyPresence(window: BrowserWindow, requested: boolean) {
+    const attempt = Symbol();
+    presenceAttempt = attempt;
+    const relevant = () => presenceAttempt === attempt && current === window && !window.isDestroyed() && application.snapshot().appearance.showTaskbar === requested;
+    let effective: boolean | null;
+
+    try {
+      await setWindowPresence(window, requested);
+      if (!relevant()) return;
+
+      effective = process.platform === DESKTOP_PLATFORMS.mac ? app.dock?.isVisible() ?? null : process.platform === DESKTOP_PLATFORMS.linux ? requested : null;
+    } catch {
+      if (relevant()) {
+        presenceOutcome = undefined;
+        application.log({ id: "error.desktop.apply" }, "warning", "showTaskbar");
+      }
+      return;
+    }
+
+    if (presenceOutcome?.window === window && presenceOutcome.requested === requested && presenceOutcome.effective === effective) return;
+
+    presenceOutcome = { window, requested, effective };
+    if (effective === null) application.log({
+      id: "log.appearance.presence.unverified",
+      params: { value: String(requested) }
+    });
+    else if (effective !== requested) application.log({ id: "error.desktop.apply" }, "warning", "showTaskbar");
+    else application.log({
+      id: "log.appearance.presence.applied",
+      params: { value: String(effective) }
+    });
+  }
+
   async function completeStartupState(window: BrowserWindow, explicit: boolean) {
     if (!startupStatePending || window.isDestroyed()) return;
 
@@ -111,7 +150,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (current && !current.isDestroyed()) {
       const window = current;
       const restoring = explicit && (!window.isVisible() || window.isMinimized());
-      await setWindowPresence(window, application.snapshot().appearance.showTaskbar);
+      await applyPresence(window, application.snapshot().appearance.showTaskbar);
       if (quitting || window.isDestroyed()) return;
 
       if (window.isMinimized()) window.restore();
@@ -209,7 +248,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       if (appearance.showTaskbar !== showTaskbar) {
         showTaskbar = appearance.showTaskbar;
-        void setWindowPresence(window, showTaskbar).catch(onFailure);
+        void applyPresence(window, showTaskbar);
       }
 
       const nextIcon = icon();
@@ -313,7 +352,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!canReveal()) return;
 
       window.setOpacity(1);
-      await setWindowPresence(window, showTaskbar);
+      await applyPresence(window, showTaskbar);
       if (!canReveal()) return;
 
       if (background && !revealRequested) {
