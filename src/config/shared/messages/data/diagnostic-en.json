@@ -58,11 +58,11 @@
   "log.appearance.dock.disabled": "Dock presence preference was saved as disabled (immediate application).",
   "log.appearance.minimized.enabled": "Minimized window taskbar presence preference was saved as enabled (immediate application).",
   "log.appearance.minimized.disabled": "Minimized window taskbar presence preference was saved as disabled (immediate application).",
-  "log.appearance.splash.enabled": "Startup splash screen was enabled.",
-  "log.appearance.splash.disabled": "Startup splash screen was disabled.",
-  "log.appearance.gif.enabled": "Splash GIF playback was enabled.",
-  "log.appearance.gif.disabled": "Splash GIF playback was disabled.",
-  "log.appearance.duration": "Minimum splash duration changed from {previous} to {current} seconds.",
+  "log.appearance.splash.enabled": "Startup splash screen preference was saved as enabled (next presentation).",
+  "log.appearance.splash.disabled": "Startup splash screen preference was saved as disabled (next presentation).",
+  "log.appearance.gif.enabled": "Splash GIF playback preference was saved as enabled (next presentation).",
+  "log.appearance.gif.disabled": "Splash GIF playback preference was saved as disabled (next presentation).",
+  "log.appearance.duration": "Minimum splash duration was saved: {previous} to {current} seconds (next presentation).",
   "log.debug.cache.http": "Chromium HTTP cache was cleared.",
   "log.debug.cache.code": "Chromium code cache was cleared.",
   "error.debug.reset.active": "Local data cannot be reset while calculation jobs are active.",
@@ -96,5 +96,8 @@
   "log.appearance.presence.applied": "Window presence policy was applied: {value}.",
   "log.appearance.presence.unverified": "The window presence request was submitted: {value}; native readback is unavailable.",
   "log.app.icon.selection.saved": "Application icon selection was saved: {selection} (custom revision {revision}).",
-  "log.app.icon.edit.saved": "Custom application icon editing was saved (revision {revision}, GIF: {animated}, sidebar playback: {sidebar})."
+  "log.app.icon.edit.saved": "Custom application icon editing was saved (revision {revision}, GIF: {animated}, sidebar playback: {sidebar}).",
+  "log.splash.animated": "Splash GIF decoded and the minimum display interval of {seconds} seconds elapsed.",
+  "log.splash.static": "Static splash image decoded and the minimum display interval of {seconds} seconds elapsed.",
+  "log.splash.gif.fallback": "Splash GIF could not be presented; a static image was used."
 }

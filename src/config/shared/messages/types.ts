@@ -10,6 +10,12 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "log.splash.animated": {
+    seconds: number
+  };
+  "log.splash.static": {
+    seconds: number
+  };
   "log.app.icon.selection.saved": {
     selection: string;
     revision: number

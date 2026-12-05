@@ -601,7 +601,7 @@ test("startup splash follows resolved display geometry and real window placement
       show() {}
       async loadFile() {
         this.emit("ready-to-show");
-        ipcMain.emit(SPLASH_IPC.ready, {}, true);
+        ipcMain.emit(SPLASH_IPC.ready, {}, "static");
       }
     }
 
@@ -637,6 +637,9 @@ test("startup splash follows resolved display geometry and real window placement
     const selected = geometry.initialOptions();
     assert.equal(selected.display.id, secondary.id);
     const splash = await showSplash(icon, minimumSeconds, selected.display.workArea);
+    assert.equal(splash.presentation, "static");
+    assert.equal(splash.minimumSeconds, minimumSeconds);
+    assert.equal(splash.gifRequested, false);
     assert.deepEqual(splash.window.getPosition(), centerSecondary);
     assert.equal(splash.window.options.width, SPLASH.size);
     assert.equal(splash.window.options.height, SPLASH.size);

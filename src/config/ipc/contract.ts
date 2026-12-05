@@ -153,8 +153,10 @@ export type SplashLogo = Readonly<{
   }> | null
 }>;
 
+export type SplashPresentation = "static" | "animated";
+
 export interface SplashApi {
   logo(): Promise<SplashLogo>;
   read(offset: number): Promise<ArrayBuffer>;
-  ready(success: boolean): void;
+  ready(result: SplashPresentation | "failed"): void;
 }

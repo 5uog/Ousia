@@ -26,8 +26,8 @@ const splash = window[SPLASH_BRIDGE_KEY];
 
 function renderStatic(logo: string) {
   renderer.render(<img key="static" src={logo} alt="" width={SPLASH.logoSize} height={SPLASH.logoSize} onLoad={(event) => {
-    void event.currentTarget.decode().then(() => splash.ready(true), () => splash.ready(false));
-  }} onError={() => splash.ready(false)} />);
+    void event.currentTarget.decode().then(() => splash.ready("static"), () => splash.ready("failed"));
+  }} onError={() => splash.ready("failed")} />);
 }
 
 async function renderLogo({ fallback, animation }: SplashLogo) {
@@ -64,7 +64,7 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
     };
 
     renderer.render(<div key="animated" className="splash-animation" style={{ width: SPLASH.logoSize, height: SPLASH.logoSize }}><img src={source} alt="" style={style} onLoad={(event) => {
-      void event.currentTarget.decode().then(() => splash.ready(true), useFallback);
+      void event.currentTarget.decode().then(() => splash.ready("animated"), useFallback);
     }} onError={useFallback} /></div>);
   } catch {
     if (url) URL.revokeObjectURL(url);
@@ -73,4 +73,4 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
   }
 }
 
-void splash.logo().then(renderLogo).catch(() => splash.ready(false));
+void splash.logo().then(renderLogo).catch(() => splash.ready("failed"));

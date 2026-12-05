@@ -58,11 +58,11 @@
   "log.appearance.dock.disabled": "Dock表示の設定を無効として保存しました（即時適用）。",
   "log.appearance.minimized.enabled": "最小化時のタスクバー表示の設定を有効として保存しました（即時適用）。",
   "log.appearance.minimized.disabled": "最小化時のタスクバー表示の設定を無効として保存しました（即時適用）。",
-  "log.appearance.splash.enabled": "起動画面を有効にしました。",
-  "log.appearance.splash.disabled": "起動画面を無効にしました。",
-  "log.appearance.gif.enabled": "起動画面のGIF再生を有効にしました。",
-  "log.appearance.gif.disabled": "起動画面のGIF再生を無効にしました。",
-  "log.appearance.duration": "起動画面の最小表示時間を{previous}秒から{current}秒に変更しました。",
+  "log.appearance.splash.enabled": "起動画面の設定を有効として保存しました（次回表示時）。",
+  "log.appearance.splash.disabled": "起動画面の設定を無効として保存しました（次回表示時）。",
+  "log.appearance.gif.enabled": "起動画面のGIF再生を有効として保存しました（次回表示時）。",
+  "log.appearance.gif.disabled": "起動画面のGIF再生を無効として保存しました（次回表示時）。",
+  "log.appearance.duration": "起動画面の最小表示時間を{previous}秒から{current}秒に変更して保存しました（次回表示時）。",
   "log.debug.cache.http": "ChromiumのHTTPキャッシュを削除しました。",
   "log.debug.cache.code": "Chromiumのコードキャッシュを削除しました。",
   "error.debug.reset.active": "計算ジョブの実行中又は待機中はローカルデータを初期化できません。",
@@ -96,5 +96,8 @@
   "log.appearance.presence.applied": "ウィンドウ表示方針の適用を確認しました: {value}。",
   "log.appearance.presence.unverified": "ウィンドウ表示要求を送信しました: {value}。OS側の実効値は照会できません。",
   "log.app.icon.selection.saved": "アプリケーションアイコンの選択を保存しました: {selection}（カスタム版 {revision}）。",
-  "log.app.icon.edit.saved": "カスタムアイコンの編集を保存しました（版 {revision}、GIF: {animated}、サイドバー再生: {sidebar}）。"
+  "log.app.icon.edit.saved": "カスタムアイコンの編集を保存しました（版 {revision}、GIF: {animated}、サイドバー再生: {sidebar}）。",
+  "log.splash.animated": "起動画面のGIFをデコードし、最小表示時間{seconds}秒が経過しました。",
+  "log.splash.static": "起動画面の静止画像をデコードし、最小表示時間{seconds}秒が経過しました。",
+  "log.splash.gif.fallback": "起動画面のGIFを表示できなかったため、静止画像を使用しました。"
 }

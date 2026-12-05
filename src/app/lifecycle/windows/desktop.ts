@@ -345,6 +345,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
       await waitForStartup(window, () => [prepareWindow(), ...(splash ? [splash.shown, splash.minimumElapsed] : [])]);
       if (!canReveal()) return;
 
+      if (splash && !splash.window.isDestroyed() && splash.window.isVisible()) {
+        application.log({
+          id: splash.presentation === "animated" ? "log.splash.animated" : "log.splash.static",
+          params: { seconds: splash.minimumSeconds }
+        });
+        if (splash.gifRequested && splash.presentation === "static") application.log({ id: "log.splash.gif.fallback" }, "warning");
+      }
+
       initialized = true;
       if (splash && !background && positionAvailable) positionSplash(splash.window, window.getBounds());
 

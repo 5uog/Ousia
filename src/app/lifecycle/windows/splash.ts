@@ -13,7 +13,7 @@ import { APP_FILES } from "../../../config/app/paths";
 import { SPLASH, SPLASH_WINDOW, WINDOW_SECURITY } from "../../../config/app/window";
 import { SPLASH_DURATION } from "../../../config/settings/appearance";
 import { SPLASH_IPC } from "../../../config/ipc/channels";
-import type { SplashLogo } from "../../../config/ipc/contract";
+import type { SplashLogo, SplashPresentation } from "../../../config/ipc/contract";
 import { GIF_TRANSFER_CHUNK_BYTES, ICON_CROP } from "../../../config/settings/application-icon";
 import type { WindowRectangle } from "../../../config/settings/window-geometry";
 import type { IconAnimation } from "../../../config/settings/application-icon";
@@ -28,6 +28,9 @@ export interface StartupSplash {
   window: BrowserWindow;
   shown: Promise<void>;
   minimumElapsed: Promise<void>;
+  presentation: SplashPresentation;
+  gifRequested: boolean;
+  minimumSeconds: number;
 }
 
 function splashPosition(area: WindowRectangle) {
@@ -80,11 +83,24 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     return gif.data.slice(offset, Math.min(offset + GIF_TRANSFER_CHUNK_BYTES, gif.data.byteLength));
   });
 
-  function ready(event: IpcMainEvent, ...args: unknown[]) {
-    if (!trustedSender(window, url, event) || args.length !== 1 || typeof args[0] !== "boolean") return;
+  const readiness: {
+    settled: boolean;
+    presentation: SplashPresentation | null
+  } = { settled: false, presentation: null };
 
-    if (args[0]) signal.notify();
-    else signal.fail();
+  function ready(event: IpcMainEvent, ...args: unknown[]) {
+    if (!trustedSender(window, url, event) || args.length !== 1 || readiness.settled) return;
+
+    const result = args[0];
+    if (result !== "static" && result !== "animated" && result !== "failed") return;
+    if (result === "animated" && !gif) return;
+
+    readiness.settled = true;
+    if (result === "failed") signal.fail();
+    else {
+      readiness.presentation = result;
+      signal.notify();
+    }
   }
 
   ipcMain.on(SPLASH_IPC.ready, ready);
@@ -92,11 +108,14 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   try {
     await waitForStartup(window, () => [window.loadFile(file), painted, signal.promise]);
 
+    const presentation = readiness.presentation;
+    if (!presentation) throw new ApplicationFailure({ id: "error.app.readiness" });
+
     if (canPositionWindow()) window.showInactive();
     else window.show();
 
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, shown: fade(window, 0, 1, SPLASH.fadeIn), minimumElapsed };
+    return { window, shown: fade(window, 0, 1, SPLASH.fadeIn), minimumElapsed, presentation, gifRequested: animation !== null, minimumSeconds };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

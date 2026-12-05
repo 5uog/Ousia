@@ -10,7 +10,7 @@ import type { SplashApi } from "../config/ipc/contract";
 const api: SplashApi = {
   logo: () => ipcRenderer.invoke(SPLASH_IPC.logo),
   read: (offset) => ipcRenderer.invoke(SPLASH_IPC.read, offset),
-  ready: (success) => ipcRenderer.send(SPLASH_IPC.ready, success)
+  ready: (result) => ipcRenderer.send(SPLASH_IPC.ready, result)
 };
 
 contextBridge.exposeInMainWorld(SPLASH_BRIDGE_KEY, api);
