@@ -323,5 +323,7 @@
   "ui.theme.background.mode.cover": "画面全体を覆う",
   "ui.theme.background.mode.contain": "全体を収める",
   "ui.theme.background.mode.center": "中央配置",
-  "ui.theme.background.mode.repeat": "繰返し"
+  "ui.theme.background.mode.repeat": "繰返し",
+  "ui.theme.visual.backgroundBrightness": "背景画像の明度（%）",
+  "ui.theme.visual.backgroundBrightness.help": "画像レイヤーの明度のみを変更します。文字やパネルの不透明度には作用しません。"
 }

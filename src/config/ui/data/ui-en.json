@@ -323,5 +323,7 @@
   "ui.theme.background.mode.cover": "Cover",
   "ui.theme.background.mode.contain": "Contain",
   "ui.theme.background.mode.center": "Centre",
-  "ui.theme.background.mode.repeat": "Tile"
+  "ui.theme.background.mode.repeat": "Tile",
+  "ui.theme.visual.backgroundBrightness": "Background image brightness (%)",
+  "ui.theme.visual.backgroundBrightness.help": "Changes the image layer brightness without affecting text or panel opacity."
 }

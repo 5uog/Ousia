@@ -9,6 +9,7 @@ import { BACKGROUND_MODES, isBackgroundMode, THEME_IMAGE_LIMITS, themeImageDimen
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
 import { desktop, reportClientFailure, reportRendererOperation } from "../../client/transport";
+import { ThemeVisualSettings } from "./theme-visuals";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
@@ -107,6 +108,7 @@ export function ThemeBackgroundSettings({ appearance, text, changeBackground, ch
         }}>{text({ id: "ui.desktop.apply" })}</button>
         <button className="quiet-button" type="button" disabled={busy || (!loading && draft === null)} onClick={cancel}>{text({ id: "ui.cancel" })}</button>
       </div>
+      <ThemeVisualSettings appearance={appearance} text={text} change={change} busy={busy} background />
     </div>
   </SettingsSection>);
 }

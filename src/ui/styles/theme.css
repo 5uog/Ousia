@@ -6,6 +6,8 @@
 :root,
 .theme-default-sample {
   --theme-background-layer: -1;
+  --background-brightness: 100;
+  --theme-background-brightness: calc(var(--background-brightness) / 100);
   --theme-background-image: none;
   --theme-background-size: cover;
   --theme-background-repeat: no-repeat;

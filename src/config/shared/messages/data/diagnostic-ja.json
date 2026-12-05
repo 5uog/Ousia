@@ -200,5 +200,7 @@
   "log.appearance.background.mode.center.saved": "背景画像の表示方式を中央配置に設定して保存しました。",
   "log.appearance.background.mode.center.applied": "背景画像の表示方式が中央配置で適用されたことを確認しました。",
   "log.appearance.background.mode.repeat.saved": "背景画像の表示方式を繰返しに設定して保存しました。",
-  "log.appearance.background.mode.repeat.applied": "背景画像の表示方式が繰返しで適用されたことを確認しました。"
+  "log.appearance.background.mode.repeat.applied": "背景画像の表示方式が繰返しで適用されたことを確認しました。",
+  "log.appearance.visual.backgroundBrightness.saved": "背景画像の明度を{percent}%で保存しました。",
+  "log.appearance.visual.backgroundBrightness.applied": "背景画像の明度が{percent}%で適用されたことを確認しました。"
 }

@@ -74,6 +74,8 @@ type Parameters = {
   "log.appearance.visual.shadowStrength.applied": VisualParameters;
   "log.appearance.visual.cornerScale.saved": VisualParameters;
   "log.appearance.visual.cornerScale.applied": VisualParameters;
+  "log.appearance.visual.backgroundBrightness.saved": VisualParameters;
+  "log.appearance.visual.backgroundBrightness.applied": VisualParameters;
   "diagnostic.appearance.projection": {
     expected: string;
     observed: string

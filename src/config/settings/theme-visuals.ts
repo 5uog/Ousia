@@ -10,13 +10,15 @@ export const THEME_VISUALS = {
   glassTransparency: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.standard, initial: THEME_PERCENT.standard, property: "--glass-transparency" },
   glassBlur: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--glass-blur-strength" },
   shadowStrength: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--shadow-strength" },
-  cornerScale: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--corner-scale" }
+  cornerScale: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--corner-scale" },
+  backgroundBrightness: { minimum: THEME_PERCENT.minimum, maximum: THEME_PERCENT.maximum, initial: THEME_PERCENT.standard, property: "--background-brightness" }
 } as const;
 
 export const CORNER_PRESETS = Object.freeze({ sharp: THEME_PERCENT.minimum, standard: THEME_PERCENT.standard, rounded: 150 });
 
 export type ThemeVisualKey = keyof typeof THEME_VISUALS;
 export type ThemeVisuals = Readonly<Record<ThemeVisualKey, number>>;
+export const BACKGROUND_VISUAL_KEYS = ["backgroundBrightness"] as const satisfies readonly ThemeVisualKey[];
 export const THEME_VISUAL_KEYS = Object.keys(THEME_VISUALS) as ThemeVisualKey[];
 export const DEFAULT_THEME_VISUALS = Object.freeze(Object.fromEntries(THEME_VISUAL_KEYS.map((key) => [key, THEME_VISUALS[key].initial])) as ThemeVisuals);
 

@@ -130,6 +130,7 @@ body::before {
   z-index: var(--theme-background-layer);
   pointer-events: none;
   content: "";
+  filter: brightness(var(--theme-background-brightness));
   background-image: var(--theme-background-image);
   background-position: center;
   background-repeat: var(--theme-background-repeat);
