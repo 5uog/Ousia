@@ -19,7 +19,6 @@ import { trustedSender } from "./sender";
 import { exportLogs } from "./log-export";
 import { createBuildInfo } from "./build-info";
 import type { Runtime } from "../../runtime/entry";
-import { createSettingsMenu } from "./settings-menu";
 import { createIconTransfer } from "./icon-transfer";
 
 const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
@@ -33,7 +32,6 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   let resetPending = false;
   let disposed = false;
   const iconTransfer = createIconTransfer(application.iconPreview);
-  const settingsMenu = createSettingsMenu(window, application);
   const buildInfo = createBuildInfo(runtime.identity);
 
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
@@ -144,7 +142,6 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("iconUpload", iconTransfer.upload);
   bind("iconRead", iconTransfer.read);
   bind("navigate", application.navigate);
-  bind("settingsMenu", settingsMenu.open);
   bind("exportLogs", () => exportLogs(window, application));
   bind("reportClientFailure", () => {
     application.log({ id: "log.request.failed" }, "error", undefined, "renderer");
@@ -172,7 +169,6 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     disposed = true;
     unsubscribe();
     iconTransfer.cancel();
-    settingsMenu.dispose();
     for (const channel of registered) ipcMain.removeHandler(channel);
   };
 }

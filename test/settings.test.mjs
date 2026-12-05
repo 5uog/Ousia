@@ -37,7 +37,9 @@ for (const owner of ["config", "event-stream", "storage/database", "storage/sett
 copyFileSync(requirePath(MANIFEST_PATH), join(root, MANIFEST_PATH));
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/settings-categories.js"));
 const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation.js"));
-const { CONTRACT_VERSION } = load(join(root, "src/config/ipc/channels.js"));
+const { CONTRACT_VERSION, IPC } = load(join(root, "src/config/ipc/channels.js"));
+const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
+const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { DEFAULT_APPEARANCE } = load(join(root, "src/config/settings/defaults.js"));
 const { APPEARANCE_STORAGE } = load(join(root, "src/config/settings/appearance-definition.js"));
@@ -85,20 +87,34 @@ test("canonical hierarchy and navigation validation", () => {
   assert.equal(isNavigationIntent({ page: "settings", category: invalidCategory }), false);
   assert.equal(isNavigationIntent({ page: "jobs", category: DEFAULT_SETTINGS_CATEGORY }), false);
   assert.equal(isNavigationIntent({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, target: "unknown" }), false);
-  assert.equal(isRequest("settingsMenu", {
-    version: CONTRACT_VERSION,
-    input: { x: Infinity, y: 0 }
-  }), false);
-  assert.equal(isRequest("settingsMenu", {
-    version: CONTRACT_VERSION,
-    input: { x: -1, y: 0 }
-  }), false);
-  assert.equal(isRequest("settingsMenu", {
+  assert.equal(Object.hasOwn(IPC, "settingsMenu"), false);
+  assert.equal(isRequest("navigate", {
     version: CONTRACT_VERSION,
     input: { x: 0, y: 0 }
-  }), true);
+  }), false);
+  assert.equal(isRequest("navigate", {
+    version: CONTRACT_VERSION,
+    input: { page: "settings", category: invalidCategory }
+  }), false);
   const expectedSearch = ["jobs", "general", "theme", "window", "splash", "splash", "splash", "application-icon", "storage", "general", "logs"];
   assert.deepEqual(SEARCH_TARGETS.map((target) => target.category ?? target.page), expectedSearch);
+});
+
+test("settings menu placement stays within the renderer viewport", () => {
+  const { margin, gap } = POPUP_LAYOUT;
+  const viewport = { width: 800, height: 600 };
+  const menu = { width: 200, height: 400 };
+  const anchor = { left: 260, right: 280, top: 100, bottom: 138 };
+  assert.deepEqual(settingsMenuPlacement(anchor, viewport, menu), { left: 80, top: 138 + gap, maxHeight: 600 - 138 - margin - gap });
+
+  const low = { left: 20, right: 40, top: 530, bottom: 568 };
+  assert.deepEqual(settingsMenuPlacement(low, viewport, menu), { left: margin, top: 530 - gap - 400, maxHeight: 530 - margin - gap });
+
+  const short = { width: 800, height: 300 };
+  const clipped = settingsMenuPlacement(anchor, short, menu);
+  assert.ok(clipped);
+  assert.equal(clipped.top + clipped.maxHeight, short.height - margin);
+  assert.equal(settingsMenuPlacement({ ...anchor, top: 600, bottom: 638 }, viewport, menu), null);
 });
 
 test("atomic category navigation preserves session selection and log read semantics", () => {

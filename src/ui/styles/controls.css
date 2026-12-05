@@ -762,7 +762,7 @@ select:disabled {
   overscroll-behavior: contain;
   touch-action: pan-y;
   pointer-events: auto;
-  backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: var(--popup-blur);
 }
 
 .debug-settings-options {

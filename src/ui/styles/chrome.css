@@ -256,7 +256,7 @@ h3 {
     opacity 145ms ease,
     visibility 0s linear 145ms;
   border-radius: 10px;
-  backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: var(--popup-blur);
 }
 
 .global-search.is-open .global-search-results {
@@ -698,4 +698,65 @@ h3 {
   width: var(--application-icon-undo-glyph-size);
   height: var(--application-icon-undo-glyph-size);
   filter: var(--icon-filter);
+}
+
+.settings-overflow-menu {
+  position: fixed;
+  z-index: var(--settings-menu-layer);
+  width: max-content;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--settings-menu-padding);
+
+  border: var(--settings-group-border-width) solid var(--popup-edge);
+  border-radius: var(--control-radius);
+  background: var(--mono-popup-glass);
+  box-shadow: var(--popup-shadow);
+  backdrop-filter: var(--popup-blur);
+}
+
+.settings-overflow-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--settings-menu-check-width);
+  align-items: center;
+  gap: var(--settings-action-gap);
+  padding: var(--settings-menu-item-padding);
+
+  border: 0;
+  border-radius: var(--settings-menu-item-radius);
+  background: transparent;
+  color: var(--mono-text);
+  font-size: var(--settings-menu-font-size);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.settings-overflow-item:hover,
+.settings-overflow-item:focus-visible {
+  background: var(--nav-hover-subtle);
+}
+
+.settings-overflow-item:focus-visible {
+  outline: var(--settings-group-border-width) solid var(--mono-accent);
+  outline-offset: calc(-1 * var(--settings-group-border-width));
+}
+
+.settings-overflow-item[aria-checked="true"] {
+  background: var(--mono-nav-selected);
+}
+
+.settings-overflow-check {
+  width: var(--settings-menu-check-width);
+  height: var(--settings-menu-check-height);
+  border-left: var(--settings-menu-check-stroke) solid currentcolor;
+  border-bottom: var(--settings-menu-check-stroke) solid currentcolor;
+  transform: rotate(-45deg);
+  visibility: hidden;
+}
+
+.settings-overflow-item[aria-checked="true"] .settings-overflow-check {
+  visibility: visible;
 }

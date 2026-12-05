@@ -1,0 +1,148 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { KeyboardEvent } from "react";
+import { iconUrl } from "../../config/ui/assets";
+import { SETTINGS_CATEGORIES } from "../../config/ui/settings-categories";
+import type { SettingsCategory } from "../../config/ui/settings-categories";
+import { settingsMenuPlacement } from "../../config/ui/settings-menu";
+import { POPUP_LAYOUT } from "../../config/ui/popup";
+import type { Message } from "../../config/shared/messages/types";
+
+type Props = {
+  category: SettingsCategory;
+  text: (message: Message) => string;
+  select: (category: SettingsCategory) => void
+};
+
+export function SettingsOverflow({ category, text, select }: Props) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const label = text({ id: "ui.settings.category.select" });
+
+  function close(restoreFocus: boolean) {
+    setOpen(false);
+    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+  }
+
+  function focusItem(item: HTMLButtonElement | undefined) {
+    if (!item) return;
+
+    item.focus({ preventScroll: true });
+    item.scrollIntoView({ block: "nearest" });
+  }
+
+  useLayoutEffect(() => {
+    if (!open) return;
+
+    const anchor = trigger.current;
+    const element = popup.current;
+    if (!anchor || !element) return;
+
+    function position() {
+      if (!anchor || !element) return false;
+
+      const viewport = { width: window.innerWidth, height: window.innerHeight };
+      element.style.maxWidth = `${Math.max(0, viewport.width - POPUP_LAYOUT.margin * 2)}px`;
+      const bounds = element.getBoundingClientRect();
+      const placement = settingsMenuPlacement(anchor.getBoundingClientRect(), viewport, { width: bounds.width, height: element.scrollHeight + element.offsetHeight - element.clientHeight });
+      if (!placement) {
+        close(false);
+        return false;
+      }
+
+      element.style.left = `${placement.left}px`;
+      element.style.top = `${placement.top}px`;
+      element.style.maxHeight = `${placement.maxHeight}px`;
+      return true;
+    }
+
+    function outside(event: Event) {
+      if (event.target instanceof Node && !anchor?.contains(event.target) && !element?.contains(event.target)) close(false);
+    }
+
+    function blur() {
+      close(false);
+    }
+
+    if (!position()) return;
+
+    focusItem(element.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? element.querySelector<HTMLButtonElement>("button") ?? undefined);
+
+    const observer = new ResizeObserver(position);
+    observer.observe(anchor);
+    observer.observe(element);
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
+    window.addEventListener("pointerdown", outside);
+    window.addEventListener("focusin", outside);
+    window.addEventListener("blur", blur);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
+      window.removeEventListener("pointerdown", outside);
+      window.removeEventListener("focusin", outside);
+      window.removeEventListener("blur", blur);
+    };
+  }, [open]);
+
+  function key(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close(true);
+      return;
+    }
+    if (event.key === "Tab") {
+      close(true);
+      return;
+    }
+
+    const items = Array.from(popup.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    if (!items.length) return;
+
+    const current = items.findIndex((item) => item === document.activeElement);
+    let next: number;
+    switch (event.key) {
+      case "ArrowDown":
+        next = (current + 1) % items.length;
+        break;
+      case "ArrowUp":
+        next = current < 0 ? items.length - 1 : (current + items.length - 1) % items.length;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = items.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    focusItem(items[next]);
+  }
+
+  return (<>
+    <button ref={trigger} className="settings-overflow" type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((value) => !value)} onKeyDown={(event) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setOpen(true);
+      }
+    }}><img src={iconUrl("overflow")} alt="" aria-hidden="true" /></button>
+    {open && createPortal(<div ref={popup} id={id} className="settings-overflow-menu" role="menu" aria-label={label} onKeyDown={key}>
+      {SETTINGS_CATEGORIES.map(({ id, label }) => (<button key={id} type="button" className="settings-overflow-item" role="menuitemradio" aria-checked={category === id} tabIndex={-1} onClick={() => {
+        close(true);
+        select(id);
+      }}><span>{text({ id: label })}</span><span className="settings-overflow-check" aria-hidden="true" /></button>))}
+    </div>, document.body)}
+  </>);
+}

@@ -3,4 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const HELP_LAYOUT = Object.freeze({ event: "ousia:contextual-help", margin: 10, gap: 6, maxWidth: 320, dismissMs: 180, scrollStep: 24 });
+import { POPUP_LAYOUT } from "./popup";
+
+export const HELP_LAYOUT = Object.freeze({ event: "ousia:contextual-help", ...POPUP_LAYOUT, maxWidth: 320, dismissMs: 180, scrollStep: 24 });

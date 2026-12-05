@@ -3,22 +3,24 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef } from "react";
 import type { RegisteredGif } from "../client/icons/preview";
 import { PAGES, LOG_PAGE } from "../../config/ui/navigation";
-import { desktop, reportClientFailure } from "../client/transport";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
 import { iconUrl } from "../../config/ui/assets";
 import { BADGE_LIMIT } from "../../config/ui/logs";
 import type { Message } from "../../config/shared/messages/types";
 import { AnimatedLogo } from "./icons/animated-logo";
 import { GlobalSearch } from "./search";
+import { SettingsOverflow } from "./settings-overflow";
+import type { SettingsCategory } from "../../config/ui/settings-categories";
 
 type Props = {
   product: string;
   logo: string;
   animation: RegisteredGif | null;
   page: Page;
+  category: SettingsCategory;
   unread: number;
   text: (message: Message) => string;
   navigate: (page: NavigationIntent, target?: string) => void;
@@ -26,27 +28,8 @@ type Props = {
   quitting: boolean;
 };
 
-export function Sidebar({ product, logo, animation, page, unread, text, navigate, quit, quitting }: Props) {
+export function Sidebar({ product, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
   const nav = useRef<HTMLElement>(null);
-  const menuPending = useRef(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  async function openMenu(button: HTMLButtonElement) {
-    if (menuPending.current) return;
-
-    menuPending.current = true;
-    setMenuOpen(true);
-    const bounds = button.getBoundingClientRect();
-    try {
-      const result = await desktop.settingsMenu({ x: bounds.left, y: bounds.bottom });
-      if (!result.ok) reportClientFailure();
-    } catch {
-      reportClientFailure();
-    } finally {
-      menuPending.current = false;
-      setMenuOpen(false);
-    }
-  }
 
   useLayoutEffect(() => {
     const section = nav.current;
@@ -99,7 +82,7 @@ export function Sidebar({ product, logo, animation, page, unread, text, navigate
                 {unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}
               </span>)}
             </button>
-              {item.id === "settings" && (<button className="settings-overflow" type="button" aria-label={text({ id: "ui.settings.category.select" })} aria-haspopup="menu" aria-expanded={menuOpen} disabled={menuOpen} onClick={(event) => void openMenu(event.currentTarget)}><img src={iconUrl("overflow")} alt="" aria-hidden="true" /></button>)}
+              {item.id === "settings" && (<SettingsOverflow category={category} text={text} select={(category) => navigate({ page: "settings", category })} />)}
             </Fragment>))}
           </section>
         </div>

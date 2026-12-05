@@ -1,0 +1,34 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { POPUP_LAYOUT } from "./popup";
+
+type MenuAnchor = Readonly<{
+  left: number;
+  right: number;
+  top: number;
+  bottom: number
+}>;
+type Dimensions = Readonly<{
+  width: number;
+  height: number
+}>;
+
+export function settingsMenuPlacement(anchor: MenuAnchor, viewport: Dimensions, menu: Dimensions) {
+  const { margin, gap } = POPUP_LAYOUT;
+  if (anchor.bottom <= 0 || anchor.top >= viewport.height || anchor.right <= 0 || anchor.left >= viewport.width) return null;
+
+  const below = Math.max(0, viewport.height - anchor.bottom - margin - gap);
+  const above = Math.max(0, anchor.top - margin - gap);
+  const upwards = menu.height > below && above > below;
+  const maxHeight = upwards ? above : below;
+  if (maxHeight === 0) return null;
+
+  const height = Math.min(menu.height, maxHeight);
+  const left = Math.max(margin, Math.min(anchor.right - menu.width, viewport.width - margin - menu.width));
+  const top = Math.max(margin, upwards ? anchor.top - gap - height : anchor.bottom + gap);
+
+  return { left, top, maxHeight };
+}

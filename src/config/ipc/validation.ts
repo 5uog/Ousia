@@ -43,7 +43,6 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "jobSubmit": return isCalculationInput(value.input);
     case "jobRemove":
     case "jobResult": return isJobId(value.input);
-    case "settingsMenu": return exactRecord(value.input, ["x", "y"]) && typeof value.input.x === "number" && Number.isFinite(value.input.x) && value.input.x >= 0 && typeof value.input.y === "number" && Number.isFinite(value.input.y) && value.input.y >= 0;
     case "navigate": return isNavigationIntent(value.input);
     default: return value.input === null;
   }

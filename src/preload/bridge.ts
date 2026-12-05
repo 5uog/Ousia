@@ -31,7 +31,6 @@ const api: DesktopApi = {
   iconPreview: () => invoke("iconPreview", null),
   iconUpload: (value) => invoke("iconUpload", value),
   iconRead: (value) => invoke("iconRead", value),
-  settingsMenu: (anchor) => invoke("settingsMenu", anchor),
   navigate: (page) => invoke("navigate", page),
   restart: () => invoke("restart", null),
   quit: () => invoke("quit", null),
