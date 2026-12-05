@@ -87,7 +87,7 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
   const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
 
-  if (category !== "general" && category !== "window" && category !== "theme" && category !== "application-icon") return (<section className="tab-panel application-panel" data-panel="settings">
+  if (category !== "general" && category !== "window" && category !== "theme" && category !== "application-icon" && category !== "splash") return (<section className="tab-panel application-panel" data-panel="settings">
     <div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>
   </section>);
 
@@ -118,6 +118,39 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
         </SettingsSection>
       </>)}
       {category === "application-icon" && (<ApplicationIcon icon={icon} preview={iconPreview} text={text} change={changeIcon} busy={busy} />)}
+      {category === "splash" && (<>
+        <SettingsSection category="splash" section="basic" text={text}>
+        <div className="settings-category-fields">
+          <div className="field">
+            <span id={UI_TARGETS.showSplashLabel}>{text({ id: "ui.show_splash" })}</span>
+            <button id={UI_TARGETS.showSplash} className="setting-switch" type="button" role="switch" aria-checked={appearance.showSplash} aria-labelledby={UI_TARGETS.showSplashLabel} disabled={busy} onClick={() => change({ ...appearance, showSplash: !appearance.showSplash })}>
+              <span className="setting-switch-track" aria-hidden="true" />
+              <span>{text({ id: appearance.showSplash ? "ui.enabled" : "ui.disabled" })}</span>
+            </button>
+          </div>
+          <div className="field">
+            <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashMinimumSeconds}>{text({ id: "ui.splash_minimum_seconds" })}</label><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.help.splash_minimum" })} /></span>
+            <input key={appearance.splashMinimumSeconds} id={UI_TARGETS.splashMinimumSeconds} type="number" min={SPLASH_DURATION.minimum} max={SPLASH_DURATION.maximum} step={SPLASH_DURATION.step} defaultValue={appearance.splashMinimumSeconds} disabled={busy || !appearance.showSplash} onBlur={(event) => {
+              const entered = event.currentTarget.valueAsNumber;
+              const seconds = normalizeSplashMinimumSeconds(entered, appearance.splashMinimumSeconds);
+              event.currentTarget.value = String(appearance.splashMinimumSeconds);
+              if (seconds !== appearance.splashMinimumSeconds) change({ ...appearance, splashMinimumSeconds: seconds });
+            }} onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }} />
+          </div>
+        </div>
+        </SettingsSection>
+        <SettingsSection category="splash" section="gif" text={text}>
+        <div className="field">
+          <span className="contextual-help-anchor"><span id={UI_TARGETS.playSplashGifLabel}>{text({ id: "ui.play_splash_gif" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.help.splash_gif" })} /></span>
+          <button id={UI_TARGETS.playSplashGif} className="setting-switch" type="button" role="switch" aria-checked={splashAnimated} aria-labelledby={UI_TARGETS.playSplashGifLabel} disabled={busy || !appearance.showSplash || !canAnimateSplash} onClick={() => change({ ...appearance, playSplashGif: !appearance.playSplashGif })}>
+            <span className="setting-switch-track" aria-hidden="true" />
+            <span>{text({ id: splashAnimated ? "ui.enabled" : "ui.disabled" })}</span>
+          </button>
+        </div>
+        </SettingsSection>
+      </>)}
       {category === "general" && (<>
       <SettingsSection category="general" section="language" text={text}>
         <label className="field">
@@ -133,40 +166,6 @@ export function Settings({ category, appearance, icon, iconPreview, changeIcon, 
       <SettingsSection category="general" section="exit" text={text}>
         <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button>
       </SettingsSection>
-      <section className="settings-section">
-        <div className="settings-section-title"><h3>{text({ id: "ui.appearance" })}</h3></div>
-        <div className="appearance-fields">
-          <div className="appearance-general">
-          </div>
-          <div className="splash-settings" role="group" aria-label={text({ id: "ui.splash_settings" })}>
-            <div className="field">
-              <span id={UI_TARGETS.showSplashLabel}>{text({ id: "ui.show_splash" })}</span>
-              <button id={UI_TARGETS.showSplash} className="setting-switch" type="button" role="switch" aria-checked={appearance.showSplash} aria-labelledby={UI_TARGETS.showSplashLabel} disabled={busy} onClick={() => change({ ...appearance, showSplash: !appearance.showSplash })}>
-                <span className="setting-switch-track" aria-hidden="true" />
-                <span>{text({ id: appearance.showSplash ? "ui.enabled" : "ui.disabled" })}</span>
-              </button>
-            </div>
-            <div className="field">
-              <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashMinimumSeconds}>{text({ id: "ui.splash_minimum_seconds" })}</label><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.help.splash_minimum" })} /></span>
-              <input key={appearance.splashMinimumSeconds} id={UI_TARGETS.splashMinimumSeconds} type="number" min={SPLASH_DURATION.minimum} max={SPLASH_DURATION.maximum} step={SPLASH_DURATION.step} defaultValue={appearance.splashMinimumSeconds} disabled={busy || !appearance.showSplash} onBlur={(event) => {
-                const entered = event.currentTarget.valueAsNumber;
-                const seconds = normalizeSplashMinimumSeconds(entered, appearance.splashMinimumSeconds);
-                event.currentTarget.value = String(appearance.splashMinimumSeconds);
-                if (seconds !== appearance.splashMinimumSeconds) change({ ...appearance, splashMinimumSeconds: seconds });
-              }} onKeyDown={(event) => {
-                if (event.key === "Enter") event.currentTarget.blur();
-              }} />
-            </div>
-            <div className="field">
-              <span className="contextual-help-anchor"><span id={UI_TARGETS.playSplashGifLabel}>{text({ id: "ui.play_splash_gif" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.help.splash_gif" })} /></span>
-              <button id={UI_TARGETS.playSplashGif} className="setting-switch" type="button" role="switch" aria-checked={splashAnimated} aria-labelledby={UI_TARGETS.playSplashGifLabel} disabled={busy || !appearance.showSplash || !canAnimateSplash} onClick={() => change({ ...appearance, playSplashGif: !appearance.playSplashGif })}>
-                <span className="setting-switch-track" aria-hidden="true" />
-                <span>{text({ id: splashAnimated ? "ui.enabled" : "ui.disabled" })}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
       <StorageSettings text={text} busy={busy} />
       <DebugSettings text={text} busy={busy} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />
       </>)}
