@@ -9,7 +9,7 @@ import type { Operation, Request } from "./contract";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import { isDesktopSettingChange } from "../settings/desktop";
 import { isAppearance } from "../settings/appearance";
-import { GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
+import { DEFAULT_ICON, GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/icon-validation";
 import { isJobId } from "../jobs/validation";
 import { isCalculationInput } from "../runtime/validation";
@@ -22,7 +22,7 @@ function isIconUpload(input: unknown): boolean {
 }
 
 function isIconRead(input: unknown): boolean {
-  return exactRecord(input, ["revision", "offset"]) && isNonnegativeInteger(input.revision) && input.revision > 0 && isNonnegativeInteger(input.offset);
+  return exactRecord(input, ["revision", "offset"]) && isNonnegativeInteger(input.revision) && input.revision > DEFAULT_ICON.customRevision && isNonnegativeInteger(input.offset);
 }
 
 function isIconCommand(input: unknown): boolean {

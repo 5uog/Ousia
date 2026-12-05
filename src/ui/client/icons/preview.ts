@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { GIF_MIME, GIF_TRANSFER_CHUNK_BYTES, PNG_DATA_URL_PREFIX, PNG_MIME } from "../../../config/settings/application-icon";
+import { DEFAULT_ICON, GIF_MIME, GIF_TRANSFER_CHUNK_BYTES, PNG_DATA_URL_PREFIX, PNG_MIME } from "../../../config/settings/application-icon";
 import type { Crop, GifMetadata, IconCommand } from "../../../config/settings/application-icon";
 import { desktop, reportClientFailure } from "../transport";
 
@@ -51,7 +51,7 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
   const [preview, setPreview] = useState<IconAsset | null>(null);
 
   useEffect(() => {
-    if (revision === 0) return;
+    if (revision === DEFAULT_ICON.customRevision) return;
 
     let active = true;
     const urls: string[] = [];
