@@ -97,5 +97,11 @@
   "test.settings.theme-text-primary": ["カスタム配色の保存及び反映値照合（主要文字色）"],
   "test.settings.theme-border": ["カスタム配色の保存及び反映値照合（境界線の色）"],
   "test.settings.theme-gain-positive": ["カスタム配色の保存及び反映値照合（利益表示の配色）"],
-  "test.settings.theme-badge-background": ["カスタム配色の保存及び反映値照合（通知バッジの背景色）"]
+  "test.settings.theme-badge-background": ["カスタム配色の保存及び反映値照合（通知バッジの背景色）"],
+  "test.settings.theme-visual-boundaries": ["視覚効果の境界値及び旧設定復元"],
+  "test.settings.theme-visual-projection": ["視覚効果の保存及び版付き反映確認"],
+  "test.settings.theme-preset-lifecycle": ["テーマプリセットの識別子及び操作契約"],
+  "test.settings.theme-managed-background": ["管理背景画像の永続化及び保存先移動"],
+  "test.settings.theme-transfer-validation": ["テーマ移送のスキーマ検証"],
+  "test.settings.theme-contrast-layer": ["可逆的な高コントラスト配色"]
 }

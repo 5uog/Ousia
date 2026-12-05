@@ -34,10 +34,11 @@ export function isSplashMinimumSeconds(value: unknown): value is number {
 export interface Appearance extends SplashPreferences, ThemeDefinition {
   language: Language;
   themePresets: ThemePresetLibrary;
+  highContrast: boolean;
   showTaskbar: boolean;
 }
 
-export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "backgroundMode", "themePresets", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
+export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "backgroundMode", "themePresets", "highContrast", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
 
 export function sameAppearance(left: Appearance, right: Appearance): boolean {
   return APPEARANCE_FIELDS.every((field) => {
@@ -54,5 +55,5 @@ export function normalizeSplashMinimumSeconds(value: number, fallback: number): 
 }
 
 export function isAppearance(value: unknown): value is Appearance {
-  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && isThemeBackground(value.backgroundImage) && isBackgroundMode(value.backgroundMode) && isThemePresetLibrary(value.themePresets) && THEME_MODES.some((theme) => theme === value.theme);
+  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && isThemeBackground(value.backgroundImage) && isBackgroundMode(value.backgroundMode) && isThemePresetLibrary(value.themePresets) && typeof value.highContrast === "boolean" && THEME_MODES.some((theme) => theme === value.theme);
 }

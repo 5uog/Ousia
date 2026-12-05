@@ -5,6 +5,7 @@
 
 :root,
 .theme-default-sample {
+  --theme-high-contrast: 0;
   --theme-background-layer: -1;
   --background-blur: 0;
   --theme-background-blur-radius: calc(var(--background-blur) * 0.2px);
@@ -313,4 +314,44 @@
   :root {
     --glass-transparency-ratio: 0;
   }
+}
+
+:root[data-high-contrast="true"] {
+  --theme-high-contrast: 1;
+  --glass-wallpaper: var(--custom-background);
+  --mono-bg: var(--custom-background);
+  --mono-text: var(--custom-text-primary);
+  --mono-muted: var(--custom-text-secondary);
+  --mono-light-label: var(--custom-text-primary);
+  --mono-chrome-glass: var(--custom-sidebar);
+  --mono-settings-glass: var(--custom-panel);
+  --mono-field-glass: var(--custom-background);
+  --mono-translucent-glass: var(--custom-background);
+  --mono-popup-glass: var(--custom-background);
+  --mono-nested-surface: var(--custom-background);
+  --mono-recessed-surface: var(--custom-background);
+  --mono-checkbox-surface: var(--custom-background);
+  --mono-checkbox-edge: var(--custom-border);
+  --mono-checkbox-mark: var(--custom-background);
+  --mono-scrollbar-thumb: var(--custom-border);
+  --mono-nav-selected: color-mix(in srgb, var(--theme-accent) 18%, var(--custom-background));
+  --mono-control-selected: var(--mono-nav-selected);
+  --nav-hover-subtle: var(--mono-nav-selected);
+  --button-hover-glass: var(--mono-nav-selected);
+  --control-raised: var(--custom-background);
+  --field-hover: var(--mono-nav-selected);
+  --field-edge: var(--custom-border);
+  --control-edge: var(--custom-border);
+  --chrome-divider: var(--custom-border);
+  --settings-glass-edge: var(--custom-border);
+  --popup-edge: var(--custom-border);
+  --search-glass: var(--custom-background);
+  --search-glass-active: var(--custom-background);
+  --search-glass-edge: var(--custom-border);
+  --search-glass-edge-hover: var(--theme-accent);
+}
+
+:root[data-high-contrast="true"] :focus-visible {
+  outline: var(--focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
 }

@@ -97,5 +97,11 @@
   "test.settings.theme-text-primary": ["custom text primary colours persist and require matching projection"],
   "test.settings.theme-border": ["custom border colours persist and require matching projection"],
   "test.settings.theme-gain-positive": ["custom gain positive colours persist and require matching projection"],
-  "test.settings.theme-badge-background": ["custom badge background colours persist and require matching projection"]
+  "test.settings.theme-badge-background": ["custom badge background colours persist and require matching projection"],
+  "test.settings.theme-visual-boundaries": ["theme visual bounds and legacy restoration"],
+  "test.settings.theme-visual-projection": ["theme visual persistence and revision-bound projection"],
+  "test.settings.theme-preset-lifecycle": ["theme preset identity and lifecycle"],
+  "test.settings.theme-managed-background": ["managed theme background persistence and relocation"],
+  "test.settings.theme-transfer-validation": ["theme transfer schema validation"],
+  "test.settings.theme-contrast-layer": ["reversible high contrast palette"]
 }

@@ -221,5 +221,10 @@
   "log.theme.transfer.unchanged": "インポートしたテーマは既存のプリセットと一致しています。",
   "log.theme.transfer.exported": "テーマをエクスポートしました。",
   "log.theme.transfer.import_cancelled": "テーマのインポートを取り消しました。",
-  "log.theme.transfer.export_cancelled": "テーマのエクスポートを取り消しました。"
+  "log.theme.transfer.export_cancelled": "テーマのエクスポートを取り消しました。",
+  "diagnostic.theme.contrast.mismatch": "高コントラストの実効状態が要求値と一致しません。",
+  "log.appearance.contrast.enabled.saved": "高コントラストモードの有効化を保存しました。",
+  "log.appearance.contrast.disabled.saved": "高コントラストモードの無効化を保存しました。",
+  "log.appearance.contrast.enabled.applied": "高コントラストモードを適用しました。",
+  "log.appearance.contrast.disabled.applied": "高コントラストモードを解除しました。"
 }

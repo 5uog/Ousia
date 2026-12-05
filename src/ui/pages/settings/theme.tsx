@@ -113,6 +113,15 @@ function ThemeFields({ appearance, transferTheme, changePreset, changeBackground
     </SettingsSection>
     <ThemeVisualSettings appearance={appearance} text={text} change={change} busy={busy} />
     <ThemeBackgroundSettings appearance={appearance} text={text} changeBackground={changeBackground} change={change} busy={busy} />
+    <SettingsSection category="theme" section="accessibility" text={text}>
+      <div className="field">
+        <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.highContrast}>{text({ id: "ui.theme.contrast" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.highContrast.timing} text={text} description={{ id: "ui.theme.contrast.help" }} /></span>
+        <select id={UI_TARGETS.highContrast} value={String(appearance.highContrast)} disabled={busy} onChange={(event) => change({ ...appearance, highContrast: event.currentTarget.value === "true" })}>
+          <option value="false">{text({ id: "ui.disabled" })}</option>
+          <option value="true">{text({ id: "ui.enabled" })}</option>
+        </select>
+      </div>
+    </SettingsSection>
   </>);
 }
 

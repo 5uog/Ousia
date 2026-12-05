@@ -17,7 +17,7 @@ import type { ThemeColors } from "../../config/settings/theme-colors";
 import { projectBackground, useThemeBackground } from "../client/theme-background";
 import { projectTheme, projectThemeVisuals, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
-import { activeThemeColors, resolveTheme } from "../../config/settings/theme";
+import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme } from "../../config/settings/theme";
 import type { Appearance, Theme } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";
 import type { Result, Snapshot } from "../../config/ipc/contract";
@@ -65,13 +65,15 @@ export function App() {
 
   const logView = useLogView();
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
-  const background = useThemeBackground(appearance.backgroundImage);
+  const backgroundId = effectiveThemeBackground(appearance);
+  const loadedBackground = useThemeBackground(appearance.backgroundImage);
+  const background = appearance.highContrast ? null : loadedBackground;
   const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
   const iconPreview = useApplicationIconPreview(icon.customRevision);
   const page = snapshot?.page ?? DEFAULT_PAGE;
   const projectionRevision = snapshot?.projectionRevision;
   const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
-  const activeThemePreview = page === "settings" && snapshot?.settingsCategory === "theme" ? themePreview : null;
+  const activeThemePreview = !appearance.highContrast && page === "settings" && snapshot?.settingsCategory === "theme" ? themePreview : null;
   const text = (message: Message) => translate(appearance.language, message.id === "ui.show_taskbar" && snapshot ? { id: snapshot.presenceLabel } : message);
 
   useLayoutEffect(() => {
@@ -81,15 +83,16 @@ export function App() {
   useLayoutEffect(() => {
     document.documentElement.lang = appearance.language;
     const root = document.documentElement;
-    const observation = projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance));
+    root.dataset.highContrast = String(appearance.highContrast);
+    const observation = projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance, resolvedTheme));
 
-    const visuals = projectThemeVisuals(root, appearance.visuals);
+    const visuals = projectThemeVisuals(root, effectiveThemeVisuals(appearance));
     const backgroundProjection = projectBackground(root, background, appearance.backgroundMode);
 
-    if (projectionRevision !== undefined && !activeThemePreview && (appearance.backgroundImage === null || background !== null)) {
-      void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, ...backgroundProjection }).catch(reportClientFailure);
+    if (projectionRevision !== undefined && !activeThemePreview && (backgroundId === null || background !== null)) {
+      void desktop.confirmAppearance({ revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: getComputedStyle(root).getPropertyValue("--theme-high-contrast").trim() === "1", ...backgroundProjection }).catch(reportClientFailure);
     }
-  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals, appearance.backgroundImage, appearance.backgroundMode, background]);
+  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals, appearance.highContrast, backgroundId, appearance.backgroundMode, background]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;

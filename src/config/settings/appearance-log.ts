@@ -34,6 +34,7 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
 
   if (previous.backgroundImage !== value.backgroundImage) messages.push({ id: value.backgroundImage === null ? "log.appearance.background.removed" : "log.appearance.background.saved" });
   if (previous.backgroundMode !== value.backgroundMode) messages.push({ id: `log.appearance.background.mode.${value.backgroundMode}.saved` });
+  if (previous.highContrast !== value.highContrast) messages.push({ id: `log.appearance.contrast.${value.highContrast ? "enabled" : "disabled"}.saved` });
   messages.push(...themeVisualMessages(previous.visuals, value.visuals, "saved"));
   return messages;
 }

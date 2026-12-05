@@ -19,7 +19,7 @@ import type { AppearanceChange } from "../../config/settings/appearance-definiti
 import { sameThemeSchedule } from "../../config/settings/theme-schedule";
 import type { ThemeSchedule } from "../../config/settings/theme-schedule";
 import { EMPTY_THEME_COLORS, sameThemeColors, THEME_COLOR_ROLES } from "../../config/settings/theme-colors";
-import { activeThemeColors, isAppearanceProjection, resolveTheme } from "../../config/settings/theme";
+import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, isAppearanceProjection, resolveTheme } from "../../config/settings/theme";
 import type { AppearanceProjection } from "../../config/settings/theme";
 import { isAppearance, sameAppearance } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
@@ -232,7 +232,10 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (observed.revision !== projectionRevision) return snapshot();
 
       const { language } = appearance;
-      if (observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, activeThemeColors(appearance)) || !sameThemeVisuals(observed.visuals, appearance.visuals) || observed.backgroundImage !== appearance.backgroundImage || observed.backgroundMode !== appearance.backgroundMode) {
+      const expectedColors = activeThemeColors(appearance, resolvedTheme);
+      const expectedVisuals = effectiveThemeVisuals(appearance);
+      const expectedBackground = effectiveThemeBackground(appearance);
+      if (observed.highContrast !== appearance.highContrast || observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, expectedColors) || !sameThemeVisuals(observed.visuals, expectedVisuals) || observed.backgroundImage !== expectedBackground || observed.backgroundMode !== appearance.backgroundMode) {
         const detail: string[] = [];
         const difference = (expected: string, actual: string) => translate(language, {
           id: "diagnostic.appearance.projection",
@@ -240,7 +243,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
         });
         if (observed.language !== language) detail.push(difference(translate(language, { id: `ui.language.${language}` }), translate(language, { id: `ui.language.${observed.language}` })));
         if (observed.theme !== resolvedTheme) detail.push(difference(translate(language, { id: `ui.theme.${resolvedTheme}` }), translate(language, { id: `ui.theme.${observed.theme}` })));
-        const expectedColors = activeThemeColors(appearance);
+        if (observed.highContrast !== appearance.highContrast) detail.push(translate(language, { id: "diagnostic.theme.contrast.mismatch" }));
         for (const role of THEME_COLOR_ROLES) {
           if (expectedColors[role]?.toLowerCase() === observed.colors[role]?.toLowerCase()) continue;
           const label = translate(language, { id: `ui.theme.color.${role}` });
@@ -248,11 +251,11 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
           detail.push(difference(`${label} ${expectedColors[role] ?? inherited}`, `${label} ${observed.colors[role] ?? inherited}`));
         }
         for (const key of THEME_VISUAL_KEYS) {
-          if (observed.visuals[key] === appearance.visuals[key]) continue;
+          if (observed.visuals[key] === expectedVisuals[key]) continue;
           const label = translate(language, { id: `ui.theme.visual.${key}` });
-          detail.push(difference(`${label} ${appearance.visuals[key]}%`, `${label} ${observed.visuals[key]}%`));
+          detail.push(difference(`${label} ${expectedVisuals[key]}%`, `${label} ${observed.visuals[key]}%`));
         }
-        if (observed.backgroundImage !== appearance.backgroundImage) detail.push(translate(language, { id: "diagnostic.theme.background.mismatch" }));
+        if (observed.backgroundImage !== expectedBackground) detail.push(translate(language, { id: "diagnostic.theme.background.mismatch" }));
         if (observed.backgroundMode !== appearance.backgroundMode) detail.push(difference(translate(language, { id: `ui.theme.background.mode.${appearance.backgroundMode}` }), translate(language, { id: `ui.theme.background.mode.${observed.backgroundMode}` })));
         throw new ApplicationFailure({ id: "error.appearance.projection" }, detail.join("\n"));
       }
@@ -267,15 +270,20 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
       if (appearance.theme === "custom" && projectedMode !== "custom") append({ id: "log.appearance.theme.custom.applied" });
 
-      if (appearance.theme === "custom") {
-        for (const message of themeColorMessages(projectedMode === "custom" ? projectedAppearance?.colors ?? EMPTY_THEME_COLORS : EMPTY_THEME_COLORS, observed.colors, "applied")) append(message);
+      if (appearance.theme === "custom" && !appearance.highContrast) {
+        for (const message of themeColorMessages(projectedMode === "custom" && !projectedAppearance?.highContrast ? projectedAppearance?.colors ?? EMPTY_THEME_COLORS : EMPTY_THEME_COLORS, observed.colors, "applied")) append(message);
       }
 
-      for (const message of themeVisualMessages(projectedAppearance?.visuals ?? DEFAULT_THEME_VISUALS, observed.visuals, "applied")) append(message);
+      if ((projectedAppearance?.highContrast ?? false) !== observed.highContrast) append({ id: `log.appearance.contrast.${observed.highContrast ? "enabled" : "disabled"}.applied` });
 
-      if ((projectedAppearance?.backgroundImage ?? null) !== observed.backgroundImage) append({ id: observed.backgroundImage === null ? "log.appearance.background.cleared" : "log.appearance.background.applied" });
+      if (!observed.highContrast) {
+        const previousVisuals = projectedAppearance?.visuals ?? DEFAULT_THEME_VISUALS;
+        const applicable = observed.backgroundImage === null ? { ...observed.visuals, backgroundBrightness: previousVisuals.backgroundBrightness, backgroundBlur: previousVisuals.backgroundBlur } : observed.visuals;
+        for (const message of themeVisualMessages(previousVisuals, applicable, "applied")) append(message);
 
-      if ((projectedAppearance?.backgroundMode ?? DEFAULT_BACKGROUND_MODE) !== observed.backgroundMode) append({ id: `log.appearance.background.mode.${observed.backgroundMode}.applied` });
+        if ((projectedAppearance?.backgroundImage ?? null) !== observed.backgroundImage) append({ id: observed.backgroundImage === null ? "log.appearance.background.cleared" : "log.appearance.background.applied" });
+        if (observed.backgroundImage !== null && ((projectedAppearance?.backgroundMode ?? DEFAULT_BACKGROUND_MODE) !== observed.backgroundMode || projectedAppearance?.backgroundImage === null)) append({ id: `log.appearance.background.mode.${observed.backgroundMode}.applied` });
+      }
 
       if (appearance.themePresets.selected !== null && appearance.themePresets.selected !== projectedPreset) append({ id: "log.theme.preset.applied" });
       projectedPreset = appearance.themePresets.selected;

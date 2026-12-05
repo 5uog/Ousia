@@ -18,7 +18,7 @@ type TitleBarPalette = {
 
 function windowControlPalette({ appearance, resolvedTheme }: TitleBarAppearance): TitleBarPalette {
   const { background, lightSymbol, darkSymbol } = TITLE_BAR_COLORS;
-  const customBackground = activeThemeColors(appearance).background;
+  const customBackground = activeThemeColors(appearance, resolvedTheme).background;
   const light = customBackground === undefined ? resolvedTheme === "dark" : themeContrast(lightSymbol, customBackground) >= themeContrast(darkSymbol, customBackground);
 
   return { color: background, symbolColor: light ? lightSymbol : darkSymbol };

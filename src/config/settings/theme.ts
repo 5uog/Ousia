@@ -5,7 +5,7 @@
 
 import { isThemeBackground, isBackgroundMode } from "./theme-background";
 import type { ThemeBackground, BackgroundMode } from "./theme-background";
-import { isThemeVisuals } from "./theme-visuals";
+import { isThemeVisuals, THEME_PERCENT } from "./theme-visuals";
 import type { ThemeVisuals } from "./theme-visuals";
 import { EMPTY_THEME_COLORS, isThemeColors } from "./theme-colors";
 import type { ThemeColors } from "./theme-colors";
@@ -21,7 +21,8 @@ export type AppearanceProjection = Readonly<{
   colors: ThemeColors;
   visuals: ThemeVisuals;
   backgroundImage: ThemeBackground;
-  backgroundMode: BackgroundMode
+  backgroundMode: BackgroundMode;
+  highContrast: boolean
 }>;
 
 export function resolveTheme(appearance: Appearance, systemDark: boolean, now = new Date()): Theme {
@@ -32,9 +33,25 @@ export function resolveTheme(appearance: Appearance, systemDark: boolean, now = 
 }
 
 export function isAppearanceProjection(value: unknown): value is AppearanceProjection {
-  return exactRecord(value, ["revision", "language", "theme", "colors", "visuals", "backgroundImage", "backgroundMode"]) && isBackgroundMode(value.backgroundMode) && isThemeBackground(value.backgroundImage) && isThemeVisuals(value.visuals) && isThemeColors(value.colors) && isNonnegativeInteger(value.revision) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
+  return exactRecord(value, ["revision", "language", "theme", "colors", "visuals", "backgroundImage", "backgroundMode", "highContrast"]) && typeof value.highContrast === "boolean" && isBackgroundMode(value.backgroundMode) && isThemeBackground(value.backgroundImage) && isThemeVisuals(value.visuals) && isThemeColors(value.colors) && isNonnegativeInteger(value.revision) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
 }
 
-export function activeThemeColors(appearance: Appearance): ThemeColors {
+export const HIGH_CONTRAST_COLORS = Object.freeze({ dark: Object.freeze({ accent: "#ffff00", background: "#000000", panel: "#000000", sidebar: "#000000", "text-primary": "#ffffff", "text-secondary": "#ffffff", border: "#ffffff", "gain-positive": "#80ff80", "gain-negative": "#ff9ca8", "gain-neutral": "#ffffff", "badge-background": "#a00000", "badge-foreground": "#ffffff" }), light: Object.freeze({ accent: "#003399", background: "#ffffff", panel: "#ffffff", sidebar: "#ffffff", "text-primary": "#000000", "text-secondary": "#000000", border: "#000000", "gain-positive": "#005a20", "gain-negative": "#a00000", "gain-neutral": "#000000", "badge-background": "#a00000", "badge-foreground": "#ffffff" }) }) satisfies Readonly<Record<Theme, ThemeColors>>;
+
+export function effectiveThemeVisuals(appearance: Appearance): ThemeVisuals {
+  if (!appearance.highContrast) return appearance.visuals;
+
+  const { minimum } = THEME_PERCENT;
+  return { ...appearance.visuals, glassTransparency: minimum, glassBlur: minimum, shadowStrength: minimum };
+}
+
+export function effectiveThemeBackground(appearance: Appearance): ThemeBackground {
+  return appearance.highContrast ? null : appearance.backgroundImage;
+}
+
+export function activeThemeColors(appearance: Appearance, resolvedTheme: Theme): ThemeColors {
+  if (appearance.highContrast) return HIGH_CONTRAST_COLORS[resolvedTheme];
+
+
   return appearance.theme === "custom" ? appearance.customTheme.colors : EMPTY_THEME_COLORS;
 }

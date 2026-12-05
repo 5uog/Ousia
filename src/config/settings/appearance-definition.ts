@@ -52,6 +52,10 @@ export const APPEARANCE_SETTINGS = {
     location: { category: "theme", section: "management" },
     timing: "immediate"
   },
+  highContrast: {
+    location: { category: "theme", section: "accessibility" },
+    timing: "immediate"
+  },
   showTaskbar: {
     location: { category: "window", section: "display" },
     timing: "immediate"
