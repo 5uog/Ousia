@@ -26,7 +26,7 @@ export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<Des
   const { effective, stored } = application;
 
   if (effective !== null && (application.status !== "applied" || (isWindowSize(effective) && isWindowSize(stored) && (effective.width !== stored.width || effective.height !== stored.height)) || (!isWindowSize(effective) && effective !== stored))) {
-    const value = text(desktopValueMessage(effective));
+    const value = text(desktopValueMessage(effective, setting));
     details.push(text({
       id: "ui.setting.effective",
       params: { value }

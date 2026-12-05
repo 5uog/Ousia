@@ -7,6 +7,7 @@ import { DEFAULT_CLOSE_BEHAVIOR, DEFAULT_STARTUP_WINDOW_STATE, isCloseBehavior, 
 import type { CloseBehavior, StartupWindowState } from "./window-behavior";
 import { DEFAULT_DISPLAY, isDisplayPreference, DEFAULT_WINDOW_SIZE, isDefaultWindowSize } from "./window-geometry";
 import type { DisplayPreference, WindowSize } from "./window-geometry";
+import { WINDOW_OPACITY_PERCENT, isWindowOpacityPercent } from "../app/window";
 import { SETTING_KEYS } from "../storage/paths";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import type { ParameterlessMessageId } from "../shared/messages/types";
@@ -22,6 +23,7 @@ export interface DesktopValues {
   startupFocus: boolean;
   startupState: StartupWindowState;
   tray: boolean;
+  opacity: number;
   rememberPosition: boolean;
   rememberSize: boolean;
   defaultSize: WindowSize;
@@ -78,6 +80,7 @@ export const DESKTOP_SETTINGS: DesktopDefinitions = {
   startupFocus: definition(SETTING_KEYS.startupFocus, true, isBoolean, { category: "window", section: "display" }, "next-startup", "ui.desktop.startupFocus", "ui.desktop.startupFocus.help"),
   startupState: definition(SETTING_KEYS.startupState, DEFAULT_STARTUP_WINDOW_STATE, isStartupWindowState, { category: "window", section: "display" }, "next-startup", "ui.desktop.startupState", "ui.desktop.startupState.help"),
   tray: definition(SETTING_KEYS.tray, true, isBoolean, { category: "window", section: "display" }, "immediate", "ui.desktop.tray", "ui.desktop.tray.help"),
+  opacity: definition(SETTING_KEYS.opacity, WINDOW_OPACITY_PERCENT.maximum, isWindowOpacityPercent, { category: "window", section: "display" }, "immediate", "ui.desktop.opacity", "ui.desktop.opacity.help"),
 
   rememberPosition: definition(SETTING_KEYS.rememberPosition, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberPosition", "ui.desktop.rememberPosition.help"),
   rememberSize: definition(SETTING_KEYS.rememberSize, false, isBoolean, { category: "window", section: "geometry" }, "next-startup", "ui.desktop.rememberSize", "ui.desktop.rememberSize.help"),

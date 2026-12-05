@@ -6,6 +6,19 @@
 export const WINDOW = Object.freeze({ width: 1480, height: 960, minWidth: 1120, minHeight: 960, backgroundColor: "#0b0e11" });
 
 export const WINDOW_OPACITY = Object.freeze({ transparent: 0, opaque: 1 });
+export const WINDOW_OPACITY_PERCENT = Object.freeze({ minimum: 50, maximum: 100 });
+
+export function isWindowOpacityPercent(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= WINDOW_OPACITY_PERCENT.minimum && value <= WINDOW_OPACITY_PERCENT.maximum;
+}
+
+export function opacityFraction(percent: number) {
+  return percent / WINDOW_OPACITY_PERCENT.maximum;
+}
+
+export function opacityPercent(fraction: number) {
+  return Math.round(fraction * WINDOW_OPACITY_PERCENT.maximum);
+}
 
 export const SPLASH = Object.freeze({ size: 300, logoSize: 220, startupDeadline: 30000, fadeIn: 220, fadeOut: 260, mainFadeIn: 220, frameInterval: 16 });
 

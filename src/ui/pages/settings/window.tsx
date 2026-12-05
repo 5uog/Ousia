@@ -9,6 +9,7 @@ import { SettingTiming } from "../../components/setting-timing";
 import { DisplaySetting } from "../../components/display-setting";
 import { WindowSizeSetting } from "../../components/window-size-setting";
 import { CLOSE_BEHAVIORS, STARTUP_WINDOW_STATES } from "../../../config/settings/window-behavior";
+import { WINDOW_OPACITY_PERCENT } from "../../../config/app/window";
 import { DesktopSelect, DesktopSwitch } from "../../components/desktop-setting";
 import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
@@ -16,6 +17,12 @@ import type { SettingsProps } from "../../client/settings-types";
 
 export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change" | "displays"> & DesktopControlProps) {
   const { appearance, text, change, busy } = props;
+  const { minimum, maximum } = WINDOW_OPACITY_PERCENT;
+  const opacityChoices = Array.from({ length: maximum - minimum + 1 }, (_, index) => {
+    const value = minimum + index;
+    return { value, label: text({ id: "ui.desktop.opacity.percent", params: { percent: value } }) };
+  });
+
   return (<>
     <SettingsSection category="window" section="display" text={text}>
       <div className="settings-category-fields">
@@ -30,6 +37,7 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
           </button>
         </div>
         <DesktopSwitch {...props} setting="tray" />
+        <DesktopSelect {...props} setting="opacity" choices={opacityChoices} />
       </div>
     </SettingsSection>
     <SettingsSection category="window" section="geometry" text={text}>

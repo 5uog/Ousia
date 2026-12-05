@@ -18,7 +18,12 @@ function dimensionsMessage(value: WindowSize): Extract<DesktopValueReference, {
   };
 }
 
-export function desktopValueMessage(value: DesktopValue): DesktopValueReference {
+function percentageMessage(value: number): Extract<DesktopValueReference, { id: "ui.desktop.opacity.percent" }> {
+  return { id: "ui.desktop.opacity.percent", params: { percent: value } };
+}
+
+export function desktopValueMessage(value: DesktopValue, key?: DesktopSettingId): DesktopValueReference {
+  if (key === "opacity" && typeof value === "number") return percentageMessage(value);
   if (typeof value === "boolean") return { id: value ? "ui.enabled" : "ui.disabled" };
   if (isWindowSize(value)) return dimensionsMessage(value);
   if (isStartupWindowState(value)) return { id: `ui.desktop.startupState.${value}` };
@@ -40,7 +45,8 @@ export function presenceLogSubject(label: keyof typeof PRESENCE_LOG_SUBJECTS): D
   return { id: PRESENCE_LOG_SUBJECTS[label] };
 }
 
-export function desktopLogValue(value: DesktopValue): DesktopLogValueReference {
+export function desktopLogValue(value: DesktopValue, key?: DesktopSettingId): DesktopLogValueReference {
+  if (key === "opacity" && typeof value === "number") return percentageMessage(value);
   if (typeof value === "boolean") return { id: value ? "ui.log.value.enabled" : "ui.log.value.disabled" };
   if (isWindowSize(value)) return dimensionsMessage(value);
   if (typeof value === "number") return {

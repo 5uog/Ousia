@@ -110,6 +110,7 @@
   "ui.log.subject.startupFocus": "focus acquisition at startup",
   "ui.log.subject.startupState": "the startup window state",
   "ui.log.subject.tray": "system tray icon visibility",
+  "ui.log.subject.opacity": "window opacity",
   "ui.log.subject.rememberPosition": "window position memory",
   "ui.log.subject.rememberSize": "window size memory",
   "ui.log.subject.defaultSize": "the default window size",

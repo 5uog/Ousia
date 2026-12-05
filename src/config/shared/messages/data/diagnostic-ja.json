@@ -110,6 +110,7 @@
   "ui.log.subject.startupFocus": "起動時のフォーカス取得",
   "ui.log.subject.startupState": "起動時のウィンドウ状態",
   "ui.log.subject.tray": "システムトレイアイコンの表示",
+  "ui.log.subject.opacity": "ウィンドウの不透明度",
   "ui.log.subject.rememberPosition": "ウィンドウ位置の記憶",
   "ui.log.subject.rememberSize": "ウィンドウサイズの記憶",
   "ui.log.subject.defaultSize": "既定のウィンドウサイズ",

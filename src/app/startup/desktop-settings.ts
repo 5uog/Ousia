@@ -55,7 +55,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     }
 
     const setting = desktopLogSubject(key);
-    const value = desktopLogValue(record.value);
+    const value = desktopLogValue(record.value, key);
 
     if (sameDesktopValue(record.value, application.effective)) reportOperation({
       id: "log.desktop.applied",
@@ -63,7 +63,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     });
     else reportOperation({
       id: "log.desktop.adjusted",
-      params: { setting, stored: value, effective: desktopLogValue(application.effective) }
+      params: { setting, stored: value, effective: desktopLogValue(application.effective, key) }
     });
   }
 
@@ -201,7 +201,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
 
         reportOperation({
           id: "log.desktop.saved",
-          params: { setting: desktopLogSubject(key), value: desktopLogValue(record.value) }
+          params: { setting: desktopLogSubject(key), value: desktopLogValue(record.value, key) }
         });
 
         if (definition.timing === "immediate") await apply(key, record.value);

@@ -19,6 +19,9 @@ type DimensionParameters = {
 type DisplayIdentifierParameters = {
   identifier: number
 };
+type OpacityParameters = {
+  percent: number
+};
 export type DesktopValueReference = {
   id: Extract<MessageId, "ui.enabled" | "ui.disabled" | `ui.desktop.startupState.${string}` | `ui.desktop.closeBehavior.${string}` | "ui.desktop.display.primary" | "ui.desktop.display.previous">
 } | {
@@ -27,6 +30,9 @@ export type DesktopValueReference = {
 } | {
   id: "ui.desktop.display.identifier";
   params: DisplayIdentifierParameters
+} | {
+  id: "ui.desktop.opacity.percent";
+  params: OpacityParameters
 };
 export type DesktopLogValueReference = {
   id: Exclude<Extract<MessageId, `ui.log.value.${string}`>, "ui.log.value.display">
@@ -34,7 +40,7 @@ export type DesktopLogValueReference = {
   id: "ui.log.value.display";
   params: DisplayIdentifierParameters
 } | Extract<DesktopValueReference, {
-  id: "ui.desktop.dimensions"
+  id: "ui.desktop.dimensions" | "ui.desktop.opacity.percent"
 }>;
 
 type OperationLabelReference = {
@@ -67,6 +73,7 @@ type Parameters = {
   "ui.desktop.display.identifier": DisplayIdentifierParameters;
   "ui.log.value.display": DisplayIdentifierParameters;
   "ui.desktop.dimensions": DimensionParameters;
+  "ui.desktop.opacity.percent": OpacityParameters;
   "ui.setting.effective": {
     value: string
   };

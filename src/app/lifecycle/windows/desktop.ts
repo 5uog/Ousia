@@ -30,6 +30,7 @@ import { canPositionWindow } from "./platform";
 import { applyStartupWindowState } from "./startup-state";
 import type { createWindowGeometry } from "./geometry";
 import { createWindowTopmost } from "./topmost";
+import { createWindowOpacity } from "./opacity";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop-label";
@@ -46,6 +47,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let current: BrowserWindow | null = null;
   let topmostReady = false;
   const topmost = createWindowTopmost(() => topmostReady ? current : null);
+  let opacityReady = false;
+  const opacity = createWindowOpacity(() => opacityReady ? current : null, process.platform !== DESKTOP_PLATFORMS.linux);
   let quitting = false;
   let restartDevelopment = false;
   let opening = false;
@@ -233,6 +236,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     });
 
     topmostReady = false;
+    opacityReady = false;
     current = window;
     shownGeometry = geometryOptions;
     geometryObserved = false;
@@ -322,6 +326,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       if (current === window) {
         topmostReady = false;
+        opacityReady = false;
         current = null;
         application.setVisible(false);
         application.log({ id: "log.window.closed" });
@@ -368,6 +373,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!canReveal()) return;
 
       window.setOpacity(WINDOW_OPACITY.opaque);
+      opacityReady = true;
+      await desktopSettings.applyStored("opacity");
+      if (!canReveal()) return;
+
       await applyPresence(window, showTaskbar);
       if (!canReveal()) return;
 
@@ -443,6 +452,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   }, tray.visible);
   desktopSettings.connect("closeBehavior", (value) => value === "tray" && !tray.visible() ? "quit" : value, () => tray.visible() ? desktopSettings.get("closeBehavior") : "quit");
   desktopSettings.connect("alwaysOnTop", topmost.apply, topmost.read);
+  desktopSettings.connect("opacity", opacity.apply, opacity.read);
   desktopSettings.connect("defaultSize", (value) => current && !current.isDestroyed() ? geometry.resize(current, value) : null, () => {
     if (!current || current.isDestroyed()) return null;
 

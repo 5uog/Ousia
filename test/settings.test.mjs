@@ -370,6 +370,8 @@ test(messages.logText("test.settings.application-state"), async () => {
 const { createDesktopSettings } = load(join(root, "src/app/startup/desktop-settings.js"));
 const { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } = load(join(root, "src/config/settings/window-geometry.js"));
 const { WINDOW, TOPMOST_CONFIRMATION, SPLASH } = load(join(root, "src/config/app/window.js"));
+const { WINDOW_OPACITY_PERCENT, opacityFraction } = load(join(root, "src/config/app/window.js"));
+const { createWindowOpacity } = load(join(root, "src/app/lifecycle/windows/opacity.js"));
 const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/topmost.js"));
 const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js"));
 const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/login.js"));
@@ -382,8 +384,8 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, 11);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 11);
+    assert.equal(DESKTOP_SETTING_IDS.length, 12);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 12);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
@@ -1024,6 +1026,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
       startupFocus: [true, false],
       startupState: ["normal", "maximized", "minimized", "fullscreen"],
       tray: [true, false],
+      opacity: [WINDOW_OPACITY_PERCENT.minimum, WINDOW_OPACITY_PERCENT.maximum],
       rememberPosition: [true, false],
       rememberSize: [true, false],
       defaultSize: [size],
@@ -1045,7 +1048,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
         assert.equal(applied.message.id, "log.desktop.applied");
         for (const language of LANGUAGES) {
           const label = translate(language, desktopLogSubject(key));
-          const renderedValue = translate(language, desktopLogValue(value));
+          const renderedValue = translate(language, desktopLogValue(value, key));
           for (const entry of [saved, applied]) {
             const text = translate(language, entry.message);
             assert.ok(text.includes(label) && text.includes(renderedValue));
@@ -1585,4 +1588,59 @@ test(messages.logText("test.settings.topmost-retry"), async () => {
   const topmost = createWindowTopmost(() => fixture.window);
   assert.equal(await topmost.apply(true), true);
   assert.equal(fixture.attempts(), TOPMOST_CONFIRMATION.attempts);
+});
+
+test(messages.logText("test.settings.opacity"), async () => {
+  const database = openDatabase(MEMORY_DATABASE);
+  try {
+    const preferences = createDesktopSettings(createSettings(database));
+    const operations = [];
+    const failures = [];
+    preferences.setOperationReporter((message) => operations.push(message));
+    preferences.setFailureReporter((key, error) => failures.push({ key, error }));
+
+    const { minimum, maximum } = WINDOW_OPACITY_PERCENT;
+    let effective = opacityFraction(maximum);
+    let accept = true;
+    let available = true;
+    const window = {
+      isDestroyed: () => false,
+      getOpacity: () => effective,
+      setOpacity: (value) => { if (accept) effective = value; }
+    };
+    const opacity = createWindowOpacity(() => available ? window : null, true);
+    preferences.connect("opacity", opacity.apply, opacity.read);
+
+    const applied = await preferences.update({ key: "opacity", expectedRevision: INITIAL_SETTING_REVISION, value: minimum });
+    assert.equal(applied.application.status, "applied");
+    assert.equal(applied.application.effective, minimum);
+    assert.equal(effective, opacityFraction(minimum));
+    assert.deepEqual(operations.map(({ id }) => id), ["log.desktop.saved", "log.desktop.applied"]);
+    assert.equal(createDesktopSettings(createSettings(database)).get("opacity"), minimum);
+    await preferences.applyStored("opacity");
+    assert.equal(operations.length, 2);
+
+    accept = false;
+    const rejected = await preferences.update({ key: "opacity", expectedRevision: applied.record.revision, value: maximum });
+    assert.equal(rejected.application.status, "failed");
+    assert.equal(rejected.application.effective, minimum);
+    assert.deepEqual(failures, [{ key: "opacity", error: "error.desktop.apply" }]);
+
+    available = false;
+    const pending = await preferences.update({ key: "opacity", expectedRevision: rejected.record.revision, value: minimum });
+    assert.equal(pending.application.status, "pending");
+    available = true;
+    accept = true;
+    await preferences.applyStored("opacity");
+    assert.equal(preferences.snapshot().opacity.application.effective, minimum);
+
+    const unsupported = createWindowOpacity(() => window, false);
+    assert.throws(() => unsupported.apply(minimum), errorId("error.desktop.unsupported"));
+    assert.equal(DESKTOP_SETTINGS.opacity.validate(minimum - 1), false);
+    assert.equal(DESKTOP_SETTINGS.opacity.validate(maximum + 1), false);
+    assert.equal(DESKTOP_SETTINGS.opacity.validate(Number.NaN), false);
+    for (const message of operations) assertNaturalLog(message);
+  } finally {
+    database.close();
+  }
 });
