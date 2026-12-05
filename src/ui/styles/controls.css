@@ -3,48 +3,79 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+:root {
+  --settings-form-gap: 14px;
+  --settings-section-blur: blur(26px) saturate(120%);
+  --settings-title-spacing: 16px;
+
+  --checkbox-size: 16px;
+  --checkbox-radius: 5px;
+  --checkbox-check-width: 7px;
+  --checkbox-check-height: 4px;
+  --checkbox-check-stroke: 2px;
+  --checkbox-check-offset: -1px;
+
+  --select-end-padding: 30px;
+  --select-arrow-size: 5px;
+  --select-arrow-near: 12px;
+  --select-arrow-far: 17px;
+  --switch-transition: 150ms;
+  --quiet-button-padding: 14px;
+
+  --icon-undo-hover-opacity: 0.7;
+  --icon-controls-medium-field-gap: 5px;
+  --icon-controls-narrow-gap: 6px;
+  --icon-controls-narrow-field-gap: 4px;
+  --icon-choice-gap: 7px;
+  --icon-choice-font-size: 11px;
+  --icon-detail-font-size: 10px;
+  --icon-file-name-font-size: 11px;
+  --icon-empty-padding: 20px;
+  --icon-empty-focus-offset: -3px;
+}
+
 .settings-form {
   display: grid;
-  gap: 14px;
+  gap: var(--settings-form-gap);
 }
 
 .settings-section {
-  padding: 20px;
+  padding: var(--panel-padding);
   min-width: 0;
-  border: 1px solid var(--settings-glass-edge);
+  border: var(--surface-border-width) solid var(--settings-glass-edge);
   border-radius: var(--settings-glass-radius);
   background: var(--mono-settings-glass);
-  backdrop-filter: blur(26px) saturate(120%);
+  backdrop-filter: var(--settings-section-blur);
   box-shadow: var(--settings-glass-reflection);
 }
 
 .settings-section-title {
-  margin-bottom: 16px;
+  margin-bottom: var(--settings-title-spacing);
 }
 
 input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
   margin: 0;
   accent-color: var(--gray-a0);
   appearance: none;
   display: inline-grid;
   place-items: center;
-  flex: 0 0 16px;
+  flex: 0 0 var(--checkbox-size);
 
-  border: 1px solid var(--mono-checkbox-edge);
-  border-radius: 5px;
+  border: var(--surface-border-width) solid var(--mono-checkbox-edge);
+  border-radius: var(--checkbox-radius);
   background: var(--mono-checkbox-surface);
   box-shadow: var(--mono-field-inset);
   cursor: pointer;
 }
 
 input[type="checkbox"]::before {
-  width: 7px;
-  height: 4px;
-  border-left: 2px solid var(--mono-checkbox-mark);
-  border-bottom: 2px solid var(--mono-checkbox-mark);
-  transform: translateY(-1px) rotate(-45deg);
+  width: var(--checkbox-check-width);
+  height: var(--checkbox-check-height);
+  border-left: var(--checkbox-check-stroke) solid var(--mono-checkbox-mark);
+  border-bottom: var(--checkbox-check-stroke) solid var(--mono-checkbox-mark);
+  transform: translateY(var(--checkbox-check-offset)) rotate(-45deg);
   visibility: hidden;
   content: "";
 }
@@ -67,7 +98,7 @@ input[type="checkbox"]:indeterminate::before {
 }
 
 input[type="checkbox"]:disabled {
-  opacity: 0.45;
+  opacity: var(--disabled-control-opacity);
   cursor: default;
 }
 
@@ -137,7 +168,7 @@ input[type="checkbox"]:disabled {
   overflow-wrap: anywhere;
   display: grid;
   align-content: start;
-  gap: 7px;
+  gap: var(--field-label-gap);
 }
 
 .field-action-row {
@@ -167,31 +198,31 @@ input[type="checkbox"]:disabled {
 .field > span:first-child,
 .field > label:first-child {
   color: var(--gray-c0);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--field-label-font-size);
+  font-weight: var(--field-label-font-weight);
 }
 
 select {
   width: 100%;
   height: var(--control-height);
 
-  border: 1px solid var(--field-edge);
+  border: var(--surface-border-width) solid var(--field-edge);
   border-radius: var(--field-radius);
   background: var(--mono-field-glass);
   color: var(--mono-light-label);
-  padding: 0 10px;
+  padding: 0 var(--field-inline-padding);
   box-shadow: var(--mono-field-inset);
   appearance: none;
   color-scheme: inherit;
   cursor: pointer;
-  padding-inline-end: 30px;
+  padding-inline-end: var(--select-end-padding);
 
   background-image: linear-gradient(45deg, transparent 40%, currentcolor 40% 60%, transparent 60%), linear-gradient(135deg, transparent 40%, currentcolor 40% 60%, transparent 60%);
   background-position:
-    right 17px center,
-    right 12px center;
+    right var(--select-arrow-far) center,
+    right var(--select-arrow-near) center;
   background-repeat: no-repeat;
-  background-size: 5px 5px;
+  background-size: var(--select-arrow-size) var(--select-arrow-size);
 }
 
 select:hover:not(:disabled) {
@@ -228,7 +259,7 @@ select:disabled {
   select {
     appearance: auto;
     background-image: none;
-    padding-inline-end: 10px;
+    padding-inline-end: var(--field-inline-padding);
   }
 }
 
@@ -238,8 +269,8 @@ select:disabled {
   gap: var(--settings-action-gap);
   min-height: var(--control-height);
   min-width: 0;
-  padding: 0 10px;
-  border: 1px solid var(--field-edge);
+  padding: 0 var(--field-inline-padding);
+  border: var(--surface-border-width) solid var(--field-edge);
   border-radius: var(--field-radius);
   background: var(--mono-field-glass);
   color: var(--mono-light-label);
@@ -253,8 +284,8 @@ select:disabled {
   justify-content: space-between;
   min-height: var(--control-height);
   width: 100%;
-  padding: 0 10px;
-  border: 1px solid var(--field-edge);
+  padding: 0 var(--field-inline-padding);
+  border: var(--surface-border-width) solid var(--field-edge);
   border-radius: var(--field-radius);
   background: var(--mono-field-glass);
   color: var(--mono-light-label);
@@ -275,7 +306,7 @@ select:disabled {
   position: relative;
   flex: 0 0 var(--switch-track-width);
   height: var(--switch-track-height);
-  border: 1px solid var(--mono-checkbox-edge);
+  border: var(--surface-border-width) solid var(--mono-checkbox-edge);
   border-radius: var(--switch-track-height);
   background: var(--mono-checkbox-surface);
   box-shadow: var(--mono-field-inset);
@@ -290,7 +321,7 @@ select:disabled {
   border-radius: 50%;
   background: var(--mono-muted);
   box-shadow: var(--switch-thumb-shadow);
-  transition: transform 150ms ease;
+  transition: transform var(--switch-transition) ease;
   content: "";
 }
 
@@ -301,7 +332,7 @@ select:disabled {
 
 .setting-switch[aria-checked="true"] .setting-switch-track::before {
   background: var(--mono-checkbox-mark);
-  transform: translateX(calc(var(--switch-track-width) - var(--switch-thumb-size) - 2 * var(--switch-thumb-inset) - 2px));
+  transform: translateX(calc(var(--switch-track-width) - var(--switch-thumb-size) - 2 * var(--switch-thumb-inset) - 2 * var(--surface-border-width)));
 }
 
 .settings-actions {
@@ -312,14 +343,14 @@ select:disabled {
 
 .quiet-button {
   min-height: var(--control-height);
-  border: 1px solid var(--control-edge);
+  border: var(--surface-border-width) solid var(--control-edge);
   background: var(--control-raised);
   box-shadow: var(--control-raised-shadow);
   color: var(--gray-b3);
   cursor: pointer;
   border-radius: var(--control-radius);
   min-width: var(--quiet-button-width);
-  padding: 0 14px;
+  padding: 0 var(--quiet-button-padding);
 }
 
 .quiet-button:hover:not(:disabled) {
@@ -358,9 +389,9 @@ select:disabled {
 .application-icon-choice {
   min-width: 0;
   display: grid;
-  gap: 7px;
+  gap: var(--icon-choice-gap);
   padding: var(--application-icon-choice-padding);
-  border: 1px solid var(--control-edge);
+  border: var(--surface-border-width) solid var(--control-edge);
   border-radius: var(--control-radius);
   background: var(--control-raised);
   box-shadow: var(--control-raised-shadow);
@@ -392,7 +423,7 @@ select:disabled {
 .application-icon-choice strong {
   min-width: 0;
   overflow: hidden;
-  font-size: 11px;
+  font-size: var(--icon-choice-font-size);
   font-weight: 600;
   line-height: var(--application-icon-choice-label-height);
   text-overflow: ellipsis;
@@ -405,15 +436,15 @@ select:disabled {
 
 .application-icon-pick {
   position: absolute;
-  inset-inline-end: calc(var(--application-icon-choice-padding) + 1px);
-  inset-block-end: calc(var(--application-icon-choice-padding) + 1px);
+  inset-inline-end: calc(var(--application-icon-choice-padding) + var(--surface-border-width));
+  inset-block-end: calc(var(--application-icon-choice-padding) + var(--surface-border-width));
   width: var(--application-icon-pick-width);
   min-width: 0;
   min-height: var(--application-icon-choice-label-height);
   height: var(--application-icon-choice-label-height);
   padding: 0;
   border-radius: var(--field-radius);
-  font-size: 10px;
+  font-size: var(--icon-detail-font-size);
   line-height: 1;
 }
 
@@ -423,12 +454,12 @@ select:disabled {
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid var(--field-edge);
+  border: var(--surface-border-width) solid var(--field-edge);
   border-radius: var(--field-radius);
   background: var(--mono-field-glass);
   box-shadow: var(--mono-field-inset);
   color: var(--mono-muted);
-  font-size: 10px;
+  font-size: var(--icon-detail-font-size);
   text-align: center;
 }
 
@@ -455,7 +486,7 @@ select:disabled {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--field-edge);
+  border: var(--surface-border-width) solid var(--field-edge);
   border-radius: var(--application-icon-crop-radius);
   background:
     linear-gradient(45deg, var(--mono-control-selected) 25%, transparent 25%) 0 0 / var(--application-icon-checker-size) var(--application-icon-checker-size),
@@ -471,7 +502,7 @@ select:disabled {
   max-width: calc(100% - 2 * var(--application-icon-crop-hint-inset));
   padding: var(--application-icon-crop-hint-padding);
 
-  border: 1px solid var(--popup-edge);
+  border: var(--surface-border-width) solid var(--popup-edge);
   border-radius: var(--application-icon-crop-hint-radius);
   background: var(--application-icon-crop-hint-background);
   color: var(--mono-text);
@@ -506,15 +537,15 @@ select:disabled {
   inset: 0;
   width: 100%;
   border: 0;
-  padding: 20px;
+  padding: var(--icon-empty-padding);
   background: transparent;
   color: var(--mono-muted);
-  font-size: 11px;
+  font-size: var(--icon-file-name-font-size);
   cursor: pointer;
 }
 
 .application-icon-crop-empty:focus-visible {
-  outline-offset: -3px;
+  outline-offset: var(--icon-empty-focus-offset);
 }
 
 .application-icon-crop-empty:disabled {
@@ -546,7 +577,7 @@ select:disabled {
   min-width: 0;
   min-height: var(--application-icon-choice-label-height);
   padding: 0 var(--application-icon-pick-gap);
-  font-size: 10px;
+  font-size: var(--icon-detail-font-size);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -558,7 +589,7 @@ select:disabled {
   min-width: 0;
   overflow: hidden;
   color: var(--mono-muted);
-  font-size: 11px;
+  font-size: var(--icon-file-name-font-size);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -568,8 +599,8 @@ select:disabled {
   width: 100%;
   min-width: 0;
   height: var(--control-height);
-  padding: 0 10px;
-  border: 1px solid var(--field-edge);
+  padding: 0 var(--field-inline-padding);
+  border: var(--surface-border-width) solid var(--field-edge);
   border-radius: var(--field-radius);
   background: var(--mono-field-glass);
   color: var(--mono-light-label);
@@ -604,7 +635,7 @@ select:disabled {
 }
 
 .application-icon-undo:hover:not(:disabled) img {
-  opacity: 0.7;
+  opacity: var(--icon-undo-hover-opacity);
 }
 
 .application-icon-undo:disabled {
@@ -641,17 +672,17 @@ select:disabled {
   }
 
   .application-icon-controls > .field {
-    gap: 5px;
+    gap: var(--icon-controls-medium-field-gap);
   }
 }
 
 @container application-icon (max-width: 720px) {
   .application-icon-controls {
-    gap: 6px;
+    gap: var(--icon-controls-narrow-gap);
   }
 
   .application-icon-controls > .field {
-    gap: 4px;
+    gap: var(--icon-controls-narrow-field-gap);
   }
 }
 
@@ -745,8 +776,8 @@ select:disabled {
 }
 
 .contextual-help-trigger:focus-visible {
-  outline: 1px solid var(--mono-accent);
-  outline-offset: 2px;
+  outline: var(--compact-focus-outline-width) solid var(--mono-accent);
+  outline-offset: var(--focus-outline-offset);
 }
 
 .contextual-help-icon {
@@ -764,14 +795,14 @@ select:disabled {
 .contextual-help-tooltip {
   position: fixed;
   width: max-content;
-  padding: 7px 9px;
+  padding: var(--popup-content-padding);
 
-  border: 1px solid var(--popup-edge);
+  border: var(--surface-border-width) solid var(--popup-edge);
   border-radius: var(--help-popup-radius);
   background: var(--mono-popup-glass);
   color: var(--mono-light-label);
   box-shadow: var(--popup-shadow);
-  font-size: 11px;
+  font-size: var(--popup-content-font-size);
   line-height: 1.45;
   text-align: left;
   overflow-wrap: anywhere;

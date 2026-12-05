@@ -4,6 +4,19 @@
  */
 
 :root {
+  --panel-padding: 20px;
+  --surface-border-width: 1px;
+  --field-inline-padding: 10px;
+  --field-label-gap: 7px;
+  --field-label-font-size: 11px;
+  --field-label-font-weight: 600;
+  --popup-content-padding: 7px 9px;
+  --popup-content-font-size: 11px;
+  --focus-outline-offset: 2px;
+  --focus-outline-width: 2px;
+  --compact-focus-outline-width: 1px;
+  --disabled-control-opacity: 0.45;
+
   --glass-wallpaper: radial-gradient(ellipse at 8% 10%, rgb(77 77 77 / 82%), transparent 55%), radial-gradient(ellipse at 95% 24%, rgb(58 58 58 / 76%), transparent 54%), radial-gradient(ellipse at 76% 100%, rgb(88 88 88 / 68%), transparent 60%), #111111;
 
   --yellow: #f2c14e;
