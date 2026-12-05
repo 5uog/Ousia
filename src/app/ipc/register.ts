@@ -94,9 +94,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         else if (label) application.log({
           id: "log.settings.operation.failed",
           params: {
-          operation: { id: label },
-          reason: { id: message.id }
-        }
+            operation: { id: label },
+            reason
+          }
         }, "error", undefined, "ipc");
         else application.log(message, "error", diagnosticOf(error), "ipc");
 
