@@ -1610,7 +1610,9 @@ test(messages.logText("test.settings.opacity"), async () => {
     const window = {
       isDestroyed: () => false,
       getOpacity: () => effective,
-      setOpacity: (value) => { if (accept) effective = value; }
+      setOpacity: (value) => {
+        if (accept) effective = value;
+      }
     };
     const opacity = createWindowOpacity(() => available ? window : null, true);
     preferences.connect("opacity", opacity.apply, opacity.read);
@@ -1628,7 +1630,9 @@ test(messages.logText("test.settings.opacity"), async () => {
     const rejected = await preferences.update({ key: "opacity", expectedRevision: applied.record.revision, value: maximum });
     assert.equal(rejected.application.status, "failed");
     assert.equal(rejected.application.effective, minimum);
-    assert.deepEqual(failures, [{ key: "opacity", error: "error.desktop.apply" }]);
+    assert.deepEqual(failures, [
+      { key: "opacity", error: "error.desktop.apply" }
+    ]);
 
     available = false;
     const pending = await preferences.update({ key: "opacity", expectedRevision: rejected.record.revision, value: minimum });

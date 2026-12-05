@@ -20,7 +20,11 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
   const { minimum, maximum } = WINDOW_OPACITY_PERCENT;
   const opacityChoices = Array.from({ length: maximum - minimum + 1 }, (_, index) => {
     const value = minimum + index;
-    return { value, label: text({ id: "ui.desktop.opacity.percent", params: { percent: value } }) };
+    const label = text({
+      id: "ui.desktop.opacity.percent",
+      params: { percent: value }
+    });
+    return { value, label };
   });
 
   return (<>

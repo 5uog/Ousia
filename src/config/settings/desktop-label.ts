@@ -19,8 +19,13 @@ function dimensionsMessage(value: WindowSize): Extract<DesktopValueReference, {
   };
 }
 
-function percentageMessage(value: number): Extract<DesktopValueReference, { id: "ui.desktop.opacity.percent" }> {
-  return { id: "ui.desktop.opacity.percent", params: { percent: value } };
+function percentageMessage(value: number): Extract<DesktopValueReference, {
+  id: "ui.desktop.opacity.percent"
+}> {
+  return {
+    id: "ui.desktop.opacity.percent",
+    params: { percent: value }
+  };
 }
 
 export function desktopValueMessage(value: DesktopValue, key?: DesktopSettingId): DesktopValueReference {
