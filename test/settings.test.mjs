@@ -1199,22 +1199,29 @@ test(messages.logText("test.settings.topmost-hidden"), async () => {
     const topmost = createWindowTopmost(() => fixture.window);
     const preferences = createDesktopSettings(createSettings(database));
     const failures = [];
+    const operations = [];
     preferences.setFailureReporter((key, error) => failures.push({ key, error }));
+    preferences.setOperationReporter((message) => operations.push(message));
     preferences.connect("alwaysOnTop", topmost.apply, topmost.read);
     fixture.setVisible(false);
     const result = await preferences.update({ key: "alwaysOnTop", expectedRevision: INITIAL_SETTING_REVISION, value: true });
     assert.equal(result.application.status, "pending");
     assert.equal(fixture.attempts(), 0);
+    assert.deepEqual(operations.map(({ id }) => id), ["log.desktop.saved"]);
+
     fixture.setVisible(true);
     fixture.setMinimized(true);
     await preferences.applyStored("alwaysOnTop");
     assert.equal(preferences.snapshot().alwaysOnTop.application.status, "pending");
     assert.equal(fixture.attempts(), 0);
+    assert.deepEqual(operations.map(({ id }) => id), ["log.desktop.saved"]);
+
     fixture.setMinimized(false);
     await preferences.applyStored("alwaysOnTop");
     assert.equal(preferences.snapshot().alwaysOnTop.application.effective, true);
     assert.equal(preferences.snapshot().alwaysOnTop.application.status, "applied");
     assert.deepEqual(failures, []);
+    assert.deepEqual(operations.map(({ id }) => id), ["log.desktop.saved", "log.desktop.applied"]);
   } finally {
     database.close();
   }

@@ -59,7 +59,6 @@ type Parameters = {
     stored: DesktopLogValueReference;
     effective: DesktopLogValueReference
   };
-  "log.desktop.deferred": DesktopSavedParameters;
   "log.desktop.failed": {
     setting: DesktopLabelReference;
     reason: ErrorReference

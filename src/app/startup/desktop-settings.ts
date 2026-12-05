@@ -46,14 +46,12 @@ export function createDesktopSettings(settings: Storage["settings"]) {
 
     reported.set(key, { revision: record.revision, application });
 
+    if (application.status === "pending") return;
+
     const setting = desktopLogSubject(key);
     const value = desktopLogValue(record.value);
 
     if (application.status === "failed") reportFailure(key, application.error.id);
-    else if (application.status === "pending") reportOperation({
-      id: "log.desktop.deferred",
-      params: { setting, value }
-    });
     else if (sameDesktopValue(record.value, application.effective)) reportOperation({
       id: "log.desktop.applied",
       params: { setting, value }
