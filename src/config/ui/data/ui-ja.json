@@ -274,7 +274,6 @@
   "ui.theme.schedule.invalid": "異なる二つのローカル時刻を指定してください。",
   "ui.theme.custom": "カスタムテーマ",
   "ui.theme.custom.base": "カスタムテーマの基底",
-  "ui.theme.custom.preview": "未保存のカスタムテーマをプレビューしています。",
   "ui.theme.color.accent": "アクセントカラー",
   "ui.theme.color.inherit": "基底の配色に戻す",
   "ui.theme.custom.colors.help": "カスタムテーマの選択時に設定した配色が適用されます。編集中は確定または取消までカスタムテーマをプレビューします。",

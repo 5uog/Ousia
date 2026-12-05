@@ -65,7 +65,7 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
             </select>
           </div>
           <div className="field">
-            <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.customTheme}>{text({ id: "ui.theme.custom.base" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.customTheme.timing} text={text} description={{ id: "ui.theme.custom.colors.help" }} /></span>
+            <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.customTheme}>{text({ id: "ui.theme.custom.base" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.customTheme.timing} text={text} /></span>
             <select id={UI_TARGETS.customTheme} value={draft.base} disabled={busy} onChange={(event) => {
               const base = THEMES.find((theme) => theme === event.currentTarget.value);
               if (base) setDraft({ ...draft, base });
@@ -77,13 +77,12 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
         <ThemeScheduleFields key={`${appearance.themeSchedule.light}-${appearance.themeSchedule.dark}`} appearance={appearance} text={text} change={change} busy={busy} />
       </div>
     </SettingsSection>
-    <SettingsSection category="theme" section="colors" text={text}>
+    <SettingsSection category="theme" section="colors" text={text} titleAction={<SettingTiming timing={APPEARANCE_SETTINGS.customTheme.timing} text={text} description={{ id: "ui.theme.custom.colors.help" }} />}>
       <form className="settings-category-fields" onSubmit={(event) => {
         event.preventDefault();
 
         if (!busy && dirty) change({ ...appearance, customTheme: draft });
       }}>
-        <p>{text({ id: "ui.theme.custom.colors.help" })}</p>
         {THEME_COLOR_ROLES.map((role) => {
           const value = draft.colors[role] ?? (role.startsWith("gain-") ? draft.colors["text-primary"] : undefined) ?? themeDefaults[draft.base][role];
           const target = themeColorTarget(role);
@@ -103,8 +102,7 @@ function ThemeFields({ appearance, previewTheme, themeDefaults, text, change, bu
           {lowTextContrast && <p role="status">{text({ id: "ui.theme.sample.low_text" })}</p>}
           {lowFocusContrast && <p role="status">{text({ id: "ui.theme.sample.low_focus" })}</p>}
         </div>
-        {dirty && <p role="status">{text({ id: "ui.theme.custom.preview" })}</p>}
-        <div className="settings-actions">
+        <div className="settings-paired-actions">
           <button type="submit" className="quiet-button" disabled={busy || !dirty}>{text({ id: "ui.desktop.apply" })}</button>
           <button type="button" className="quiet-button" disabled={busy || !dirty} onClick={cancel}>{text({ id: "ui.cancel" })}</button>
         </div>
