@@ -62,7 +62,6 @@ async function bootstrap() {
     startupRevealRequested = true;
   };
   app.on("second-instance", requestStartupReveal);
-  app.on("activate", requestStartupReveal);
   app.on("window-all-closed", () => {});
   app.on("child-process-gone", (_event, details) => {
     if (details.type !== "GPU" || details.reason === "clean-exit") return;
@@ -120,7 +119,6 @@ async function bootstrap() {
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id) => currentApplication.log({ id }, "error", undefined, "native"));
     application.log({ id: "log.started" });
     app.removeListener("second-instance", requestStartupReveal);
-    app.removeListener("activate", requestStartupReveal);
     await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, startupRevealRequested);
     jobs.start();
   } finally {

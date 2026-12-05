@@ -19,22 +19,45 @@ export function applyStartupWindowState(window: BrowserWindow, state: StartupWin
   if (windowState(window) === state) return Promise.resolve(state);
 
   return new Promise((resolve) => {
-    const event = state === "fullscreen" ? "enter-full-screen" : state === "maximized" ? "maximize" : state === "minimized" ? "minimize" : "restore";
+    let settled = false;
     const finish = () => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
-      window.removeListener(event, finish);
+      window.removeListener("enter-full-screen", finish);
+      window.removeListener("maximize", finish);
+      window.removeListener("minimize", finish);
+      window.removeListener("restore", finish);
+      window.removeListener("leave-full-screen", finish);
+      window.removeListener("unmaximize", finish);
       window.removeListener("closed", finish);
       resolve(window.isDestroyed() ? null : windowState(window));
     };
     const timer = setTimeout(finish, STARTUP_DEADLINE);
-    window.once(event, finish);
     window.once("closed", finish);
     try {
-      if (state === "fullscreen") window.setFullScreen(true);
-      else if (state === "maximized") window.maximize();
-      else if (state === "minimized") window.minimize();
-      else window.restore();
-      if (windowState(window) === state) finish();
+      if (state === "fullscreen") {
+        window.once("enter-full-screen", finish);
+        window.setFullScreen(true);
+      } else if (state === "maximized") {
+        window.once("maximize", finish);
+        window.maximize();
+      } else if (state === "minimized") {
+        window.once("minimize", finish);
+        window.minimize();
+      } else {
+        if (window.isFullScreen()) {
+          window.once("leave-full-screen", finish);
+          window.setFullScreen(false);
+        } else if (window.isMaximized()) {
+          window.once("unmaximize", finish);
+          window.unmaximize();
+        } else {
+          window.once("restore", finish);
+          window.restore();
+        }
+      }
+      if (state !== "fullscreen" && !window.isDestroyed() && windowState(window) === state) finish();
     } catch {
       finish();
     }

@@ -26,6 +26,7 @@ import { defaultApplicationIcon } from "../../icons/native-image";
 import { protectWindow } from "./security";
 import { delay, fade } from "./animation";
 import { setDesktopIcon, setDockVisibility, setWindowPresence } from "./presence";
+import { canPositionWindow } from "./platform";
 import { applyStartupWindowState } from "./startup-state";
 import { createWindowGeometry } from "./geometry";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
@@ -44,12 +45,16 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let restartDevelopment = false;
   let opening = false;
   let initialOpening = true;
+  let desktopReadyToOpen = false;
   let revealRequested = startupRevealRequested;
   let startupStatePending = true;
   let shownGeometry: ReturnType<typeof geometry.initialOptions> | null = null;
   let geometryObserved = false;
+  const startupPreferences = desktopSettings.snapshot();
+  const backgroundPreference = desktopSettings.get("background");
   const startupState = desktopSettings.get("startupState");
   const startupFocusPreference = desktopSettings.get("startupFocus");
+  const positionAvailable = canPositionWindow();
   let startupSplash = initialSplash;
   const login = createLoginRegistration();
   const geometry = createWindowGeometry(storage.settings, desktopSettings);
@@ -76,15 +81,19 @@ export async function startDesktop(application: Application, onFailure: (error: 
     startupStatePending = false;
     const requested = explicit && startupState === "minimized" ? "normal" : startupState;
     const actual = await applyStartupWindowState(window, requested);
-    desktopSettings.recordEffective("startupState", actual, actual === startupState ? undefined : "error.desktop.apply");
+    desktopSettings.recordEffective("startupState", actual, actual === startupState ? undefined : "error.desktop.apply", startupPreferences.startupState.record.revision);
     application.desktopChanged();
   }
 
   async function reveal(explicit: boolean) {
     if (quitting) return;
+    if (!desktopReadyToOpen) {
+      revealRequested ||= explicit;
+      return;
+    }
     if (opening) {
       revealRequested ||= explicit;
-      if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.showInactive();
+      if (startupSplash && !startupSplash.window.isDestroyed() && positionAvailable) startupSplash.window.showInactive();
       return;
     }
 
@@ -111,12 +120,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     try {
       const { appearance, applicationIcon } = application.snapshot();
-      if (appearance.showSplash && !startupSplash && !(initialOpening && desktopSettings.get("background") && tray.visible() && !explicit && !revealRequested)) {
+      if (appearance.showSplash && !startupSplash && !(initialOpening && backgroundPreference && tray.visible() && !explicit && !revealRequested)) {
         const animation = appearance.playSplashGif && applicationIcon.selection === "custom" ? application.iconPreview()?.animation ?? null : null;
         startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, animation);
       }
       if (quitting) return;
-      const background = initialOpening && desktopSettings.get("background") && tray.visible() && !explicit && !revealRequested;
+      const background = initialOpening && backgroundPreference && tray.visible() && !explicit && !revealRequested;
       await openWindow(startupSplash, explicit || !initialOpening, background);
       initialOpening = false;
     } catch (error) {
@@ -125,6 +134,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.destroy();
       startupSplash = undefined;
       opening = false;
+      if (revealRequested && !quitting) {
+        revealRequested = false;
+        await reveal(true);
+      }
     }
   }
 
@@ -230,7 +243,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
         await Promise.all([window.loadFile(html), painted, rendererReady.promise]);
         if (!canReveal()) return;
 
-        if (!background) {
+        if (!background && positionAvailable) {
           window.showInactive();
           await delay(COMPOSITOR_SETTLE);
         }
@@ -240,7 +253,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!canReveal()) return;
 
       initialized = true;
-      await Promise.all([...(background ? [] : [fade(window, 0, 1, SPLASH.mainFadeIn)]), ...(splash ? [fade(splash.window, 1, 0, SPLASH.fadeOut)] : [])]);
+      await Promise.all([...(background || !positionAvailable ? [] : [fade(window, 0, 1, SPLASH.mainFadeIn)]), ...(splash ? [fade(splash.window, 1, 0, SPLASH.fadeOut)] : [])]);
       if (!canReveal()) return;
 
       window.setOpacity(1);
@@ -250,7 +263,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (background && !revealRequested) {
         ready = true;
         // Geometry and activation cannot be verified before the first visible presentation.
-        desktopSettings.recordEffective("background", true);
+        desktopSettings.recordEffective("background", true, undefined, startupPreferences.background.record.revision);
         application.desktopChanged();
         updateVisibility();
         application.log({ id: "log.window.ready" });
@@ -259,17 +272,18 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       const startupFocus = startupFocusPreference;
       const explicitlyRevealed = explicit || revealRequested;
-      const focus = explicitlyRevealed || startupFocus;
+      const focus = explicitlyRevealed || (startupFocus && startupState !== "minimized");
       revealRequested = false;
       if (focus) {
         window.show();
         window.focus();
-      } else window.showInactive();
+      } else if (positionAvailable) window.showInactive();
+      else window.show();
 
       await delay(COMPOSITOR_SETTLE);
       if (!canReveal()) return;
-      if (!explicit) desktopSettings.recordEffective("background", false, desktopSettings.get("background") && !tray.visible() ? "error.desktop.recovery" : undefined);
-      if (!explicit) desktopSettings.recordEffective("startupFocus", window.isFocused(), window.isFocused() === startupFocus ? undefined : "error.desktop.apply");
+      if (!explicit) desktopSettings.recordEffective("background", false, backgroundPreference && !tray.visible() ? "error.desktop.recovery" : undefined, startupPreferences.background.record.revision);
+      if (!explicit && startupState !== "minimized") desktopSettings.recordEffective("startupFocus", window.isFocused(), window.isFocused() === startupFocus ? undefined : "error.desktop.apply", startupPreferences.startupFocus.record.revision);
       ready = true;
       geometry.applied(window, geometryOptions);
       geometryObserved = true;
@@ -288,6 +302,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const revealWindow = () => {
     void reveal(true).catch(onFailure);
   };
+  app.on("second-instance", revealWindow);
   const tray = createTrayController(icon, application, revealWindow, quit);
   desktopSettings.setGuard(({ key, value }) => {
     if (key === "login" && !login.available()) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
@@ -341,8 +356,6 @@ export async function startDesktop(application: Application, onFailure: (error: 
   screen.on("display-removed", updateDisplays);
   screen.on("display-metrics-changed", updateDisplays);
   app.on("before-quit", beforeQuit);
-  app.on("activate", revealWindow);
-  app.on("second-instance", revealWindow);
 
   app.once("will-quit", (event) => {
     if (restartDevelopment) event.preventDefault();
@@ -357,5 +370,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (current && !current.isDestroyed()) current.destroy();
     if (restartDevelopment) setImmediate(() => app.exit(DEVELOPMENT_RESTART.exitCode));
   });
+  desktopReadyToOpen = true;
   await reveal(false);
+  if (!quitting) app.on("activate", revealWindow);
 }

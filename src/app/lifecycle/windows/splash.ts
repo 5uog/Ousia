@@ -20,6 +20,7 @@ import { constrainCrop } from "../../../config/settings/icon-crop";
 import { trustedSender } from "../../ipc/sender";
 import { protectWindow } from "./security";
 import { delay, fade } from "./animation";
+import { canPositionWindow } from "./platform";
 import { deferredSignal, waitForStartup } from "./readiness";
 
 export interface StartupSplash {
@@ -74,7 +75,8 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, anim
 
   try {
     await waitForStartup(window, () => [window.loadFile(file), painted, signal.promise]);
-    window.showInactive();
+    if (canPositionWindow()) window.showInactive();
+    else window.show();
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
     return { window, shown: fade(window, 0, 1, SPLASH.fadeIn), minimumElapsed };
   } catch (error) {
