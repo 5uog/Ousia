@@ -327,5 +327,14 @@
   "ui.theme.visual.backgroundBrightness": "背景画像の明度（%）",
   "ui.theme.visual.backgroundBrightness.help": "画像レイヤーの明度のみを変更します。文字やパネルの不透明度には作用しません。",
   "ui.theme.visual.backgroundBlur": "背景画像のぼかし（%）",
-  "ui.theme.visual.backgroundBlur.help": "画像レイヤーのみにぼかしを適用します。"
+  "ui.theme.visual.backgroundBlur.help": "画像レイヤーのみにぼかしを適用します。",
+  "ui.theme.presets": "テーマプリセット",
+  "ui.theme.presets.help": "現在のテーマを保存できます。保存済みプリセットは複製・名称変更・適用・削除できます。使用中のプリセットを削除しても現在の外観は維持されます。",
+  "ui.theme.preset.current": "現在のテーマ",
+  "ui.theme.preset.active": "適用中",
+  "ui.theme.preset.name": "プリセット名",
+  "ui.theme.preset.save": "現在のテーマを保存",
+  "ui.theme.preset.duplicate": "プリセットを複製",
+  "ui.theme.preset.rename": "名称変更",
+  "ui.theme.preset.delete": "プリセットを削除"
 }

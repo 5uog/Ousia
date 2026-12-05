@@ -5,3 +5,6 @@
 
 export const THEMES = ["dark", "light"] as const;
 export type Theme = (typeof THEMES)[number];
+
+export const THEME_MODES = [...THEMES, "system", "scheduled", "custom"] as const;
+export type ThemeMode = (typeof THEME_MODES)[number];

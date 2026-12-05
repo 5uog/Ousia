@@ -19,6 +19,7 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
   function references(value: Appearance): Map<string, string> {
     const result = new Map<string, string>();
     if (value.backgroundImage !== null) result.set(activeRole, value.backgroundImage);
+    for (const preset of value.themePresets.entries) if (preset.definition.backgroundImage !== null) result.set(preset.id, preset.definition.backgroundImage);
     return result;
   }
 

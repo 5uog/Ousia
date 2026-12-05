@@ -8,6 +8,7 @@ import type { MaintenanceState } from "./maintenance";
 import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettingId, DesktopSettingsSnapshot, DesktopValues } from "../../config/settings/desktop";
 import type { ThemeColors } from "../../config/settings/theme-colors";
+import type { ThemePresetAction } from "../../config/settings/theme-presets";
 import type { CustomTheme } from "../../config/settings/custom-theme";
 import type { Appearance, Theme } from "../../config/settings/appearance";
 import type { SettingsCategory } from "../../config/ui/settings-categories";
@@ -22,6 +23,7 @@ export type SettingsProps = {
   appearance: Readonly<Appearance>;
   previewTheme: (value: CustomTheme | null) => void;
   changeBackground: (data: ArrayBuffer | null) => Promise<boolean>;
+  changePreset: (command: ThemePresetAction) => Promise<boolean>;
   themeDefaults: Readonly<Record<Theme, ThemeColors>>;
   desktopSettings: DesktopSettingsSnapshot;
   displays: readonly DisplayOption[];

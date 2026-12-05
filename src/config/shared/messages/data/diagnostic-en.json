@@ -204,5 +204,13 @@
   "log.appearance.visual.backgroundBrightness.saved": "Saved background image brightness at {percent}%.",
   "log.appearance.visual.backgroundBrightness.applied": "Confirmed background image brightness at {percent}%.",
   "log.appearance.visual.backgroundBlur.saved": "Saved background image blur at {percent}%.",
-  "log.appearance.visual.backgroundBlur.applied": "Confirmed background image blur at {percent}%."
+  "log.appearance.visual.backgroundBlur.applied": "Confirmed background image blur at {percent}%.",
+  "ui.log.operation.themePreset": "the theme preset operation",
+  "error.theme.preset.missing": "The selected theme preset no longer exists.",
+  "log.theme.preset.save": "Saved a theme preset.",
+  "log.theme.preset.duplicate": "Duplicated a theme preset.",
+  "log.theme.preset.rename": "Renamed a theme preset.",
+  "log.theme.preset.apply": "Saved the selected theme preset.",
+  "log.theme.preset.delete": "Deleted a theme preset.",
+  "log.theme.preset.applied": "Confirmed that the selected theme preset is applied."
 }

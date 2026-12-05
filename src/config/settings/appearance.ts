@@ -3,27 +3,23 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isThemePresetLibrary, sameThemePresetLibrary } from "./theme-presets";
+import type { ThemeDefinition, ThemePresetLibrary } from "./theme-presets";
 import { isThemeBackground, isBackgroundMode } from "./theme-background";
-import type { ThemeBackground, BackgroundMode } from "./theme-background";
 import { isThemeVisuals, sameThemeVisuals } from "./theme-visuals";
-import type { ThemeVisuals } from "./theme-visuals";
 import { isCustomTheme, sameCustomTheme } from "./custom-theme";
-import type { CustomTheme } from "./custom-theme";
 import { isThemeSchedule, sameThemeSchedule } from "./theme-schedule";
-import type { ThemeSchedule } from "./theme-schedule";
 import { exactRecord } from "../shared/validation";
-import { THEMES } from "./theme-base";
+import { THEME_MODES } from "./theme-base";
 
-export { THEMES } from "./theme-base";
-export type { Theme } from "./theme-base";
+export { THEMES, THEME_MODES } from "./theme-base";
+export type { Theme, ThemeMode } from "./theme-base";
 
 export const SPLASH_DURATION = Object.freeze({ minimum: 5, maximum: 20, initial: 5, step: 1, millisecondsPerSecond: 1000 });
 
 export const LANGUAGES = ["en", "ja"] as const;
-export const THEME_MODES = [...THEMES, "system", "scheduled", "custom"] as const;
 
 export type Language = (typeof LANGUAGES)[number];
-export type ThemeMode = (typeof THEME_MODES)[number];
 
 export interface SplashPreferences {
   showSplash: boolean;
@@ -35,24 +31,20 @@ export function isSplashMinimumSeconds(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= SPLASH_DURATION.minimum && value <= SPLASH_DURATION.maximum;
 }
 
-export interface Appearance extends SplashPreferences {
+export interface Appearance extends SplashPreferences, ThemeDefinition {
   language: Language;
-  theme: ThemeMode;
-  themeSchedule: ThemeSchedule;
-  customTheme: CustomTheme;
-  visuals: ThemeVisuals;
-  backgroundImage: ThemeBackground;
-  backgroundMode: BackgroundMode;
+  themePresets: ThemePresetLibrary;
   showTaskbar: boolean;
 }
 
-export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "backgroundMode", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
+export const APPEARANCE_FIELDS = ["language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "backgroundMode", "themePresets", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
 
 export function sameAppearance(left: Appearance, right: Appearance): boolean {
   return APPEARANCE_FIELDS.every((field) => {
     if (field === "themeSchedule") return sameThemeSchedule(left.themeSchedule, right.themeSchedule);
     if (field === "customTheme") return sameCustomTheme(left.customTheme, right.customTheme);
     if (field === "visuals") return sameThemeVisuals(left.visuals, right.visuals);
+    if (field === "themePresets") return sameThemePresetLibrary(left.themePresets, right.themePresets);
     return left[field] === right[field];
   });
 }
@@ -62,5 +54,5 @@ export function normalizeSplashMinimumSeconds(value: number, fallback: number): 
 }
 
 export function isAppearance(value: unknown): value is Appearance {
-  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && isThemeBackground(value.backgroundImage) && isBackgroundMode(value.backgroundMode) && THEME_MODES.some((theme) => theme === value.theme);
+  return exactRecord(value, APPEARANCE_FIELDS) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && isThemeBackground(value.backgroundImage) && isBackgroundMode(value.backgroundMode) && isThemePresetLibrary(value.themePresets) && THEME_MODES.some((theme) => theme === value.theme);
 }

@@ -327,5 +327,14 @@
   "ui.theme.visual.backgroundBrightness": "Background image brightness (%)",
   "ui.theme.visual.backgroundBrightness.help": "Changes the image layer brightness without affecting text or panel opacity.",
   "ui.theme.visual.backgroundBlur": "Background image blur (%)",
-  "ui.theme.visual.backgroundBlur.help": "Changes the blur applied to the image layer only."
+  "ui.theme.visual.backgroundBlur.help": "Changes the blur applied to the image layer only.",
+  "ui.theme.presets": "Theme presets",
+  "ui.theme.presets.help": "Save the current theme or duplicate, rename, apply and delete a saved preset. Deleting an active preset retains the current appearance.",
+  "ui.theme.preset.current": "Current theme",
+  "ui.theme.preset.active": "Active",
+  "ui.theme.preset.name": "Preset name",
+  "ui.theme.preset.save": "Save current theme",
+  "ui.theme.preset.duplicate": "Duplicate preset",
+  "ui.theme.preset.rename": "Rename preset",
+  "ui.theme.preset.delete": "Delete preset"
 }

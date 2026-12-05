@@ -30,6 +30,7 @@ const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.
   appearanceApplied: "ui.log.operation.appearance",
   themeBackgroundSave: "ui.log.operation.themeBackground",
   themeBackgroundRead: "ui.log.operation.themeBackgroundRead",
+  themePreset: "ui.log.operation.themePreset",
   applicationIcon: "ui.log.operation.icon",
   iconPreview: "ui.log.operation.iconPreview",
   iconUpload: "ui.log.operation.iconUpload",
@@ -221,6 +222,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const id = application.snapshot().appearance.backgroundImage;
     return id === null ? null : { id, data: storage.appearance.read(id) };
   });
+  bind("themePreset", application.changeThemePreset);
   bind("desktopSetting", application.setDesktopSetting);
   bind("titleBarObserved", (visible) => {
     observeTitleBar(visible);

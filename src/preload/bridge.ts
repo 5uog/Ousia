@@ -32,6 +32,7 @@ const api: DesktopApi = {
   confirmAppearance: (value) => invoke("appearanceApplied", value),
   saveThemeBackground: (value) => invoke("themeBackgroundSave", value),
   readThemeBackground: () => invoke("themeBackgroundRead", null),
+  changeThemePreset: (value) => invoke("themePreset", value),
   setApplicationIcon: (command) => invoke("applicationIcon", command),
   iconPreview: () => invoke("iconPreview", null),
   iconUpload: (value) => invoke("iconUpload", value),

@@ -10,6 +10,7 @@ import type { AppearanceChange } from "../settings/appearance-definition";
 import type { DisplayOption } from "../settings/window-geometry";
 import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/desktop";
 import type { Appearance, Theme } from "../settings/appearance";
+import type { ThemePresetCommand } from "../settings/theme-presets";
 import type { ThemeBackgroundChange, ThemeBackgroundAsset } from "../settings/theme-background";
 import type { AppearanceProjection } from "../settings/theme";
 import type { LogEntry } from "../event-stream/entry";
@@ -64,6 +65,7 @@ export type Input = {
   appearanceApplied: AppearanceProjection;
   themeBackgroundSave: ThemeBackgroundChange;
   themeBackgroundRead: null;
+  themePreset: ThemePresetCommand;
   desktopSetting: DesktopSettingChange;
   titleBarObserved: boolean;
   applicationIcon: IconWireCommand;
@@ -95,6 +97,7 @@ export type Output = {
   appearanceApplied: Snapshot;
   themeBackgroundSave: Snapshot;
   themeBackgroundRead: ThemeBackgroundAsset | null;
+  themePreset: Snapshot;
   desktopSetting: Snapshot;
   titleBarObserved: boolean;
   applicationIcon: Snapshot;
@@ -136,6 +139,7 @@ export interface DesktopApi {
   confirmAppearance(value: AppearanceProjection): Promise<Result<Snapshot>>;
   saveThemeBackground(value: ThemeBackgroundChange): Promise<Result<Snapshot>>;
   readThemeBackground(): Promise<Result<ThemeBackgroundAsset | null>>;
+  changeThemePreset(command: ThemePresetCommand): Promise<Result<Snapshot>>;
   setDesktopSetting(value: DesktopSettingChange): Promise<Result<Snapshot>>;
   observeTitleBar(visible: boolean): Promise<Result<boolean>>;
   setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;

@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { randomUUID } from "node:crypto";
+import { isThemePresetCommand, sameThemeDefinition, themeDefinition } from "../../config/settings/theme-presets";
+import type { ThemePresetCommand } from "../../config/settings/theme-presets";
 import { DESKTOP_PLATFORMS } from "../../config/app/platform";
 import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
@@ -48,6 +51,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   let resolvedTheme = resolveTheme(appearance, systemDark(), clock());
   let projectedAppearance: AppearanceProjection | null = null;
   let projectedMode: Appearance["theme"] | null = null;
+  let projectedPreset: string | null = null;
   let projectedSchedule: ThemeSchedule | null = null;
   let page: Page = DEFAULT_PAGE;
   let settingsCategory = DEFAULT_SETTINGS_CATEGORY;
@@ -115,6 +119,29 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   }, "warning", failureDiagnostic(appearance.language, { id: error }, detail)));
   desktopSettings?.setOperationReporter((message) => append(message));
 
+  function setAppearance({ expectedRevision, value }: AppearanceChange, operation?: Message<LogId>) {
+    if (!isNonnegativeInteger(expectedRevision) || !isAppearance(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
+    if (expectedRevision !== appearanceRevision || appearanceRevision === Number.MAX_SAFE_INTEGER) throw new ApplicationFailure({ id: "error.settings.conflict" });
+    const selected = value.themePresets.entries.find(({ id }) => id === value.themePresets.selected);
+    if (selected && !sameThemeDefinition(selected.definition, themeDefinition(value))) value = {
+      ...value,
+      themePresets: { ...value.themePresets, selected: null }
+    };
+    if (sameAppearance(value, appearance)) return snapshot();
+    if (appearance.showTaskbar && !value.showTaskbar && desktopSettings && (!desktopSettings.get("tray") || desktopSettings.snapshot().tray.application.effective !== true)) throw new ApplicationFailure({ id: "error.desktop.recovery" });
+
+    persistAppearance?.(value);
+    const changes = appearanceMessages(appearance, value, process.platform);
+    appearance = { ...value };
+    appearanceRevision += 1;
+    projectionRevision += 1;
+    resolvedTheme = resolveTheme(appearance, systemDark(), clock());
+    for (const message of changes) append(message);
+    if (operation) append(operation);
+
+    return publish();
+  }
+
   return {
     snapshot,
     jobsChanged() {
@@ -140,21 +167,44 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       await desktopSettings.update(change);
       return publish();
     },
-    setAppearance({ expectedRevision, value }: AppearanceChange) {
-      if (!isNonnegativeInteger(expectedRevision) || !isAppearance(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
-      if (expectedRevision !== appearanceRevision || appearanceRevision === Number.MAX_SAFE_INTEGER) throw new ApplicationFailure({ id: "error.settings.conflict" });
-      if (sameAppearance(value, appearance)) return snapshot();
-      if (appearance.showTaskbar && !value.showTaskbar && desktopSettings && (!desktopSettings.get("tray") || desktopSettings.snapshot().tray.application.effective !== true)) throw new ApplicationFailure({ id: "error.desktop.recovery" });
+    setAppearance,
+    changeThemePreset(command: ThemePresetCommand) {
+      if (!isThemePresetCommand(command)) throw new ApplicationFailure({ id: "error.invalid.request" });
+      const { expectedRevision, action } = command;
+      if (expectedRevision !== appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
 
-      persistAppearance?.(value);
-      const changes = appearanceMessages(appearance, value, process.platform);
-      appearance = { ...value };
-      appearanceRevision += 1;
-      projectionRevision += 1;
-      resolvedTheme = resolveTheme(appearance, systemDark(), clock());
-      for (const message of changes) append(message);
+      const library = appearance.themePresets;
+      const selected = "id" in command ? library.entries.find(({ id }) => id === command.id) : undefined;
+      if (action !== "save" && !selected) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
+      let next: Appearance;
+      if (action === "save" || action === "duplicate") {
+        const preset = { id: randomUUID(), name: command.name, definition: structuredClone(selected?.definition ?? themeDefinition(appearance)) };
+        next = {
+          ...appearance,
+          themePresets: {
+          ...library,
+          entries: [...library.entries, preset]
+        }
+        };
+      } else if (action === "rename" && selected) {
+        next = {
+          ...appearance,
+          themePresets: { ...library, entries: library.entries.map((preset) => preset.id === selected.id ? { ...preset, name: command.name } : preset) }
+        };
+      } else if (action === "apply" && selected) {
+        next = {
+          ...appearance,
+          ...structuredClone(selected.definition),
+          themePresets: { ...library, selected: selected.id }
+        };
+      } else if (action === "delete" && selected) {
+        next = {
+          ...appearance,
+          themePresets: { selected: library.selected === selected.id ? null : library.selected, entries: library.entries.filter(({ id }) => id !== selected.id) }
+        };
+      } else throw new ApplicationFailure({ id: "error.invalid.request" });
 
-      return publish();
+      return setAppearance({ expectedRevision, value: next }, { id: `log.theme.preset.${action}` });
     },
     refreshScheduledTheme() {
       if (appearance.theme === "scheduled") refreshResolvedTheme();
@@ -212,6 +262,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
       if ((projectedAppearance?.backgroundMode ?? DEFAULT_BACKGROUND_MODE) !== observed.backgroundMode) append({ id: `log.appearance.background.mode.${observed.backgroundMode}.applied` });
 
+      if (appearance.themePresets.selected !== null && appearance.themePresets.selected !== projectedPreset) append({ id: "log.theme.preset.applied" });
+      projectedPreset = appearance.themePresets.selected;
       projectedSchedule = appearance.theme === "scheduled" ? appearance.themeSchedule : null;
       projectedMode = appearance.theme;
       projectedAppearance = observed;

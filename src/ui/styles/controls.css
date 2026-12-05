@@ -930,3 +930,7 @@ select:disabled {
   object-fit: contain;
   border-radius: var(--field-radius);
 }
+
+.theme-preset-fields {
+  margin-top: var(--settings-field-row-gap);
+}

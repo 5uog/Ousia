@@ -48,6 +48,10 @@ export const APPEARANCE_SETTINGS = {
     location: { category: "theme", section: "background" },
     timing: "immediate"
   },
+  themePresets: {
+    location: { category: "theme", section: "management" },
+    timing: "immediate"
+  },
   showTaskbar: {
     location: { category: "window", section: "display" },
     timing: "immediate"
