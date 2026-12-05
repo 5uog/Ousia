@@ -28,10 +28,13 @@
   --glass-blur-ratio: calc(var(--glass-blur-strength) / var(--theme-percent-standard));
   --font-family-monospace: ui-monospace, "SFMono-Regular", "Consolas", monospace;
 
-  --panel-padding: 20px;
+  --ui-density-profile: standard;
+  --ui-density-ratio: 1;
+  --ui-control-min-height: 2rem;
+  --panel-padding: calc(20px * var(--ui-density-ratio));
   --surface-border-width: 1px;
-  --field-inline-padding: 10px;
-  --field-label-gap: 7px;
+  --field-inline-padding: calc(10px * var(--ui-density-ratio));
+  --field-label-gap: calc(7px * var(--ui-density-ratio));
   --field-label-font-size: 0.6875rem;
   --field-label-font-weight: 600;
   --popup-content-padding: 7px 9px;
@@ -65,18 +68,18 @@
   --debug-line-width: 1px;
   --debug-grid-layer: 101;
 
-  --log-actions-gap: 8px;
+  --log-actions-gap: calc(8px * var(--ui-density-ratio));
   --log-action-size: 38px;
-  --log-toolbar-gap: 14px;
-  --log-filter-gap: 12px;
-  --log-filter-label-gap: 7px;
+  --log-toolbar-gap: calc(14px * var(--ui-density-ratio));
+  --log-filter-gap: calc(12px * var(--ui-density-ratio));
+  --log-filter-label-gap: calc(7px * var(--ui-density-ratio));
   --log-filter-font-size: 0.625rem;
   --log-font-size: 0.75rem;
   --log-line-height: 1.55;
   --log-empty-padding: 24px;
   --log-repeat-min-width: 2ch;
-  --log-entry-gap: 10px;
-  --log-entry-padding: 6px 10px;
+  --log-entry-gap: calc(10px * var(--ui-density-ratio));
+  --log-entry-padding: calc(6px * var(--ui-density-ratio)) calc(10px * var(--ui-density-ratio));
   --log-entry-border: 1px;
 
   --topbar-height: 76px;
@@ -105,7 +108,7 @@
   --button-hover-glass: rgb(255 255 255 / 10%);
   --control-edge: rgb(255 255 255 / 19%);
   --control-radius: calc(11px * var(--corner-ratio));
-  --control-height: 2.375rem;
+  --control-height: max(var(--ui-control-min-height), calc(2.375rem * var(--ui-density-ratio)));
 
   --scrollbar-size: 9px;
   --scrollbar-thumb-inset: 2px;
@@ -116,14 +119,14 @@
   --quiet-button-width: 110px;
 
   --settings-field-min-width: 180px;
-  --settings-field-column-gap: 14px;
-  --settings-field-row-gap: 18px;
-  --settings-action-gap: 8px;
-  --settings-group-padding: 10px;
+  --settings-field-column-gap: calc(14px * var(--ui-density-ratio));
+  --settings-field-row-gap: calc(18px * var(--ui-density-ratio));
+  --settings-action-gap: calc(8px * var(--ui-density-ratio));
+  --settings-group-padding: calc(10px * var(--ui-density-ratio));
   --settings-group-border-width: 1px;
   --settings-menu-layer: 102;
-  --settings-menu-padding: 4px;
-  --settings-menu-item-padding: 6px 8px;
+  --settings-menu-padding: calc(4px * var(--ui-density-ratio));
+  --settings-menu-item-padding: calc(6px * var(--ui-density-ratio)) calc(8px * var(--ui-density-ratio));
   --settings-menu-item-radius: calc(6px * var(--corner-ratio));
   --settings-menu-font-size: 0.75rem;
   --settings-menu-check-width: 8px;
@@ -365,4 +368,16 @@
 :root[data-high-contrast="true"] :focus-visible {
   outline: var(--focus-outline-width) solid var(--theme-accent);
   outline-offset: var(--focus-outline-offset);
+}
+
+:root[data-density="compact"] {
+  --ui-density-profile: compact;
+  --ui-density-ratio: 0.85;
+  --log-line-height: 1.35;
+}
+
+:root[data-density="comfortable"] {
+  --ui-density-profile: comfortable;
+  --ui-density-ratio: 1.2;
+  --log-line-height: 1.75;
 }

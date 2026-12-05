@@ -109,5 +109,6 @@
   "test.settings.interface-scaling": ["UIスケーリングの保存と反映確認は独立して成立する。"],
   "test.settings.interface-font": ["フォント設定の移行とフォールバックを区別する。"],
   "test.settings.interface-font-size": ["基本文字サイズを独立した検証済み設定として管理する。"],
-  "test.settings.interface-numeric-font": ["数値専用フォントの保存値と観測値を独立して保持する。"]
+  "test.settings.interface-numeric-font": ["数値専用フォントの保存値と観測値を独立して保持する。"],
+  "test.settings.interface-density": ["表示密度のプロファイルを独立して検証し保持する。"]
 }

@@ -2729,7 +2729,7 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
   assertFixedLog(restored.logs.find(({ message }) => message.id === "log.appearance.contrast.disabled.applied").message, "log.appearance.contrast.disabled.applied");
 });
 
-const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
+const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
 
 test(messages.logText("test.settings.interface-scaling"), () => {
   const application = createApplication(fixtureVersion);
@@ -2814,4 +2814,20 @@ test(messages.logText("test.settings.interface-numeric-font"), () => {
     if (initial.appearance.typography.numericFont !== numericFont) assertNaturalLog(applied.logs.at(-1).message);
   }
   assert.equal(isInterfaceValues({ ...DEFAULT_INTERFACE, numericFont: NUMERIC_FONT_PREFIX }), false);
+});
+
+test(messages.logText("test.settings.interface-density"), () => {
+  const application = createApplication(fixtureVersion);
+  for (const density of UI_DENSITIES) {
+    const initial = application.snapshot();
+    const values = { ...initial.appearance.typography, density };
+    const saved = application.setAppearance({
+      expectedRevision: initial.appearanceRevision,
+      value: { ...initial.appearance, typography: values }
+    });
+    const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+    assert.deepEqual(restoreAppearance(applied.appearance), applied.appearance);
+    if (initial.appearance.typography.density !== density) assertNaturalLog(applied.logs.at(-1).message);
+  }
+  assert.equal(isInterfaceValues({ ...DEFAULT_INTERFACE, density: null }), false);
 });

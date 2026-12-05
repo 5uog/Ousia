@@ -4,9 +4,9 @@
  */
 
 :root {
-  --settings-form-gap: 14px;
+  --settings-form-gap: calc(14px * var(--ui-density-ratio));
   --settings-section-blur: blur(calc(26px * var(--glass-blur-ratio))) saturate(120%);
-  --settings-title-spacing: 16px;
+  --settings-title-spacing: calc(16px * var(--ui-density-ratio));
 
   --checkbox-size: 16px;
   --checkbox-radius: calc(5px * var(--corner-ratio));
@@ -803,6 +803,10 @@ select:disabled {
 }
 
 @container workspace (max-width: 560px) {
+  .settings-typography-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .theme-background-editor {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -364,5 +364,10 @@
   "ui.interface.numericFont": "数値表示専用フォント",
   "ui.interface.numericFont.help": "数値入力欄及び計算結果等の数値表示に使用するフォントを選択します。未導入のフォントには既定のフォントを使用します。計算及び入力値の解析には影響しません。",
   "ui.interface.numericFont.monospace": "等幅",
-  "ui.interface.numericFont.proportional": "プロポーショナル"
+  "ui.interface.numericFont.proportional": "プロポーショナル",
+  "ui.interface.density": "UI表示密度",
+  "ui.interface.density.help": "表示密度のプロファイルに従って余白及び行高を調整します。",
+  "ui.interface.density.compact": "コンパクト",
+  "ui.interface.density.standard": "標準",
+  "ui.interface.density.comfortable": "ゆったり"
 }

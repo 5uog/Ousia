@@ -81,7 +81,7 @@ export function App() {
   const page = snapshot?.page ?? DEFAULT_PAGE;
   const projectionRevision = snapshot?.projectionRevision;
   const appearanceRevision = snapshot?.appearanceRevision;
-  const { uiScale, fontFamily, fontSize, numericFont } = appearance.typography;
+  const { uiScale, fontFamily, fontSize, numericFont, density } = appearance.typography;
   const customFonts = appearance.typography.fontFamily !== DEFAULT_FONT || numericFontFamily(appearance.typography.numericFont) !== null;
   const localFonts = useLocalFonts(ready && (customFonts || (page === "settings" && snapshot?.settingsCategory === "interface")));
   const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
@@ -114,13 +114,13 @@ export function App() {
     if (appearanceRevision === undefined) return;
 
     try {
-      const values = projectInterface(document.documentElement, { uiScale, fontFamily, fontSize, numericFont }, localFonts.families);
+      const values = projectInterface(document.documentElement, { uiScale, fontFamily, fontSize, numericFont, density }, localFonts.families);
       if (customFonts && localFonts.families === null) return;
       void desktop.confirmInterface({ revision: appearanceRevision, values }).catch(reportClientFailure);
     } catch {
       reportClientFailure();
     }
-  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, customFonts, localFonts.families]);
+  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;

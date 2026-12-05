@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { INTERFACE_LOCATION, INTERFACE_LABELS, UI_SCALE, isUiScale, DEFAULT_FONT, BASE_FONT_SIZE, isBaseFontSize, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, DEFAULT_NUMERIC_FONT, numericFontFamily } from "../../../config/settings/interface";
+import { INTERFACE_LOCATION, INTERFACE_LABELS, UI_SCALE, isUiScale, DEFAULT_FONT, BASE_FONT_SIZE, isBaseFontSize, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, DEFAULT_NUMERIC_FONT, numericFontFamily, UI_DENSITIES, isUiDensity } from "../../../config/settings/interface";
 import type { InterfaceField } from "../../../config/settings/interface";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingsSection } from "../../components/settings-section";
@@ -89,13 +89,29 @@ function NumericFontField({ appearance, text, change, busy, localFonts }: Props)
   </div>);
 }
 
+function DensityField({ appearance, text, change, busy }: Props) {
+  return (<div className="field">
+    <FieldLabel field="density" text={text} />
+    <select id="density" value={appearance.typography.density} disabled={busy} onChange={(event) => {
+      const density = event.currentTarget.value;
+      if (isUiDensity(density)) change({
+        ...appearance,
+        typography: { ...appearance.typography, density }
+      });
+    }}>
+      {UI_DENSITIES.map((density) => <option key={density} value={density}>{text({ id: `ui.interface.density.${density}` })}</option>)}
+    </select>
+  </div>);
+}
+
 export function InterfaceSettings(props: Props) {
   return (<SettingsSection {...INTERFACE_LOCATION} text={props.text}>
-    <div className="settings-category-fields">
+    <div className="settings-paired-fields settings-aligned-fields settings-typography-fields">
       <NumberField key={`uiScale-${props.appearance.typography.uiScale}`} field="uiScale" {...props} />
       <FontField {...props} />
       <NumberField key={`fontSize-${props.appearance.typography.fontSize}`} field="fontSize" {...props} />
       <NumericFontField {...props} />
+      <DensityField {...props} />
     </div>
   </SettingsSection>);
 }

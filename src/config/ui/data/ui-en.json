@@ -364,5 +364,10 @@
   "ui.interface.numericFont": "Numeric font",
   "ui.interface.numericFont.help": "Choose a font for numerical fields and result displays. Missing fonts use the default stack; calculation and parsing remain unchanged.",
   "ui.interface.numericFont.monospace": "Monospace",
-  "ui.interface.numericFont.proportional": "Proportional"
+  "ui.interface.numericFont.proportional": "Proportional",
+  "ui.interface.density": "UI density",
+  "ui.interface.density.help": "Adjust spacing and row heights using a density profile.",
+  "ui.interface.density.compact": "Compact",
+  "ui.interface.density.standard": "Standard",
+  "ui.interface.density.comfortable": "Comfortable"
 }

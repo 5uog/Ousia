@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_FONT, DEFAULT_INTERFACE, DEFAULT_NUMERIC_FONT, numericFontFamily, INTERFACE_FIELDS, INTERFACE_LABELS } from "./interface";
+import { DEFAULT_FONT, DEFAULT_INTERFACE, DEFAULT_NUMERIC_FONT, isUiDensity, numericFontFamily, INTERFACE_FIELDS, INTERFACE_LABELS } from "./interface";
 import type { InterfaceField, InterfaceObservation, InterfaceValues } from "./interface";
 import type { InterfaceLabelReference, InterfaceValueReference, LogId, Message } from "../shared/messages/types";
 
@@ -29,6 +29,7 @@ export function interfaceValue(key: InterfaceField, value: InterfaceValues[Inter
         params: { value: numericFontFamily(String(value)) ?? String(value) }
       };
     }
+    case "density": return { id: `ui.interface.density.${isUiDensity(value) ? value : DEFAULT_INTERFACE.density}` };
     case "fontFamily": return value === DEFAULT_FONT ? { id: "ui.interface.fontDefault" } : {
       id: "ui.interface.fontName",
       params: { value: String(value) }

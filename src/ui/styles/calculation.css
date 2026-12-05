@@ -8,17 +8,17 @@
   --calculation-detail-size: 0.6875rem;
 
   --calculation-error-bottom-padding: 14px;
-  --calculation-summary-gap: 10px;
-  --calculation-summary-padding: 12px;
-  --calculation-metric-gap: 5px;
-  --calculation-metrics-gap: 16px 12px;
+  --calculation-summary-gap: calc(10px * var(--ui-density-ratio));
+  --calculation-summary-padding: calc(12px * var(--ui-density-ratio));
+  --calculation-metric-gap: calc(5px * var(--ui-density-ratio));
+  --calculation-metrics-gap: calc(16px * var(--ui-density-ratio)) calc(12px * var(--ui-density-ratio));
   --calculation-plot-height: 180px;
   --calculation-metric-value-size: 1.125rem;
   --calculation-primary-value-size: clamp(1.25rem, 3vw, 2rem);
   --calculation-unit-size: 0.625rem;
   --calculation-unit-gap: 6px;
-  --calculation-figure-gap: 5px;
-  --calculation-plot-gap: 8px;
+  --calculation-figure-gap: calc(5px * var(--ui-density-ratio));
+  --calculation-plot-gap: calc(8px * var(--ui-density-ratio));
 
   --calculation-marker-size: 7px;
   --calculation-tooltip-inset: 8px;
@@ -27,11 +27,11 @@
   --calculation-grid-stroke: 1px;
   --calculation-series-stroke: 2px;
   --calculation-legend-swatch-width: 14px;
-  --calculation-legend-gap: 5px;
+  --calculation-legend-gap: calc(5px * var(--ui-density-ratio));
 
-  --calculation-history-gap: 3px;
+  --calculation-history-gap: calc(3px * var(--ui-density-ratio));
   --calculation-history-radius: calc(6px * var(--corner-ratio));
-  --calculation-history-padding: 4px 9px;
+  --calculation-history-padding: calc(4px * var(--ui-density-ratio)) calc(9px * var(--ui-density-ratio));
 }
 
 .calculation-layout {

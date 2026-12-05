@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_FONT, DEFAULT_NUMERIC_FONT, isBaseFontSize, numericFontFamily } from "../../config/settings/interface";
+import { DEFAULT_FONT, DEFAULT_NUMERIC_FONT, isBaseFontSize, isUiDensity, numericFontFamily } from "../../config/settings/interface";
 import type { InterfaceObservation, InterfaceValues } from "../../config/settings/interface";
 import { desktop } from "./transport";
 
+const DENSITY_PROPERTY = "--ui-density-profile";
 const FONT_SIZE_PROPERTY = "--ui-base-font-size";
 const NUMERIC_FONT_PROPERTY = "--ui-numeric-font";
 const NUMERIC_VARIANT_PROPERTY = "--ui-numeric-variant";
@@ -56,6 +57,9 @@ export function projectInterface(root: HTMLElement, values: InterfaceValues, fam
   }
 
   root.style.setProperty(FONT_SIZE_PROPERTY, `${values.fontSize}px`);
-  const size = Number.parseFloat(getComputedStyle(root).fontSize);
-  return { uiScale, fontFamily: projectFont(root, values.fontFamily, families), fontSize: isBaseFontSize(size) ? size : null, numericFont: projectNumericFont(root, values.numericFont, families) };
+  root.dataset.density = values.density;
+  const style = getComputedStyle(root);
+  const size = Number.parseFloat(style.fontSize);
+  const density = style.getPropertyValue(DENSITY_PROPERTY).trim();
+  return { uiScale, fontFamily: projectFont(root, values.fontFamily, families), fontSize: isBaseFontSize(size) ? size : null, numericFont: projectNumericFont(root, values.numericFont, families), density: isUiDensity(density) ? density : null };
 }
