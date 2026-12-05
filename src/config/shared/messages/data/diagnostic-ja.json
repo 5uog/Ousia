@@ -187,6 +187,7 @@
   "ui.log.operation.themeBackgroundRead": "背景画像の取得",
   "error.theme.background.invalid": "背景画像が無効であるか、処理可能な容量又は画素数を超えています。",
   "diagnostic.theme.background.mismatch": "表示中の背景画像が確定済みの画像と一致しません。",
+  "diagnostic.theme.background.mode.unobserved": "背景画像の表示方式を確認できませんでした。",
   "log.theme.background.failed": "背景画像の準備に失敗しました。",
   "log.appearance.background.gif.animated.saved": "GIF再生を有効にして背景画像を保存しました。",
   "log.appearance.background.gif.animated.applied": "背景画像のGIF再生が適用されたことを確認しました。",

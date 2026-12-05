@@ -2403,6 +2403,8 @@ test(messages.logText("test.settings.theme-projection-observation"), () => {
     visuals: { ...DEFAULT_APPEARANCE.visuals, glassBlur: THEME_VISUALS.glassBlur.minimum }
   });
   assert.equal(sameAppearanceProjection(first, observeTheme(next)), false);
+  assert.throws(() => application.confirmAppearance({ ...observeTheme(next), backgroundMode: null }), errorId("error.appearance.projection"));
+
   const confirmed = application.confirmAppearance(observeTheme(next));
   assert.deepEqual(application.confirmAppearance(structuredClone(observeTheme(confirmed))).logs, confirmed.logs);
 });

@@ -259,7 +259,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
           detail.push(difference(`${label} ${expectedVisuals[key]}%`, `${label} ${observed.visuals[key]}%`));
         }
         if (observed.backgroundImage !== expectedBackground) detail.push(translate(language, { id: "diagnostic.theme.background.mismatch" }));
-        if (observed.backgroundMode !== appearance.backgroundMode) detail.push(difference(translate(language, { id: `ui.theme.background.mode.${appearance.backgroundMode}` }), translate(language, { id: `ui.theme.background.mode.${observed.backgroundMode}` })));
+        if (observed.backgroundMode === null) detail.push(translate(language, { id: "diagnostic.theme.background.mode.unobserved" }));
+        else if (observed.backgroundMode !== appearance.backgroundMode) detail.push(difference(translate(language, { id: `ui.theme.background.mode.${appearance.backgroundMode}` }), translate(language, { id: `ui.theme.background.mode.${observed.backgroundMode}` })));
         throw new ApplicationFailure({ id: "error.appearance.projection" }, detail.join("\n"));
       }
       if (projectedAppearance?.revision === projectionRevision) return snapshot();
@@ -288,7 +289,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
         for (const message of themeVisualMessages(previousVisuals, applicable, "applied")) append(message);
 
         if (backgroundChanged) append(observed.backgroundImage === null ? { id: "log.appearance.background.cleared" } : backgroundImageMessage(gif, "applied"));
-        if (observed.backgroundImage !== null && ((projectedAppearance?.backgroundMode ?? DEFAULT_BACKGROUND_MODE) !== observed.backgroundMode || projectedAppearance?.backgroundImage === null)) append({ id: `log.appearance.background.mode.${observed.backgroundMode}.applied` });
+        if (observed.backgroundImage !== null && ((projectedAppearance?.backgroundMode ?? DEFAULT_BACKGROUND_MODE) !== observed.backgroundMode || projectedAppearance?.backgroundImage === null)) append({ id: `log.appearance.background.mode.${appearance.backgroundMode}.applied` });
       }
 
       if (appearance.themePresets.selected !== null && appearance.themePresets.selected !== projectedPreset) append({ id: "log.theme.preset.applied" });

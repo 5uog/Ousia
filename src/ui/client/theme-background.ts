@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { GIF_MIME, PNG_MIME } from "../../config/settings/application-icon";
-import { BACKGROUND_MODE_PROPERTIES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, THEME_BACKGROUND_PROPERTY, THEME_IMAGE_LIMITS, themeImageDimensions } from "../../config/settings/theme-background";
+import { BACKGROUND_MODE_LAYOUTS, BACKGROUND_MODE_PROPERTIES, BACKGROUND_MODES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, THEME_BACKGROUND_PROPERTY, THEME_IMAGE_LIMITS, themeImageDimensions } from "../../config/settings/theme-background";
 import type { ThemeBackground, BackgroundMode, BackgroundImageSource } from "../../config/settings/theme-background";
 import { decodeGifFrame, openGif } from "./icons/gif";
 import { desktop } from "./transport";
@@ -121,10 +121,15 @@ export function projectBackground(root: HTMLElement, asset: BackgroundProjection
   if (asset === null) root.style.removeProperty(THEME_BACKGROUND_PROPERTY);
   else root.style.setProperty(THEME_BACKGROUND_PROPERTY, `url("${asset.url}")`);
 
-  root.style.setProperty(BACKGROUND_MODE_PROPERTIES.size, mode === "cover" || mode === "contain" ? mode : "auto");
-  root.style.setProperty(BACKGROUND_MODE_PROPERTIES.repeat, mode === "repeat" ? "repeat" : "no-repeat");
+  const layout = BACKGROUND_MODE_LAYOUTS[mode];
+  root.style.setProperty(BACKGROUND_MODE_PROPERTIES.size, layout.size);
+  root.style.setProperty(BACKGROUND_MODE_PROPERTIES.repeat, layout.repeat);
 
   const projected = getComputedStyle(root.ownerDocument.body, BACKGROUND_PSEUDO_ELEMENT);
-  const backgroundMode: BackgroundMode = projected.backgroundSize === "cover" || projected.backgroundSize === "contain" ? projected.backgroundSize : projected.backgroundRepeat === "repeat" ? "repeat" : "center";
+  const backgroundMode = BACKGROUND_MODES.find((candidate) => {
+    const { size, repeat } = BACKGROUND_MODE_LAYOUTS[candidate];
+    return projected.backgroundSize === size && projected.backgroundRepeat === repeat;
+  }) ?? null;
+
   return { backgroundImage: asset && projected.backgroundImage.includes(asset.url) ? asset.id : null, backgroundMode };
 }

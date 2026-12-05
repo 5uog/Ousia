@@ -25,6 +25,16 @@ export type BackgroundMode = (typeof BACKGROUND_MODES)[number];
 export const DEFAULT_BACKGROUND_MODE: BackgroundMode = "cover";
 export const BACKGROUND_MODE_PROPERTIES = { size: "--theme-background-size", repeat: "--theme-background-repeat" } as const;
 
+export const BACKGROUND_MODE_LAYOUTS = {
+  cover: { size: "cover", repeat: "no-repeat" },
+  contain: { size: "contain", repeat: "no-repeat" },
+  center: { size: "auto", repeat: "no-repeat" },
+  repeat: { size: "auto", repeat: "repeat" }
+} as const satisfies Readonly<Record<BackgroundMode, {
+  size: string;
+  repeat: string
+}>>;
+
 export function isBackgroundMode(value: unknown): value is BackgroundMode {
   return BACKGROUND_MODES.some((mode) => mode === value);
 }

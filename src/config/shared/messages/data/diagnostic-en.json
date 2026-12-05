@@ -187,6 +187,7 @@
   "ui.log.operation.themeBackgroundRead": "the background image retrieval",
   "error.theme.background.invalid": "The background image is invalid or exceeds the supported resource budget.",
   "diagnostic.theme.background.mismatch": "The displayed background image does not match the committed image.",
+  "diagnostic.theme.background.mode.unobserved": "The background image layout could not be verified.",
   "log.theme.background.failed": "Failed to prepare the background image.",
   "log.appearance.background.gif.animated.saved": "Saved the background GIF with animation enabled.",
   "log.appearance.background.gif.animated.applied": "Confirmed the display of the animated background GIF.",

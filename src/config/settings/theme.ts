@@ -21,7 +21,7 @@ export type AppearanceProjection = Readonly<{
   colors: ThemeColors;
   visuals: ThemeVisuals;
   backgroundImage: ThemeBackground;
-  backgroundMode: BackgroundMode;
+  backgroundMode: BackgroundMode | null;
   highContrast: boolean
 }>;
 
@@ -37,7 +37,7 @@ export function isAppearanceProjection(value: unknown): value is AppearanceProje
 
   const identity = isNonnegativeInteger(value.revision) && LANGUAGES.some((language) => language === value.language) && THEMES.some((theme) => theme === value.theme);
   const presentation = typeof value.highContrast === "boolean" && isThemeVisuals(value.visuals) && isThemeColors(value.colors);
-  return identity && presentation && isBackgroundMode(value.backgroundMode) && isThemeBackground(value.backgroundImage);
+  return identity && presentation && (value.backgroundMode === null || isBackgroundMode(value.backgroundMode)) && isThemeBackground(value.backgroundImage);
 }
 
 export function sameAppearanceProjection(left: AppearanceProjection, right: AppearanceProjection): boolean {
