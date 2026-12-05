@@ -579,6 +579,8 @@ test("explicit window dimensions resize immediately and remembered manual dimens
     const result = await update("defaultSize", requested);
     assert.equal(result.application.status, "applied");
     assert.equal(result.application.timing, "immediate");
+    preferences.recordEffective("defaultSize", { width: WINDOW.width, height: WINDOW.height }, undefined, INITIAL_SETTING_REVISION);
+    assert.deepEqual(preferences.snapshot().defaultSize, result);
     assert.equal(maximized, false);
     assert.deepEqual(settings.readTyped(WINDOW_GEOMETRY).size, requested);
     assert.equal(bounds.width, requested.width);

@@ -39,6 +39,8 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     const timing = DESKTOP_SETTINGS[key].timing;
     const base = { stored: record.value, timing };
     if (appliedRevision !== undefined && record.revision !== appliedRevision) {
+      if (timing === "immediate") return;
+
       states[key] = {
         record,
         application: { ...base, status: "pending", effective }
