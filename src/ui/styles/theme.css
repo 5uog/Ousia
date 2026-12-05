@@ -164,9 +164,15 @@
   --custom-panel: initial;
   --theme-default-panel: var(--mono-settings-glass);
   --theme-panel: var(--custom-panel, var(--theme-default-panel));
+  --panel-glass-alpha: calc(100% - (100% - var(--panel-base-alpha)) * var(--glass-transparency-ratio));
+  --panel-glass-surface: rgb(from var(--theme-panel) r g b / var(--panel-glass-alpha));
   --custom-sidebar: initial;
   --theme-default-sidebar: var(--mono-chrome-glass);
   --theme-sidebar: var(--custom-sidebar, var(--theme-default-sidebar));
+  --sidebar-glass-alpha: calc(100% - (100% - var(--sidebar-base-alpha)) * var(--glass-transparency-ratio));
+  --sidebar-glass-surface: rgb(from var(--theme-sidebar) r g b / var(--sidebar-glass-alpha));
+  --log-glass-alpha: calc(100% - (100% - var(--log-base-alpha)) * var(--glass-transparency-ratio));
+  --log-glass-surface: rgb(from var(--custom-panel, var(--mono-translucent-glass)) r g b / var(--log-glass-alpha));
   --custom-text-primary: initial;
   --theme-default-text-primary: var(--mono-text);
   --theme-text-primary: var(--custom-text-primary, var(--theme-default-text-primary));
@@ -218,19 +224,22 @@
   --gray-a0: #a0a0a0;
   --ui-tone-117: #ffffff;
   --mono-checkbox-selected: #d8d8d8;
-  --mono-chrome-glass: rgb(18 18 18 / calc(100% - (100% - 52%) * var(--glass-transparency-ratio)));
+  --sidebar-base-alpha: 52%;
+  --panel-base-alpha: 35%;
+  --log-base-alpha: 55%;
+  --mono-chrome-glass: rgb(18 18 18 / var(--sidebar-glass-alpha));
   --mono-control-selected: rgb(176 176 176 / 18%);
   --mono-field-glass: rgb(12 12 12 / calc(100% - (100% - 29%) * var(--glass-transparency-ratio)));
   --mono-field-inset: inset 2px 2px 5px var(--relief-shadow), inset -2px -2px 5px var(--relief-highlight);
   --mono-light-label: #e3e3e3;
-  --mono-translucent-glass: rgb(11 11 11 / calc(100% - (100% - 55%) * var(--glass-transparency-ratio)));
+  --mono-translucent-glass: rgb(11 11 11 / var(--log-glass-alpha));
   --mono-muted: #cacaca;
   --mono-nav-selected: rgb(176 176 176 / 18%);
   --mono-nested-surface: #1b1b1b;
   --mono-popup-glass: rgb(25 25 25 / calc(100% - (100% - 68%) * var(--glass-transparency-ratio)));
   --mono-recessed-surface: #111111;
   --mono-scrollbar-thumb: #3f3f3f;
-  --mono-settings-glass: rgb(15 15 15 / calc(100% - (100% - 35%) * var(--glass-transparency-ratio)));
+  --mono-settings-glass: rgb(15 15 15 / var(--panel-glass-alpha));
   --mono-text: #ebebeb;
   --ui-tone-105: #d7e4ea;
 
@@ -250,11 +259,12 @@
   --mono-muted: #555;
   --mono-accent: #555;
 
-  --mono-chrome-glass: rgb(255 255 255 / calc(100% - (100% - 52%) * var(--glass-transparency-ratio)));
-  --mono-settings-glass: rgb(255 255 255 / calc(100% - (100% - 48%) * var(--glass-transparency-ratio)));
+  --panel-base-alpha: 48%;
+  --mono-chrome-glass: rgb(255 255 255 / var(--sidebar-glass-alpha));
+  --mono-settings-glass: rgb(255 255 255 / var(--panel-glass-alpha));
   --mono-nav-selected: rgb(60 60 60 / 12%);
   --mono-field-glass: rgb(255 255 255 / calc(100% - (100% - 60%) * var(--glass-transparency-ratio)));
-  --mono-translucent-glass: rgb(255 255 255 / calc(100% - (100% - 55%) * var(--glass-transparency-ratio)));
+  --mono-translucent-glass: rgb(255 255 255 / var(--log-glass-alpha));
   --mono-popup-glass: rgb(244 244 244 / calc(100% - (100% - 72%) * var(--glass-transparency-ratio)));
 
   --relief-highlight: rgb(255 255 255 / calc(80% * var(--shadow-ratio)));

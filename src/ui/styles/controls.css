@@ -44,7 +44,7 @@
   min-width: 0;
   border: var(--surface-border-width) solid var(--custom-border, var(--settings-glass-edge));
   border-radius: var(--settings-glass-radius);
-  background: var(--theme-panel);
+  background: var(--panel-glass-surface);
   backdrop-filter: var(--settings-section-blur);
   box-shadow: var(--settings-glass-reflection);
 }

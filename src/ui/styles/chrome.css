@@ -419,7 +419,7 @@ h3 {
   padding: var(--sidebar-block-padding) var(--sidebar-inline-padding);
   overflow: visible;
   border-right: var(--chrome-divider-width) solid transparent;
-  background: var(--theme-sidebar);
+  background: var(--sidebar-glass-surface);
   border-radius: 0;
   backdrop-filter: var(--chrome-blur);
 }
@@ -430,7 +430,7 @@ h3 {
     inset: 0;
     z-index: 79;
     clip-path: polygon(0 0, 100% 0, 100% var(--titlebar-bottom), var(--sidebar-width) var(--titlebar-bottom), var(--sidebar-width) 100%, 0 100%);
-    background: var(--mono-chrome-glass);
+    background: linear-gradient(to right, var(--sidebar-glass-surface) 0 var(--sidebar-width), var(--mono-chrome-glass) var(--sidebar-width));
     backdrop-filter: var(--chrome-blur);
     pointer-events: none;
     content: "";
@@ -440,10 +440,6 @@ h3 {
   .sidebar {
     background: transparent;
     backdrop-filter: none;
-  }
-
-  .sidebar {
-    background: var(--custom-sidebar, transparent);
   }
 }
 
