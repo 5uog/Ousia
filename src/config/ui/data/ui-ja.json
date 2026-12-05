@@ -254,5 +254,6 @@
   "ui.setting.effective": "実効値：{value}",
   "ui.desktop.tray.confirm": "システムトレイアイコンを非表示にしますか？",
   "ui.desktop.tray.confirm.detail": "必要に応じてタスクバーまたはDockへの表示を有効化し、閉じるボタンを終了動作に設定してバックグラウンド起動を無効化します。",
-  "ui.desktop.tray.confirm.action": "トレイアイコンを非表示"
+  "ui.desktop.tray.confirm.action": "トレイアイコンを非表示",
+  "ui.desktop.dimensions": "{width} × {height} DIP"
 }

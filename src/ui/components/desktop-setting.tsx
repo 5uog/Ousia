@@ -5,6 +5,8 @@
 
 import { DESKTOP_SETTINGS, desktopSettingTarget } from "../../config/settings/desktop";
 import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
+import { isWindowSize } from "../../config/settings/window-geometry";
+import { isStartupWindowState, isCloseBehavior } from "../../config/settings/window-behavior";
 import { SettingTiming } from "./setting-timing";
 import type { SettingsProps } from "../client/settings-types";
 
@@ -19,7 +21,11 @@ export function DesktopSettingLabel({ setting, desktopSettings, text }: Pick<Des
   const definition = DESKTOP_SETTINGS[setting];
   const { application } = desktopSettings[setting];
   const details = application.status === "failed" ? [text(application.error)] : [];
-  if (application.status !== "applied" && typeof application.effective === "boolean") details.push(text({ id: "ui.setting.effective", params: { value: text({ id: application.effective ? "ui.enabled" : "ui.disabled" }) } }));
+  const { effective, stored } = application;
+  if (effective !== null && (application.status !== "applied" || (isWindowSize(effective) && isWindowSize(stored) && (effective.width !== stored.width || effective.height !== stored.height)) || (!isWindowSize(effective) && effective !== stored))) {
+    const value = typeof effective === "boolean" ? text({ id: effective ? "ui.enabled" : "ui.disabled" }) : isWindowSize(effective) ? text({ id: "ui.desktop.dimensions", params: { width: effective.width, height: effective.height } }) : isStartupWindowState(effective) ? text({ id: `ui.desktop.startupState.${effective}` }) : isCloseBehavior(effective) ? text({ id: `ui.desktop.closeBehavior.${effective}` }) : typeof effective === "number" ? `${text({ id: "ui.desktop.display.number" })} (${effective})` : text({ id: `ui.desktop.display.${effective}` });
+    details.push(text({ id: "ui.setting.effective", params: { value } }));
+  }
 
   return (<span className="contextual-help-anchor"><span id={desktopSettingLabelId(setting)}>{text({ id: definition.label })}</span><SettingTiming timing={definition.timing} text={text} description={{ id: definition.help }} details={details} /></span>);
 }

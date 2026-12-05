@@ -10,6 +10,10 @@ export type Catalog = typeof en & typeof diagnosticEn;
 export type MessageId = keyof Catalog;
 
 type Parameters = {
+  "ui.desktop.dimensions": {
+    width: number;
+    height: number
+  };
   "ui.setting.effective": {
     value: string
   };

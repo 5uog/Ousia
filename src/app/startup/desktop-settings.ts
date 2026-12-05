@@ -37,7 +37,6 @@ export function createDesktopSettings(settings: Storage["settings"]) {
   }
 
   function apply(key: DesktopSettingId, value: DesktopValue) {
-    const previous = states[key].application.effective;
     try {
       const effect = effects.get(key);
       if (!effect) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
@@ -45,7 +44,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       const effective = effect.apply(value);
       recordEffective(key, effective, effective === value ? undefined : "error.desktop.apply");
     } catch (error) {
-      let effective: DesktopValue | null = previous;
+      let effective: DesktopValue | null;
       try {
         effective = effects.get(key)?.read() ?? null;
       } catch {
