@@ -34,11 +34,16 @@ export function createIconSettings(settings: Settings, files: Catalog) {
       return { state: DEFAULT_ICON, animation: null, references };
     }
 
-    if (!exactRecord(stored, ["state", "animation"]) || !isIconState(stored.state) || (stored.animation !== null && !isAnimationSettings(stored.animation))) invalid();
-    const { state, animation } = stored;
+    if (!exactRecord(stored, ["state", "animation"]) || !isIconState(stored.state)) invalid();
+
+    const state = stored.state;
+    const animation = isAnimationSettings(stored.animation) ? stored.animation : stored.animation === null ? null : invalid();
     if (!state.customRevision) {
       if (references.size || animation) invalid();
-    } else if (references.size !== (animation ? 2 : 1)) invalid();
+    } else {
+      const expectedRoles = animation ? [ICON_FILES.pngRole, ICON_FILES.gifRole] : [ICON_FILES.pngRole];
+      if (references.size !== expectedRoles.length || !expectedRoles.every((role) => references.has(role))) invalid();
+    }
 
     return { state, animation, references };
   }
@@ -79,7 +84,7 @@ export function createIconSettings(settings: Settings, files: Catalog) {
   }
 
   function save({ state, preview }: IconSnapshot): void {
-    if (!isIconState(state) || (preview ? preview.revision !== state.customRevision : state.customRevision !== 0)) invalid();
+    if (!isIconState(state) || (preview ? preview.revision !== state.customRevision : state.customRevision !== DEFAULT_ICON.customRevision)) invalid();
     const references = new Map<string, string>();
     let animation: IconAnimationSettings | null = null;
     if (preview) {
