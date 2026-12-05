@@ -77,7 +77,7 @@ body[data-active-tab="logs"] .workspace {
   margin: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  background: var(--mono-translucent-glass);
+  background: var(--custom-panel, var(--mono-translucent-glass));
   font: var(--log-font-size)/var(--log-line-height) var(--font-family-monospace);
 }
 

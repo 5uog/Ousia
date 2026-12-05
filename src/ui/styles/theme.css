@@ -140,6 +140,9 @@
   --custom-background: initial;
   --theme-default-background: var(--mono-bg);
   --theme-background: var(--custom-background, var(--theme-default-background));
+  --custom-panel: initial;
+  --theme-default-panel: var(--mono-settings-glass);
+  --theme-panel: var(--custom-panel, var(--theme-default-panel));
   --theme-selection: var(--custom-accent, var(--mono-checkbox-selected));
   --theme-nav-edge: var(--custom-accent, var(--nav-selected-edge));
 

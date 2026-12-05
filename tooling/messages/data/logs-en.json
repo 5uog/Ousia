@@ -90,5 +90,6 @@
   "test.settings.theme-schedule": ["local time theme schedules cross midnight and migrate legacy records"],
   "test.settings.custom-theme": ["custom base validation, migration, cancellation and confirmed application"],
   "test.settings.theme-accent": ["accent colour validation and verified application without preview logs"],
-  "test.settings.theme-background": ["custom background colours persist and require matching projection"]
+  "test.settings.theme-background": ["custom background colours persist and require matching projection"],
+  "test.settings.theme-panel": ["custom panel colours persist and require matching projection"]
 }
