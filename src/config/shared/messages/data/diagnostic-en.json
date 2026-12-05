@@ -90,7 +90,7 @@
   "log.splash.animated": "The splash GIF was decoded and the minimum display time of {seconds} seconds elapsed.",
   "log.splash.static": "The static splash image was decoded and the minimum display time of {seconds} seconds elapsed.",
   "log.splash.gif.fallback": "Splash GIF could not be presented; a static image was used.",
-  "log.window.startup_state.explicit_reveal": "Explicit restoration took precedence over the saved minimized startup state.",
+  "log.window.startup_state.explicit_reveal": "The window was restored to its normal state on explicit request while the minimized startup preference remained unchanged.",
   "log.desktop.saved.immediate": "The {setting} setting was saved as {value} for immediate application.",
   "log.desktop.saved.startup": "The {setting} setting was saved as {value} for the next startup.",
   "log.desktop.saved.calculation": "The {setting} setting was saved as {value} for the next calculation.",

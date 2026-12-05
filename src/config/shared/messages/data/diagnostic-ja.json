@@ -90,7 +90,7 @@
   "log.splash.animated": "スプラッシュ画面のGIFをデコードし、最短表示時間{seconds}秒が経過しました。",
   "log.splash.static": "スプラッシュ画面の静止画像をデコードし、最短表示時間{seconds}秒が経過しました。",
   "log.splash.gif.fallback": "スプラッシュ画面のGIFを表示できなかったため、静止画像を使用しました。",
-  "log.window.startup_state.explicit_reveal": "明示的なウィンドウ復帰を優先したため、保存された最小化起動状態を解除しました。",
+  "log.window.startup_state.explicit_reveal": "明示的な復帰操作に伴い、最小化起動の設定を維持したままウィンドウを通常状態で表示しました。",
   "log.desktop.saved.immediate": "「{setting}」の設定を{value}として保存しました（即時適用）。",
   "log.desktop.saved.startup": "「{setting}」の設定を{value}として保存しました（次回起動時）。",
   "log.desktop.saved.calculation": "「{setting}」の設定を{value}として保存しました（次回計算時）。",
