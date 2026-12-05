@@ -53,7 +53,7 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed">;
 
-export type IconClientFailure = Extract<ErrorId, "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid">;
+export type IconClientFailure = Extract<ErrorId, "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
   clearCache: null;

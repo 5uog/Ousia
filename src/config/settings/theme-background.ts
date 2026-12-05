@@ -17,7 +17,6 @@ const GIF_ASSET_PLAYBACK_OFFSET = GIF_ASSET_FRAME_OFFSET + Uint32Array.BYTES_PER
 const GIF_ASSET_HEADER_BYTES = GIF_ASSET_PLAYBACK_OFFSET + Uint8Array.BYTES_PER_ELEMENT;
 const GIF_ASSET_PLAYBACK = Object.freeze({ still: 0, animated: 1 });
 export const DEFAULT_BACKGROUND_GIF_PLAYBACK = true;
-export const THEME_IMAGE_LIMITS = Object.freeze({ bytes: ICON_CROP.maxSourceBytes, pixels: ICON_CROP.maxSourcePixels, assetBytes: ICON_CROP.maxSourceBytes + GIF_ASSET_HEADER_BYTES });
 export const BACKGROUND_PSEUDO_ELEMENT = "::after";
 export const THEME_BACKGROUND_PROPERTY = "--theme-background-image";
 export const BACKGROUND_MODES = ["cover", "contain", "center", "repeat"] as const;
@@ -62,14 +61,14 @@ export function isThemeBackgroundChange(value: unknown): value is ThemeBackgroun
   if (!exactRecord(value, ["expectedRevision", "data", "backgroundMode", "visuals"]) || !isNonnegativeInteger(value.expectedRevision) || !isBackgroundMode(value.backgroundMode)) return false;
   const { data, visuals } = value;
 
-  return (data === KEEP_THEME_BACKGROUND || data === null || (data instanceof ArrayBuffer && data.byteLength > 0 && data.byteLength <= THEME_IMAGE_LIMITS.assetBytes)) && exactRecord(visuals, BACKGROUND_VISUAL_KEYS) && BACKGROUND_VISUAL_KEYS.every((key) => isThemeVisualValue(key, visuals[key]));
+  return (data === KEEP_THEME_BACKGROUND || data === null || (data instanceof ArrayBuffer && data.byteLength > 0)) && exactRecord(visuals, BACKGROUND_VISUAL_KEYS) && BACKGROUND_VISUAL_KEYS.every((key) => isThemeVisualValue(key, visuals[key]));
 }
 
 export function themeImageDimensions(data: ArrayBuffer): Readonly<{
   width: number;
   height: number
 }> | null {
-  if (data.byteLength < PNG_STRUCTURE.minimumBytes || data.byteLength > THEME_IMAGE_LIMITS.bytes) return null;
+  if (data.byteLength < PNG_STRUCTURE.minimumBytes) return null;
 
   const bytes = new Uint8Array(data);
   const view = new DataView(data);
@@ -80,7 +79,7 @@ export function themeImageDimensions(data: ArrayBuffer): Readonly<{
 
   const width = view.getUint32(header + PNG_STRUCTURE.header.widthOffset);
   const height = view.getUint32(header + PNG_STRUCTURE.header.heightOffset);
-  return width > 0 && height > 0 && width * height <= THEME_IMAGE_LIMITS.pixels ? { width, height } : null;
+  return width > 0 && height > 0 && width * height <= ICON_CROP.maxSourcePixels ? { width, height } : null;
 }
 
 export type BackgroundGifSelection = Readonly<{
@@ -100,8 +99,6 @@ export type BackgroundImageSource = Readonly<{
 }>);
 
 export function encodeBackgroundGif(data: ArrayBuffer, frame: number, animated: boolean): ArrayBuffer | null {
-  if (data.byteLength > THEME_IMAGE_LIMITS.bytes) return null;
-
   const metadata = inspectGif(new Uint8Array(data));
   if (!metadata || !isNonnegativeInteger(frame) || frame >= metadata.frameCount || (animated && metadata.frameCount <= 1)) return null;
 
@@ -115,7 +112,6 @@ export function encodeBackgroundGif(data: ArrayBuffer, frame: number, animated: 
 }
 
 export function decodeBackgroundAsset(data: ArrayBuffer): BackgroundImageSource | null {
-  if (data.byteLength > THEME_IMAGE_LIMITS.assetBytes) return null;
   if (themeImageDimensions(data)) return { mime: PNG_MIME, data };
   if (data.byteLength <= GIF_ASSET_HEADER_BYTES) return null;
 

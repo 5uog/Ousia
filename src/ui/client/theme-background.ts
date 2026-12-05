@@ -5,9 +5,11 @@
 
 import { useEffect, useState } from "react";
 import { GIF_MIME, PNG_MIME } from "../../config/settings/application-icon";
-import { BACKGROUND_MODE_LAYOUTS, BACKGROUND_MODE_PROPERTIES, BACKGROUND_MODES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, THEME_BACKGROUND_PROPERTY, THEME_IMAGE_LIMITS, themeImageDimensions } from "../../config/settings/theme-background";
+import { BACKGROUND_MODE_LAYOUTS, BACKGROUND_MODE_PROPERTIES, BACKGROUND_MODES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, DEFAULT_BACKGROUND_GIF_PLAYBACK, encodeBackgroundGif, THEME_BACKGROUND_PROPERTY } from "../../config/settings/theme-background";
 import type { ThemeBackground, BackgroundMode, BackgroundImageSource } from "../../config/settings/theme-background";
 import { decodeGifFrame, openGif } from "./icons/gif";
+import { closeImageSource, loadImageSource } from "./image-source";
+import type { ImageSourceFailure } from "./image-source";
 import { desktop } from "./transport";
 
 export type BackgroundPreview = Readonly<{
@@ -19,13 +21,12 @@ export type BackgroundProjection = BackgroundPreview & Readonly<{
   id: string
 }>;
 
-export function reportBackgroundFailure() {
-  void desktop.reportClientFailure("error.theme.background.invalid").catch(() => {});
+export function reportBackgroundFailure(reason: ImageSourceFailure = "decode_failed") {
+  const id = reason === "source_too_large" ? "error.theme.background.source_too_large" : "error.theme.background.decode_failed";
+  void desktop.reportClientFailure(id).catch(() => {});
 }
 
 async function backgroundFrameBlob(bitmap: ImageBitmap): Promise<Blob | null> {
-  if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > THEME_IMAGE_LIMITS.pixels) return null;
-
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
@@ -36,14 +37,9 @@ async function backgroundFrameBlob(bitmap: ImageBitmap): Promise<Blob | null> {
   return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, PNG_MIME));
 }
 
-export async function backgroundFramePng(bitmap: ImageBitmap): Promise<ArrayBuffer | null> {
-  const blob = await backgroundFrameBlob(bitmap);
-  const data = await blob?.arrayBuffer();
-  return data && themeImageDimensions(data) ? data : null;
-}
-
 async function backgroundPreviewBlob(source: BackgroundImageSource): Promise<Blob | null> {
   if (source.mime === PNG_MIME) return new Blob([source.data], { type: PNG_MIME });
+  if (source.animated) return new Blob([source.data], { type: GIF_MIME });
 
   const gif = await openGif(new File([source.data], "", { type: GIF_MIME }));
   if (!gif) return null;
@@ -53,8 +49,6 @@ async function backgroundPreviewBlob(source: BackgroundImageSource): Promise<Blo
     if (!bitmap) return null;
 
     try {
-      if (source.animated) return new Blob([source.data], { type: GIF_MIME });
-
       return await backgroundFrameBlob(bitmap);
     } finally {
       bitmap.close();
@@ -64,14 +58,9 @@ async function backgroundPreviewBlob(source: BackgroundImageSource): Promise<Blo
   }
 }
 
-export async function createBackgroundPreview(data: ArrayBuffer): Promise<BackgroundPreview | null> {
-  const source = decodeBackgroundAsset(data);
-  if (!source) return null;
-
-  const blob = await backgroundPreviewBlob(source);
-  if (!blob) return null;
-
+async function previewFromBlob(data: ArrayBuffer, source: BackgroundImageSource, blob: Blob): Promise<BackgroundPreview> {
   const url = URL.createObjectURL(blob);
+
   try {
     const image = new Image();
     image.src = url;
@@ -80,6 +69,44 @@ export async function createBackgroundPreview(data: ArrayBuffer): Promise<Backgr
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;
+  }
+}
+
+export async function createBackgroundPreview(data: ArrayBuffer): Promise<BackgroundPreview | null> {
+  const source = decodeBackgroundAsset(data);
+  if (!source) return null;
+
+  const blob = await backgroundPreviewBlob(source);
+  return blob ? previewFromBlob(data, source, blob) : null;
+}
+
+export type BackgroundFileResult = Readonly<{
+  ok: true;
+  value: BackgroundPreview
+}> | Readonly<{
+  ok: false;
+  reason: ImageSourceFailure
+}>;
+
+export async function prepareBackgroundFile(file: File): Promise<BackgroundFileResult> {
+  const decoded = await loadImageSource(file);
+  if (!decoded.ok) return decoded;
+
+  try {
+    const { bitmap, gif } = decoded.value;
+    const animated = gif !== null && DEFAULT_BACKGROUND_GIF_PLAYBACK && gif.metadata.frameCount > 1;
+    const blob = animated ? new Blob([file], { type: GIF_MIME }) : await backgroundFrameBlob(bitmap);
+    if (!blob) return { ok: false, reason: "decode_failed" };
+
+    const data = gif ? encodeBackgroundGif(await gif.file.arrayBuffer(), 0, animated) : await blob.arrayBuffer();
+    if (!data) return { ok: false, reason: "decode_failed" };
+
+    const source = decodeBackgroundAsset(data);
+    if (!source) return { ok: false, reason: "decode_failed" };
+
+    return { ok: true, value: await previewFromBlob(data, source, blob) };
+  } finally {
+    closeImageSource(decoded.value);
   }
 }
 

@@ -5,7 +5,7 @@
 
 import { open } from "node:fs/promises";
 import { writeFileSync } from "node:fs";
-import { isThemeTransfer, THEME_TRANSFER, THEME_TRANSFER_MAX_BYTES, themeTransferImage } from "../../config/settings/theme-transfer";
+import { isThemeTransfer, THEME_TRANSFER, themeTransferImage } from "../../config/settings/theme-transfer";
 import type { ThemeTransfer } from "../../config/settings/theme-transfer";
 import { themeDefinition } from "../../config/settings/theme-presets";
 import { themeTransferDifferences } from "./theme-transfer-detail";
@@ -280,7 +280,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     };
     const transfer: ThemeTransfer = source?.mime === GIF_MIME && encodedImage !== null ? { ...portable, version: THEME_TRANSFER.gifVersion, backgroundAsset: encodedImage } : { ...portable, version: THEME_TRANSFER.version, backgroundPng: encodedImage };
     const data = Buffer.from(JSON.stringify(transfer, null, 2) + "\n", "utf8");
-    if (!isThemeTransfer(transfer) || data.byteLength > THEME_TRANSFER_MAX_BYTES) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+    if (!isThemeTransfer(transfer)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
     const result = await dialog.showSaveDialog(window, {
       title: translate(appearance.language, { id: "ui.theme.transfer.export" }),
       defaultPath: `${current.product}${THEME_TRANSFER.fileSuffix}`,
@@ -330,17 +330,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     let raw: unknown;
     try {
       const stat = await file.stat();
-      if (!stat.isFile() || stat.size > THEME_TRANSFER_MAX_BYTES) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
-      const buffer = Buffer.alloc(THEME_TRANSFER_MAX_BYTES + 1);
-      let offset = 0;
-      while (offset < buffer.byteLength) {
-        const { bytesRead } = await file.read(buffer, offset, buffer.byteLength - offset, offset);
-        if (!bytesRead) break;
-        offset += bytesRead;
-      }
-      if (offset > THEME_TRANSFER_MAX_BYTES) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+      if (!stat.isFile()) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+
       try {
-        raw = JSON.parse(buffer.subarray(0, offset).toString("utf8")) as unknown;
+        raw = JSON.parse(await file.readFile({ encoding: "utf8" })) as unknown;
       } catch (error) {
         throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
       }
@@ -399,7 +392,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
   bind("reportClientFailure", (error) => {
-    if (error === "error.theme.background.invalid") application.log({ id: "log.theme.background.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
+    if (error === "error.theme.background.invalid" || error === "error.theme.background.decode_failed" || error === "error.theme.background.source_too_large") application.log({ id: "log.theme.background.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
     else if (error) application.log({ id: "log.app.icon.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
     else application.log({ id: "log.request.failed" }, "error", undefined, "renderer");
     return true;

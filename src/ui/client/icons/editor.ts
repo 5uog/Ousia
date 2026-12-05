@@ -4,15 +4,15 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { ICON_CROP, PNG_MIME, GIF_SIGNATURE_LENGTH, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/application-icon";
+import { ICON_CROP, PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/application-icon";
 import type { Crop, IconCommand } from "../../../config/settings/application-icon";
 import { reportIconFailure } from "../transport";
 import { ICON_EDITOR_PREVIEW_SIZE_PROPERTY } from "../../../config/ui/assets";
 import { constrainCrop, INITIAL_CROP } from "../../../config/settings/icon-crop";
 import { drawIconCrop } from "./crop";
 import type { IconAsset, RegisteredGif } from "./preview";
-import { isGif } from "../../../config/settings/gif";
-import { decodeGifFrame, openGif } from "./gif";
+import { closeImageSource, loadImageSource } from "../image-source";
+import { decodeGifFrame } from "./gif";
 import type { GifSource } from "./gif";
 
 type Source = {
@@ -88,42 +88,26 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   async function load(file: File, registered?: RegisteredGif) {
     const sequence = ++loading.current;
     setDecoding(true);
-    let animation: GifSource | null = null;
-    let bitmap: ImageBitmap | null = null;
+    const frame = registered?.frame ?? 0;
+
     try {
-      const animated = isGif(new Uint8Array(await file.slice(0, GIF_SIGNATURE_LENGTH).arrayBuffer()));
-      if (!animated && file.size > ICON_CROP.maxSourceBytes) {
-        if (sequence === loading.current) reportIconFailure("error.app.icon.source_too_large");
+      const result = await loadImageSource(file, frame);
+      if (sequence !== loading.current) {
+        if (result.ok) closeImageSource(result.value);
         return;
       }
 
-      const frame = registered?.frame ?? 0;
-      if (animated) {
-        animation = await openGif(file);
-        if (animation) bitmap = await decodeGifFrame(animation, frame);
-      } else bitmap = await createImageBitmap(file);
-      if (sequence !== loading.current) return;
-
-      if (!bitmap) {
-        reportIconFailure("error.app.icon.decode_failed");
-        return;
-      }
-      if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > ICON_CROP.maxSourcePixels) {
-        reportIconFailure("error.app.icon.source_too_large");
+      if (!result.ok) {
+        reportIconFailure(result.reason === "source_too_large" ? "error.app.icon.source_too_large" : "error.app.icon.decode_failed");
         return;
       }
 
+      const { bitmap, gif } = result.value;
       drag.current = null;
-      setSource({ bitmap, name: file.name, gif: animation, frame });
+      setSource({ bitmap, name: file.name, gif, frame });
       setPlaySidebar(registered?.playSidebar ?? DEFAULT_SIDEBAR_ANIMATION);
       setCrop(registered ? constrainCrop(bitmap, registered.crop) : INITIAL_CROP);
-      bitmap = null;
-      animation = null;
-    } catch {
-      if (sequence === loading.current) reportIconFailure("error.app.icon.decode_failed");
     } finally {
-      bitmap?.close();
-      animation?.decoder.close();
       if (sequence === loading.current) setDecoding(false);
     }
   }

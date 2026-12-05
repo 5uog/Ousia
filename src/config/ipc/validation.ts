@@ -43,7 +43,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
 
   switch (operation) {
     case "reportRendererOperation": return isRendererOperation(value.input);
-    case "reportClientFailure": return value.input === null || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large" || value.input === "error.theme.background.invalid";
+    case "reportClientFailure": return value.input === null || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large" || value.input === "error.theme.background.invalid" || value.input === "error.theme.background.decode_failed" || value.input === "error.theme.background.source_too_large";
     case "desktopSetting": return isDesktopSettingChange(value.input);
     case "titleBarObserved": return typeof value.input === "boolean";
     case "themeImport":

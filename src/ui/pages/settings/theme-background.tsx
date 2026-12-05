@@ -5,39 +5,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GIF_MIME } from "../../../config/settings/application-icon";
-import { BACKGROUND_MODES, DEFAULT_BACKGROUND_GIF_PLAYBACK, encodeBackgroundGif, isBackgroundMode, KEEP_THEME_BACKGROUND, THEME_IMAGE_LIMITS } from "../../../config/settings/theme-background";
-import { inspectGif, isGif } from "../../../config/settings/gif";
+import { BACKGROUND_MODES, encodeBackgroundGif, isBackgroundMode, KEEP_THEME_BACKGROUND } from "../../../config/settings/theme-background";
 import { isThemeVisualValue } from "../../../config/settings/theme-visuals";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { reportRendererOperation } from "../../client/transport";
-import { backgroundFramePng, createBackgroundPreview, reportBackgroundFailure } from "../../client/theme-background";
-import type { BackgroundPreview } from "../../client/theme-background";
+import { createBackgroundPreview, prepareBackgroundFile, reportBackgroundFailure } from "../../client/theme-background";
+import type { BackgroundFileResult, BackgroundPreview } from "../../client/theme-background";
 import { ThemeVisualField } from "./theme-visuals";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 
 type Props = Pick<SettingsProps, "appearance" | "backgroundPreview" | "text" | "changeBackground" | "busy">;
-
-async function normalize(file: File): Promise<ArrayBuffer | null> {
-  if (file.size > THEME_IMAGE_LIMITS.bytes) return null;
-
-  const data = await file.arrayBuffer();
-  const bytes = new Uint8Array(data);
-  if (isGif(bytes)) {
-    const gif = inspectGif(bytes);
-    return gif ? encodeBackgroundGif(data, 0, DEFAULT_BACKGROUND_GIF_PLAYBACK && gif.frameCount > 1) : null;
-  }
-
-  const bitmap = await createImageBitmap(file);
-  try {
-    return await backgroundFramePng(bitmap);
-  } finally {
-    bitmap.close();
-  }
-}
 
 export function ThemeBackgroundSettings(props: Props) {
   const { backgroundMode, visuals } = props.appearance;
@@ -82,22 +63,19 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
     if (draft) URL.revokeObjectURL(draft.url);
   }, [draft]);
 
-  async function prepare(getData: () => Promise<ArrayBuffer | null>) {
+  async function prepare(getPreview: () => Promise<BackgroundFileResult>) {
     const current = ++request.current;
     setLoading(true);
 
     try {
-      const data = await getData();
-      if (current !== request.current) return;
-
-      const next = data ? await createBackgroundPreview(data) : null;
+      const result = await getPreview();
       if (current !== request.current) {
-        if (next) URL.revokeObjectURL(next.url);
+        if (result.ok) URL.revokeObjectURL(result.value.url);
         return;
       }
 
-      if (next) setDraft(next);
-      else reportBackgroundFailure();
+      if (result.ok) setDraft(result.value);
+      else reportBackgroundFailure(result.reason);
     } catch {
       if (current === request.current) reportBackgroundFailure();
     } finally {
@@ -106,14 +84,18 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
   }
 
   function load(file: File) {
-    return prepare(() => normalize(file));
+    return prepare(() => prepareBackgroundFile(file));
   }
 
   function changeGif(frame: number, animated: boolean) {
     if (disabled || !gif || !Number.isInteger(frame) || frame < 0 || frame >= gif.metadata.frameCount) return;
     if (frame === gif.frame && animated === gif.animated) return;
 
-    return prepare(async () => encodeBackgroundGif(gif.data, frame, animated));
+    return prepare(async () => {
+      const data = encodeBackgroundGif(gif.data, frame, animated);
+      const next = data ? await createBackgroundPreview(data) : null;
+      return next ? { ok: true, value: next } : { ok: false, reason: "decode_failed" };
+    });
   }
 
   function cancel() {
