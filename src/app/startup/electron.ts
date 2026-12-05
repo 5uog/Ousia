@@ -17,7 +17,7 @@ import { openStorage } from "../../storage/entry";
 import { APPEARANCE_STORAGE } from "../../config/settings/appearance-definition";
 import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
-import { translate } from "../../config/shared/messages/catalog";
+import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import { createDesktopSettings } from "./desktop-settings";
 import { createApplication } from "./composition";
@@ -123,7 +123,10 @@ async function bootstrap() {
     storage.settings.writeTyped(APPEARANCE_STORAGE, appearance);
     application = createApplication(app.getVersion(), appearance, (value) => storage.settings.writeTyped(APPEARANCE_STORAGE, value), storage.icons.load(), storage.icons.save, desktopSettings);
     const currentApplication = application;
-    jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id) => currentApplication.log({ id }, "error", undefined, "native"));
+    jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id, detail) => {
+      const diagnostic = failureDiagnostic(currentApplication.snapshot().appearance.language, { id }, detail);
+      currentApplication.log({ id: "log.job.failed" }, "error", diagnostic, "native");
+    });
     application.log({ id: "log.started" });
 
     app.removeListener("second-instance", requestStartupReveal);

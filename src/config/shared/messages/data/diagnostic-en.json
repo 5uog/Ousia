@@ -147,5 +147,6 @@
   "ui.log.detail.splash.fallback": "Switched to a static image.",
   "ui.log.detail.reset.cleanup": "File deletion will resume at startup.",
   "log.app.icon.failed": "Could not process the icon image.",
-  "log.ipc.rejected": "An IPC request was rejected."
+  "log.ipc.rejected": "An IPC request was rejected.",
+  "log.job.failed": "Calculation job processing failed."
 }

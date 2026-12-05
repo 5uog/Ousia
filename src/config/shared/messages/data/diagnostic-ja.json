@@ -147,5 +147,6 @@
   "ui.log.detail.splash.fallback": "静止画像に切り替えました。",
   "ui.log.detail.reset.cleanup": "次回起動時にファイルの削除処理を再開します。",
   "log.app.icon.failed": "アイコン画像の処理に失敗しました。",
-  "log.ipc.rejected": "IPC要求を拒否しました。"
+  "log.ipc.rejected": "IPC要求を拒否しました。",
+  "log.job.failed": "計算ジョブの処理に失敗しました。"
 }

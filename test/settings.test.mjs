@@ -36,7 +36,7 @@ function emit(relative) {
   }
 }
 
-for (const owner of ["config", "event-stream", "storage/database", "storage/settings", "app/startup", "app/lifecycle", "app/ipc"]) emit(`src/${owner}`);
+for (const owner of ["config", "event-stream", "storage/database", "storage/settings", "app/startup", "app/lifecycle", "app/ipc", "jobs"]) emit(`src/${owner}`);
 copyFileSync(requirePath(MANIFEST_PATH), join(root, MANIFEST_PATH));
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/settings-categories.js"));
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop.js"));
@@ -53,7 +53,7 @@ const { DEFAULT_ICON } = load(join(root, "src/config/settings/application-icon.j
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 const { ApplicationFailure, diagnosticOf } = load(join(root, "src/config/shared/messages/failure.js"));
-const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
+const { failureDiagnostic, translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 const { LANGUAGES, SPLASH_DURATION } = load(join(root, "src/config/settings/appearance.js"));
 const diagnosticCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/shared/messages/data/diagnostic-${language}.json`))]));
 const uiCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/ui/data/ui-${language}.json`))]));
@@ -1278,6 +1278,54 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     dispose();
     database.close();
   }
+});
+
+test(messages.logText("test.settings.job-details"), async () => {
+  const { createJobs } = load(join(root, "src/jobs/entry.js"));
+  const { WORKER } = load(join(root, "src/config/runtime/contract.js"));
+  const raw = fixtureException();
+  assert.ok(raw instanceof Error);
+  const job = {
+    id: fixtureVersion,
+    state: "queued",
+    manifest: { outputRoot: root, protocolVersion: WORKER.protocolVersion }
+  };
+  const storage = {
+    fileRoot: () => root,
+    jobs: {
+      next: () => job.state === "queued" ? job : null,
+      get: () => job,
+      begin: () => {
+        job.state = "running";
+      },
+      transition: (_id, previous, next) => {
+        assert.equal(job.state, previous);
+        job.state = next;
+      }
+    }
+  };
+  const runtime = {
+    execute: () => {
+      throw raw;
+    },
+    close: async () => undefined
+  };
+  const application = createApplication(fixtureVersion);
+  const jobs = createJobs(storage, runtime, () => undefined, (id, detail) => {
+    application.log({ id: "log.job.failed" }, "error", failureDiagnostic(DEFAULT_APPEARANCE.language, { id }, detail), "native");
+  });
+
+  jobs.start();
+  await new Promise((resolve) => setImmediate(resolve));
+  const failure = application.snapshot().logs.at(-1);
+  assert.equal(job.state, "failed");
+  assert.equal(failure.message.id, "log.job.failed");
+  assert.equal(failure.level, "error");
+  assert.equal(failure.source, "native");
+  assert.ok(failure.diagnostic.startsWith(translate(DEFAULT_APPEARANCE.language, { id: "error.request.failed" })));
+  assert.ok(failure.diagnostic.endsWith(diagnosticOf(raw)));
+  assert.ok(failure.diagnosticParts.length);
+  await jobs.close();
 });
 
 function topmostFixture() {

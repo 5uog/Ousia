@@ -9,13 +9,13 @@ import type { JobManifest, JobRecord } from "../config/jobs/contract";
 import { WORKER } from "../config/runtime/contract";
 import type { CalculationInput, CalculationResult } from "../config/runtime/contract";
 import { isCalculationInput } from "../config/runtime/validation";
-import { ApplicationFailure } from "../config/shared/messages/failure";
+import { ApplicationFailure, failureDetailOf } from "../config/shared/messages/failure";
 import type { ErrorId } from "../config/shared/messages/types";
 import type { Runtime } from "../runtime/entry";
 import type { Storage } from "../storage/entry";
 import { failureId } from "./failure";
 
-export function createJobs(storage: Storage, runtime: Runtime, notify: () => void, report: (id: ErrorId) => void) {
+export function createJobs(storage: Storage, runtime: Runtime, notify: () => void, report: (id: ErrorId, detail?: string) => void) {
   const store = storage.jobs;
   let active: {
     id: string;
@@ -29,7 +29,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     const id = failureId(error);
     if (job.state === "queued" || job.state === "running") store.transition(job.id, job.state, "failed", id);
 
-    report(id);
+    report(id, failureDetailOf(error));
     notify();
   }
 
@@ -75,7 +75,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       });
 
       const finished = execution.promise.then((result) => settle(id, result), (error: unknown) => settle(id, null, error)).catch((error: unknown) => {
-        report(failureId(error));
+        report(failureId(error), failureDetailOf(error));
       }).finally(() => {
         active = null;
         schedule();
@@ -96,7 +96,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       try {
         pump();
       } catch (error) {
-        report(failureId(error));
+        report(failureId(error), failureDetailOf(error));
       }
     });
   }
