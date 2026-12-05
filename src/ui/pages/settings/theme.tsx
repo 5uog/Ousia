@@ -5,6 +5,8 @@
 
 import { THEMES } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "./types";
 
@@ -20,6 +22,7 @@ export function ThemeSettings({ appearance, text, change, busy }: Pick<SettingsP
           {THEMES.map((theme) => (<option key={theme} value={theme}>{text({ id: `ui.theme.${theme}` })}</option>))}
         </select>
       </label>
+      <SettingTiming timing={APPEARANCE_SETTINGS.theme.timing} text={text} />
     </SettingsSection>
   </>);
 }

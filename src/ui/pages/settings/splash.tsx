@@ -6,6 +6,8 @@
 import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { ContextualHelp } from "../../components/contextual-help";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "./types";
 
@@ -35,6 +37,7 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
           }} />
         </div>
       </div>
+      <SettingTiming timing={APPEARANCE_SETTINGS.showSplash.timing} text={text} />
     </SettingsSection>
     <SettingsSection category="splash" section="gif" text={text}>
       <div className="field">
@@ -44,6 +47,7 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
           <span>{text({ id: splashAnimated ? "ui.enabled" : "ui.disabled" })}</span>
         </button>
       </div>
+      <SettingTiming timing={APPEARANCE_SETTINGS.playSplashGif.timing} text={text} />
     </SettingsSection>
   </>);
 }

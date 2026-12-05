@@ -5,6 +5,8 @@
 
 import { LANGUAGES } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "./types";
 
@@ -20,6 +22,7 @@ export function GeneralSettings({ appearance, text, change, busy, restart }: Pic
           {LANGUAGES.map((language) => (<option key={language} value={language}>{text({ id: `ui.language.${language}` })}</option>))}
         </select>
       </label>
+      <SettingTiming timing={APPEARANCE_SETTINGS.language.timing} text={text} />
     </SettingsSection>
     <SettingsSection category="general" section="exit" text={text}>
       <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button>

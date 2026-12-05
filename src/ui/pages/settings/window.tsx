@@ -4,6 +4,8 @@
  */
 
 import { UI_TARGETS } from "../../../config/ui/navigation";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { SettingTiming } from "../../components/setting-timing";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "./types";
 
@@ -17,6 +19,7 @@ export function WindowSettings({ appearance, text, change, busy }: Pick<Settings
           <span>{text({ id: appearance.showTaskbar ? "ui.enabled" : "ui.disabled" })}</span>
         </button>
       </div>
+      <SettingTiming timing={APPEARANCE_SETTINGS.showTaskbar.timing} text={text} />
     </SettingsSection>
   </>);
 }

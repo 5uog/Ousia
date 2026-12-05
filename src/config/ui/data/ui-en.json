@@ -212,5 +212,8 @@
   "ui.settings.section.debug.maintenance": "Maintenance",
   "ui.settings.section.debug.build": "Build and Diagnostic Information",
   "ui.settings.category.select": "Select settings category",
-  "ui.settings.category.empty": "No settings are available in this category yet."
+  "ui.settings.category.empty": "No settings are available in this category yet.",
+  "ui.settings.timing.immediate": "Application timing: immediate",
+  "ui.settings.timing.startup": "Application timing: next startup",
+  "ui.settings.timing.calculation": "Application timing: next calculation"
 }
