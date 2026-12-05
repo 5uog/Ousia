@@ -2806,9 +2806,15 @@ test(messages.logText("test.settings.interface-font"), () => {
     value: { ...confirmed.appearance, typography: resetFonts }
   });
   assert.deepEqual(reset.appearance.typography, resetFonts);
-  assert.deepEqual(reset.logs.slice(-2).map(({ message }) => message.params.setting.id), ["ui.interface.fontFamily", "ui.interface.numericFont"]);
+  assert.deepEqual(reset.logs.slice(-2).map(({ message }) => {
+    assert.ok(message.id === "log.interface.saved");
+    return message.params.setting.id;
+  }), ["ui.interface.fontFamily", "ui.interface.numericFont"]);
   const resetApplied = application.confirmInterface({ revision: reset.appearanceRevision, values: resetFonts });
-  assert.deepEqual(resetApplied.logs.slice(-2).map(({ message }) => message.params.setting.id), ["ui.interface.fontFamily", "ui.interface.numericFont"]);
+  assert.deepEqual(resetApplied.logs.slice(-2).map(({ message }) => {
+    assert.ok(message.id === "log.interface.applied");
+    return message.params.setting.id;
+  }), ["ui.interface.fontFamily", "ui.interface.numericFont"]);
   for (const entry of resetApplied.logs.slice(-2)) {
     assert.equal(entry.message.id, "log.interface.applied");
     assertNaturalLog(entry.message);
