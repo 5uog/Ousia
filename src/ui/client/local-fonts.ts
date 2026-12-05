@@ -9,8 +9,8 @@ import { desktop, reportClientFailure } from "./transport";
 
 type LocalFontWindow = Window & {
   queryLocalFonts?: () => Promise<readonly {
-  family: string
-}[]>
+    family: string
+  }[]>
 };
 
 export function useLocalFonts(required: boolean) {
