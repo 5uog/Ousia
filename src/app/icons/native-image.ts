@@ -23,6 +23,7 @@ export function defaultApplicationIcon(): NativeImage {
 
 export function decodePng(dataUrl: string): NativeImage {
   if (!isPngDataUrl(dataUrl)) invalidIcon();
+
   const encoded = dataUrl.slice(PNG_DATA_URL_PREFIX.length);
   const buffer = Buffer.from(encoded, "base64");
   const signature = Buffer.from(PNG_SIGNATURE);
@@ -61,5 +62,6 @@ export function decodePng(dataUrl: string): NativeImage {
   const image = nativeImage.createFromBuffer(buffer);
   const { width, height } = image.getSize();
   if (image.isEmpty() || width !== ICON_CROP.size || height !== ICON_CROP.size) invalidIcon();
+
   return image;
 }

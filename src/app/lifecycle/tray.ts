@@ -73,6 +73,7 @@ export function createTrayController(icon: () => NativeImage, application: Appli
       current = null;
     }
     if (value && !current) current = createTray(icon, application, reveal, quit);
+
     return visible();
   }
 

@@ -48,6 +48,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       };
       return;
     }
+
     states[key] = { record, application: error || effective === null ? {
       ...base,
       status: "failed",
@@ -67,17 +68,20 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       record,
       application: { stored: value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: application.effective }
     };
+
     try {
       const effect = effects.get(key);
       if (!effect) throw new ApplicationFailure({ id: "error.desktop.unsupported" });
 
       const effective = await effect.apply(value);
       if (applications.get(key) !== attempt) return;
+
       if (typeof effective === "undefined") {
         if (states[key].record.revision === revision) states[key] = {
           record,
           application: { stored: record.value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: null }
         };
+
         return;
       }
 
@@ -92,6 +96,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       } catch {
         effective = null;
       }
+
       recordEffective(key, effective, error instanceof ApplicationFailure ? error.error.id : "error.desktop.apply", revision);
     }
   }
@@ -129,17 +134,20 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       if (updating) throw new ApplicationFailure({ id: "error.settings.conflict" });
 
       updating = true;
+
       try {
         const { key, expectedRevision, value } = change;
         guard(change);
         const previous = states[key];
         const definition: SettingDefinition<DesktopValue> = DESKTOP_SETTINGS[key];
+
         const record = settings.writeVersioned(definition, expectedRevision, value);
         states[key] = {
           record,
           application: { stored: record.value, timing: definition.timing, status: "pending", effective: previous.application.effective }
         };
         if (definition.timing === "immediate") await apply(key, record.value);
+
         return states[key];
       } finally {
         updating = false;

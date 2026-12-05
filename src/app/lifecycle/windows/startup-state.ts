@@ -23,6 +23,7 @@ export function applyStartupWindowState(window: BrowserWindow, state: StartupWin
     const finish = () => {
       if (settled) return;
       settled = true;
+
       clearTimeout(timer);
       window.removeListener("enter-full-screen", finish);
       window.removeListener("maximize", finish);
@@ -35,6 +36,7 @@ export function applyStartupWindowState(window: BrowserWindow, state: StartupWin
     };
     const timer = setTimeout(finish, STARTUP_DEADLINE);
     window.once("closed", finish);
+
     try {
       if (state === "fullscreen") {
         window.once("enter-full-screen", finish);
@@ -57,6 +59,7 @@ export function applyStartupWindowState(window: BrowserWindow, state: StartupWin
           window.restore();
         }
       }
+
       if (state !== "fullscreen" && !window.isDestroyed() && windowState(window) === state) finish();
     } catch {
       finish();

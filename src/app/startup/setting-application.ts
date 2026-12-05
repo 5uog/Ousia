@@ -29,6 +29,7 @@ export function createSettingApplication<T>(settings: Storage["settings"], defin
       if (active) throw new ApplicationFailure({ id: "error.settings.conflict" });
 
       active = true;
+
       try {
         const record = settings.writeVersioned(definition, expectedRevision, value);
         const timing = definition.timing;
@@ -40,6 +41,7 @@ export function createSettingApplication<T>(settings: Storage["settings"], defin
         try {
           const applied = await apply(record.value);
           if (!definition.validate(applied)) throw new ApplicationFailure({ id: "error.invalid.request" });
+
           return {
             record,
             application: { stored: record.value, timing, status: "applied", effective: applied }

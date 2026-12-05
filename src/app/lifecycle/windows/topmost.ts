@@ -29,15 +29,18 @@ export function createWindowTopmost(currentWindow: () => TopmostWindow | null) {
   async function apply(value: boolean): Promise<boolean | undefined> {
     const request = Symbol();
     latest = request;
+
     const window = currentWindow();
     if (!available(window)) return undefined;
 
     let effective = window.isAlwaysOnTop();
+
     for (let attempt = 0; attempt < TOPMOST_CONFIRMATION.attempts; attempt += 1) {
       if (latest !== request || !available(window)) return undefined;
 
       window.setAlwaysOnTop(value);
       const deadline = performance.now() + TOPMOST_CONFIRMATION.timeout;
+
       do {
         await delay(Math.max(0, Math.min(COMPOSITOR_SETTLE, deadline - performance.now())));
         if (latest !== request || !available(window)) return undefined;
@@ -46,6 +49,7 @@ export function createWindowTopmost(currentWindow: () => TopmostWindow | null) {
         if (effective === value) return effective;
       } while (performance.now() < deadline);
     }
+
     return effective;
   }
 

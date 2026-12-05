@@ -66,6 +66,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     revision += 1;
     if (reading()) unread.clear();
     const value = snapshot();
+
     for (const listener of listeners) listener(value);
     return value;
   }
@@ -73,6 +74,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   function append(message: Message<LogId | ErrorId>, level: Level = DEFAULT_LOG_LEVEL, diagnostic?: LogDiagnostic, source: LogSource = DEFAULT_LOG_SOURCE) {
     const entry = stream.append(message, level, diagnostic, source);
     if (!reading()) unread.add(entry.id);
+
     const retained = new Set(stream.read().logs.map(({ id }) => id));
     for (const id of unread) if (!retained.has(id)) unread.delete(id);
   }
@@ -120,6 +122,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       appearance = { ...value };
       appearanceRevision += 1;
       for (const message of changes) append(message);
+
       return publish();
     },
     setApplicationIcon(command: IconCommand) {

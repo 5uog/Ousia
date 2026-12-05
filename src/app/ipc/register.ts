@@ -79,6 +79,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const selected = await dialog.showOpenDialog(window, {
       properties: ["openDirectory", "createDirectory"]
     });
+
     if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
 
     const destination = selected.filePaths[0];
@@ -102,6 +103,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("resetLocalData", async () => {
     resetPending = true;
     let committed = false;
+
     try {
       const language = application.snapshot().appearance.language;
       const selected = await dialog.showMessageBox(window, {
@@ -121,6 +123,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       }
 
       if (storage.jobs.active().length) throw new ApplicationFailure({ id: "error.debug.reset.active" });
+
       const restoreDesktop = resetDesktop();
       try {
         storage.reset();
@@ -129,11 +132,13 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         throw error;
       }
       committed = true;
+
       try {
         application.log({ id: "log.debug.reset" }, "warning");
       } finally {
         setImmediate(restart);
       }
+
       return true;
     } finally {
       if (!committed) resetPending = false;
@@ -178,6 +183,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     disposed = true;
     unsubscribe();
     iconTransfer.cancel();
+
     for (const channel of registered) ipcMain.removeHandler(channel);
   };
 }

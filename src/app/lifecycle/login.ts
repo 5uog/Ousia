@@ -50,6 +50,7 @@ export function createLoginRegistration() {
       const owned = app.getLoginItemSettings(options).launchItems.find((item) => item.name === PRODUCT.appId && item.scope === "user" && item.enabled && item.args.length === 0);
       if (owned && resolve(owned.path).toLowerCase() !== resolve(executable).toLowerCase()) return write(true);
     }
+
     return read();
   }
 

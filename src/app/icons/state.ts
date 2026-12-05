@@ -13,6 +13,7 @@ import { decodePng, invalidIcon } from "./native-image";
 function validateAnimation(input: IconAnimationInput): IconAnimation {
   const metadata = inspectGif(new Uint8Array(input.data));
   if (!metadata || input.frame >= metadata.frameCount) invalidIcon();
+
   const crop = constrainCrop(metadata, input.crop);
   return Object.freeze({ ...input, metadata: Object.freeze(metadata), crop: Object.freeze(crop), playSidebar: input.playSidebar && metadata.frameCount > 1 });
 }
@@ -41,6 +42,7 @@ export function createApplicationIcons(initial?: IconSnapshot, persist?: (value:
       const next = decodePng(command.pngDataUrl);
       const png = next.toPNG();
       if (!png.length || png.length > MAX_CUSTOM_ICON_BYTES) invalidIcon();
+
       const pngDataUrl = `${PNG_DATA_URL_PREFIX}${png.toString("base64")}`;
       const animation = command.animation ? validateAnimation(command.animation) : null;
       if (!animation && preview?.animation === null && preview.pngDataUrl === pngDataUrl && state.selection === "custom") return false;

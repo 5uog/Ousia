@@ -51,6 +51,7 @@ export function createIconTransfer(preview: () => IconPreview | null) {
 
     const { byteLength, ...descriptor } = command.animation;
     if (!staged || staged.byteLength !== byteLength || staged.received !== byteLength) invalidTransfer();
+
     const bytes = new Uint8Array(byteLength);
     let offset = 0;
     for (const chunk of staged.chunks) {
