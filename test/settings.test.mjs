@@ -1937,13 +1937,13 @@ test(messages.logText("test.settings.custom-theme"), () => {
   const next = application.setAppearance({
     expectedRevision: initial.appearanceRevision,
     value: {
-    ...initial.appearance,
-    theme: "custom",
-    customTheme: {
-      base: "light",
-      colors: {}
+      ...initial.appearance,
+      theme: "custom",
+      customTheme: {
+        base: "light",
+        colors: {}
+      }
     }
-  }
   });
   assert.equal(next.resolvedTheme, "light");
   assertFixedLog(next.logs.at(-1).message, "log.appearance.custom.base.light");
