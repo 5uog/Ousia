@@ -155,7 +155,7 @@ input[type="checkbox"]:disabled {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: subgrid;
   grid-row: span 3;
-  gap: var(--settings-action-gap);
+  row-gap: var(--settings-field-row-gap);
   min-width: 0;
 }
 
@@ -168,13 +168,22 @@ input[type="checkbox"]:disabled {
   grid-row: span 4;
 }
 
-.settings-paired-fields--geometry > .settings-unframed-column,
-.settings-paired-fields--geometry > .settings-framed-column {
-  row-gap: var(--settings-field-row-gap);
+.settings-unframed-column--five-rows {
+  grid-row: span 5;
 }
 
+.settings-framed-column--two-rows {
+  grid-row: span 2;
+}
+
+.settings-paired-fields--display > .settings-framed-column,
 .settings-paired-fields--geometry > .settings-framed-column {
   margin-block-end: calc(-1 * (var(--settings-group-padding) + var(--settings-group-border-width)));
+}
+
+.settings-paired-fields--display > .field {
+  grid-column: 2;
+  grid-row: 3;
 }
 
 .settings-aligned-fields .field {
