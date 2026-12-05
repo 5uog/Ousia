@@ -769,17 +769,9 @@ select:disabled {
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--settings-field-row-gap);
-}
-
-.debug-settings-options {
   gap: var(--settings-action-gap);
-}
-
-.debug-settings-options {
   grid-auto-rows: 1fr;
 }
-
 
 .debug-grid-overlay {
   position: fixed;
