@@ -1965,13 +1965,14 @@ test(messages.logText("test.settings.theme-accent"), () => {
   assert.equal(isThemeColors({ unsupported: "#123abc" }), false);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
+  /** @type {import("../src/config/settings/appearance.js").Appearance} */
   const value = {
     ...initial.appearance,
     theme: "custom",
     customTheme: {
-    base: "dark",
-    colors: { accent: "#123abc" }
-  }
+      base: "dark",
+      colors: { accent: "#123abc" }
+    }
   };
   const saved = application.setAppearance({ expectedRevision: initial.appearanceRevision, value });
   assert.equal(saved.logs.at(-1).message.id, "log.appearance.color.saved");
@@ -1990,12 +1991,12 @@ test(messages.logText("test.settings.theme-accent"), () => {
   const reset = application.setAppearance({
     expectedRevision: saved.appearanceRevision,
     value: {
-    ...value,
-    customTheme: {
-    ...value.customTheme,
-    colors: {}
-  }
-  }
+      ...value,
+      customTheme: {
+        ...value.customTheme,
+        colors: {}
+      }
+    }
   });
   assert.equal(reset.logs.at(-1).message.id, "log.appearance.color.reset.saved");
   assert.deepEqual(application.confirmAppearance({ ...observed, colors: value.customTheme.colors }), reset);
