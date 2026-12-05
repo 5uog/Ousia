@@ -16,7 +16,8 @@ import type { Runtime } from "../../../runtime/entry";
 import type { Storage } from "../../../storage/entry";
 import type { Application } from "../../startup/composition";
 import { registerIpc } from "../../ipc/register";
-import { createTray } from "../tray";
+import type { DesktopSettings } from "../../startup/desktop-settings";
+import { createTrayController } from "../tray";
 import { deferredSignal, waitForStartup } from "./readiness";
 import { showSplash } from "./splash";
 import type { StartupSplash } from "./splash";
@@ -26,7 +27,7 @@ import { delay, fade } from "./animation";
 import { setDesktopIcon, setWindowPresence } from "./presence";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 
-export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash?: StartupSplash) {
+export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings) {
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
   Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
@@ -130,7 +131,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     window.on("show", updateVisibility);
     window.on("hide", updateVisibility);
     window.on("minimize", () => {
-      if (!showTaskbar) window.hide();
+      if (!showTaskbar && tray.visible()) window.hide();
       updateVisibility();
     });
     window.on("restore", updateVisibility);
@@ -206,7 +207,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const revealWindow = () => {
     void reveal().catch(onFailure);
   };
-  const disposeTray = createTray(icon, application, revealWindow, quit);
+  const tray = createTrayController(icon, application, revealWindow, quit);
+  desktopSettings.setGuard(({ key, value }) => {
+    if (key === "tray" && value === false && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
+  });
+  desktopSettings.connect("tray", tray.setVisible);
+  desktopSettings.applyStored("tray");
+  if (!tray.visible() && !application.snapshot().appearance.showTaskbar) throw new ApplicationFailure({ id: "error.desktop.recovery" });
+  application.desktopChanged();
   const beforeQuit = () => {
     quitting = true;
   };
@@ -220,7 +228,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     app.removeListener("before-quit", beforeQuit);
     app.removeListener("activate", revealWindow);
     app.removeListener("second-instance", revealWindow);
-    disposeTray();
+    tray.dispose();
     if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.destroy();
     if (current && !current.isDestroyed()) current.destroy();
     if (restartDevelopment) setImmediate(() => app.exit(DEVELOPMENT_RESTART.exitCode));

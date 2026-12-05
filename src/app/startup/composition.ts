@@ -104,6 +104,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (!isNonnegativeInteger(expectedRevision) || !isAppearance(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
       if (expectedRevision !== appearanceRevision || appearanceRevision === Number.MAX_SAFE_INTEGER) throw new ApplicationFailure({ id: "error.settings.conflict" });
       if (sameAppearance(value, appearance)) return snapshot();
+      if (!value.showTaskbar && desktopSettings && (!desktopSettings.get("tray") || desktopSettings.snapshot().tray.application.effective === false)) throw new ApplicationFailure({ id: "error.desktop.recovery" });
 
       persistAppearance?.(value);
       const changes = appearanceMessages(appearance, value, process.platform);

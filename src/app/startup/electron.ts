@@ -19,6 +19,7 @@ import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
 import { translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
+import { createDesktopSettings } from "./desktop-settings";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
 import { defaultApplicationIcon, decodePng } from "../icons/native-image";
@@ -93,6 +94,7 @@ async function bootstrap() {
   });
 
   app.once("will-quit", () => storage.close());
+  const desktopSettings = createDesktopSettings(storage.settings);
   const appearance = storage.settings.readTyped(APPEARANCE_STORAGE, { ...DEFAULT_APPEARANCE, language });
 
   await setDockVisibility(appearance.showTaskbar);
@@ -107,11 +109,11 @@ async function bootstrap() {
 
     storage.recover();
     storage.settings.writeTyped(APPEARANCE_STORAGE, appearance);
-    application = createApplication(app.getVersion(), appearance, (value) => storage.settings.writeTyped(APPEARANCE_STORAGE, value), storage.icons.load(), storage.icons.save);
+    application = createApplication(app.getVersion(), appearance, (value) => storage.settings.writeTyped(APPEARANCE_STORAGE, value), storage.icons.load(), storage.icons.save, desktopSettings);
     const currentApplication = application;
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id) => currentApplication.log({ id }, "error", undefined, "native"));
     application.log({ id: "log.started" });
-    await startDesktop(application, fail, storage, jobs, runtime, splash);
+    await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings);
     jobs.start();
   } finally {
     if (splash && !splash.window.isDestroyed()) splash.window.destroy();

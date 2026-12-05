@@ -30,9 +30,14 @@ export function createTray(icon: () => NativeImage, application: Application, re
     ]));
   }
 
-  tray.setToolTip(product);
-  tray.on("click", reveal);
-  update();
+  try {
+    tray.setToolTip(product);
+    tray.on("click", reveal);
+    update();
+  } catch (error) {
+    tray.destroy();
+    throw error;
+  }
 
   const unsubscribe = application.subscribe(({ appearance }) => {
     if (tray.isDestroyed()) return;
@@ -53,4 +58,19 @@ export function createTray(icon: () => NativeImage, application: Application, re
     unsubscribe();
     if (!tray.isDestroyed()) tray.destroy();
   };
+}
+
+export function createTrayController(icon: () => NativeImage, application: Application, reveal: () => void, quit: () => void) {
+  let dispose: (() => void) | null = null;
+
+  function setVisible(value: boolean) {
+    if (value && !dispose) dispose = createTray(icon, application, reveal, quit);
+    if (!value && dispose) {
+      dispose();
+      dispose = null;
+    }
+    return dispose !== null;
+  }
+
+  return { setVisible, visible: () => dispose !== null, dispose: () => setVisible(false) };
 }
