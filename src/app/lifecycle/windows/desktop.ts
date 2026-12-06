@@ -375,7 +375,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
       const { appearance } = snapshot;
       if (appearance.showTaskbar !== showTaskbar) {
         showTaskbar = appearance.showTaskbar;
-        void applyPresence(window, showTaskbar);
+        const requestedPresence = showTaskbar;
+        void applyPresence(window, requestedPresence).then(() => {
+          if (!ready || opening || quitting || current !== window || window.isDestroyed() || application.snapshot().appearance.showTaskbar !== requestedPresence) return;
+
+          return desktopSettings.applyStored("alwaysOnTop").then(() => {
+            if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
+          });
+        }).catch(onFailure);
       }
 
       const nextIcon = icon();
