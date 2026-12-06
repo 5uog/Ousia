@@ -155,5 +155,10 @@
   "test.settings.motion-scale": ["Motion scale obeys velocity and the master switch."],
   "test.settings.native-fade": ["Native opacity interpolation reports completion, cancellation and failure."],
   "test.settings.splash-contract": ["Splash dimensions, frame timing, repetition, compatibility and diagnostic contracts"],
-  "test.settings.confirmation-dialog": ["Confirmation dialogs retain bilingual content, correlate replies and distinguish presentation modes."]
+  "test.settings.confirmation-dialog": ["Confirmation dialogs retain bilingual content, correlate replies and distinguish presentation modes."],
+  "test.settings.update-backup": ["Back up and restore consistent local data without replacing the source"],
+  "test.settings.update-preferences-migration": ["Preserve previous update settings during migration"],
+  "test.settings.update-authentication": ["Bind update signatures to the exact release artifact"],
+  "test.settings.update-application": ["Reserve updates and gate launch on successful backup and shutdown"],
+  "test.settings.update-appimage": ["Replace an AppImage reversibly after authentication"]
 }

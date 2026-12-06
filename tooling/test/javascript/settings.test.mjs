@@ -5,6 +5,7 @@
 
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { test, after } from "node:test";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -3833,4 +3834,234 @@ test("release notes follow the recorded installed version and acknowledgement", 
   recorded = "0.1.1-rc.4.13";
   assert.equal(notes.startup(false), null);
   assert.equal(recorded, "0.1.1-rc.4.14");
+});
+
+const { restoreBackup } = load(join(root, "src/storage/entry.js"));
+const { STORAGE_PATHS, SETTING_KEYS } = load(join(root, "src/config/storage/paths.js"));
+const { UPDATE_PREFERENCES, DEFAULT_UPDATE_PREFERENCES } = load(join(root, "src/config/settings/updates/preferences.js"));
+const { createUpdateInstaller } = load(join(root, "src/app/startup/updates/installer.js"));
+const { createUpdateService } = load(join(root, "src/app/startup/updates/service.js"));
+const { verifyReleaseSignature } = load(join(root, "src/app/startup/updates/authenticity.js"));
+const { RELEASE_SOURCE, RELEASE_API } = load(join(root, "src/config/settings/updates/release.js"));
+
+test(messages.logText("test.settings.update-backup"), () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-update-backup-"));
+  const source = join(directory, "source");
+  mkdirSync(source);
+  const storage = openStorage(source);
+  try {
+    const record = storage.files.commit({ kind: "fixture", origin: "fixture", data: Buffer.from("backup content") });
+    storage.settings.writeWithFiles("backup-fixture", { saved: 17 }, new Map([
+      ["fixture", record.id]
+    ]));
+    const snapshot = storage.backup();
+    storage.settings.write("backup-fixture", { saved: 23 });
+    const restored = restoreBackup(snapshot, directory);
+    const recovered = openStorage(restored);
+    try {
+      assert.deepEqual(recovered.settings.read("backup-fixture"), { saved: 17 });
+      assert.equal(recovered.settings.references("backup-fixture").get("fixture"), record.id);
+      assert.equal(recovered.files.read(record.id).toString(), "backup content");
+      assert.equal(recovered.fileRoot(), join(restored, STORAGE_PATHS.files));
+      assert.deepEqual(storage.settings.read("backup-fixture"), { saved: 23 });
+    } finally {
+      recovered.close();
+    }
+    writeFileSync(join(snapshot, STORAGE_PATHS.files, record.relative_path), "tampered");
+    assert.throws(() => restoreBackup(snapshot, directory));
+    assert.deepEqual(storage.settings.read("backup-fixture"), { saved: 23 });
+    writeFileSync(join(storage.fileRoot(), record.relative_path), "tampered");
+    assert.throws(() => storage.backup());
+  } finally {
+    storage.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test(messages.logText("test.settings.update-preferences-migration"), () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-update-preferences-"));
+  const storage = openStorage(directory);
+  try {
+    const { backupBeforeUpdate, applyTiming, ...previous } = DEFAULT_UPDATE_PREFERENCES;
+    storage.settings.write(SETTING_KEYS.updatePreferences, {
+      version: 1,
+      revision: 7,
+      value: { ...previous, automaticCheck: true }
+    });
+    const migrated = storage.settings.readVersioned(UPDATE_PREFERENCES);
+    assert.equal(migrated.revision, 7);
+    assert.equal(migrated.value.automaticCheck, true);
+    assert.equal(migrated.value.backupBeforeUpdate, backupBeforeUpdate);
+    assert.equal(migrated.value.applyTiming, applyTiming);
+    storage.settings.writeVersioned(UPDATE_PREFERENCES, migrated.revision, { ...migrated.value, backupBeforeUpdate: false, applyTiming: "restart" });
+    assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.applyTiming, "restart");
+    storage.settings.write(SETTING_KEYS.updatePreferences, {
+      version: 2,
+      revision: 9,
+      value: { ...previous, backupBeforeUpdate: false }
+    });
+    assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.backupBeforeUpdate, false);
+    assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.applyTiming, "manual");
+  } finally {
+    storage.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+function signedUpdateFixture(platform = "win32") {
+  const version = "0.1.1-rc.5";
+  const name = platform === "win32" ? `Ousia-${version}-Windows-x64.exe` : `Ousia-${version}-Linux-x64.AppImage`;
+  const asset = { name, size: 3, digest: fixtureDigest, url: `${RELEASE_WEB}/download/v${version}/${name}` };
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const payload = JSON.stringify({ version, name, size: asset.size, sha256: asset.digest });
+  const proof = JSON.stringify({ payload, signature: sign(null, Buffer.from(payload), privateKey).toString("base64") });
+  const signature = { name: `${name}${RELEASE_SOURCE.signatureSuffix}`, size: Buffer.byteLength(proof), digest: createHash("sha256").update(proof).digest("hex"), url: `${asset.url}${RELEASE_SOURCE.signatureSuffix}` };
+  const release = { tag_name: `v${version}`, draft: false, prerelease: true, assets: [asset, signature].map((file) => ({ name: file.name, state: "uploaded", size: file.size, digest: `sha256:${file.digest}`, browser_download_url: file.url })) };
+  return { version, asset, proof, signature, release, publicKey: publicKey.export({ type: "spki", format: "pem" }).toString() };
+}
+
+test(messages.logText("test.settings.update-authentication"), () => {
+  const fixture = signedUpdateFixture();
+  verifyReleaseSignature(fixture.version, fixture.asset, fixture.proof, fixture.publicKey);
+  assert.throws(() => verifyReleaseSignature("0.1.1-rc.6", fixture.asset, fixture.proof, fixture.publicKey));
+  assert.throws(() => verifyReleaseSignature(fixture.version, { ...fixture.asset, digest: "0".repeat(64) }, fixture.proof, fixture.publicKey));
+  assert.throws(() => verifyReleaseSignature(fixture.version, fixture.asset, fixture.proof, signedUpdateFixture().publicKey));
+  const candidate = selectRelease([fixture.release], "0.1.1-rc.4.13", "rc", "win32", "x64");
+  assert.deepEqual(candidate.assets[0].signature, fixture.signature);
+});
+
+test(messages.logText("test.settings.update-application"), async () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-update-application-"));
+  const storage = openStorage(directory);
+  const fixture = signedUpdateFixture();
+  const executable = join(directory, "Ousia.exe");
+  writeFileSync(executable, "old");
+  writeFileSync(join(directory, "Uninstall Ousia.exe"), "uninstaller");
+  const calls = [];
+  const logs = [];
+  let failBackup = false;
+  const installer = createUpdateInstaller({
+    platform: "win32",
+    arch: "x64",
+    current: "0.1.1-rc.4.13",
+    executable,
+    root: join(directory, "staged"),
+    publicKey: fixture.publicKey,
+    relaunch: (path) => {
+    assert.equal(readFileSync(path, "utf8"), "abc");
+    calls.push("launch");
+  }
+  });
+  const dependencies = {
+    current: "0.1.1-rc.4.13",
+    platform: "win32",
+    arch: "x64",
+    supported: true,
+    settings: storage.settings,
+    installer,
+    notes: createReleaseNotes(storage.settings, "0.1.1-rc.4.13", () => "# [v0.1.1-rc.4.13] Fixture"),
+    request: async (url) => {
+    if (String(url).startsWith(RELEASE_API)) return Response.json([fixture.release]);
+    if (String(url) === fixture.signature.url) return new Response(fixture.proof);
+    if (String(url) === fixture.asset.url) return new Response("abc");
+    throw new ApplicationFailure({ id: "error.updates.unavailable" });
+  },
+    openRelease: async () => undefined,
+    downloadRoot: () => join(directory, "downloads"),
+    backup: () => {
+    calls.push("backup");
+    if (failBackup) throw new ApplicationFailure({ id: "error.storage.backup" });
+    return storage.backup();
+  },
+    revealDownload: () => calls.push("reveal"),
+    changed: () => undefined,
+    log: (message) => logs.push(message.id)
+  };
+  let service = createUpdateService(dependencies);
+  try {
+    service.start();
+    await service.check();
+    await service.download(fixture.asset.name);
+    assert.equal(service.snapshot().application.capability, "restart");
+    const old = service.snapshot().preferences;
+    service.setPreferences({
+      expectedRevision: old.revision,
+      value: { ...old.value, applyTiming: "restart" }
+    });
+    const request = () => ({ version: fixture.version, name: fixture.asset.name, revision: service.snapshot().preferences.revision });
+    assert.equal(service.requestApplication(request()), false);
+    assert.deepEqual(calls, []);
+    assert.equal(service.cancelApplication(), true);
+    assert.equal(service.snapshot().application.phase, "idle");
+    await service.download(fixture.asset.name);
+    assert.equal(service.requestApplication(request()), false);
+    service.dispose();
+    service = createUpdateService(dependencies);
+    service.start();
+    assert.equal(service.snapshot().application.phase, "reserved");
+    assert.equal(service.beginRestart(), true);
+    assert.equal(service.prepareRestart(new ApplicationFailure({ id: "error.runtime.process" })), null);
+    assert.deepEqual(calls, []);
+    service.dispose();
+    service = createUpdateService(dependencies);
+    service.start();
+    assert.equal(service.beginRestart(), true);
+    failBackup = true;
+    assert.equal(service.prepareRestart(), null);
+    assert.deepEqual(calls, ["backup"]);
+    service.dispose();
+    service = createUpdateService(dependencies);
+    service.start();
+    assert.equal(service.beginRestart(), true);
+    failBackup = false;
+    const launch = service.prepareRestart();
+    assert.equal(typeof launch, "function");
+    assert.deepEqual(calls, ["backup", "backup"]);
+    launch();
+    assert.deepEqual(calls, ["backup", "backup", "launch"]);
+    assert.equal(storage.settings.read(SETTING_KEYS.updateReservation), null);
+    service.dispose();
+    service = createUpdateService({ ...dependencies, current: fixture.version });
+    service.start();
+    assert.ok(logs.includes("log.updates.applied"));
+  } finally {
+    service.dispose();
+    storage.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test(messages.logText("test.settings.update-appimage"), () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-update-appimage-"));
+  try {
+    const fixture = signedUpdateFixture("linux");
+    const appImage = join(directory, "current.AppImage");
+    const path = join(directory, fixture.asset.name);
+    writeFileSync(appImage, "old", { mode: 0o755 });
+    writeFileSync(path, "abc");
+    let failLaunch = true;
+    const installer = createUpdateInstaller({
+      platform: "linux",
+      arch: "x64",
+      current: "0.1.1-rc.4.13",
+      executable: appImage,
+      appImage,
+      root: join(directory, "staged"),
+      publicKey: fixture.publicKey,
+      relaunch: (file) => {
+      assert.equal(file, appImage);
+      if (failLaunch) throw new ApplicationFailure({ id: "error.updates.apply" });
+    }
+    });
+    const reserved = installer.reserve({ version: fixture.version, asset: fixture.asset, path, signature: fixture.proof });
+    const update = installer.restore(reserved);
+    assert.throws(() => installer.launch(update));
+    assert.equal(readFileSync(appImage, "utf8"), "old");
+    failLaunch = false;
+    installer.launch(update);
+    assert.equal(readFileSync(appImage, "utf8"), "abc");
+    assert.ok(readdirSync(directory).some((entry) => entry.startsWith(RELEASE_SOURCE.reservationPrefix) && readFileSync(join(directory, entry, `current.AppImage${RELEASE_SOURCE.appImageRollbackSuffix}`), "utf8") === "old"));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
