@@ -3,8 +3,21 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DEFAULT_ANIMATION_SPEED } from "./presentation";
 import { SPLASH } from "../app/window";
 import type { WindowRectangle, WindowSize } from "./window-geometry";
+
+export const DEFAULT_SPLASH_GIF_SPEED = DEFAULT_ANIMATION_SPEED;
+export const GIF_FRAME_TIMING = Object.freeze({ microsecondsPerMillisecond: 1000, defaultDelayMilliseconds: 100, minimumTimerMilliseconds: 1, maximumTimerMilliseconds: 2 ** 31 - 1 });
+
+export function isSplashGifSpeed(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+export function splashFrameDelay(duration: number | null, speed: number): number {
+  const milliseconds = duration === null ? GIF_FRAME_TIMING.defaultDelayMilliseconds : duration / GIF_FRAME_TIMING.microsecondsPerMillisecond;
+  return Math.max(GIF_FRAME_TIMING.minimumTimerMilliseconds, milliseconds / speed);
+}
 
 export const DEFAULT_SPLASH_SIZE: WindowSize = Object.freeze({ width: SPLASH.size, height: SPLASH.size });
 

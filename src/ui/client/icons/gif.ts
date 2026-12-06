@@ -33,14 +33,19 @@ export async function openGif(file: File): Promise<GifSource | null> {
   }
 }
 
-export async function decodeGifFrame(source: GifSource, frameIndex: number): Promise<ImageBitmap | null> {
+export async function decodeTimedGifFrame(source: GifSource, frameIndex: number): Promise<{ bitmap: ImageBitmap; duration: number | null } | null> {
   if (!Number.isInteger(frameIndex) || frameIndex < 0 || frameIndex >= source.metadata.frameCount) return null;
 
   const { image, complete } = await source.decoder.decode({ frameIndex, completeFramesOnly: true });
   try {
     if (!complete || image.displayWidth !== source.metadata.width || image.displayHeight !== source.metadata.height) return null;
-    return await createImageBitmap(image);
+    return { bitmap: await createImageBitmap(image), duration: image.duration };
   } finally {
     image.close();
   }
+}
+
+export async function decodeGifFrame(source: GifSource, frameIndex: number): Promise<ImageBitmap | null> {
+  const frame = await decodeTimedGifFrame(source, frameIndex);
+  return frame?.bitmap ?? null;
 }

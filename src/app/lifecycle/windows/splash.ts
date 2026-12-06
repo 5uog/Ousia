@@ -15,10 +15,10 @@ import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 import { APP_FILES } from "../../../config/app/paths";
 import { SPLASH, SPLASH_WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../config/app/window";
 import { SPLASH_DURATION } from "../../../config/settings/appearance";
-import { SPLASH_IPC, SPLASH_PRESENTATION } from "../../../config/ipc/channels";
+import { SPLASH_IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "../../../config/ipc/channels";
 import type { SplashLogo, SplashPresentation } from "../../../config/ipc/contract";
 import { GIF_TRANSFER_CHUNK_BYTES } from "../../../config/settings/application-icon";
-import { fitSplashSize, splashLogoSize, DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_BACKGROUND_MODE } from "../../../config/settings/splash";
+import { fitSplashSize, splashLogoSize, DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_GIF_SPEED } from "../../../config/settings/splash";
 import type { SplashBackgroundMode } from "../../../config/settings/splash";
 import type { WindowSize } from "../../../config/settings/window-geometry";
 import type { WindowRectangle } from "../../../config/settings/window-geometry";
@@ -42,6 +42,8 @@ export interface StartupSplash {
   dedicatedFailure: string | null;
   backgroundMode: SplashBackgroundMode;
   backgroundFailure: string | null;
+  speed: number;
+  playback: { started: boolean; failed: boolean };
 }
 
 function splashPosition(area: WindowRectangle, size: WindowSize) {
@@ -108,7 +110,9 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   const gif = !dedicated && gifRequested && animation && animation.data.byteLength > 0 ? animation : null;
   const data = dedicated?.data ?? gif?.data;
 
-  const logo: SplashLogo = { size: logoSize, background: { color: transparent ? null : color, byteLength: background?.data.byteLength ?? 0, mime: background?.mime ?? null }, dedicated: dedicated ? { byteLength: dedicated.data.byteLength, mime: dedicated.mime, animated: gifRequested } : null, fallback: icon.resize({ width: logoSize, height: logoSize, quality: "best" }).toDataURL(), animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null };
+  const speed = appearance?.splashGifSpeed ?? DEFAULT_SPLASH_GIF_SPEED;
+  const playback = { started: false, failed: false };
+  const logo: SplashLogo = { size: logoSize, speed, background: { color: transparent ? null : color, byteLength: background?.data.byteLength ?? 0, mime: background?.mime ?? null }, dedicated: dedicated ? { byteLength: dedicated.data.byteLength, mime: dedicated.mime, animated: gifRequested } : null, fallback: icon.resize({ width: logoSize, height: logoSize, quality: "best" }).toDataURL(), animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null };
 
   ipcMain.handle(SPLASH_IPC.logo, (event, ...args: unknown[]) => {
     if (!trustedSender(window, url, event) || args.length !== 0)
@@ -159,6 +163,16 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
 
   ipcMain.on(SPLASH_IPC.ready, ready);
 
+  function observePlayback(event: IpcMainEvent, ...args: unknown[]) {
+    if (!trustedSender(window, url, event) || args.length !== 1 || readiness.presentation !== SPLASH_PRESENTATION.animated) return;
+
+    if (args[0] === SPLASH_PLAYBACK.started) playback.started = true;
+    if (args[0] === SPLASH_PLAYBACK.failed) playback.failed = true;
+  }
+
+  ipcMain.on(SPLASH_IPC.playback, observePlayback);
+  window.once("closed", () => ipcMain.removeListener(SPLASH_IPC.playback, observePlayback));
+
   try {
     await waitForStartup(window, () => [window.loadFile(file), painted, signal.promise]);
 
@@ -168,8 +182,10 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     if (canPositionWindow()) window.showInactive();
     else window.show();
 
+    if (presentation === SPLASH_PRESENTATION.animated) window.webContents.send(SPLASH_IPC.start);
+
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, backgroundMode, backgroundFailure };
+    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, backgroundMode, backgroundFailure, speed, playback };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

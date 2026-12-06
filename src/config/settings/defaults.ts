@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_BACKGROUND_COLOR } from "./splash";
+import { DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_GIF_SPEED } from "./splash";
 import { APPEARANCE_FIELDS, isAppearance, SPLASH_DURATION } from "./appearance";
 import type { Appearance, SplashPreferences } from "./appearance";
 import { EMPTY_THEME_PRESETS } from "./theme-presets";
@@ -16,14 +16,14 @@ import { DEFAULT_PRESENTATION } from "./presentation";
 import { DEFAULT_INTERFACE, restoreInterface } from "./interface";
 import { exactRecord, isRecord } from "../shared/validation";
 
-export const DEFAULT_SPLASH_PREFERENCES: Readonly<SplashPreferences> = Object.freeze({ splashSize: DEFAULT_SPLASH_SIZE, splashImage: null, splashBackgroundMode: DEFAULT_SPLASH_BACKGROUND_MODE, splashBackgroundColor: DEFAULT_SPLASH_BACKGROUND_COLOR, splashBackgroundImage: null, showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: false });
+export const DEFAULT_SPLASH_PREFERENCES: Readonly<SplashPreferences> = Object.freeze({ splashSize: DEFAULT_SPLASH_SIZE, splashImage: null, splashBackgroundMode: DEFAULT_SPLASH_BACKGROUND_MODE, splashBackgroundColor: DEFAULT_SPLASH_BACKGROUND_COLOR, splashBackgroundImage: null, splashGifSpeed: DEFAULT_SPLASH_GIF_SPEED, showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: false });
 export const DEFAULT_APPEARANCE: Appearance = { presentation: DEFAULT_PRESENTATION, typography: DEFAULT_INTERFACE, sidebar: DEFAULT_SIDEBAR, language: "en", theme: "dark", themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, visuals: DEFAULT_THEME_VISUALS, backgroundImage: null, backgroundMode: DEFAULT_BACKGROUND_MODE, themePresets: EMPTY_THEME_PRESETS, highContrast: false, showTaskbar: false, ...DEFAULT_SPLASH_PREFERENCES };
 
 export function restoreAppearance(value: unknown): Appearance | null {
   if (isAppearance(value)) return value;
   if (!isRecord(value)) return null;
   const missing = APPEARANCE_FIELDS.filter((field) => !Object.hasOwn(value, field));
-  if (missing.some((field) => field !== "splashSize" && field !== "splashImage" && field !== "splashBackgroundMode" && field !== "splashBackgroundColor" && field !== "splashBackgroundImage" && field !== "presentation" && field !== "sidebar" && field !== "typography" && field !== "playSplashGif" && field !== "themeSchedule" && field !== "customTheme" && field !== "visuals" && field !== "backgroundImage" && field !== "backgroundMode" && field !== "themePresets" && field !== "highContrast") || !exactRecord(value, APPEARANCE_FIELDS.filter((field) => !missing.includes(field)))) return null;
+  if (missing.some((field) => field !== "splashSize" && field !== "splashImage" && field !== "splashBackgroundMode" && field !== "splashBackgroundColor" && field !== "splashBackgroundImage" && field !== "splashGifSpeed" && field !== "presentation" && field !== "sidebar" && field !== "typography" && field !== "playSplashGif" && field !== "themeSchedule" && field !== "customTheme" && field !== "visuals" && field !== "backgroundImage" && field !== "backgroundMode" && field !== "themePresets" && field !== "highContrast") || !exactRecord(value, APPEARANCE_FIELDS.filter((field) => !missing.includes(field)))) return null;
 
   if ((value.theme === "scheduled" && missing.includes("themeSchedule")) || (value.theme === "custom" && missing.includes("customTheme"))) return null;
 
@@ -32,6 +32,6 @@ export function restoreAppearance(value: unknown): Appearance | null {
   const typography = Object.hasOwn(value, "typography") ? restoreInterface(value.typography) : DEFAULT_INTERFACE;
   const presentation = Object.hasOwn(value, "presentation") ? value.presentation : DEFAULT_PRESENTATION;
   const sidebar = Object.hasOwn(value, "sidebar") ? restoreSidebar(value.sidebar) : DEFAULT_SIDEBAR;
-  const restored = { splashBackgroundImage: DEFAULT_SPLASH_PREFERENCES.splashBackgroundImage, splashBackgroundColor: DEFAULT_SPLASH_PREFERENCES.splashBackgroundColor, splashBackgroundMode: DEFAULT_SPLASH_PREFERENCES.splashBackgroundMode, splashImage: DEFAULT_SPLASH_PREFERENCES.splashImage, splashSize: DEFAULT_SPLASH_PREFERENCES.splashSize, playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, backgroundImage: null, backgroundMode: DEFAULT_BACKGROUND_MODE, themePresets: EMPTY_THEME_PRESETS, highContrast: false, ...value, visuals, typography, sidebar, presentation, ...(Object.hasOwn(value, "customTheme") ? { customTheme } : {}) };
+  const restored = { splashGifSpeed: DEFAULT_SPLASH_PREFERENCES.splashGifSpeed, splashBackgroundImage: DEFAULT_SPLASH_PREFERENCES.splashBackgroundImage, splashBackgroundColor: DEFAULT_SPLASH_PREFERENCES.splashBackgroundColor, splashBackgroundMode: DEFAULT_SPLASH_PREFERENCES.splashBackgroundMode, splashImage: DEFAULT_SPLASH_PREFERENCES.splashImage, splashSize: DEFAULT_SPLASH_PREFERENCES.splashSize, playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, backgroundImage: null, backgroundMode: DEFAULT_BACKGROUND_MODE, themePresets: EMPTY_THEME_PRESETS, highContrast: false, ...value, visuals, typography, sidebar, presentation, ...(Object.hasOwn(value, "customTheme") ? { customTheme } : {}) };
   return isAppearance(restored) ? restored : null;
 }

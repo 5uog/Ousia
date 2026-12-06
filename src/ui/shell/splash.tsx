@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import { ROOT_ID } from "../../config/ui/document";
 import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
 import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contract";
+import { prepareSplashGif } from "../client/splash-gif";
 import { openGif, decodeGifFrame } from "../client/icons/gif";
 import { GIF_MIME, PNG_MIME, ICON_CROP } from "../../config/settings/application-icon";
 import { cropGeometry } from "../../config/settings/icon-crop";
@@ -57,12 +58,20 @@ function renderStatic(logo: string, size: number, result: SplashResult = SPLASH_
   }} onError={() => ready(SPLASH_PRESENTATION.failed)} />);
 }
 
-async function renderLogo({ fallback, animation, size, dedicated }: SplashLogo) {
+async function renderLogo({ fallback, animation, size, dedicated, speed }: SplashLogo) {
   if (dedicated) {
     let url: string | undefined;
     try {
       const chunks = await readBinaryChunks(dedicated.byteLength, (offset) => splash.read(offset));
       if (!chunks) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+      if (dedicated.animated) {
+        const playback = await prepareSplashGif(chunks, speed, splash);
+        playback.canvas.style.width = `${size}px`;
+        playback.canvas.style.height = `${size}px`;
+        root?.replaceChildren(playback.canvas);
+        ready(SPLASH_PRESENTATION.animated);
+        return;
+      }
       let blob = new Blob(chunks, { type: dedicated.mime });
       if (dedicated.mime === GIF_MIME && !dedicated.animated) {
         const gif = await openGif(new File([blob], "", { type: GIF_MIME }));
@@ -89,7 +98,7 @@ async function renderLogo({ fallback, animation, size, dedicated }: SplashLogo) 
       image.src = source;
       await image.decode();
       window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });
-      renderStatic(source, size, dedicated.animated ? SPLASH_PRESENTATION.animated : SPLASH_PRESENTATION.static);
+      renderStatic(source, size);
     } catch {
       if (url) URL.revokeObjectURL(url);
       renderStatic(fallback, size, SPLASH_PRESENTATION.dedicatedFallback);
@@ -102,32 +111,23 @@ async function renderLogo({ fallback, animation, size, dedicated }: SplashLogo) 
     return;
   }
 
-  let url: string | undefined;
-
   try {
     const chunks = await readBinaryChunks(animation.byteLength, (offset) => splash.read(offset));
     if (!chunks) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
-    const source = URL.createObjectURL(new Blob(chunks, { type: GIF_MIME }));
-    url = source;
-
-    window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });
-
+    const playback = await prepareSplashGif(chunks, speed, splash);
     const { width, height } = cropGeometry(animation.metadata, animation.crop);
     const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
+    const stage = document.createElement("div");
+    stage.className = "splash-animation";
+    stage.style.width = `${size}px`;
+    stage.style.height = `${size}px`;
     const style = { width: percent(width), height: percent(height), left: percent(ICON_CROP.size / 2 + animation.crop.offsetX), top: percent(ICON_CROP.size / 2 + animation.crop.offsetY), transform: `translate(-50%, -50%) rotate(${animation.crop.rotation}deg)` };
-
-    const useFallback = () => {
-      URL.revokeObjectURL(source);
-      renderStatic(fallback, size);
-    };
-
-    renderer.render(<div key="animated" className="splash-animation" style={{ width: size, height: size }}><img src={source} alt="" style={style} onLoad={(event) => {
-      void event.currentTarget.decode().then(() => ready(SPLASH_PRESENTATION.animated), useFallback);
-    }} onError={useFallback} /></div>);
+    Object.assign(playback.canvas.style, style);
+    stage.append(playback.canvas);
+    root?.replaceChildren(stage);
+    ready(SPLASH_PRESENTATION.animated);
   } catch {
-    if (url) URL.revokeObjectURL(url);
-
     renderStatic(fallback, size);
   }
 }

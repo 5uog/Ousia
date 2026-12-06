@@ -539,6 +539,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
       await Promise.all([splashFade, ...(crossfade ? [presentFade(window)] : [])]);
       if (!canReveal()) return;
 
+      if (splash?.playback.started) application.log({ id: "log.splash.gif.speed.applied", params: { value: splash.speed } });
+      if (splash?.playback.failed) application.log({ id: "log.splash.gif.fallback" }, "warning", translate(application.snapshot().appearance.language, { id: "ui.log.detail.splash.fallback" }));
       if (splash && !splash.window.isDestroyed()) splash.window.destroy();
 
       await applyPresence(window, showTaskbar);

@@ -446,5 +446,7 @@
   "ui.splash.background.help": "Choose the background layer for the next splash screen. Image mode requires a saved background image.",
   "ui.splash.background.colorLabel": "Background colour",
   "ui.splash.background.imageLabel": "Background image",
-  "ui.splash.background.imageHelp": "Select a separate image for the background layer. If it cannot be loaded, the saved solid colour is used."
+  "ui.splash.background.imageHelp": "Select a separate image for the background layer. If it cannot be loaded, the saved solid colour is used.",
+  "ui.splash.gifSpeed": "GIF playback speed",
+  "ui.splash.gifSpeed.help": "Enter a positive multiplier relative to the GIF frame durations. This does not change the minimum splash display time."
 }

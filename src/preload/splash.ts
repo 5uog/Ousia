@@ -11,7 +11,13 @@ const api: SplashApi = {
   logo: () => ipcRenderer.invoke(SPLASH_IPC.logo),
   read: (offset) => ipcRenderer.invoke(SPLASH_IPC.read, offset),
   readBackground: (offset) => ipcRenderer.invoke(SPLASH_IPC.background, offset),
-  ready: (result, backgroundFailed) => ipcRenderer.send(SPLASH_IPC.ready, result, backgroundFailed)
+  ready: (result, backgroundFailed) => ipcRenderer.send(SPLASH_IPC.ready, result, backgroundFailed),
+  onStart: (listener) => {
+    const notify = () => listener();
+    ipcRenderer.once(SPLASH_IPC.start, notify);
+    return () => { ipcRenderer.removeListener(SPLASH_IPC.start, notify); };
+  },
+  playback: (result) => ipcRenderer.send(SPLASH_IPC.playback, result)
 };
 
 contextBridge.exposeInMainWorld(SPLASH_BRIDGE_KEY, api);

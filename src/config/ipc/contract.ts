@@ -192,6 +192,7 @@ export interface DesktopApi {
 
 export type SplashLogo = Readonly<{
   size: number;
+  speed: number;
   background: Readonly<{ color: string | null; byteLength: number; mime: string | null }>;
   dedicated: Readonly<{ byteLength: number; mime: string; animated: boolean }> | null;
   fallback: string;
@@ -205,9 +206,13 @@ export type SplashLogo = Readonly<{
 export type SplashResult = (typeof SPLASH_PRESENTATION)[keyof typeof SPLASH_PRESENTATION];
 export type SplashPresentation = Exclude<SplashResult, typeof SPLASH_PRESENTATION.failed | typeof SPLASH_PRESENTATION.dedicatedFallback>;
 
+export type SplashPlayback = (typeof import("./channels").SPLASH_PLAYBACK)[keyof typeof import("./channels").SPLASH_PLAYBACK];
+
 export interface SplashApi {
   logo(): Promise<SplashLogo>;
   read(offset: number): Promise<ArrayBuffer>;
   readBackground(offset: number): Promise<ArrayBuffer>;
   ready(result: SplashResult, backgroundFailed: boolean): void;
+  onStart(listener: () => void): () => void;
+  playback(result: SplashPlayback): void;
 }

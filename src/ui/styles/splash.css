@@ -20,7 +20,8 @@ body {
   background-repeat: no-repeat;
 }
 
-img {
+img,
+canvas {
   display: block;
   object-fit: contain;
 }
@@ -30,7 +31,7 @@ img {
   overflow: hidden;
 }
 
-.splash-animation > img {
+.splash-animation > canvas {
   position: absolute;
   max-width: none;
   max-height: none;

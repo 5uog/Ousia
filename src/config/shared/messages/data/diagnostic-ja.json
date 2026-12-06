@@ -272,5 +272,7 @@
   "log.splash.background.fallback": "指定されたスプラッシュ画面の背景を表示できませんでした。",
   "log.splash.background.cancelled": "スプラッシュ画面の背景画像の編集を取り消しました。",
   "error.splash.background.invalid": "スプラッシュ画面の背景画像をデコードできませんでした。",
-  "log.splash.background.failed": "スプラッシュ画面の背景画像を準備できませんでした。"
+  "log.splash.background.failed": "スプラッシュ画面の背景画像を準備できませんでした。",
+  "log.splash.gif.speed.saved": "スプラッシュ画面のGIF再生速度を{value}倍に設定して保存しました。",
+  "log.splash.gif.speed.applied": "スプラッシュ画面のGIFを{value}倍速で再生し始めました。"
 }

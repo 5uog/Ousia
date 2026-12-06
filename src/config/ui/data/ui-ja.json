@@ -446,5 +446,7 @@
   "ui.splash.background.help": "次回起動時の背景を選択します。画像背景には保存済みの背景画像が必要です。",
   "ui.splash.background.colorLabel": "背景色",
   "ui.splash.background.imageLabel": "背景画像",
-  "ui.splash.background.imageHelp": "背景専用の画像を指定します。読込みに失敗した場合は保存済みの単色を使用します。"
+  "ui.splash.background.imageHelp": "背景専用の画像を指定します。読込みに失敗した場合は保存済みの単色を使用します。",
+  "ui.splash.gifSpeed": "GIF再生速度",
+  "ui.splash.gifSpeed.help": "GIFの各フレームの表示時間に対する正の倍率を指定します。最短表示時間は変更されません。"
 }

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode } from "../../../config/settings/splash";
+import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode, isSplashGifSpeed } from "../../../config/settings/splash";
 import { isWindowSize } from "../../../config/settings/window-geometry";
 import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
@@ -79,6 +79,17 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
           <span className="setting-switch-track" aria-hidden="true" />
           <span>{text({ id: splashAnimated ? "ui.enabled" : "ui.disabled" })}</span>
         </button>
+      </div>
+      <div className="field">
+        <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashGifSpeed}>{text({ id: "ui.splash.gifSpeed" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.splashGifSpeed.timing} text={text} description={{ id: "ui.splash.gifSpeed.help" }} /></span>
+        <input id={UI_TARGETS.splashGifSpeed} key={appearance.splashGifSpeed} type="number" step="any" defaultValue={appearance.splashGifSpeed} disabled={busy || !appearance.showSplash || !splashAnimated} onBlur={(event) => {
+          const speed = event.currentTarget.valueAsNumber;
+          event.currentTarget.value = String(appearance.splashGifSpeed);
+          if (isSplashGifSpeed(speed) && speed !== appearance.splashGifSpeed) change({ ...appearance, splashGifSpeed: speed });
+        }} onKeyDown={(event) => {
+          if (event.key === "Escape") event.currentTarget.value = String(appearance.splashGifSpeed);
+          if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
+        }} />
       </div>
     </SettingsSection>
   </>);
