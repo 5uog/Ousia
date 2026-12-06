@@ -134,15 +134,15 @@ export async function startDesktop(application: Application, onFailure: (error: 
       {
         role: "appMenu",
         submenu: [
-            { role: "about" },
-            { type: "separator" },
-            { role: "services" },
-            { type: "separator" },
-            { role: "hide" },
-            { role: "hideOthers" },
-            { role: "unhide" },
-            { type: "separator" },
-            { label: translate(menuLanguage, { id: "ui.quit" }), accelerator: MACOS_QUIT_ACCELERATOR, click: quit }
+          { role: "about" },
+          { type: "separator" },
+          { role: "services" },
+          { type: "separator" },
+          { role: "hide" },
+          { role: "hideOthers" },
+          { role: "unhide" },
+          { type: "separator" },
+          { label: translate(menuLanguage, { id: "ui.quit" }), accelerator: MACOS_QUIT_ACCELERATOR, click: quit }
         ]
       },
       { role: "editMenu" },

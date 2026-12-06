@@ -3327,7 +3327,6 @@ test(messages.logText("test.settings.splash-contract"), () => {
   }), false);
 });
 
-
 test("exit confirmation serializes requests and preserves the session on cancellation", async () => {
   const { createExitConfirmation } = load(join(root, "src/app/lifecycle/exit-confirmation.js"));
   let enabled = false;
