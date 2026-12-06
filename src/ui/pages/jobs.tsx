@@ -9,7 +9,7 @@ import type { CalculationInput, ProjectionInput } from "../../config/runtime/con
 import { isCalculationInput } from "../../config/runtime/validation";
 import type { Language } from "../../config/settings/appearance/appearance";
 import type { Message } from "../../config/shared/messages/types";
-import { desktop } from "../client/transport";
+import { desktop } from "../client/state/transport";
 import { ProjectionForm } from "../components/jobs/projection-form";
 import { EmptyProjectionResult } from "../components/jobs/projection-result";
 import { JobResult } from "../components/jobs/result";

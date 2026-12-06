@@ -8,8 +8,8 @@ import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobArtifact, JobRecord } from "../../../config/jobs/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
-import { desktop } from "../../client/transport";
-import { ContextualHelp } from "../contextual-help";
+import { desktop } from "../../client/state/transport";
+import { ContextualHelp } from "../overlays/contextual-help";
 import { EmptyProjectionResult, formatDecimal, ProjectionResult } from "./projection-result";
 
 type Props = {

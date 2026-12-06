@@ -9,11 +9,11 @@ import { ROOT_ID } from "../../config/ui/document";
 import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
 import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contract";
 import { drawIconCrop } from "../client/icons/crop";
-import { prepareSplashGif } from "../client/splash-gif";
+import { prepareSplashGif } from "../client/images/splash-gif";
 import { openGif, decodeGifFrame } from "../client/icons/gif";
 import { GIF_MIME, PNG_MIME, ICON_CROP } from "../../config/settings/image/application-icon";
 import { cropGeometry } from "../../config/settings/image/icon-crop";
-import { readBinaryChunks } from "../client/binary-read";
+import { readBinaryChunks } from "../client/images/binary-read";
 
 declare global {
   interface Window {

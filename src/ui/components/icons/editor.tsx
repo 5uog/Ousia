@@ -8,8 +8,8 @@ import { LOGO_URL } from "../../../config/ui/assets";
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import type { Message } from "../../../config/shared/messages/types";
 import type { IconAsset } from "../../client/icons/preview";
-import { SettingsSection } from "../settings-section";
-import { ContextualHelp, TooltipTarget } from "../contextual-help";
+import { SettingsSection } from "../settings/settings-section";
+import { ContextualHelp, TooltipTarget } from "../overlays/contextual-help";
 import { ImageCropControls } from "./crop-controls";
 import { useIconEditor } from "../../client/icons/editor";
 

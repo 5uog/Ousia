@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { TooltipTarget } from "../components/contextual-help";
+import { TooltipTarget } from "../components/overlays/contextual-help";
 import { useLayoutEffect, useRef } from "react";
 import { UI_TARGETS } from "../../config/ui/navigation/navigation";
 import { LEVELS } from "../../config/event-stream/logging";
@@ -11,9 +11,9 @@ import { LOG_LEVEL_CLASS, SCROLL_TAIL_TOLERANCE } from "../../config/ui/logs";
 import type { Snapshot } from "../../config/ipc/contract";
 import type { Message } from "../../config/shared/messages/types";
 import { iconUrl } from "../../config/ui/assets";
-import { SearchField } from "../components/search-field";
-import { diagnosticLines } from "../client/log-state";
-import type { LogView } from "../client/log-state";
+import { SearchField } from "../components/navigation/search-field";
+import { diagnosticLines } from "../client/state/log-state";
+import type { LogView } from "../client/state/log-state";
 
 type ToolbarProps = {
   view: LogView;

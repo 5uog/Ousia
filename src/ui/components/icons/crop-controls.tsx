@@ -8,7 +8,7 @@ import type { Crop } from "../../../config/settings/image/application-icon";
 import { INITIAL_CROP } from "../../../config/settings/image/icon-crop";
 import { iconUrl } from "../../../config/ui/assets";
 import type { Message } from "../../../config/shared/messages/types";
-import { TooltipTarget } from "../contextual-help";
+import { TooltipTarget } from "../overlays/contextual-help";
 
 type Props = {
   crop: Readonly<Crop>;

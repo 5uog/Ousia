@@ -6,13 +6,13 @@
 import { LANGUAGES } from "../../../config/settings/appearance/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
-import { SettingTiming } from "../../components/setting-timing";
+import { SettingTiming } from "../../components/settings/setting-timing";
 import { NAVIGATION_DESTINATIONS } from "../../../config/ui/navigation/navigation-pages";
 import { navigationDestinationMessage } from "../../../config/settings/desktop/desktop-label";
-import { DesktopSwitch, DesktopSelect } from "../../components/desktop-setting";
-import type { DesktopControlProps } from "../../components/desktop-setting";
-import { SettingsSection } from "../../components/settings-section";
-import type { SettingsProps } from "../../client/settings-types";
+import { DesktopSwitch, DesktopSelect } from "../../components/settings/desktop-setting";
+import type { DesktopControlProps } from "../../components/settings/desktop-setting";
+import { SettingsSection } from "../../components/settings/settings-section";
+import type { SettingsProps } from "../../client/settings/settings-types";
 
 export function GeneralSettings(props: Pick<SettingsProps, "appearance" | "change" | "restart"> & DesktopControlProps) {
   const { appearance, text, change, busy, restart } = props;

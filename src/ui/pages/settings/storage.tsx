@@ -4,9 +4,9 @@
  */
 
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
-import { ContextualHelp } from "../../components/contextual-help";
-import { SettingsSection } from "../../components/settings-section";
-import type { SettingsProps } from "../../client/settings-types";
+import { ContextualHelp } from "../../components/overlays/contextual-help";
+import { SettingsSection } from "../../components/settings/settings-section";
+import type { SettingsProps } from "../../client/settings/settings-types";
 
 function FileStorageSettings({ text, busy, storage }: Pick<SettingsProps, "text" | "busy" | "storage">) {
   const { root, loading, changing, relocate } = storage;

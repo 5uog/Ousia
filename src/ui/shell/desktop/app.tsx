@@ -1,0 +1,488 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
+import { useLayoutEffect, useRef, useState } from "react";
+import { DEFAULT_ICON } from "../../../config/settings/image/application-icon";
+import type { IconCommand } from "../../../config/settings/image/application-icon";
+import { LOGO_URL } from "../../../config/ui/assets";
+import { sendApplicationIcon, useApplicationIconPreview } from "../../client/icons/preview";
+import type { ThemePresetAction } from "../../../config/settings/theme/theme-presets";
+import { DEFAULT_APPEARANCE } from "../../../config/settings/appearance/defaults";
+import type { DesktopSettingId, DesktopValues } from "../../../config/settings/desktop/desktop";
+import { EMPTY_THEME_COLORS } from "../../../config/settings/theme/theme-colors";
+import type { ThemeColors } from "../../../config/settings/theme/theme-colors";
+import type { ThemeBackgroundEdit } from "../../../config/settings/theme/theme-background";
+import type { SplashImageField } from "../../../config/settings/splash/splash";
+import { sendBinary } from "../../client/images/binary-transfer";
+import { projectBackground, sendThemeBackground, useThemeBackground } from "../../client/images/theme-background";
+import { useLocalFonts } from "../../client/presentation/local-fonts";
+import { DEFAULT_FONT, numericFontFamily } from "../../../config/settings/interface/interface";
+import { observeSidebar, projectSidebar } from "../../client/presentation/sidebar";
+import { PresentationContext } from "../../client/presentation/presentation-context";
+import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/presentation";
+import { projectPresentation, observePresentation } from "../../client/presentation/presentation";
+import { StatusBar } from "../../components/navigation/status-bar";
+import { projectInterface } from "../../client/presentation/interface";
+import { projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../../client/presentation/theme";
+import type { CustomTheme } from "../../../config/settings/theme/custom-theme";
+import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme, sameAppearanceProjection } from "../../../config/settings/theme/theme";
+import type { AppearanceProjection } from "../../../config/settings/theme/theme";
+import type { Appearance, Theme } from "../../../config/settings/appearance/appearance";
+import { DEFAULT_PAGE, LOG_PAGE, PAGES, settingsCategoryTarget } from "../../../config/ui/navigation/navigation";
+import type { Result, Snapshot } from "../../../config/ipc/contract";
+import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
+import { translate } from "../../../config/shared/messages/catalog";
+import type { Message } from "../../../config/shared/messages/types";
+import { useStorageSettings } from "../../client/settings/storage-settings";
+import { useMaintenance } from "../../client/settings/maintenance";
+import { useDesktop } from "../../client/state/desktop-state";
+import { desktop, reportClientFailure, reportRendererOperation } from "../../client/state/transport";
+import { useLogView } from "../../client/state/log-state";
+import { SettingsCategorySelect } from "../../components/navigation/settings-category";
+import { Sidebar } from "../../components/navigation/navigation";
+import { RestartConfirmation, TrayVisibilityConfirmation } from "../../components/overlays/confirmation";
+import { LayoutGridOverlay } from "../../components/overlays/layout-grid-overlay";
+import { JobsPage } from "../../pages/jobs";
+import { Settings } from "../../pages/settings";
+import { Logs, LogToolbar } from "../../pages/logs";
+
+export function App() {
+  const state = useDesktop();
+  const { snapshot } = state;
+  const ready = snapshot !== null;
+
+  const [target, setTarget] = useState<{
+    id: string;
+    revision: number;
+    page: Snapshot["page"];
+    category: Snapshot["settingsCategory"]
+  } | null>(null);
+  const navigationRequest = useRef(0);
+
+  const lastInterfaceReport = useRef<string | null>(null);
+  const lastAppearanceReport = useRef<AppearanceProjection | null>(null);
+  const [themePreview, setThemePreview] = useState<CustomTheme | null>(null);
+  const [themeDefaults, setThemeDefaults] = useState<Readonly<Record<Theme, ThemeColors>>>({ dark: EMPTY_THEME_COLORS, light: EMPTY_THEME_COLORS });
+
+  const [changing, setBusy] = useState(false);
+  const storage = useStorageSettings();
+  const maintenance = useMaintenance();
+  const busy = changing || storage.changing || maintenance.working;
+  const busyRef = useRef(false);
+  const [confirmation, setConfirmation] = useState(false);
+  const [trayConfirmation, setTrayConfirmation] = useState(false);
+  const [debugOutline, setDebugOutline] = useState(false);
+  const [debugGrid, setDebugGrid] = useState(false);
+  const previousDebugOutline = useRef(false);
+  const appliedDebugGrid = useRef(false);
+
+  const logView = useLogView();
+  const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
+  const backgroundId = effectiveThemeBackground(appearance);
+  const loadedBackground = useThemeBackground(appearance.backgroundImage);
+  const background = appearance.highContrast ? null : loadedBackground;
+  const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
+  const iconPreview = useApplicationIconPreview(icon.customRevision);
+  const page = snapshot?.page ?? DEFAULT_PAGE;
+  const projectionRevision = snapshot?.projectionRevision;
+  const appearanceRevision = snapshot?.appearanceRevision;
+  const { uiScale, fontFamily, fontSize, numericFont, density } = appearance.typography;
+  const customFonts = appearance.typography.fontFamily !== DEFAULT_FONT || numericFontFamily(appearance.typography.numericFont) !== null;
+  const localFonts = useLocalFonts(ready && (customFonts || (page === "settings" && snapshot?.settingsCategory === "interface")));
+  const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
+  const activeThemePreview = !appearance.highContrast && page === "settings" && snapshot?.settingsCategory === "theme" ? themePreview : null;
+  const text = (message: Message) => translate(appearance.language, message.id === "ui.show_taskbar" && snapshot ? { id: snapshot.presenceLabel } : message);
+
+  useLayoutEffect(() => {
+    setThemeDefaults(readThemeDefaults(document.documentElement));
+  }, []);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.lang = appearance.language;
+    root.dataset.highContrast = String(appearance.highContrast);
+    const observation = projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance, resolvedTheme));
+
+    const visuals = projectThemeVisuals(root, effectiveThemeVisuals(appearance));
+    const backgroundProjection = projectBackground(root, background, appearance.backgroundMode);
+
+    if (projectionRevision !== undefined && !activeThemePreview && (backgroundId === null || background !== null)) {
+      const projected: AppearanceProjection = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: readHighContrast(root), ...backgroundProjection };
+      if (lastAppearanceReport.current && sameAppearanceProjection(lastAppearanceReport.current, projected)) return;
+
+      lastAppearanceReport.current = projected;
+      void desktop.confirmAppearance(projected).catch(reportClientFailure);
+    }
+  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals, appearance.highContrast, backgroundId, appearance.backgroundMode, background]);
+
+  useLayoutEffect(() => {
+    if (appearanceRevision === undefined) return;
+
+    const revision = appearanceRevision;
+    const root = document.documentElement;
+    let values: ReturnType<typeof projectInterface>;
+    try {
+      projectPresentation(root, appearance.presentation);
+      values = projectInterface(root, { uiScale, fontFamily, fontSize, numericFont, density }, localFonts.families);
+    } catch {
+      reportClientFailure();
+      return;
+    }
+
+    function observe() {
+      try {
+        const sidebar = projectSidebar(root, appearance.sidebar);
+        if (!sidebar || (customFonts && localFonts.families === null)) return;
+
+        const report = { revision, values, sidebar, presentation: observePresentation(root) };
+        const signature = JSON.stringify(report);
+        if (lastInterfaceReport.current === signature) return;
+
+        lastInterfaceReport.current = signature;
+        void desktop.confirmInterface(report).catch(() => {
+          if (lastInterfaceReport.current === signature) lastInterfaceReport.current = null;
+          reportClientFailure();
+        });
+      } catch {
+        reportClientFailure();
+      }
+    }
+
+    return observeSidebar(root, observe);
+  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar, appearance.presentation]);
+
+  useLayoutEffect(() => {
+    document.body.dataset.activeTab = page;
+  }, [page]);
+
+  useLayoutEffect(() => {
+    document.body.classList.toggle("debug-outline", debugOutline);
+
+    if (previousDebugOutline.current !== debugOutline) {
+      previousDebugOutline.current = debugOutline;
+      reportRendererOperation(debugOutline ? RENDERER_OPERATION.outlineEnabled : RENDERER_OPERATION.outlineDisabled);
+    }
+
+    return () => {
+      document.body.classList.remove("debug-outline");
+    };
+  }, [debugOutline]);
+
+  useLayoutEffect(() => {
+    if (!debugGrid && appliedDebugGrid.current) {
+      appliedDebugGrid.current = false;
+      reportRendererOperation(RENDERER_OPERATION.gridDisabled);
+    }
+  }, [debugGrid]);
+
+  useLayoutEffect(() => {
+    if (!snapshot) return;
+    const panel = document.querySelector(`[data-panel="${snapshot.page}"]`);
+    if (!panel || (snapshot.page === "settings" && !document.getElementById(settingsCategoryTarget(snapshot.settingsCategory)))) {
+      reportClientFailure();
+      return;
+    }
+
+    void desktop.ready({ page: snapshot.page, category: snapshot.settingsCategory }).catch(reportClientFailure);
+  }, [ready]);
+
+  useLayoutEffect(() => {
+    if (!ready) return;
+
+    const { windowControlsOverlay: overlay } = navigator as Navigator & {
+      windowControlsOverlay?: EventTarget & {
+        readonly visible: boolean
+      }
+    };
+    const observe = () => {
+      void desktop.observeTitleBar(overlay?.visible === true).catch(reportClientFailure);
+    };
+    overlay?.addEventListener("geometrychange", observe);
+    observe();
+
+    return () => overlay?.removeEventListener("geometrychange", observe);
+  }, [ready]);
+
+  useLayoutEffect(() => {
+    if (!target || !snapshot || snapshot.revision < target.revision) return;
+
+    let active = true;
+    const panel = document.querySelector<HTMLElement>(PRESENTATION_PROJECTION.pagePanel);
+    const animations = panel?.getAnimations().filter((animation) => animation instanceof CSSAnimation && Object.values(PRESENTATION_PROJECTION.pageAnimations).some((name) => name === animation.animationName)) ?? [];
+    const request = navigationRequest.current;
+
+    function focus() {
+      if (!active || request !== navigationRequest.current || !target || !snapshot) return;
+
+      const element = document.getElementById(target.id);
+      if (element && snapshot.page === target.page && snapshot.settingsCategory === target.category) {
+        element.scrollIntoView({ block: "center" });
+        element.focus();
+      }
+
+      setTarget(null);
+    }
+
+    if (animations.length) void Promise.allSettled(animations.map((animation) => animation.finished)).then(focus);
+    else focus();
+
+    return () => {
+      active = false;
+    };
+  }, [snapshot, target]);
+
+  async function change(value: Appearance) {
+    if (busyRef.current || !snapshot || busy) return;
+
+    busyRef.current = true;
+    setBusy(true);
+
+    try {
+      const result = await desktop.setAppearance({ expectedRevision: snapshot.appearanceRevision, value });
+      if (result.ok) state.accept(result.value);
+    } catch {
+      reportClientFailure();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function changeSplashImage(field: SplashImageField, data: ArrayBuffer | null): Promise<boolean> {
+    if (busyRef.current || !snapshot || busy) return false;
+
+    busyRef.current = true;
+    setBusy(true);
+
+    try {
+      const expectedRevision = snapshot.appearanceRevision;
+      const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, desktop.uploadSplashImage, (byteLength) => desktop.saveSplashImage({
+        field,
+        expectedRevision,
+        data: { byteLength }
+      }));
+      if (result.ok) state.accept(result.value);
+      return result.ok;
+    } catch {
+      reportClientFailure();
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function changeBackground(edit: ThemeBackgroundEdit): Promise<boolean> {
+    if (busyRef.current || !snapshot || busy) return false;
+
+    busyRef.current = true;
+    setBusy(true);
+
+    try {
+      const result = await sendThemeBackground(snapshot.appearanceRevision, edit);
+
+      if (result.ok) state.accept(result.value);
+      return result.ok;
+    } catch {
+      reportClientFailure();
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function changePreset(action: ThemePresetAction): Promise<boolean> {
+    if (busyRef.current || !snapshot || busy) return false;
+
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const result = await desktop.changeThemePreset({ expectedRevision: snapshot.appearanceRevision, ...action });
+      if (result.ok) state.accept(result.value);
+      return result.ok;
+    } catch {
+      reportClientFailure();
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function transferTheme(action: "import" | "export", id: string | null): Promise<boolean> {
+    if (busyRef.current || !snapshot || busy) return false;
+
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const command = { expectedRevision: snapshot.appearanceRevision, id };
+      if (action === "export") {
+        const result = await desktop.exportTheme(command);
+        return result.ok && result.value;
+      }
+      const result = await desktop.importTheme(command);
+      if (result.ok) state.accept(result.value);
+      return result.ok;
+    } catch {
+      reportClientFailure();
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function changeDesktop<K extends DesktopSettingId>(key: K, value: DesktopValues[K], reconcileTray = false) {
+    if (busyRef.current || !snapshot || busy) return;
+
+    const hidingTray = key === "tray" && value === false;
+    if (hidingTray && !reconcileTray && (!snapshot.appearance.showTaskbar || snapshot.desktopSettings.closeBehavior.record.value === "tray" || snapshot.desktopSettings.background.record.value === true)) {
+      setTrayConfirmation(true);
+      return;
+    }
+
+    busyRef.current = true;
+    setBusy(true);
+    let current = snapshot;
+
+    function accept(result: Result<Snapshot>) {
+      if (!result.ok) return false;
+
+      current = result.value;
+      state.accept(current);
+      return true;
+    }
+
+    async function update<T extends DesktopSettingId>(setting: T, next: DesktopValues[T]) {
+      const result = await desktop.setDesktopSetting({ key: setting, expectedRevision: current.desktopSettings[setting].record.revision, value: next });
+      if (!accept(result)) return false;
+
+      return current.desktopSettings[setting].application.status !== "failed";
+    }
+
+    try {
+      if (hidingTray && reconcileTray) {
+        if (!current.appearance.showTaskbar && !accept(await desktop.setAppearance({
+          expectedRevision: current.appearanceRevision,
+          value: { ...current.appearance, showTaskbar: true }
+        }))) return;
+        if (current.desktopSettings.closeBehavior.record.value === "tray" && !await update("closeBehavior", "quit")) return;
+        if (current.desktopSettings.background.record.value === true && !await update("background", false)) return;
+      }
+
+      await update(key, value);
+    } catch {
+      reportClientFailure();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function changeIcon(command: IconCommand): Promise<void> {
+    if (busyRef.current) return;
+
+    busyRef.current = true;
+    setBusy(true);
+
+    try {
+      const result = await sendApplicationIcon(command);
+      if (result.ok) state.accept(result.value);
+    } catch {
+      reportClientFailure();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function navigate(next: NavigationIntent, focusTarget?: string) {
+    const request = ++navigationRequest.current;
+    setTarget(null);
+
+    try {
+      const result = await desktop.navigate(next);
+      if (!result.ok) return;
+
+      state.accept(result.value);
+
+      if (request === navigationRequest.current && focusTarget) setTarget({ id: focusTarget, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
+    } catch {
+      reportClientFailure();
+    }
+  }
+
+  async function exit(restart: boolean) {
+    if (busyRef.current) return;
+
+    busyRef.current = true;
+    setBusy(true);
+
+    try {
+      await (restart ? desktop.restart() : desktop.quit());
+    } catch {
+      reportClientFailure();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function exportLogs() {
+    try {
+      await desktop.exportLogs();
+    } catch {
+      reportClientFailure();
+    }
+  }
+
+  if (!snapshot) return (<main className="initial-loading">
+    <section className="settings-section">
+      <p role="status">{text(state.error ?? { id: "ui.loading" })}</p>
+      {state.error && (<button className="quiet-button" type="button" onClick={state.retry}>{text({ id: "ui.retry" })}</button>)}
+    </section>
+  </main>);
+
+  const sidebar = (<Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />);
+
+  return (<PresentationContext.Provider value={appearance.presentation}>
+    <div className="titlebar-drag-region" aria-hidden="true" />
+    <div className="app-shell" data-context-help={appearance.presentation.contextHelp} data-tooltips={appearance.presentation.tooltips} data-tooltip-delay={appearance.presentation.tooltipDelay} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
+      {appearance.sidebar.placement === "left" && sidebar}
+      <header className="topbar">
+        <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>
+        {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={() => logView.clear(snapshot.logRevision)} exportLogs={() => void exportLogs()} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({
+          id: "ui.version.short",
+          params: { version: snapshot.version }
+        })}</span>)}
+      </header>
+
+      <main className="workspace">
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+      </main>
+      {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
+      {appearance.sidebar.placement === "right" && sidebar}
+    </div>
+    {debugGrid && (<LayoutGridOverlay applied={() => {
+      appliedDebugGrid.current = true;
+    }} failed={() => setDebugGrid(false)} />)}
+    {trayConfirmation && (<TrayVisibilityConfirmation text={text} close={() => {
+      setTrayConfirmation(false);
+      reportRendererOperation(RENDERER_OPERATION.trayCancelled);
+    }} confirm={() => {
+      setTrayConfirmation(false);
+      void changeDesktop("tray", false, true);
+    }} />)}
+    {confirmation && (<RestartConfirmation text={text} close={() => {
+      setConfirmation(false);
+      reportRendererOperation(RENDERER_OPERATION.restartCancelled);
+    }} confirm={() => {
+      setConfirmation(false);
+      void exit(true);
+    }} />)}
+  </PresentationContext.Provider>);
+}

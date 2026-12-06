@@ -797,7 +797,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
 
     const { inspectGif } = load(join(root, "src/config/settings/image/gif.js"));
     const { INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
-    const readModule = "src/ui/client/binary-read.ts";
+    const readModule = "src/ui/client/images/binary-read.ts";
     const readPath = join(root, readModule.replace(/\.ts$/u, ".js"));
     mkdirSync(dirname(readPath), { recursive: true });
     writeFileSync(readPath, ts.transpileModule(readFileSync(requirePath(readModule), "utf8"), { compilerOptions }).outputText);

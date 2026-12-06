@@ -5,16 +5,16 @@
 
 import { UI_TARGETS, settingsCategoryTarget } from "../../config/ui/navigation/navigation";
 import { ApplicationIcon } from "../components/icons/editor";
-import { DebugSettings } from "../components/debug-settings";
+import { DebugSettings } from "../components/settings/debug-settings";
 import { GeneralSettings } from "./settings/general";
 import { WindowSettings } from "./settings/window";
-import { SidebarSettings } from "./settings/sidebar";
-import { PresentationSettings } from "./settings/presentation";
-import { InterfaceSettings } from "./settings/interface";
-import { ThemeSettings } from "./settings/theme";
-import { SplashSettings } from "./settings/splash";
+import { SidebarSettings } from "./settings/interface/sidebar";
+import { PresentationSettings } from "./settings/interface/presentation";
+import { InterfaceSettings } from "./settings/interface/interface";
+import { ThemeSettings } from "./settings/theme/theme";
+import { SplashSettings } from "./settings/splash/splash";
 import { StorageSettings } from "./settings/storage";
-import type { SettingsProps } from "../client/settings-types";
+import type { SettingsProps } from "../client/settings/settings-types";
 
 function CategoryContent(props: SettingsProps) {
   switch (props.category) {

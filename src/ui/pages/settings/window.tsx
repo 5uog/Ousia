@@ -5,15 +5,15 @@
 
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
-import { SettingTiming } from "../../components/setting-timing";
-import { DisplaySetting } from "../../components/display-setting";
-import { WindowSizeSetting } from "../../components/window-size-setting";
+import { SettingTiming } from "../../components/settings/setting-timing";
+import { DisplaySetting } from "../../components/settings/display-setting";
+import { WindowSizeSetting } from "../../components/settings/window-size-setting";
 import { CLOSE_BEHAVIORS, STARTUP_WINDOW_STATES, TITLE_BAR_STYLES } from "../../../config/settings/desktop/window-behavior";
 import { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY } from "../../../config/app/desktop/window";
-import { DesktopSelect, DesktopSwitch } from "../../components/desktop-setting";
-import type { DesktopControlProps } from "../../components/desktop-setting";
-import { SettingsSection } from "../../components/settings-section";
-import type { SettingsProps } from "../../client/settings-types";
+import { DesktopSelect, DesktopSwitch } from "../../components/settings/desktop-setting";
+import type { DesktopControlProps } from "../../components/settings/desktop-setting";
+import { SettingsSection } from "../../components/settings/settings-section";
+import type { SettingsProps } from "../../client/settings/settings-types";
 
 export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change" | "displays"> & DesktopControlProps) {
   const { appearance, text, change, busy } = props;

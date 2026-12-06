@@ -6,9 +6,9 @@
 import { useEffect, useState } from "react";
 import { DEFAULT_ICON, GIF_MIME, PNG_DATA_URL_PREFIX, PNG_MIME } from "../../../config/settings/image/application-icon";
 import type { Crop, GifMetadata, IconCommand } from "../../../config/settings/image/application-icon";
-import { readBinaryChunks } from "../binary-read";
-import { sendBinary } from "../binary-transfer";
-import { desktop, reportClientFailure } from "../transport";
+import { readBinaryChunks } from "../images/binary-read";
+import { sendBinary } from "../images/binary-transfer";
+import { desktop, reportClientFailure } from "../state/transport";
 
 export type RegisteredGif = Readonly<{
   file: File;

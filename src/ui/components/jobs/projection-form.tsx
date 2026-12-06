@@ -10,7 +10,7 @@ import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 import { PROJECTION_DEFAULT_MONTHLY_RATE, PROJECTION_DEFAULTS, INVALID_PROJECTION_INTEGER, DEFAULT_ANNUAL_RETURN, PERCENT_FACTOR } from "../../../config/ui/projection";
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
-import { ContextualHelp } from "../contextual-help";
+import { ContextualHelp } from "../overlays/contextual-help";
 
 type Props = {
   text: (message: Message) => string;

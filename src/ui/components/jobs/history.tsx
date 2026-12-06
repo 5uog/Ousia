@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { TooltipTarget } from "../contextual-help";
+import { TooltipTarget } from "../overlays/contextual-help";
 import { useEffect, useRef, useState } from "react";
 import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobRecord } from "../../../config/jobs/contract";
