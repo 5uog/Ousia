@@ -18,7 +18,7 @@ function retryDeadline(response: Response): number | null {
   const retry = response.headers.get("retry-after");
   const reset = response.headers.get("x-ratelimit-reset");
   const seconds = retry === null ? NaN : Number(retry);
-  const date = retry === null ? NaN : Date.parse(retry);
+  const date = retry === null || Number.isFinite(seconds) ? NaN : Date.parse(retry);
   const epoch = reset === null ? NaN : Number(reset);
   const now = Date.now();
   const deadlines = [Number.isFinite(seconds) && seconds >= 0 ? now + seconds * 1000 : date, epoch * 1000].filter(Number.isFinite);

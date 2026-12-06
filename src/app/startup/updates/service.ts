@@ -40,6 +40,7 @@ export function createUpdateService(dependencies: Dependencies) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let retryAt = 0;
   let attemptedAt: number | null = null;
+  let attemptedWallTime: number | null = null;
   let announcedVersion: string | null = null;
   let generation = 0;
   const lifetime = new AbortController();
@@ -57,13 +58,14 @@ export function createUpdateService(dependencies: Dependencies) {
     if (!state.supported || stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (pending) return pending;
     if (downloading) return downloading;
-    if (Date.now() < retryAt) {
+    if (performance.now() < retryAt) {
       if (manual) dependencies.log({ id: "error.updates.rateLimited" }, "warning");
       return Promise.resolve();
     }
 
     clearTimeout(timer);
     attemptedAt = performance.now();
+    attemptedWallTime = Date.now();
 
     const requestedGeneration = generation;
     const requestedChannel = state.preferences.value.channel;
@@ -85,10 +87,13 @@ export function createUpdateService(dependencies: Dependencies) {
         announcedVersion = candidate?.version ?? null;
         autoDownload();
       } catch (error) {
-        if (stopped || requestedGeneration !== generation) return;
+        if (stopped) return;
 
-        retryAt = Math.max(Date.now() + UPDATE_BACKOFF_MS, error instanceof ReleaseRequestFailure ? error.retryAt ?? 0 : 0);
-        change({ status: "failed", candidate: null });
+        retryAt = performance.now() + Math.max(UPDATE_BACKOFF_MS, error instanceof ReleaseRequestFailure && error.retryAt !== null ? error.retryAt - performance.now() : 0);
+        if (requestedGeneration !== generation) return;
+
+        change({ status: "failed", candidate: null, download: INITIAL_DOWNLOAD_STATE });
+        downloaded = null;
         dependencies.log({ id: "error.updates.check" }, "error", diagnosticOf(error));
       } finally {
         pending = null;
@@ -112,7 +117,8 @@ export function createUpdateService(dependencies: Dependencies) {
     const interval = UPDATE_INTERVAL_MS[state.preferences.value.interval];
     if (attemptedAt !== null && interval === null) return;
 
-    const remaining = attemptedAt === null ? 0 : Math.max(0, (interval ?? 0) - (performance.now() - attemptedAt));
+    const elapsed = attemptedAt === null ? 0 : Math.max(performance.now() - attemptedAt, attemptedWallTime === null ? 0 : Date.now() - attemptedWallTime);
+    const remaining = attemptedAt === null ? 0 : Math.max(0, (interval ?? 0) - elapsed);
     const delay = Math.max(remaining, retryAt - Date.now());
     if (delay <= 0) void check(false);
     else timer = setTimeout(schedule, Math.min(delay, UPDATE_BACKOFF_MS));
