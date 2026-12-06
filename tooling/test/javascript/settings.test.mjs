@@ -3781,6 +3781,9 @@ test("update selection uses numeric version precedence and distribution compatib
   assert.equal(selectRelease([...releases, updateRelease("0.1.1")], "0.1.1-rc.4.13", "stable", "win32", "x64")?.version, "0.1.1");
   assert.equal(selectRelease(releases, "0.1.1-rc.4.14", "rc", "win32", "x64"), null);
   assert.equal(compareProductVersions("0.1.1-rc.5", "0.1.1-rc.4.13"), 1);
+  assert.ok(compareProductVersions("0.1.1-rc.5.1", "0.1.1-rc.5") > 0);
+  assert.equal(selectRelease([updateRelease("0.1.1-rc.5.1")], "0.1.1-rc.5", "rc", "win32", "x64")?.version, "0.1.1-rc.5.1");
+  assert.equal(selectRelease([updateRelease("0.1.1-rc.5.1")], "0.1.1-rc.5", "stable", "win32", "x64"), null);
   assert.equal(selectRelease([...releases.filter((release) => !release.draft), updateRelease("0.1.1-rc.5")], "0.1.1-rc.4.13", "rc", "win32", "x64")?.version, "0.1.1-rc.5");
   assert.equal(selectRelease([...releases, updateRelease("0.1.1-rc.5")], "0.1.1-rc.5", "rc", "win32", "x64"), null);
 });
@@ -3834,6 +3837,61 @@ test("release notes follow the recorded installed version and acknowledgement", 
   recorded = "0.1.1-rc.4.13";
   assert.equal(notes.startup(false), null);
   assert.equal(recorded, "0.1.1-rc.4.14");
+});
+
+test(messages.logText("test.settings.update-notes-document"), () => {
+  const { releaseNotesDocument } = load(join(root, "src/config/settings/updates/release.js"));
+  const title = "[v0.1.1-rc.5.1] Fixture";
+  const body = "\r\n## Changes\r\n\r\n- First change\r\n";
+  assert.deepEqual(releaseNotesDocument(`# ${title}\r\n${body}`), { title, body });
+  assert.deepEqual(releaseNotesDocument(`# ${title}`), { title, body: "" });
+  let recorded = "0.1.1-rc.5";
+  const notes = createReleaseNotes({
+    read: () => recorded,
+    write: (_, version) => {
+      recorded = version;
+    }
+  }, "0.1.1-rc.5.1", () => `# ${title}\r\n${body}`);
+  assert.deepEqual(notes.startup(true), notes.current());
+  assert.deepEqual(releaseNotesDocument(notes.current().body), { title, body });
+  notes.markSeen();
+  assert.equal(recorded, "0.1.1-rc.5.1");
+  assert.equal(notes.startup(true), null);
+  const installed = readFileSync(requirePath("docs/releases/v0.1.1-rc.5.md"), "utf8");
+  const document = releaseNotesDocument(installed);
+  assert.equal(document.title, "[v0.1.1-rc.5] Authenticated Distribution Succession and Pre-Installation Data Conservation");
+  assert.ok(document.body.includes("## Release Discovery and Temporal Governance"));
+  assert.ok(document.body.includes("- Established anonymous interrogation"));
+});
+
+test(messages.logText("test.settings.update-notes-rendering"), async () => {
+  const source = readFileSync(requirePath("src/ui/components/overlays/release-notes.tsx"), "utf8");
+  const jsxCompilerOptions = { ...compilerOptions, jsx: ts.JsxEmit.ReactJSX };
+  const { outputText } = ts.transpileModule(source, { compilerOptions: jsxCompilerOptions });
+  const imports = { "../../../config/settings/updates/release": load(join(root, "src/config/settings/updates/release.js")), micromark: await import("micromark") };
+  const moduleExports = { ReleaseNotesDialog: undefined };
+  compileFunction(outputText, ["exports", "require"])(moduleExports, (name) => Object.hasOwn(imports, name) ? imports[name] : load(name));
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const version = "0.1.1-rc.5.1";
+  const title = `[v${version}] Fixture`;
+  const body = [`# ${title}`, "", "## Changes", "", "- **Bold** and `code`", "- *Emphasis*", "", "1. Numbered", "", "<script>alert(1)</script>", "", "[Unsafe](javascript:alert(1))"].join("\n");
+  const props = {
+    notes: { version, body },
+    text: ({ id }) => id,
+    acknowledge: () => {}
+  };
+  const html = renderToStaticMarkup(createElement(moduleExports.ReleaseNotesDialog, props));
+  assert.match(html, /<dialog[^>]*aria-labelledby="[^"]+"/u);
+  assert.match(html, /<h1[^>]*>\[v0\.1\.1-rc\.5\.1\] Fixture<\/h1>/u);
+  assert.equal(html.split(title).length, 2);
+  assert.doesNotMatch(html, /ui\.updates\.notes\.current/u);
+  assert.match(html, /<h2>Changes<\/h2>/u);
+  assert.match(html, /<ul>\s*<li><strong>Bold<\/strong> and <code>code<\/code><\/li>\s*<li><em>Emphasis<\/em><\/li>\s*<\/ul>/u);
+  assert.match(html, /<ol>\s*<li>Numbered<\/li>\s*<\/ol>/u);
+  assert.match(html, /&lt;script&gt;/u);
+  assert.doesNotMatch(html, /<script|href="javascript:/iu);
+  assert.match(html, /<\/article><div class="release-notes-actions"><button[^>]*>ui\.updates\.notes\.close<\/button>/u);
 });
 
 const { restoreBackup } = load(join(root, "src/storage/entry.js"));
