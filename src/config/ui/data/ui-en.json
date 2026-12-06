@@ -485,5 +485,9 @@
   "ui.updates.channel": "Update channel",
   "ui.updates.channel.stable": "Stable",
   "ui.updates.channel.rc": "Release Candidate",
-  "ui.updates.channel.help": "Stable accepts final releases. Release Candidate also accepts RC versions. Older versions are excluded."
+  "ui.updates.channel.help": "Stable accepts final releases. Release Candidate also accepts RC versions. Older versions are excluded.",
+  "ui.updates.defer": "Defer notification for a specific version",
+  "ui.updates.defer.help": "Suppress automatic notifications for the selected release until the deferral is cleared. Manual checks and notifications for newer releases remain available.",
+  "ui.updates.defer.action": "Defer current candidate",
+  "ui.updates.defer.clear": "Clear deferral for {version}"
 }

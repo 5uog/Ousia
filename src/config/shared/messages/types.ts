@@ -245,6 +245,7 @@ type Parameters = {
     previous: number;
     current: number
   };
+  "ui.updates.defer.clear": { version: string };
   "ui.version.short": {
     version: string
   };

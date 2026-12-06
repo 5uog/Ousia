@@ -306,5 +306,7 @@
   "log.updates.interval.daily": "Set update checks to a daily interval.",
   "log.updates.interval.weekly": "Set update checks to a weekly interval.",
   "log.updates.channel.stable": "Selected the Stable update channel.",
-  "log.updates.channel.rc": "Selected the Release Candidate update channel."
+  "log.updates.channel.rc": "Selected the Release Candidate update channel.",
+  "log.updates.defer.saved": "Deferred automatic notifications for the selected release.",
+  "log.updates.defer.cleared": "Cleared the release notification deferral."
 }

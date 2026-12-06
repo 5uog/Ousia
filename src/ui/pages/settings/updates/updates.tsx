@@ -48,6 +48,12 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
           {UPDATE_CHANNELS.map((value) => <option key={value} value={value}>{text({ id: UPDATE_CHANNEL_LABELS[value] })}</option>)}
         </select>
       </div>
+      <div className="field" id={updateTarget("deferredVersion")} tabIndex={-1}>
+        <span className="contextual-help-anchor"><span>{text({ id: UPDATE_LABELS.deferredVersion })}</span><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: "ui.updates.defer.help" }} /></span>
+        {preferences.value.deferredVersion !== null ? <button className="quiet-button" type="button" disabled={busy} onClick={() => change({ ...preferences.value, deferredVersion: null })}>{text({ id: "ui.updates.defer.clear", params: { version: preferences.value.deferredVersion } })}</button> : <button className="quiet-button" type="button" disabled={busy || !updates.candidate} onClick={() => {
+          if (updates.candidate) change({ ...preferences.value, deferredVersion: updates.candidate.version });
+        }}>{text({ id: "ui.updates.defer.action" })}</button>}
+      </div>
       {updates.candidate && <div className="field">
         <span>{updates.candidate.version}</span>
         <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.openUpdateRelease().catch(reportClientFailure)}>{text({ id: "ui.updates.release.open" })}</button>

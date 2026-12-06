@@ -66,7 +66,7 @@ export function createUpdateService(dependencies: Dependencies) {
         const candidate = selectRelease(releases, dependencies.current, requestedChannel, dependencies.platform, dependencies.arch);
         change({ status: candidate ? "available" : "upToDate", candidate, lastSuccess: Date.now() });
         retryAt = 0;
-        if (manual || (candidate && candidate.version !== announcedVersion)) dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
+        if (manual || (candidate && candidate.version !== announcedVersion && candidate.version !== state.preferences.value.deferredVersion)) dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
         announcedVersion = candidate?.version ?? null;
       } catch (error) {
         if (stopped || requestedGeneration !== generation) return;
@@ -111,7 +111,8 @@ export function createUpdateService(dependencies: Dependencies) {
     if (stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (expectedRevision !== state.preferences.revision) throw new ApplicationFailure({ id: "error.settings.conflict" });
     const previous = state.preferences.value;
-    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval && value.channel === previous.channel) return;
+    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval && value.channel === previous.channel && value.deferredVersion === previous.deferredVersion) return;
+    if (value.deferredVersion !== previous.deferredVersion && value.deferredVersion !== null && value.deferredVersion !== state.candidate?.version) throw new ApplicationFailure({ id: "error.invalid.request" });
 
     const preferences = dependencies.settings.writeVersioned(UPDATE_PREFERENCES, expectedRevision, value);
     if (value.channel !== previous.channel) {
@@ -121,6 +122,7 @@ export function createUpdateService(dependencies: Dependencies) {
       change({ preferences, candidate: null, status: "idle" });
     } else change({ preferences });
     if (value.automaticCheck !== previous.automaticCheck) dependencies.log({ id: value.automaticCheck ? "log.updates.automaticCheck.enabled" : "log.updates.automaticCheck.disabled" });
+    if (value.deferredVersion !== previous.deferredVersion) dependencies.log({ id: value.deferredVersion === null ? "log.updates.defer.cleared" : "log.updates.defer.saved" });
     if (value.channel !== previous.channel) dependencies.log({ id: `log.updates.channel.${value.channel}` });
     if (value.interval !== previous.interval) dependencies.log({ id: `log.updates.interval.${value.interval}` });
     if (value.automaticCheck && !previous.automaticCheck) attemptedAt = null;
