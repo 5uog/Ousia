@@ -7,7 +7,7 @@ import { SETTING_KEYS } from "../../../config/storage/paths";
 import { compareProductVersions, isReleaseVersion, RELEASE_TAG_PREFIX } from "../../../config/settings/updates/release";
 import type { InstalledReleaseNotes } from "../../../config/settings/updates/state";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
-import type { Settings } from "../../../storage/settings/values";
+import type { Settings } from "../../../storage/entry";
 
 export function createReleaseNotes(settings: Pick<Settings, "read" | "write">, version: string, read: () => string) {
   function markSeen() {

@@ -11,7 +11,7 @@ import type { ReleaseAsset } from "../../../config/settings/updates/release";
 import { PRODUCT } from "../../../config/app/paths";
 import { STORAGE_DIGEST } from "../../../config/storage/contract";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
-import { checkCapacity, hashFile } from "../../../storage/files/filesystem";
+import { checkCapacity, hashFile } from "../../../storage/entry";
 
 const REDIRECT_STATUSES = [301, 302, 303, 307, 308] as const;
 

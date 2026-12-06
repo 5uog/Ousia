@@ -11,7 +11,7 @@ import type { ErrorId, LogId, Message } from "../../../config/shared/messages/ty
 import type { Level } from "../../../config/event-stream/logging";
 import { UPDATE_BACKOFF_MS, UPDATE_INTERVAL_MS, UPDATE_PREFERENCES } from "../../../config/settings/updates/preferences";
 import type { UpdatePreferenceChange } from "../../../config/settings/updates/preferences";
-import type { Settings } from "../../../storage/settings/values";
+import type { Settings } from "../../../storage/entry";
 import type { ReleaseAsset } from "../../../config/settings/updates/release";
 import { downloadAsset, verifyDownloadedAsset } from "./download";
 import type { ReleaseNotes } from "./notes";

@@ -92,3 +92,6 @@ export function openStorage(directory: string, options: {
 }
 
 export type Storage = ReturnType<typeof openStorage>;
+
+export { checkCapacity, hashFile } from "./files/filesystem";
+export type { Settings } from "./settings/values";
