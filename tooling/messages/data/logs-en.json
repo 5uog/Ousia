@@ -161,6 +161,8 @@
   "test.settings.update-backup": ["Back up and restore consistent local data without replacing the source"],
   "test.settings.update-preferences-migration": ["Preserve previous update settings during migration"],
   "test.settings.update-authentication": ["Bind update signatures to the exact release artifact"],
+  "test.settings.update-controls": ["Bind update controls to the detected version and automatic check preference"],
+  "test.settings.update-deferral": ["Preserve version-specific notification deferrals across checks and restarts"],
   "test.settings.update-application": ["Reserve updates and gate launch on successful backup and shutdown"],
   "test.settings.update-appimage": ["Replace an AppImage reversibly after authentication"],
   "test.settings.update-dmg": ["Replace a verified macOS application bundle and preserve the previous installation on failure"],

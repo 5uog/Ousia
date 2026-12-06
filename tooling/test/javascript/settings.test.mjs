@@ -3780,6 +3780,14 @@ test("update selection uses numeric version precedence and distribution compatib
   assert.equal(selectRelease(releases, "0.1.1-rc.4.13", "stable", "win32", "x64"), null);
   assert.equal(selectRelease([...releases, updateRelease("0.1.1")], "0.1.1-rc.4.13", "stable", "win32", "x64")?.version, "0.1.1");
   assert.equal(selectRelease(releases, "0.1.1-rc.4.14", "rc", "win32", "x64"), null);
+  const mixed = [...releases, updateRelease("0.1.1")];
+  assert.equal(selectRelease(mixed, "0.1.1-rc.4.13", "rc", "win32", "x64")?.version, "0.1.1-rc.4.14");
+  assert.equal(selectRelease(mixed, "0.1.1-rc.4.13", "all", "win32", "x64")?.version, "0.1.1");
+  assert.equal(selectRelease([...mixed, updateRelease("0.1.2-rc.1")], "0.1.1-rc.4.13", "all", "win32", "x64")?.version, "0.1.2-rc.1");
+  assert.equal(selectRelease([updateRelease("0.1.1")], "0.1.1-rc.4.13", "rc", "win32", "x64"), null);
+  assert.equal(selectRelease(mixed, "0.1.1", "all", "win32", "x64"), null);
+  assert.ok(compareProductVersions("0.1.1-rc.5.3", "0.1.1-rc.5.2") > 0);
+  assert.equal(selectRelease([updateRelease("0.1.1-rc.5.3")], "0.1.1-rc.5.2", "all", "win32", "x64")?.version, "0.1.1-rc.5.3");
   assert.equal(compareProductVersions("0.1.1-rc.5", "0.1.1-rc.4.13"), 1);
   assert.ok(compareProductVersions("0.1.1-rc.5.1", "0.1.1-rc.5") > 0);
   assert.ok(compareProductVersions("0.1.1-rc.5.2", "0.1.1-rc.5.1") > 0);
@@ -3946,11 +3954,13 @@ test(messages.logText("test.settings.update-preferences-migration"), () => {
     storage.settings.write(SETTING_KEYS.updatePreferences, {
       version: 1,
       revision: 7,
-      value: { ...previous, automaticCheck: true }
+      value: { ...previous, channel: "rc", automaticCheck: true }
     });
     const migrated = storage.settings.readVersioned(UPDATE_PREFERENCES);
     assert.equal(migrated.revision, 7);
     assert.equal(migrated.value.automaticCheck, true);
+    assert.equal(migrated.version, 4);
+    assert.equal(migrated.value.channel, "all");
     assert.equal(migrated.value.backupBeforeUpdate, backupBeforeUpdate);
     assert.equal(migrated.value.applyTiming, applyTiming);
     storage.settings.writeVersioned(UPDATE_PREFERENCES, migrated.revision, { ...migrated.value, backupBeforeUpdate: false, applyTiming: "restart" });
@@ -3958,10 +3968,21 @@ test(messages.logText("test.settings.update-preferences-migration"), () => {
     storage.settings.write(SETTING_KEYS.updatePreferences, {
       version: 2,
       revision: 9,
-      value: { ...previous, backupBeforeUpdate: false }
+      value: { ...previous, channel: "stable", backupBeforeUpdate: false }
     });
     assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.backupBeforeUpdate, false);
     assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.applyTiming, "manual");
+    assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.channel, "stable");
+    const legacy = { ...DEFAULT_UPDATE_PREFERENCES, channel: "rc", deferredVersion: "0.1.1-rc.5.2", interval: "weekly", automaticCheck: true };
+    storage.settings.write(SETTING_KEYS.updatePreferences, { version: 3, revision: 11, value: legacy });
+    assert.deepEqual(storage.settings.readVersioned(UPDATE_PREFERENCES), {
+      version: 4,
+      revision: 11,
+      value: { ...legacy, channel: "all" }
+    });
+    const updated = storage.settings.writeVersioned(UPDATE_PREFERENCES, 11, { ...legacy, channel: "rc" });
+    assert.equal(updated.value.channel, "rc");
+    assert.deepEqual(storage.settings.readVersioned(UPDATE_PREFERENCES), updated);
   } finally {
     storage.close();
     rmSync(directory, { recursive: true, force: true });
@@ -3989,6 +4010,184 @@ test(messages.logText("test.settings.update-authentication"), () => {
   assert.throws(() => verifyReleaseSignature(fixture.version, fixture.asset, fixture.proof, signedUpdateFixture().publicKey));
   const candidate = selectRelease([fixture.release], "0.1.1-rc.4.13", "rc", "win32", "x64");
   assert.deepEqual(candidate.assets[0].signature, fixture.signature);
+});
+
+test(messages.logText("test.settings.update-controls"), () => {
+  const calls = [];
+  const jsx = (type, props) => typeof type === "function" ? type(props) : { type, props };
+  const runtime = { jsx, jsxs: jsx, Fragment: Symbol() };
+  const preferences = load(join(root, "src/config/settings/updates/preferences.js"));
+  const release = load(join(root, "src/config/settings/updates/release.js"));
+  const { INITIAL_UPDATE_SNAPSHOT } = load(join(root, "src/config/settings/updates/state.js"));
+  const controls = { UpdateSelect: undefined, UpdateSwitch: undefined, UpdateSettingLabel: undefined };
+  const moduleExports = { UpdateSettings: undefined };
+
+  function compile(path, output, imports) {
+    const { outputText } = ts.transpileModule(readFileSync(requirePath(path), "utf8"), {
+      compilerOptions: { ...compilerOptions, jsx: ts.JsxEmit.ReactJSX }
+    });
+    compileFunction(outputText, ["exports", "require"])(output, (name) => name === "react/jsx-runtime" ? runtime : imports[name]);
+  }
+
+  function nodes(node) {
+    if (Array.isArray(node)) return node.flatMap(nodes);
+    if (!node || typeof node !== "object") return [];
+    return [node, ...nodes(node.props?.children)];
+  }
+
+  compile("src/ui/pages/settings/updates/controls.tsx", controls, {
+    "../../../../config/settings/updates/preferences": preferences,
+    "../../../components/settings/setting-timing": {
+      SettingTiming: () => null
+    }
+  });
+  compile("src/ui/pages/settings/updates/updates.tsx", moduleExports, {
+    "../../../../config/settings/updates/preferences": preferences,
+    "../../../../config/settings/updates/release": release,
+    "../../../client/state/transport": {
+      desktop: {
+        setUpdatePreferences: async (value) => calls.push(value)
+      },
+      reportClientFailure: () => undefined
+    },
+    "../../../components/settings/settings-section": {
+      SettingsSection: ({ children }) => children
+    },
+    "../../../components/overlays/contextual-help": {
+      ContextualHelp: () => null
+    },
+    "./controls": controls
+  });
+
+  function render(automaticCheck, candidate, deferredVersion = null, busy = false) {
+    const value = { ...DEFAULT_UPDATE_PREFERENCES, automaticCheck, deferredVersion, interval: "weekly" };
+    const updates = {
+      ...INITIAL_UPDATE_SNAPSHOT,
+      supported: true,
+      candidate,
+      preferences: { version: UPDATE_PREFERENCES.version, revision: 5, value }
+    };
+    return nodes(moduleExports.UpdateSettings({
+      updates,
+      busy,
+      text: ({ id, params }) => params?.version ? `${id}:${params.version}` : id
+    }));
+  }
+
+  const candidate = selectRelease([updateRelease("0.1.1-rc.5.3")], "0.1.1-rc.5.2", "all", "win32", "x64");
+  const interval = (tree) => tree.find((node) => node.props.id === "update-interval").props;
+  const action = (tree, text) => tree.find((node) => node.type === "button" && node.props.children === text)?.props;
+  const off = render(false, null);
+  assert.equal(interval(off).disabled, true);
+  assert.equal(interval(off).value, "weekly");
+  assert.equal(action(off, "ui.updates.check.now").disabled, false);
+  assert.equal(action(off, "ui.updates.defer.unavailable").disabled, true);
+  const on = render(true, candidate);
+  assert.equal(interval(on).disabled, false);
+  assert.equal(interval(on).value, "weekly");
+  assert.equal(interval(render(true, candidate, null, true)).disabled, true);
+  const channel = on.find((node) => node.props.id === "update-channel");
+  assert.deepEqual(channel.props.children.map((entry) => entry.props.value), ["stable", "rc", "all"]);
+  const current = action(on, "ui.updates.defer.action:0.1.1-rc.5.3");
+  assert.equal(current.disabled, false);
+  current.onClick();
+  assert.equal(calls.at(-1).expectedRevision, 5);
+  assert.equal(calls.at(-1).value.deferredVersion, "0.1.1-rc.5.3");
+  const deferred = render(false, candidate, "0.1.1-rc.5.2");
+  assert.equal(action(deferred, "ui.updates.defer.action:0.1.1-rc.5.3").disabled, false);
+  action(deferred, "ui.updates.defer.clear:0.1.1-rc.5.2").onClick();
+  assert.equal(calls.at(-1).value.deferredVersion, null);
+  assert.equal(action(render(false, null, "0.1.1-rc.5.2"), "ui.updates.defer.clear:0.1.1-rc.5.2").disabled, false);
+  assert.equal(action(render(false, candidate, "0.1.1-rc.5.3"), "ui.updates.defer.action:0.1.1-rc.5.3"), undefined);
+});
+
+test(messages.logText("test.settings.update-deferral"), async () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-update-deferral-"));
+  const storage = openStorage(directory);
+  const logs = [];
+  let releases = [updateRelease("0.1.1-rc.5.2")];
+  const dependencies = {
+    current: "0.1.1-rc.5.1",
+    platform: "win32",
+    arch: "x64",
+    supported: true,
+    settings: storage.settings,
+    notes: createReleaseNotes(storage.settings, "0.1.1-rc.5.1", () => "# [v0.1.1-rc.5.1] Fixture"),
+    request: async () => Response.json(releases),
+    installer: createUpdateInstaller({
+      platform: "win32",
+      arch: "x64",
+      current: "0.1.1-rc.5.1",
+      executable: join(directory, "Ousia.exe"),
+      root: join(directory, "staged"),
+      publicKey: signedUpdateFixture().publicKey,
+      relaunch: () => undefined
+    }),
+    openRelease: async () => undefined,
+    downloadRoot: () => directory,
+    backup: () => directory,
+    revealDownload: () => undefined,
+    changed: () => undefined,
+    log: (message) => logs.push(message.id)
+  };
+  let service = createUpdateService(dependencies);
+  const defer = (version) => {
+    const current = service.snapshot().preferences;
+    service.setPreferences({
+      expectedRevision: current.revision,
+      value: { ...current.value, deferredVersion: version }
+    });
+  };
+  const notices = () => logs.filter((id) => id === "log.updates.available").length;
+  try {
+    service.start();
+    assert.equal(service.snapshot().candidate, null);
+    assert.throws(() => defer("0.1.1-rc.5.2"));
+    await service.check(false);
+    assert.equal(service.snapshot().candidate.version, "0.1.1-rc.5.2");
+    assert.equal(notices(), 1);
+    await service.check(false);
+    assert.equal(notices(), 1);
+    defer("0.1.1-rc.5.2");
+    service.dispose();
+    service = createUpdateService(dependencies);
+    service.start();
+    assert.equal(service.snapshot().preferences.value.deferredVersion, "0.1.1-rc.5.2");
+    await service.check(false);
+    assert.equal(notices(), 1);
+    assert.equal(service.snapshot().candidate.version, "0.1.1-rc.5.2");
+    await service.check();
+    assert.equal(notices(), 2);
+    releases = [updateRelease("0.1.1-rc.5.3"), ...releases];
+    await service.check(false);
+    assert.equal(notices(), 3);
+    assert.equal(service.snapshot().candidate.version, "0.1.1-rc.5.3");
+    defer("0.1.1-rc.5.3");
+    assert.equal(service.snapshot().preferences.value.deferredVersion, "0.1.1-rc.5.3");
+    await service.check(false);
+    assert.equal(notices(), 3);
+    defer(null);
+    await service.check(false);
+    assert.equal(notices(), 4);
+    assert.equal(service.snapshot().preferences.value.deferredVersion, null);
+    const current = service.snapshot().preferences;
+    service.setPreferences({
+      expectedRevision: current.revision,
+      value: { ...current.value, channel: "stable" }
+    });
+    await service.check();
+    assert.equal(service.snapshot().candidate, null);
+    assert.equal(service.snapshot().status, "upToDate");
+    releases = [updateRelease("0.1.1"), ...releases];
+    await service.check();
+    assert.equal(service.snapshot().candidate.version, "0.1.1");
+    defer("0.1.1");
+    assert.equal(service.snapshot().preferences.value.deferredVersion, "0.1.1");
+  } finally {
+    service.dispose();
+    storage.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test(messages.logText("test.settings.update-application"), async () => {

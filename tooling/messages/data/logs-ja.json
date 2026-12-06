@@ -161,6 +161,8 @@
   "test.settings.update-backup": ["現行データを保持した整合バックアップと復元"],
   "test.settings.update-preferences-migration": ["既存更新設定の移行時の保全"],
   "test.settings.update-authentication": ["更新署名と配布成果物の同一性"],
+  "test.settings.update-controls": ["検出版と自動確認設定に応じた更新操作の制御"],
+  "test.settings.update-deferral": ["更新確認と再起動を経た版別通知保留の保全"],
   "test.settings.update-application": ["更新予約とバックアップ及び終了の成立条件"],
   "test.settings.update-appimage": ["署名検証後のAppImageの可逆的な置換"],
   "test.settings.update-dmg": ["検証済みmacOSバンドルの置換と失敗時の旧版保全"],
