@@ -161,7 +161,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     try {
       await setWindowPresence(window, requested);
-      if (!relevant()) return;
+      if (!relevant()) return false;
 
       effective = process.platform === DESKTOP_PLATFORMS.mac ? app.dock?.isVisible() ?? null : process.platform === DESKTOP_PLATFORMS.linux ? requested : null;
     } catch (error) {
@@ -173,13 +173,13 @@ export async function startDesktop(application: Application, onFailure: (error: 
         }, "warning", failureDiagnostic(application.snapshot().appearance.language, { id: "error.desktop.apply" }, failureDetailOf(error)));
       }
 
-      return;
+      return false;
     }
 
-    if (presenceOutcome && presenceOutcome.window === window && presenceOutcome.requested === requested && presenceOutcome.effective === effective) return;
+    if (presenceOutcome && presenceOutcome.window === window && presenceOutcome.requested === requested && presenceOutcome.effective === effective) return true;
 
     presenceOutcome = { window, requested, effective };
-    if (effective === null) return;
+    if (effective === null) return true;
 
     if (effective !== requested) application.log({
       id: "log.desktop.failed",
@@ -189,6 +189,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
       id: "log.desktop.applied",
       params: { setting, value: desktopLogValue(effective) }
     });
+
+    return true;
   }
 
   async function completeStartupState(window: BrowserWindow, explicit: boolean) {
@@ -410,8 +412,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (appearance.showTaskbar !== showTaskbar) {
         showTaskbar = appearance.showTaskbar;
         const requestedPresence = showTaskbar;
-        void applyPresence(window, requestedPresence).then(() => {
-          if (!ready || opening || quitting || current !== window || window.isDestroyed() || application.snapshot().appearance.showTaskbar !== requestedPresence) return;
+        void applyPresence(window, requestedPresence).then((applied) => {
+          if (!applied || !ready || opening || quitting || current !== window || window.isDestroyed() || application.snapshot().appearance.showTaskbar !== requestedPresence) return;
 
           return desktopSettings.applyStored("alwaysOnTop").then(() => {
             if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
