@@ -401,8 +401,8 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, 18);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 18);
+    assert.equal(DESKTOP_SETTING_IDS.length, 19);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 19);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
@@ -1097,6 +1097,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
     const fitted = { width: 1201, height: 960 };
     const displayIdentifier = 42;
     const cases = {
+      confirmQuit: [true, false],
       windowFade: [false, true],
       restorePage: [true, false],
       startupPage: ["jobs", "logs", "settings:theme"],

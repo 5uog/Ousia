@@ -17,7 +17,7 @@ import { GIF_MIME } from "../../config/settings/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
-import { RESET_DIALOG } from "../../config/app/dialog";
+import { CONFIRMATION_DIALOG } from "../../config/app/dialog";
 import { SETTING_OPERATION_LABELS } from "../../config/ipc/operation-labels";
 import { RENDERER_OPERATIONS } from "../../config/ipc/renderer-operation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
@@ -154,12 +154,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         message: translate(language, { id: "ui.debug.reset.confirm" }),
         detail: translate(language, { id: "ui.debug.reset.detail" }),
         buttons: [translate(language, { id: "ui.cancel" }), translate(language, { id: "ui.debug.reset" })],
-        defaultId: RESET_DIALOG.cancel,
-        cancelId: RESET_DIALOG.cancel,
+        defaultId: CONFIRMATION_DIALOG.cancel,
+        cancelId: CONFIRMATION_DIALOG.cancel,
         noLink: true
       });
       if (disposed || window.isDestroyed()) return false;
-      if (selected.response !== RESET_DIALOG.confirm) {
+      if (selected.response !== CONFIRMATION_DIALOG.confirm) {
         application.log({ id: "log.debug.reset.cancelled" });
         return false;
       }
@@ -407,12 +407,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         message: translate(appearance.language, { id: "ui.theme.transfer.overwrite" }),
         detail: themeTransferDifferences(appearance.language, preset.name, raw.name, preset.definition, raw.definition, previousImage !== encodedImage),
         buttons: [translate(appearance.language, { id: "ui.cancel" }), translate(appearance.language, { id: "ui.theme.transfer.replace" })],
-        defaultId: RESET_DIALOG.cancel,
-        cancelId: RESET_DIALOG.cancel,
+        defaultId: CONFIRMATION_DIALOG.cancel,
+        cancelId: CONFIRMATION_DIALOG.cancel,
         noLink: true
       });
       currentThemeRequest(expectedRevision);
-      if (confirmation.response !== RESET_DIALOG.confirm) return application.log({ id: "log.theme.transfer.import_cancelled" });
+      if (confirmation.response !== CONFIRMATION_DIALOG.confirm) return application.log({ id: "log.theme.transfer.import_cancelled" });
     }
 
     const backgroundImage = data === null ? null : storage.appearance.commit(data);

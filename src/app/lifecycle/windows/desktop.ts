@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, BrowserWindow, Menu, screen, session } from "electron";
+import { app, BrowserWindow, dialog, Menu, screen, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { CONFIRMATION_DIALOG } from "../../../config/app/dialog";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../../config/shared/messages/catalog";
@@ -42,7 +43,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
   Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
-    { role: "appMenu" },
+    { role: "appMenu", submenu: [{ role: "about" }, { type: "separator" }, { role: "services" }, { type: "separator" }, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, { type: "separator" }, { label: translate(application.snapshot().appearance.language, { id: "ui.quit" }), accelerator: "Command+Q", click: quit }] },
     { role: "editMenu" },
     { role: "windowMenu" }
   ]) : null);
@@ -58,6 +59,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let sizeLockReady = false;
   const sizeLock = createWindowSizeLock(() => sizeLockReady ? current : null);
   let quitting = false;
+  let quitConfirmationPending = false;
   let restartDevelopment = false;
   let opening = false;
   let initialOpening = true;
@@ -104,10 +106,45 @@ export async function startDesktop(application: Application, onFailure: (error: 
   session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => callback(mayEnumerateFonts(contents, permission, details.isMainFrame, details.requestingUrl)));
 
   function quit() {
-    if (quitting) return;
+    if (quitting || quitConfirmationPending) return;
 
-    application.log({ id: "log.app.quit.requested" });
-    app.quit();
+    if (!desktopSettings.get("confirmQuit")) {
+      application.log({ id: "log.app.quit.requested" });
+      app.quit();
+      return;
+    }
+
+    quitConfirmationPending = true;
+    const language = application.snapshot().appearance.language;
+    const options = {
+      type: "question" as const,
+      title: PRODUCT.name,
+      message: translate(language, { id: "ui.quit.confirm" }),
+      buttons: [translate(language, { id: "ui.cancel" }), translate(language, { id: "ui.quit" })],
+      defaultId: CONFIRMATION_DIALOG.cancel,
+      cancelId: CONFIRMATION_DIALOG.cancel,
+      noLink: true
+    };
+    const parent = current && !current.isDestroyed() && current.isVisible() && !current.isMinimized() ? current : null;
+
+    void (async () => {
+      try {
+        const result = await (parent ? dialog.showMessageBox(parent, options) : dialog.showMessageBox(options));
+        if (quitting) return;
+
+        if (result.response !== CONFIRMATION_DIALOG.confirm) {
+          application.log({ id: "log.app.quit.cancelled" });
+          return;
+        }
+
+        application.log({ id: "log.app.quit.confirmed" });
+        app.quit();
+      } catch (error) {
+        if (!quitting) application.log({ id: "error.app.quit.confirmation" }, "error", failureDetailOf(error));
+      } finally {
+        quitConfirmationPending = false;
+      }
+    })();
   }
 
   function restart() {
@@ -468,7 +505,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       console.error(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application.snapshot().appearance.language), { id: "log.renderer.failed" }), diagnostic);
 
       if (initialized && !window.isDestroyed()) {
-        if (!tray.visible()) quit();
+        if (!tray.visible()) app.quit();
         else window.destroy();
       }
     });
@@ -643,6 +680,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (key === "closeBehavior" && value === "tray" && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
     if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray" || desktopSettings.get("background") || (process.platform === DESKTOP_PLATFORMS.mac && !app.dock?.isVisible()))) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
+  desktopSettings.connect("confirmQuit", (value) => value, () => desktopSettings.get("confirmQuit"));
+  await desktopSettings.applyStored("confirmQuit");
   desktopSettings.connect("login", login.write, login.read);
   desktopSettings.connect("tray", async (value) => {
     const effective = tray.setVisible(value);

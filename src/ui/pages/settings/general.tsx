@@ -37,7 +37,10 @@ export function GeneralSettings(props: Pick<SettingsProps, "appearance" | "chang
       </div>
     </SettingsSection>
     <SettingsSection category="general" section="exit" text={text}>
-      <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button>
+      <div className="settings-paired-fields">
+        <DesktopSwitch {...props} setting="confirmQuit" />
+        <button id={UI_TARGETS.restart} className="quiet-button" type="button" disabled={busy} onClick={restart}>{text({ id: "ui.restart" })}</button>
+      </div>
     </SettingsSection>
   </>);
 }

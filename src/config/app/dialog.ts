@@ -3,4 +3,4 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const RESET_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
+export const CONFIRMATION_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
