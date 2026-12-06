@@ -4005,9 +4005,9 @@ test(messages.logText("test.settings.update-application"), async () => {
     executable,
     root: join(directory, "staged"),
     publicKey: fixture.publicKey,
-    relaunch: (path) => {
+    relaunch: (path, args) => {
       assert.equal(readFileSync(path, "utf8"), "abc");
-      calls.push("launch");
+      calls.push(args);
     }
   });
   const dependencies = {
@@ -4041,22 +4041,35 @@ test(messages.logText("test.settings.update-application"), async () => {
     await service.check();
     await service.download(fixture.asset.name);
     assert.equal(service.snapshot().application.capability, "restart");
+    assert.equal(service.snapshot().application.phase, "idle");
     const old = service.snapshot().preferences;
     service.setPreferences({
       expectedRevision: old.revision,
       value: { ...old.value, applyTiming: "restart" }
     });
-    const request = () => ({ version: fixture.version, name: fixture.asset.name, revision: service.snapshot().preferences.revision });
-    assert.equal(service.requestApplication(request()), false);
+    assert.equal(service.snapshot().application.phase, "reserved");
     assert.deepEqual(calls, []);
     assert.equal(service.cancelApplication(), true);
     assert.equal(service.snapshot().application.phase, "idle");
-    await service.download(fixture.asset.name);
-    assert.equal(service.requestApplication(request()), false);
+    assert.equal(storage.settings.read(SETTING_KEYS.updateReservation), null);
+    const automatic = service.snapshot().preferences;
+    service.setPreferences({
+      expectedRevision: automatic.revision,
+      value: { ...automatic.value, automaticDownload: true }
+    });
+    assert.equal(service.snapshot().download.status, "downloading");
+    await service.check();
+    assert.equal(service.snapshot().application.phase, "reserved");
     service.dispose();
     service = createUpdateService(dependencies);
     service.start();
     assert.equal(service.snapshot().application.phase, "reserved");
+    service.beginShutdown(false);
+    assert.equal(service.prepareRestart(), null);
+    assert.deepEqual(calls, []);
+    service.dispose();
+    service = createUpdateService(dependencies);
+    service.start();
     assert.equal(service.beginRestart(), true);
     assert.equal(service.prepareRestart(new ApplicationFailure({ id: "error.runtime.process" })), null);
     assert.deepEqual(calls, []);
@@ -4070,14 +4083,22 @@ test(messages.logText("test.settings.update-application"), async () => {
     service.dispose();
     service = createUpdateService(dependencies);
     service.start();
-    assert.equal(service.beginRestart(), true);
+    service.beginShutdown(true);
+    assert.equal(service.snapshot().application.phase, "applying");
     failBackup = false;
-    const launch = service.prepareRestart();
+    const reserved = storage.settings.read(SETTING_KEYS.updateReservation);
+    const launch = service.prepareRestart(undefined, false);
     assert.equal(typeof launch, "function");
     assert.deepEqual(calls, ["backup", "backup"]);
     launch();
-    assert.deepEqual(calls, ["backup", "backup", "launch"]);
+    assert.deepEqual(calls, [
+      "backup",
+      "backup",
+      ["--updated", "/S"]
+    ]);
     assert.equal(storage.settings.read(SETTING_KEYS.updateReservation), null);
+    installer.launch(installer.restore(reserved));
+    assert.deepEqual(calls.at(-1), ["--updated", "/S", "--force-run"]);
     service.dispose();
     service = createUpdateService({ ...dependencies, current: fixture.version });
     service.start();
@@ -4098,6 +4119,7 @@ test(messages.logText("test.settings.update-appimage"), () => {
     writeFileSync(appImage, "old", { mode: 0o755 });
     writeFileSync(path, "abc");
     let failLaunch = true;
+    let relaunches = 0;
     const installer = createUpdateInstaller({
       platform: "linux",
       arch: "x64",
@@ -4108,6 +4130,7 @@ test(messages.logText("test.settings.update-appimage"), () => {
       publicKey: fixture.publicKey,
       relaunch: (file) => {
         assert.equal(file, appImage);
+        relaunches += 1;
         if (failLaunch) throw new ApplicationFailure({ id: "error.updates.apply" });
       }
     });
@@ -4118,6 +4141,11 @@ test(messages.logText("test.settings.update-appimage"), () => {
     failLaunch = false;
     installer.launch(update);
     assert.equal(readFileSync(appImage, "utf8"), "abc");
+    assert.equal(relaunches, 2);
+    writeFileSync(appImage, "old");
+    installer.launch(update, false);
+    assert.equal(readFileSync(appImage, "utf8"), "abc");
+    assert.equal(relaunches, 2);
     assert.ok(readdirSync(directory).some((entry) => entry.startsWith(RELEASE_SOURCE.reservationPrefix) && readFileSync(join(directory, entry, `current.AppImage${RELEASE_SOURCE.appImageRollbackSuffix}`), "utf8") === "old"));
   } finally {
     rmSync(directory, { recursive: true, force: true });
