@@ -15,6 +15,9 @@ body {
 body {
   display: grid;
   place-items: center;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 img {

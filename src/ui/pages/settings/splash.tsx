@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode } from "../../../config/settings/splash";
 import { isWindowSize } from "../../../config/settings/window-geometry";
 import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
@@ -53,7 +54,23 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
       </div>
     </SettingsSection>
     <SettingsSection category="splash" section="appearance" text={text}>
-      <div className="settings-category-fields"><SplashImageField appearance={appearance} text={text} busy={busy} changeSplashImage={changeSplashImage} /></div>
+      <div className="settings-category-fields">
+        <SplashImageField appearance={appearance} text={text} busy={busy} changeSplashImage={changeSplashImage} />
+        <div className="settings-category-fields">
+          <div className="field">
+            <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashBackgroundMode}>{text({ id: "ui.splash.background" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.splashBackgroundMode.timing} text={text} description={{ id: "ui.splash.background.help" }} /></span>
+            <select id={UI_TARGETS.splashBackgroundMode} value={appearance.splashBackgroundMode} disabled={busy} onChange={(event) => {
+              const mode = event.currentTarget.value;
+              if (isSplashBackgroundMode(mode)) change({ ...appearance, splashBackgroundMode: mode });
+            }}>{SPLASH_BACKGROUND_MODES.map((mode) => <option key={mode} value={mode} disabled={mode === "image" && appearance.splashBackgroundImage === null}>{text({ id: `ui.splash.background.${mode}` })}</option>)}</select>
+          </div>
+          <label className="field">
+            <span>{text({ id: "ui.splash.background.colorLabel" })}</span>
+            <input type="color" value={appearance.splashBackgroundColor} disabled={busy} onChange={(event) => change({ ...appearance, splashBackgroundColor: event.currentTarget.value })} />
+          </label>
+          <SplashImageField field="splashBackgroundImage" appearance={appearance} text={text} busy={busy} changeSplashImage={changeSplashImage} />
+        </div>
+      </div>
     </SettingsSection>
     <SettingsSection category="splash" section="gif" text={text}>
       <div className="field">

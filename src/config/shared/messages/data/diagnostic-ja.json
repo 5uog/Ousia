@@ -259,5 +259,18 @@
   "log.splash.image.fallback": "スプラッシュ画面の専用画像を表示できませんでした。",
   "log.splash.image.cancelled": "スプラッシュ画面の画像編集を取り消しました。",
   "error.splash.image.invalid": "スプラッシュ画面の画像をデコードできませんでした。",
-  "log.splash.image.failed": "スプラッシュ画面の画像を準備できませんでした。"
+  "log.splash.image.failed": "スプラッシュ画面の画像を準備できませんでした。",
+  "log.splash.background.transparent.saved": "スプラッシュ画面の背景を透明に設定して保存しました。",
+  "log.splash.background.color.saved": "スプラッシュ画面の背景を単色に設定して保存しました。",
+  "log.splash.background.image.saved": "スプラッシュ画面の背景を画像に設定して保存しました。",
+  "log.splash.background.color.value": "スプラッシュ画面の背景色を{value}に設定して保存しました。",
+  "log.splash.background.asset.saved": "スプラッシュ画面の背景画像を保存しました。",
+  "log.splash.background.image.removed": "スプラッシュ画面の背景画像を削除しました。",
+  "log.splash.background.transparent.applied": "スプラッシュ画面を透明背景で表示しました。",
+  "log.splash.background.color.applied": "スプラッシュ画面を単色背景で表示しました。",
+  "log.splash.background.image.applied": "スプラッシュ画面の背景画像を表示しました。",
+  "log.splash.background.fallback": "指定されたスプラッシュ画面の背景を表示できませんでした。",
+  "log.splash.background.cancelled": "スプラッシュ画面の背景画像の編集を取り消しました。",
+  "error.splash.background.invalid": "スプラッシュ画面の背景画像をデコードできませんでした。",
+  "log.splash.background.failed": "スプラッシュ画面の背景画像を準備できませんでした。"
 }

@@ -515,6 +515,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
         const { width, height } = splash.window.getBounds();
         application.log({ id: "log.splash.size.applied", params: { width, height } });
         application.log({ id: splash.presentation === SPLASH_PRESENTATION.animated ? "log.splash.animated" : "log.splash.static" });
+        if (splash.backgroundFailure !== null) application.log({ id: "log.splash.background.fallback" }, "warning", splash.backgroundFailure || translate(application.snapshot().appearance.language, { id: "error.splash.background.invalid" }));
+        else application.log({ id: `log.splash.background.${splash.backgroundMode}.applied` });
         if (splash.dedicatedRequested) {
           if (splash.dedicatedFailure !== null) application.log({ id: "log.splash.image.fallback" }, "warning", splash.dedicatedFailure || translate(application.snapshot().appearance.language, { id: "error.splash.image.invalid" }));
           else application.log({ id: "log.splash.image.applied" });

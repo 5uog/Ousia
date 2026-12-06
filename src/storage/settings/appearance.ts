@@ -9,7 +9,7 @@ import type { Appearance } from "../../config/settings/appearance";
 import { decodeBackgroundAsset } from "../../config/settings/theme-background";
 import type { BackgroundGifSelection } from "../../config/settings/theme-background";
 import { GIF_MIME } from "../../config/settings/application-icon";
-import { THEME_BACKGROUND_FILES, SPLASH_IMAGE_ROLE } from "../../config/storage/paths";
+import { THEME_BACKGROUND_FILES, SPLASH_IMAGE_ROLE, SPLASH_BACKGROUND_ROLE } from "../../config/storage/paths";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { transaction } from "../database/transaction";
 import type { Catalog } from "../files/catalog";
@@ -21,6 +21,7 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
 
   function references(value: Appearance): Map<string, string> {
     const result = new Map<string, string>();
+    if (value.splashBackgroundImage !== null) result.set(SPLASH_BACKGROUND_ROLE, value.splashBackgroundImage);
     if (value.splashImage !== null) result.set(SPLASH_IMAGE_ROLE, value.splashImage);
     if (value.backgroundImage !== null) result.set(activeRole, value.backgroundImage);
     for (const preset of value.themePresets.entries) if (preset.definition.backgroundImage !== null) result.set(preset.id, preset.definition.backgroundImage);

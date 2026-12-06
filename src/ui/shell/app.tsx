@@ -15,6 +15,7 @@ import type { DesktopSettingId, DesktopValues } from "../../config/settings/desk
 import { EMPTY_THEME_COLORS } from "../../config/settings/theme-colors";
 import type { ThemeColors } from "../../config/settings/theme-colors";
 import type { ThemeBackgroundEdit } from "../../config/settings/theme-background";
+import type { SplashImageField } from "../../config/settings/splash";
 import { sendBinary } from "../client/binary-transfer";
 import { projectBackground, sendThemeBackground, useThemeBackground } from "../client/theme-background";
 import { useLocalFonts } from "../client/local-fonts";
@@ -250,7 +251,7 @@ export function App() {
     }
   }
 
-  async function changeSplashImage(data: ArrayBuffer | null): Promise<boolean> {
+  async function changeSplashImage(field: SplashImageField, data: ArrayBuffer | null): Promise<boolean> {
     if (busyRef.current || !snapshot || busy) return false;
 
     busyRef.current = true;
@@ -258,7 +259,7 @@ export function App() {
 
     try {
       const expectedRevision = snapshot.appearanceRevision;
-      const result = data === null ? await desktop.saveSplashImage({ expectedRevision, data }) : await sendBinary(data, desktop.uploadSplashImage, (byteLength) => desktop.saveSplashImage({ expectedRevision, data: { byteLength } }));
+      const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, desktop.uploadSplashImage, (byteLength) => desktop.saveSplashImage({ field, expectedRevision, data: { byteLength } }));
       if (result.ok) state.accept(result.value);
       return result.ok;
     } catch {

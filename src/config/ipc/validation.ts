@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SPLASH_IMAGE_FIELDS } from "../settings/splash";
 import { CONTRACT_VERSION } from "./channels";
 import { isRendererOperation } from "./renderer-operation";
 import type { Operation, Request } from "./contract";
@@ -46,13 +47,13 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
   switch (operation) {
     case "ready": return isNavigationState(value.input);
     case "reportRendererOperation": return isRendererOperation(value.input);
-    case "reportClientFailure": return value.input === null || value.input === "error.splash.image.invalid" || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large" || value.input === "error.theme.background.invalid" || value.input === "error.theme.background.decode_failed" || value.input === "error.theme.background.source_too_large";
+    case "reportClientFailure": return value.input === null || value.input === "error.splash.background.invalid" || value.input === "error.splash.image.invalid" || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large" || value.input === "error.theme.background.invalid" || value.input === "error.theme.background.decode_failed" || value.input === "error.theme.background.source_too_large";
     case "desktopSetting": return isDesktopSettingChange(value.input);
     case "titleBarObserved": return typeof value.input === "boolean";
     case "themeImport":
     case "themeExport": return isThemeTransferCommand(value.input);
     case "themePreset": return isThemePresetCommand(value.input);
-    case "splashImageSave": return exactRecord(value.input, ["expectedRevision", "data"]) && isNonnegativeInteger(value.input.expectedRevision) && (value.input.data === null || (exactRecord(value.input.data, ["byteLength"]) && isNonnegativeInteger(value.input.data.byteLength) && value.input.data.byteLength > 0));
+    case "splashImageSave": return exactRecord(value.input, ["expectedRevision", "data", "field"]) && SPLASH_IMAGE_FIELDS.some((field) => field === value.input.field) && isNonnegativeInteger(value.input.expectedRevision) && (value.input.data === null || (exactRecord(value.input.data, ["byteLength"]) && isNonnegativeInteger(value.input.data.byteLength) && value.input.data.byteLength > 0));
     case "themeBackgroundSave": return isThemeBackgroundChange(value.input);
     case "fontDiscoveryFailed": return FONT_DISCOVERY_ERRORS.some((error) => error === value.input);
     case "interfaceApplied": return isInterfaceObservation(value.input);

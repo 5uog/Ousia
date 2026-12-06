@@ -211,7 +211,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   }
 
   bind("splashImageUpload", splashImageUpload.upload);
-  bind("splashImageSave", ({ expectedRevision, data }) => {
+  bind("splashImageSave", ({ expectedRevision, data, field }) => {
     const current = application.snapshot();
     if (expectedRevision !== current.appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
 
@@ -222,7 +222,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       splashImage = storage.appearance.commit(bytes);
     } else splashImageUpload.cancel();
 
-    return application.setAppearance({ expectedRevision, value: { ...current.appearance, splashImage } });
+    return application.setAppearance({ expectedRevision, value: { ...current.appearance, [field]: splashImage, ...(field === "splashBackgroundImage" && splashImage === null && current.appearance.splashBackgroundMode === "image" ? { splashBackgroundMode: "transparent" as const } : {}) } });
   });
   bind("themeBackgroundSave", ({ expectedRevision, data, backgroundMode, visuals }) => {
     const current = application.snapshot();
@@ -403,7 +403,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
   bind("reportClientFailure", (error) => {
-    if (error === "error.splash.image.invalid") application.log({ id: "log.splash.image.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
+    if (error === "error.splash.background.invalid") application.log({ id: "log.splash.background.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
+    else if (error === "error.splash.image.invalid") application.log({ id: "log.splash.image.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
     else if (error === "error.theme.background.invalid" || error === "error.theme.background.decode_failed" || error === "error.theme.background.source_too_large") application.log({ id: "log.theme.background.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
     else if (error) application.log({ id: "log.app.icon.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
     else application.log({ id: "log.request.failed" }, "error", undefined, "renderer");

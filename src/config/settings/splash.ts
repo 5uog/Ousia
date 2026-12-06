@@ -17,7 +17,19 @@ export function splashLogoSize(size: WindowSize): number {
   return Math.max(1, Math.floor(Math.min(size.width, size.height) * SPLASH.logoSize / SPLASH.size));
 }
 
+export const SPLASH_IMAGE_FIELDS = ["splashImage", "splashBackgroundImage"] as const;
+export type SplashImageField = (typeof SPLASH_IMAGE_FIELDS)[number];
+export const SPLASH_BACKGROUND_MODES = ["transparent", "color", "image"] as const;
+export type SplashBackgroundMode = (typeof SPLASH_BACKGROUND_MODES)[number];
+export const DEFAULT_SPLASH_BACKGROUND_MODE: SplashBackgroundMode = "transparent";
+export const DEFAULT_SPLASH_BACKGROUND_COLOR = "#000000";
+
+export function isSplashBackgroundMode(value: unknown): value is SplashBackgroundMode {
+  return SPLASH_BACKGROUND_MODES.some((mode) => mode === value);
+}
+
 export type SplashImageChange = Readonly<{
+  field: SplashImageField;
   expectedRevision: number;
   data: Readonly<{ byteLength: number }> | null
 }>;

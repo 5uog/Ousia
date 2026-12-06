@@ -56,7 +56,7 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed">;
 
-export type IconClientFailure = Extract<ErrorId, "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
+export type IconClientFailure = Extract<ErrorId, "error.splash.background.invalid" | "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
   clearCache: null;
@@ -192,6 +192,7 @@ export interface DesktopApi {
 
 export type SplashLogo = Readonly<{
   size: number;
+  background: Readonly<{ color: string | null; byteLength: number; mime: string | null }>;
   dedicated: Readonly<{ byteLength: number; mime: string; animated: boolean }> | null;
   fallback: string;
   animation: Readonly<{
@@ -207,5 +208,6 @@ export type SplashPresentation = Exclude<SplashResult, typeof SPLASH_PRESENTATIO
 export interface SplashApi {
   logo(): Promise<SplashLogo>;
   read(offset: number): Promise<ArrayBuffer>;
-  ready(result: SplashResult): void;
+  readBackground(offset: number): Promise<ArrayBuffer>;
+  ready(result: SplashResult, backgroundFailed: boolean): void;
 }

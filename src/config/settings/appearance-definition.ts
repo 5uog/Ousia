@@ -70,6 +70,9 @@ export const APPEARANCE_SETTINGS = {
   },
   splashSize: { location: { category: "splash", section: "basic" }, timing: "next-startup" },
   splashImage: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
+  splashBackgroundMode: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
+  splashBackgroundColor: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
+  splashBackgroundImage: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
   showSplash: {
     location: { category: "splash", section: "basic" },
     timing: "next-startup"

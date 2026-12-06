@@ -28,6 +28,9 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
 
   if (previous.splashSize.width !== value.splashSize.width || previous.splashSize.height !== value.splashSize.height) messages.push({ id: "log.splash.size.saved", params: value.splashSize });
   if (previous.splashImage !== value.splashImage) messages.push({ id: value.splashImage === null ? "log.splash.image.removed" : "log.splash.image.saved" });
+  if (previous.splashBackgroundMode !== value.splashBackgroundMode) messages.push({ id: `log.splash.background.${value.splashBackgroundMode}.saved` });
+  if (previous.splashBackgroundColor !== value.splashBackgroundColor) messages.push({ id: "log.splash.background.color.value", params: { value: value.splashBackgroundColor } });
+  if (previous.splashBackgroundImage !== value.splashBackgroundImage) messages.push({ id: value.splashBackgroundImage === null ? "log.splash.background.image.removed" : "log.splash.background.asset.saved" });
   if (previous.showSplash !== value.showSplash) messages.push({ id: `log.appearance.splash.${value.showSplash ? "enabled" : "disabled"}` });
   if (previous.splashMinimumSeconds !== value.splashMinimumSeconds) messages.push({
     id: "log.appearance.duration",

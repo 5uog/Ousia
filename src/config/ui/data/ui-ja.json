@@ -438,5 +438,13 @@
   "ui.splash.size.help": "正の整数で寸法を指定します。次回のスプラッシュ画面は縦横比を保持して画面作業領域内に収まります。",
   "ui.splash.image": "スプラッシュ画面の専用画像",
   "ui.splash.image.help": "アプリケーションアイコンと独立した画像を指定します。削除すると次回起動時にアプリケーションアイコンへ復帰します。",
-  "ui.log.operation.splashImage": "スプラッシュ画面の画像を保存する"
+  "ui.log.operation.splashImage": "スプラッシュ画面の画像を保存する",
+  "ui.splash.background": "スプラッシュ画面の背景",
+  "ui.splash.background.transparent": "透明",
+  "ui.splash.background.color": "単色",
+  "ui.splash.background.image": "カスタム画像",
+  "ui.splash.background.help": "次回起動時の背景を選択します。画像背景には保存済みの背景画像が必要です。",
+  "ui.splash.background.colorLabel": "背景色",
+  "ui.splash.background.imageLabel": "背景画像",
+  "ui.splash.background.imageHelp": "背景専用の画像を指定します。読込みに失敗した場合は保存済みの単色を使用します。"
 }

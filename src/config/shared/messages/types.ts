@@ -220,6 +220,7 @@ type Parameters = {
   };
   "log.splash.size.saved": DimensionParameters;
   "log.splash.size.applied": DimensionParameters;
+  "log.splash.background.color.value": { value: string };
   "log.appearance.duration": {
     previous: number;
     current: number

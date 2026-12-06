@@ -438,5 +438,13 @@
   "ui.splash.size.help": "Enter positive whole-number dimensions. The next splash screen fits within the display work area while preserving its proportions.",
   "ui.splash.image": "Dedicated splash image",
   "ui.splash.image.help": "Select an image independently of the application icon. Removing it restores the application icon on the next startup.",
-  "ui.log.operation.splashImage": "save the splash image"
+  "ui.log.operation.splashImage": "save the splash image",
+  "ui.splash.background": "Splash screen background",
+  "ui.splash.background.transparent": "Transparent",
+  "ui.splash.background.color": "Solid colour",
+  "ui.splash.background.image": "Custom image",
+  "ui.splash.background.help": "Choose the background layer for the next splash screen. Image mode requires a saved background image.",
+  "ui.splash.background.colorLabel": "Background colour",
+  "ui.splash.background.imageLabel": "Background image",
+  "ui.splash.background.imageHelp": "Select a separate image for the background layer. If it cannot be loaded, the saved solid colour is used."
 }

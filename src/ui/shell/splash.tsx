@@ -24,11 +24,37 @@ if (!root) throw new ApplicationFailure({ id: "error.ui.root" });
 
 const renderer = createRoot(root);
 const splash = window[SPLASH_BRIDGE_KEY];
+let backgroundFailed = false;
+
+function ready(result: SplashResult) {
+  splash.ready(result, backgroundFailed);
+}
+
+async function renderBackground(background: SplashLogo["background"]) {
+  if (background.color) document.body.style.backgroundColor = background.color;
+  if (!background.mime) return;
+
+  let url: string | undefined;
+  try {
+    const chunks = await readBinaryChunks(background.byteLength, (offset) => splash.readBackground(offset));
+    if (!chunks) throw new ApplicationFailure({ id: "error.splash.background.invalid" });
+    url = URL.createObjectURL(new Blob(chunks, { type: background.mime }));
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    document.body.style.backgroundImage = `url("${url}")`;
+    const source = url;
+    window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });
+  } catch {
+    if (url) URL.revokeObjectURL(url);
+    backgroundFailed = true;
+  }
+}
 
 function renderStatic(logo: string, size: number, result: SplashResult = SPLASH_PRESENTATION.static) {
   renderer.render(<img key="static" src={logo} alt="" width={size} height={size} onLoad={(event) => {
-    void event.currentTarget.decode().then(() => splash.ready(result), () => splash.ready(SPLASH_PRESENTATION.failed));
-  }} onError={() => splash.ready(SPLASH_PRESENTATION.failed)} />);
+    void event.currentTarget.decode().then(() => ready(result), () => ready(SPLASH_PRESENTATION.failed));
+  }} onError={() => ready(SPLASH_PRESENTATION.failed)} />);
 }
 
 async function renderLogo({ fallback, animation, size, dedicated }: SplashLogo) {
@@ -97,7 +123,7 @@ async function renderLogo({ fallback, animation, size, dedicated }: SplashLogo) 
     };
 
     renderer.render(<div key="animated" className="splash-animation" style={{ width: size, height: size }}><img src={source} alt="" style={style} onLoad={(event) => {
-      void event.currentTarget.decode().then(() => splash.ready(SPLASH_PRESENTATION.animated), useFallback);
+      void event.currentTarget.decode().then(() => ready(SPLASH_PRESENTATION.animated), useFallback);
     }} onError={useFallback} /></div>);
   } catch {
     if (url) URL.revokeObjectURL(url);
@@ -106,4 +132,7 @@ async function renderLogo({ fallback, animation, size, dedicated }: SplashLogo) 
   }
 }
 
-void splash.logo().then(renderLogo).catch(() => splash.ready(SPLASH_PRESENTATION.failed));
+void splash.logo().then(async (logo) => {
+  await renderBackground(logo.background);
+  await renderLogo(logo);
+}).catch(() => ready(SPLASH_PRESENTATION.failed));
