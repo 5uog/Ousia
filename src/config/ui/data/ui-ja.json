@@ -415,5 +415,9 @@
   "ui.interface.tooltipDelay.help": "ホバー及びフォーカスによる表示の遅延をミリ秒単位で指定します。明示的なヘルプ操作では直ちに表示します。",
   "ui.interface.milliseconds": "{value}ミリ秒",
   "ui.interface.contextHelp": "コンテキストヘルプの表示",
-  "ui.interface.contextHelp.help": "任意の補助説明アイコンを表示します。必須の入力条件及び適用時期は引き続き参照できます。"
+  "ui.interface.contextHelp.help": "任意の補助説明アイコンを表示します。必須の入力条件及び適用時期は引き続き参照できます。",
+  "ui.interface.scrollbars": "スクロールバーの表示方式",
+  "ui.interface.scrollbars.help": "スクロール領域のスクロールバーを常時表示するか、内容が溢れる場合に表示します。いずれの方式でもスクロール操作は維持されます。",
+  "ui.interface.scrollbars.auto": "必要時のみ表示",
+  "ui.interface.scrollbars.always": "常時表示"
 }

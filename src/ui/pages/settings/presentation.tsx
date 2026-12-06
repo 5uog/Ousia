@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../config/settings/presentation";
+import { SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../config/settings/presentation";
 import type { PresentationField, PresentationValues } from "../../../config/settings/presentation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingsSection } from "../../components/settings-section";
@@ -67,11 +67,27 @@ function TooltipDelayField({ appearance, text, change, busy }: Props) {
   </div>);
 }
 
+function ScrollbarField({ appearance, text, change, busy }: Props) {
+  return (<div className="field">
+    <FieldLabel field="scrollbars" text={text} />
+    <select id={presentationTarget("scrollbars")} value={appearance.presentation.scrollbars} disabled={busy} onChange={(event) => {
+      const scrollbars = event.currentTarget.value;
+      if (isScrollbarMode(scrollbars)) change({
+        ...appearance,
+        presentation: { ...appearance.presentation, scrollbars }
+      });
+    }}>
+      {SCROLLBAR_MODES.map((mode) => <option key={mode} value={mode}>{text({ id: `ui.interface.scrollbars.${mode}` })}</option>)}
+    </select>
+  </div>);
+}
+
 export function PresentationSettings(props: Props) {
   return (<SettingsSection category="interface" section="auxiliary" text={props.text}>
     <div className="settings-paired-fields settings-aligned-fields">
       <div className="settings-unframed-column settings-unframed-column--two-rows">
         <PresentationSwitch {...props} field="statusBar" />
+        <ScrollbarField {...props} />
       </div>
       <div className="settings-framed-column">
         <PresentationSwitch {...props} field="tooltips" />

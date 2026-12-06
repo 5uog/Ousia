@@ -63,7 +63,7 @@ export type SidebarItemReference = {
 };
 
 export type InterfaceValueReference = SidebarItemReference | {
-  id: "ui.enabled" | "ui.disabled" | `ui.sidebar.mode.${"labels" | "icons"}` | `ui.sidebar.placement.${"left" | "right"}` | "ui.interface.fontDefault" | "ui.interface.numericFont.monospace" | "ui.interface.numericFont.proportional" | `ui.interface.density.${"compact" | "standard" | "comfortable"}`
+  id: "ui.enabled" | "ui.disabled" | `ui.interface.scrollbars.${"auto" | "always"}` | `ui.sidebar.mode.${"labels" | "icons"}` | `ui.sidebar.placement.${"left" | "right"}` | "ui.interface.fontDefault" | "ui.interface.numericFont.monospace" | "ui.interface.numericFont.proportional" | `ui.interface.density.${"compact" | "standard" | "comfortable"}`
 } | {
   id: "ui.sidebar.list";
   params: {

@@ -1148,3 +1148,11 @@ input[inputmode="decimal"],
   font-size: var(--field-label-font-size);
   overflow-wrap: anywhere;
 }
+
+:root[data-scrollbars="always"] :is(.workspace, .nav-list, .log-view, .global-search-results, .settings-overflow-menu, .contextual-help-tooltip) {
+  overflow-y: scroll;
+}
+
+:root[data-scrollbars="always"] body[data-active-tab="logs"] .workspace {
+  overflow: hidden;
+}

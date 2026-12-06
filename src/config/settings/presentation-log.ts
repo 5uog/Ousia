@@ -12,6 +12,7 @@ export function presentationLabel(key: PresentationField): InterfaceLabelReferen
 }
 
 export function presentationValue(key: PresentationField, value: PresentationValues[PresentationField]): InterfaceValueReference {
+  if (key === "scrollbars" && (value === "auto" || value === "always")) return { id: `ui.interface.scrollbars.${value}` };
   if (key === "tooltipDelay" && typeof value === "number") return {
     id: "ui.interface.milliseconds",
     params: { value }

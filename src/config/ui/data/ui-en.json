@@ -415,5 +415,9 @@
   "ui.interface.tooltipDelay.help": "Specify the hover and focus delay in milliseconds. Explicit help opens immediately.",
   "ui.interface.milliseconds": "{value} ms",
   "ui.interface.contextHelp": "Contextual help",
-  "ui.interface.contextHelp.help": "Show optional help icons. Required input constraints and application timing remain accessible."
+  "ui.interface.contextHelp.help": "Show optional help icons. Required input constraints and application timing remain accessible.",
+  "ui.interface.scrollbars": "Scrollbar visibility",
+  "ui.interface.scrollbars.help": "Reserve a visible scrollbar on scrollable regions, or display it when content overflows. Scrolling remains available in either mode.",
+  "ui.interface.scrollbars.auto": "When needed",
+  "ui.interface.scrollbars.always": "Always"
 }

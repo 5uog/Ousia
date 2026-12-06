@@ -20,7 +20,7 @@ import { useLocalFonts } from "../client/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../config/settings/interface";
 import { observeSidebar, projectSidebar } from "../client/sidebar";
 import { PresentationContext } from "../client/presentation-context";
-import { observePresentation } from "../client/presentation";
+import { projectPresentation, observePresentation } from "../client/presentation";
 import { StatusBar } from "../components/status-bar";
 import { projectInterface } from "../client/interface";
 import { projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../client/theme";
@@ -122,6 +122,7 @@ export function App() {
     const root = document.documentElement;
     let values: ReturnType<typeof projectInterface>;
     try {
+      projectPresentation(root, appearance.presentation);
       values = projectInterface(root, { uiScale, fontFamily, fontSize, numericFont, density }, localFonts.families);
     } catch {
       reportClientFailure();

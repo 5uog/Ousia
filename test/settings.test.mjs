@@ -3135,6 +3135,11 @@ test(messages.logText("test.settings.restore-navigation"), async () => {
 test(messages.logText("test.settings.presentation"), () => {
   const baseAppearance = { ...DEFAULT_APPEARANCE };
   delete baseAppearance.presentation;
+  assert.equal(DEFAULT_PRESENTATION.scrollbars, "always");
+  assert.equal(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    presentation: { ...DEFAULT_PRESENTATION, scrollbars: "auto" }
+  })?.presentation.scrollbars, "auto");
   assert.deepEqual(restoreAppearance(baseAppearance), DEFAULT_APPEARANCE);
   assert.equal(isPresentationValues({ ...DEFAULT_PRESENTATION, statusBar: "yes" }), false);
   const application = createApplication(fixtureVersion);
