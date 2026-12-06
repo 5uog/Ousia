@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { UpdateApplyRequest } from "../settings/updates/application";
 import type { UpdatePreferenceChange } from "../settings/updates/preferences";
 import type { UpdateSnapshot } from "../settings/updates/state";
 import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "./channels";
@@ -65,9 +64,7 @@ export type IconClientFailure = Extract<ErrorId, "error.splash.background.invali
 
 export type Input = {
   updatePreferences: UpdatePreferenceChange;
-  updateDownload: string;
   updateCancelDownload: null;
-  updateApply: UpdateApplyRequest;
   updateCancelApply: null;
   updateRestoreBackup: null;
   updateRevealDownload: null;
@@ -122,9 +119,7 @@ export type Input = {
 
 export type Output = {
   updatePreferences: Snapshot;
-  updateDownload: Snapshot;
   updateCancelDownload: boolean;
-  updateApply: boolean;
   updateCancelApply: boolean;
   updateRestoreBackup: boolean;
   updateRevealDownload: boolean;
@@ -192,9 +187,7 @@ export type ConfirmationEvent = {
 
 export interface DesktopApi {
   setUpdatePreferences(value: UpdatePreferenceChange): Promise<Result<Snapshot>>;
-  downloadUpdate(name: string): Promise<Result<Snapshot>>;
   cancelUpdateDownload(): Promise<Result<boolean>>;
-  applyUpdate(request: UpdateApplyRequest): Promise<Result<boolean>>;
   cancelUpdateApplication(): Promise<Result<boolean>>;
   restoreUpdateBackup(): Promise<Result<boolean>>;
   revealUpdateDownload(): Promise<Result<boolean>>;

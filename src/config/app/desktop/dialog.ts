@@ -16,7 +16,6 @@ export function isConfirmationStyle(value: unknown): value is ConfirmationStyle 
 
 export const CONFIRMATION_ACTIONS = {
   quit: { title: "ui.quit", message: "ui.quit.confirm", accept: "ui.quit", type: "question" },
-  applyUpdate: { title: "ui.updates.apply", message: "ui.updates.apply.confirm", accept: "ui.updates.apply", type: "warning" },
   restoreUpdateBackup: { title: "ui.updates.restore", message: "ui.updates.restore.confirm", accept: "ui.updates.restore", type: "warning" },
   restart: { title: "ui.restart", message: "ui.restart.confirm", accept: "ui.restart", type: "question" },
   tray: { title: "ui.desktop.tray.confirm.action", message: "ui.desktop.tray.confirm", detail: "ui.desktop.tray.confirm.detail", accept: "ui.desktop.tray.confirm.action", type: "warning" },

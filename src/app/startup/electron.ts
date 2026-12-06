@@ -179,7 +179,8 @@ async function bootstrap() {
       settings: storage.settings,
       request: fetch,
       openRelease: (url) => shell.openExternal(url),
-      downloadRoot: () => app.getPath("downloads"),
+      downloadRoot: () => join(userData, RELEASE_SOURCE.updateDirectory, "cache"),
+      legacyDownloadRoot: () => app.getPath("downloads"),
       backup: storage.backup,
       installer: createUpdateInstaller({
         current: app.getVersion(),
@@ -193,7 +194,10 @@ async function bootstrap() {
         systemRoot: process.env.SystemRoot,
         relaunch: (path, args = []) => app.relaunch({ execPath: path, args })
       }),
-      revealDownload: (path) => shell.showItemInFolder(path),
+      revealDownload: async (path) => {
+        const error = await shell.openPath(path);
+        if (error) throw new ApplicationFailure({ id: "error.updates.download" }, error);
+      },
       changed: () => application?.updatesChanged(),
       log: (message, level, diagnostic) => application?.log(message, level, diagnostic)
     });

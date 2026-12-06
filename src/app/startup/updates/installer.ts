@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { accessSync, chmodSync, constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync } from "node:fs";
+import { accessSync, chmodSync, constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { PRODUCT } from "../../../config/app/paths";
 import { DESKTOP_PLATFORMS } from "../../../config/app/desktop/platform";
@@ -138,6 +138,14 @@ export function createUpdateInstaller(dependencies: Dependencies) {
     rmSync(join(root, value.directory), { recursive: true, force: true });
   }
 
+  function cleanReservations(keep?: string) {
+    mkdirSync(root, { recursive: true });
+    if (!lstatSync(root).isDirectory()) unavailable();
+    for (const entry of readdirSync(root, { withFileTypes: true })) {
+      if (entry.isDirectory() && entry.name.startsWith(RELEASE_SOURCE.reservationPrefix) && entry.name !== keep) rmSync(join(root, entry.name), { recursive: true, force: true });
+    }
+  }
+
   function launch(update: InstallableUpdate, restart = true) {
     authenticate(update);
     if (!canInstall(update.asset)) unavailable();
@@ -188,7 +196,17 @@ export function createUpdateInstaller(dependencies: Dependencies) {
     }
   }
 
-  return { hasTrustKey: Boolean(publicKey), verifySignature, canInstall, reserve, restore, discard, launch };
+  return {
+    hasTrustKey: Boolean(publicKey),
+    verifySignature,
+    canInstall,
+    reserve,
+    restore,
+    discard,
+    launch,
+    cleanReservations,
+    artifactNames: (version: string) => artifactNames(platform, arch, version)
+  };
 }
 
 export type UpdateInstaller = ReturnType<typeof createUpdateInstaller>;

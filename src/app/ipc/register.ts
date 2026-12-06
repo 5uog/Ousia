@@ -139,25 +139,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
 
   bind("updateShowNotes", application.showReleaseNotes);
   bind("updateAcknowledgeNotes", application.acknowledgeReleaseNotes);
-  bind("updateDownload", application.downloadUpdate);
   bind("updateCancelDownload", application.cancelUpdateDownload);
   bind("updateRevealDownload", application.revealUpdateDownload);
-  bind("updateApply", async (request) => {
-    const { updates } = application.snapshot();
-    if (updates.candidate?.version !== request.version || updates.download.name !== request.name || updates.preferences.revision !== request.revision || updates.download.status !== "ready" || updates.application.phase !== "idle") throw new ApplicationFailure({ id: "error.updates.unavailable" });
-
-    const accepted = await confirm("applyUpdate", `${request.version}\n${request.name}`);
-    if (disposed || window.isDestroyed()) return false;
-    if (!accepted) {
-      application.log({ id: "log.updates.apply.cancelled" });
-      return false;
-    }
-    if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
-
-    const immediate = application.requestUpdateApplication(request);
-    if (immediate) setImmediate(() => restart(true));
-    return true;
-  });
   bind("updateCancelApply", application.cancelUpdateApplication);
   bind("updateRestoreBackup", async () => {
     const accepted = await confirm("restoreUpdateBackup");

@@ -26,7 +26,7 @@ export type UpdatePreferences = Readonly<{
   interval: UpdateInterval;
   channel: UpdateChannel;
   deferredVersion: string | null;
-  automaticDownload: boolean;
+  automaticInstall: boolean;
   backupBeforeUpdate: boolean;
   applyTiming: UpdateApplyTiming;
   automaticNotes: boolean
@@ -35,9 +35,12 @@ export type UpdatePreferenceChange = Readonly<{
   expectedRevision: number;
   value: UpdatePreferences
 }>;
-export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version) === "rc" ? "all" : "stable", deferredVersion: null, automaticDownload: false, backupBeforeUpdate: true, applyTiming: "manual", automaticNotes: true });
+export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version) === "rc" ? "all" : "stable", deferredVersion: null, automaticInstall: false, backupBeforeUpdate: true, applyTiming: "restart", automaticNotes: true });
 
-type BackupUpdatePreferences = Omit<UpdatePreferences, "applyTiming">;
+type LegacyUpdatePreferences = Omit<UpdatePreferences, "automaticInstall"> & {
+  automaticDownload: boolean
+};
+type BackupUpdatePreferences = Omit<LegacyUpdatePreferences, "applyTiming">;
 type PreviousUpdatePreferences = Omit<BackupUpdatePreferences, "backupBeforeUpdate">;
 
 function migrateChannel(channel: UpdateChannel): UpdateChannel {
@@ -45,19 +48,27 @@ function migrateChannel(channel: UpdateChannel): UpdateChannel {
 }
 
 function validUpdateFields(value: Record<string, unknown>): boolean {
-  return typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel) && (value.deferredVersion === null || isReleaseVersion(value.deferredVersion)) && typeof value.automaticDownload === "boolean" && typeof value.automaticNotes === "boolean";
+  return typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel) && (value.deferredVersion === null || isReleaseVersion(value.deferredVersion)) && typeof value.automaticNotes === "boolean";
 }
 
 function isPreviousUpdatePreferences(value: unknown): value is PreviousUpdatePreferences {
-  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes"]) && validUpdateFields(value);
+  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes"]) && validUpdateFields(value) && typeof value.automaticDownload === "boolean";
 }
 
 function isBackupUpdatePreferences(value: unknown): value is BackupUpdatePreferences {
-  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes", "backupBeforeUpdate"]) && validUpdateFields(value) && typeof value.backupBeforeUpdate === "boolean";
+  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes", "backupBeforeUpdate"]) && validUpdateFields(value) && typeof value.automaticDownload === "boolean" && typeof value.backupBeforeUpdate === "boolean";
+}
+
+function isLegacyUpdatePreferences(value: unknown): value is LegacyUpdatePreferences {
+  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes", "backupBeforeUpdate", "applyTiming"]) && validUpdateFields(value) && typeof value.automaticDownload === "boolean" && typeof value.backupBeforeUpdate === "boolean" && UPDATE_APPLY_TIMINGS.some((timing) => timing === value.applyTiming);
+}
+
+function migrateInstall({ automaticDownload, ...value }: LegacyUpdatePreferences): UpdatePreferences {
+  return { ...value, automaticInstall: automaticDownload && value.applyTiming === "restart" };
 }
 
 export function isUpdatePreferences(value: unknown): value is UpdatePreferences {
-  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes", "backupBeforeUpdate", "applyTiming"]) && validUpdateFields(value) && typeof value.backupBeforeUpdate === "boolean" && UPDATE_APPLY_TIMINGS.some((timing) => timing === value.applyTiming);
+  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticInstall", "automaticNotes", "backupBeforeUpdate", "applyTiming"]) && validUpdateFields(value) && typeof value.automaticInstall === "boolean" && typeof value.backupBeforeUpdate === "boolean" && UPDATE_APPLY_TIMINGS.some((timing) => timing === value.applyTiming);
 }
 
 export function isUpdatePreferenceChange(value: unknown): value is UpdatePreferenceChange {
@@ -67,7 +78,7 @@ export function isUpdatePreferenceChange(value: unknown): value is UpdatePrefere
 export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.freeze<SettingDefinition<UpdatePreferences>>({
   key: SETTING_KEYS.updatePreferences,
   defaultValue: DEFAULT_UPDATE_PREFERENCES,
-  version: 4,
+  version: 5,
   location: { category: "updates", section: "check" },
   timing: "immediate",
   earlyStartup: false,
@@ -76,18 +87,9 @@ export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.f
   validate: isUpdatePreferences,
   restore: (value: unknown) => isUpdatePreferences(value) ? { ok: true as const, value } : { ok: false as const },
   migrate: (version, value) => {
-    if (version === 1 && isPreviousUpdatePreferences(value)) return {
-      ok: true,
-      value: { ...value, channel: migrateChannel(value.channel), backupBeforeUpdate: DEFAULT_UPDATE_PREFERENCES.backupBeforeUpdate, applyTiming: DEFAULT_UPDATE_PREFERENCES.applyTiming }
-    };
-    if (version === 2 && isBackupUpdatePreferences(value)) return {
-      ok: true,
-      value: { ...value, channel: migrateChannel(value.channel), applyTiming: DEFAULT_UPDATE_PREFERENCES.applyTiming }
-    };
-    if (version === 3 && isUpdatePreferences(value)) return {
-      ok: true,
-      value: { ...value, channel: migrateChannel(value.channel) }
-    };
+    if (version === 1 && isPreviousUpdatePreferences(value)) return { ok: true, value: migrateInstall({ ...value, channel: migrateChannel(value.channel), backupBeforeUpdate: DEFAULT_UPDATE_PREFERENCES.backupBeforeUpdate, applyTiming: "manual" }) };
+    if (version === 2 && isBackupUpdatePreferences(value)) return { ok: true, value: migrateInstall({ ...value, channel: migrateChannel(value.channel), applyTiming: "manual" }) };
+    if ((version === 3 || version === 4) && isLegacyUpdatePreferences(value)) return { ok: true, value: migrateInstall({ ...value, channel: version === 3 ? migrateChannel(value.channel) : value.channel }) };
     return { ok: false };
   }
 });
@@ -97,7 +99,7 @@ export const UPDATE_SETTINGS = {
   interval: { label: "ui.updates.interval", help: "ui.updates.interval.help", section: "check" },
   channel: { label: "ui.updates.channel", help: "ui.updates.channel.help", section: "check" },
   deferredVersion: { label: "ui.updates.defer", help: "ui.updates.defer.help", section: "check" },
-  automaticDownload: { label: "ui.updates.automaticDownload", help: "ui.updates.automaticDownload.help", section: "apply" },
+  automaticInstall: { label: "ui.updates.automaticInstall", help: "ui.updates.automaticInstall.help", section: "apply" },
   applyTiming: { label: "ui.updates.applyTiming", help: "ui.updates.applyTiming.help", section: "apply" },
   backupBeforeUpdate: { label: "ui.updates.backupBeforeUpdate", help: "ui.updates.backupBeforeUpdate.help", section: "apply" },
   automaticNotes: { label: "ui.updates.automaticNotes", help: "ui.updates.automaticNotes.help", section: "release" }
