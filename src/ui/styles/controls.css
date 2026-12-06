@@ -152,6 +152,12 @@ input[type="checkbox"]:disabled {
   gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
 }
 
+.settings-paired-fields--exit > .quiet-button {
+  align-self: end;
+  height: var(--control-height);
+  min-width: 0;
+}
+
 .settings-unframed-column,
 .settings-framed-column {
   display: grid;
