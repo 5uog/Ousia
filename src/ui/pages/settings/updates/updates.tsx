@@ -6,11 +6,25 @@
 import { desktop, reportClientFailure } from "../../../client/state/transport";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
+import { UPDATE_LABELS, UPDATE_PREFERENCES, updateTarget } from "../../../../config/settings/updates/preferences";
+import type { UpdatePreferences } from "../../../../config/settings/updates/preferences";
+import { SettingTiming } from "../../../components/settings/setting-timing";
 import { ContextualHelp } from "../../../components/overlays/contextual-help";
 
 export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "updates" | "busy" | "text">) {
+  const { preferences } = updates;
+  const change = (value: UpdatePreferences) => void desktop.setUpdatePreferences({ expectedRevision: preferences.revision, value }).catch(reportClientFailure);
+  const automatic = preferences.value.automaticCheck;
+
   return (<SettingsSection category="updates" section="check" text={text}>
     <div className="settings-paired-fields">
+      <div className="field">
+        <span className="contextual-help-anchor"><span id={`${updateTarget("automaticCheck")}-label`}>{text({ id: UPDATE_LABELS.automaticCheck })}</span><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: "ui.updates.automaticCheck.help" }} /></span>
+        <button id={updateTarget("automaticCheck")} className="setting-switch" type="button" role="switch" aria-checked={automatic} aria-labelledby={`${updateTarget("automaticCheck")}-label`} disabled={busy} onClick={() => change({ ...preferences.value, automaticCheck: !automatic })}>
+          <span className="setting-switch-track" aria-hidden="true" />
+          <span>{text({ id: automatic ? "ui.enabled" : "ui.disabled" })}</span>
+        </button>
+      </div>
       <div className="field">
         <span className="contextual-help-anchor"><span>{text({ id: "ui.updates.check" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: updates.supported ? "ui.updates.check.help" : "ui.updates.unavailable" })} /></span>
         <button className="quiet-button" type="button" disabled={busy || !updates.supported || updates.status === "checking"} onClick={() => void desktop.checkUpdates().catch(reportClientFailure)}>{text({ id: "ui.updates.check.now" })}</button>

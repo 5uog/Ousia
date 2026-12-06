@@ -474,5 +474,7 @@
   "ui.updates.check.now": "更新を確認",
   "ui.updates.check.help": "公開リリースから、現在の環境に対応する新しい配布版を確認します。",
   "ui.updates.unavailable": "配布版で更新を確認できます。",
-  "ui.updates.release.open": "リリースを開く"
+  "ui.updates.release.open": "リリースを開く",
+  "ui.updates.automaticCheck": "更新の自動確認",
+  "ui.updates.automaticCheck.help": "起動時に更新を確認します。手動確認は引き続き利用できます。"
 }

@@ -298,5 +298,7 @@
   "error.updates.response": "The release response is invalid.",
   "log.updates.available": "A compatible newer release was found.",
   "log.updates.current": "No compatible newer release was found.",
-  "log.updates.release.opened": "Opened the release page."
+  "log.updates.release.opened": "Opened the release page.",
+  "log.updates.automaticCheck.enabled": "Enabled automatic update checks.",
+  "log.updates.automaticCheck.disabled": "Disabled automatic update checks."
 }

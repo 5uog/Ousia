@@ -20,6 +20,8 @@ import type { Page } from "./navigation-pages";
 export { PAGES, DEFAULT_PAGE, LOG_PAGE, isPage } from "./navigation-pages";
 export type { Page } from "./navigation-pages";
 
+import { UPDATE_LABELS, updateTarget } from "../../settings/updates/preferences";
+
 export const NAVIGATION_SELECTION = Object.freeze({ offset: "--selection-offset", height: "--selection-height", attribute: "data-selection-indicator", selector: ".nav-link.active" });
 
 export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", themeSchedule: "interfaceThemeSchedule", themePresets: "themePresets", themeBackground: "themeBackground", themeBackgroundMode: "themeBackgroundMode", themeBackgroundFrame: "themeBackgroundFrame", themeBackgroundPlay: "themeBackgroundPlay", highContrast: "themeHighContrast", themePresetName: "themePresetName", themeImport: "themeImport", themeExport: "themeExport", customTheme: "interfaceCustomTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", showSplashLabel: "applicationShowSplashLabel", playSplashGif: "applicationPlaySplashGif", playSplashGifLabel: "applicationPlaySplashGifLabel", splashMinimumSeconds: "applicationSplashMinimumSeconds", splashGifRepetition: "applicationSplashGifRepetition", splashGifSpeed: "applicationSplashGifSpeed", splashBackgroundImage: "applicationSplashBackgroundImage", splashBackgroundMode: "applicationSplashBackgroundMode", splashImage: "applicationSplashImage", splashZoom: "applicationSplashZoom", splashRotation: "applicationSplashRotation", splashSize: "applicationSplashSize", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", settings: "settingsPage", logs: "logSearch", storage: "fileStorageLocation", jobs: "projectionInitial", projectionContribution: "projectionContribution", projectionRate: "projectionRate", projectionMonths: "projectionMonths", projectionCurrency: "projectionCurrency", projectionScale: "projectionScale", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
@@ -55,6 +57,7 @@ export const SEARCH_TARGETS = [
   { page: "settings", category: "theme", label: "ui.theme.background.mode", target: UI_TARGETS.themeBackgroundMode },
   { page: "settings", category: "theme", label: "ui.theme.contrast", target: UI_TARGETS.highContrast },
   { page: "settings", label: "ui.settings", target: UI_TARGETS.settings },
+  ...Object.entries(UPDATE_LABELS).map(([key, label]) => ({ page: "settings" as const, category: "updates" as const, label, target: updateTarget(key as keyof typeof UPDATE_LABELS) })),
   ...SETTINGS_CATEGORIES.map(({ id, label }) => ({ page: "settings" as const, category: id, label, target: settingsCategoryTarget(id) })),
   ...SIDEBAR_FIELDS.map((key) => ({ page: "settings" as const, category: SIDEBAR_LOCATION.category, label: SIDEBAR_LABELS[key], target: sidebarTarget(key) })),
   ...PRESENTATION_FIELDS.map((key) => ({ page: "settings" as const, category: PRESENTATION_LOCATIONS[key].category, label: PRESENTATION_LABELS[key], target: presentationTarget(key) })),

@@ -51,6 +51,7 @@ import type { DesktopSettingChange } from "../../config/settings/desktop/desktop
 import type { DisplayOption } from "../../config/settings/desktop/window-geometry";
 import type { DesktopSettings } from "./settings/desktop-settings";
 import { INITIAL_UPDATE_SNAPSHOT } from "../../config/settings/updates/state";
+import type { UpdatePreferenceChange } from "../../config/settings/updates/preferences";
 import type { UpdateService } from "./updates/service";
 import { createEventStream } from "../../event-stream/stream";
 
@@ -169,6 +170,12 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   return {
     snapshot,
     updatesChanged: publish,
+    setUpdatePreferences(value: UpdatePreferenceChange) {
+      if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+
+      updates.setPreferences(value);
+      return snapshot();
+    },
     async checkUpdates() {
       if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
 

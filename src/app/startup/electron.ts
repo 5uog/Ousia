@@ -143,6 +143,7 @@ async function bootstrap() {
       platform: process.platform,
       arch: process.arch,
       supported: app.isPackaged,
+      settings: storage.settings,
       request: fetch,
       openRelease: (url) => shell.openExternal(url),
       changed: () => application?.updatesChanged(),
@@ -170,6 +171,7 @@ async function bootstrap() {
     app.removeListener("second-instance", requestStartupReveal);
     await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, geometry, startupRevealRequested);
     jobs.start();
+    updates.start();
   } finally {
     if (splash && !splash.window.isDestroyed()) splash.window.destroy();
   }

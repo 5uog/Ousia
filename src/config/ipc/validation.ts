@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isUpdatePreferenceChange } from "../settings/updates/preferences";
 import { isConfirmationResponse, isRendererConfirmationAction } from "../app/desktop/dialog";
 import { isSplashImageField } from "../settings/splash/splash";
 import { CONTRACT_VERSION } from "./channels";
@@ -46,6 +47,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
 
   switch (operation) {
+    case "updatePreferences": return isUpdatePreferenceChange(value.input);
     case "confirmationAction": return isRendererConfirmationAction(value.input);
     case "confirmationResponse": return isConfirmationResponse(value.input);
     case "ready": return isNavigationState(value.input);

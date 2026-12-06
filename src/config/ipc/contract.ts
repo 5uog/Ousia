@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { UpdatePreferenceChange } from "../settings/updates/preferences";
 import type { UpdateSnapshot } from "../settings/updates/state";
 import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "./channels";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/image/application-icon";
@@ -62,6 +63,7 @@ export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationReque
 export type IconClientFailure = Extract<ErrorId, "error.splash.background.invalid" | "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
+  updatePreferences: UpdatePreferenceChange;
   updateCheck: null;
   updateOpenRelease: null;
   confirmationAction: RendererConfirmationAction;
@@ -110,6 +112,7 @@ export type Input = {
 };
 
 export type Output = {
+  updatePreferences: Snapshot;
   updateCheck: Snapshot;
   updateOpenRelease: boolean;
   confirmationAction: boolean;
@@ -171,6 +174,7 @@ export type ConfirmationEvent = {
 };
 
 export interface DesktopApi {
+  setUpdatePreferences(value: UpdatePreferenceChange): Promise<Result<Snapshot>>;
   checkUpdates(): Promise<Result<Snapshot>>;
   openUpdateRelease(): Promise<Result<boolean>>;
   confirmAction(action: RendererConfirmationAction): Promise<Result<boolean>>;

@@ -474,5 +474,7 @@
   "ui.updates.check.now": "Check for updates",
   "ui.updates.check.help": "Check the public release repository for a newer compatible distribution.",
   "ui.updates.unavailable": "Update checks are available in packaged applications.",
-  "ui.updates.release.open": "Open release"
+  "ui.updates.release.open": "Open release",
+  "ui.updates.automaticCheck": "Check for updates automatically",
+  "ui.updates.automaticCheck.help": "Check for updates on application startup. Manual checks remain available."
 }

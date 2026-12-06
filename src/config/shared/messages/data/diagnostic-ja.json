@@ -298,5 +298,7 @@
   "error.updates.response": "リリースの応答が不正です。",
   "log.updates.available": "対応する新しいリリースを確認しました。",
   "log.updates.current": "対応する新しいリリースはありませんでした。",
-  "log.updates.release.opened": "リリースページを開きました。"
+  "log.updates.release.opened": "リリースページを開きました。",
+  "log.updates.automaticCheck.enabled": "更新の自動確認を有効にしました。",
+  "log.updates.automaticCheck.disabled": "更新の自動確認を無効にしました。"
 }

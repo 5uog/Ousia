@@ -9,6 +9,9 @@ import { RELEASE_SOURCE, releaseChannel, selectRelease } from "../../../config/s
 import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
 import type { ErrorId, LogId, Message } from "../../../config/shared/messages/types";
 import type { Level } from "../../../config/event-stream/logging";
+import { UPDATE_PREFERENCES } from "../../../config/settings/updates/preferences";
+import type { UpdatePreferenceChange } from "../../../config/settings/updates/preferences";
+import type { Settings } from "../../../storage/settings/values";
 import { listReleases } from "./github";
 
 type Dependencies = {
@@ -16,6 +19,7 @@ type Dependencies = {
   platform: string;
   arch: string;
   supported: boolean;
+  settings: Pick<Settings, "readVersioned" | "writeVersioned">;
   request: typeof fetch;
   openRelease: (url: string) => Promise<void>;
   changed: () => void;
@@ -23,7 +27,7 @@ type Dependencies = {
 };
 
 export function createUpdateService(dependencies: Dependencies) {
-  let state: UpdateSnapshot = { ...INITIAL_UPDATE_SNAPSHOT, supported: dependencies.supported };
+  let state: UpdateSnapshot = { ...INITIAL_UPDATE_SNAPSHOT, supported: dependencies.supported, preferences: dependencies.settings.readVersioned(UPDATE_PREFERENCES) };
   let pending: Promise<void> | null = null;
   let stopped = false;
   const lifetime = new AbortController();
@@ -33,7 +37,7 @@ export function createUpdateService(dependencies: Dependencies) {
     dependencies.changed();
   }
 
-  function check(): Promise<void> {
+  function check(manual = true): Promise<void> {
     if (!state.supported || stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (pending) return pending;
 
@@ -46,7 +50,7 @@ export function createUpdateService(dependencies: Dependencies) {
 
         const candidate = selectRelease(releases, dependencies.current, releaseChannel(dependencies.current), dependencies.platform, dependencies.arch);
         change({ status: candidate ? "available" : "upToDate", candidate, lastSuccess: Date.now() });
-        dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
+        if (manual || candidate) dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
       } catch (error) {
         if (stopped) return;
 
@@ -66,7 +70,22 @@ export function createUpdateService(dependencies: Dependencies) {
     dependencies.log({ id: "log.updates.release.opened" });
   }
 
-  return { snapshot: () => state, check, openRelease, dispose() { stopped = true; lifetime.abort(); } };
+  function start() {
+    if (state.supported && !stopped && state.preferences.value.automaticCheck) void check(false);
+  }
+
+  function setPreferences({ expectedRevision, value }: UpdatePreferenceChange) {
+    if (stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+    if (expectedRevision !== state.preferences.revision) throw new ApplicationFailure({ id: "error.settings.conflict" });
+    if (value.automaticCheck === state.preferences.value.automaticCheck) return;
+
+    const preferences = dependencies.settings.writeVersioned(UPDATE_PREFERENCES, expectedRevision, value);
+    change({ preferences });
+    dependencies.log({ id: value.automaticCheck ? "log.updates.automaticCheck.enabled" : "log.updates.automaticCheck.disabled" });
+    start();
+  }
+
+  return { snapshot: () => state, start, check, openRelease, setPreferences, dispose() { stopped = true; lifetime.abort(); } };
 }
 
 export type UpdateService = ReturnType<typeof createUpdateService>;
