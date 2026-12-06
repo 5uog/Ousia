@@ -4,7 +4,7 @@
  */
 
 import { readJson } from "../../repository/src/manifest.mjs";
-import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
+import { PRODUCT_NAME, RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "./paths.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 
@@ -15,7 +15,7 @@ export const DISTRIBUTION_PLATFORMS = Object.freeze(readJson("src/config/app/dat
 
 function platformConfiguration(platform) {
   const { rustTargets, targets, label } = platform;
-  return { icon: ICON, target: targets.map(({ target }) => ({ target, arch: Object.keys(rustTargets) })), artifactName: releaseSource.artifactNameTemplate.replace("${productName}", PRODUCT_NAME).replace("${label}", label) };
+  return { icon: ICON, target: targets.map(({ target }) => ({ target, arch: Object.keys(rustTargets) })), artifactName: RELEASE_SOURCE.artifactNameTemplate.replace("${productName}", PRODUCT_NAME).replace("${label}", label) };
 }
 
 const macSigning = !process.env.CSC_LINK && !process.env.CSC_NAME ? {
@@ -23,8 +23,8 @@ const macSigning = !process.env.CSC_LINK && !process.env.CSC_NAME ? {
   notarize: false
 } : {};
 
-const releaseSource = readJson("src/config/app/data/release-source.json");
 const releaseVersion = readJson(MANIFEST_PATH).version;
+export const RELEASE_NOTES_PATH = `${RELEASE_SOURCE.notesDirectory}/${RELEASE_SOURCE.tagPrefix}${releaseVersion}.md`;
 
 export const BUILD_CONFIG = Object.freeze({
   appId: readJson(BUILD_PATHS.identity).appId,
@@ -33,7 +33,7 @@ export const BUILD_CONFIG = Object.freeze({
   asar: true,
   toolsets: { nsis: "2.0.4" },
   fileOptions: {
-    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, `${releaseSource.notesDirectory}/${releaseSource.tagPrefix}${releaseVersion}.md`],
+    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, RELEASE_NOTES_PATH],
     extraResources: [
       {
         from: BUILD_PATHS.workerOutput,
