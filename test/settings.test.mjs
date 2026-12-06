@@ -3259,7 +3259,6 @@ test(messages.logText("test.settings.native-fade"), async () => {
   }, 0, 1, 0), errorId("error.desktop.apply"));
 });
 
-
 test(messages.logText("test.settings.splash-contract"), () => {
   const { fitSplashSize, splashLogoSize, splashCropTarget, splashFrameDelay, splashGifPasses } = load(join(root, "src/config/settings/splash.js"));
   const { isAppearance } = load(join(root, "src/config/settings/appearance.js"));
@@ -3304,8 +3303,8 @@ test(messages.logText("test.settings.splash-contract"), () => {
   assert.deepEqual(restoreAppearance(changed), changed);
   for (const invalid of [
     {
-    splashSize: { width: 0, height: 10 }
-  },
+      splashSize: { width: 0, height: 10 }
+    },
     { splashGifSpeed: Infinity },
     { splashGifSpeed: 0 },
     { splashGifRepetition: 0 },
