@@ -15,7 +15,7 @@ export const DISTRIBUTION_PLATFORMS = Object.freeze(readJson("src/config/app/dat
 
 function platformConfiguration(platform) {
   const { rustTargets, targets, label } = platform;
-  return { icon: ICON, target: targets.map(({ target }) => ({ target, arch: Object.keys(rustTargets) })), artifactName: `${PRODUCT_NAME}-\${version}-${label}-\${arch}.\${ext}` };
+  return { icon: ICON, target: targets.map(({ target }) => ({ target, arch: Object.keys(rustTargets) })), artifactName: releaseSource.artifactNameTemplate.replace("${productName}", PRODUCT_NAME).replace("${label}", label) };
 }
 
 const macSigning = !process.env.CSC_LINK && !process.env.CSC_NAME ? {
@@ -33,7 +33,7 @@ export const BUILD_CONFIG = Object.freeze({
   asar: true,
   toolsets: { nsis: "2.0.4" },
   fileOptions: {
-    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, `${releaseSource.notesDirectory}/v${releaseVersion}.md`],
+    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, `${releaseSource.notesDirectory}/${releaseSource.tagPrefix}${releaseVersion}.md`],
     extraResources: [
       {
         from: BUILD_PATHS.workerOutput,

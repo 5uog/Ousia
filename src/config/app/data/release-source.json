@@ -6,8 +6,14 @@
   "apiVersion": "2022-11-28",
   "pageSize": 100,
   "timeoutMs": 30000,
-  "assetOrigins": ["https://release-assets.githubusercontent.com", "https://objects.githubusercontent.com"],
+  "assetOrigins": [
+    "https://release-assets.githubusercontent.com",
+    "https://objects.githubusercontent.com"
+  ],
   "redirectLimit": 5,
   "partialSuffix": ".partial",
-  "notesDirectory": "docs/releases"
+  "notesDirectory": "docs/releases",
+  "versionPattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-rc\\.([1-9]\\d*)(?:\\.([1-9]\\d*))?)?$",
+  "tagPrefix": "v",
+  "artifactNameTemplate": "${productName}-${version}-${label}-${arch}.${ext}"
 }

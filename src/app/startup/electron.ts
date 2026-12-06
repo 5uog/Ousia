@@ -24,7 +24,7 @@ import { nativeMotionScale } from "../lifecycle/windows/presentation/system-moti
 import { NAVIGATION_STATE_STORAGE } from "../../config/settings/desktop/navigation-state";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { createDesktopSettings } from "./settings/desktop-settings";
-import { releaseNotesPath } from "../../config/settings/updates/release";
+import { isDistributionSupported, releaseNotesPath } from "../../config/settings/updates/release";
 import { createReleaseNotes } from "./updates/notes";
 import { createUpdateService } from "./updates/service";
 import { createApplication } from "./composition";
@@ -144,7 +144,7 @@ async function bootstrap() {
       current: app.getVersion(),
       platform: process.platform,
       arch: process.arch,
-      supported: app.isPackaged,
+      supported: app.isPackaged && isDistributionSupported(process.platform, process.arch),
       notes: createReleaseNotes(storage.settings, app.getVersion(), () => readFileSync(join(app.getAppPath(), releaseNotesPath(app.getVersion())), "utf8")),
       settings: storage.settings,
       request: fetch,

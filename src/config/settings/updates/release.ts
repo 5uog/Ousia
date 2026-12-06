@@ -12,8 +12,8 @@ import { isNonnegativeInteger, isRecord } from "../../shared/validation";
 export const RELEASE_SOURCE = Object.freeze(source);
 export const RELEASE_API = `${source.apiOrigin}/repos/${source.owner}/${source.repo}/releases`;
 export const RELEASE_WEB = `${source.webOrigin}/${source.owner}/${source.repo}/releases`;
-export const RELEASE_TAG_PREFIX = "v";
-const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.([1-9]\d*)(?:\.([1-9]\d*))?)?$/u;
+export const RELEASE_TAG_PREFIX = source.tagPrefix;
+const VERSION_PATTERN = new RegExp(source.versionPattern, "u");
 const DIGEST_PREFIX = `${STORAGE_DIGEST.algorithm}:`;
 export const UPDATE_CHANNELS = ["stable", "rc"] as const;
 export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
@@ -64,11 +64,16 @@ export function releaseTagUrl(version: string): string {
   return `${RELEASE_WEB}/tag/${RELEASE_TAG_PREFIX}${version}`;
 }
 
+export function isDistributionSupported(platform: string, arch: string): boolean {
+  const spec = Object.entries(distribution).find(([key]) => key === platform)?.[1];
+  return Boolean(spec && Object.hasOwn(spec.rustTargets, arch));
+}
+
 function artifactNames(platform: string, arch: string, version: string): string[] {
   const spec = Object.entries(distribution).find(([key]) => key === platform)?.[1];
   if (!spec || !Object.hasOwn(spec.rustTargets, arch)) return [];
 
-  return spec.targets.map(({ extension }) => `${manifest.productName}-${version}-${spec.label}-${arch}.${extension}`);
+  return spec.targets.map(({ extension }) => source.artifactNameTemplate.replace("${productName}", manifest.productName).replace("${version}", version).replace("${label}", spec.label).replace("${arch}", arch).replace("${ext}", extension));
 }
 
 export function selectRelease(releases: readonly unknown[], current: string, channel: UpdateChannel, platform: string, arch: string): ReleaseCandidate | null {
