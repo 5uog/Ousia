@@ -1032,3 +1032,29 @@ select:disabled {
 .theme-preset-fields {
   margin-top: var(--settings-field-row-gap);
 }
+
+.sidebar-width-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) var(--settings-undo-size);
+  gap: var(--settings-action-gap);
+  min-width: 0;
+  align-items: center;
+}
+
+.sidebar-width-controls .settings-control-with-undo {
+  display: contents;
+}
+
+.sidebar-width-controls .settings-undo {
+  grid-column: 3;
+}
+
+.settings-paired-fields--sidebar > .settings-unframed-column {
+  padding-block-end: var(--settings-group-padding);
+  border-block-end: var(--settings-group-border-width) solid transparent;
+}
+
+.sidebar-list-fields {
+  margin-block-start: var(--settings-field-row-gap);
+  align-items: start;
+}

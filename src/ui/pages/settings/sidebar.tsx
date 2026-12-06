@@ -64,30 +64,32 @@ function WidthField(props: Props) {
     if (!event.currentTarget.contains(event.relatedTarget)) commit(value);
   }}>
     <FieldLabel field="width" text={text} />
-    <select id={sidebarTarget("width")} value={SIDEBAR_WIDTH.choices.some((choice) => choice === current) ? String(current) : "custom"} disabled={busy} onChange={(event) => {
-      if (event.currentTarget.value === "custom") {
-        document.getElementById(sidebarTarget("width-input"))?.focus();
-        return;
-      }
-      commit(Number(event.currentTarget.value));
-    }}>
-      {SIDEBAR_WIDTH.choices.map((width) => <option key={width} value={width}>{text({
-        id: "ui.interface.pixels",
-        params: { value: width }
-      })}</option>)}
-      <option value="custom">{text({ id: "ui.sidebar.width.custom" })}</option>
-    </select>
-    <div className="settings-control-with-undo">
-      <input id={sidebarTarget("width-input")} aria-label={text({ id: "ui.sidebar.width.custom" })} type="number" min={SIDEBAR_WIDTH.minimum} step={SIDEBAR_WIDTH.step} value={draft} disabled={busy} aria-invalid={!valid} onChange={(event) => setDraft(event.currentTarget.value)} onKeyDown={(event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          commit(value);
-        } else if (event.key === "Escape") {
-          event.preventDefault();
-          setDraft(String(current));
+    <div className="sidebar-width-controls">
+      <select id={sidebarTarget("width")} value={SIDEBAR_WIDTH.choices.some((choice) => choice === current) ? String(current) : "custom"} disabled={busy} onChange={(event) => {
+        if (event.currentTarget.value === "custom") {
+          document.getElementById(sidebarTarget("width-input"))?.focus();
+          return;
         }
-      }} />
-      <SidebarAction className="settings-undo" type="button" label={reset} disabled={busy || (current === SIDEBAR_WIDTH.initial && draft === String(current))} onMouseDown={(event) => event.preventDefault()} onClick={() => commit(SIDEBAR_WIDTH.initial)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></SidebarAction>
+        commit(Number(event.currentTarget.value));
+      }}>
+        {SIDEBAR_WIDTH.choices.map((width) => <option key={width} value={width}>{text({
+          id: "ui.interface.pixels",
+          params: { value: width }
+        })}</option>)}
+        <option value="custom">{text({ id: "ui.sidebar.width.custom" })}</option>
+      </select>
+      <div className="settings-control-with-undo">
+        <input id={sidebarTarget("width-input")} aria-label={text({ id: "ui.sidebar.width.custom" })} type="number" min={SIDEBAR_WIDTH.minimum} step={SIDEBAR_WIDTH.step} value={draft} disabled={busy} aria-invalid={!valid} onChange={(event) => setDraft(event.currentTarget.value)} onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit(value);
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            setDraft(String(current));
+          }
+        }} />
+        <SidebarAction className="settings-undo" type="button" label={reset} disabled={busy || (current === SIDEBAR_WIDTH.initial && draft === String(current))} onMouseDown={(event) => event.preventDefault()} onClick={() => commit(SIDEBAR_WIDTH.initial)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></SidebarAction>
+      </div>
     </div>
   </div>);
 }
@@ -193,11 +195,17 @@ function FavoritesField(props: Props) {
 
 export function SidebarSettings(props: Props) {
   return (<SettingsSection {...SIDEBAR_LOCATION} text={props.text}>
-    <div className="settings-paired-fields">
-      <WidthField key={props.appearance.sidebar.width} {...props} />
-      <PlacementField {...props} />
-      <ModeField {...props} />
-      <AutoCollapseField {...props} />
+    <div className="settings-paired-fields settings-paired-fields--sidebar">
+      <div className="settings-unframed-column settings-unframed-column--two-rows">
+        <WidthField key={props.appearance.sidebar.width} {...props} />
+        <PlacementField {...props} />
+      </div>
+      <div className="settings-framed-column settings-framed-column--two-rows">
+        <ModeField {...props} />
+        <AutoCollapseField {...props} />
+      </div>
+    </div>
+    <div className="settings-paired-fields sidebar-list-fields">
       <OrderField {...props} />
       <HiddenField {...props} />
       <FavoritesField {...props} />
