@@ -5,7 +5,6 @@
 
 import { SPLASH_LOGO_VIEWPORT_PERCENT, SPLASH_LOGO_SIZE_PROPERTY } from "../../config/settings/splash";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
-import { createRoot } from "react-dom/client";
 import { ROOT_ID } from "../../config/ui/document";
 import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
 import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contract";
@@ -24,7 +23,6 @@ declare global {
 const root = document.getElementById(ROOT_ID);
 if (!root) throw new ApplicationFailure({ id: "error.ui.root" });
 
-const renderer = createRoot(root);
 const splash = window[SPLASH_BRIDGE_KEY];
 document.documentElement.style.setProperty(SPLASH_LOGO_SIZE_PROPERTY, `min(${SPLASH_LOGO_VIEWPORT_PERCENT}vw, ${SPLASH_LOGO_VIEWPORT_PERCENT}vh)`);
 let backgroundFailed = false;
@@ -81,9 +79,14 @@ async function renderBackground(background: SplashLogo["background"]) {
 }
 
 function renderStatic(logo: string, size: number, result: SplashResult = SPLASH_PRESENTATION.static) {
-  renderer.render(<img className="splash-logo" key="static" src={logo} alt="" width={size} height={size} onLoad={(event) => {
-    void event.currentTarget.decode().then(() => ready(result), () => ready(SPLASH_PRESENTATION.failed));
-  }} onError={() => ready(SPLASH_PRESENTATION.failed)} />);
+  const image = new Image(size, size);
+  image.className = "splash-logo";
+  image.alt = "";
+  image.src = logo;
+  void image.decode().then(() => {
+    root?.replaceChildren(image);
+    ready(result);
+  }, () => ready(SPLASH_PRESENTATION.failed));
 }
 
 async function renderLogo({ fallback, animation, size, dedicated, speed, repetition }: SplashLogo) {

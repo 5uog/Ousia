@@ -543,7 +543,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
         application.log({ id: "log.splash.gif.speed.applied", params: { value: splash.speed } });
         application.log(typeof splash.repetition === "number" ? { id: "log.splash.gif.repetition.count.applied", params: { count: splash.repetition } } : { id: `log.splash.gif.repetition.${splash.repetition}.applied` });
       }
-      if (splash?.playback.failed) application.log({ id: "log.splash.gif.fallback" }, "warning", translate(application.snapshot().appearance.language, { id: "ui.log.detail.splash.fallback" }));
+      if (splash?.playback.failed) application.log({ id: "log.splash.gif.fallback" }, "warning", splash.playback.diagnostic ?? undefined);
       if (splash && !splash.window.isDestroyed()) splash.window.destroy();
 
       await applyPresence(window, showTaskbar);

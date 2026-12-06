@@ -6,7 +6,7 @@
 import { GIF_MIME } from "../../config/settings/application-icon";
 import { GIF_FRAME_TIMING, splashFrameDelay, splashGifPasses } from "../../config/settings/splash";
 import type { SplashGifRepetition } from "../../config/settings/splash";
-import { ApplicationFailure } from "../../config/shared/messages/failure";
+import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import { decodeTimedGifFrame, openGif } from "./icons/gif";
 import type { SplashApi } from "../../config/ipc/contract";
 import { SPLASH_PLAYBACK } from "../../config/ipc/channels";
@@ -80,8 +80,8 @@ export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, rep
 
       const delay = await draw(index);
       if (!closed) schedule(delay);
-    } catch {
-      if (!closed) api.playback(SPLASH_PLAYBACK.failed);
+    } catch (error) {
+      if (!closed) api.playback(SPLASH_PLAYBACK.failed, diagnosticOf(error));
       close();
     }
   }
@@ -91,8 +91,8 @@ export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, rep
     window.addEventListener("pagehide", close, { once: true });
     unsubscribe = api.onStart(() => {
       if (closed) return;
-      api.playback(SPLASH_PLAYBACK.started);
       schedule(firstDelay);
+      api.playback(SPLASH_PLAYBACK.started);
     });
     return { canvas, close };
   } catch (error) {

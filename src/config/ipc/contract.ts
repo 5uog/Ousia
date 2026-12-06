@@ -221,5 +221,5 @@ export interface SplashApi {
   readBackground(offset: number): Promise<ArrayBuffer>;
   ready(result: SplashResult, backgroundFailed: boolean): void;
   onStart(listener: () => void): () => void;
-  playback(result: SplashPlayback): void;
+  playback(result: SplashPlayback, diagnostic?: string): void;
 }

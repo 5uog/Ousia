@@ -17,7 +17,7 @@ const api: SplashApi = {
     ipcRenderer.once(SPLASH_IPC.start, notify);
     return () => { ipcRenderer.removeListener(SPLASH_IPC.start, notify); };
   },
-  playback: (result) => ipcRenderer.send(SPLASH_IPC.playback, result)
+  playback: (result, diagnostic) => ipcRenderer.send(SPLASH_IPC.playback, result, diagnostic)
 };
 
 contextBridge.exposeInMainWorld(SPLASH_BRIDGE_KEY, api);

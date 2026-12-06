@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DIAGNOSTIC_LIMIT } from "../../../config/event-stream/logging";
 import { decodeBackgroundAsset } from "../../../config/settings/theme-background";
 import { GIF_MIME } from "../../../config/settings/application-icon";
 import type { Appearance } from "../../../config/settings/appearance";
@@ -45,7 +46,7 @@ export interface StartupSplash {
   backgroundFailure: string | null;
   speed: number;
   repetition: SplashGifRepetition;
-  playback: { started: boolean; failed: boolean };
+  playback: { started: boolean; failed: boolean; diagnostic: string | null };
 }
 
 function splashPosition(area: WindowRectangle, size: WindowSize) {
@@ -124,7 +125,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
 
   const speed = appearance?.splashGifSpeed ?? DEFAULT_SPLASH_GIF_SPEED;
   const repetition = appearance?.splashGifRepetition ?? DEFAULT_SPLASH_GIF_REPETITION;
-  const playback = { started: false, failed: false };
+  const playback: StartupSplash["playback"] = { started: false, failed: false, diagnostic: null };
   const logo: SplashLogo = { size: logoSize, speed, repetition, background: { color: transparent ? null : color, byteLength: background?.data.byteLength ?? 0, mime: background?.mime ?? null }, dedicated: dedicated ? { byteLength: dedicated.data.byteLength, mime: dedicated.mime, animated: gifRequested } : null, fallback: icon.resize({ width: logoSize, height: logoSize, quality: "best" }).toDataURL(), animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null };
 
   ipcMain.handle(SPLASH_IPC.logo, (event, ...args: unknown[]) => {
@@ -177,10 +178,13 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   ipcMain.on(SPLASH_IPC.ready, ready);
 
   function observePlayback(event: IpcMainEvent, ...args: unknown[]) {
-    if (!trustedSender(window, url, event) || args.length !== 1 || readiness.presentation !== SPLASH_PRESENTATION.animated) return;
+    if (!trustedSender(window, url, event) || args.length !== 2 || readiness.presentation !== SPLASH_PRESENTATION.animated) return;
 
     if (args[0] === SPLASH_PLAYBACK.started) playback.started = true;
-    if (args[0] === SPLASH_PLAYBACK.failed) playback.failed = true;
+    if (args[0] === SPLASH_PLAYBACK.failed) {
+      playback.failed = true;
+      if (typeof args[1] === "string") playback.diagnostic = args[1].slice(0, DIAGNOSTIC_LIMIT);
+    }
   }
 
   ipcMain.on(SPLASH_IPC.playback, observePlayback);
