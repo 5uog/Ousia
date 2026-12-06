@@ -3109,8 +3109,8 @@ test(messages.logText("test.settings.restore-navigation"), async () => {
     const preferences = createDesktopSettings(settings);
     await preferences.update({ key: "startupPage", expectedRevision: INITIAL_SETTING_REVISION, value: "jobs" });
     await preferences.update({ key: "restorePage", expectedRevision: INITIAL_SETTING_REVISION, value: true });
-    for (const page of ["jobs", "logs", "settings"]) {
-      const state = { page, category: "theme" };
+    for (const page of /** @type {const} */ (["jobs", "logs", "settings"])) {
+      const state = /** @type {const} */ ({ page, category: "theme" });
       settings.writeTyped(NAVIGATION_STATE_STORAGE, state);
       const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences, undefined, undefined, undefined, settings.readTyped(NAVIGATION_STATE_STORAGE));
       assert.equal(application.snapshot().page, page);
