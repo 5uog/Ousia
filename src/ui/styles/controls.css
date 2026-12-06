@@ -927,6 +927,66 @@ select:disabled {
   backdrop-filter: var(--chrome-blur);
 }
 
+.release-notes-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 2 * var(--panel-padding));
+  max-height: calc(100% - 2 * var(--panel-padding));
+  overflow: hidden;
+}
+
+.release-notes-dialog > .settings-section-title {
+  flex-shrink: 0;
+  font-size: var(--section-heading-size);
+  font-weight: var(--heading-weight);
+  overflow-wrap: anywhere;
+}
+
+.release-notes-document {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.release-notes-document > * {
+  margin-block: 0;
+}
+
+.release-notes-document > * + * {
+  margin-block-start: var(--field-label-gap);
+}
+
+.release-notes-document > * + :is(h1, h2, h3, h4, h5, h6) {
+  margin-block-start: var(--settings-title-spacing);
+}
+
+.release-notes-document h2 {
+  font-size: var(--section-heading-size);
+  letter-spacing: normal;
+}
+
+.release-notes-document :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.release-notes-document li + li {
+  margin-block-start: var(--field-label-gap);
+}
+
+.release-notes-document pre {
+  overflow-x: auto;
+}
+
+.release-notes-document img {
+  max-width: 100%;
+}
+
+.release-notes-actions {
+  flex-shrink: 0;
+  margin-top: var(--settings-field-row-gap);
+}
+
 .settings-paired-actions,
 .confirmation-actions {
   display: grid;

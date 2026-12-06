@@ -71,6 +71,7 @@
   },
   "dependencies": {
     "@duckdb/node-api": "1.4.4-r.1",
+    "micromark": "4.0.2",
     "react": "19.2.7",
     "react-dom": "19.2.7"
   },

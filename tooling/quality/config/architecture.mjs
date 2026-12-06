@@ -40,7 +40,7 @@ export const APPLICATION_EXTERNALS = Object.freeze({
   jobs: ["node:crypto"],
   storage: ["node:sqlite"],
   preload: ["electron"],
-  ui: ["react", "react-dom"],
+  ui: ["react", "react-dom", "micromark"],
   config: [],
   "event-stream": []
 });

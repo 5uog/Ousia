@@ -76,6 +76,15 @@ export function releaseNotesPath(version: string): string {
   return `${RELEASE_SOURCE.notesDirectory}/${RELEASE_TAG_PREFIX}${version}.md`;
 }
 
+export function releaseNotesDocument(source: string): {
+  title: string;
+  body: string
+} {
+  const end = source.indexOf("\n");
+  const heading = end === -1 ? source : source.slice(0, end);
+  return { title: heading.slice(2).trimEnd(), body: end === -1 ? "" : source.slice(end + 1) };
+}
+
 export function releaseTagUrl(version: string): string {
   return `${RELEASE_WEB}/tag/${RELEASE_TAG_PREFIX}${version}`;
 }
