@@ -280,5 +280,6 @@
   "log.splash.gif.repetition.infinite.saved": "スプラッシュ画面のGIFを無限に反復再生する設定を保存しました。",
   "log.splash.gif.repetition.count.applied": "スプラッシュ画面のGIFを{count}回再生する設定で再生を開始しました。",
   "log.splash.gif.repetition.source.applied": "スプラッシュ画面のGIFを原本の反復設定で再生し始めました。",
-  "log.splash.gif.repetition.infinite.applied": "スプラッシュ画面のGIFを無限に反復する設定で再生し始めました。"
+  "log.splash.gif.repetition.infinite.applied": "スプラッシュ画面のGIFを無限に反復する設定で再生し始めました。",
+  "log.splash.size.cancelled": "スプラッシュ画面のサイズ編集を取り消しました。"
 }

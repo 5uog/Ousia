@@ -34,6 +34,8 @@ export function splashFrameDelay(duration: number | null, speed: number): number
   return Math.max(GIF_FRAME_TIMING.minimumTimerMilliseconds, milliseconds / speed);
 }
 
+export const SPLASH_LOGO_VIEWPORT_PERCENT = 100 * SPLASH.logoSize / SPLASH.size;
+export const SPLASH_LOGO_SIZE_PROPERTY = "--splash-logo-size";
 export const DEFAULT_SPLASH_SIZE: WindowSize = Object.freeze({ width: SPLASH.size, height: SPLASH.size });
 
 export function fitSplashSize(size: WindowSize, area: WindowRectangle): WindowSize {

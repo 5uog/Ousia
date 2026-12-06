@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SPLASH_LOGO_VIEWPORT_PERCENT, SPLASH_LOGO_SIZE_PROPERTY } from "../../config/settings/splash";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { createRoot } from "react-dom/client";
 import { ROOT_ID } from "../../config/ui/document";
@@ -25,6 +26,7 @@ if (!root) throw new ApplicationFailure({ id: "error.ui.root" });
 
 const renderer = createRoot(root);
 const splash = window[SPLASH_BRIDGE_KEY];
+document.documentElement.style.setProperty(SPLASH_LOGO_SIZE_PROPERTY, `min(${SPLASH_LOGO_VIEWPORT_PERCENT}vw, ${SPLASH_LOGO_VIEWPORT_PERCENT}vh)`);
 let backgroundFailed = false;
 
 function ready(result: SplashResult) {
@@ -53,7 +55,7 @@ async function renderBackground(background: SplashLogo["background"]) {
 }
 
 function renderStatic(logo: string, size: number, result: SplashResult = SPLASH_PRESENTATION.static) {
-  renderer.render(<img key="static" src={logo} alt="" width={size} height={size} onLoad={(event) => {
+  renderer.render(<img className="splash-logo" key="static" src={logo} alt="" width={size} height={size} onLoad={(event) => {
     void event.currentTarget.decode().then(() => ready(result), () => ready(SPLASH_PRESENTATION.failed));
   }} onError={() => ready(SPLASH_PRESENTATION.failed)} />);
 }
@@ -66,8 +68,7 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
       if (!chunks) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
       if (dedicated.animated) {
         const playback = await prepareSplashGif(chunks, speed, repetition, splash);
-        playback.canvas.style.width = `${size}px`;
-        playback.canvas.style.height = `${size}px`;
+        playback.canvas.className = "splash-logo";
         root?.replaceChildren(playback.canvas);
         ready(SPLASH_PRESENTATION.animated);
         return;
@@ -119,9 +120,7 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
     const { width, height } = cropGeometry(animation.metadata, animation.crop);
     const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
     const stage = document.createElement("div");
-    stage.className = "splash-animation";
-    stage.style.width = `${size}px`;
-    stage.style.height = `${size}px`;
+    stage.className = "splash-animation splash-logo";
     const style = { width: percent(width), height: percent(height), left: percent(ICON_CROP.size / 2 + animation.crop.offsetX), top: percent(ICON_CROP.size / 2 + animation.crop.offsetY), transform: `translate(-50%, -50%) rotate(${animation.crop.rotation}deg)` };
     Object.assign(playback.canvas.style, style);
     stage.append(playback.canvas);

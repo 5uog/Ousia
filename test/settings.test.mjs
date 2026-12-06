@@ -692,6 +692,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
 
     class SplashWindow extends EventEmitter {
       webContents = Object.assign(new EventEmitter(), {
+        send: () => undefined,
         isDestroyed: () => false
       });
       moves = 0;
@@ -702,6 +703,12 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       }
       isDestroyed() {
         return false;
+      }
+      getBounds() {
+        return { x: this.position[0], y: this.position[1], width: this.options.width, height: this.options.height };
+      }
+      setSize(width, height) {
+        this.options = { ...this.options, width, height };
       }
       getPosition() {
         return this.position;
@@ -715,7 +722,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       show() {}
       async loadFile() {
         this.emit("ready-to-show");
-        ipcMain.emit(SPLASH_IPC.ready, {}, await inspectSplash());
+        ipcMain.emit(SPLASH_IPC.ready, {}, await inspectSplash(), false);
       }
     }
 
@@ -747,8 +754,8 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       resize: () => resizedIcon
     };
     const minimumSeconds = DEFAULT_APPEARANCE.splashMinimumSeconds;
-    const centerPrimary = [810, 390];
-    const centerSecondary = [-1000, 350];
+    const centerPrimary = [810, 370];
+    const centerSecondary = [-1000, 330];
 
     await updateDisplay(secondary.id);
     const selected = geometry.initialOptions();

@@ -26,6 +26,11 @@ canvas {
   object-fit: contain;
 }
 
+.splash-logo {
+  width: var(--splash-logo-size);
+  height: var(--splash-logo-size);
+}
+
 .splash-animation {
   position: relative;
   overflow: hidden;

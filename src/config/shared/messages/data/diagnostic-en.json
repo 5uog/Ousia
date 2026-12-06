@@ -280,5 +280,6 @@
   "log.splash.gif.repetition.infinite.saved": "Saved infinite GIF repetition for the splash screen.",
   "log.splash.gif.repetition.count.applied": "Started splash screen GIF playback with a limit of {count} complete passes.",
   "log.splash.gif.repetition.source.applied": "Started splash screen GIF playback using the original repetition setting.",
-  "log.splash.gif.repetition.infinite.applied": "Started splash screen GIF playback with infinite repetition."
+  "log.splash.gif.repetition.infinite.applied": "Started splash screen GIF playback with infinite repetition.",
+  "log.splash.size.cancelled": "Cancelled the splash screen size edit."
 }

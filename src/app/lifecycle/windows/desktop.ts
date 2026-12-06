@@ -312,7 +312,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const titleBar = desktopSettings.snapshot().titleBar.record;
     const titleBarStyle = desktopSettings.get("titleBar");
     const windowTitleBar = createWindowTitleBar(titleBarStyle, process.platform, application.snapshot());
-    if (splash) positionSplash(splash.window, geometryOptions.display.workArea);
+    if (splash) positionSplash(splash.window, geometryOptions.display.workArea, splash.requestedSize);
 
     const window = new BrowserWindow({
       ...WINDOW,
@@ -505,7 +505,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
         await Promise.all([window.loadFile(html), painted, rendererReady.promise]);
         if (!canReveal()) return;
 
-        if (splash && !background && positionAvailable) positionSplash(splash.window, window.getBounds());
+        if (splash && !background && positionAvailable) positionSplash(splash.window, window.getBounds(), splash.requestedSize);
       }
 
       await waitForStartup(window, () => [prepareWindow(), ...(splash ? [splash.shown, splash.minimumElapsed] : [])]);

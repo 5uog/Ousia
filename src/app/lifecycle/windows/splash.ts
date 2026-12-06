@@ -34,6 +34,7 @@ import { deferredSignal, waitForStartup } from "./readiness";
 
 export interface StartupSplash {
   window: BrowserWindow;
+  requestedSize: WindowSize;
   shown: Promise<void>;
   minimumElapsed: Promise<void>;
   presentation: SplashPresentation;
@@ -52,11 +53,13 @@ function splashPosition(area: WindowRectangle, size: WindowSize) {
   return { x: Math.round(bounds.x + (bounds.width - size.width) / 2), y: Math.round(bounds.y + (bounds.height - size.height) / 2) };
 }
 
-export function positionSplash(window: BrowserWindow, area: WindowRectangle) {
+export function positionSplash(window: BrowserWindow, area: WindowRectangle, requestedSize?: WindowSize) {
   if (window.isDestroyed() || !canPositionWindow()) return;
 
   const bounds = window.getBounds();
-  const { x, y } = splashPosition(area, bounds);
+  const size = fitSplashSize(requestedSize ?? bounds, screen.getDisplayMatching(area).workArea);
+  const { x, y } = splashPosition(area, size);
+  if (bounds.width !== size.width || bounds.height !== size.height) window.setSize(size.width, size.height);
   const [currentX, currentY] = window.getPosition();
   if (currentX !== x || currentY !== y) window.setPosition(x, y);
 }
@@ -187,7 +190,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     if (presentation === SPLASH_PRESENTATION.animated) window.webContents.send(SPLASH_IPC.start);
 
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, backgroundMode, backgroundFailure, speed, repetition, playback };
+    return { window, requestedSize, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, backgroundMode, backgroundFailure, speed, repetition, playback };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

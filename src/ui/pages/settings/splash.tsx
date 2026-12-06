@@ -4,6 +4,9 @@
  */
 
 import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode, isSplashGifSpeed, SPLASH_GIF_REPETITION_MODES, SPLASH_GIF_COUNTS, isSplashGifRepetition } from "../../../config/settings/splash";
+import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
+import { reportRendererOperation } from "../../client/transport";
+import { useState } from "react";
 import { isWindowSize } from "../../../config/settings/window-geometry";
 import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
@@ -40,19 +43,7 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
             if (event.key === "Enter") event.currentTarget.blur();
           }} />
         </div>
-        <div className="field">
-          <span className="contextual-help-anchor"><span>{text({ id: "ui.splash.size" })}</span><SettingTiming timing={APPEARANCE_SETTINGS.splashSize.timing} text={text} description={{ id: "ui.splash.size.help" }} /></span>
-          <div className="settings-paired-actions">
-            {(["width", "height"] as const).map((axis) => <input key={`${axis}-${appearance.splashSize[axis]}`} id={axis === "width" ? UI_TARGETS.splashSize : undefined} aria-label={text({ id: `ui.splash.${axis}` })} type="number" min={1} step={1} defaultValue={appearance.splashSize[axis]} disabled={busy || !appearance.showSplash} onBlur={(event) => {
-              const size = { ...appearance.splashSize, [axis]: event.currentTarget.valueAsNumber };
-              event.currentTarget.value = String(appearance.splashSize[axis]);
-              if (isWindowSize(size) && size[axis] !== appearance.splashSize[axis]) change({ ...appearance, splashSize: size });
-            }} onKeyDown={(event) => {
-              if (event.key === "Escape") event.currentTarget.value = String(appearance.splashSize[axis]);
-              if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
-            }} />)}
-          </div>
-        </div>
+        <SplashSizeFields key={`${appearance.splashSize.width}-${appearance.splashSize.height}`} appearance={appearance} text={text} change={change} busy={busy} />
       </div>
     </SettingsSection>
     <SettingsSection category="splash" section="appearance" text={text}>
@@ -116,4 +107,30 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
       </div>
     </SettingsSection>
   </>);
+}
+
+function SplashSizeFields({ appearance, text, change, busy }: Pick<SettingsProps, "appearance" | "text" | "change" | "busy">) {
+  const [width, setWidth] = useState(String(appearance.splashSize.width));
+  const [height, setHeight] = useState(String(appearance.splashSize.height));
+  const size = { width: Number(width), height: Number(height) };
+  const dirty = size.width !== appearance.splashSize.width || size.height !== appearance.splashSize.height;
+
+  return (<form className="field" onSubmit={(event) => {
+    event.preventDefault();
+    if (!busy && dirty && isWindowSize(size)) change({ ...appearance, splashSize: size });
+  }}>
+    <span className="contextual-help-anchor"><span>{text({ id: "ui.splash.size" })}</span><SettingTiming timing={APPEARANCE_SETTINGS.splashSize.timing} text={text} description={{ id: "ui.splash.size.help" }} /></span>
+    <div className="settings-paired-fields">
+      <label className="field"><span>{text({ id: "ui.splash.width" })}</span><input id={UI_TARGETS.splashSize} type="number" min={1} step={1} value={width} disabled={busy || !appearance.showSplash} onChange={(event) => setWidth(event.currentTarget.value)} /></label>
+      <label className="field"><span>{text({ id: "ui.splash.height" })}</span><input type="number" min={1} step={1} value={height} disabled={busy || !appearance.showSplash} onChange={(event) => setHeight(event.currentTarget.value)} /></label>
+    </div>
+    <div className="settings-paired-actions">
+      <button className="quiet-button" type="submit" disabled={busy || !appearance.showSplash || !dirty || !isWindowSize(size)}>{text({ id: "ui.desktop.apply" })}</button>
+      <button className="quiet-button" type="button" disabled={busy || !dirty} onClick={() => {
+        setWidth(String(appearance.splashSize.width));
+        setHeight(String(appearance.splashSize.height));
+        reportRendererOperation(RENDERER_OPERATION.splashSizeCancelled);
+      }}>{text({ id: "ui.cancel" })}</button>
+    </div>
+  </form>);
 }
