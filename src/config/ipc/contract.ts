@@ -72,7 +72,9 @@ export type Input = {
   splashImageUpload: IconUpload;
   splashImageSave: SplashImageChange;
   splashImageRead: SplashImageField;
-  splashImageChunk: ThemeBackgroundRead & { field: SplashImageField };
+  splashImageChunk: ThemeBackgroundRead & {
+    field: SplashImageField
+  };
   themeBackgroundSave: ThemeBackgroundChange;
   themeBackgroundRead: null;
   themeBackgroundUpload: IconUpload;
@@ -167,7 +169,9 @@ export interface DesktopApi {
   uploadSplashImage(value: IconUpload): Promise<Result<boolean>>;
   saveSplashImage(value: SplashImageChange): Promise<Result<Snapshot>>;
   readSplashImage(field: SplashImageField): Promise<Result<ThemeBackgroundAsset | null>>;
-  readSplashImageChunk(value: ThemeBackgroundRead & { field: SplashImageField }): Promise<Result<ArrayBuffer>>;
+  readSplashImageChunk(value: ThemeBackgroundRead & {
+    field: SplashImageField
+  }): Promise<Result<ArrayBuffer>>;
   saveThemeBackground(value: ThemeBackgroundChange): Promise<Result<Snapshot>>;
   readThemeBackground(): Promise<Result<ThemeBackgroundAsset | null>>;
   uploadThemeBackground(value: IconUpload): Promise<Result<boolean>>;
@@ -200,8 +204,16 @@ export type SplashLogo = Readonly<{
   size: number;
   speed: number;
   repetition: SplashGifRepetition;
-  background: Readonly<{ color: string | null; byteLength: number; mime: string | null }>;
-  dedicated: Readonly<{ byteLength: number; mime: string; animated: boolean }> | null;
+  background: Readonly<{
+    color: string | null;
+    byteLength: number;
+    mime: string | null
+  }>;
+  dedicated: Readonly<{
+    byteLength: number;
+    mime: string;
+    animated: boolean
+  }> | null;
   fallback: string;
   animation: Readonly<{
     byteLength: number;

@@ -15,7 +15,9 @@ const api: SplashApi = {
   onStart: (listener) => {
     const notify = () => listener();
     ipcRenderer.once(SPLASH_IPC.start, notify);
-    return () => { ipcRenderer.removeListener(SPLASH_IPC.start, notify); };
+    return () => {
+      ipcRenderer.removeListener(SPLASH_IPC.start, notify);
+    };
   },
   playback: (result, diagnostic) => ipcRenderer.send(SPLASH_IPC.playback, result, diagnostic)
 };

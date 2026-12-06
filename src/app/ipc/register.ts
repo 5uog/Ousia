@@ -44,7 +44,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   const iconTransfer = createIconTransfer(application.iconPreview);
   const splashImageUpload = createBinaryUpload();
   const backgroundUpload = createBinaryUpload();
-  const splashDownloads = new Map<import("../../config/settings/splash").SplashImageField, { id: string; data: ArrayBuffer }>();
+  const splashDownloads = new Map<import("../../config/settings/splash").SplashImageField, {
+    id: string;
+    data: ArrayBuffer
+  }>();
   let backgroundDownload: {
     id: string;
     data: ArrayBuffer
@@ -223,7 +226,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       splashImage = storage.appearance.commit(bytes);
     } else splashImageUpload.cancel();
 
-    return application.setAppearance({ expectedRevision, value: { ...current.appearance, [field]: splashImage, ...(field === "splashBackgroundImage" && splashImage === null && current.appearance.splashBackgroundMode === "image" ? { splashBackgroundMode: "transparent" as const } : {}) } });
+    return application.setAppearance({
+      expectedRevision,
+      value: { ...current.appearance, [field]: splashImage, ...(field === "splashBackgroundImage" && splashImage === null && current.appearance.splashBackgroundMode === "image" ? { splashBackgroundMode: "transparent" as const } : {}) }
+    });
   });
   bind("splashImageRead", (field) => {
     splashDownloads.delete(field);

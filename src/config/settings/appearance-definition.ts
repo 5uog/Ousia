@@ -68,13 +68,34 @@ export const APPEARANCE_SETTINGS = {
     location: { category: "window", section: "display" },
     timing: "immediate"
   },
-  splashSize: { location: { category: "splash", section: "basic" }, timing: "next-startup" },
-  splashImage: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
-  splashBackgroundMode: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
-  splashBackgroundColor: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
-  splashBackgroundImage: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
-  splashGifSpeed: { location: { category: "splash", section: "gif" }, timing: "next-startup" },
-  splashGifRepetition: { location: { category: "splash", section: "gif" }, timing: "next-startup" },
+  splashSize: {
+    location: { category: "splash", section: "basic" },
+    timing: "next-startup"
+  },
+  splashImage: {
+    location: { category: "splash", section: "appearance" },
+    timing: "next-startup"
+  },
+  splashBackgroundMode: {
+    location: { category: "splash", section: "appearance" },
+    timing: "next-startup"
+  },
+  splashBackgroundColor: {
+    location: { category: "splash", section: "appearance" },
+    timing: "next-startup"
+  },
+  splashBackgroundImage: {
+    location: { category: "splash", section: "appearance" },
+    timing: "next-startup"
+  },
+  splashGifSpeed: {
+    location: { category: "splash", section: "gif" },
+    timing: "next-startup"
+  },
+  splashGifRepetition: {
+    location: { category: "splash", section: "gif" },
+    timing: "next-startup"
+  },
   showSplash: {
     location: { category: "splash", section: "basic" },
     timing: "next-startup"

@@ -513,7 +513,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       if (splash && !splash.window.isDestroyed() && splash.window.isVisible()) {
         const { width, height } = splash.window.getBounds();
-        application.log({ id: "log.splash.size.applied", params: { width, height } });
+        application.log({
+          id: "log.splash.size.applied",
+          params: { width, height }
+        });
         application.log({ id: splash.presentation === SPLASH_PRESENTATION.animated ? "log.splash.animated" : "log.splash.static" });
         if (splash.backgroundFailure !== null) application.log({ id: "log.splash.background.fallback" }, "warning", splash.backgroundFailure || translate(application.snapshot().appearance.language, { id: "error.splash.background.invalid" }));
         else application.log({ id: `log.splash.background.${splash.backgroundMode}.applied` });
@@ -540,8 +543,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!canReveal()) return;
 
       if (splash?.playback.started) {
-        application.log({ id: "log.splash.gif.speed.applied", params: { value: splash.speed } });
-        application.log(typeof splash.repetition === "number" ? { id: "log.splash.gif.repetition.count.applied", params: { count: splash.repetition } } : { id: `log.splash.gif.repetition.${splash.repetition}.applied` });
+        application.log({
+          id: "log.splash.gif.speed.applied",
+          params: { value: splash.speed }
+        });
+        application.log(typeof splash.repetition === "number" ? {
+          id: "log.splash.gif.repetition.count.applied",
+          params: { count: splash.repetition }
+        } : { id: `log.splash.gif.repetition.${splash.repetition}.applied` });
       }
       if (splash?.playback.failed) application.log({ id: "log.splash.gif.fallback" }, "warning", splash.playback.diagnostic ?? undefined);
       if (splash && !splash.window.isDestroyed()) splash.window.destroy();

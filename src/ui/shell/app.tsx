@@ -259,7 +259,11 @@ export function App() {
 
     try {
       const expectedRevision = snapshot.appearanceRevision;
-      const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, desktop.uploadSplashImage, (byteLength) => desktop.saveSplashImage({ field, expectedRevision, data: { byteLength } }));
+      const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, desktop.uploadSplashImage, (byteLength) => desktop.saveSplashImage({
+        field,
+        expectedRevision,
+        data: { byteLength }
+      }));
       if (result.ok) state.accept(result.value);
       return result.ok;
     } catch {

@@ -14,7 +14,10 @@ import { UI_TARGETS } from "../../../config/ui/navigation";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 
-export function SplashImageField({ appearance, text, busy, changeSplashImage, saved, field = "splashImage" }: Pick<SettingsProps, "appearance" | "text" | "busy" | "changeSplashImage"> & { field?: SplashImageKey; saved: BackgroundPreview | null }) {
+export function SplashImageField({ appearance, text, busy, changeSplashImage, saved, field = "splashImage" }: Pick<SettingsProps, "appearance" | "text" | "busy" | "changeSplashImage"> & {
+  field?: SplashImageKey;
+  saved: BackgroundPreview | null
+}) {
   const background = field === "splashBackgroundImage";
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
@@ -23,8 +26,12 @@ export function SplashImageField({ appearance, text, busy, changeSplashImage, sa
   const disabled = busy || loading;
   const preview = draft ?? saved;
 
-  useEffect(() => () => { request.current += 1; }, []);
-  useEffect(() => () => { if (draft) URL.revokeObjectURL(draft.url); }, [draft]);
+  useEffect(() => () => {
+    request.current += 1;
+  }, []);
+  useEffect(() => () => {
+    if (draft) URL.revokeObjectURL(draft.url);
+  }, [draft]);
 
   async function load(file: File) {
     const current = ++request.current;
@@ -70,7 +77,9 @@ export function SplashImageField({ appearance, text, busy, changeSplashImage, sa
     </div>
     {preview && <div className="application-icon-crop-stage theme-background-stage theme-background-picker"><img src={preview.url} alt={text({ id: "ui.theme.background.preview" })} /></div>}
     <div className="settings-paired-actions">
-      <button className="quiet-button" type="button" disabled={disabled || !draft} onClick={() => { if (draft) void apply(draft.data); }}>{text({ id: "ui.desktop.apply" })}</button>
+      <button className="quiet-button" type="button" disabled={disabled || !draft} onClick={() => {
+        if (draft) void apply(draft.data);
+      }}>{text({ id: "ui.desktop.apply" })}</button>
       <button className="quiet-button" type="button" disabled={busy || (!loading && !draft)} onClick={cancel}>{text({ id: "ui.cancel" })}</button>
     </div>
   </div>);

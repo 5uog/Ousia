@@ -53,6 +53,7 @@ export type SplashImageField = (typeof SPLASH_IMAGE_FIELDS)[number];
 export function isSplashImageField(value: unknown): value is SplashImageField {
   return SPLASH_IMAGE_FIELDS.some((field) => field === value);
 }
+
 export const SPLASH_BACKGROUND_MODES = ["transparent", "color", "image"] as const;
 export type SplashBackgroundMode = (typeof SPLASH_BACKGROUND_MODES)[number];
 export const DEFAULT_SPLASH_BACKGROUND_MODE: SplashBackgroundMode = "transparent";
@@ -65,5 +66,7 @@ export function isSplashBackgroundMode(value: unknown): value is SplashBackgroun
 export type SplashImageChange = Readonly<{
   field: SplashImageField;
   expectedRevision: number;
-  data: Readonly<{ byteLength: number }> | null
+  data: Readonly<{
+    byteLength: number
+  }> | null
 }>;
