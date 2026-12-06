@@ -304,5 +304,7 @@
   "error.updates.rateLimited": "Update checks are temporarily restricted after a failed request.",
   "log.updates.interval.startup": "Set update checks to application startup.",
   "log.updates.interval.daily": "Set update checks to a daily interval.",
-  "log.updates.interval.weekly": "Set update checks to a weekly interval."
+  "log.updates.interval.weekly": "Set update checks to a weekly interval.",
+  "log.updates.channel.stable": "Selected the Stable update channel.",
+  "log.updates.channel.rc": "Selected the Release Candidate update channel."
 }

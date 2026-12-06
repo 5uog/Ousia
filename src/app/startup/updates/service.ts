@@ -5,7 +5,7 @@
 
 import { INITIAL_UPDATE_SNAPSHOT } from "../../../config/settings/updates/state";
 import type { UpdateSnapshot } from "../../../config/settings/updates/state";
-import { RELEASE_SOURCE, releaseChannel, selectRelease } from "../../../config/settings/updates/release";
+import { RELEASE_SOURCE, selectRelease } from "../../../config/settings/updates/release";
 import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
 import type { ErrorId, LogId, Message } from "../../../config/shared/messages/types";
 import type { Level } from "../../../config/event-stream/logging";
@@ -35,6 +35,7 @@ export function createUpdateService(dependencies: Dependencies) {
   let retryAt = 0;
   let attemptedAt: number | null = null;
   let announcedVersion: string | null = null;
+  let generation = 0;
   const lifetime = new AbortController();
 
   function change(next: Partial<UpdateSnapshot>) {
@@ -53,20 +54,22 @@ export function createUpdateService(dependencies: Dependencies) {
     clearTimeout(timer);
     attemptedAt = performance.now();
 
+    const requestedGeneration = generation;
+    const requestedChannel = state.preferences.value.channel;
     change({ status: "checking", candidate: null, lastAttempt: Date.now() });
     pending = (async () => {
       try {
         const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(RELEASE_SOURCE.timeoutMs)]);
         const releases = await listReleases(dependencies.request, signal);
-        if (stopped) return;
+        if (stopped || requestedGeneration !== generation) return;
 
-        const candidate = selectRelease(releases, dependencies.current, releaseChannel(dependencies.current), dependencies.platform, dependencies.arch);
+        const candidate = selectRelease(releases, dependencies.current, requestedChannel, dependencies.platform, dependencies.arch);
         change({ status: candidate ? "available" : "upToDate", candidate, lastSuccess: Date.now() });
         retryAt = 0;
         if (manual || (candidate && candidate.version !== announcedVersion)) dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
         announcedVersion = candidate?.version ?? null;
       } catch (error) {
-        if (stopped) return;
+        if (stopped || requestedGeneration !== generation) return;
 
         retryAt = Math.max(Date.now() + UPDATE_BACKOFF_MS, error instanceof ReleaseRequestFailure ? error.retryAt ?? 0 : 0);
         change({ status: "failed", candidate: null });
@@ -108,11 +111,17 @@ export function createUpdateService(dependencies: Dependencies) {
     if (stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (expectedRevision !== state.preferences.revision) throw new ApplicationFailure({ id: "error.settings.conflict" });
     const previous = state.preferences.value;
-    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval) return;
+    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval && value.channel === previous.channel) return;
 
     const preferences = dependencies.settings.writeVersioned(UPDATE_PREFERENCES, expectedRevision, value);
-    change({ preferences });
+    if (value.channel !== previous.channel) {
+      generation += 1;
+      attemptedAt = null;
+      announcedVersion = null;
+      change({ preferences, candidate: null, status: "idle" });
+    } else change({ preferences });
     if (value.automaticCheck !== previous.automaticCheck) dependencies.log({ id: value.automaticCheck ? "log.updates.automaticCheck.enabled" : "log.updates.automaticCheck.disabled" });
+    if (value.channel !== previous.channel) dependencies.log({ id: `log.updates.channel.${value.channel}` });
     if (value.interval !== previous.interval) dependencies.log({ id: `log.updates.interval.${value.interval}` });
     if (value.automaticCheck && !previous.automaticCheck) attemptedAt = null;
     schedule();

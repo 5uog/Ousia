@@ -6,7 +6,8 @@
 import { desktop, reportClientFailure } from "../../../client/state/transport";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
-import { UPDATE_INTERVALS, UPDATE_INTERVAL_LABELS, UPDATE_LABELS, UPDATE_PREFERENCES, updateTarget } from "../../../../config/settings/updates/preferences";
+import { UPDATE_CHANNELS } from "../../../../config/settings/updates/release";
+import { UPDATE_CHANNEL_LABELS, UPDATE_INTERVALS, UPDATE_INTERVAL_LABELS, UPDATE_LABELS, UPDATE_PREFERENCES, updateTarget } from "../../../../config/settings/updates/preferences";
 import type { UpdatePreferences } from "../../../../config/settings/updates/preferences";
 import { SettingTiming } from "../../../components/settings/setting-timing";
 import { ContextualHelp } from "../../../components/overlays/contextual-help";
@@ -36,6 +37,15 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
           if (interval) change({ ...preferences.value, interval });
         }}>
           {UPDATE_INTERVALS.map((value) => <option key={value} value={value}>{text({ id: UPDATE_INTERVAL_LABELS[value] })}</option>)}
+        </select>
+      </div>
+      <div className="field">
+        <span className="contextual-help-anchor"><label htmlFor={updateTarget("channel")}>{text({ id: UPDATE_LABELS.channel })}</label><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: "ui.updates.channel.help" }} /></span>
+        <select id={updateTarget("channel")} value={preferences.value.channel} disabled={busy} onChange={(event) => {
+          const channel = UPDATE_CHANNELS.find((value) => value === event.target.value);
+          if (channel) change({ ...preferences.value, channel });
+        }}>
+          {UPDATE_CHANNELS.map((value) => <option key={value} value={value}>{text({ id: UPDATE_CHANNEL_LABELS[value] })}</option>)}
         </select>
       </div>
       {updates.candidate && <div className="field">

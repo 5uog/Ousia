@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { UPDATE_CHANNELS } from "./release";
+import type { UpdateChannel } from "./release";
 import { SETTING_KEYS } from "../../storage/paths";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import type { SettingDefinition } from "../definition";
@@ -15,12 +17,12 @@ const WEEK_DAYS = 7;
 export const UPDATE_INTERVAL_MS = { startup: null, daily: DAY_MS, weekly: WEEK_DAYS * DAY_MS } as const satisfies Record<UpdateInterval, number | null>;
 export const UPDATE_BACKOFF_MS = HOUR_MS;
 export const UPDATE_INTERVAL_LABELS = { startup: "ui.updates.interval.startup", daily: "ui.updates.interval.daily", weekly: "ui.updates.interval.weekly" } as const;
-export type UpdatePreferences = Readonly<{ automaticCheck: boolean; interval: UpdateInterval }>;
+export type UpdatePreferences = Readonly<{ automaticCheck: boolean; interval: UpdateInterval; channel: UpdateChannel }>;
 export type UpdatePreferenceChange = Readonly<{ expectedRevision: number; value: UpdatePreferences }>;
-export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily" });
+export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: "rc" });
 
 export function isUpdatePreferences(value: unknown): value is UpdatePreferences {
-  return exactRecord(value, ["automaticCheck", "interval"]) && typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval);
+  return exactRecord(value, ["automaticCheck", "interval", "channel"]) && typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel);
 }
 
 export function isUpdatePreferenceChange(value: unknown): value is UpdatePreferenceChange {
@@ -41,5 +43,6 @@ export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.f
   migrate: () => ({ ok: false as const })
 });
 
-export const UPDATE_LABELS = { automaticCheck: "ui.updates.automaticCheck", interval: "ui.updates.interval" } as const;
+export const UPDATE_LABELS = { automaticCheck: "ui.updates.automaticCheck", interval: "ui.updates.interval", channel: "ui.updates.channel" } as const;
+export const UPDATE_CHANNEL_LABELS = { stable: "ui.updates.channel.stable", rc: "ui.updates.channel.rc" } as const;
 export const updateTarget = (key: keyof UpdatePreferences) => `update-${key}`;

@@ -481,5 +481,9 @@
   "ui.updates.interval.startup": "起動時",
   "ui.updates.interval.daily": "毎日",
   "ui.updates.interval.weekly": "毎週",
-  "ui.updates.interval.help": "起動時に確認し、指定した場合はアプリケーション稼働中も定期的に確認します。"
+  "ui.updates.interval.help": "起動時に確認し、指定した場合はアプリケーション稼働中も定期的に確認します。",
+  "ui.updates.channel": "更新チャンネル",
+  "ui.updates.channel.stable": "正式版",
+  "ui.updates.channel.rc": "リリース候補版",
+  "ui.updates.channel.help": "正式版は安定版を対象とします。リリース候補版ではRC版も対象となります。現在版以前の版は除外します。"
 }

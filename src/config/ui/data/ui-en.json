@@ -481,5 +481,9 @@
   "ui.updates.interval.startup": "At startup",
   "ui.updates.interval.daily": "Daily",
   "ui.updates.interval.weekly": "Weekly",
-  "ui.updates.interval.help": "Check at startup and, if selected, periodically while the application is running."
+  "ui.updates.interval.help": "Check at startup and, if selected, periodically while the application is running.",
+  "ui.updates.channel": "Update channel",
+  "ui.updates.channel.stable": "Stable",
+  "ui.updates.channel.rc": "Release Candidate",
+  "ui.updates.channel.help": "Stable accepts final releases. Release Candidate also accepts RC versions. Older versions are excluded."
 }
