@@ -3749,7 +3749,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
 });
 
 const { selectRelease, compareProductVersions, RELEASE_WEB } = load(join(root, "src/config/settings/updates/release.js"));
-const { listReleases } = load(join(root, "src/app/startup/updates/github.js"));
+const { listReleases, ReleaseRequestFailure } = /** @type {typeof import("../../../src/app/startup/updates/github.js")} */ (load(join(root, "src/app/startup/updates/github.js")));
 const { downloadAsset } = load(join(root, "src/app/startup/updates/download.js"));
 const { createReleaseNotes } = load(join(root, "src/app/startup/updates/notes.js"));
 const fixtureDigest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
@@ -3792,7 +3792,7 @@ test("update discovery follows pagination and preserves rate-limit deadlines", a
   await assert.rejects(listReleases(async () => new Response(null, {
     status: 429,
     headers: { "retry-after": "3600" }
-  }), new AbortController().signal), (error) => error.retryAt >= Date.now() + 3599000);
+  }), new AbortController().signal), (error) => error instanceof ReleaseRequestFailure && error.retryAt !== null && error.retryAt >= Date.now() + 3599000);
 });
 
 test("update acquisition verifies bytes and removes rejected transfers", async () => {
