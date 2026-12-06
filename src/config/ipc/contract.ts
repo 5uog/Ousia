@@ -212,7 +212,13 @@ export type SplashLogo = Readonly<{
   dedicated: Readonly<{
     byteLength: number;
     mime: string;
-    animated: boolean
+    animated: boolean;
+    frame: number;
+    crop: Readonly<Crop> | null;
+    target: Readonly<{
+      width: number;
+      height: number
+    }>
   }> | null;
   fallback: string;
   animation: Readonly<{

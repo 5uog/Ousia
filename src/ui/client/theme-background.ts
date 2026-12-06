@@ -3,6 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { decodeSplashImage } from "../../config/settings/splash-image";
+import { drawIconCrop } from "./icons/crop";
+import type { ImageDimensions } from "../../config/settings/icon-crop";
+import type { SplashImageSource } from "../../config/settings/splash-image";
 import type { SplashImageField } from "../../config/settings/splash";
 import { useEffect, useState } from "react";
 import { GIF_MIME, PNG_MIME } from "../../config/settings/application-icon";
@@ -17,7 +21,7 @@ import { desktop } from "./transport";
 
 export type BackgroundPreview = Readonly<{
   data: ArrayBuffer;
-  source: BackgroundImageSource;
+  source: BackgroundImageSource | SplashImageSource;
   url: string
 }>;
 export type BackgroundProjection = BackgroundPreview & Readonly<{
@@ -29,7 +33,7 @@ export function reportBackgroundFailure(reason: ImageSourceFailure = "decode_fai
   void desktop.reportClientFailure(id).catch(() => {});
 }
 
-async function backgroundFrameBlob(bitmap: ImageBitmap): Promise<Blob | null> {
+export async function backgroundFrameBlob(bitmap: ImageBitmap): Promise<Blob | null> {
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
@@ -61,7 +65,7 @@ async function backgroundPreviewBlob(source: BackgroundImageSource): Promise<Blo
   }
 }
 
-async function previewFromBlob(data: ArrayBuffer, source: BackgroundImageSource, blob: Blob): Promise<BackgroundPreview> {
+async function previewFromBlob(data: ArrayBuffer, source: BackgroundPreview["source"], blob: Blob): Promise<BackgroundPreview> {
   const url = URL.createObjectURL(blob);
 
   try {
@@ -75,11 +79,27 @@ async function previewFromBlob(data: ArrayBuffer, source: BackgroundImageSource,
   }
 }
 
-export async function createBackgroundPreview(data: ArrayBuffer): Promise<BackgroundPreview | null> {
-  const source = decodeBackgroundAsset(data);
+export async function createBackgroundPreview(data: ArrayBuffer, field?: SplashImageField, target?: ImageDimensions): Promise<BackgroundPreview | null> {
+  const dedicated = field === "splashImage";
+  const source = dedicated ? decodeSplashImage(data) : decodeBackgroundAsset(data);
   if (!source) return null;
 
-  const blob = await backgroundPreviewBlob(source);
+  let blob: Blob | null;
+  if (dedicated && target && "crop" in source && source.crop) {
+    const decoded = await loadImageSource(new File([source.data], source.name ?? "", { type: source.mime }), source.mime === GIF_MIME ? source.frame : 0, true);
+    if (!decoded.ok) return null;
+
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = target.width;
+      canvas.height = target.height;
+      if (!drawIconCrop(canvas, decoded.value.bitmap, source.crop, target)) return null;
+      blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, PNG_MIME));
+    } finally {
+      closeImageSource(decoded.value);
+    }
+  } else blob = await backgroundPreviewBlob(field && source.mime === GIF_MIME ? { ...source, frame: dedicated ? source.frame : 0, animated: false } : source);
+
   return blob ? previewFromBlob(data, source, blob) : null;
 }
 
@@ -91,13 +111,13 @@ export type BackgroundFileResult = Readonly<{
   reason: ImageSourceFailure
 }>;
 
-export async function prepareBackgroundFile(file: File): Promise<BackgroundFileResult> {
+export async function prepareBackgroundFile(file: File, playback = DEFAULT_BACKGROUND_GIF_PLAYBACK): Promise<BackgroundFileResult> {
   const decoded = await loadImageSource(file);
   if (!decoded.ok) return decoded;
 
   try {
     const { bitmap, gif } = decoded.value;
-    const animated = gif !== null && DEFAULT_BACKGROUND_GIF_PLAYBACK && gif.metadata.frameCount > 1;
+    const animated = gif !== null && playback && gif.metadata.frameCount > 1;
     const blob = animated ? new Blob([file], { type: GIF_MIME }) : await backgroundFrameBlob(bitmap);
     if (!blob) return { ok: false, reason: "decode_failed" };
 
@@ -124,7 +144,7 @@ export function sendThemeBackground(expectedRevision: number, edit: ThemeBackgro
   }));
 }
 
-export function useThemeBackground(id: ThemeBackground, field?: SplashImageField): BackgroundProjection | null {
+export function useThemeBackground(id: ThemeBackground, field?: SplashImageField, target?: ImageDimensions): BackgroundProjection | null {
   const [asset, setAsset] = useState<BackgroundProjection | null>(null);
 
   useEffect(() => {
@@ -132,6 +152,10 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
     if (id === null) return;
 
     let active = true;
+    const reportFailure = () => {
+      if (field) void desktop.reportClientFailure(field === "splashImage" ? "error.splash.image.invalid" : "error.splash.background.invalid").catch(() => {});
+      else reportBackgroundFailure();
+    };
     let preview: BackgroundPreview | null = null;
 
     void (field ? desktop.readSplashImage(field) : desktop.readThemeBackground()).then(async (result) => {
@@ -145,23 +169,23 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
 
       const bytes = await new Blob(chunks).arrayBuffer();
       if (!active) return;
-      preview = await createBackgroundPreview(bytes);
+      preview = await createBackgroundPreview(bytes, field, target);
       if (!active) {
         if (preview) URL.revokeObjectURL(preview.url);
         return;
       }
 
       if (preview) setAsset({ ...preview, id });
-      else reportBackgroundFailure();
+      else reportFailure();
     }).catch(() => {
-      if (active) reportBackgroundFailure();
+      if (active) reportFailure();
     });
 
     return () => {
       active = false;
       if (preview) URL.revokeObjectURL(preview.url);
     };
-  }, [id, field]);
+  }, [id, field, target?.width, target?.height]);
 
   return asset?.id === id ? asset : null;
 }

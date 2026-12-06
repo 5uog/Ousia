@@ -218,6 +218,12 @@ type Parameters = {
   "ui.setting.effective": {
     value: string
   };
+  "log.splash.gif.frame.saved": {
+    frame: number
+  };
+  "log.splash.gif.frame.applied": {
+    frame: number
+  };
   "log.splash.size.saved": DimensionParameters;
   "log.splash.size.applied": DimensionParameters;
   "log.splash.background.color.value": {

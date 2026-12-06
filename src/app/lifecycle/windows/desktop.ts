@@ -522,7 +522,13 @@ export async function startDesktop(application: Application, onFailure: (error: 
         else application.log({ id: `log.splash.background.${splash.backgroundMode}.applied` });
         if (splash.dedicatedRequested) {
           if (splash.dedicatedFailure !== null) application.log({ id: "log.splash.image.fallback" }, "warning", splash.dedicatedFailure || translate(application.snapshot().appearance.language, { id: "error.splash.image.invalid" }));
-          else application.log({ id: "log.splash.image.applied" });
+          else {
+            application.log({ id: "log.splash.image.applied" });
+            if (splash.fixedFrame !== null) application.log({
+              id: "log.splash.gif.frame.applied",
+              params: { frame: splash.fixedFrame }
+            });
+          }
         }
         if (!splash.dedicatedRequested && splash.gifRequested && splash.presentation === SPLASH_PRESENTATION.static) {
           application.log({ id: "log.splash.gif.fallback" }, "warning", translate(application.snapshot().appearance.language, { id: "ui.log.detail.splash.fallback" }));

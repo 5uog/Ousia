@@ -8,6 +8,7 @@ import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { ROOT_ID } from "../../config/ui/document";
 import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
 import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contract";
+import { drawIconCrop } from "../client/icons/crop";
 import { prepareSplashGif } from "../client/splash-gif";
 import { openGif, decodeGifFrame } from "../client/icons/gif";
 import { GIF_MIME, PNG_MIME, ICON_CROP } from "../../config/settings/application-icon";
@@ -31,12 +32,12 @@ function ready(result: SplashResult) {
   splash.ready(result, backgroundFailed);
 }
 
-async function stillGif(blob: Blob): Promise<Blob> {
+async function stillGif(blob: Blob, index = 0): Promise<Blob> {
   const gif = await openGif(new File([blob], "", { type: GIF_MIME }));
   if (!gif) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
 
   try {
-    const frame = await decodeGifFrame(gif, 0);
+    const frame = await decodeGifFrame(gif, index);
     if (!frame) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
     try {
       const canvas = document.createElement("canvas");
@@ -89,6 +90,10 @@ function renderStatic(logo: string, size: number, result: SplashResult = SPLASH_
   }, () => ready(SPLASH_PRESENTATION.failed));
 }
 
+function splashRasterSize() {
+  return { width: Math.max(1, Math.round(window.innerWidth * window.devicePixelRatio)), height: Math.max(1, Math.round(window.innerHeight * window.devicePixelRatio)) };
+}
+
 async function renderLogo({ fallback, animation, size, dedicated, speed, repetition }: SplashLogo) {
   if (dedicated) {
     let url: string | undefined;
@@ -96,15 +101,31 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
       const chunks = await readBinaryChunks(dedicated.byteLength, (offset) => splash.read(offset));
       if (!chunks) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
       if (dedicated.animated) {
-        const playback = await prepareSplashGif(chunks, speed, repetition, splash);
-        playback.canvas.className = "splash-dedicated";
+        const playback = await prepareSplashGif(chunks, speed, repetition, splash, dedicated.crop ? { crop: dedicated.crop, target: dedicated.target, output: splashRasterSize() } : undefined);
+        playback.canvas.className = dedicated.crop ? "splash-dedicated splash-dedicated--cropped" : "splash-dedicated";
         root?.replaceChildren(playback.canvas);
         ready(SPLASH_PRESENTATION.animated);
         return;
       }
       let blob = new Blob(chunks, { type: dedicated.mime });
       if (dedicated.mime === GIF_MIME && !dedicated.animated) {
-        blob = await stillGif(blob);
+        blob = await stillGif(blob, dedicated.frame);
+      }
+      if (dedicated.crop) {
+        const bitmap = await createImageBitmap(blob);
+        try {
+          const canvas = document.createElement("canvas");
+          const raster = splashRasterSize();
+          canvas.width = raster.width;
+          canvas.height = raster.height;
+          if (!drawIconCrop(canvas, bitmap, dedicated.crop, dedicated.target)) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+          canvas.className = "splash-dedicated splash-dedicated--cropped";
+          root?.replaceChildren(canvas);
+          ready(SPLASH_PRESENTATION.static);
+          return;
+        } finally {
+          bitmap.close();
+        }
       }
       const source = URL.createObjectURL(blob);
       url = source;

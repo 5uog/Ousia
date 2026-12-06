@@ -270,7 +270,6 @@
   "log.splash.background.color.applied": "Displayed the splash screen with its solid-colour background.",
   "log.splash.background.image.applied": "Displayed the splash screen background image.",
   "log.splash.background.fallback": "Could not display the requested splash screen background.",
-  "log.splash.background.cancelled": "Cancelled the splash background image edit.",
   "error.splash.background.invalid": "The splash screen background image could not be decoded.",
   "log.splash.background.failed": "Could not prepare the splash screen background image.",
   "log.splash.gif.speed.saved": "Saved the splash screen GIF playback speed of {value}×.",
@@ -282,5 +281,8 @@
   "log.splash.gif.repetition.source.applied": "Started splash screen GIF playback using the original repetition setting.",
   "log.splash.gif.repetition.infinite.applied": "Started splash screen GIF playback with infinite repetition.",
   "log.splash.size.cancelled": "Cancelled the splash screen size edit.",
-  "log.splash.background.color.cancelled": "Cancelled the splash screen background colour edit."
+  "log.splash.background.cancelled": "Cancelled the splash background image edit.",
+  "log.splash.background.color.cancelled": "Cancelled the splash screen background colour edit.",
+  "log.splash.gif.frame.saved": "Saved GIF frame {frame} as the fixed splash frame.",
+  "log.splash.gif.frame.applied": "Displayed GIF frame {frame} as the fixed splash frame."
 }

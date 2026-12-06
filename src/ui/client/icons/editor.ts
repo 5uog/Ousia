@@ -4,18 +4,19 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { ICON_CROP, PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/application-icon";
+import { PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/application-icon";
 import type { Crop, IconCommand } from "../../../config/settings/application-icon";
 import { reportIconFailure } from "../transport";
 import { ICON_EDITOR_PREVIEW_SIZE_PROPERTY } from "../../../config/ui/assets";
-import { constrainCrop, INITIAL_CROP } from "../../../config/settings/icon-crop";
+import { constrainCrop, INITIAL_CROP, ICON_CROP_TARGET } from "../../../config/settings/icon-crop";
 import { drawIconCrop } from "./crop";
 import type { IconAsset, RegisteredGif } from "./preview";
 import { closeImageSource, loadImageSource } from "../image-source";
 import { decodeGifFrame } from "./gif";
 import type { GifSource } from "./gif";
 
-type Source = {
+export type EditorSource = {
+  file: File;
   bitmap: ImageBitmap;
   name: string;
   gif: GifSource | null;
@@ -28,14 +29,22 @@ type Drag = {
   y: number
 };
 
-export function useIconEditor(preview: IconAsset | null, change: (command: IconCommand) => Promise<void>, busy: boolean) {
+type EditorOptions = Readonly<{
+  target?: typeof ICON_CROP_TARGET;
+  saveImage?: (source: EditorSource, crop: Crop, isCurrent: () => boolean) => Promise<boolean>;
+  reportFailure?: typeof reportIconFailure
+}>;
+
+export function useIconEditor(preview: IconAsset | null, change: ((command: IconCommand) => Promise<void>) | null, busy: boolean, options: EditorOptions = {}) {
+  const target = options.target ?? ICON_CROP_TARGET;
+  const reportFailure = options.reportFailure ?? reportIconFailure;
   const input = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const editor = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const loading = useRef(0);
   const drag = useRef<Drag | null>(null);
-  const [source, setSource] = useState<Source | null>(null);
+  const [source, setSource] = useState<EditorSource | null>(null);
   const [crop, setCrop] = useState<Crop>(INITIAL_CROP);
   const [decoding, setDecoding] = useState(false);
   const [playSidebar, setPlaySidebar] = useState<boolean>(DEFAULT_SIDEBAR_ANIMATION);
@@ -57,8 +66,8 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   useEffect(() => () => bitmap?.close(), [bitmap]);
   useEffect(() => () => gif?.decoder.close(), [gif]);
   useLayoutEffect(() => {
-    if (canvas.current && !drawIconCrop(canvas.current, source?.bitmap ?? null, crop)) reportIconFailure("error.app.icon.decode_failed");
-  }, [source, crop]);
+    if (canvas.current && !drawIconCrop(canvas.current, source?.bitmap ?? null, crop, target)) reportFailure("error.app.icon.decode_failed");
+  }, [source, crop, target.width, target.height, reportFailure]);
 
   useLayoutEffect(() => {
     const layout = editor.current;
@@ -85,28 +94,28 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
     };
   }, []);
 
-  async function load(file: File, registered?: RegisteredGif) {
+  async function load(file: File, registered?: Pick<RegisteredGif, "frame" | "crop" | "playSidebar">) {
     const sequence = ++loading.current;
     setDecoding(true);
     const frame = registered?.frame ?? 0;
 
     try {
-      const result = await loadImageSource(file, frame);
+      const result = await loadImageSource(file, frame, registered !== undefined);
       if (sequence !== loading.current) {
         if (result.ok) closeImageSource(result.value);
         return;
       }
 
       if (!result.ok) {
-        reportIconFailure(result.reason === "source_too_large" ? "error.app.icon.source_too_large" : "error.app.icon.decode_failed");
+        reportFailure(result.reason === "source_too_large" ? "error.app.icon.source_too_large" : "error.app.icon.decode_failed");
         return;
       }
 
       const { bitmap, gif } = result.value;
       drag.current = null;
-      setSource({ bitmap, name: file.name, gif, frame });
+      setSource({ file, bitmap, name: file.name, gif, frame });
       setPlaySidebar(registered?.playSidebar ?? DEFAULT_SIDEBAR_ANIMATION);
-      setCrop(registered ? constrainCrop(bitmap, registered.crop) : INITIAL_CROP);
+      setCrop(registered ? constrainCrop(bitmap, registered.crop, target) : INITIAL_CROP);
     } finally {
       if (sequence === loading.current) setDecoding(false);
     }
@@ -126,14 +135,14 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
       }
 
       if (!next) {
-        reportIconFailure("error.app.icon.decode_failed");
+        reportFailure("error.app.icon.decode_failed");
         return;
       }
 
       drag.current = null;
       setSource({ ...source, bitmap: next, frame });
     } catch {
-      if (sequence === loading.current) reportIconFailure("error.app.icon.decode_failed");
+      if (sequence === loading.current) reportFailure("error.app.icon.decode_failed");
     } finally {
       if (sequence === loading.current) setDecoding(false);
     }
@@ -141,7 +150,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
 
   function adjust(value: Partial<Crop>) {
     if (!source) return;
-    setCrop((current) => constrainCrop(source.bitmap, { ...current, ...value }));
+    setCrop((current) => constrainCrop(source.bitmap, { ...current, ...value }, target));
   }
 
   function beginDrag(event: PointerEvent<HTMLCanvasElement>) {
@@ -156,11 +165,10 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
     if (disabled || !source || !previous || previous.pointerId !== event.pointerId) return;
 
     const bounds = event.currentTarget.getBoundingClientRect();
-    const factor = ICON_CROP.size / Math.max(1, Math.min(bounds.width, bounds.height));
-    const x = (event.clientX - previous.x) * factor;
-    const y = (event.clientY - previous.y) * factor;
+    const x = (event.clientX - previous.x) * target.width / Math.max(1, bounds.width);
+    const y = (event.clientY - previous.y) * target.height / Math.max(1, bounds.height);
     drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-    setCrop((current) => constrainCrop(source.bitmap, { ...current, offsetX: current.offsetX + x, offsetY: current.offsetY + y }));
+    setCrop((current) => constrainCrop(source.bitmap, { ...current, offsetX: current.offsetX + x, offsetY: current.offsetY + y }, target));
   }
 
   function finish(event: PointerEvent<HTMLCanvasElement>) {
@@ -170,7 +178,7 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
   }
 
   async function apply(command: IconCommand) {
-    await change(command);
+    await change?.(command);
   }
 
   async function save() {
@@ -180,8 +188,13 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
     setDecoding(true);
 
     try {
-      if (!drawIconCrop(canvas.current, source.bitmap, crop)) {
-        reportIconFailure("error.app.icon.decode_failed");
+      if (options.saveImage) {
+        if (await options.saveImage(source, constrainCrop(source.bitmap, crop, target), () => sequence === loading.current) && sequence === loading.current) setSource(null);
+        return;
+      }
+
+      if (!drawIconCrop(canvas.current, source.bitmap, crop, target)) {
+        reportFailure("error.app.icon.decode_failed");
         return;
       }
 
@@ -191,13 +204,21 @@ export function useIconEditor(preview: IconAsset | null, change: (command: IconC
 
       await apply({ action: "save", pngDataUrl, animation });
     } catch {
-      if (sequence === loading.current) reportIconFailure("error.app.icon.decode_failed");
+      if (sequence === loading.current) reportFailure("error.app.icon.decode_failed");
     } finally {
       if (sequence === loading.current) setDecoding(false);
     }
   }
 
+  function reset() {
+    loading.current += 1;
+    drag.current = null;
+    setSource(null);
+    setDecoding(false);
+  }
+
   return {
+    reset,
     input,
     canvas,
     editor,

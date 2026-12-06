@@ -3,22 +3,21 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ICON_CROP } from "../../../config/settings/application-icon";
 import type { Crop } from "../../../config/settings/application-icon";
-import { constrainCrop, cropGeometry } from "../../../config/settings/icon-crop";
+import { constrainCrop, cropGeometry, ICON_CROP_TARGET } from "../../../config/settings/icon-crop";
 
-export function drawIconCrop(canvas: HTMLCanvasElement, bitmap: ImageBitmap | null, crop: Crop): boolean {
+export function drawIconCrop(canvas: HTMLCanvasElement, bitmap: ImageBitmap | null, crop: Readonly<Crop>, target = ICON_CROP_TARGET): boolean {
   const context = canvas.getContext("2d", { alpha: true });
   if (!context) return false;
 
-  const size = ICON_CROP.size;
-  context.clearRect(0, 0, size, size);
+  context.clearRect(0, 0, canvas.width, canvas.height);
   if (!bitmap) return true;
 
-  const { angle, width, height } = cropGeometry(bitmap, crop);
-  const { offsetX, offsetY } = constrainCrop(bitmap, crop);
+  const { angle, width, height } = cropGeometry(bitmap, crop, target);
+  const { offsetX, offsetY } = constrainCrop(bitmap, crop, target);
   context.save();
-  context.translate(size / 2 + offsetX, size / 2 + offsetY);
+  context.scale(canvas.width / target.width, canvas.height / target.height);
+  context.translate(target.width / 2 + offsetX, target.height / 2 + offsetY);
   context.rotate(angle);
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = "high";

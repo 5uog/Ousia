@@ -7,26 +7,29 @@ import { ICON_CROP } from "./application-icon";
 import type { Crop } from "./application-icon";
 import { exactRecord } from "../shared/validation";
 
-type ImageDimensions = Readonly<{
+export type ImageDimensions = Readonly<{
   width: number;
   height: number
 }>;
 
 export const INITIAL_CROP: Readonly<Crop> = Object.freeze({ zoom: ICON_CROP.zoomMin, rotation: 0, offsetX: 0, offsetY: 0 });
 
-export function cropGeometry(bitmap: ImageDimensions, crop: Readonly<Crop>) {
+export const ICON_CROP_TARGET: ImageDimensions = Object.freeze({ width: ICON_CROP.size, height: ICON_CROP.size });
+
+export function cropGeometry(bitmap: ImageDimensions, crop: Readonly<Crop>, target: ImageDimensions = ICON_CROP_TARGET) {
   const angle = crop.rotation * Math.PI / 180;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
-  const extent = ICON_CROP.size * (Math.abs(cos) + Math.abs(sin));
-  const scale = Math.max(extent / bitmap.width, extent / bitmap.height) * crop.zoom;
-  return { angle, cos, sin, extent, width: bitmap.width * scale, height: bitmap.height * scale };
+  const extent = target.width * Math.abs(cos) + target.height * Math.abs(sin);
+  const extentY = target.width * Math.abs(sin) + target.height * Math.abs(cos);
+  const scale = Math.max(extent / bitmap.width, extentY / bitmap.height) * crop.zoom;
+  return { angle, cos, sin, extent, extentY, width: bitmap.width * scale, height: bitmap.height * scale };
 }
 
-export function constrainCrop(bitmap: ImageDimensions, crop: Readonly<Crop>): Crop {
-  const { cos, sin, extent, width, height } = cropGeometry(bitmap, crop);
+export function constrainCrop(bitmap: ImageDimensions, crop: Readonly<Crop>, target: ImageDimensions = ICON_CROP_TARGET): Crop {
+  const { cos, sin, extent, extentY, width, height } = cropGeometry(bitmap, crop, target);
   const limitX = Math.max(0, (width - extent) / 2);
-  const limitY = Math.max(0, (height - extent) / 2);
+  const limitY = Math.max(0, (height - extentY) / 2);
   const localX = cos * crop.offsetX + sin * crop.offsetY;
   const localY = -sin * crop.offsetX + cos * crop.offsetY;
   const x = Math.max(-limitX, Math.min(limitX, localX));

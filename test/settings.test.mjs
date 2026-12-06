@@ -1491,6 +1491,56 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.ok(isThemeTransfer(portable));
     assert.deepEqual(Uint8Array.from(Buffer.from(themeTransferImage(portable), "base64")).buffer, asset);
 
+    const { encodeSplashImage, decodeSplashImage } = load(join(root, "src/config/settings/splash-image.js"));
+    const { INITIAL_CROP } = load(join(root, "src/config/settings/icon-crop.js"));
+    const original = backgroundGifBytes();
+    const still = encodeBackgroundGif(original, 1, false);
+    const splashAsset = encodeSplashImage(still, {
+      name: "fixture.gif",
+      crop: { ...INITIAL_CROP, zoom: 2, rotation: 30 }
+    });
+    assert.ok(splashAsset);
+    assert.equal(decodeBackgroundAsset(splashAsset), null);
+    assert.deepEqual(decodeSplashImage(splashAsset), {
+      ...decodeBackgroundAsset(still),
+      name: "fixture.gif",
+      crop: { ...INITIAL_CROP, zoom: 2, rotation: 30 }
+    });
+    assert.deepEqual(decodeSplashImage(still), { ...decodeBackgroundAsset(still), name: null, crop: null });
+    assert.equal(decodeSplashImage(splashAsset.slice(0, 12)), null);
+    assert.equal(encodeSplashImage(still, {
+      name: "fixture.gif",
+      crop: { ...INITIAL_CROP, zoom: Infinity }
+    }), null);
+
+    async function uploadSplash(data, field) {
+      const expectedRevision = application.snapshot().appearanceRevision;
+      assert.equal((await invoke("splashImageUpload", { action: "begin", byteLength: data.byteLength })).ok, true);
+      for (let offset = 0; offset < data.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
+        assert.equal((await invoke("splashImageUpload", { action: "append", offset, data: data.slice(offset, offset + GIF_TRANSFER_CHUNK_BYTES) })).ok, true);
+      }
+      return invoke("splashImageSave", {
+        field,
+        expectedRevision,
+        data: { byteLength: data.byteLength }
+      });
+    }
+
+    const dedicated = await uploadSplash(splashAsset, "splashImage");
+    assert.equal(dedicated.ok, true);
+    const dedicatedId = dedicated.value.appearance.splashImage;
+    assert.ok(dedicatedId);
+    backgroundStorage.appearance.save(dedicated.value.appearance);
+    assert.deepEqual(backgroundStorage.appearance.read(dedicatedId), splashAsset);
+    assertFixedLog(dedicated.value.logs.at(-2).message, "log.splash.image.saved");
+    assert.equal(dedicated.value.logs.at(-1).message.id, "log.splash.gif.frame.saved");
+    assert.deepEqual(dedicated.value.logs.at(-1).message.params, { frame: 2 });
+    assertNaturalLog(dedicated.value.logs.at(-1).message);
+    assert.throws(() => backgroundStorage.appearance.save({ ...dedicated.value.appearance, backgroundImage: dedicatedId }));
+
+    const beforeRejected = application.snapshot().appearance;
+    assert.equal((await uploadSplash(splashAsset, "splashBackgroundImage")).ok, false);
+    assert.deepEqual(application.snapshot().appearance, beforeRejected);
     const storageResult = await invoke("storageRoot", null);
     assert.equal(storageResult.ok, false);
     const storageFailure = application.snapshot().logs.at(-1);
@@ -3197,7 +3247,7 @@ test(messages.logText("test.settings.native-fade"), async () => {
 
 
 test(messages.logText("test.settings.splash-contract"), () => {
-  const { fitSplashSize, splashLogoSize, splashFrameDelay, splashGifPasses } = load(join(root, "src/config/settings/splash.js"));
+  const { fitSplashSize, splashLogoSize, splashCropTarget, splashFrameDelay, splashGifPasses } = load(join(root, "src/config/settings/splash.js"));
   const { isAppearance } = load(join(root, "src/config/settings/appearance.js"));
   const { appearanceMessages } = load(join(root, "src/config/settings/appearance-log.js"));
   const { splashSize, splashImage, splashBackgroundMode, splashBackgroundColor, splashBackgroundImage, splashGifSpeed, splashGifRepetition, ...legacy } = DEFAULT_APPEARANCE;
@@ -3206,6 +3256,20 @@ test(messages.logText("test.settings.splash-contract"), () => {
   assert.deepEqual(fitSplashSize({ width: 4000, height: 2000 }, { x: -1920, y: 0, width: 1920, height: 1080 }), { width: 1920, height: 960 });
   assert.deepEqual(fitSplashSize({ width: 300, height: 450 }, { x: 0, y: 0, width: 1920, height: 1080 }), { width: 300, height: 450 });
   assert.equal(splashLogoSize({ width: 300, height: 450 }), splashLogoSize({ width: 450, height: 300 }));
+  const { cropGeometry, constrainCrop, INITIAL_CROP } = load(join(root, "src/config/settings/icon-crop.js"));
+  const landscape = splashCropTarget({ width: 640, height: 320 });
+  const portrait = splashCropTarget({ width: 320, height: 640 });
+  assert.deepEqual(landscape, { width: 256, height: 128 });
+  assert.deepEqual(portrait, { width: 128, height: 256 });
+  assert.equal(cropGeometry({ width: 640, height: 320 }, INITIAL_CROP, landscape).width, landscape.width);
+  assert.equal(cropGeometry({ width: 640, height: 320 }, INITIAL_CROP, landscape).height, landscape.height);
+  const rotated = { ...INITIAL_CROP, rotation: 90, offsetX: 1000, offsetY: 1000 };
+  const geometry = cropGeometry({ width: 320, height: 640 }, rotated, landscape);
+  assert.ok(Math.abs(geometry.width - 128) < Number.EPSILON * 1024);
+  assert.ok(Math.abs(geometry.height - 256) < Number.EPSILON * 1024);
+  const constrained = constrainCrop({ width: 320, height: 640 }, rotated, landscape);
+  assert.ok(Math.abs(constrained.offsetX) < Number.EPSILON * 1024);
+  assert.ok(Math.abs(constrained.offsetY) < Number.EPSILON * 1024);
   assert.equal(splashFrameDelay(240000, 2), 120);
   assert.equal(splashFrameDelay(60000, 0.5), 120);
   assert.equal(splashGifPasses("source", 2), 3);

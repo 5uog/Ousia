@@ -6,10 +6,11 @@
 import type { DatabaseSync } from "node:sqlite";
 import { APPEARANCE_STORAGE } from "../../config/settings/appearance-definition";
 import type { Appearance } from "../../config/settings/appearance";
+import { decodeSplashImage } from "../../config/settings/splash-image";
 import { decodeBackgroundAsset } from "../../config/settings/theme-background";
 import type { BackgroundGifSelection } from "../../config/settings/theme-background";
 import { GIF_MIME } from "../../config/settings/application-icon";
-import { THEME_BACKGROUND_FILES, SPLASH_IMAGE_ROLE, SPLASH_BACKGROUND_ROLE } from "../../config/storage/paths";
+import { THEME_BACKGROUND_FILES, SPLASH_IMAGE_FILES, SPLASH_IMAGE_ROLE, SPLASH_BACKGROUND_ROLE } from "../../config/storage/paths";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { transaction } from "../database/transaction";
 import type { Catalog } from "../files/catalog";
@@ -32,19 +33,24 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
     return value === kind || value === gifKind;
   }
 
-  function requireBackground(id: string): void {
-    if (!isBackgroundKind(files.get(id).kind)) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+  function isDedicatedKind(value: string): boolean {
+    return value === SPLASH_IMAGE_FILES.kind || value === SPLASH_IMAGE_FILES.gifKind;
+  }
+
+  function requireBackground(id: string, dedicated = false): void {
+    const file = files.get(id);
+    if (!isBackgroundKind(file.kind) && !(dedicated && isDedicatedKind(file.kind))) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
   }
 
   function scheduleUnused(retained: ReadonlySet<string>) {
-    for (const file of files.list()) if (isBackgroundKind(file.kind) && !retained.has(file.id)) files.scheduleDeletion(file);
+    for (const file of files.list()) if ((isBackgroundKind(file.kind) || isDedicatedKind(file.kind)) && !retained.has(file.id)) files.scheduleDeletion(file);
   }
 
   return {
     save(value: Appearance): void {
       if (!APPEARANCE_STORAGE.validate(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
       const next = references(value);
-      for (const id of next.values()) requireBackground(id);
+      for (const [role, id] of next) requireBackground(id, role === SPLASH_IMAGE_ROLE);
 
       settings.writeWithFiles(key, value, next, () => scheduleUnused(new Set(next.values())));
     },
@@ -52,11 +58,12 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
       transaction(database, () => scheduleUnused(new Set(settings.references(key).values())));
       files.recoverDeletions();
     },
-    commit(data: ArrayBuffer): string {
-      const source = decodeBackgroundAsset(data);
+    commit(data: ArrayBuffer, dedicated = false): string {
+      const source = dedicated ? decodeSplashImage(data) : decodeBackgroundAsset(data);
       if (!source) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
 
-      return files.commit({ kind: source.mime === GIF_MIME ? gifKind : kind, origin, data: new Uint8Array(data) }).id;
+      const owner = dedicated ? SPLASH_IMAGE_FILES : THEME_BACKGROUND_FILES;
+      return files.commit({ kind: source.mime === GIF_MIME ? owner.gifKind : owner.kind, origin, data: new Uint8Array(data) }).id;
     },
     gifSelection(id: string): BackgroundGifSelection | null {
       requireBackground(id);
@@ -68,8 +75,9 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
       return { frame: source.frame, animated: source.animated };
     },
     read(id: string): ArrayBuffer {
-      if (![...settings.references(key).values()].includes(id)) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
-      requireBackground(id);
+      const references = settings.references(key);
+      if (![...references.values()].includes(id)) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+      requireBackground(id, references.get(SPLASH_IMAGE_ROLE) === id);
       return Uint8Array.from(files.read(id)).buffer;
     }
   };

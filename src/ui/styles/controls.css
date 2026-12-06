@@ -651,6 +651,14 @@ select:disabled {
   white-space: nowrap;
 }
 
+.splash-file-picker {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
 .application-icon-file-name {
   display: block;
   min-width: 0;

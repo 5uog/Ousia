@@ -3,6 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+html {
+  --splash-logo-size: 0px;
+}
+
 html,
 body {
   width: 100%;
@@ -46,4 +50,8 @@ canvas {
 .splash-dedicated {
   width: 100vw;
   height: 100vh;
+}
+
+.splash-dedicated--cropped {
+  object-fit: fill;
 }

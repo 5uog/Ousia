@@ -11,6 +11,7 @@ import { themeDefinition } from "../../config/settings/theme-presets";
 import { themeTransferDifferences } from "./theme-transfer-detail";
 import { dialog, ipcMain, nativeImage } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
+import { decodeSplashImage } from "../../config/settings/splash-image";
 import { decodeBackgroundAsset, KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme-background";
 import { GIF_MIME } from "../../config/settings/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
@@ -199,15 +200,15 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
 
-  function validateBackground(data: ArrayBuffer) {
-    const source = decodeBackgroundAsset(data);
+  function validateBackground(data: ArrayBuffer, dedicated = false) {
+    const source = dedicated ? decodeSplashImage(data) : decodeBackgroundAsset(data);
     if (!source) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
     if (source.mime === GIF_MIME) return source;
 
     const dimensions = themeImageDimensions(source.data);
     if (!dimensions) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
 
-    const image = nativeImage.createFromBuffer(Buffer.from(data));
+    const image = nativeImage.createFromBuffer(Buffer.from(source.data));
     const size = image.getSize();
     if (image.isEmpty() || size.width !== dimensions.width || size.height !== dimensions.height) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
 
@@ -220,15 +221,21 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (expectedRevision !== current.appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
 
     let splashImage: string | null = null;
+    let fixedFrame: number | undefined;
     if (data !== null) {
       const bytes = splashImageUpload.resolve(data.byteLength);
-      validateBackground(bytes);
-      splashImage = storage.appearance.commit(bytes);
+      const dedicated = field === "splashImage";
+      const source = validateBackground(bytes, dedicated);
+      splashImage = storage.appearance.commit(bytes, dedicated);
+      if (dedicated && source.mime === GIF_MIME && splashImage !== current.appearance.splashImage) fixedFrame = source.frame + 1;
     } else splashImageUpload.cancel();
 
     return application.setAppearance({
       expectedRevision,
       value: { ...current.appearance, [field]: splashImage, ...(field === "splashBackgroundImage" && splashImage === null && current.appearance.splashBackgroundMode === "image" ? { splashBackgroundMode: "transparent" as const } : {}) }
+    }, fixedFrame === undefined ? undefined : {
+      id: "log.splash.gif.frame.saved",
+      params: { frame: fixedFrame }
     });
   });
   bind("splashImageRead", (field) => {

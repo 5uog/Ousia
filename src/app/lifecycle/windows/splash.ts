@@ -4,6 +4,7 @@
  */
 
 import { DIAGNOSTIC_LIMIT } from "../../../config/event-stream/logging";
+import { decodeSplashImage } from "../../../config/settings/splash-image";
 import { decodeBackgroundAsset } from "../../../config/settings/theme-background";
 import { GIF_MIME } from "../../../config/settings/application-icon";
 import type { Appearance } from "../../../config/settings/appearance";
@@ -19,7 +20,7 @@ import { SPLASH_DURATION } from "../../../config/settings/appearance";
 import { SPLASH_IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "../../../config/ipc/channels";
 import type { SplashLogo, SplashPresentation } from "../../../config/ipc/contract";
 import { GIF_TRANSFER_CHUNK_BYTES } from "../../../config/settings/application-icon";
-import { fitSplashSize, splashLogoSize, DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_GIF_SPEED, DEFAULT_SPLASH_GIF_REPETITION } from "../../../config/settings/splash";
+import { fitSplashSize, splashLogoSize, splashCropTarget, DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_GIF_SPEED, DEFAULT_SPLASH_GIF_REPETITION } from "../../../config/settings/splash";
 import type { SplashBackgroundMode, SplashGifRepetition } from "../../../config/settings/splash";
 import type { WindowSize } from "../../../config/settings/window-geometry";
 import type { WindowRectangle } from "../../../config/settings/window-geometry";
@@ -42,6 +43,7 @@ export interface StartupSplash {
   gifRequested: boolean;
   dedicatedRequested: boolean;
   dedicatedFailure: string | null;
+  fixedFrame: number | null;
   backgroundMode: SplashBackgroundMode;
   backgroundFailure: string | null;
   speed: number;
@@ -113,10 +115,10 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
   const dedicatedRequested = appearance?.splashImage != null;
   let dedicatedFailure: string | null = null;
-  let dedicated: ReturnType<typeof decodeBackgroundAsset> = null;
+  let dedicated: ReturnType<typeof decodeSplashImage> = null;
   if (appearance?.splashImage && readAsset) {
     try {
-      dedicated = decodeBackgroundAsset(readAsset(appearance.splashImage));
+      dedicated = decodeSplashImage(readAsset(appearance.splashImage));
       if (!dedicated) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
     } catch (error) {
       dedicatedFailure = diagnosticOf(error);
@@ -135,7 +137,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     speed,
     repetition,
     background: { color: transparent ? null : color, byteLength: background?.data.byteLength ?? 0, mime: background?.mime ?? null },
-    dedicated: dedicated ? { byteLength: dedicated.data.byteLength, mime: dedicated.mime, animated: gifRequested } : null,
+    dedicated: dedicated ? { byteLength: dedicated.data.byteLength, mime: dedicated.mime, animated: gifRequested, frame: dedicated.mime === GIF_MIME ? dedicated.frame : 0, crop: dedicated.crop, target: splashCropTarget(requestedSize) } : null,
     fallback: icon.resize({ width: logoSize, height: logoSize, quality: "best" }).toDataURL(),
     animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null
   };
@@ -214,7 +216,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     if (presentation === SPLASH_PRESENTATION.animated) window.webContents.send(SPLASH_IPC.start);
 
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, requestedSize, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, backgroundMode, backgroundFailure, speed, repetition, playback };
+    return { window, requestedSize, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, fixedFrame: dedicated?.mime === GIF_MIME && !gifRequested ? dedicated.frame + 1 : null, backgroundMode, backgroundFailure, speed, repetition, playback };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

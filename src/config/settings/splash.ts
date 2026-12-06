@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { ICON_CROP } from "./application-icon";
 import { DEFAULT_ANIMATION_SPEED } from "./presentation";
 import { SPLASH } from "../app/window";
 import type { WindowRectangle, WindowSize } from "./window-geometry";
@@ -45,6 +46,11 @@ export function fitSplashSize(size: WindowSize, area: WindowRectangle): WindowSi
 
 export function splashLogoSize(size: WindowSize): number {
   return Math.max(1, Math.floor(Math.min(size.width, size.height) * SPLASH.logoSize / SPLASH.size));
+}
+
+export function splashCropTarget(size: WindowSize): WindowSize {
+  const scale = ICON_CROP.size / Math.max(size.width, size.height);
+  return { width: Math.max(1, Math.round(size.width * scale)), height: Math.max(1, Math.round(size.height * scale)) };
 }
 
 export const SPLASH_IMAGE_FIELDS = ["splashImage", "splashBackgroundImage"] as const;

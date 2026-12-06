@@ -26,13 +26,13 @@ export function closeImageSource(source: ImageSource) {
   source.gif?.decoder.close();
 }
 
-export async function loadImageSource(file: File, frame = 0): Promise<ImageSourceResult> {
+export async function loadImageSource(file: File, frame = 0, stored = false): Promise<ImageSourceResult> {
   let bitmap: ImageBitmap | null = null;
   let gif: GifSource | null = null;
 
   try {
     const animated = isGif(new Uint8Array(await file.slice(0, GIF_SIGNATURE_LENGTH).arrayBuffer()));
-    if (!animated && file.size > ICON_CROP.maxSourceBytes) return { ok: false, reason: "source_too_large" };
+    if (!stored && !animated && file.size > ICON_CROP.maxSourceBytes) return { ok: false, reason: "source_too_large" };
 
     if (animated) {
       gif = await openGif(file);

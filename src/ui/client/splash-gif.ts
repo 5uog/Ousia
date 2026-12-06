@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { drawIconCrop } from "./icons/crop";
+import type { Crop } from "../../config/settings/application-icon";
+import type { ImageDimensions } from "../../config/settings/icon-crop";
 import { GIF_MIME } from "../../config/settings/application-icon";
 import { GIF_FRAME_TIMING, splashFrameDelay, splashGifPasses } from "../../config/settings/splash";
 import type { SplashGifRepetition } from "../../config/settings/splash";
@@ -11,13 +14,17 @@ import { decodeTimedGifFrame, openGif } from "./icons/gif";
 import type { SplashApi } from "../../config/ipc/contract";
 import { SPLASH_PLAYBACK } from "../../config/ipc/channels";
 
-export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, repetition: SplashGifRepetition, api: SplashApi) {
+export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, repetition: SplashGifRepetition, api: SplashApi, editing?: Readonly<{
+  crop: Readonly<Crop>;
+  target: ImageDimensions;
+  output: ImageDimensions
+}>) {
   const source = await openGif(new File(chunks, "", { type: GIF_MIME }));
   if (!source) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
   const canvas = document.createElement("canvas");
-  canvas.width = source.metadata.width;
-  canvas.height = source.metadata.height;
+  canvas.width = editing?.output.width ?? source.metadata.width;
+  canvas.height = editing?.output.height ?? source.metadata.height;
   const context = canvas.getContext("2d");
   if (!context) {
     source.decoder.close();
@@ -47,8 +54,12 @@ export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, rep
 
     try {
       if (!closed) {
-        context.clearRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(frame.bitmap, 0, 0);
+        if (editing) {
+          if (!drawIconCrop(canvas, frame.bitmap, editing.crop, editing.target)) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+        } else {
+          context.clearRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(frame.bitmap, 0, 0);
+        }
       }
       return splashFrameDelay(frame.duration, speed);
     } finally {
