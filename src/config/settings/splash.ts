@@ -49,6 +49,10 @@ export function splashLogoSize(size: WindowSize): number {
 
 export const SPLASH_IMAGE_FIELDS = ["splashImage", "splashBackgroundImage"] as const;
 export type SplashImageField = (typeof SPLASH_IMAGE_FIELDS)[number];
+
+export function isSplashImageField(value: unknown): value is SplashImageField {
+  return SPLASH_IMAGE_FIELDS.some((field) => field === value);
+}
 export const SPLASH_BACKGROUND_MODES = ["transparent", "color", "image"] as const;
 export type SplashBackgroundMode = (typeof SPLASH_BACKGROUND_MODES)[number];
 export const DEFAULT_SPLASH_BACKGROUND_MODE: SplashBackgroundMode = "transparent";

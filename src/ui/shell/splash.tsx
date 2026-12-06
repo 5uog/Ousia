@@ -33,6 +33,31 @@ function ready(result: SplashResult) {
   splash.ready(result, backgroundFailed);
 }
 
+async function stillGif(blob: Blob): Promise<Blob> {
+  const gif = await openGif(new File([blob], "", { type: GIF_MIME }));
+  if (!gif) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+
+  try {
+    const frame = await decodeGifFrame(gif, 0);
+    if (!frame) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = frame.width;
+      canvas.height = frame.height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+      context.drawImage(frame, 0, 0);
+      const still = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, PNG_MIME));
+      if (!still) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+      return still;
+    } finally {
+      frame.close();
+    }
+  } finally {
+    gif.decoder.close();
+  }
+}
+
 async function renderBackground(background: SplashLogo["background"]) {
   if (background.color) document.body.style.backgroundColor = background.color;
   if (!background.mime) return;
@@ -41,7 +66,8 @@ async function renderBackground(background: SplashLogo["background"]) {
   try {
     const chunks = await readBinaryChunks(background.byteLength, (offset) => splash.readBackground(offset));
     if (!chunks) throw new ApplicationFailure({ id: "error.splash.background.invalid" });
-    url = URL.createObjectURL(new Blob(chunks, { type: background.mime }));
+    const blob = new Blob(chunks, { type: background.mime });
+    url = URL.createObjectURL(background.mime === GIF_MIME ? await stillGif(blob) : blob);
     const image = new Image();
     image.src = url;
     await image.decode();
@@ -75,23 +101,7 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
       }
       let blob = new Blob(chunks, { type: dedicated.mime });
       if (dedicated.mime === GIF_MIME && !dedicated.animated) {
-        const gif = await openGif(new File([blob], "", { type: GIF_MIME }));
-        if (!gif) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
-        try {
-          const frame = await decodeGifFrame(gif, 0);
-          if (!frame) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = frame.width;
-            canvas.height = frame.height;
-            const context = canvas.getContext("2d");
-            if (!context) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
-            context.drawImage(frame, 0, 0);
-            const still = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, PNG_MIME));
-            if (!still) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
-            blob = still;
-          } finally { frame.close(); }
-        } finally { gif.decoder.close(); }
+        blob = await stillGif(blob);
       }
       const source = URL.createObjectURL(blob);
       url = source;

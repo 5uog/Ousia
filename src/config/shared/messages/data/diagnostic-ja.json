@@ -266,7 +266,7 @@
   "log.splash.background.color.value": "スプラッシュ画面の背景色を{value}に設定して保存しました。",
   "log.splash.background.asset.saved": "スプラッシュ画面の背景画像を保存しました。",
   "log.splash.background.image.removed": "スプラッシュ画面の背景画像を削除しました。",
-  "log.splash.background.transparent.applied": "スプラッシュ画面を透明背景で表示しました。",
+  "log.splash.background.transparent.applied": "スプラッシュ画面を透明背景の設定で表示しました。",
   "log.splash.background.color.applied": "スプラッシュ画面を単色背景で表示しました。",
   "log.splash.background.image.applied": "スプラッシュ画面の背景画像を表示しました。",
   "log.splash.background.fallback": "指定されたスプラッシュ画面の背景を表示できませんでした。",
@@ -281,5 +281,6 @@
   "log.splash.gif.repetition.count.applied": "スプラッシュ画面のGIFを{count}回再生する設定で再生を開始しました。",
   "log.splash.gif.repetition.source.applied": "スプラッシュ画面のGIFを原本の反復設定で再生し始めました。",
   "log.splash.gif.repetition.infinite.applied": "スプラッシュ画面のGIFを無限に反復する設定で再生し始めました。",
-  "log.splash.size.cancelled": "スプラッシュ画面のサイズ編集を取り消しました。"
+  "log.splash.size.cancelled": "スプラッシュ画面のサイズ編集を取り消しました。",
+  "log.splash.background.color.cancelled": "スプラッシュ画面の背景色の編集を取り消しました。"
 }

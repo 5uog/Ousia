@@ -8,7 +8,7 @@ import { GIF_MIME } from "../../../config/settings/application-icon";
 import type { Appearance } from "../../../config/settings/appearance";
 import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
 import { BrowserWindow, ipcMain, screen } from "electron";
-import type { IpcMainEvent, NativeImage } from "electron";
+import type { BrowserWindowConstructorOptions, IpcMainEvent, NativeImage } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
@@ -80,16 +80,24 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
       backgroundFailure = diagnosticOf(error);
     }
   }
-  const transparent = backgroundMode === "transparent";
-  const window = new BrowserWindow({
+  let transparent = backgroundMode === "transparent";
+  const options: BrowserWindowConstructorOptions = {
     ...size,
     ...position,
     show: false,
     ...SPLASH_WINDOW,
-    ...(transparent ? {} : { transparent: false, backgroundColor: color }),
     skipTaskbar: process.platform === DESKTOP_PLATFORMS.windows,
     webPreferences: { preload: join(__dirname, APP_FILES.splashPreload), ...WINDOW_SECURITY }
-  });
+  };
+  let window: BrowserWindow;
+  try {
+    window = new BrowserWindow(transparent ? options : { ...options, transparent: false, backgroundColor: color });
+  } catch (error) {
+    if (!transparent) throw error;
+    transparent = false;
+    backgroundFailure = diagnosticOf(error);
+    window = new BrowserWindow({ ...options, transparent: false, backgroundColor: color });
+  }
 
   window.setOpacity(WINDOW_OPACITY.transparent);
   protectWindow(window);

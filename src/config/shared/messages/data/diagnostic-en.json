@@ -266,7 +266,7 @@
   "log.splash.background.color.value": "Saved {value} as the splash screen background colour.",
   "log.splash.background.asset.saved": "Saved the splash screen background image.",
   "log.splash.background.image.removed": "Removed the splash screen background image.",
-  "log.splash.background.transparent.applied": "Displayed the splash screen with its transparent background.",
+  "log.splash.background.transparent.applied": "Displayed the splash screen using the transparent background configuration.",
   "log.splash.background.color.applied": "Displayed the splash screen with its solid-colour background.",
   "log.splash.background.image.applied": "Displayed the splash screen background image.",
   "log.splash.background.fallback": "Could not display the requested splash screen background.",
@@ -281,5 +281,6 @@
   "log.splash.gif.repetition.count.applied": "Started splash screen GIF playback with a limit of {count} complete passes.",
   "log.splash.gif.repetition.source.applied": "Started splash screen GIF playback using the original repetition setting.",
   "log.splash.gif.repetition.infinite.applied": "Started splash screen GIF playback with infinite repetition.",
-  "log.splash.size.cancelled": "Cancelled the splash screen size edit."
+  "log.splash.size.cancelled": "Cancelled the splash screen size edit.",
+  "log.splash.background.color.cancelled": "Cancelled the splash screen background colour edit."
 }

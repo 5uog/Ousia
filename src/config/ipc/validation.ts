@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SPLASH_IMAGE_FIELDS } from "../settings/splash";
+import { isSplashImageField } from "../settings/splash";
 import { CONTRACT_VERSION } from "./channels";
 import { isRendererOperation } from "./renderer-operation";
 import type { Operation, Request } from "./contract";
@@ -53,7 +53,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "themeImport":
     case "themeExport": return isThemeTransferCommand(value.input);
     case "themePreset": return isThemePresetCommand(value.input);
-    case "splashImageSave": return exactRecord(value.input, ["expectedRevision", "data", "field"]) && SPLASH_IMAGE_FIELDS.some((field) => field === value.input.field) && isNonnegativeInteger(value.input.expectedRevision) && (value.input.data === null || (exactRecord(value.input.data, ["byteLength"]) && isNonnegativeInteger(value.input.data.byteLength) && value.input.data.byteLength > 0));
+    case "splashImageSave": return exactRecord(value.input, ["expectedRevision", "data", "field"]) && isSplashImageField(value.input.field) && isNonnegativeInteger(value.input.expectedRevision) && (value.input.data === null || (exactRecord(value.input.data, ["byteLength"]) && isNonnegativeInteger(value.input.data.byteLength) && value.input.data.byteLength > 0));
     case "themeBackgroundSave": return isThemeBackgroundChange(value.input);
     case "fontDiscoveryFailed": return FONT_DISCOVERY_ERRORS.some((error) => error === value.input);
     case "interfaceApplied": return isInterfaceObservation(value.input);
