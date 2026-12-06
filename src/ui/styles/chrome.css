@@ -53,7 +53,7 @@
   --sidebar-minimum-width: calc(2 * var(--sidebar-inline-padding) + var(--sidebar-icon-rail) + var(--nav-link-gap) + var(--control-height) + var(--sidebar-label-minimum) + var(--chrome-divider-width));
   --sidebar-expanded-width: clamp(var(--sidebar-minimum-width), var(--sidebar-width), max(var(--sidebar-minimum-width), var(--sidebar-compact-width)));
   --sidebar-compact-width: 40vw;
-  --sidebar-icon-width: calc(2 * var(--sidebar-inline-padding) + var(--sidebar-icon-rail) + var(--chrome-divider-width));
+  --sidebar-icon-width: calc(2 * var(--sidebar-inline-padding) + var(--sidebar-icon-rail) + 2 * var(--nav-link-border-width) + var(--chrome-divider-width));
   --sidebar-icon-rail: max(var(--nav-logo-size), var(--nav-link-icon-column), var(--control-height));
   --sidebar-content-width: calc(var(--sidebar-expanded-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
   --sidebar-label-width: max(0px, calc(var(--sidebar-content-width) - var(--sidebar-icon-rail) - var(--nav-link-gap) - 2 * var(--nav-link-border-width) - var(--scrollbar-size)));
@@ -495,6 +495,8 @@ h3 {
 
 .sidebar-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
   gap: var(--nav-section-gap);
@@ -507,6 +509,7 @@ h3 {
 }
 
 .nav-logo {
+  min-width: 0;
   min-height: var(--nav-logo-size);
   display: grid;
   grid-template-columns: var(--sidebar-icon-rail) minmax(0, 1fr);
@@ -543,6 +546,8 @@ h3 {
 }
 
 .nav-list {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   align-content: start;
   min-height: 0;
   overflow: hidden auto;
@@ -555,6 +560,8 @@ h3 {
 }
 
 .nav-items {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--nav-item-gap);
 }
 
@@ -944,16 +951,17 @@ input[inputmode="decimal"],
 .sidebar .nav-link,
 .sidebar .nav-link-action {
   position: relative;
+  min-width: 0;
   overflow: hidden;
-  grid-template-columns: var(--sidebar-icon-rail) var(--sidebar-label-width);
+  grid-template-columns: min(var(--sidebar-icon-rail), 100%) var(--sidebar-label-width);
 }
 
 .sidebar .nav-link[data-tab="logs"]:has(.nav-log-badge) {
-  grid-template-columns: var(--sidebar-icon-rail) max(0px, calc(var(--sidebar-label-width) - var(--nav-badge-size) - var(--nav-badge-inset) - var(--nav-link-gap)));
+  grid-template-columns: min(var(--sidebar-icon-rail), 100%) max(0px, calc(var(--sidebar-label-width) - var(--nav-badge-size) - var(--nav-badge-inset) - var(--nav-link-gap)));
 }
 
 .sidebar .nav-link-action {
-  grid-template-columns: var(--sidebar-icon-rail) max(0px, calc(var(--sidebar-label-width) - var(--control-height)));
+  grid-template-columns: min(var(--sidebar-icon-rail), 100%) max(0px, calc(var(--sidebar-label-width) - var(--control-height)));
 }
 
 .sidebar .nav-link-split {
@@ -1056,45 +1064,71 @@ input[inputmode="decimal"],
   grid-row: 1;
 }
 
-.app-shell[data-sidebar-auto="true"] .sidebar .nav-logo,
+.app-shell[data-sidebar-placement="right"] .sidebar .nav-logo {
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-icon-rail);
+}
+
+.app-shell[data-sidebar-placement="right"] .sidebar .nav-logo-image {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.app-shell[data-sidebar-placement="right"] .sidebar .global-search {
+  grid-column: 1;
+}
+
 :root[data-sidebar-collapsed="true"] .sidebar .nav-logo {
+  grid-template-columns: minmax(0, var(--sidebar-icon-rail));
+  column-gap: 0;
+}
+
+:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .nav-logo {
+  grid-template-columns: minmax(0, var(--sidebar-icon-rail));
+  justify-content: end;
+}
+
+:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .nav-logo-image {
+  grid-column: 1;
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .global-search {
+  display: none;
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] {
   grid-template-rows: var(--nav-logo-size) var(--control-height);
 }
 
-.app-shell[data-sidebar-auto="true"] .sidebar .global-search,
-:root[data-sidebar-collapsed="true"] .sidebar .global-search {
+:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search {
+  display: block;
   grid-column: 1 / -1;
   grid-row: 2;
 }
 
-:root[data-sidebar-collapsed="true"] .sidebar .global-search:not(:focus-within) {
-  max-width: var(--sidebar-icon-rail);
-  justify-self: start;
+:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search:not(:focus-within) .global-search-box {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  justify-items: center;
 }
 
-:root[data-sidebar-collapsed="true"] .sidebar .global-search:focus-within {
+:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search:not(:focus-within) .global-search-box input {
+  grid-area: 1 / 1;
+  opacity: 0;
+  z-index: 1;
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search:not(:focus-within) .global-search-icon {
+  grid-area: 1 / 1;
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search:focus-within {
   width: var(--sidebar-expanded-width);
   z-index: var(--settings-menu-layer);
 }
 
-:root[data-sidebar-collapsed="true"] .sidebar .global-search:not(:focus-within) .global-search-box input::placeholder {
-  color: transparent;
-}
-
-.app-shell[data-sidebar-placement="right"] .sidebar :is(.nav-logo, .nav-link, .nav-link-action) {
-  direction: rtl;
-}
-
-.app-shell[data-sidebar-placement="right"] .sidebar :is(.nav-name, .global-search, .settings-overflow) {
-  direction: ltr;
-}
-
-.app-shell[data-sidebar-placement="right"] .sidebar .nav-name {
-  text-align: right;
-}
-
-:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .global-search:focus-within {
-  justify-self: start;
+:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .nav-logo[data-search-recovery="true"] .global-search:focus-within {
+  justify-self: end;
 }
 
 @media (prefers-reduced-motion: reduce) {

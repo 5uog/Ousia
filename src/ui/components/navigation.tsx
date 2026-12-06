@@ -93,7 +93,7 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
   return (<aside id="sidebar" className="sidebar">
     <nav className="sidebar-container" aria-label={text({ id: "ui.workspace" })}>
       <div className="sidebar-main">
-        <div className="nav-logo">
+        <div className="nav-logo" data-search-recovery={preferences.mode === "icons" && preferences.hidden.some((id) => !preferences.favorites.includes(id))}>
           {animation?.playSidebar ? (<AnimatedLogo key={animation.url} animation={animation} fallback={logo} />) : (<img className="nav-logo-image" src={logo} alt="" aria-hidden="true" />)}
           <GlobalSearch product={product} text={text} navigate={navigate} />
         </div>
