@@ -32,7 +32,7 @@ function CategoryContent(props: SettingsProps) {
 
 export function Settings(props: SettingsProps) {
   return (<section id={UI_TARGETS.settings} tabIndex={-1} className="tab-panel application-panel" data-panel="settings">
-    <div id={settingsCategoryTarget(props.category)} tabIndex={-1} className="settings-form">
+    <div key={props.category} id={settingsCategoryTarget(props.category)} tabIndex={-1} className="settings-form">
       <CategoryContent {...props} />
     </div>
   </section>);
