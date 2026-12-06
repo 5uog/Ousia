@@ -115,7 +115,7 @@
   "test.settings.sidebar-mode": ["Contracted presentation defers width application."],
   "test.settings.sidebar-collapse": ["Responsive observations preserve the manual presentation."],
   "test.settings.sidebar-order": ["Navigation permutations reconcile obsolete and missing identifiers."],
-  "test.settings.sidebar-hidden": ["Concealment retains navigation state and search recovery."],
+  "test.settings.sidebar-hidden": ["Concealment preserves the settings entry, navigation state and search recovery."],
   "test.settings.sidebar-favorites": ["Favorite references retain valid destinations and reject duplicates."],
   "test.settings.interface-density": ["Density profiles are validated and preserved independently."],
   "test.build-info.ci-number": ["Build metadata and distribution configuration do not depend on a CI build number."],

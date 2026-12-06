@@ -5,7 +5,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { PAGES } from "../../../config/ui/navigation-pages";
-import { FAVORITE_DESTINATIONS, isFavoriteId, moveSidebarItem, sameSidebarItems } from "../../../config/settings/sidebar";
+import { FAVORITE_DESTINATIONS, isFavoriteId, isHideablePage, moveSidebarItem, sameSidebarItems } from "../../../config/settings/sidebar";
 import type { SidebarField, SidebarValues } from "../../../config/settings/sidebar";
 import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth, SIDEBAR_PLACEMENTS, isSidebarPlacement, SIDEBAR_MODES, isSidebarMode } from "../../../config/settings/sidebar";
 import { sidebarTarget } from "../../../config/ui/sidebar";
@@ -310,16 +310,17 @@ function ReorderList<T extends string>({ items, label, commit, action, target, b
 function OrderField(props: Props) {
   const { appearance, text, busy } = props;
   const { order, hidden } = appearance.sidebar;
+  const firstHideable = order.find(isHideablePage);
   const pageLabel = (page: (typeof order)[number]) => text({ id: PAGES.find(({ id }) => id === page)!.label });
 
   return (<div className="field">
     <FieldLabel field="order" text={text} />
-    <ReorderList items={order} target={sidebarTarget("order")} label={pageLabel} text={text} busy={busy} commit={(value) => changeSidebar(props, "order", value)} action={(page, index) => (<SidebarAction id={index === 0 ? sidebarTarget("hidden") : undefined} className="setting-switch sidebar-row-switch" type="button" role="switch" label={text({
+    <ReorderList items={order} target={sidebarTarget("order")} label={pageLabel} text={text} busy={busy} commit={(value) => changeSidebar(props, "order", value)} action={(page) => isHideablePage(page) ? (<SidebarAction id={page === firstHideable ? sidebarTarget("hidden") : undefined} className="setting-switch sidebar-row-switch" type="button" role="switch" label={text({
       id: "ui.sidebar.hidden.item",
       params: { value: pageLabel(page) }
     })} aria-checked={hidden.includes(page)} disabled={busy} onClick={() => changeSidebar(props, "hidden", hidden.includes(page) ? hidden.filter((item) => item !== page) : [...hidden, page])}>
       <span className="setting-switch-track" aria-hidden="true" />
-    </SidebarAction>)} />
+    </SidebarAction>) : null} />
   </div>);
 }
 

@@ -50,12 +50,16 @@ export function moveSidebarItem<T>(items: readonly T[], item: T, destination: nu
 
 export const EMPTY_HIDDEN_PAGES: readonly Page[] = Object.freeze([]);
 
+export function isHideablePage(value: unknown): value is Page {
+  return isPage(value) && value !== "settings";
+}
+
 export function isHiddenPages(value: unknown): value is readonly Page[] {
-  return Array.isArray(value) && value.every(isPage) && new Set(value).size === value.length;
+  return Array.isArray(value) && value.every(isHideablePage) && new Set(value).size === value.length;
 }
 
 export function visiblePages(values: SidebarValues): readonly Page[] {
-  return values.order.filter((page) => !values.hidden.includes(page));
+  return values.order.filter((page) => !isHideablePage(page) || !values.hidden.includes(page));
 }
 
 export type FavoriteId = Page | `settings:${SettingsCategory}`;
@@ -102,7 +106,7 @@ export function restoreSidebar(value: unknown): SidebarValues | null {
   if (!isRecord(value)) return null;
 
   const restored = { ...DEFAULT_SIDEBAR, ...value, ...(Array.isArray(value.order) ? { order: restorePageOrder(value.order) } : {}), ...(Array.isArray(value.hidden) ? {
-    hidden: [...new Set(value.hidden.filter(isPage))]
+    hidden: [...new Set(value.hidden.filter(isHideablePage))]
   } : {}), ...(Array.isArray(value.favorites) ? {
     favorites: [...new Set(value.favorites.filter(isFavoriteId))]
   } : {}) };

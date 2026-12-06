@@ -3014,17 +3014,30 @@ test(messages.logText("test.settings.sidebar-order"), () => {
 });
 
 test(messages.logText("test.settings.sidebar-hidden"), () => {
-  const { DEFAULT_PAGE_ORDER, visiblePages } = load(join(root, "src/config/settings/sidebar.js"));
+  const { DEFAULT_PAGE_ORDER, visiblePages, isHideablePage } = load(join(root, "src/config/settings/sidebar.js"));
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
-  const saved = changeSidebar(application, { hidden: DEFAULT_PAGE_ORDER });
+  const hideable = DEFAULT_PAGE_ORDER.filter(isHideablePage);
+  const protectedPages = DEFAULT_PAGE_ORDER.filter((page) => !isHideablePage(page));
+  assert.deepEqual(protectedPages, ["settings"]);
+  assert.throws(() => changeSidebar(application, { hidden: DEFAULT_PAGE_ORDER }), errorId("error.invalid.request"));
+  assert.deepEqual(application.snapshot(), initial);
+
+  const saved = changeSidebar(application, { hidden: hideable });
   assert.equal(saved.page, initial.page);
-  assert.deepEqual(visiblePages(saved.appearance.sidebar), []);
+  assert.deepEqual(visiblePages(saved.appearance.sidebar), protectedPages);
+  assert.deepEqual(visiblePages({ ...saved.appearance.sidebar, hidden: DEFAULT_PAGE_ORDER }), protectedPages);
   assertNaturalLog(observeSidebar(application, saved).logs.at(-1).message);
   assert.ok(SEARCH_TARGETS.some(({ page, label }) => page === "settings" && label === "ui.settings"));
   assert.deepEqual(restoreSidebar({
     hidden: ["obsolete", ...DEFAULT_PAGE_ORDER, ...DEFAULT_PAGE_ORDER]
-  }).hidden, DEFAULT_PAGE_ORDER);
+  }).hidden, hideable);
+  const legacy = {
+    ...saved.appearance,
+    sidebar: { ...saved.appearance.sidebar, hidden: DEFAULT_PAGE_ORDER }
+  };
+  assert.deepEqual(restoreAppearance(legacy), saved.appearance);
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, hidden: protectedPages }), false);
   assert.equal(isSidebarValues({
     ...DEFAULT_SIDEBAR,
     hidden: ["obsolete"]
