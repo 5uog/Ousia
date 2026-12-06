@@ -573,6 +573,10 @@ h3 {
   isolation: isolate;
 }
 
+.nav-list .nav-items[data-selection-indicator] {
+  overflow: clip;
+}
+
 .nav-list .nav-items[data-selection-indicator]::before {
   position: absolute;
   inset: 0 0 auto;
