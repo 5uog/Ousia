@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createPublicKey, verify } from "node:crypto";
 import { copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { BUILD_PATHS } from "../config/paths.mjs";
@@ -12,6 +13,7 @@ import { distribution } from "./distribution.mjs";
 import { signArtifacts } from "./update-signature.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
+import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
@@ -89,5 +91,24 @@ export async function signReleaseBundle(input, output, signer) {
   } catch (error) {
     rmSync(destination, { recursive: true, force: true });
     throw error;
+  }
+}
+
+/** @param {string} input @param {string} publicKey */
+export async function verifyReleaseBundle(input, publicKey = RELEASE_SOURCE.signaturePublicKey) {
+  const root = absolute(input);
+  const names = releaseTargets().flatMap(({ installers }) => installers.map((file) => basename(file)));
+  const expected = names.flatMap((name) => [name, `${name}${RELEASE_SOURCE.signatureSuffix}`]);
+  const entries = readdirSync(root, { withFileTypes: true });
+  if (entries.length !== expected.length || entries.some((entry) => !entry.isFile() || !expected.includes(entry.name))) invalidReport();
+
+  const key = createPublicKey(publicKey);
+  if (key.asymmetricKeyType !== "ed25519") invalidReport();
+  for (const name of names) {
+    const { size, sha256 } = await artifactFingerprint(join(root, name));
+    const path = join(root, `${name}${RELEASE_SOURCE.signatureSuffix}`);
+    if (lstatSync(path).size > RELEASE_SOURCE.signatureMaxBytes) invalidReport();
+    const { payload, signature } = readJson(path);
+    if (payload !== JSON.stringify({ version, name, size, sha256 }) || typeof signature !== "string" || !verify(null, Buffer.from(payload), key, Buffer.from(signature, "base64"))) invalidReport();
   }
 }
