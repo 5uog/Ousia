@@ -476,5 +476,10 @@
   "ui.updates.unavailable": "Update checks are available in packaged applications.",
   "ui.updates.release.open": "Open release",
   "ui.updates.automaticCheck": "Check for updates automatically",
-  "ui.updates.automaticCheck.help": "Check for updates on application startup. Manual checks remain available."
+  "ui.updates.automaticCheck.help": "Check for updates on application startup. Manual checks remain available.",
+  "ui.updates.interval": "Update check interval",
+  "ui.updates.interval.startup": "At startup",
+  "ui.updates.interval.daily": "Daily",
+  "ui.updates.interval.weekly": "Weekly",
+  "ui.updates.interval.help": "Check at startup and, if selected, periodically while the application is running."
 }

@@ -6,7 +6,7 @@
 import { desktop, reportClientFailure } from "../../../client/state/transport";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
-import { UPDATE_LABELS, UPDATE_PREFERENCES, updateTarget } from "../../../../config/settings/updates/preferences";
+import { UPDATE_INTERVALS, UPDATE_INTERVAL_LABELS, UPDATE_LABELS, UPDATE_PREFERENCES, updateTarget } from "../../../../config/settings/updates/preferences";
 import type { UpdatePreferences } from "../../../../config/settings/updates/preferences";
 import { SettingTiming } from "../../../components/settings/setting-timing";
 import { ContextualHelp } from "../../../components/overlays/contextual-help";
@@ -28,6 +28,15 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
       <div className="field">
         <span className="contextual-help-anchor"><span>{text({ id: "ui.updates.check" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: updates.supported ? "ui.updates.check.help" : "ui.updates.unavailable" })} /></span>
         <button className="quiet-button" type="button" disabled={busy || !updates.supported || updates.status === "checking"} onClick={() => void desktop.checkUpdates().catch(reportClientFailure)}>{text({ id: "ui.updates.check.now" })}</button>
+      </div>
+      <div className="field">
+        <span className="contextual-help-anchor"><label htmlFor={updateTarget("interval")}>{text({ id: UPDATE_LABELS.interval })}</label><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: "ui.updates.interval.help" }} /></span>
+        <select id={updateTarget("interval")} value={preferences.value.interval} disabled={busy} onChange={(event) => {
+          const interval = UPDATE_INTERVALS.find((value) => value === event.target.value);
+          if (interval) change({ ...preferences.value, interval });
+        }}>
+          {UPDATE_INTERVALS.map((value) => <option key={value} value={value}>{text({ id: UPDATE_INTERVAL_LABELS[value] })}</option>)}
+        </select>
       </div>
       {updates.candidate && <div className="field">
         <span>{updates.candidate.version}</span>

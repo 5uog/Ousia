@@ -300,5 +300,9 @@
   "log.updates.current": "No compatible newer release was found.",
   "log.updates.release.opened": "Opened the release page.",
   "log.updates.automaticCheck.enabled": "Enabled automatic update checks.",
-  "log.updates.automaticCheck.disabled": "Disabled automatic update checks."
+  "log.updates.automaticCheck.disabled": "Disabled automatic update checks.",
+  "error.updates.rateLimited": "Update checks are temporarily restricted after a failed request.",
+  "log.updates.interval.startup": "Set update checks to application startup.",
+  "log.updates.interval.daily": "Set update checks to a daily interval.",
+  "log.updates.interval.weekly": "Set update checks to a weekly interval."
 }

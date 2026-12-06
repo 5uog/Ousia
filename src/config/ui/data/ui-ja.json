@@ -476,5 +476,10 @@
   "ui.updates.unavailable": "配布版で更新を確認できます。",
   "ui.updates.release.open": "リリースを開く",
   "ui.updates.automaticCheck": "更新の自動確認",
-  "ui.updates.automaticCheck.help": "起動時に更新を確認します。手動確認は引き続き利用できます。"
+  "ui.updates.automaticCheck.help": "起動時に更新を確認します。手動確認は引き続き利用できます。",
+  "ui.updates.interval": "更新確認間隔",
+  "ui.updates.interval.startup": "起動時",
+  "ui.updates.interval.daily": "毎日",
+  "ui.updates.interval.weekly": "毎週",
+  "ui.updates.interval.help": "起動時に確認し、指定した場合はアプリケーション稼働中も定期的に確認します。"
 }

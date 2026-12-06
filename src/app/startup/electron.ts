@@ -149,7 +149,11 @@ async function bootstrap() {
       changed: () => application?.updatesChanged(),
       log: (message, level, diagnostic) => application?.log(message, level, diagnostic)
     });
-    app.once("will-quit", updates.dispose);
+    powerMonitor.on("resume", updates.resume);
+    app.once("will-quit", () => {
+      powerMonitor.removeListener("resume", updates.resume);
+      updates.dispose();
+    });
     application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates);
     const currentApplication = application;
     const refreshTheme = () => currentApplication.refreshTheme();

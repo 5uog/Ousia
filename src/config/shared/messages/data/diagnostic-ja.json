@@ -300,5 +300,9 @@
   "log.updates.current": "対応する新しいリリースはありませんでした。",
   "log.updates.release.opened": "リリースページを開きました。",
   "log.updates.automaticCheck.enabled": "更新の自動確認を有効にしました。",
-  "log.updates.automaticCheck.disabled": "更新の自動確認を無効にしました。"
+  "log.updates.automaticCheck.disabled": "更新の自動確認を無効にしました。",
+  "error.updates.rateLimited": "更新確認は前回の要求失敗により一時的に制限されています。",
+  "log.updates.interval.startup": "更新確認間隔を起動時に設定しました。",
+  "log.updates.interval.daily": "更新確認間隔を毎日に設定しました。",
+  "log.updates.interval.weekly": "更新確認間隔を毎週に設定しました。"
 }
