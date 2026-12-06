@@ -332,16 +332,18 @@ function FavoritesField(props: Props) {
 
   return (<div className="field">
     <FieldLabel field="favorites" text={text} />
-    <select id={sidebarTarget("favorites")} value={valid ? candidate : ""} disabled={busy || available.length === 0} onChange={(event) => setCandidate(event.currentTarget.value)}>
-      <option value="">{text({ id: "ui.sidebar.favorites.select" })}</option>
-      {available.map(({ id, label }) => <option key={id} value={id}>{text({ id: label })}</option>)}
-    </select>
-    <button className="quiet-button" type="button" disabled={busy || !valid} onClick={() => {
-      if (!isFavoriteId(candidate) || favorites.includes(candidate)) return;
+    <div className="field-action-row">
+      <select id={sidebarTarget("favorites")} value={valid ? candidate : ""} disabled={busy || available.length === 0} onChange={(event) => setCandidate(event.currentTarget.value)}>
+        <option value="">{text({ id: "ui.sidebar.favorites.select" })}</option>
+        {available.map(({ id, label }) => <option key={id} value={id}>{text({ id: label })}</option>)}
+      </select>
+      <button className="quiet-button" type="button" disabled={busy || !valid} onClick={() => {
+        if (!isFavoriteId(candidate) || favorites.includes(candidate)) return;
 
-      changeSidebar(props, "favorites", [...favorites, candidate]);
-      setCandidate("");
-    }}>{text({ id: "ui.sidebar.favorites.add" })}</button>
+        changeSidebar(props, "favorites", [...favorites, candidate]);
+        setCandidate("");
+      }}>{text({ id: "ui.sidebar.favorites.add" })}</button>
+    </div>
     <ReorderList items={favorites} label={(id) => text({ id: FAVORITE_DESTINATIONS.find((item) => item.id === id)!.label })} text={text} busy={busy} commit={(value) => changeSidebar(props, "favorites", value)} action={(id) => {
       const destination = FAVORITE_DESTINATIONS.find((item) => item.id === id)!;
       const remove = text({
