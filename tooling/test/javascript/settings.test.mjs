@@ -3541,17 +3541,20 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
   assert.equal(await broker.request(content), true);
   assert.deepEqual(nativeRequests, [content]);
   assert.equal(requests.length, requestCount);
-  let observedOptions;
+  const observedOptions = [];
   const native = {
     showMessageBox: async (options) => {
-      observedOptions = options;
+      observedOptions.push(options);
       return { response: CONFIRMATION_DIALOG.cancel };
     }
   };
   assert.equal(await showNativeConfirmation(native, null, content), false);
-  assert.deepEqual(observedOptions.buttons, [content.cancel, content.accept]);
-  assert.equal(observedOptions.defaultId, CONFIRMATION_DIALOG.cancel);
-  assert.equal(observedOptions.cancelId, CONFIRMATION_DIALOG.cancel);
+  assert.equal(observedOptions.length, 1);
+  const [options] = observedOptions;
+  assert.ok(options);
+  assert.deepEqual(options.buttons, [content.cancel, content.accept]);
+  assert.equal(options.defaultId, CONFIRMATION_DIALOG.cancel);
+  assert.equal(options.cancelId, CONFIRMATION_DIALOG.cancel);
 
   style = "application";
   const pending = broker.request(content);
