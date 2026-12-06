@@ -23,6 +23,10 @@
   --quiet-button-padding: 0.875rem;
 
   --settings-undo-hover-opacity: 0.7;
+  --sidebar-grip-dot: calc(var(--surface-border-width) * 2);
+  --sidebar-grip-step: calc(var(--sidebar-grip-dot) * 2);
+  --sidebar-grip-width: calc(2 * var(--sidebar-grip-step));
+  --sidebar-grip-height: calc(3 * var(--sidebar-grip-step));
   --icon-controls-medium-field-gap: 5px;
   --icon-controls-narrow-gap: 6px;
   --icon-controls-narrow-field-gap: 4px;
@@ -1057,4 +1061,84 @@ select:disabled {
 .sidebar-list-fields {
   margin-block-start: var(--settings-field-row-gap);
   align-items: start;
+}
+
+.sidebar-reorder-list {
+  display: grid;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+}
+
+.sidebar-reorder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-height: var(--control-height);
+  min-width: 0;
+  padding: var(--field-label-gap) var(--field-inline-padding);
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--control-radius);
+  corner-shape: squircle;
+  background: var(--control-raised);
+  box-shadow: var(--control-raised-shadow);
+  backdrop-filter: var(--settings-section-blur);
+}
+
+.sidebar-reorder-row[data-drag-source="true"] {
+  opacity: var(--disabled-control-opacity);
+}
+
+.sidebar-reorder-row[data-drop-target="true"] {
+  border-color: var(--theme-accent);
+  box-shadow: var(--mono-field-inset);
+}
+
+.sidebar-drag-handle {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  min-width: 0;
+  gap: var(--settings-action-gap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--field-radius);
+  background: transparent;
+  color: var(--theme-text-primary);
+  text-align: start;
+  cursor: grab;
+}
+
+.sidebar-drag-handle:active:not(:disabled) {
+  cursor: grabbing;
+}
+
+.sidebar-drag-handle:disabled {
+  cursor: default;
+  opacity: var(--disabled-action-opacity);
+}
+
+.sidebar-drag-grip {
+  flex: 0 0 var(--sidebar-grip-width);
+  height: var(--sidebar-grip-height);
+  color: var(--theme-text-secondary);
+  background: radial-gradient(circle, currentcolor var(--sidebar-grip-dot), transparent var(--sidebar-grip-dot)) 0 0 / var(--sidebar-grip-step) var(--sidebar-grip-step);
+}
+
+.sidebar-reorder-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-row-switch {
+  width: auto;
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sidebar-row-switch:hover:not(:disabled) {
+  background: transparent;
 }

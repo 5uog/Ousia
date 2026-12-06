@@ -387,8 +387,7 @@
   "ui.sidebar.autoCollapse": "Automatic sidebar collapse",
   "ui.sidebar.autoCollapse.help": "Automatically contract to icons when the sidebar is idle. Hover or use keyboard focus to expand to the configured width. The icon-only presentation remains compact.",
   "ui.sidebar.order": "Navigation order",
-  "ui.sidebar.order.help": "Choose the page at each position. Selecting another page exchanges the two positions.",
-  "ui.sidebar.order.position": "Navigation position {value}",
+  "ui.sidebar.order.help": "Drag a row to change its position, or focus its handle and press the Up or Down arrow key. Enable its switch to hide that page. Global search retains access to every page.",
   "ui.sidebar.list": "{first}, {rest}",
   "ui.sidebar.none": "None",
   "ui.sidebar.hidden": "Hidden navigation items",
@@ -399,5 +398,7 @@
   "ui.sidebar.favorites.select": "Choose a screen",
   "ui.sidebar.logs.unread": "Logs, {count} unread",
   "ui.sidebar.favorites.removeItem": "Remove favorite {value}",
+  "ui.sidebar.reorder.item": "Reorder {value}",
+  "ui.sidebar.hidden.item": "Hide {value}",
   "ui.sidebar.settings.menu.help": "Right-click to open the settings categories. With keyboard focus, press the context-menu key, Shift+F10 or the Down arrow."
 }

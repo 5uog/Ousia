@@ -38,12 +38,14 @@ export function restorePageOrder(value: readonly unknown[]): readonly Page[] {
   return [...new Set([...value.filter(isPage), ...DEFAULT_PAGE_ORDER])];
 }
 
-export function swapPageOrder(order: readonly Page[], position: number, page: Page): readonly Page[] {
-  const selected = order.indexOf(page);
-  const replaced = order[position];
-  if (selected < 0 || replaced === undefined || selected === position) return order;
+export function moveSidebarItem<T>(items: readonly T[], item: T, destination: number): readonly T[] {
+  const origin = items.indexOf(item);
+  if (origin < 0 || !Number.isInteger(destination) || destination < 0 || destination >= items.length || origin === destination) return items;
 
-  return order.map((item, index) => index === position ? page : index === selected ? replaced : item);
+  const reordered = [...items];
+  reordered.splice(origin, 1);
+  reordered.splice(destination, 0, item);
+  return reordered;
 }
 
 export const EMPTY_HIDDEN_PAGES: readonly Page[] = Object.freeze([]);

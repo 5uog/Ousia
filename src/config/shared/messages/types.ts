@@ -93,6 +93,12 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "ui.sidebar.reorder.item": {
+    value: string
+  };
+  "ui.sidebar.hidden.item": {
+    value: string
+  };
   "ui.sidebar.favorites.removeItem": {
     value: string
   };
@@ -106,9 +112,6 @@ type Parameters = {
   "log.sidebar.width.adjusted": {
     requested: InterfaceValueReference;
     effective: InterfaceValueReference
-  };
-  "ui.sidebar.order.position": {
-    value: number
   };
   "ui.sidebar.list": {
     first: SidebarItemReference;

@@ -387,8 +387,7 @@
   "ui.sidebar.autoCollapse": "サイドバーの自動折り畳み",
   "ui.sidebar.autoCollapse.help": "サイドバーからポインターが離れるとアイコン表示に折り畳みます。ホバー又はキーボードフォーカスで設定幅まで展開します。アイコンのみの指定は維持されます。",
   "ui.sidebar.order": "ナビゲーション項目の並替え",
-  "ui.sidebar.order.help": "各位置の画面を選択します。他の画面を選択すると該当する二つの位置が入れ替わります。",
-  "ui.sidebar.order.position": "ナビゲーションの第{value}位置",
+  "ui.sidebar.order.help": "行をドラッグするか、ハンドルにフォーカスして上下矢印キーを押すと順序を変更できます。右側のスイッチを有効にすると該当画面を非表示にします。全画面にはグローバル検索から到達できます。",
   "ui.sidebar.list": "{first}、{rest}",
   "ui.sidebar.none": "なし",
   "ui.sidebar.hidden": "ナビゲーション項目の非表示",
@@ -399,5 +398,7 @@
   "ui.sidebar.favorites.select": "画面を選択",
   "ui.sidebar.logs.unread": "ログ（未読{count}件）",
   "ui.sidebar.favorites.removeItem": "お気に入りから{value}を解除",
+  "ui.sidebar.reorder.item": "{value}を並べ替え",
+  "ui.sidebar.hidden.item": "{value}を非表示にする",
   "ui.sidebar.settings.menu.help": "右クリックで設定カテゴリを開きます。キーボード操作ではコンテキストメニューキー、Shift+F10又は下矢印キーを使用できます。"
 }

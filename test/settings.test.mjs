@@ -2971,7 +2971,7 @@ test(messages.logText("test.settings.sidebar-collapse"), () => {
 });
 
 test(messages.logText("test.settings.sidebar-order"), () => {
-  const { DEFAULT_PAGE_ORDER, restorePageOrder, swapPageOrder } = load(join(root, "src/config/settings/sidebar.js"));
+  const { DEFAULT_PAGE_ORDER, restorePageOrder, moveSidebarItem } = load(join(root, "src/config/settings/sidebar.js"));
   const order = [...DEFAULT_PAGE_ORDER].reverse();
   const application = createApplication(fixtureVersion);
   const saved = changeSidebar(application, { order });
@@ -2981,7 +2981,20 @@ test(messages.logText("test.settings.sidebar-order"), () => {
     order: [...order, order[0], "obsolete"]
   }).order, order);
   assert.deepEqual(restorePageOrder([order[0]]), [order[0], ...DEFAULT_PAGE_ORDER.filter((page) => page !== order[0])]);
-  assert.deepEqual(swapPageOrder(DEFAULT_PAGE_ORDER, 0, order[0]), [order[0], DEFAULT_PAGE_ORDER[1], DEFAULT_PAGE_ORDER[0]]);
+  const [first, ...following] = DEFAULT_PAGE_ORDER;
+  const moved = moveSidebarItem(DEFAULT_PAGE_ORDER, first, DEFAULT_PAGE_ORDER.length - 1);
+  assert.deepEqual(moved, [...following, first]);
+  assert.deepEqual(moveSidebarItem(moved, first, 0), DEFAULT_PAGE_ORDER);
+  assert.equal(moveSidebarItem(DEFAULT_PAGE_ORDER, first, -1), DEFAULT_PAGE_ORDER);
+  assert.equal(moveSidebarItem(DEFAULT_PAGE_ORDER, first, DEFAULT_PAGE_ORDER.length), DEFAULT_PAGE_ORDER);
+  assert.equal(moveSidebarItem(DEFAULT_PAGE_ORDER, first, 0), DEFAULT_PAGE_ORDER);
+  const withHidden = changeSidebar(application, {
+    hidden: [first],
+    order: moved
+  });
+  assert.deepEqual(withHidden.appearance.sidebar.hidden, [first]);
+  assert.deepEqual(withHidden.appearance.sidebar.order, moved);
+  assertNaturalLog(observeSidebar(application, withHidden).logs.at(-1).message);
   assert.equal(isSidebarValues({
     ...DEFAULT_SIDEBAR,
     order: [order[0], order[0], order[0]]

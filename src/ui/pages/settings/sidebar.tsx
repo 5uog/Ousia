@@ -4,15 +4,15 @@
  */
 
 import { useRef, useState } from "react";
-import { PAGES, isPage } from "../../../config/ui/navigation-pages";
-import { FAVORITE_DESTINATIONS, isFavoriteId, swapPageOrder } from "../../../config/settings/sidebar";
+import { PAGES } from "../../../config/ui/navigation-pages";
+import { FAVORITE_DESTINATIONS, isFavoriteId, moveSidebarItem } from "../../../config/settings/sidebar";
 import type { SidebarField, SidebarValues } from "../../../config/settings/sidebar";
 import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth, SIDEBAR_PLACEMENTS, isSidebarPlacement, SIDEBAR_MODES, isSidebarMode } from "../../../config/settings/sidebar";
 import { sidebarTarget } from "../../../config/ui/sidebar";
 import { iconUrl } from "../../../config/ui/assets";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { ContextualHelp } from "../../components/contextual-help";
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
@@ -128,34 +128,94 @@ function AutoCollapseField(props: Props) {
   </div>);
 }
 
-function OrderField(props: Props) {
-  const { appearance, text, busy } = props;
-  const order = appearance.sidebar.order;
+type ReorderListProps<T extends string> = Pick<Props, "text" | "busy"> & {
+  items: readonly T[];
+  label: (item: T) => string;
+  commit: (items: readonly T[]) => void;
+  action: (item: T, index: number) => ReactNode;
+  target?: string;
+};
 
-  return (<div className="field">
-    <FieldLabel field="order" text={text} />
-    {order.map((page, index) => (<select key={index} id={index === 0 ? sidebarTarget("order") : undefined} aria-label={text({
-      id: "ui.sidebar.order.position",
-      params: { value: index + 1 }
-    })} value={page} disabled={busy} onChange={(event) => {
-      const next = event.currentTarget.value;
-      if (isPage(next)) changeSidebar(props, "order", swapPageOrder(order, index, next));
-    }}>
-      {PAGES.map(({ id, label }) => <option key={id} value={id}>{text({ id: label })}</option>)}
-    </select>))}
+function ReorderList<T extends string>({ items, label, commit, action, target, busy, text }: ReorderListProps<T>) {
+  const dragged = useRef<T | null>(null);
+  const [source, setSource] = useState<T | null>(null);
+  const [destination, setDestination] = useState<T | null>(null);
+
+  function clear() {
+    dragged.current = null;
+    setSource(null);
+    setDestination(null);
+  }
+
+  function move(item: T, position: number) {
+    if (busy) return;
+
+    const reordered = moveSidebarItem(items, item, position);
+    if (reordered !== items) commit(reordered);
+  }
+
+  return (<div className="sidebar-reorder-list" role="list" onDragLeave={(event) => {
+    if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDestination(null);
+  }}>
+    {items.map((item, index) => {
+      const name = label(item);
+      const handle = text({
+        id: "ui.sidebar.reorder.item",
+        params: { value: name }
+      });
+      return (<div key={item} role="listitem" className="sidebar-reorder-row" data-drag-source={source === item} data-drop-target={destination === item && source !== item} onDragOver={(event) => {
+        if (busy || dragged.current === null) return;
+
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        setDestination(item);
+      }} onDrop={(event) => {
+        if (dragged.current === null) return;
+
+        event.preventDefault();
+        move(dragged.current, index);
+        clear();
+      }}>
+        <SidebarAction id={index === 0 ? target : undefined} className="sidebar-drag-handle" type="button" label={handle} disabled={busy} draggable={!busy} onDragStart={(event) => {
+          if (busy) {
+            event.preventDefault();
+            return;
+          }
+
+          dragged.current = item;
+          setSource(item);
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", item);
+          const row = event.currentTarget.closest<HTMLElement>(".sidebar-reorder-row");
+          if (row) {
+            const bounds = row.getBoundingClientRect();
+            event.dataTransfer.setDragImage(row, event.clientX - bounds.left, event.clientY - bounds.top);
+          }
+        }} onDragEnd={clear} onKeyDown={(event) => {
+          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+
+          event.preventDefault();
+          move(item, index + (event.key === "ArrowUp" ? -1 : 1));
+        }}><span className="sidebar-drag-grip" aria-hidden="true" /><span className="sidebar-reorder-name">{name}</span></SidebarAction>
+        {action(item, index)}
+      </div>);
+    })}
   </div>);
 }
 
-function HiddenField(props: Props) {
+function OrderField(props: Props) {
   const { appearance, text, busy } = props;
-  const hidden = appearance.sidebar.hidden;
+  const { order, hidden } = appearance.sidebar;
+  const pageLabel = (page: (typeof order)[number]) => text({ id: PAGES.find(({ id }) => id === page)!.label });
 
   return (<div className="field">
-    <FieldLabel field="hidden" text={text} />
-    {PAGES.map(({ id, label }, index) => (<button key={id} id={index === 0 ? sidebarTarget("hidden") : undefined} className="setting-switch" type="button" role="switch" aria-label={text({ id: label })} aria-checked={hidden.includes(id)} disabled={busy} onClick={() => changeSidebar(props, "hidden", hidden.includes(id) ? hidden.filter((page) => page !== id) : [...hidden, id])}>
+    <FieldLabel field="order" text={text} />
+    <ReorderList items={order} target={sidebarTarget("order")} label={pageLabel} text={text} busy={busy} commit={(value) => changeSidebar(props, "order", value)} action={(page, index) => (<SidebarAction id={index === 0 ? sidebarTarget("hidden") : undefined} className="setting-switch sidebar-row-switch" type="button" role="switch" label={text({
+      id: "ui.sidebar.hidden.item",
+      params: { value: pageLabel(page) }
+    })} aria-checked={hidden.includes(page)} disabled={busy} onClick={() => changeSidebar(props, "hidden", hidden.includes(page) ? hidden.filter((item) => item !== page) : [...hidden, page])}>
       <span className="setting-switch-track" aria-hidden="true" />
-      <span>{text({ id: label })}</span>
-    </button>))}
+    </SidebarAction>)} />
   </div>);
 }
 
@@ -207,7 +267,6 @@ export function SidebarSettings(props: Props) {
     </div>
     <div className="settings-paired-fields sidebar-list-fields">
       <OrderField {...props} />
-      <HiddenField {...props} />
       <FavoritesField {...props} />
     </div>
   </SettingsSection>);
