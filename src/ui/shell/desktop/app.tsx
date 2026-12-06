@@ -4,7 +4,7 @@
  */
 
 import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEFAULT_ICON } from "../../../config/settings/image/application-icon";
 import type { IconCommand } from "../../../config/settings/image/application-icon";
 import { LOGO_URL } from "../../../config/ui/assets";
@@ -22,6 +22,7 @@ import { useLocalFonts } from "../../client/presentation/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../../config/settings/interface/interface";
 import { observeSidebar, projectSidebar } from "../../client/presentation/sidebar";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
+import { readReducedMotion, subscribeReducedMotion } from "../../client/presentation/system-motion";
 import { useWindowActivity } from "../../client/presentation/window-activity";
 import { PresentationContext } from "../../client/presentation/presentation-context";
 import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/presentation";
@@ -91,7 +92,8 @@ export function App() {
   const logView = useLogView();
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
   const active = useWindowActivity();
-  const ambientMotionAllowed = !motionSuppressed(appearance.presentation, active);
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, readReducedMotion);
+  const ambientMotionAllowed = !motionSuppressed(appearance.presentation, active, reducedMotion);
   const motionEnabled = appearance.presentation.uiAnimations && ambientMotionAllowed;
   const backgroundId = effectiveThemeBackground(appearance);
   const loadedBackground = useThemeBackground(appearance.backgroundImage);
@@ -137,7 +139,7 @@ export function App() {
     const root = document.documentElement;
     let values: ReturnType<typeof projectInterface>;
     try {
-      projectPresentation(root, appearance.presentation, active);
+      projectPresentation(root, appearance.presentation, active, reducedMotion);
       values = projectInterface(root, { uiScale, fontFamily, fontSize, numericFont, density }, localFonts.families);
     } catch {
       reportClientFailure();
@@ -149,7 +151,7 @@ export function App() {
         const sidebar = projectSidebar(root, appearance.sidebar);
         if (!sidebar || (customFonts && localFonts.families === null)) return;
 
-        const report = { revision, values, sidebar, presentation: observePresentation(root, appearance.presentation, active) };
+        const report = { revision, values, sidebar, presentation: observePresentation(root, appearance.presentation, active, reducedMotion) };
         const signature = JSON.stringify(report);
         if (lastInterfaceReport.current === signature) return;
 
@@ -164,7 +166,7 @@ export function App() {
     }
 
     return observeSidebar(root, observe);
-  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar, appearance.presentation, active]);
+  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar, appearance.presentation, active, reducedMotion]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;

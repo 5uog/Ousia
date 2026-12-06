@@ -20,7 +20,7 @@ import { DEFAULT_APPEARANCE } from "../../config/settings/appearance/defaults";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
-import { motionScale } from "../../config/settings/interface/presentation";
+import { nativeMotionScale } from "../lifecycle/windows/presentation/system-motion";
 import { NAVIGATION_STATE_STORAGE } from "../../config/settings/desktop/navigation-state";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { createDesktopSettings } from "./settings/desktop-settings";
@@ -131,7 +131,7 @@ async function bootstrap() {
       const png = storage.icons.selectedPng();
       const animation = png && appearance.playSplashGif ? storage.icons.load().preview?.animation ?? null : null;
       const { display } = geometry.initialOptions();
-      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, display.workArea, animation, motionScale(appearance.presentation), appearance.splashSize, appearance, storage.appearance.read);
+      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, display.workArea, animation, nativeMotionScale(appearance.presentation), appearance.splashSize, appearance, storage.appearance.read);
       await splash.shown;
     }
 

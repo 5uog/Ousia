@@ -94,14 +94,14 @@ function splashRasterSize() {
   return { width: Math.max(1, Math.round(window.innerWidth * window.devicePixelRatio)), height: Math.max(1, Math.round(window.innerHeight * window.devicePixelRatio)) };
 }
 
-async function renderLogo({ fallback, animation, size, dedicated, speed, repetition }: SplashLogo) {
+async function renderLogo({ fallback, animation, size, dedicated, speed, repetition, syncReducedMotion }: SplashLogo) {
   if (dedicated) {
     let url: string | undefined;
     try {
       const chunks = await readBinaryChunks(dedicated.byteLength, (offset) => splash.read(offset));
       if (!chunks) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
       if (dedicated.animated) {
-        const playback = await prepareSplashGif(chunks, speed, repetition, splash, dedicated.crop ? { crop: dedicated.crop, target: dedicated.target, output: splashRasterSize() } : undefined);
+        const playback = await prepareSplashGif(chunks, speed, repetition, splash, syncReducedMotion, dedicated.crop ? { crop: dedicated.crop, target: dedicated.target, output: splashRasterSize() } : undefined);
         playback.canvas.className = dedicated.crop ? "splash-dedicated splash-dedicated--cropped" : "splash-dedicated";
         root?.replaceChildren(playback.canvas);
         ready(SPLASH_PRESENTATION.animated);
@@ -153,7 +153,7 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
     const chunks = await readBinaryChunks(animation.byteLength, (offset) => splash.read(offset));
     if (!chunks) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
-    const playback = await prepareSplashGif(chunks, speed, repetition, splash);
+    const playback = await prepareSplashGif(chunks, speed, repetition, splash, syncReducedMotion);
     const { width, height } = cropGeometry(animation.metadata, animation.crop);
     const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
     const stage = document.createElement("div");

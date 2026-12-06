@@ -9,6 +9,7 @@ import type { SettingLocation } from "../definition";
 
 export interface PresentationValues {
   pauseInactive: boolean;
+  syncReducedMotion: boolean;
   pageTransition: PageTransition;
   animationSpeed: AnimationSpeed;
   uiAnimations: boolean;
@@ -51,12 +52,13 @@ function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
 
-const VALIDATORS = { pauseInactive: isBoolean, pageTransition: isPageTransition, animationSpeed: isAnimationSpeed, uiAnimations: isBoolean, scrollbars: isScrollbarMode, contextHelp: isBoolean, tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
+const VALIDATORS = { pauseInactive: isBoolean, syncReducedMotion: isBoolean, pageTransition: isPageTransition, animationSpeed: isAnimationSpeed, uiAnimations: isBoolean, scrollbars: isScrollbarMode, contextHelp: isBoolean, tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
 export const PRESENTATION_FIELDS = Object.keys(VALIDATORS) as (keyof PresentationValues)[];
 export type PresentationField = keyof PresentationValues;
-export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ pauseInactive: false, pageTransition: "none", animationSpeed: DEFAULT_ANIMATION_SPEED, uiAnimations: true, scrollbars: "always", contextHelp: true, tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
+export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ pauseInactive: false, syncReducedMotion: true, pageTransition: "none", animationSpeed: DEFAULT_ANIMATION_SPEED, uiAnimations: true, scrollbars: "always", contextHelp: true, tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
 export const PRESENTATION_LOCATIONS = {
   pauseInactive: { category: "interface", section: "animation" },
+  syncReducedMotion: { category: "interface", section: "animation" },
   pageTransition: { category: "interface", section: "animation" },
   animationSpeed: { category: "interface", section: "animation" },
   uiAnimations: { category: "interface", section: "animation" },
@@ -66,7 +68,7 @@ export const PRESENTATION_LOCATIONS = {
   tooltips: { category: "interface", section: "auxiliary" },
   statusBar: { category: "interface", section: "auxiliary" }
 } as const satisfies Record<PresentationField, SettingLocation>;
-export const PRESENTATION_LABELS = { pauseInactive: "ui.interface.pauseInactive", pageTransition: "ui.interface.pageTransition", animationSpeed: "ui.interface.animationSpeed", uiAnimations: "ui.interface.uiAnimations", scrollbars: "ui.interface.scrollbars", contextHelp: "ui.interface.contextHelp", tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
+export const PRESENTATION_LABELS = { pauseInactive: "ui.interface.pauseInactive", syncReducedMotion: "ui.interface.syncReducedMotion", pageTransition: "ui.interface.pageTransition", animationSpeed: "ui.interface.animationSpeed", uiAnimations: "ui.interface.uiAnimations", scrollbars: "ui.interface.scrollbars", contextHelp: "ui.interface.contextHelp", tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
 
 export function presentationTarget(key: PresentationField) {
   return `presentation-${key}`;
@@ -80,7 +82,7 @@ export function restorePresentation(value: unknown): PresentationValues | null {
   if (isPresentationValues(value)) return value;
   if (!isRecord(value)) return null;
 
-  const restored = { pauseInactive: DEFAULT_PRESENTATION.pauseInactive, ...value };
+  const restored = { pauseInactive: DEFAULT_PRESENTATION.pauseInactive, syncReducedMotion: DEFAULT_PRESENTATION.syncReducedMotion, ...value };
   return isPresentationValues(restored) ? restored : null;
 }
 
@@ -94,8 +96,8 @@ export function isPresentationObservation(value: unknown): value is Presentation
   return exactRecord(value, PRESENTATION_FIELDS) && PRESENTATION_FIELDS.every((key) => value[key] === null || VALIDATORS[key](value[key]));
 }
 
-export function motionSuppressed(values: Pick<PresentationValues, "pauseInactive">, active: boolean): boolean {
-  return values.pauseInactive && !active;
+export function motionSuppressed(values: Pick<PresentationValues, "pauseInactive" | "syncReducedMotion">, active: boolean, reducedMotion: boolean): boolean {
+  return (values.pauseInactive && !active) || (values.syncReducedMotion && reducedMotion);
 }
 
 export function motionScale(values: Pick<PresentationValues, "uiAnimations" | "animationSpeed">, suppressed = false): number {

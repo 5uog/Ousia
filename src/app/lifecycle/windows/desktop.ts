@@ -37,7 +37,7 @@ import { connectWindowOpacity } from "./presentation/opacity";
 import { createWindowTitleBar } from "./presentation/title-bar";
 import { DESKTOP_PLATFORMS, MACOS_QUIT_ACCELERATOR } from "../../../config/app/desktop/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
-import { motionScale, motionSuppressed } from "../../../config/settings/interface/presentation";
+import { nativeMotionScale } from "./presentation/system-motion";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop/desktop-label";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false) {
@@ -240,7 +240,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   }
 
   function shouldFade() {
-    return supportsFade && desktopSettings.get("windowFade") && motionScale(application.snapshot().appearance.presentation) > 0;
+    return supportsFade && desktopSettings.get("windowFade") && nativeMotionScale(application.snapshot().appearance.presentation) > 0;
   }
 
   function preparePresentation(window: BrowserWindow) {
@@ -256,7 +256,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const { record } = desktopSettings.snapshot().windowFade;
     const windowMotion = () => {
       const values = application.snapshot().appearance.presentation;
-      return motionScale(values, motionSuppressed(values, window.isFocused() && window.isVisible() && !window.isMinimized()));
+      return nativeMotionScale(values, window.isFocused() && window.isVisible() && !window.isMinimized());
     };
     const scale = windowMotion();
     const enabled = record.value === true && supportsFade && scale > 0;
@@ -357,7 +357,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (appearance.showSplash && !startupSplash && !(initialOpening && backgroundPreference && tray.visible() && !explicit && !revealRequested)) {
         const animation = appearance.playSplashGif && applicationIcon.selection === "custom" ? application.iconPreview()?.animation ?? null : null;
         const { display } = geometry.initialOptions();
-        startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, display.workArea, animation, motionScale(appearance.presentation), appearance.splashSize, appearance, storage.appearance.read);
+        startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, display.workArea, animation, nativeMotionScale(appearance.presentation), appearance.splashSize, appearance, storage.appearance.read);
       }
       if (quitting) return;
 
@@ -622,7 +622,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       }
 
       initialized = true;
-      const motion = motionScale(application.snapshot().appearance.presentation);
+      const motion = nativeMotionScale(application.snapshot().appearance.presentation);
       const crossfade = Boolean(splash && !splash.window.isDestroyed() && !background && positionAvailable && !application.snapshot().appearance.presentation.pauseInactive && shouldFade());
 
       if (crossfade) {
@@ -630,7 +630,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
         window.showInactive();
       }
 
-      const splashFade = splash && !splash.window.isDestroyed() ? fade(splash.window, WINDOW_OPACITY.opaque, WINDOW_OPACITY.transparent, SPLASH.fadeOut * motion) : Promise.resolve();
+      const splashFade = splash && !splash.window.isDestroyed() ? fade(splash.window, WINDOW_OPACITY.opaque, WINDOW_OPACITY.transparent, SPLASH.fadeOut * motion, undefined, () => nativeMotionScale(application.snapshot().appearance.presentation) === 0) : Promise.resolve();
       await Promise.all([splashFade, ...(crossfade ? [presentFade(window)] : [])]);
       if (!canReveal()) return;
 

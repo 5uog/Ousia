@@ -151,6 +151,7 @@
   "test.settings.initial-navigation": ["Initial navigation resolves only registered destinations."],
   "test.settings.restore-navigation": ["Last navigation restores only a valid stored page and category."],
   "test.settings.presentation": ["Presentation settings are validated, persisted and confirmed by revision."],
+  "test.settings.splash-motion": ["Splash GIF scheduling obeys reduced motion and releases its subscriptions."],
   "test.settings.motion-scale": ["Motion scale obeys velocity and the master switch."],
   "test.settings.native-fade": ["Native opacity interpolation reports completion, cancellation and failure."],
   "test.settings.splash-contract": ["Splash dimensions, frame timing, repetition, compatibility and diagnostic contracts"],

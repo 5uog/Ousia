@@ -605,12 +605,6 @@ h3 {
   z-index: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nav-list .nav-items[data-selection-indicator]::before {
-    transition: none;
-  }
-}
-
 .nav-subtitle {
   min-height: var(--nav-subtitle-height);
   margin: var(--nav-subtitle-inset);
@@ -1128,12 +1122,6 @@ input[inputmode="decimal"],
 .sidebar .nav-logo[data-search-exiting="true"] .global-search {
   opacity: 0;
   pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --sidebar-transition: 0s;
-  }
 }
 
 .workspace-status {

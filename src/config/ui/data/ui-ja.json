@@ -429,6 +429,8 @@
   "ui.interface.scrollbars.always": "常時表示",
   "ui.interface.pauseInactive": "非アクティブ時のアニメーション停止",
   "ui.interface.pauseInactive.help": "メインウィンドウが非アクティブ又は非表示の間は任意のアニメーションとサイドバーのGIF再生を停止します。復帰時に再開し、計算ジョブは継続します。",
+  "ui.interface.syncReducedMotion": "OSの動き軽減設定との同期",
+  "ui.interface.syncReducedMotion.help": "OSの動き軽減設定に従い、任意の画面遷移とウィンドウのフェード及びGIF再生を抑制します。同期を無効にすると、個別に指定したアニメーション設定に従います。",
   "ui.interface.uiAnimations": "UIアニメーション",
   "ui.interface.uiAnimations.help": "任意のUIアニメーションを有効にします。操作の成立及び完了はアニメーションに依存しません。",
   "ui.interface.animationSpeed": "アニメーション速度",

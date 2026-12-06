@@ -31,6 +31,8 @@ import { readBinaryChunk } from "../../../ipc/services/icon-transfer";
 import { trustedSender } from "../../../ipc/sender";
 import { protectWindow } from "../security";
 import { delay, fade } from "../presentation/animation";
+import { nativeMotionScale } from "../presentation/system-motion";
+import { DEFAULT_PRESENTATION } from "../../../../config/settings/interface/presentation";
 import { canPositionWindow } from "../state/platform";
 import { deferredSignal, waitForStartup } from "./readiness";
 
@@ -133,6 +135,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   const repetition = appearance?.splashGifRepetition ?? DEFAULT_SPLASH_GIF_REPETITION;
   const playback: StartupSplash["playback"] = { started: false, failed: false, diagnostic: null };
   const logo: SplashLogo = {
+    syncReducedMotion: appearance?.presentation.syncReducedMotion ?? DEFAULT_PRESENTATION.syncReducedMotion,
     size: logoSize,
     speed,
     repetition,
@@ -216,7 +219,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     if (presentation === SPLASH_PRESENTATION.animated) window.webContents.send(SPLASH_IPC.start);
 
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, requestedSize, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, fixedFrame: dedicated?.mime === GIF_MIME && !gifRequested ? dedicated.frame + 1 : null, backgroundMode, backgroundFailure, speed, repetition, playback };
+    return { window, requestedSize, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion, undefined, () => appearance !== undefined && nativeMotionScale(appearance.presentation) === 0).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, fixedFrame: dedicated?.mime === GIF_MIME && !gifRequested ? dedicated.frame + 1 : null, backgroundMode, backgroundFailure, speed, repetition, playback };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

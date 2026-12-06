@@ -214,6 +214,7 @@ export interface DesktopApi {
 }
 
 export type SplashLogo = Readonly<{
+  syncReducedMotion: boolean;
   size: number;
   speed: number;
   repetition: SplashGifRepetition;

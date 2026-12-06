@@ -743,6 +743,9 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       "../../../ipc/sender": {
         trustedSender: () => true
       },
+      "../presentation/system-motion": {
+        nativeMotionScale: () => 1
+      },
       "../presentation/animation": {
         delay: async (milliseconds) => {
           delays.push(milliseconds);
@@ -3292,8 +3295,17 @@ test(messages.logText("test.settings.restore-navigation"), async () => {
 test(messages.logText("test.settings.presentation"), () => {
   const baseAppearance = { ...DEFAULT_APPEARANCE };
   delete baseAppearance.presentation;
-  const { pauseInactive, ...legacyPresentation } = DEFAULT_PRESENTATION;
+  const { pauseInactive, syncReducedMotion, ...legacyPresentation } = DEFAULT_PRESENTATION;
   assert.equal(pauseInactive, false);
+  assert.equal(syncReducedMotion, true);
+  assert.deepEqual(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    presentation: { ...legacyPresentation, pauseInactive: true }
+  })?.presentation, { ...DEFAULT_PRESENTATION, pauseInactive: true });
+  assert.equal(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    presentation: { ...legacyPresentation, syncReducedMotion: "yes" }
+  }), null);
   assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, presentation: legacyPresentation }), DEFAULT_APPEARANCE);
   assert.equal(isPresentationValues(legacyPresentation), false);
   assert.equal(restoreAppearance({
@@ -3307,21 +3319,43 @@ test(messages.logText("test.settings.presentation"), () => {
   })?.presentation.scrollbars, "auto");
   assert.deepEqual(restoreAppearance(baseAppearance), DEFAULT_APPEARANCE);
   assert.equal(isPresentationValues({ ...DEFAULT_PRESENTATION, statusBar: "yes" }), false);
+  const presentation = { ...DEFAULT_PRESENTATION, statusBar: true, pauseInactive: true, syncReducedMotion: false };
+  const path = join(root, "presentation.sqlite");
+  let database = openDatabase(path);
+  try {
+    const settings = createSettings(database);
+    settings.write(APPEARANCE_STORAGE.key, { ...DEFAULT_APPEARANCE, presentation: legacyPresentation });
+    assert.deepEqual(settings.readTyped(APPEARANCE_STORAGE), DEFAULT_APPEARANCE);
+    settings.writeTyped(APPEARANCE_STORAGE, { ...DEFAULT_APPEARANCE, presentation });
+    database.close();
+    database = openDatabase(path);
+    assert.deepEqual(createSettings(database).readTyped(APPEARANCE_STORAGE).presentation, presentation);
+  } finally {
+    database.close();
+  }
+
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
-  const presentation = { ...DEFAULT_PRESENTATION, statusBar: true, pauseInactive: true };
   const saved = application.setAppearance({
     expectedRevision: initial.appearanceRevision,
     value: { ...initial.appearance, presentation }
   });
   assert.equal(saved.logs.at(-1).message.id, "log.interface.saved");
-  assert.ok(saved.logs.some((entry) => entry.message.id === "log.interface.saved" && entry.message.params?.setting?.id === "ui.interface.pauseInactive"));
+  for (const id of ["ui.interface.pauseInactive", "ui.interface.syncReducedMotion"]) {
+    const log = saved.logs.find((entry) => entry.message.id === "log.interface.saved" && entry.message.params?.setting?.id === id);
+    assert.ok(log);
+    assertNaturalLog(log.message);
+  }
   const observed = { revision: saved.appearanceRevision, values: DEFAULT_INTERFACE, sidebar: sidebarObserved, presentation };
   assert.deepEqual(application.confirmInterface({ ...observed, revision: initial.appearanceRevision }), saved);
   const applied = application.confirmInterface(observed);
   assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
   assertNaturalLog(applied.logs.at(-1).message);
-  assert.ok(applied.logs.some((entry) => entry.message.id === "log.interface.applied" && entry.message.params?.setting?.id === "ui.interface.pauseInactive"));
+  for (const id of ["ui.interface.pauseInactive", "ui.interface.syncReducedMotion"]) {
+    const log = applied.logs.find((entry) => entry.message.id === "log.interface.applied" && entry.message.params?.setting?.id === id);
+    assert.ok(log);
+    assertNaturalLog(log.message);
+  }
   assert.deepEqual(application.confirmInterface(observed), applied);
 });
 
@@ -3334,9 +3368,137 @@ test(messages.logText("test.settings.motion-scale"), () => {
     assert.equal(motionScale({ uiAnimations: true, animationSpeed: speed }, true), 0);
   }
   assert.equal(isAnimationSpeed(0), false);
+  let systemReduced = false;
+  const { nativeMotionScale } = injected("src/app/lifecycle/windows/presentation/system-motion.js", {
+    electron: {
+      systemPreferences: {
+      getAnimationSettings: () => ({ prefersReducedMotion: systemReduced })
+    }
+    }
+  });
   for (const pauseInactive of [false, true]) {
-    for (const active of [false, true]) assert.equal(motionSuppressed({ pauseInactive }, active), pauseInactive && !active);
+    for (const syncReducedMotion of [false, true]) {
+      for (const active of [false, true]) {
+        for (const reducedMotion of [false, true]) {
+          const suppressed = (pauseInactive && !active) || (syncReducedMotion && reducedMotion);
+          systemReduced = reducedMotion;
+          const preferences = { ...DEFAULT_PRESENTATION, pauseInactive, syncReducedMotion };
+          assert.equal(nativeMotionScale(preferences, active), suppressed ? 0 : 1);
+          assert.equal(nativeMotionScale({ ...preferences, uiAnimations: false }, active), 0);
+          assert.equal(motionSuppressed({ pauseInactive, syncReducedMotion }, active, reducedMotion), suppressed);
+          assert.equal(motionScale({ uiAnimations: false, animationSpeed: 1 }, suppressed), 0);
+          assert.equal(motionScale({ uiAnimations: true, animationSpeed: 1 }, suppressed), suppressed ? 0 : 1);
+        }
+      }
+    }
   }
+});
+
+test(messages.logText("test.settings.splash-motion"), async () => {
+  const relative = "src/ui/client/images/splash-gif.ts";
+  const filename = join(root, relative.replace(/\.ts$/u, ".js"));
+  mkdirSync(dirname(filename), { recursive: true });
+  writeFileSync(filename, ts.transpileModule(readFileSync(requirePath(relative), "utf8"), { compilerOptions }).outputText);
+  const require = createRequire(filename);
+  const moduleExports = {};
+  let reduced = true;
+  let started;
+  let motionChanged;
+  let closed = false;
+  let nextTimer = 0;
+  const timers = new Map();
+  const drawn = [];
+  const events = [];
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext: () => ({
+    clearRect() {},
+    drawImage: (frame) => drawn.push(frame.index)
+  })
+  };
+  const substitutions = {
+    "../icons/crop": {
+      drawIconCrop: () => true
+    },
+    "../icons/gif": {
+      openGif: async () => ({
+        metadata: { width: 1, height: 1, frameCount: 2 },
+        decoder: {
+        tracks: {
+        selectedTrack: { repetitionCount: 0 }
+      },
+        close: () => {
+        closed = true;
+      }
+      }
+      }),
+      decodeTimedGifFrame: async (_source, index) => ({
+        duration: 100000,
+        bitmap: {
+        index,
+        close() {}
+      }
+      })
+    },
+    "../presentation/system-motion": {
+      readReducedMotion: () => reduced,
+      subscribeReducedMotion: (callback) => {
+        motionChanged = callback;
+        return () => {
+          motionChanged = undefined;
+        };
+      }
+    }
+  };
+  const mockWindow = {
+    setTimeout: (callback) => {
+      timers.set(++nextTimer, callback);
+      return nextTimer;
+    },
+    clearTimeout: (id) => timers.delete(id),
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "require", "window", "document"])(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), mockWindow, {
+    createElement: () => canvas
+  });
+  const { prepareSplashGif } = /** @type {typeof import("../../../src/ui/client/images/splash-gif.js")} */ (moduleExports);
+  const api = /** @type {import("../../../src/config/ipc/contract.js").SplashApi} */ (/** @type {unknown} */ ({
+    onStart: (callback) => {
+      started = callback;
+      return () => {
+      started = undefined;
+    };
+    },
+    playback: (result) => events.push(result)
+  }));
+  const { SPLASH_PLAYBACK } = load(join(root, "src/config/ipc/channels.js"));
+  const player = await prepareSplashGif([], 1, "infinite", api, true);
+  started();
+  assert.deepEqual(drawn, [0]);
+  assert.equal(timers.size, 0);
+  assert.deepEqual(events, []);
+  reduced = false;
+  motionChanged();
+  assert.equal(timers.size, 1);
+  assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
+  const [id, callback] = timers.entries().next().value;
+  timers.delete(id);
+  callback();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(drawn, [0, 1]);
+  reduced = true;
+  motionChanged();
+  assert.equal(timers.size, 0);
+  reduced = false;
+  motionChanged();
+  assert.equal(timers.size, 1);
+  assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
+  player.close();
+  assert.equal(timers.size, 0);
+  assert.equal(closed, true);
+  assert.equal(motionChanged, undefined);
 });
 
 test(messages.logText("test.settings.native-fade"), async () => {
@@ -3350,6 +3512,8 @@ test(messages.logText("test.settings.native-fade"), async () => {
   assert.equal(values.at(-1), 1);
   assert.equal(await fade(window, 0, 1, 0, () => false), false);
   assert.equal(values.length, 1);
+  assert.equal(await fade(window, 0, 1, 100, undefined, () => true), true);
+  assert.equal(values.at(-1), 1);
   await assert.rejects(() => fade({
     ...window,
     setOpacity: () => {
