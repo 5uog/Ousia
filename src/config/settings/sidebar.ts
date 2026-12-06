@@ -17,22 +17,30 @@ export function isSidebarPlacement(value: unknown): value is SidebarPlacement {
   return SIDEBAR_PLACEMENTS.some((placement) => placement === value);
 }
 
+export const SIDEBAR_MODES = ["labels", "icons"] as const;
+export type SidebarMode = (typeof SIDEBAR_MODES)[number];
+
+export function isSidebarMode(value: unknown): value is SidebarMode {
+  return SIDEBAR_MODES.some((mode) => mode === value);
+}
+
 export interface SidebarValues {
+  mode: SidebarMode;
   width: number;
   placement: SidebarPlacement;
 }
 
-export const SIDEBAR_FIELDS = ["width", "placement"] as const satisfies readonly (keyof SidebarValues)[];
+export const SIDEBAR_FIELDS = ["width", "placement", "mode"] as const satisfies readonly (keyof SidebarValues)[];
 export type SidebarField = (typeof SIDEBAR_FIELDS)[number];
-export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial, placement: "left" });
-export const SIDEBAR_LABELS = { width: "ui.sidebar.width", placement: "ui.sidebar.placement" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
+export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial, mode: "labels", placement: "left" });
+export const SIDEBAR_LABELS = { width: "ui.sidebar.width", placement: "ui.sidebar.placement", mode: "ui.sidebar.mode" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
 
 export function isSidebarWidth(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= SIDEBAR_WIDTH.minimum;
 }
 
 export function isSidebarValues(value: unknown): value is SidebarValues {
-  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isSidebarPlacement(value.placement);
+  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isSidebarMode(value.mode) && isSidebarPlacement(value.placement);
 }
 
 export function restoreSidebar(value: unknown): SidebarValues | null {
@@ -51,12 +59,13 @@ export function sameSidebar(left: SidebarValues, right: SidebarValues): boolean 
 }
 
 export type SidebarObservation = Readonly<{
-  [K in SidebarField]: K extends "width" ? number | false | null : boolean
+  [K in SidebarField]: K extends "width" ? number | false | null : K extends "mode" ? boolean | null : boolean
 }>;
 
 export function isSidebarObservation(value: unknown): value is SidebarObservation {
   return exactRecord(value, SIDEBAR_FIELDS) && SIDEBAR_FIELDS.every((field) => {
     if (field === "width") return value[field] === null || value[field] === false || isSidebarWidth(value[field]);
+    if (field === "mode") return value[field] === null || typeof value[field] === "boolean";
     return typeof value[field] === "boolean";
   });
 }

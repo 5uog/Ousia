@@ -2730,7 +2730,7 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
 });
 
 const { SIDEBAR_WIDTH } = load(join(root, "src/config/settings/sidebar.js"));
-const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true };
+const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: true };
 
 const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
 
@@ -2945,4 +2945,16 @@ test(messages.logText("test.settings.sidebar-placement"), () => {
   assert.equal(applied.logs.at(-1).message.id, "log.sidebar.applied");
   assertNaturalLog(applied.logs.at(-1).message);
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, placement: "invalid" }), false);
+});
+
+test(messages.logText("test.settings.sidebar-mode"), () => {
+  const application = createApplication(fixtureVersion);
+  const width = SIDEBAR_WIDTH.choices.at(-1);
+  const saved = changeSidebar(application, { mode: "icons", width });
+  const applied = observeSidebar(application, saved, { width: null });
+  assert.equal(applied.logs.at(-1).message.id, "log.sidebar.applied");
+  const expanded = changeSidebar(application, { mode: "labels" });
+  const observed = observeSidebar(application, expanded, { width });
+  assert.ok(observed.logs.some(({ message }) => message.id === "log.sidebar.applied" && message.params.setting.id === "ui.sidebar.width"));
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, mode: "invalid" }), false);
 });

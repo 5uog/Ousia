@@ -376,7 +376,7 @@ export function App() {
 
   return (<>
     <div className="titlebar-drag-region" aria-hidden="true" />
-    <div className="app-shell" data-sidebar-placement={appearance.sidebar.placement}>
+    <div className="app-shell" data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode}>
       {appearance.sidebar.placement === "left" && sidebar}
       <header className="topbar">
         <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>

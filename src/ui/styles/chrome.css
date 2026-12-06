@@ -45,8 +45,15 @@
   --sidebar-label-minimum: 6rem;
   --sidebar-width: var(--sidebar-minimum-width);
   --sidebar-minimum-width: calc(2 * var(--sidebar-inline-padding) + var(--nav-link-icon-column) + var(--nav-link-gap) + var(--control-height) + var(--sidebar-label-minimum) + var(--chrome-divider-width));
-  --sidebar-effective-width: clamp(var(--sidebar-minimum-width), var(--sidebar-width), max(var(--sidebar-minimum-width), var(--sidebar-compact-width)));
+  --sidebar-expanded-width: clamp(var(--sidebar-minimum-width), var(--sidebar-width), max(var(--sidebar-minimum-width), var(--sidebar-compact-width)));
   --sidebar-compact-width: 40vw;
+  --sidebar-icon-width: calc(2 * var(--sidebar-inline-padding) + max(var(--nav-logo-size), 2 * var(--control-height), var(--nav-icon-size) + var(--nav-badge-size)) + var(--chrome-divider-width));
+  --sidebar-effective-width: var(--sidebar-expanded-width);
+  --sidebar-effective-mode: labels;
+  --sidebar-label-display: block;
+  --sidebar-nav-columns: var(--nav-link-icon-column) minmax(0, 1fr);
+  --sidebar-log-columns: var(--nav-link-icon-column) minmax(0, 1fr) auto;
+  --sidebar-logo-columns: var(--nav-logo-size) minmax(0, 1fr);
   --sidebar-compact-icon-column: 1.5rem;
 
   --nav-selection-duration: 220ms;
@@ -492,7 +499,7 @@ h3 {
 .nav-logo {
   height: var(--nav-logo-size);
   display: grid;
-  grid-template-columns: var(--nav-logo-size) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-logo-columns);
   align-items: center;
   gap: var(--nav-link-gap);
   color: var(--theme-text-primary);
@@ -593,7 +600,7 @@ h3 {
   width: 100%;
   min-height: var(--control-height);
   display: grid;
-  grid-template-columns: var(--nav-link-icon-column) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-nav-columns);
   align-items: center;
   gap: var(--nav-link-gap);
   padding: 0;
@@ -608,7 +615,7 @@ h3 {
 }
 
 .nav-link[data-tab="logs"]:has(.nav-log-badge:not([hidden])) {
-  grid-template-columns: var(--nav-link-icon-column) minmax(0, 1fr) auto;
+  grid-template-columns: var(--sidebar-log-columns);
 }
 
 .nav-log-badge {
@@ -780,7 +787,7 @@ h3 {
 }
 
 .nav-link-action {
-  grid-template-columns: var(--nav-link-icon-column) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-nav-columns);
   align-items: center;
   gap: var(--nav-link-gap);
   text-align: inherit;
@@ -890,7 +897,7 @@ h3 {
 
   .nav-logo {
     height: auto;
-    grid-template-columns: minmax(0, 1fr);
+    --sidebar-logo-columns: minmax(0, 1fr);
   }
 
   .topbar-title-region {
@@ -933,4 +940,50 @@ input[inputmode="decimal"],
     clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--sidebar-effective-width)) 100%, calc(100% - var(--sidebar-effective-width)) var(--titlebar-bottom), 0 var(--titlebar-bottom));
     background: linear-gradient(to left, var(--sidebar-glass-surface) 0 var(--sidebar-effective-width), var(--mono-chrome-glass) var(--sidebar-effective-width));
   }
+}
+
+:root[data-sidebar-collapsed="true"] {
+  --sidebar-effective-width: var(--sidebar-icon-width);
+  --sidebar-effective-mode: icons;
+  --sidebar-label-display: none;
+  --sidebar-nav-columns: minmax(0, 1fr);
+  --sidebar-log-columns: minmax(0, 1fr);
+  --sidebar-logo-columns: minmax(0, 1fr);
+}
+
+.sidebar .nav-name,
+.sidebar .nav-subtitle {
+  display: var(--sidebar-label-display);
+}
+
+:root[data-sidebar-collapsed="true"] .app-shell .nav-logo {
+  height: auto;
+  justify-items: center;
+}
+
+:root[data-sidebar-collapsed="true"] .app-shell .nav-log-badge {
+  position: absolute;
+  inset: 0 0 auto auto;
+  margin: 0;
+}
+
+:root[data-sidebar-collapsed="true"] .app-shell .nav-link {
+  position: relative;
+}
+
+:root[data-sidebar-collapsed="true"] .app-shell .global-search:focus-within {
+  width: var(--sidebar-expanded-width);
+  z-index: var(--settings-menu-layer);
+}
+
+:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .global-search:focus-within {
+  justify-self: end;
+}
+
+:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="left"] .global-search:focus-within {
+  justify-self: start;
+}
+
+:root[data-sidebar-collapsed="true"] .app-shell .global-search:not(:focus-within) .global-search-box input::placeholder {
+  color: transparent;
 }

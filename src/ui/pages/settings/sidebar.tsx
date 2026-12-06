@@ -5,7 +5,7 @@
 
 import { useRef, useState } from "react";
 import type { SidebarField, SidebarValues } from "../../../config/settings/sidebar";
-import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth, SIDEBAR_PLACEMENTS, isSidebarPlacement } from "../../../config/settings/sidebar";
+import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth, SIDEBAR_PLACEMENTS, isSidebarPlacement, SIDEBAR_MODES, isSidebarMode } from "../../../config/settings/sidebar";
 import { sidebarTarget } from "../../../config/ui/sidebar";
 import { iconUrl } from "../../../config/ui/assets";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
@@ -102,11 +102,24 @@ function PlacementField(props: Props) {
   </div>);
 }
 
+function ModeField(props: Props) {
+  return (<div className="field">
+    <FieldLabel field="mode" text={props.text} />
+    <select id={sidebarTarget("mode")} value={props.appearance.sidebar.mode} disabled={props.busy} onChange={(event) => {
+      const mode = event.currentTarget.value;
+      if (isSidebarMode(mode)) changeSidebar(props, "mode", mode);
+    }}>
+      {SIDEBAR_MODES.map((mode) => <option key={mode} value={mode}>{props.text({ id: `ui.sidebar.mode.${mode}` })}</option>)}
+    </select>
+  </div>);
+}
+
 export function SidebarSettings(props: Props) {
   return (<SettingsSection {...SIDEBAR_LOCATION} text={props.text}>
     <div className="settings-paired-fields">
       <WidthField key={props.appearance.sidebar.width} {...props} />
       <PlacementField {...props} />
+      <ModeField {...props} />
     </div>
   </SettingsSection>);
 }

@@ -4,6 +4,7 @@
  */
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { ContextualHelp } from "./contextual-help";
 import { createPortal } from "react-dom";
 import type { KeyboardEvent } from "react";
 import { iconUrl } from "../../config/ui/assets";
@@ -140,6 +141,7 @@ export function SettingsOverflow({ category, text, select }: Props) {
         setOpen(true);
       }
     }}><img src={iconUrl("overflow")} alt="" aria-hidden="true" /></button>
+    <ContextualHelp anchor={trigger} label={label} description={label} />
     {open && createPortal(<div ref={popup} id={id} className="settings-overflow-menu" role="menu" aria-label={label} onKeyDown={key}>
       {SETTINGS_CATEGORIES.map(({ id, label }) => (<button key={id} type="button" className="settings-overflow-item" role="menuitemradio" aria-checked={category === id} tabIndex={-1} onClick={() => {
         close(true);

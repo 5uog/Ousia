@@ -10,8 +10,10 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   root.style.setProperty(SIDEBAR_PROJECTION.width, `${values.width}px`);
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
-  if (!sidebar || !shell) return { width: false, placement: false };
+  if (!sidebar || !shell) return { width: false, placement: false, mode: false };
 
+  const effective = values.mode;
+  root.dataset.sidebarCollapsed = String(effective === "icons");
   const bounds = sidebar.getBoundingClientRect();
   const columns = getComputedStyle(shell).gridTemplateColumns.split(/\s+/u).map(Number.parseFloat);
   const requested = Number.parseFloat(getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.width));
@@ -19,7 +21,11 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const placement = shell.dataset.sidebarPlacement === values.placement && (right ? Math.abs(bounds.right - shell.getBoundingClientRect().right) : Math.abs(bounds.left - shell.getBoundingClientRect().left)) <= SIDEBAR_PROJECTION.tolerance;
   const column = columns[right ? columns.length - 1 : 0];
   const widthMatches = column !== undefined && requested === values.width && bounds.width > 0 && Math.abs(bounds.width - column) <= SIDEBAR_PROJECTION.tolerance && bounds.width < shell.getBoundingClientRect().width;
-  const width = widthMatches ? Math.round(bounds.width) : false;
+  const width = !widthMatches ? false : effective === "icons" ? null : Math.round(bounds.width);
 
-  return { width, placement };
+  const labels = Array.from(sidebar.querySelectorAll<HTMLElement>(".nav-name"));
+  const rendered = getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.effectiveMode).trim() === effective && labels.length > 0 && labels.every((label) => (getComputedStyle(label).display === "none") === (effective === "icons"));
+  const mode = shell.dataset.sidebarMode === values.mode && rendered;
+
+  return { width, placement, mode };
 }

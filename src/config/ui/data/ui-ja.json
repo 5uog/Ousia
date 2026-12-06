@@ -379,5 +379,10 @@
   "ui.sidebar.placement": "サイドバーの配置",
   "ui.sidebar.placement.help": "サイドバーを配置する側を選択します。",
   "ui.sidebar.placement.left": "左側",
-  "ui.sidebar.placement.right": "右側"
+  "ui.sidebar.placement.right": "右側",
+  "ui.sidebar.mode": "サイドバーの表示形式",
+  "ui.sidebar.mode.help": "アイコンと文字又はアイコンのみを表示します。アクセシブル名及びホバー時の説明から操作対象を識別できます。",
+  "ui.sidebar.mode.labels": "アイコンと文字",
+  "ui.sidebar.mode.icons": "アイコンのみ",
+  "ui.sidebar.logs.unread": "ログ（未読{count}件）"
 }

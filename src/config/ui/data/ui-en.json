@@ -379,5 +379,10 @@
   "ui.sidebar.placement": "Sidebar placement",
   "ui.sidebar.placement.help": "Choose the side of the workspace occupied by the sidebar.",
   "ui.sidebar.placement.left": "Left",
-  "ui.sidebar.placement.right": "Right"
+  "ui.sidebar.placement.right": "Right",
+  "ui.sidebar.mode": "Sidebar presentation",
+  "ui.sidebar.mode.help": "Choose icons with text or icons alone. Navigation remains available through accessible labels and hover descriptions.",
+  "ui.sidebar.mode.labels": "Icons and text",
+  "ui.sidebar.mode.icons": "Icons only",
+  "ui.sidebar.logs.unread": "Logs, {count} unread"
 }

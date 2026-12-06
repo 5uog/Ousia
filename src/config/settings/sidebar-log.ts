@@ -13,6 +13,7 @@ export function sidebarLabel(field: SidebarField): InterfaceLabelReference {
 
 export function sidebarValue(field: SidebarField, values: SidebarValues): InterfaceValueReference {
   switch (field) {
+    case "mode": return { id: `ui.sidebar.mode.${values.mode}` };
     case "placement": return { id: `ui.sidebar.placement.${values.placement}` };
     case "width": return {
       id: "ui.interface.pixels",

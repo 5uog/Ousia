@@ -4,6 +4,8 @@
  */
 
 import { useLayoutEffect, useRef } from "react";
+import type { ButtonHTMLAttributes } from "react";
+import { ContextualHelp } from "./contextual-help";
 import type { RegisteredGif } from "../client/icons/preview";
 import { PAGES, LOG_PAGE, NAVIGATION_SELECTION } from "../../config/ui/navigation";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
@@ -27,6 +29,16 @@ type Props = {
   quit: () => void;
   quitting: boolean;
 };
+
+function NavigationButton({ label, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
+  label: string
+}) {
+  const anchor = useRef<HTMLButtonElement>(null);
+  return (<>
+    <button {...props} ref={anchor} aria-label={label}>{children}</button>
+    <ContextualHelp anchor={anchor} label={label} description={label} />
+  </>);
+}
 
 export function Sidebar({ product, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
   const nav = useRef<HTMLElement>(null);
@@ -76,7 +88,11 @@ export function Sidebar({ product, logo, animation, page, category, unread, text
               const selected = page === item.id;
               const settings = item.id === "settings";
               const rowClass = `nav-link${selected ? " active" : ""}`;
-              const button = (<button key={item.id} className={`tab-button ${settings ? "nav-link-action" : rowClass}`} type="button" data-tab={item.id} aria-current={selected ? "page" : undefined} onClick={() => navigate(item.id)}>
+              const label = item.id === LOG_PAGE && unread > 0 ? text({
+                id: "ui.sidebar.logs.unread",
+                params: { count: unread }
+              }) : text({ id: item.label });
+              const button = (<NavigationButton key={item.id} className={`tab-button ${settings ? "nav-link-action" : rowClass}`} type="button" data-tab={item.id} aria-current={selected ? "page" : undefined} label={label} onClick={() => navigate(item.id)}>
                 <img className="nav-icon" src={iconUrl(item.icon)} alt="" aria-hidden="true" />
                 <span className="nav-name">{text({ id: item.label })}</span>
                 {item.id === LOG_PAGE && (<span className="nav-log-badge" hidden={unread === 0} aria-label={text({
@@ -85,7 +101,7 @@ export function Sidebar({ product, logo, animation, page, category, unread, text
                 })}>
                   {unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}
                 </span>)}
-              </button>);
+              </NavigationButton>);
 
               if (!settings) return button;
 
@@ -98,10 +114,10 @@ export function Sidebar({ product, logo, animation, page, category, unread, text
         </div>
       </div>
       <div className="sidebar-footer">
-        <button className="nav-link nav-quit" type="button" disabled={quitting} onClick={quit}>
+        <NavigationButton className="nav-link nav-quit" type="button" disabled={quitting} label={text({ id: "ui.quit" })} onClick={quit}>
           <span className="nav-icon nav-quit-icon" aria-hidden="true" />
           <span className="nav-name">{text({ id: "ui.quit" })}</span>
-        </button>
+        </NavigationButton>
       </div>
     </nav>
   </aside>);
