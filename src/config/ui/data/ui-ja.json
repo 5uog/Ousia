@@ -381,7 +381,7 @@
   "ui.sidebar.placement.left": "左側",
   "ui.sidebar.placement.right": "右側",
   "ui.sidebar.mode": "サイドバーの表示形式",
-  "ui.sidebar.mode.help": "アイコンと文字又はアイコンのみを表示します。アクセシブル名及びホバー時の説明から操作対象を識別できます。",
+  "ui.sidebar.mode.help": "アイコンと文字又はアイコンのみを表示します。アイコンのみの場合はホバー時の説明とアクセシブル名を使用できます。",
   "ui.sidebar.mode.labels": "アイコンと文字",
   "ui.sidebar.mode.icons": "アイコンのみ",
   "ui.sidebar.autoCollapse": "サイドバーの自動折り畳み",
@@ -398,5 +398,6 @@
   "ui.sidebar.favorites.add": "お気に入りを追加",
   "ui.sidebar.favorites.select": "画面を選択",
   "ui.sidebar.logs.unread": "ログ（未読{count}件）",
-  "ui.sidebar.favorites.removeItem": "お気に入りから{value}を解除"
+  "ui.sidebar.favorites.removeItem": "お気に入りから{value}を解除",
+  "ui.sidebar.settings.menu.help": "右クリックで設定カテゴリを開きます。キーボード操作ではコンテキストメニューキー、Shift+F10又は下矢印キーを使用できます。"
 }

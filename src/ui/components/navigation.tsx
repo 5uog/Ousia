@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes } from "react";
 import { ContextualHelp } from "./contextual-help";
 import type { RegisteredGif } from "../client/icons/preview";
@@ -33,18 +33,33 @@ type Props = {
   quitting: boolean;
 };
 
-function NavigationButton({ label, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
-  label: string
+function NavigationButton({ label, compact, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
+  label: string;
+  compact: boolean
 }) {
   const anchor = useRef<HTMLButtonElement>(null);
   return (<>
     <button {...props} ref={anchor} aria-label={label}>{children}</button>
-    <ContextualHelp anchor={anchor} label={label} description={label} />
+    {compact && <ContextualHelp anchor={anchor} label={label} description={label} />}
   </>);
 }
 
 export function Sidebar({ product, preferences, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
   const nav = useRef<HTMLElement>(null);
+  const [compact, setCompact] = useState(preferences.mode === "icons" || preferences.autoCollapse);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const update = () => setCompact(root.dataset.sidebarCollapsed === "true");
+    const observer = new MutationObserver(update);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-sidebar-collapsed"]
+    });
+    update();
+
+    return () => observer.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const section = nav.current;
@@ -96,22 +111,18 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
                 id: "ui.sidebar.logs.unread",
                 params: { count: unread }
               }) : text({ id: item.label });
-              const button = (<NavigationButton key={item.id} className={`tab-button ${settings ? "nav-link-action" : rowClass}`} type="button" data-tab={item.id} data-sidebar-page={item.id} aria-current={selected ? "page" : undefined} label={label} onClick={() => navigate(item.id)}>
-                <img className="nav-icon" src={iconUrl(item.icon)} alt="" aria-hidden="true" />
+              const button = (<NavigationButton key={item.id} compact={compact} className={`tab-button ${rowClass}`} type="button" data-tab={item.id} data-sidebar-page={item.id} aria-current={selected ? "page" : undefined} label={label} onClick={() => navigate(item.id)}>
+                <span className="nav-icon-anchor"><img className="nav-icon" src={iconUrl(item.icon)} alt="" aria-hidden="true" />
+                  {item.id === LOG_PAGE && unread > 0 && <span className="nav-log-dot" aria-hidden="true" />}
+                </span>
                 <span className="nav-name">{text({ id: item.label })}</span>
-                {item.id === LOG_PAGE && (<span className="nav-log-badge" hidden={unread === 0} aria-label={text({
-                  id: "ui.badge",
-                  params: { count: unread }
-                })}>
-                  {unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}
-                </span>)}
+                {item.id === LOG_PAGE && unread > 0 && <span className="nav-log-badge" aria-hidden="true">{unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}</span>}
               </NavigationButton>);
 
               if (!settings) return button;
 
               return (<div key={item.id} className={`${rowClass} nav-link-split`}>
-                {button}
-                <SettingsOverflow category={category} text={text} select={(category) => navigate({ page: "settings", category })} />
+                <SettingsOverflow category={category} compact={compact} label={label} selected={selected} text={text} navigate={() => navigate(item.id)} select={(category) => navigate({ page: "settings", category })} />
               </div>);
             })}
           </section>
@@ -125,20 +136,19 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
                 id: "ui.sidebar.logs.unread",
                 params: { count: unread }
               }) : text({ id: destination.label });
-              return (<NavigationButton key={id} className={`nav-link${active ? " active" : ""}`} type="button" data-sidebar-favorite={id} data-tab={id === LOG_PAGE ? LOG_PAGE : undefined} label={label} aria-current={active ? "page" : undefined} onClick={() => navigate(destination.intent)}>
-                <img className="nav-icon" src={iconUrl(destination.icon)} alt="" aria-hidden="true" />
-                <span className="nav-name">{label}</span>
-                {showBadge && (<span className="nav-log-badge" hidden={unread === 0} aria-label={text({
-                  id: "ui.badge",
-                  params: { count: unread }
-                })}>{unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}</span>)}
+              return (<NavigationButton key={id} compact={compact} className={`nav-link${active ? " active" : ""}`} type="button" data-sidebar-favorite={id} data-tab={id === LOG_PAGE ? LOG_PAGE : undefined} label={label} aria-current={active ? "page" : undefined} onClick={() => navigate(destination.intent)}>
+                <span className="nav-icon-anchor"><img className="nav-icon" src={iconUrl(destination.icon)} alt="" aria-hidden="true" />
+                  {showBadge && unread > 0 && <span className="nav-log-dot" aria-hidden="true" />}
+                </span>
+                <span className="nav-name">{text({ id: destination.label })}</span>
+                {showBadge && unread > 0 && <span className="nav-log-badge" aria-hidden="true">{unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}</span>}
               </NavigationButton>);
             })}
           </section>)}
         </div>
       </div>
       <div className="sidebar-footer">
-        <NavigationButton className="nav-link nav-quit" type="button" disabled={quitting} label={text({ id: "ui.quit" })} onClick={quit}>
+        <NavigationButton compact={compact} className="nav-link nav-quit" type="button" disabled={quitting} label={text({ id: "ui.quit" })} onClick={quit}>
           <span className="nav-icon nav-quit-icon" aria-hidden="true" />
           <span className="nav-name">{text({ id: "ui.quit" })}</span>
         </NavigationButton>

@@ -16,20 +16,26 @@ import type { Message } from "../../config/shared/messages/types";
 
 type Props = {
   category: SettingsCategory;
+  compact: boolean;
+  label: string;
+  selected: boolean;
+  navigate: () => void;
   text: (message: Message) => string;
   select: (category: SettingsCategory) => void
 };
 
-export function SettingsOverflow({ category, text, select }: Props) {
+export function SettingsOverflow({ category, compact, label: pageLabel, selected, navigate, text, select }: Props) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  const pageTrigger = useRef<HTMLButtonElement>(null);
+  const activeTrigger = useRef<HTMLButtonElement | null>(null);
   const popup = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const label = text({ id: "ui.settings.category.select" });
 
   function close(restoreFocus: boolean) {
     setOpen(false);
-    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+    if (restoreFocus) (compact ? pageTrigger.current : trigger.current)?.focus({ preventScroll: true });
   }
 
   function focusItem(item: HTMLButtonElement | undefined) {
@@ -42,7 +48,7 @@ export function SettingsOverflow({ category, text, select }: Props) {
   useLayoutEffect(() => {
     if (!open) return;
 
-    const anchor = trigger.current;
+    const anchor = activeTrigger.current;
     const element = popup.current;
     if (!anchor || !element) return;
 
@@ -134,14 +140,34 @@ export function SettingsOverflow({ category, text, select }: Props) {
     focusItem(items[next]);
   }
 
+  function openMenu(anchor: HTMLButtonElement) {
+    activeTrigger.current = anchor;
+    setOpen(true);
+  }
+
   return (<>
-    <button ref={trigger} className="settings-overflow" type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((value) => !value)} onKeyDown={(event) => {
+    <button ref={pageTrigger} className="tab-button nav-link-action" type="button" data-tab="settings" data-sidebar-page="settings" aria-current={selected ? "page" : undefined} aria-label={pageLabel} aria-haspopup={compact ? "menu" : undefined} aria-expanded={compact ? open : undefined} aria-controls={compact && open ? id : undefined} onClick={navigate} onContextMenu={(event) => {
+      if (!compact) return;
+
+      event.preventDefault();
+      openMenu(event.currentTarget);
+    }} onKeyDown={(event) => {
+      if (compact && (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10") || event.key === "ArrowDown")) {
+        event.preventDefault();
+        openMenu(event.currentTarget);
+      }
+    }}><img className="nav-icon" src={iconUrl("settings")} alt="" aria-hidden="true" /><span className="nav-name">{pageLabel}</span></button>
+    {compact && <ContextualHelp anchor={pageTrigger} label={pageLabel} description={text({ id: "ui.sidebar.settings.menu.help" })} />}
+    {!compact && <button ref={trigger} className="settings-overflow" type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={(event) => {
+      if (open) close(false);
+      else openMenu(event.currentTarget);
+    }} onKeyDown={(event) => {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        setOpen(true);
+        openMenu(event.currentTarget);
       }
-    }}><img src={iconUrl("overflow")} alt="" aria-hidden="true" /></button>
-    <ContextualHelp anchor={trigger} label={label} description={label} />
+    }}><img src={iconUrl("overflow")} alt="" aria-hidden="true" /></button>}
+    {!compact && <ContextualHelp anchor={trigger} label={label} description={label} />}
     {open && createPortal(<div ref={popup} id={id} className="settings-overflow-menu" role="menu" aria-label={label} onKeyDown={key}>
       {SETTINGS_CATEGORIES.map(({ id, label }) => (<button key={id} type="button" className="settings-overflow-item" role="menuitemradio" aria-checked={category === id} tabIndex={-1} onClick={() => {
         close(true);

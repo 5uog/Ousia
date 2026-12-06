@@ -7,7 +7,7 @@ import { SIDEBAR_PROJECTION } from "../../config/ui/sidebar";
 import { sameSidebarItems, visiblePages } from "../../config/settings/sidebar";
 import type { SidebarObservation, SidebarValues } from "../../config/settings/sidebar";
 
-export function projectSidebar(root: HTMLElement, values: SidebarValues): SidebarObservation {
+export function projectSidebar(root: HTMLElement, values: SidebarValues): SidebarObservation | null {
   root.style.setProperty(SIDEBAR_PROJECTION.width, `${values.width}px`);
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
@@ -15,8 +15,12 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
 
   const narrow = getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.narrow).trim() === "true";
   const effective = values.autoCollapse && narrow ? "icons" : values.mode;
-  root.dataset.sidebarCollapsed = String(effective === "icons");
+  const collapsed = String(effective === "icons");
+  if (root.dataset.sidebarCollapsed !== collapsed) root.dataset.sidebarCollapsed = collapsed;
+
   const bounds = sidebar.getBoundingClientRect();
+  if (root.getAnimations().some((animation) => animation instanceof CSSTransition && animation.transitionProperty === SIDEBAR_PROJECTION.effectiveWidth && animation.playState === "running")) return null;
+  if (sidebar.getAnimations({ subtree: true }).some((animation) => animation instanceof CSSTransition && animation.transitionProperty === "visibility" && animation.playState === "running")) return null;
   const columns = getComputedStyle(shell).gridTemplateColumns.split(/\s+/u).map(Number.parseFloat);
   const requested = Number.parseFloat(getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.width));
   const right = values.placement === "right";
@@ -27,7 +31,7 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
 
   const labels = Array.from(sidebar.querySelectorAll<HTMLElement>(".nav-name"));
   const rootStyle = getComputedStyle(root);
-  const rendered = rootStyle.getPropertyValue(SIDEBAR_PROJECTION.effectiveMode).trim() === effective && labels.length > 0 && labels.every((label) => (getComputedStyle(label).display === "none") === (effective === "icons"));
+  const rendered = rootStyle.getPropertyValue(SIDEBAR_PROJECTION.effectiveMode).trim() === effective && labels.length > 0 && labels.every((label) => (getComputedStyle(label).visibility === "hidden") === (effective === "icons"));
   const mode = shell.dataset.sidebarMode !== values.mode || !rendered ? false : effective !== values.mode ? null : true;
   const autoCollapse = shell.dataset.sidebarAuto === String(values.autoCollapse) && rendered;
 
@@ -39,4 +43,35 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const favorites = sameSidebarItems(pinned, values.favorites);
 
   return { width, placement, mode, autoCollapse, order, hidden, favorites };
+}
+
+export function observeSidebar(root: HTMLElement, observe: () => void): () => void {
+  const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
+  const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
+  let frame: number | undefined;
+
+  function schedule() {
+    if (frame !== undefined) return;
+
+    frame = window.requestAnimationFrame(() => {
+      frame = undefined;
+      observe();
+    });
+  }
+
+  const observer = new ResizeObserver(schedule);
+  if (sidebar) observer.observe(sidebar);
+  if (shell) observer.observe(shell);
+  window.addEventListener("resize", schedule);
+  root.addEventListener("transitionend", schedule);
+  root.addEventListener("transitioncancel", schedule);
+  observe();
+
+  return () => {
+    if (frame !== undefined) window.cancelAnimationFrame(frame);
+    observer.disconnect();
+    window.removeEventListener("resize", schedule);
+    root.removeEventListener("transitionend", schedule);
+    root.removeEventListener("transitioncancel", schedule);
+  };
 }
