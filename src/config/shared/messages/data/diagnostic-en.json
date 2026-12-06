@@ -237,7 +237,7 @@
   "log.interface.saved": "Saved {setting} as {value}.",
   "log.interface.applied": "Applied {setting} with the value {value}.",
   "log.interface.failed": "Could not apply {setting}.",
-  "diagnostic.interface.unavailable": "The effective value could not be confirmed.",
+  "diagnostic.interface.unavailable": "unverified",
   "log.interface.fontDiscovery.failed": "Could not retrieve the installed fonts.",
   "diagnostic.interface.fontDiscovery.Error": "Font enumeration failed.",
   "diagnostic.interface.fontDiscovery.NotAllowedError": "Font access was denied.",
