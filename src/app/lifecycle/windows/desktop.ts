@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../../config/shared/messages/catalog";
-import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../config/app/window";
+import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY, FOLLOW_ACTIVE_OPACITY, opacityFraction, opacityPercent } from "../../../config/app/window";
 import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../../config/shared/messages/failure";
 import type { Jobs } from "../../../jobs/entry";
 import type { Runtime } from "../../../runtime/entry";
@@ -35,6 +35,7 @@ import { connectWindowOpacity } from "./opacity";
 import { createWindowTitleBar } from "./title-bar";
 import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
+import { motionScale } from "../../../config/settings/presentation";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop-label";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false) {
@@ -50,7 +51,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let topmostReady = false;
   const topmost = createWindowTopmost(() => topmostReady ? current : null);
   let opacityReady = false;
-  const opacity = connectWindowOpacity(desktopSettings, () => opacityReady ? current : null, process.platform !== DESKTOP_PLATFORMS.linux);
+  const supportsFade = process.platform !== DESKTOP_PLATFORMS.linux;
+  const opacity = connectWindowOpacity(desktopSettings, () => opacityReady ? current : null, supportsFade);
+  let fadeAttempt: symbol | undefined;
+  desktopSettings.connect("windowFade", () => undefined);
   let sizeLockReady = false;
   const sizeLock = createWindowSizeLock(() => sizeLockReady ? current : null);
   let quitting = false;
@@ -164,6 +168,65 @@ export async function startDesktop(application: Application, onFailure: (error: 
     application.desktopChanged();
   }
 
+  function finalOpacity(window: BrowserWindow) {
+    const inactive = desktopSettings.get("inactiveOpacity");
+    return supportsFade ? opacityFraction(window.isFocused() || inactive === FOLLOW_ACTIVE_OPACITY ? desktopSettings.get("opacity") : inactive) : WINDOW_OPACITY.opaque;
+  }
+
+  function shouldFade() {
+    return supportsFade && desktopSettings.get("windowFade") && motionScale(application.snapshot().appearance.presentation) > 0;
+  }
+
+  function preparePresentation(window: BrowserWindow) {
+    opacityReady = false;
+    if (!supportsFade) return;
+
+    window.setOpacity(shouldFade() ? WINDOW_OPACITY.transparent : finalOpacity(window));
+  }
+
+  async function presentFade(window: BrowserWindow) {
+    const attempt = Symbol();
+    fadeAttempt = attempt;
+    const { record } = desktopSettings.snapshot().windowFade;
+    const { presentation } = application.snapshot().appearance;
+    const scale = motionScale(presentation);
+    const enabled = record.value === true && supportsFade && scale > 0;
+    const live = () => !quitting && current === window && !window.isDestroyed() && fadeAttempt === attempt;
+    const relevant = () => live() && window.isVisible() && !window.isMinimized() && desktopSettings.snapshot().windowFade.record.revision === record.revision && motionScale(application.snapshot().appearance.presentation) === scale;
+    let completed = false;
+    let failure: unknown;
+    let failed = false;
+
+    opacityReady = false;
+    try {
+      if (enabled) completed = await fade(window, WINDOW_OPACITY.transparent, finalOpacity(window), SPLASH.mainFadeIn * scale, relevant);
+      else completed = relevant();
+    } catch (error) {
+      failed = true;
+      failure = error;
+    } finally {
+      if (live()) {
+        try {
+          if (supportsFade) window.setOpacity(finalOpacity(window));
+          if (failed && relevant()) {
+            desktopSettings.recordEffective("windowFade", null, "error.desktop.apply", record.revision, failureDetailOf(failure));
+          } else if (completed && relevant()) {
+            const matches = !supportsFade || opacityPercent(window.getOpacity()) === opacityPercent(finalOpacity(window));
+            if (!matches) desktopSettings.recordEffective("windowFade", null, "error.desktop.apply", record.revision);
+            else if (!record.value || scale > 0 || !supportsFade) desktopSettings.recordEffective("windowFade", enabled, undefined, record.revision);
+          }
+        } catch (error) {
+          if (relevant()) desktopSettings.recordEffective("windowFade", null, "error.desktop.apply", record.revision, failureDetailOf(error));
+          throw error;
+        } finally {
+          opacityReady = true;
+          await opacity.reconcile();
+          application.desktopChanged();
+        }
+      }
+    }
+  }
+
   async function reveal(explicit: boolean) {
     if (quitting) return;
     if (!desktopReadyToOpen) {
@@ -183,8 +246,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
       await applyPresence(window, application.snapshot().appearance.showTaskbar);
       if (quitting || window.isDestroyed()) return;
 
+      if (restoring) preparePresentation(window);
       if (window.isMinimized()) window.restore();
       window.show();
+      if (restoring) await presentFade(window);
+      if (quitting || window.isDestroyed()) return;
 
       if (!geometryObserved && shownGeometry) {
         await delay(COMPOSITOR_SETTLE);
@@ -220,7 +286,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (appearance.showSplash && !startupSplash && !(initialOpening && backgroundPreference && tray.visible() && !explicit && !revealRequested)) {
         const animation = appearance.playSplashGif && applicationIcon.selection === "custom" ? application.iconPreview()?.animation ?? null : null;
         const { display } = geometry.initialOptions();
-        startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, display.workArea, animation);
+        startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, display.workArea, animation, motionScale(appearance.presentation));
       }
       if (quitting) return;
 
@@ -256,7 +322,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       title: PRODUCT.name,
       icon: icon(),
       show: false,
-      opacity: WINDOW_OPACITY.transparent,
+      opacity: supportsFade ? WINDOW_OPACITY.transparent : WINDOW_OPACITY.opaque,
       skipTaskbar: process.platform === DESKTOP_PLATFORMS.windows,
       webPreferences: { preload: join(__dirname, APP_FILES.preload), ...WINDOW_SECURITY }
     });
@@ -439,13 +505,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
         await Promise.all([window.loadFile(html), painted, rendererReady.promise]);
         if (!canReveal()) return;
 
-        if (!background && positionAvailable) {
-          window.showInactive();
-          await delay(COMPOSITOR_SETTLE);
-          if (!canReveal()) return;
-
-          if (splash) positionSplash(splash.window, window.getBounds());
-        }
+        if (splash && !background && positionAvailable) positionSplash(splash.window, window.getBounds());
       }
 
       await waitForStartup(window, () => [prepareWindow(), ...(splash ? [splash.shown, splash.minimumElapsed] : [])]);
@@ -459,15 +519,19 @@ export async function startDesktop(application: Application, onFailure: (error: 
       }
 
       initialized = true;
-      if (splash && !background && positionAvailable) positionSplash(splash.window, window.getBounds());
+      const motion = motionScale(application.snapshot().appearance.presentation);
+      const crossfade = Boolean(splash && !splash.window.isDestroyed() && !background && positionAvailable && shouldFade());
 
-      await Promise.all([...(background || !positionAvailable ? [] : [fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.mainFadeIn)]), ...(splash ? [fade(splash.window, WINDOW_OPACITY.opaque, WINDOW_OPACITY.transparent, SPLASH.fadeOut)] : [])]);
+      if (crossfade) {
+        preparePresentation(window);
+        window.showInactive();
+      }
+
+      const splashFade = splash && !splash.window.isDestroyed() ? fade(splash.window, WINDOW_OPACITY.opaque, WINDOW_OPACITY.transparent, SPLASH.fadeOut * motion) : Promise.resolve();
+      await Promise.all([splashFade, ...(crossfade ? [presentFade(window)] : [])]);
       if (!canReveal()) return;
 
-      window.setOpacity(WINDOW_OPACITY.opaque);
-      opacityReady = true;
-      await opacity.reconcile();
-      if (!canReveal()) return;
+      if (splash && !splash.window.isDestroyed()) splash.window.destroy();
 
       await applyPresence(window, showTaskbar);
       if (!canReveal()) return;
@@ -486,11 +550,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
       const explicitlyRevealed = explicit || revealRequested;
       const focus = explicitlyRevealed || (startupFocus && startupState !== "minimized");
       revealRequested = false;
+      if (!crossfade) preparePresentation(window);
       if (focus) {
         window.show();
         window.focus();
       } else if (positionAvailable) window.showInactive();
       else window.show();
+      if (!crossfade) await presentFade(window);
+      if (!canReveal()) return;
 
       await delay(COMPOSITOR_SETTLE);
       if (!canReveal()) return;

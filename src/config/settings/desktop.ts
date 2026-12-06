@@ -20,6 +20,7 @@ import { INITIAL_SETTING_REVISION } from "./definition";
 const DESKTOP_SETTING_VERSION = 1;
 
 export interface DesktopValues {
+  windowFade: boolean;
   restorePage: boolean;
   startupPage: NavigationDestination;
   login: boolean;
@@ -81,6 +82,7 @@ function definition<T>(key: string, defaultValue: T, validate: (value: unknown) 
 }
 
 export const DESKTOP_SETTINGS: DesktopDefinitions = {
+  windowFade: definition(SETTING_KEYS.windowFade, true, isBoolean, { category: "interface", section: "animation" }, "immediate", "ui.desktop.windowFade", "ui.desktop.windowFade.help"),
   restorePage: definition(SETTING_KEYS.restorePage, false, isBoolean, { category: "general", section: "startup" }, "next-startup", "ui.desktop.restorePage", "ui.desktop.restorePage.help"),
   startupPage: {
     ...definition(SETTING_KEYS.startupPage, DEFAULT_PAGE, isNavigationDestination, { category: "general", section: "startup" }, "next-startup", "ui.desktop.startupPage", "ui.desktop.startupPage.help"),

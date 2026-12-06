@@ -20,6 +20,7 @@ import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
+import { motionScale } from "../../config/settings/presentation";
 import { NAVIGATION_STATE_STORAGE } from "../../config/settings/navigation-state";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { createDesktopSettings } from "./desktop-settings";
@@ -130,7 +131,7 @@ async function bootstrap() {
       const png = storage.icons.selectedPng();
       const animation = png && appearance.playSplashGif ? storage.icons.load().preview?.animation ?? null : null;
       const { display } = geometry.initialOptions();
-      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, display.workArea, animation);
+      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, display.workArea, animation, motionScale(appearance.presentation));
       await splash.shown;
     }
 

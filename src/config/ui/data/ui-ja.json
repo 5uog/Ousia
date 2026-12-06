@@ -429,5 +429,7 @@
   "ui.interface.pageTransition.help": "画面及び設定カテゴリの切替時の視覚効果を指定します。検索によるフォーカスはアニメーション完了後に移動します。",
   "ui.interface.pageTransition.none": "なし",
   "ui.interface.pageTransition.fade": "フェード",
-  "ui.interface.pageTransition.slide": "スライド"
+  "ui.interface.pageTransition.slide": "スライド",
+  "ui.desktop.windowFade": "ウィンドウ表示時のフェード",
+  "ui.desktop.windowFade.help": "対応する環境で次回のメインウィンドウ表示時にフェードを適用します。無効時はスプラッシュ画面が閉じるまでメインウィンドウを表示しません。"
 }

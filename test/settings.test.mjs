@@ -401,8 +401,8 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, 17);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 17);
+    assert.equal(DESKTOP_SETTING_IDS.length, 18);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 18);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
@@ -1090,6 +1090,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
     const fitted = { width: 1201, height: 960 };
     const displayIdentifier = 42;
     const cases = {
+      windowFade: [false, true],
       restorePage: [true, false],
       startupPage: ["jobs", "logs", "settings:theme"],
       login: [true, false],
@@ -3166,4 +3167,23 @@ test(messages.logText("test.settings.motion-scale"), () => {
     assert.equal(motionScale({ uiAnimations: false, animationSpeed: speed }), 0);
   }
   assert.equal(isAnimationSpeed(0), false);
+});
+
+test(messages.logText("test.settings.native-fade"), async () => {
+  const { fade } = load(join(root, "src/app/lifecycle/windows/animation.js"));
+  const values = [];
+  const window = {
+    isDestroyed: () => false,
+    setOpacity: (value) => values.push(value)
+  };
+  assert.equal(await fade(window, 0, 1, 0), true);
+  assert.equal(values.at(-1), 1);
+  assert.equal(await fade(window, 0, 1, 0, () => false), false);
+  assert.equal(values.length, 1);
+  await assert.rejects(() => fade({
+    ...window,
+    setOpacity: () => {
+    throw new ApplicationFailure({ id: "error.desktop.apply" });
+  }
+  }, 0, 1, 0), errorId("error.desktop.apply"));
 });

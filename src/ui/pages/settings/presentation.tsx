@@ -7,11 +7,12 @@ import { useState } from "react";
 import { PAGE_TRANSITIONS, isPageTransition, ANIMATION_SPEEDS, isAnimationSpeed, SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../config/settings/presentation";
 import type { PresentationField, PresentationValues } from "../../../config/settings/presentation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { DesktopSwitch } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 
-type Props = Pick<SettingsProps, "appearance" | "text" | "change" | "busy">;
+type Props = Pick<SettingsProps, "appearance" | "text" | "change" | "busy" | "desktopSettings" | "changeDesktop">;
 type BooleanField = { [K in PresentationField]: PresentationValues[K] extends boolean ? K : never }[PresentationField];
 
 function FieldLabel({ field, text }: Pick<Props, "text"> & {
@@ -131,7 +132,12 @@ export function PresentationSettings(props: Props) {
     </div>
   </SettingsSection>
   <SettingsSection category="interface" section="animation" text={props.text}>
-    <div className="settings-paired-fields"><PresentationSwitch {...props} field="uiAnimations" /><AnimationSpeedField {...props} /><PageTransitionField {...props} /></div>
+    <div className="settings-paired-fields settings-aligned-fields">
+      <PresentationSwitch {...props} field="uiAnimations" />
+      <AnimationSpeedField {...props} />
+      <PageTransitionField {...props} />
+      <DesktopSwitch {...props} setting="windowFade" />
+    </div>
   </SettingsSection>
   </>);
 }

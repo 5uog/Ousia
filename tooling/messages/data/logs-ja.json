@@ -151,5 +151,6 @@
   "test.settings.initial-navigation": ["初期画面は登録済みの遷移先に解決される。"],
   "test.settings.restore-navigation": ["前回画面は有効な保存済みページ及びカテゴリから復元される。"],
   "test.settings.presentation": ["表示設定は検証及び保存され、リビジョンに従って反映を確認する。"],
-  "test.settings.motion-scale": ["アニメーション時間は速度及び全体の切替に従う。"]
+  "test.settings.motion-scale": ["アニメーション時間は速度及び全体の切替に従う。"],
+  "test.settings.native-fade": ["ネイティブ不透明度補間の完了及び取消と失敗を確認する。"]
 }

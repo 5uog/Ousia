@@ -47,7 +47,7 @@ export function positionSplash(window: BrowserWindow, area: WindowRectangle) {
   if (currentX !== x || currentY !== y) window.setPosition(x, y);
 }
 
-export async function showSplash(icon: NativeImage, minimumSeconds: number, area: WindowRectangle, animation: IconAnimation | null = null): Promise<StartupSplash> {
+export async function showSplash(icon: NativeImage, minimumSeconds: number, area: WindowRectangle, animation: IconAnimation | null = null, motion = 1): Promise<StartupSplash> {
   const position = canPositionWindow() ? splashPosition(area) : {};
   const window = new BrowserWindow({
     width: SPLASH.size,
@@ -119,7 +119,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     else window.show();
 
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn), minimumElapsed, presentation, gifRequested };
+    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

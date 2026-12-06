@@ -429,5 +429,7 @@
   "ui.interface.pageTransition.help": "Select the entrance effect for workspace pages and settings categories. Search-directed focus moves after the animation settles.",
   "ui.interface.pageTransition.none": "None",
   "ui.interface.pageTransition.fade": "Fade",
-  "ui.interface.pageTransition.slide": "Slide"
+  "ui.interface.pageTransition.slide": "Slide",
+  "ui.desktop.windowFade": "Window presentation fade",
+  "ui.desktop.windowFade.help": "Fade the main window on its next presentation where native opacity is supported. When disabled, the main window remains hidden until the splash closes."
 }

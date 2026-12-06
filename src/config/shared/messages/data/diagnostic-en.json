@@ -249,5 +249,6 @@
   "log.sidebar.applied": "Applied {setting} as {value}.",
   "log.sidebar.width.adjusted": "Applied a sidebar width of {effective} for the saved width of {requested}.",
   "ui.log.subject.startupPage": "initial screen",
-  "ui.log.subject.restorePage": "restore the last screen"
+  "ui.log.subject.restorePage": "restore the last screen",
+  "ui.log.subject.windowFade": "window presentation fade"
 }
