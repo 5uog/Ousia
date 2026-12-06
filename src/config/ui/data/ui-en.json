@@ -385,7 +385,7 @@
   "ui.sidebar.mode.labels": "Icons and text",
   "ui.sidebar.mode.icons": "Icons only",
   "ui.sidebar.autoCollapse": "Automatic sidebar collapse",
-  "ui.sidebar.autoCollapse.help": "Automatically contract to icons when the sidebar is idle. Hover or use keyboard focus to expand to the configured width. The icon-only presentation remains compact.",
+  "ui.sidebar.autoCollapse.help": "Automatically contract to icons when the sidebar is idle. Hover or use keyboard focus to expand to the configured width. This setting is disabled in the icon-only presentation.",
   "ui.sidebar.order": "Navigation order",
   "ui.sidebar.order.help": "Drag a row to change its position, or focus its handle and press the Up or Down arrow key. Enable its switch to hide that page. Global search retains access to every page.",
   "ui.sidebar.list": "{first}, {rest}",

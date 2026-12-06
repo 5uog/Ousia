@@ -2968,6 +2968,18 @@ test(messages.logText("test.settings.sidebar-collapse"), () => {
   const expanded = observeSidebar(application, saved);
   assert.deepEqual(expanded.logs, contracted.logs);
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, autoCollapse: 1 }), false);
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, mode: "icons", autoCollapse: true }), false);
+  assert.deepEqual(restoreSidebar({ ...DEFAULT_SIDEBAR, mode: "icons", autoCollapse: true }), { ...DEFAULT_SIDEBAR, mode: "icons", autoCollapse: false });
+  const compact = changeSidebar(application, { mode: "icons", autoCollapse: false });
+  const changes = compact.logs.slice(expanded.logs.length);
+  assert.equal(compact.appearance.sidebar.autoCollapse, false);
+  assert.ok(changes.some(({ message }) => message.id === "log.interface.saved" && message.params.setting.id === "ui.sidebar.mode"));
+  assert.ok(changes.some(({ message }) => message.id === "log.interface.saved" && message.params.setting.id === "ui.sidebar.autoCollapse"));
+  for (const { message } of changes) assertNaturalLog(message);
+
+  const applied = observeSidebar(application, compact, { width: null });
+  assert.ok(applied.logs.slice(compact.logs.length).some(({ message }) => message.id === "log.sidebar.applied" && message.params.setting.id === "ui.sidebar.autoCollapse"));
+  assert.deepEqual(restoreAppearance(applied.appearance), applied.appearance);
 });
 
 test(messages.logText("test.settings.sidebar-order"), () => {

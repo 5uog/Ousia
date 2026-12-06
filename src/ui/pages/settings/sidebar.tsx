@@ -111,7 +111,10 @@ function ModeField(props: Props) {
     <FieldLabel field="mode" text={props.text} />
     <select id={sidebarTarget("mode")} value={props.appearance.sidebar.mode} disabled={props.busy} onChange={(event) => {
       const mode = event.currentTarget.value;
-      if (isSidebarMode(mode)) changeSidebar(props, "mode", mode);
+      if (isSidebarMode(mode)) props.change({
+        ...props.appearance,
+        sidebar: { ...props.appearance.sidebar, mode, autoCollapse: mode === "icons" ? false : props.appearance.sidebar.autoCollapse }
+      });
     }}>
       {SIDEBAR_MODES.map((mode) => <option key={mode} value={mode}>{props.text({ id: `ui.sidebar.mode.${mode}` })}</option>)}
     </select>
@@ -121,7 +124,7 @@ function ModeField(props: Props) {
 function AutoCollapseField(props: Props) {
   return (<div className="field">
     <FieldLabel field="autoCollapse" text={props.text} />
-    <select id={sidebarTarget("autoCollapse")} value={String(props.appearance.sidebar.autoCollapse)} disabled={props.busy} onChange={(event) => changeSidebar(props, "autoCollapse", event.currentTarget.value === "true")}>
+    <select id={sidebarTarget("autoCollapse")} value={String(props.appearance.sidebar.mode !== "icons" && props.appearance.sidebar.autoCollapse)} disabled={props.busy || props.appearance.sidebar.mode === "icons"} onChange={(event) => changeSidebar(props, "autoCollapse", event.currentTarget.value === "true")}>
       <option value="false">{props.text({ id: "ui.disabled" })}</option>
       <option value="true">{props.text({ id: "ui.enabled" })}</option>
     </select>

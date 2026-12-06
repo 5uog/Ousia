@@ -95,7 +95,7 @@ export function isSidebarWidth(value: unknown): value is number {
 }
 
 export function isSidebarValues(value: unknown): value is SidebarValues {
-  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isFavorites(value.favorites) && isHiddenPages(value.hidden) && isPageOrder(value.order) && typeof value.autoCollapse === "boolean" && isSidebarMode(value.mode) && isSidebarPlacement(value.placement);
+  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isFavorites(value.favorites) && isHiddenPages(value.hidden) && isPageOrder(value.order) && typeof value.autoCollapse === "boolean" && isSidebarMode(value.mode) && !(value.mode === "icons" && value.autoCollapse) && isSidebarPlacement(value.placement);
 }
 
 export function restoreSidebar(value: unknown): SidebarValues | null {
@@ -106,6 +106,8 @@ export function restoreSidebar(value: unknown): SidebarValues | null {
   } : {}), ...(Array.isArray(value.favorites) ? {
     favorites: [...new Set(value.favorites.filter(isFavoriteId))]
   } : {}) };
+  if (restored.mode === "icons" && restored.autoCollapse === true) restored.autoCollapse = false;
+
   return isSidebarValues(restored) ? restored : null;
 }
 
