@@ -1,0 +1,94 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import distribution from "../../app/data/distribution.json";
+import source from "../../app/data/release-source.json";
+import manifest from "../../../../package.json";
+import { isNonnegativeInteger, isRecord } from "../../shared/validation";
+
+export const RELEASE_SOURCE = Object.freeze(source);
+export const RELEASE_API = `${source.apiOrigin}/repos/${source.owner}/${source.repo}/releases`;
+export const RELEASE_WEB = `${source.webOrigin}/${source.owner}/${source.repo}/releases`;
+export const RELEASE_TAG_PREFIX = "v";
+const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.([1-9]\d*)(?:\.([1-9]\d*))?)?$/u;
+const ASSET_DIGEST = /^sha256:[a-f0-9]{64}$/u;
+export const UPDATE_CHANNELS = ["stable", "rc"] as const;
+export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
+export type ReleaseAsset = Readonly<{ name: string; url: string; digest: string | null; size: number }>;
+export type ReleaseCandidate = Readonly<{ version: string; url: string; assets: readonly ReleaseAsset[] }>;
+
+type Version = { core: readonly bigint[]; rc: readonly bigint[] };
+
+function parseVersion(value: string): Version | null {
+  const match = VERSION_PATTERN.exec(value);
+  if (!match) return null;
+
+  return { core: match.slice(1, 4).map(BigInt), rc: match.slice(4).filter((part): part is string => part !== undefined).map(BigInt) };
+}
+
+export function compareProductVersions(left: string, right: string): number | null {
+  const a = parseVersion(left);
+  const b = parseVersion(right);
+  if (!a || !b) return null;
+
+  for (const [index, value] of a.core.entries()) {
+    const other = b.core[index]!;
+    if (value !== other) return value > other ? 1 : -1;
+  }
+  if (!a.rc.length || !b.rc.length) return Number(!a.rc.length) - Number(!b.rc.length);
+
+  for (const [index, value] of a.rc.entries()) {
+    const other = b.rc[index];
+    if (other === undefined) return 1;
+    if (value !== other) return value > other ? 1 : -1;
+  }
+  return a.rc.length - b.rc.length;
+}
+
+export function releaseChannel(version: string): UpdateChannel {
+  return parseVersion(version)?.rc.length ? "rc" : "stable";
+}
+
+export function isReleaseVersion(value: unknown): value is string {
+  return typeof value === "string" && parseVersion(value) !== null;
+}
+
+export function releaseTagUrl(version: string): string {
+  return `${RELEASE_WEB}/tag/${RELEASE_TAG_PREFIX}${version}`;
+}
+
+function artifactNames(platform: string, arch: string, version: string): string[] {
+  const spec = Object.entries(distribution).find(([key]) => key === platform)?.[1];
+  if (!spec || !Object.hasOwn(spec.rustTargets, arch)) return [];
+
+  return spec.targets.map(({ extension }) => `${manifest.productName}-${version}-${spec.label}-${arch}.${extension}`);
+}
+
+export function selectRelease(releases: readonly unknown[], current: string, channel: UpdateChannel, platform: string, arch: string): ReleaseCandidate | null {
+  let selected: ReleaseCandidate | null = null;
+  for (const release of releases) {
+    if (!isRecord(release) || release.draft !== false || typeof release.prerelease !== "boolean" || typeof release.tag_name !== "string" || !release.tag_name.startsWith(RELEASE_TAG_PREFIX) || !Array.isArray(release.assets)) continue;
+
+    const version = release.tag_name.slice(RELEASE_TAG_PREFIX.length);
+    const parsed = parseVersion(version);
+    if (!parsed || release.prerelease !== Boolean(parsed.rc.length) || (channel === "stable" && release.prerelease) || (compareProductVersions(version, current) ?? 0) <= 0) continue;
+    if (selected && (compareProductVersions(version, selected.version) ?? 0) <= 0) continue;
+
+    const names = artifactNames(platform, arch, version);
+    const assets = names.flatMap((name): ReleaseAsset[] => {
+      const matching = (release.assets as unknown[]).filter((asset) => isRecord(asset) && asset.name === name);
+      const asset = matching[0];
+      if (matching.length !== 1 || !isRecord(asset) || asset.state !== "uploaded" || !isNonnegativeInteger(asset.size) || asset.size === 0) return [];
+
+      const url = `${RELEASE_WEB}/download/${RELEASE_TAG_PREFIX}${version}/${name}`;
+      if (asset.browser_download_url !== url) return [];
+
+      const digest = typeof asset.digest === "string" && ASSET_DIGEST.test(asset.digest) ? asset.digest : null;
+      return [{ name, url, digest, size: asset.size }];
+    });
+    if (assets.length) selected = { version, url: releaseTagUrl(version), assets };
+  }
+  return selected;
+}

@@ -21,6 +21,8 @@ async function invoke<K extends Operation>(operation: K, input: Input[K]): Promi
 }
 
 const api: DesktopApi = {
+  checkUpdates: () => invoke("updateCheck", null),
+  openUpdateRelease: () => invoke("updateOpenRelease", null),
   confirmAction: (action) => invoke("confirmationAction", action),
   respondToConfirmation: (value) => invoke("confirmationResponse", value),
   subscribeConfirmation,

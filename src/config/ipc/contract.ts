@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { UpdateSnapshot } from "../settings/updates/state";
 import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "./channels";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/image/application-icon";
 import type { BuildInfo } from "../app/build-info";
@@ -27,6 +28,7 @@ import type { ConfirmationRequest, ConfirmationResponse, RendererConfirmationAct
 import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
+  updates: UpdateSnapshot;
   product: string;
   presenceLabel: "ui.show_taskbar" | "ui.show_dock" | "ui.keep_minimized_window";
   version: string;
@@ -60,6 +62,8 @@ export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationReque
 export type IconClientFailure = Extract<ErrorId, "error.splash.background.invalid" | "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
+  updateCheck: null;
+  updateOpenRelease: null;
   confirmationAction: RendererConfirmationAction;
   confirmationResponse: ConfirmationResponse;
   clearCache: null;
@@ -106,6 +110,8 @@ export type Input = {
 };
 
 export type Output = {
+  updateCheck: Snapshot;
+  updateOpenRelease: boolean;
   confirmationAction: boolean;
   confirmationResponse: boolean;
   clearCache: boolean;
@@ -165,6 +171,8 @@ export type ConfirmationEvent = {
 };
 
 export interface DesktopApi {
+  checkUpdates(): Promise<Result<Snapshot>>;
+  openUpdateRelease(): Promise<Result<boolean>>;
   confirmAction(action: RendererConfirmationAction): Promise<Result<boolean>>;
   respondToConfirmation(value: ConfirmationResponse): Promise<Result<boolean>>;
   subscribeConfirmation(listener: (value: ConfirmationRequest) => void): () => void;

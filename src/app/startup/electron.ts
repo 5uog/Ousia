@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, dialog, nativeTheme, powerMonitor, session } from "electron";
+import { app, dialog, nativeTheme, powerMonitor, session, shell } from "electron";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
@@ -24,6 +24,7 @@ import { nativeMotionScale } from "../lifecycle/windows/presentation/system-moti
 import { NAVIGATION_STATE_STORAGE } from "../../config/settings/desktop/navigation-state";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { createDesktopSettings } from "./settings/desktop-settings";
+import { createUpdateService } from "./updates/service";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
 import { defaultApplicationIcon, decodePng } from "../icons/native-image";
@@ -137,7 +138,18 @@ async function bootstrap() {
 
     storage.recover();
     storage.appearance.save(appearance);
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE));
+    const updates = createUpdateService({
+      current: app.getVersion(),
+      platform: process.platform,
+      arch: process.arch,
+      supported: app.isPackaged,
+      request: fetch,
+      openRelease: (url) => shell.openExternal(url),
+      changed: () => application?.updatesChanged(),
+      log: (message, level, diagnostic) => application?.log(message, level, diagnostic)
+    });
+    app.once("will-quit", updates.dispose);
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates);
     const currentApplication = application;
     const refreshTheme = () => currentApplication.refreshTheme();
     nativeTheme.on("updated", refreshTheme);

@@ -292,5 +292,11 @@
   "log.splash.gif.repetition.infinite.applied": "スプラッシュ画面のGIFを無限に反復する設定で再生し始めました。",
   "log.splash.size.cancelled": "スプラッシュ画面のサイズ編集を取り消しました。",
   "log.splash.gif.frame.saved": "スプラッシュ画面のGIF固定フレームを{frame}に設定して保存しました。",
-  "log.splash.gif.frame.applied": "スプラッシュ画面にGIFの固定フレーム{frame}を表示しました。"
+  "log.splash.gif.frame.applied": "スプラッシュ画面にGIFの固定フレーム{frame}を表示しました。",
+  "error.updates.unavailable": "更新操作を実行できません。",
+  "error.updates.check": "更新確認に失敗しました。",
+  "error.updates.response": "リリースの応答が不正です。",
+  "log.updates.available": "対応する新しいリリースを確認しました。",
+  "log.updates.current": "対応する新しいリリースはありませんでした。",
+  "log.updates.release.opened": "リリースページを開きました。"
 }

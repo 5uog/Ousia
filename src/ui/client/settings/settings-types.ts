@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { UpdateSnapshot } from "../../../config/settings/updates/state";
 import type { useLocalFonts } from "../presentation/local-fonts";
 import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
@@ -22,6 +23,7 @@ import type { IconAsset } from "../icons/preview";
 
 export type SettingsProps = {
   category: SettingsCategory;
+  updates: UpdateSnapshot;
   localFonts: ReturnType<typeof useLocalFonts>;
   storage: StorageSettingsState;
   maintenance: MaintenanceState;

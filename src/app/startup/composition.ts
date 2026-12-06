@@ -50,9 +50,11 @@ import { desktopLogSubject } from "../../config/settings/desktop/desktop-label";
 import type { DesktopSettingChange } from "../../config/settings/desktop/desktop";
 import type { DisplayOption } from "../../config/settings/desktop/window-geometry";
 import type { DesktopSettings } from "./settings/desktop-settings";
+import { INITIAL_UPDATE_SNAPSHOT } from "../../config/settings/updates/state";
+import type { UpdateService } from "./updates/service";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService) {
   let appearance: Appearance = { ...initial };
   let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
@@ -83,6 +85,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   const listeners = new Set<(snapshot: Snapshot) => void>();
   const reading = () => visible && page === LOG_PAGE;
   const snapshot = (): Snapshot => ({
+    updates: updates?.snapshot() ?? INITIAL_UPDATE_SNAPSHOT,
     product: PRODUCT.name,
     presenceLabel: process.platform === DESKTOP_PLATFORMS.mac ? "ui.show_dock" : process.platform === DESKTOP_PLATFORMS.linux ? "ui.keep_minimized_window" : "ui.show_taskbar",
     version,
@@ -165,6 +168,19 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
   return {
     snapshot,
+    updatesChanged: publish,
+    async checkUpdates() {
+      if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+
+      await updates.check();
+      return snapshot();
+    },
+    async openUpdateRelease() {
+      if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+
+      await updates.openRelease();
+      return true;
+    },
     jobsChanged() {
       jobRevision += 1;
       return publish();

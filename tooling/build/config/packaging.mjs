@@ -11,33 +11,7 @@ import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 export const ICON = `${ASSET_PATHS.applicationIcons}/${PRODUCT_NAME}.png`;
 export const MIN_ICON_SIZE = 256;
 
-export const DISTRIBUTION_PLATFORMS = Object.freeze({
-  win32: {
-    key: "win",
-    label: "Windows",
-    rustTargets: { x64: "x86_64-pc-windows-msvc" },
-    targets: [
-      { target: "nsis", extension: "exe" },
-      { target: "msi", extension: "msi" }
-    ]
-  },
-  darwin: {
-    key: "mac",
-    label: "macOS",
-    rustTargets: { x64: "x86_64-apple-darwin", arm64: "aarch64-apple-darwin" },
-    targets: [
-      { target: "dmg", extension: "dmg" }
-    ]
-  },
-  linux: {
-    key: "linux",
-    label: "Linux",
-    rustTargets: { x64: "x86_64-unknown-linux-gnu", arm64: "aarch64-unknown-linux-gnu" },
-    targets: [
-      { target: "AppImage", extension: "AppImage" }
-    ]
-  }
-});
+export const DISTRIBUTION_PLATFORMS = Object.freeze(readJson("src/config/app/data/distribution.json"));
 
 function platformConfiguration(platform) {
   const { rustTargets, targets, label } = platform;

@@ -292,5 +292,11 @@
   "log.splash.gif.repetition.infinite.applied": "Started splash screen GIF playback with infinite repetition.",
   "log.splash.size.cancelled": "Cancelled the splash screen size edit.",
   "log.splash.gif.frame.saved": "Saved GIF frame {frame} as the fixed splash frame.",
-  "log.splash.gif.frame.applied": "Displayed GIF frame {frame} as the fixed splash frame."
+  "log.splash.gif.frame.applied": "Displayed GIF frame {frame} as the fixed splash frame.",
+  "error.updates.unavailable": "The update operation is unavailable.",
+  "error.updates.check": "The update check failed.",
+  "error.updates.response": "The release response is invalid.",
+  "log.updates.available": "A compatible newer release was found.",
+  "log.updates.current": "No compatible newer release was found.",
+  "log.updates.release.opened": "Opened the release page."
 }

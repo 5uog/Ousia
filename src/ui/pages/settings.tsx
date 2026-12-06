@@ -13,6 +13,7 @@ import { PresentationSettings } from "./settings/interface/presentation";
 import { InterfaceSettings } from "./settings/interface/interface";
 import { ThemeSettings } from "./settings/theme/theme";
 import { SplashSettings } from "./settings/splash/splash";
+import { UpdateSettings } from "./settings/updates/updates";
 import { StorageSettings } from "./settings/storage";
 import type { SettingsProps } from "../client/settings/settings-types";
 
@@ -24,6 +25,7 @@ function CategoryContent(props: SettingsProps) {
     case "theme": return <ThemeSettings {...props} />;
     case "application-icon": return <ApplicationIcon icon={props.icon} preview={props.iconPreview} text={props.text} change={props.changeIcon} busy={props.busy} />;
     case "splash": return <SplashSettings {...props} />;
+    case "updates": return <UpdateSettings {...props} />;
     case "storage": return <StorageSettings {...props} />;
     case "debug": return <DebugSettings {...props} />;
     default: return (<div className="settings-section"><p role="status">{props.text({ id: "ui.settings.category.empty" })}</p></div>);

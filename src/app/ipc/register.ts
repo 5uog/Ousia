@@ -136,6 +136,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     registered.push(channel);
   }
 
+  bind("updateCheck", application.checkUpdates);
+  bind("updateOpenRelease", application.openUpdateRelease);
   bind("confirmationAction", (action) => confirm(action));
   bind("confirmationResponse", confirmation.respond);
   bind("jobList", jobs.list);

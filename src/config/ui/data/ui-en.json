@@ -469,5 +469,10 @@
   "ui.splash.gifRepetition.help": "Choose how many complete passes to play. The final frame remains visible when the count is exhausted. Startup completion remains independent of the count.",
   "ui.log.operation.splashImageRead": "Read splash image",
   "ui.splash.image.preview": "Splash image crop preview",
-  "ui.splash.image.edit": "Edit registered image"
+  "ui.splash.image.edit": "Edit registered image",
+  "ui.updates.check": "Update check",
+  "ui.updates.check.now": "Check for updates",
+  "ui.updates.check.help": "Check the public release repository for a newer compatible distribution.",
+  "ui.updates.unavailable": "Update checks are available in packaged applications.",
+  "ui.updates.release.open": "Open release"
 }

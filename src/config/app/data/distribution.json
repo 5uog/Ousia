@@ -1,0 +1,47 @@
+{
+  "win32": {
+    "key": "win",
+    "label": "Windows",
+    "rustTargets": {
+      "x64": "x86_64-pc-windows-msvc"
+    },
+    "targets": [
+      {
+        "target": "nsis",
+        "extension": "exe"
+      },
+      {
+        "target": "msi",
+        "extension": "msi"
+      }
+    ]
+  },
+  "darwin": {
+    "key": "mac",
+    "label": "macOS",
+    "rustTargets": {
+      "x64": "x86_64-apple-darwin",
+      "arm64": "aarch64-apple-darwin"
+    },
+    "targets": [
+      {
+        "target": "dmg",
+        "extension": "dmg"
+      }
+    ]
+  },
+  "linux": {
+    "key": "linux",
+    "label": "Linux",
+    "rustTargets": {
+      "x64": "x86_64-unknown-linux-gnu",
+      "arm64": "aarch64-unknown-linux-gnu"
+    },
+    "targets": [
+      {
+        "target": "AppImage",
+        "extension": "AppImage"
+      }
+    ]
+  }
+}
