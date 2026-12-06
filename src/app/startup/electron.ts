@@ -112,33 +112,34 @@ async function bootstrap() {
   });
 
   app.once("will-quit", () => {
+    const applying = application?.snapshot().updates.application.phase === "applying";
+    let launch: (() => void) | null = null;
     try {
-      if (storage.settings.read(SETTING_KEYS.resetPending) === true) return;
-      if (application && desktopSettings.get("restorePage")) {
-        const { page, settingsCategory: category } = application.snapshot();
-        storage.settings.writeTyped(NAVIGATION_STATE_STORAGE, { page, category });
-      } else if (application) storage.settings.writeTyped(NAVIGATION_STATE_STORAGE, null);
-    } catch (error) {
-      shutdownFailure = error;
-      application?.log({ id: "error.storage.settings" }, "error", diagnosticOf(error));
-    } finally {
-      const applying = application?.snapshot().updates.application.phase === "applying";
-      let launch: (() => void) | null = null;
       try {
+        if (storage.settings.read(SETTING_KEYS.resetPending) !== true) {
+          if (application && desktopSettings.get("restorePage")) {
+            const { page, settingsCategory: category } = application.snapshot();
+            storage.settings.writeTyped(NAVIGATION_STATE_STORAGE, { page, category });
+          } else if (application) storage.settings.writeTyped(NAVIGATION_STATE_STORAGE, null);
+        }
+      } catch (error) {
+        shutdownFailure = error;
+        application?.log({ id: "error.storage.settings" }, "error", diagnosticOf(error));
+      } finally {
         try {
           if (applying) launch = application?.prepareUpdateRestart(shutdownFailure) ?? null;
         } finally {
           storage.close();
         }
-        if (applying) {
-          if (launch) launch();
-          else app.relaunch();
-        }
-      } catch (error) {
-        application?.log({ id: "error.updates.apply" }, "error", diagnosticOf(error));
-        if (applying) app.relaunch();
-        else throw error;
       }
+      if (applying) {
+        if (launch) launch();
+        else app.relaunch();
+      }
+    } catch (error) {
+      application?.log({ id: "error.updates.apply" }, "error", diagnosticOf(error));
+      if (applying) app.relaunch();
+      else throw error;
     }
   });
 
