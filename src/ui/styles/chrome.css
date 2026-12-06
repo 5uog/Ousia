@@ -6,7 +6,7 @@
 @property --sidebar-effective-width {
   syntax: "<length>";
   inherits: true;
-  initial-value: 0px;
+  initial-value: 0;
 }
 
 :root {
@@ -1061,8 +1061,7 @@ input[inputmode="decimal"],
 .sidebar .nav-logo {
   grid-template-columns: var(--sidebar-icon-rail) minmax(0, 1fr);
   grid-template-rows: var(--nav-logo-size);
-  column-gap: var(--nav-link-gap);
-  row-gap: var(--nav-item-gap);
+  gap: var(--nav-item-gap) var(--nav-link-gap);
 }
 
 .sidebar .global-search {
