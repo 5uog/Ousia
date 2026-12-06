@@ -20,7 +20,7 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
 
   const bounds = sidebar.getBoundingClientRect();
   if (root.getAnimations().some((animation) => animation instanceof CSSTransition && animation.transitionProperty === SIDEBAR_PROJECTION.effectiveWidth && animation.playState === "running")) return null;
-  if (sidebar.getAnimations({ subtree: true }).some((animation) => animation instanceof CSSTransition && animation.transitionProperty === "visibility" && animation.playState === "running")) return null;
+  if (sidebar.getAnimations({ subtree: true }).some((animation) => animation instanceof CSSTransition && ["visibility", "opacity"].includes(animation.transitionProperty) && animation.playState === "running")) return null;
   const columns = getComputedStyle(shell).gridTemplateColumns.split(/\s+/u).map(Number.parseFloat);
   const requested = Number.parseFloat(getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.width));
   const right = values.placement === "right";
@@ -28,6 +28,9 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const column = columns[right ? columns.length - 1 : 0];
   const widthMatches = column !== undefined && requested === values.width && bounds.width > 0 && Math.abs(bounds.width - column) <= SIDEBAR_PROJECTION.tolerance && bounds.width < shell.getBoundingClientRect().width;
   const width = !widthMatches ? false : effective === "icons" ? null : Math.round(bounds.width);
+
+  const search = sidebar.querySelector(SIDEBAR_PROJECTION.search);
+  if (Boolean(search) !== (effective === "labels")) return null;
 
   const labels = Array.from(sidebar.querySelectorAll<HTMLElement>(".nav-name"));
   const rootStyle = getComputedStyle(root);
@@ -68,6 +71,9 @@ export function observeSidebar(root: HTMLElement, observe: () => void): () => vo
     attributes: true,
     attributeFilter: ["aria-expanded"]
   });
+
+  const logo = sidebar?.querySelector(SIDEBAR_PROJECTION.logo);
+  if (logo) attributes.observe(logo, { childList: true });
 
   function enter() {
     if (sidebar) sidebar.dataset.sidebarPointer = "true";

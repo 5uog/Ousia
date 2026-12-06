@@ -970,8 +970,9 @@ input[inputmode="decimal"],
 
 .sidebar .nav-name,
 .sidebar .nav-subtitle {
+  opacity: 1;
   visibility: visible;
-  transition: visibility var(--sidebar-transition) step-start;
+  transition: opacity var(--sidebar-transition) ease, visibility var(--sidebar-transition) step-start;
 }
 
 .sidebar .nav-subtitle {
@@ -1016,8 +1017,9 @@ input[inputmode="decimal"],
 }
 
 :root[data-sidebar-collapsed="true"] .sidebar .nav-name {
+  opacity: 0;
   visibility: hidden;
-  transition: visibility var(--sidebar-transition) step-end var(--sidebar-fade);
+  transition: opacity var(--sidebar-transition) ease var(--sidebar-fade), visibility var(--sidebar-transition) step-end var(--sidebar-fade);
 }
 
 :root[data-sidebar-collapsed="true"] .sidebar .nav-subtitle {
@@ -1062,6 +1064,14 @@ input[inputmode="decimal"],
 .sidebar .global-search {
   grid-column: 2;
   grid-row: 1;
+  opacity: 1;
+  transition: opacity var(--sidebar-fade) ease;
+}
+
+@starting-style {
+  .sidebar .global-search {
+    opacity: 0;
+  }
 }
 
 .app-shell[data-sidebar-placement="right"] .sidebar .nav-logo {
@@ -1077,58 +1087,42 @@ input[inputmode="decimal"],
   grid-column: 1;
 }
 
-:root[data-sidebar-collapsed="true"] .sidebar .nav-logo {
-  grid-template-columns: minmax(0, var(--sidebar-icon-rail));
+:root[data-sidebar-collapsed="true"] .sidebar .nav-logo:not(:has(.global-search)) {
+  grid-template-columns: minmax(0, min(100%, calc(var(--sidebar-icon-rail) + 2 * var(--nav-link-border-width))));
   column-gap: 0;
 }
 
-:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .nav-logo {
-  grid-template-columns: minmax(0, var(--sidebar-icon-rail));
+:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .nav-logo:not(:has(.global-search)) {
   justify-content: end;
 }
 
-:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .nav-logo-image {
+:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .nav-logo:not(:has(.global-search)) .nav-logo-image {
   grid-column: 1;
 }
 
-:root[data-sidebar-collapsed="true"] .sidebar .global-search {
-  display: none;
+:root[data-sidebar-collapsed="true"] .sidebar .nav-list {
+  margin-inline: calc(-1 * var(--sidebar-inline-padding));
+  scrollbar-gutter: stable both-edges;
 }
 
-:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] {
-  grid-template-rows: var(--nav-logo-size) var(--control-height);
+:root[data-sidebar-collapsed="true"] .sidebar .nav-items {
+  width: min(100%, calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width)));
+  justify-self: center;
 }
 
-:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search {
-  display: block;
-  grid-column: 1 / -1;
-  grid-row: 2;
+:root[data-sidebar-collapsed="true"] .sidebar .nav-link {
+  block-size: var(--control-height);
+  grid-template-rows: minmax(0, 1fr);
 }
 
-:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search:not(:focus-within) .global-search-box {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding: 0;
-  justify-items: center;
+:root[data-sidebar-collapsed="true"] .sidebar .nav-link-action {
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
 }
 
-:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search:not(:focus-within) .global-search-box input {
-  grid-area: 1 / 1;
+.sidebar .nav-logo[data-search-exiting="true"] .global-search {
   opacity: 0;
-  z-index: 1;
-}
-
-:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search:not(:focus-within) .global-search-icon {
-  grid-area: 1 / 1;
-}
-
-:root[data-sidebar-collapsed="true"] .sidebar .nav-logo[data-search-recovery="true"] .global-search:focus-within {
-  width: var(--sidebar-expanded-width);
-  z-index: var(--settings-menu-layer);
-}
-
-:root[data-sidebar-collapsed="true"] .app-shell[data-sidebar-placement="right"] .nav-logo[data-search-recovery="true"] .global-search:focus-within {
-  justify-self: end;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
