@@ -73,6 +73,7 @@ export function PresentationSettings(props: Props) {
       <PresentationSwitch {...props} field="statusBar" />
       <PresentationSwitch {...props} field="tooltips" />
       <TooltipDelayField key={props.appearance.presentation.tooltipDelay} {...props} />
+      <PresentationSwitch {...props} field="contextHelp" />
     </div>
   </SettingsSection>);
 }

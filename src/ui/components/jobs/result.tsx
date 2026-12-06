@@ -65,7 +65,7 @@ export function JobResult({ job, language, text }: Props) {
     </dl>}
     {result?.kind === "reference" && <dl className="calculation-input-summary">
       <div>
-        <dt className="contextual-help-anchor">{text({ id: "ui.jobs.expected_price" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.reference" })} /></dt>
+        <dt className="contextual-help-anchor">{text({ id: "ui.jobs.expected_price" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.reference" })} required /></dt>
         <dd><span className="calculation-number">{result.expectedPrice}</span></dd>
       </div>
       <div>

@@ -29,7 +29,7 @@ export function TooltipTarget({ description, children }: {
 
 export function ContextualHelp(props: HelpProps) {
   const preferences = useContext(PresentationContext);
-  if (props.anchor && !preferences.tooltips && !props.required) return null;
+  if (!props.required && (props.anchor ? !preferences.tooltips : !preferences.contextHelp)) return null;
 
   return <HelpPopup {...props} automatic={preferences.tooltips || props.required === true} delay={preferences.tooltipDelay} />;
 }

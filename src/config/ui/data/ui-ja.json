@@ -413,5 +413,7 @@
   "ui.interface.tooltips.help": "ホバー又はキーボードフォーカスによる補助説明を表示します。明示的なヘルプ操作は維持します。",
   "ui.interface.tooltipDelay": "ツールチップの表示遅延",
   "ui.interface.tooltipDelay.help": "ホバー及びフォーカスによる表示の遅延をミリ秒単位で指定します。明示的なヘルプ操作では直ちに表示します。",
-  "ui.interface.milliseconds": "{value}ミリ秒"
+  "ui.interface.milliseconds": "{value}ミリ秒",
+  "ui.interface.contextHelp": "コンテキストヘルプの表示",
+  "ui.interface.contextHelp.help": "任意の補助説明アイコンを表示します。必須の入力条件及び適用時期は引き続き参照できます。"
 }

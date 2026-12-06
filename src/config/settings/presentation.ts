@@ -8,6 +8,7 @@ import type { ParameterlessMessageId } from "../shared/messages/types";
 import type { SettingLocation } from "./definition";
 
 export interface PresentationValues {
+  contextHelp: boolean;
   tooltipDelay: number;
   tooltips: boolean;
   statusBar: boolean;
@@ -23,16 +24,17 @@ function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
 
-const VALIDATORS = { tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
+const VALIDATORS = { contextHelp: isBoolean, tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
 export const PRESENTATION_FIELDS = Object.keys(VALIDATORS) as (keyof PresentationValues)[];
 export type PresentationField = keyof PresentationValues;
-export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
+export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ contextHelp: true, tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
 export const PRESENTATION_LOCATIONS = {
+  contextHelp: { category: "interface", section: "auxiliary" },
   tooltipDelay: { category: "interface", section: "auxiliary" },
   tooltips: { category: "interface", section: "auxiliary" },
   statusBar: { category: "interface", section: "auxiliary" }
 } as const satisfies Record<PresentationField, SettingLocation>;
-export const PRESENTATION_LABELS = { tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
+export const PRESENTATION_LABELS = { contextHelp: "ui.interface.contextHelp", tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
 
 export function presentationTarget(key: PresentationField) {
   return `presentation-${key}`;

@@ -17,5 +17,5 @@ export function SettingTiming({ timing, text, description, details }: {
   const timingText = text({ id: TIMING_LABELS[timing] });
   const detail = [...(description ? [text(description)] : []), timingText, ...(details ?? [])].join("\n\n");
 
-  return (<ContextualHelp label={text({ id: "ui.help.info" })} description={detail} />);
+  return (<ContextualHelp label={text({ id: "ui.help.info" })} description={detail} required={timing !== "immediate" || Boolean(details?.length)} />);
 }

@@ -49,7 +49,7 @@ export function ProjectionForm({ text, language, busy, restored, submit }: Props
   ] as const;
 
   return (<section className="calculation-panel">
-    <h3 className="contextual-help-anchor">{text({ id: "ui.jobs.kind.projection" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.projection" })} /></h3>
+    <h3 className="contextual-help-anchor">{text({ id: "ui.jobs.kind.projection" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.projection" })} required /></h3>
     <form className="calculation-form" onSubmit={(event) => {
       event.preventDefault();
       void submit({ kind: "projection", currency, initial, contribution, monthlyRate, months: months === "" ? INVALID_PROJECTION_INTEGER : Number(months), scale: scale === "" ? INVALID_PROJECTION_INTEGER : Number(scale) });
@@ -59,7 +59,7 @@ export function ProjectionForm({ text, language, busy, restored, submit }: Props
           const control = (<input id={field.id} required type={field.id === UI_TARGETS.projectionMonths || field.id === UI_TARGETS.projectionScale ? "number" : "text"} inputMode={field.id === UI_TARGETS.projectionCurrency ? "text" : field.id === UI_TARGETS.projectionMonths || field.id === UI_TARGETS.projectionScale ? "numeric" : "decimal"} min={field.id === UI_TARGETS.projectionMonths ? PROJECTION.minimumMonths : field.id === UI_TARGETS.projectionScale ? 0 : undefined} max={field.id === UI_TARGETS.projectionMonths ? PROJECTION.maximumMonths : field.id === UI_TARGETS.projectionScale ? PROJECTION.maximumScale : undefined} step={field.id === UI_TARGETS.projectionMonths || field.id === UI_TARGETS.projectionScale ? 1 : undefined} value={field.value} onChange={(event) => field.change(event.currentTarget.value)} />);
 
           return (<div className="field" key={field.id}>
-            <span className="contextual-help-anchor"><label htmlFor={field.id}>{text({ id: field.label })}</label>{"help" in field && <ContextualHelp label={text({ id: "ui.help.info" })} description={field.help} />}</span>
+            <span className="contextual-help-anchor"><label htmlFor={field.id}>{text({ id: field.label })}</label>{"help" in field && <ContextualHelp label={text({ id: "ui.help.info" })} description={field.help} required />}</span>
             {control}
           </div>);
         })}

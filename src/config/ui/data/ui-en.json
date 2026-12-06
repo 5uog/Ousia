@@ -413,5 +413,7 @@
   "ui.interface.tooltips.help": "Show optional explanations on hover or keyboard focus. Explicit help remains accessible.",
   "ui.interface.tooltipDelay": "Tooltip delay",
   "ui.interface.tooltipDelay.help": "Specify the hover and focus delay in milliseconds. Explicit help opens immediately.",
-  "ui.interface.milliseconds": "{value} ms"
+  "ui.interface.milliseconds": "{value} ms",
+  "ui.interface.contextHelp": "Contextual help",
+  "ui.interface.contextHelp.help": "Show optional help icons. Required input constraints and application timing remain accessible."
 }
