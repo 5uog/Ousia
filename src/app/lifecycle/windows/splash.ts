@@ -113,7 +113,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   const url = pathToFileURL(file).href;
   const signal = deferredSignal();
   const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
-  const dedicatedRequested = appearance?.splashImage != null;
+  const dedicatedRequested = (appearance?.splashImage ?? null) !== null;
   let dedicatedFailure: string | null = null;
   let dedicated: ReturnType<typeof decodeSplashImage> = null;
   if (appearance?.splashImage && readAsset) {
