@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { test, after } from "node:test";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, realpathSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { createRequire } from "node:module";
@@ -3749,7 +3749,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
   assert.equal(broker.respond({ id: requests.at(-1).id, accepted: true }), false);
 });
 
-const { selectRelease, compareProductVersions, RELEASE_WEB } = load(join(root, "src/config/settings/updates/release.js"));
+const { selectRelease, compareProductVersions, RELEASE_WEB, artifactNames } = load(join(root, "src/config/settings/updates/release.js"));
 const { listReleases, ReleaseRequestFailure } = /** @type {typeof import("../../../src/app/startup/updates/github.js")} */ (load(join(root, "src/app/startup/updates/github.js")));
 const { downloadAsset } = load(join(root, "src/app/startup/updates/download.js"));
 const { createReleaseNotes } = load(join(root, "src/app/startup/updates/notes.js"));
@@ -3782,6 +3782,8 @@ test("update selection uses numeric version precedence and distribution compatib
   assert.equal(selectRelease(releases, "0.1.1-rc.4.14", "rc", "win32", "x64"), null);
   assert.equal(compareProductVersions("0.1.1-rc.5", "0.1.1-rc.4.13"), 1);
   assert.ok(compareProductVersions("0.1.1-rc.5.1", "0.1.1-rc.5") > 0);
+  assert.ok(compareProductVersions("0.1.1-rc.5.2", "0.1.1-rc.5.1") > 0);
+  assert.equal(selectRelease([updateRelease("0.1.1-rc.5.2")], "0.1.1-rc.5.1", "rc", "win32", "x64")?.version, "0.1.1-rc.5.2");
   assert.equal(selectRelease([updateRelease("0.1.1-rc.5.1")], "0.1.1-rc.5", "rc", "win32", "x64")?.version, "0.1.1-rc.5.1");
   assert.equal(selectRelease([updateRelease("0.1.1-rc.5.1")], "0.1.1-rc.5", "stable", "win32", "x64"), null);
   assert.equal(selectRelease([...releases.filter((release) => !release.draft), updateRelease("0.1.1-rc.5")], "0.1.1-rc.4.13", "rc", "win32", "x64")?.version, "0.1.1-rc.5");
@@ -3966,9 +3968,10 @@ test(messages.logText("test.settings.update-preferences-migration"), () => {
   }
 });
 
-function signedUpdateFixture(platform = "win32") {
+function signedUpdateFixture(platform = "win32", extension = platform === "win32" ? "exe" : platform === "darwin" ? "dmg" : "AppImage") {
   const version = "0.1.1-rc.5";
-  const name = platform === "win32" ? `Ousia-${version}-Windows-x64.exe` : `Ousia-${version}-Linux-x64.AppImage`;
+  const name = artifactNames(platform, "x64", version).find((entry) => entry.endsWith(`.${extension}`));
+  assert.ok(name);
   const asset = { name, size: 3, digest: fixtureDigest, url: `${RELEASE_WEB}/download/v${version}/${name}` };
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const payload = JSON.stringify({ version, name, size: asset.size, sha256: asset.digest });
@@ -4147,6 +4150,152 @@ test(messages.logText("test.settings.update-appimage"), () => {
     assert.equal(readFileSync(appImage, "utf8"), "abc");
     assert.equal(relaunches, 2);
     assert.ok(readdirSync(directory).some((entry) => entry.startsWith(RELEASE_SOURCE.reservationPrefix) && readFileSync(join(directory, entry, `current.AppImage${RELEASE_SOURCE.appImageRollbackSuffix}`), "utf8") === "old"));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test(messages.logText("test.settings.update-dmg"), () => {
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), "ousia-update-dmg-"));
+  try {
+    const fixture = signedUpdateFixture("darwin");
+    const current = "0.1.1-rc.4.13";
+    const bundle = join(directory, "Renamed Ousia.app");
+    const executable = join(bundle, "Contents", "MacOS", "Ousia");
+    const path = join(directory, fixture.asset.name);
+    const calls = [];
+    let rejectSignature = false;
+    let rejectRelaunch = false;
+    let imageVersion = fixture.version;
+
+    function createBundle(destination, version, bytes) {
+      mkdirSync(join(destination, "Contents", "MacOS"), { recursive: true });
+      writeFileSync(join(destination, "Contents", "Info.plist"), JSON.stringify({ CFBundleIdentifier: "io.ousia.desktop", CFBundleExecutable: "Ousia", CFBundleShortVersionString: version }));
+      writeFileSync(join(destination, "Contents", "MacOS", "Ousia"), bytes, { mode: 0o755 });
+    }
+
+    createBundle(bundle, current, "old");
+    writeFileSync(path, "abc");
+    const installer = createUpdateInstaller({
+      platform: "darwin",
+      arch: "x64",
+      current,
+      executable,
+      appImage: undefined,
+      root: join(directory, "staged"),
+      publicKey: fixture.publicKey,
+      runTool: (tool, args) => {
+        if (tool === "/usr/bin/plutil") return readFileSync(args[4], "utf8");
+        if (tool === "/usr/bin/hdiutil") {
+          if (args[0] === "attach") {
+            assert.ok(args.includes("-readonly"));
+            assert.ok(args.includes("-noautoopen"));
+            assert.equal(readFileSync(args.at(-1), "utf8"), "abc");
+            createBundle(join(args[args.indexOf("-mountpoint") + 1], "Ousia.app"), imageVersion, "new");
+          } else {
+            assert.equal(args[0], "detach");
+            rmSync(join(args[1], "Ousia.app"), { recursive: true, force: true });
+          }
+        } else if (tool === "/usr/bin/ditto") cpSync(args[0], args[1], { recursive: true });
+        else {
+          assert.equal(tool, "/usr/bin/codesign");
+          assert.deepEqual(args.slice(0, 3), ["--verify", "--deep", "--strict"]);
+          if (rejectSignature) throw new ApplicationFailure({ id: "error.updates.apply" });
+        }
+        return "";
+      },
+      relaunch: (file) => {
+        calls.push(file);
+        if (rejectRelaunch) throw new ApplicationFailure({ id: "error.updates.apply" });
+      }
+    });
+    assert.equal(installer.canInstall(fixture.asset), true);
+    assert.throws(() => installer.reserve({ version: fixture.version, asset: fixture.asset, path, signature: null }));
+    const reservation = installer.reserve({ version: fixture.version, asset: fixture.asset, path, signature: fixture.proof });
+    const update = installer.restore(reservation);
+    imageVersion = current;
+    assert.throws(() => installer.launch(update));
+    assert.equal(readFileSync(executable, "utf8"), "old");
+    imageVersion = fixture.version;
+    rejectSignature = true;
+    assert.throws(() => installer.launch(update));
+    assert.equal(readFileSync(executable, "utf8"), "old");
+    rejectSignature = false;
+    rejectRelaunch = true;
+    assert.throws(() => installer.launch(update));
+    assert.equal(readFileSync(executable, "utf8"), "old");
+    rejectRelaunch = false;
+    installer.launch(update, false);
+    assert.equal(readFileSync(executable, "utf8"), "new");
+    assert.deepEqual(calls, [executable]);
+    assert.ok(readdirSync(directory).some((entry) => entry.startsWith(RELEASE_SOURCE.reservationPrefix) && readFileSync(join(directory, entry, "Renamed Ousia.app.previous", "Contents", "MacOS", "Ousia"), "utf8") === "old"));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test(messages.logText("test.settings.update-msi"), () => {
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), "ousia-update-msi-"));
+  try {
+    const fixture = signedUpdateFixture("win32", "msi");
+    const path = join(directory, fixture.asset.name);
+    writeFileSync(path, "abc");
+    const registration = { productCode: "{A1234567-BCDE-F012-3456-789ABCDEF012}", upgradeCode: "{B1234567-BCDE-F012-3456-789ABCDEF012}", context: 2 };
+    let registered = registration;
+    const executable = "C:\\Program Files\\Ousia\\Ousia.exe";
+    const commands = [];
+    const installer = createUpdateInstaller({
+      platform: "win32",
+      arch: "x64",
+      current: "0.1.1-rc.4.13",
+      executable,
+      appImage: undefined,
+      root: join(directory, "staged"),
+      publicKey: fixture.publicKey,
+      systemRoot: "C:\\Windows",
+      runTool: (file, args) => {
+        assert.equal(file, "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe");
+        assert.deepEqual(args.slice(0, 5), ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand"]);
+        const source = Buffer.from(args[5], "base64").toString("utf16le");
+        assert.ok(source.includes("ProductsEx"));
+        assert.ok(source.includes("ComponentPath"));
+        return JSON.stringify(registered);
+      },
+      relaunch: (file, args) => {
+        assert.equal(file, "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe");
+        const source = Buffer.from(args[5], "base64").toString("utf16le");
+        const encoded = source.match(/FromBase64String\('([^']+)'\)/u)?.[1];
+        assert.ok(encoded);
+        const data = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
+        assert.equal(data.executable, executable);
+        assert.equal(data.msiexec, "C:\\Windows\\System32\\msiexec.exe");
+        assert.equal(data.digest, fixture.asset.digest);
+        assert.equal(readFileSync(data.path, "utf8"), "abc");
+        assert.equal(data.upgradeCode, registration.upgradeCode);
+        assert.ok(source.includes("/quiet /norestart"));
+        assert.ok(source.includes("APPLICATIONFOLDER="));
+        assert.ok(source.includes("REINSTALLMODE=vamus"));
+        assert.ok(source.includes("Wait = $true"));
+        assert.ok(source.includes("Get-FileHash -InputStream"));
+        commands.push(data);
+      }
+    });
+    assert.equal(installer.canInstall(fixture.asset), true);
+    assert.equal(installer.canInstall(signedUpdateFixture().asset), false);
+    assert.throws(() => installer.reserve({ version: fixture.version, asset: fixture.asset, path, signature: null }));
+    const reservation = installer.reserve({ version: fixture.version, asset: fixture.asset, path, signature: fixture.proof });
+    const update = installer.restore(reservation);
+    registered = { ...registration, upgradeCode: "{C1234567-BCDE-F012-3456-789ABCDEF012}" };
+    assert.throws(() => installer.launch(update));
+    assert.deepEqual(commands, []);
+    registered = registration;
+    installer.launch(update, false);
+    installer.launch(update);
+    assert.deepEqual(commands.map((entry) => entry.restart), [false, true]);
+    assert.deepEqual(commands.map((entry) => entry.context), [2, 2]);
+    writeFileSync(update.path, "tampered");
+    assert.throws(() => installer.launch(update));
+    assert.equal(commands.length, 2);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
