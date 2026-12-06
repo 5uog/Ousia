@@ -424,5 +424,10 @@
   "ui.interface.uiAnimations.help": "Enable optional interface motion. Required operations and their completion remain independent of animation.",
   "ui.interface.animationSpeed": "Animation speed",
   "ui.interface.animationSpeed.help": "Scale optional animation durations without altering calculation or minimum splash display times.",
-  "ui.interface.multiplier": "{value}×"
+  "ui.interface.multiplier": "{value}×",
+  "ui.interface.pageTransition": "Page transition animation",
+  "ui.interface.pageTransition.help": "Select the entrance effect for workspace pages.",
+  "ui.interface.pageTransition.none": "None",
+  "ui.interface.pageTransition.fade": "Fade",
+  "ui.interface.pageTransition.slide": "Slide"
 }

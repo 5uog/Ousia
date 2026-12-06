@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { ANIMATION_SPEEDS, isAnimationSpeed, SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../config/settings/presentation";
+import { PAGE_TRANSITIONS, isPageTransition, ANIMATION_SPEEDS, isAnimationSpeed, SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../config/settings/presentation";
 import type { PresentationField, PresentationValues } from "../../../config/settings/presentation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingsSection } from "../../components/settings-section";
@@ -100,6 +100,21 @@ function AnimationSpeedField({ appearance, text, change, busy }: Props) {
   </div>);
 }
 
+function PageTransitionField({ appearance, text, change, busy }: Props) {
+  return (<div className="field">
+    <FieldLabel field="pageTransition" text={text} />
+    <select id={presentationTarget("pageTransition")} value={appearance.presentation.pageTransition} disabled={busy} onChange={(event) => {
+      const pageTransition = event.currentTarget.value;
+      if (isPageTransition(pageTransition)) change({
+        ...appearance,
+        presentation: { ...appearance.presentation, pageTransition }
+      });
+    }}>
+      {PAGE_TRANSITIONS.map((value) => <option key={value} value={value}>{text({ id: `ui.interface.pageTransition.${value}` })}</option>)}
+    </select>
+  </div>);
+}
+
 export function PresentationSettings(props: Props) {
   return (<>
   <SettingsSection category="interface" section="auxiliary" text={props.text}>
@@ -116,7 +131,7 @@ export function PresentationSettings(props: Props) {
     </div>
   </SettingsSection>
   <SettingsSection category="interface" section="animation" text={props.text}>
-    <div className="settings-paired-fields"><PresentationSwitch {...props} field="uiAnimations" /><AnimationSpeedField {...props} /></div>
+    <div className="settings-paired-fields"><PresentationSwitch {...props} field="uiAnimations" /><AnimationSpeedField {...props} /><PageTransitionField {...props} /></div>
   </SettingsSection>
   </>);
 }

@@ -11,6 +11,7 @@
 
 :root {
   --ui-motion-scale: 1;
+  --page-transition-distance: 8px;
   --page-heading-size: clamp(1.625rem, 3vw, 2.375rem);
   --section-heading-size: 1rem;
   --heading-weight: 650;
@@ -1156,4 +1157,36 @@ input[inputmode="decimal"],
 
 :root[data-scrollbars="always"] body[data-active-tab="logs"] .workspace {
   overflow: hidden;
+}
+
+:root[data-ui-animations="true"][data-page-transition="fade"] .workspace > .tab-panel:not([data-panel="settings"]),
+:root[data-ui-animations="true"][data-page-transition="fade"] .workspace > [data-panel="settings"] > .settings-form {
+  animation: workspace-fade var(--nav-selection-duration) ease;
+}
+
+:root[data-ui-animations="true"][data-page-transition="slide"] .workspace > .tab-panel:not([data-panel="settings"]),
+:root[data-ui-animations="true"][data-page-transition="slide"] .workspace > [data-panel="settings"] > .settings-form {
+  animation: workspace-slide var(--nav-selection-duration) ease;
+}
+
+@keyframes workspace-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes workspace-slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-transition-distance));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }

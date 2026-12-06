@@ -4,10 +4,11 @@
  */
 
 import { PRESENTATION_PROJECTION } from "../../config/ui/presentation";
-import { isAnimationSpeed, motionScale, isScrollbarMode, isTooltipDelay } from "../../config/settings/presentation";
+import { isPageTransition, isAnimationSpeed, motionScale, isScrollbarMode, isTooltipDelay } from "../../config/settings/presentation";
 import type { PresentationValues, PresentationObservation } from "../../config/settings/presentation";
 
 export function projectPresentation(root: HTMLElement, values: PresentationValues) {
+  root.dataset.pageTransition = values.pageTransition;
   root.dataset.animationSpeed = String(values.animationSpeed);
   root.dataset.uiAnimations = String(values.uiAnimations);
   root.style.setProperty(PRESENTATION_PROJECTION.motionScale, String(motionScale(values)));
@@ -26,5 +27,10 @@ export function observePresentation(root: HTMLElement): PresentationObservation 
   const uiAnimations = root.dataset.uiAnimations;
   const speed = Number(root.dataset.animationSpeed);
   const matchesMotion = isAnimationSpeed(speed) && uiAnimations !== undefined && motion === motionScale({ uiAnimations: uiAnimations === "true", animationSpeed: speed });
-  return { animationSpeed: matchesMotion && isAnimationSpeed(speed) ? speed : null, uiAnimations: matchesMotion ? uiAnimations === "true" : null, statusBar: Boolean(root.querySelector(PRESENTATION_PROJECTION.statusBar)), tooltips: tooltips === undefined ? null : tooltips === "true", tooltipDelay: isTooltipDelay(delay) ? delay : null, contextHelp: contextHelp === undefined ? null : contextHelp === "true", scrollbars: scrollbarsApplied && isScrollbarMode(scrollbars) ? scrollbars : null };
+  const transition = root.dataset.pageTransition;
+  const panel = root.querySelector<HTMLElement>(PRESENTATION_PROJECTION.pagePanel);
+  const animationName = panel ? getComputedStyle(panel).animationName : null;
+  const expectedAnimation = isPageTransition(transition) && uiAnimations === "true" ? PRESENTATION_PROJECTION.pageAnimations[transition] : PRESENTATION_PROJECTION.pageAnimations.none;
+
+  return { pageTransition: isPageTransition(transition) && animationName === expectedAnimation ? transition : null, animationSpeed: matchesMotion && isAnimationSpeed(speed) ? speed : null, uiAnimations: matchesMotion ? uiAnimations === "true" : null, statusBar: Boolean(root.querySelector(PRESENTATION_PROJECTION.statusBar)), tooltips: tooltips === undefined ? null : tooltips === "true", tooltipDelay: isTooltipDelay(delay) ? delay : null, contextHelp: contextHelp === undefined ? null : contextHelp === "true", scrollbars: scrollbarsApplied && isScrollbarMode(scrollbars) ? scrollbars : null };
 }

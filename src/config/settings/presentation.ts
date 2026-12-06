@@ -8,6 +8,7 @@ import type { ParameterlessMessageId } from "../shared/messages/types";
 import type { SettingLocation } from "./definition";
 
 export interface PresentationValues {
+  pageTransition: PageTransition;
   animationSpeed: AnimationSpeed;
   uiAnimations: boolean;
   scrollbars: ScrollbarMode;
@@ -38,15 +39,23 @@ export function isAnimationSpeed(value: unknown): value is AnimationSpeed {
   return ANIMATION_SPEEDS.some((speed) => speed === value);
 }
 
+export const PAGE_TRANSITIONS = ["none", "fade", "slide"] as const;
+export type PageTransition = (typeof PAGE_TRANSITIONS)[number];
+
+export function isPageTransition(value: unknown): value is PageTransition {
+  return PAGE_TRANSITIONS.some((transition) => transition === value);
+}
+
 function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
 
-const VALIDATORS = { animationSpeed: isAnimationSpeed, uiAnimations: isBoolean, scrollbars: isScrollbarMode, contextHelp: isBoolean, tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
+const VALIDATORS = { pageTransition: isPageTransition, animationSpeed: isAnimationSpeed, uiAnimations: isBoolean, scrollbars: isScrollbarMode, contextHelp: isBoolean, tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
 export const PRESENTATION_FIELDS = Object.keys(VALIDATORS) as (keyof PresentationValues)[];
 export type PresentationField = keyof PresentationValues;
-export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ animationSpeed: DEFAULT_ANIMATION_SPEED, uiAnimations: true, scrollbars: "always", contextHelp: true, tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
+export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ pageTransition: "none", animationSpeed: DEFAULT_ANIMATION_SPEED, uiAnimations: true, scrollbars: "always", contextHelp: true, tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
 export const PRESENTATION_LOCATIONS = {
+  pageTransition: { category: "interface", section: "animation" },
   animationSpeed: { category: "interface", section: "animation" },
   uiAnimations: { category: "interface", section: "animation" },
   scrollbars: { category: "interface", section: "auxiliary" },
@@ -55,7 +64,7 @@ export const PRESENTATION_LOCATIONS = {
   tooltips: { category: "interface", section: "auxiliary" },
   statusBar: { category: "interface", section: "auxiliary" }
 } as const satisfies Record<PresentationField, SettingLocation>;
-export const PRESENTATION_LABELS = { animationSpeed: "ui.interface.animationSpeed", uiAnimations: "ui.interface.uiAnimations", scrollbars: "ui.interface.scrollbars", contextHelp: "ui.interface.contextHelp", tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
+export const PRESENTATION_LABELS = { pageTransition: "ui.interface.pageTransition", animationSpeed: "ui.interface.animationSpeed", uiAnimations: "ui.interface.uiAnimations", scrollbars: "ui.interface.scrollbars", contextHelp: "ui.interface.contextHelp", tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
 
 export function presentationTarget(key: PresentationField) {
   return `presentation-${key}`;
