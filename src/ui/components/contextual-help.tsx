@@ -30,11 +30,12 @@ export function ContextualHelp(props: HelpProps) {
   const preferences = useContext(PresentationContext);
   if (props.anchor && !preferences.tooltips && !props.required) return null;
 
-  return <HelpPopup {...props} automatic={preferences.tooltips || props.required === true} />;
+  return <HelpPopup {...props} automatic={preferences.tooltips || props.required === true} delay={preferences.tooltipDelay} />;
 }
 
-function HelpPopup({ label, description, anchor, automatic }: HelpProps & {
-  automatic: boolean
+function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps & {
+  automatic: boolean;
+  delay: number
 }) {
   const id = useId();
   const internalTrigger = useRef<HTMLButtonElement>(null);
@@ -42,38 +43,57 @@ function HelpPopup({ label, description, anchor, automatic }: HelpProps & {
   const popup = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [open, setOpen] = useState(false);
+  const shown = useRef(false);
 
   function close() {
     window.clearTimeout(timer.current);
+    shown.current = false;
     setOpen(false);
+  }
+
+  function showImmediately() {
+    window.clearTimeout(timer.current);
+    window.dispatchEvent(new CustomEvent(HELP_LAYOUT.event, { detail: id }));
+    shown.current = true;
+    setOpen(true);
   }
 
   function show() {
     window.clearTimeout(timer.current);
-    window.dispatchEvent(new CustomEvent(HELP_LAYOUT.event, { detail: id }));
-    setOpen(true);
+    if (delay === 0) showImmediately();
+    else timer.current = window.setTimeout(showImmediately, delay);
   }
 
   function leave() {
+    if (document.activeElement === trigger.current) return;
+
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      if (document.activeElement !== trigger.current) close();
-    }, HELP_LAYOUT.dismissMs);
+    if (shown.current) timer.current = window.setTimeout(close, HELP_LAYOUT.dismissMs);
+    else close();
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     close();
-  }, [automatic]);
+    return () => window.clearTimeout(timer.current);
+  }, [automatic, delay]);
 
   useEffect(() => {
     function other(event: Event) {
       if ((event as CustomEvent<string>).detail !== id) close();
     }
 
+    function cancel(event: KeyboardEvent) {
+      if (event.key === "Escape") close();
+    }
+
     window.addEventListener(HELP_LAYOUT.event, other);
+    window.addEventListener("keydown", cancel);
+    window.addEventListener("blur", close);
 
     return () => {
       window.removeEventListener(HELP_LAYOUT.event, other);
+      window.removeEventListener("keydown", cancel);
+      window.removeEventListener("blur", close);
       window.clearTimeout(timer.current);
     };
   }, [id]);
@@ -97,7 +117,7 @@ function HelpPopup({ label, description, anchor, automatic }: HelpProps & {
       element.removeEventListener("blur", close);
       element.removeEventListener("click", close);
     };
-  }, [anchor, id, automatic]);
+  }, [anchor, id, automatic, delay]);
 
   useLayoutEffect(() => {
     if (!open || !anchor?.current) return;
@@ -175,7 +195,7 @@ function HelpPopup({ label, description, anchor, automatic }: HelpProps & {
     {!anchor && (<button ref={internalTrigger} className="contextual-help-trigger" type="button" aria-label={label} aria-describedby={open ? id : undefined} aria-expanded={open} onMouseEnter={automatic ? show : undefined} onMouseLeave={leave} onFocus={automatic ? show : undefined} onBlur={close} onClick={(event) => {
       event.preventDefault();
       event.stopPropagation();
-      show();
+      showImmediately();
     }}>
       <svg viewBox="0 0 16 16" className="contextual-help-icon" aria-hidden="true">
         <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" />

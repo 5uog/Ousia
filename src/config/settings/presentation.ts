@@ -3,28 +3,36 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { exactRecord } from "../shared/validation";
+import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import type { ParameterlessMessageId } from "../shared/messages/types";
 import type { SettingLocation } from "./definition";
 
 export interface PresentationValues {
+  tooltipDelay: number;
   tooltips: boolean;
   statusBar: boolean;
+}
+
+export const TOOLTIP_DELAY = Object.freeze({ initial: 0, minimum: 0, step: 1, maximum: 2 ** 31 - 1 });
+
+export function isTooltipDelay(value: unknown): value is number {
+  return isNonnegativeInteger(value) && value <= TOOLTIP_DELAY.maximum;
 }
 
 function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
 
-const VALIDATORS = { tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
+const VALIDATORS = { tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
 export const PRESENTATION_FIELDS = Object.keys(VALIDATORS) as (keyof PresentationValues)[];
 export type PresentationField = keyof PresentationValues;
-export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ tooltips: true, statusBar: false });
+export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
 export const PRESENTATION_LOCATIONS = {
+  tooltipDelay: { category: "interface", section: "auxiliary" },
   tooltips: { category: "interface", section: "auxiliary" },
   statusBar: { category: "interface", section: "auxiliary" }
 } as const satisfies Record<PresentationField, SettingLocation>;
-export const PRESENTATION_LABELS = { tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
+export const PRESENTATION_LABELS = { tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
 
 export function presentationTarget(key: PresentationField) {
   return `presentation-${key}`;

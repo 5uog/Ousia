@@ -12,6 +12,11 @@ export function presentationLabel(key: PresentationField): InterfaceLabelReferen
 }
 
 export function presentationValue(key: PresentationField, value: PresentationValues[PresentationField]): InterfaceValueReference {
+  if (key === "tooltipDelay" && typeof value === "number") return {
+    id: "ui.interface.milliseconds",
+    params: { value }
+  };
+
   return { id: value ? "ui.enabled" : "ui.disabled" };
 }
 

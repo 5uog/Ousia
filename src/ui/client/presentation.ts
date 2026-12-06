@@ -4,10 +4,12 @@
  */
 
 import { PRESENTATION_PROJECTION } from "../../config/ui/presentation";
+import { isTooltipDelay } from "../../config/settings/presentation";
 import type { PresentationObservation } from "../../config/settings/presentation";
 
 export function observePresentation(root: HTMLElement): PresentationObservation {
   const shell = root.querySelector<HTMLElement>(PRESENTATION_PROJECTION.shell);
   const tooltips = shell?.dataset.tooltips;
-  return { statusBar: Boolean(root.querySelector(PRESENTATION_PROJECTION.statusBar)), tooltips: tooltips === undefined ? null : tooltips === "true" };
+  const delay = Number(shell?.dataset.tooltipDelay);
+  return { statusBar: Boolean(root.querySelector(PRESENTATION_PROJECTION.statusBar)), tooltips: tooltips === undefined ? null : tooltips === "true", tooltipDelay: isTooltipDelay(delay) ? delay : null };
 }

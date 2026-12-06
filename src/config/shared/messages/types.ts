@@ -71,7 +71,7 @@ export type InterfaceValueReference = SidebarItemReference | {
     rest: InterfaceValueReference
   }
 } | {
-  id: "ui.interface.percent" | "ui.interface.pixels";
+  id: "ui.interface.percent" | "ui.interface.pixels" | "ui.interface.milliseconds";
   params: {
     value: number
   }
@@ -130,6 +130,9 @@ type Parameters = {
     rest: InterfaceValueReference
   };
   "ui.interface.percent": {
+    value: number
+  };
+  "ui.interface.milliseconds": {
     value: number
   };
   "ui.interface.pixels": {
