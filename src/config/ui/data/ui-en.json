@@ -506,7 +506,7 @@
   "ui.updates.backupBeforeUpdate": "Back up before updating",
   "ui.updates.backupBeforeUpdate.help": "Create and verify a consistent database and registered file backup before applying an update.",
   "ui.updates.applyTiming": "Update application timing",
-  "ui.updates.applyTiming.help": "Manual application requires confirmation. Next restart automatically reserves authenticated compatible updates after download and installs them during normal shutdown, without restarting an active session. Other distribution formats require manual installation.",
+  "ui.updates.applyTiming.help": "Manual application requires confirmation. Next restart automatically reserves authenticated compatible updates after download and installs them during normal shutdown, without restarting an active session. Automatic installation requires a compatible installed application and sufficient operating-system permissions.",
   "ui.updates.applyTiming.manual": "Manual",
   "ui.updates.applyTiming.restart": "Next restart (automatic)",
   "ui.updates.apply": "Apply update",

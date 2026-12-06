@@ -506,7 +506,7 @@
   "ui.updates.backupBeforeUpdate": "更新前バックアップ",
   "ui.updates.backupBeforeUpdate.help": "更新適用前にデータベースと登録済みファイルの整合バックアップを作成し、検証します。",
   "ui.updates.applyTiming": "更新の適用時期",
-  "ui.updates.applyTiming.help": "手動では確認後に適用します。次回再起動時を選ぶと、署名を検証した適用可能な更新をダウンロード後に自動予約し、通常終了時に適用します。実行中のセッションは強制終了しません。その他の配布形式は手動インストールが必要です。",
+  "ui.updates.applyTiming.help": "手動では確認後に適用します。次回再起動時を選ぶと、署名を検証した適用可能な更新をダウンロード後に自動予約し、通常終了時に適用します。実行中のセッションは強制終了しません。自動適用には互換性のあるインストール状態とOS上の適用権限が必要です。",
   "ui.updates.applyTiming.manual": "手動",
   "ui.updates.applyTiming.restart": "次回再起動時（自動）",
   "ui.updates.apply": "更新を適用",

@@ -15,13 +15,12 @@ import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import { flushPath, flushDirectory } from "../../../storage/entry";
 import { verifyDownloadedAsset } from "./download";
 import { verifyReleaseSignature } from "./authenticity";
+import { installedMacBundle, installMacUpdate } from "./macos";
+import { installedMsi, msiLaunchArguments } from "./msi";
+import type { MsiInstallation } from "./msi";
+import type { InstallableUpdate, UpdateSystemTool } from "./system";
 
-export type InstallableUpdate = Readonly<{
-  version: string;
-  asset: ReleaseAsset;
-  path: string;
-  signature: string | null
-}>;
+export type { InstallableUpdate } from "./system";
 
 export type UpdateReservation = Readonly<{
   version: string;
@@ -40,6 +39,8 @@ type Dependencies = {
   appImage: string | undefined;
   root: string;
   publicKey: string;
+  runTool?: UpdateSystemTool;
+  systemRoot?: string | undefined;
   relaunch: (path: string, args?: string[]) => void
 };
 
@@ -63,6 +64,17 @@ export function createUpdateInstaller(dependencies: Dependencies) {
     }
   }
 
+  let msi: MsiInstallation | null | undefined;
+
+  function msiInstallation(): MsiInstallation | null {
+    if (msi === undefined) msi = dependencies.runTool && dependencies.systemRoot ? installedMsi(dependencies.executable, dependencies.systemRoot, dependencies.runTool) : null;
+    return msi;
+  }
+
+  function macBundle(): string | null {
+    return dependencies.runTool ? installedMacBundle(dependencies.executable, current, dependencies.runTool) : null;
+  }
+
   function canInstall(asset: ReleaseAsset): boolean {
     if (platform === DESKTOP_PLATFORMS.windows && asset.name.endsWith(".exe")) {
       try {
@@ -72,6 +84,8 @@ export function createUpdateInstaller(dependencies: Dependencies) {
         return false;
       }
     }
+    if (platform === DESKTOP_PLATFORMS.windows && asset.name.endsWith(".msi")) return msiInstallation() !== null;
+    if (platform === DESKTOP_PLATFORMS.mac && asset.name.endsWith(".dmg")) return macBundle() !== null;
     return asset.name.endsWith(RELEASE_SOURCE.appImageExtension) && appImagePath() !== null;
   }
 
@@ -127,6 +141,21 @@ export function createUpdateInstaller(dependencies: Dependencies) {
   function launch(update: InstallableUpdate, restart = true) {
     authenticate(update);
     if (!canInstall(update.asset)) unavailable();
+    if (platform === DESKTOP_PLATFORMS.mac) {
+      const bundle = macBundle();
+      if (!bundle || !dependencies.runTool) unavailable();
+      installMacUpdate(update, bundle, dependencies.runTool, () => authenticate(update), dependencies.relaunch, restart);
+      return;
+    }
+    if (platform === DESKTOP_PLATFORMS.windows && update.asset.name.endsWith(".msi")) {
+      const installation = msiInstallation();
+      if (!installation || !dependencies.runTool || !dependencies.systemRoot) unavailable();
+      const confirmed = installedMsi(dependencies.executable, dependencies.systemRoot, dependencies.runTool);
+      if (!confirmed || confirmed.productCode !== installation.productCode || confirmed.context !== installation.context || confirmed.upgradeCode !== installation.upgradeCode) unavailable();
+      const { executable, args } = msiLaunchArguments(update, confirmed, dependencies.executable, dependencies.systemRoot, restart);
+      dependencies.relaunch(executable, args);
+      return;
+    }
     if (platform === DESKTOP_PLATFORMS.windows) {
       dependencies.relaunch(update.path, ["--updated", "/S", ...(restart ? ["--force-run"] : [])]);
       return;

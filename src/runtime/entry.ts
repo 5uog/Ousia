@@ -123,3 +123,5 @@ export function createRuntime(executable: string) {
 }
 
 export type Runtime = ReturnType<typeof createRuntime>;
+
+export { runUpdateTool } from "./update-tool";

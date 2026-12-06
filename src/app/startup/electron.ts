@@ -11,7 +11,7 @@ import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
 import { setDockVisibility } from "../lifecycle/windows/presentation/presence";
 import { createJobs } from "../../jobs/entry";
 import type { Jobs } from "../../jobs/entry";
-import { createRuntime } from "../../runtime/entry";
+import { createRuntime, runUpdateTool } from "../../runtime/entry";
 import { WORKER } from "../../config/runtime/contract";
 import { openStorage } from "../../storage/entry";
 import { APPEARANCE_STORAGE } from "../../config/settings/appearance/appearance-definition";
@@ -189,6 +189,8 @@ async function bootstrap() {
         appImage: process.env[RELEASE_SOURCE.appImageEnvironment],
         root: join(userData, RELEASE_SOURCE.updateDirectory),
         publicKey: RELEASE_SOURCE.signaturePublicKey,
+        runTool: runUpdateTool,
+        systemRoot: process.env.SystemRoot,
         relaunch: (path, args = []) => app.relaunch({ execPath: path, args })
       }),
       revealDownload: (path) => shell.showItemInFolder(path),
