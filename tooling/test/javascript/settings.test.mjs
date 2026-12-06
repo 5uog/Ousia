@@ -3326,3 +3326,74 @@ test(messages.logText("test.settings.splash-contract"), () => {
     input: { field: "backgroundImage", id: "invalid", offset: 0 }
   }), false);
 });
+
+
+test("exit confirmation serializes requests and preserves the session on cancellation", async () => {
+  const { createExitConfirmation } = load(join(root, "src/app/lifecycle/exit-confirmation.js"));
+  let enabled = false;
+  let stopping = false;
+  let accepted = false;
+  let confirmations = 0;
+  let exits = 0;
+  const logs = [];
+  const errors = [];
+  const controller = createExitConfirmation({
+    enabled: () => enabled,
+    stopping: () => stopping,
+    confirm: async () => {
+      confirmations++;
+      return accepted;
+    },
+    exit: () => exits++,
+    log: (id) => logs.push(id),
+    failure: (error) => errors.push(error)
+  });
+
+  await controller.request();
+  assert.equal(exits, 1);
+  assert.equal(confirmations, 0);
+  enabled = true;
+  await Promise.all([controller.request(), controller.request()]);
+  assert.equal(confirmations, 1);
+  assert.equal(exits, 1);
+  accepted = true;
+  await controller.request();
+  assert.equal(exits, 2);
+  stopping = true;
+  await controller.request();
+  assert.equal(confirmations, 2);
+  assert.deepEqual(logs, ["log.app.quit.requested", "log.app.quit.cancelled", "log.app.quit.confirmed"]);
+  assert.deepEqual(errors, []);
+});
+
+test("exit confirmation discards a late response after shutdown and reports dialog failure", async () => {
+  const { createExitConfirmation } = load(join(root, "src/app/lifecycle/exit-confirmation.js"));
+  let stopping = false;
+  let rejectDialog = false;
+  let exits = 0;
+  const logs = [];
+  const errors = [];
+  const failure = new Error();
+  const controller = createExitConfirmation({
+    enabled: () => true,
+    stopping: () => stopping,
+    confirm: async () => {
+      if (rejectDialog) throw failure;
+      return true;
+    },
+    exit: () => exits++,
+    log: (id) => logs.push(id),
+    failure: (error) => errors.push(error)
+  });
+
+  const request = controller.request();
+  stopping = true;
+  await request;
+  assert.equal(exits, 0);
+  assert.deepEqual(logs, []);
+  stopping = false;
+  rejectDialog = true;
+  await controller.request();
+  assert.deepEqual(errors, [failure]);
+  assert.equal(exits, 0);
+});

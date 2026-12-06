@@ -20,6 +20,7 @@ import { registerIpc } from "../../ipc/register";
 import type { DesktopSettings } from "../../startup/settings/desktop-settings";
 import { createLoginRegistration } from "../login/login";
 import { createTrayController } from "../tray";
+import { createExitConfirmation } from "../exit-confirmation";
 import { deferredSignal, waitForStartup } from "./startup/readiness";
 import { positionSplash, showSplash } from "./startup/splash";
 import type { StartupSplash } from "./startup/splash";
@@ -34,7 +35,7 @@ import { createWindowTopmost } from "./state/topmost";
 import { createWindowSizeLock } from "./state/size-lock";
 import { connectWindowOpacity } from "./presentation/opacity";
 import { createWindowTitleBar } from "./presentation/title-bar";
-import { DESKTOP_PLATFORMS } from "../../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS, MACOS_QUIT_ACCELERATOR } from "../../../config/app/desktop/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
 import { motionScale } from "../../../config/settings/interface/presentation";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop/desktop-label";
@@ -42,11 +43,6 @@ import { desktopLogValue, presenceLogSubject } from "../../../config/settings/de
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false) {
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
-  Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
-    { role: "appMenu", submenu: [{ role: "about" }, { type: "separator" }, { role: "services" }, { type: "separator" }, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, { type: "separator" }, { label: translate(application.snapshot().appearance.language, { id: "ui.quit" }), accelerator: "Command+Q", click: quit }] },
-    { role: "editMenu" },
-    { role: "windowMenu" }
-  ]) : null);
 
   let current: BrowserWindow | null = null;
   let topmostReady = false;
@@ -59,7 +55,6 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let sizeLockReady = false;
   const sizeLock = createWindowSizeLock(() => sizeLockReady ? current : null);
   let quitting = false;
-  let quitConfirmationPending = false;
   let restartDevelopment = false;
   let opening = false;
   let initialOpening = true;
@@ -105,47 +100,49 @@ export async function startDesktop(application: Application, onFailure: (error: 
   session.defaultSession.setPermissionCheckHandler((contents, permission, _origin, details) => mayEnumerateFonts(contents, permission, details.isMainFrame, details.requestingUrl));
   session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => callback(mayEnumerateFonts(contents, permission, details.isMainFrame, details.requestingUrl)));
 
+  const exitConfirmation = createExitConfirmation({
+    enabled: () => desktopSettings.get("confirmQuit"),
+    stopping: () => quitting,
+    confirm: async () => {
+      const language = application.snapshot().appearance.language;
+      const options = {
+        type: "question" as const,
+        title: PRODUCT.name,
+        message: translate(language, { id: "ui.quit.confirm" }),
+        buttons: [translate(language, { id: "ui.cancel" }), translate(language, { id: "ui.quit" })],
+        defaultId: CONFIRMATION_DIALOG.cancel,
+        cancelId: CONFIRMATION_DIALOG.cancel,
+        noLink: true
+      };
+      const parent = current && !current.isDestroyed() && current.isVisible() && !current.isMinimized() ? current : null;
+      const result = await (parent ? dialog.showMessageBox(parent, options) : dialog.showMessageBox(options));
+
+      return result.response === CONFIRMATION_DIALOG.confirm;
+    },
+    exit: () => app.quit(),
+    log: (id) => application.log({ id }),
+    failure: (error) => application.log({ id: "error.app.quit.confirmation" }, "error", failureDetailOf(error))
+  });
+
   function quit() {
-    if (quitting || quitConfirmationPending) return;
-
-    if (!desktopSettings.get("confirmQuit")) {
-      application.log({ id: "log.app.quit.requested" });
-      app.quit();
-      return;
-    }
-
-    quitConfirmationPending = true;
-    const language = application.snapshot().appearance.language;
-    const options = {
-      type: "question" as const,
-      title: PRODUCT.name,
-      message: translate(language, { id: "ui.quit.confirm" }),
-      buttons: [translate(language, { id: "ui.cancel" }), translate(language, { id: "ui.quit" })],
-      defaultId: CONFIRMATION_DIALOG.cancel,
-      cancelId: CONFIRMATION_DIALOG.cancel,
-      noLink: true
-    };
-    const parent = current && !current.isDestroyed() && current.isVisible() && !current.isMinimized() ? current : null;
-
-    void (async () => {
-      try {
-        const result = await (parent ? dialog.showMessageBox(parent, options) : dialog.showMessageBox(options));
-        if (quitting) return;
-
-        if (result.response !== CONFIRMATION_DIALOG.confirm) {
-          application.log({ id: "log.app.quit.cancelled" });
-          return;
-        }
-
-        application.log({ id: "log.app.quit.confirmed" });
-        app.quit();
-      } catch (error) {
-        if (!quitting) application.log({ id: "error.app.quit.confirmation" }, "error", failureDetailOf(error));
-      } finally {
-        quitConfirmationPending = false;
-      }
-    })();
+    void exitConfirmation.request();
   }
+
+  let menuLanguage = application.snapshot().appearance.language;
+  const synchronizeMenu = () => {
+    Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
+      { role: "appMenu", submenu: [{ role: "about" }, { type: "separator" }, { role: "services" }, { type: "separator" }, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, { type: "separator" }, { label: translate(menuLanguage, { id: "ui.quit" }), accelerator: MACOS_QUIT_ACCELERATOR, click: quit }] },
+      { role: "editMenu" },
+      { role: "windowMenu" }
+    ]) : null);
+  };
+  synchronizeMenu();
+  const unsubscribeMenu = application.subscribe((snapshot) => {
+    if (snapshot.appearance.language === menuLanguage) return;
+
+    menuLanguage = snapshot.appearance.language;
+    synchronizeMenu();
+  });
 
   function restart() {
     if (quitting) return;
@@ -745,6 +742,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     app.removeListener("before-quit", beforeQuit);
     app.removeListener("activate", revealWindow);
     app.removeListener("second-instance", revealWindow);
+    unsubscribeMenu();
     tray.dispose();
     if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.destroy();
     if (current && !current.isDestroyed()) current.destroy();
