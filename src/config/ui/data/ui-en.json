@@ -426,7 +426,7 @@
   "ui.interface.animationSpeed.help": "Scale optional animation durations without altering calculation or minimum splash display times.",
   "ui.interface.multiplier": "{value}×",
   "ui.interface.pageTransition": "Page transition animation",
-  "ui.interface.pageTransition.help": "Select the entrance effect for workspace pages and settings categories.",
+  "ui.interface.pageTransition.help": "Select the entrance effect for workspace pages and settings categories. Search-directed focus moves after the animation settles.",
   "ui.interface.pageTransition.none": "None",
   "ui.interface.pageTransition.fade": "Fade",
   "ui.interface.pageTransition.slide": "Slide"

@@ -20,6 +20,7 @@ import { useLocalFonts } from "../client/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../config/settings/interface";
 import { observeSidebar, projectSidebar } from "../client/sidebar";
 import { PresentationContext } from "../client/presentation-context";
+import { PRESENTATION_PROJECTION } from "../../config/ui/presentation";
 import { projectPresentation, observePresentation } from "../client/presentation";
 import { StatusBar } from "../components/status-bar";
 import { projectInterface } from "../client/interface";
@@ -206,13 +207,29 @@ export function App() {
   useLayoutEffect(() => {
     if (!target || !snapshot || snapshot.revision < target.revision) return;
 
-    const element = document.getElementById(target.id);
-    if (element && snapshot.page === target.page && snapshot.settingsCategory === target.category) {
-      element.scrollIntoView({ block: "center" });
-      element.focus();
+    let active = true;
+    const panel = document.querySelector<HTMLElement>(PRESENTATION_PROJECTION.pagePanel);
+    const animations = panel?.getAnimations().filter((animation) => animation instanceof CSSAnimation && Object.values(PRESENTATION_PROJECTION.pageAnimations).some((name) => name === animation.animationName)) ?? [];
+    const request = navigationRequest.current;
+
+    function focus() {
+      if (!active || request !== navigationRequest.current || !target || !snapshot) return;
+
+      const element = document.getElementById(target.id);
+      if (element && snapshot.page === target.page && snapshot.settingsCategory === target.category) {
+        element.scrollIntoView({ block: "center" });
+        element.focus();
+      }
+
+      setTarget(null);
     }
 
-    setTarget(null);
+    if (animations.length) void Promise.allSettled(animations.map((animation) => animation.finished)).then(focus);
+    else focus();
+
+    return () => {
+      active = false;
+    };
   }, [snapshot, target]);
 
   async function change(value: Appearance) {

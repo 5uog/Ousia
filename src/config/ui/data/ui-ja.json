@@ -426,7 +426,7 @@
   "ui.interface.animationSpeed.help": "任意のアニメーションの速度を変更します。計算処理及びスプラッシュ画面の最短表示時間には作用しません。",
   "ui.interface.multiplier": "{value}倍",
   "ui.interface.pageTransition": "ページ遷移アニメーション",
-  "ui.interface.pageTransition.help": "画面及び設定カテゴリの切替時の視覚効果を指定します。",
+  "ui.interface.pageTransition.help": "画面及び設定カテゴリの切替時の視覚効果を指定します。検索によるフォーカスはアニメーション完了後に移動します。",
   "ui.interface.pageTransition.none": "なし",
   "ui.interface.pageTransition.fade": "フェード",
   "ui.interface.pageTransition.slide": "スライド"
