@@ -496,6 +496,7 @@
   "ui.updates.download.help": "Download and verify the file against the published size and SHA-256. Publisher signatures are not verified by this operation.",
   "ui.updates.download.noDigest": "This asset has no published SHA-256 digest. Open the release page for manual handling.",
   "ui.updates.download.progress": "Download progress",
+  "ui.updates.download.verifying": "Verifying update",
   "ui.updates.download.reveal": "Show downloaded file",
   "ui.updates.automaticNotes": "Show release notes automatically",
   "ui.updates.automaticNotes.help": "Show the installed release notes on the first launch after a recorded version increases.",

@@ -261,6 +261,52 @@ input[type="checkbox"]:disabled {
   gap: var(--field-label-gap);
 }
 
+.update-transfer {
+  grid-column: 1 / -1;
+}
+
+.update-transfer-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--field-label-gap);
+}
+
+.update-transfer-percent {
+  color: var(--theme-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.update-transfer-progress {
+  display: block;
+  width: 100%;
+  height: calc(var(--switch-track-height) / 2);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  appearance: none;
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  box-shadow: var(--mono-field-inset);
+}
+
+.update-transfer-progress::-webkit-progress-bar {
+  border-radius: inherit;
+  background: transparent;
+}
+
+.update-transfer-progress::-webkit-progress-value {
+  border-radius: inherit;
+  background: var(--theme-accent);
+  transition: width var(--switch-transition) ease;
+}
+
+.update-transfer > .quiet-button {
+  justify-self: end;
+  margin-block-start: var(--field-label-gap);
+}
+
 .field-action-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;

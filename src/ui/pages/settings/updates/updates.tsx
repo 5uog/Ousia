@@ -19,6 +19,8 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
   const control = { value: preferences.value, change, text, busy: busy || updates.application.phase === "applying" };
 
   const transferring = updates.download.status === "downloading" || updates.download.status === "verifying";
+  const progress = updates.download.total > 0 ? Math.min(100, Math.max(0, Math.floor(updates.download.received / updates.download.total * 100))) : 0;
+  const progressLabel = text({ id: updates.download.status === "verifying" ? "ui.updates.download.verifying" : "ui.updates.download.progress" });
 
   return (<><SettingsSection category="updates" section="check" text={text}>
     <div className="settings-paired-fields">
@@ -53,8 +55,12 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
         <span className="contextual-help-anchor"><span>{asset.name}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: asset.digest ? "ui.updates.download.help" : "ui.updates.download.noDigest" })} /></span>
         <button className="quiet-button" type="button" disabled={busy || reserved || transferring || updates.status === "checking" || asset.digest === null} onClick={() => void desktop.downloadUpdate(asset.name).catch(reportClientFailure)}>{text({ id: "ui.updates.download" })}</button>
       </div>)}
-      {transferring && <div className="field">
-        <label>{text({ id: "ui.updates.download.progress" })}<progress value={updates.download.received} max={updates.download.total} /></label>
+      {transferring && <div className="field update-transfer">
+        <label className="update-transfer-label" htmlFor="update-download-progress"><span>{progressLabel}</span><span className="update-transfer-percent">{text({
+          id: "ui.interface.percent",
+          params: { value: progress }
+        })}</span></label>
+        <progress className="update-transfer-progress" id="update-download-progress" value={progress} max={100} />
         <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.cancelUpdateDownload().catch(reportClientFailure)}>{text({ id: "ui.cancel" })}</button>
       </div>}
       {updates.download.status === "ready" && <div className="field">
