@@ -376,10 +376,10 @@ test(messages.logText("test.calculation.delete-recovery"), () => {
 });
 
 test(messages.logText("test.calculation.appearance"), () => {
-  const { appearanceMessages } = load("config/settings/appearance-log.js");
-  const { SPLASH_DURATION } = load("config/settings/appearance.js");
-  const { DEFAULT_APPEARANCE } = load("config/settings/defaults.js");
-  const { DESKTOP_PLATFORMS } = load("config/app/platform.js");
+  const { appearanceMessages } = load("config/settings/appearance/appearance-log.js");
+  const { SPLASH_DURATION } = load("config/settings/appearance/appearance.js");
+  const { DEFAULT_APPEARANCE } = load("config/settings/appearance/defaults.js");
+  const { DESKTOP_PLATFORMS } = load("config/app/desktop/platform.js");
   const previous = { ...DEFAULT_APPEARANCE, language: "ja", theme: "light", showTaskbar: true, showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: true };
   const value = { ...DEFAULT_APPEARANCE, language: "en", theme: "dark", showTaskbar: false, showSplash: false, splashMinimumSeconds: SPLASH_DURATION.initial + SPLASH_DURATION.step, playSplashGif: false };
   assert.deepEqual(appearanceMessages(previous, previous, DESKTOP_PLATFORMS.windows), []);
