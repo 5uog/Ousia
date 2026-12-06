@@ -78,12 +78,13 @@ export function DedicatedSplashEditor({ saved, appearance, icon, iconPreview, te
   return (<div className="application-icon-settings">
     <div className="contextual-help-anchor">
       <span>{text({ id: "ui.splash.image" })}</span>
-      <SettingTiming timing={APPEARANCE_SETTINGS.splashImage.timing} text={text} description={{ id: "ui.splash.image.help" }} details={[text({ id: "ui.icon.drag" })]} />
+      <SettingTiming timing={APPEARANCE_SETTINGS.splashImage.timing} text={text} description={{ id: "ui.splash.image.help" }} />
     </div>
     <div ref={editor} className="application-icon-editor">
       <div className="application-icon-crop-stage" data-empty={!source} style={{ aspectRatio: `${target.width} / ${target.height}` }}>
         <canvas ref={canvas} width={target.width} height={target.height} aria-label={text({ id: "ui.splash.image.preview" })} onPointerDown={beginDrag} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
         {!source && <TooltipTarget description={pick}><button id={UI_TARGETS.splashImage} className="application-icon-crop-empty theme-background-picker" type="button" aria-label={pick} disabled={disabled} onClick={() => input.current?.click()}>{saved ? <img src={saved.url} alt={text({ id: "ui.splash.image.preview" })} /> : pick}</button></TooltipTarget>}
+        <span className="application-icon-crop-hint">{text({ id: "ui.icon.drag" })}</span>
       </div>
       <div ref={controls} className="application-icon-controls">
         <input ref={input} type="file" accept="image/*" hidden disabled={disabled} onChange={(event) => {
