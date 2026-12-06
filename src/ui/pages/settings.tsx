@@ -7,6 +7,7 @@ import { ApplicationIcon } from "../components/icons/editor";
 import { DebugSettings } from "../components/debug-settings";
 import { GeneralSettings } from "./settings/general";
 import { WindowSettings } from "./settings/window";
+import { SidebarSettings } from "./settings/sidebar";
 import { InterfaceSettings } from "./settings/interface";
 import { ThemeSettings } from "./settings/theme";
 import { SplashSettings } from "./settings/splash";
@@ -17,7 +18,7 @@ function CategoryContent(props: SettingsProps) {
   switch (props.category) {
     case "general": return <GeneralSettings {...props} />;
     case "window": return <WindowSettings {...props} />;
-    case "interface": return <InterfaceSettings {...props} />;
+    case "interface": return <><InterfaceSettings {...props} /><SidebarSettings {...props} /></>;
     case "theme": return <ThemeSettings {...props} />;
     case "application-icon": return <ApplicationIcon icon={props.icon} preview={props.iconPreview} text={props.text} change={props.changeIcon} busy={props.busy} />;
     case "splash": return <SplashSettings {...props} />;

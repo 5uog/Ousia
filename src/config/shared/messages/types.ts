@@ -50,7 +50,7 @@ export type ThemeColorLabel = {
   id: Extract<MessageId, `ui.log.color.${string}`>
 };
 export type InterfaceLabelReference = {
-  id: Extract<MessageId, `ui.interface.${string}`> & ParameterlessMessageId
+  id: Extract<MessageId, `ui.interface.${string}` | `ui.sidebar.${string}`> & ParameterlessMessageId
 };
 export type InterfaceValueReference = {
   id: "ui.interface.percent" | "ui.interface.pixels";
@@ -83,6 +83,14 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "log.sidebar.applied": {
+    setting: InterfaceLabelReference;
+    value: InterfaceValueReference
+  };
+  "log.sidebar.width.adjusted": {
+    requested: InterfaceValueReference;
+    effective: InterfaceValueReference
+  };
   "ui.interface.percent": {
     value: number
   };

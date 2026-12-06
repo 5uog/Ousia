@@ -11,6 +11,8 @@ import { isCustomTheme, sameCustomTheme } from "./custom-theme";
 import { isThemeSchedule, sameThemeSchedule } from "./theme-schedule";
 import { exactRecord } from "../shared/validation";
 import { THEME_MODES } from "./theme-base";
+import { isSidebarValues, sameSidebar } from "./sidebar";
+import type { SidebarValues } from "./sidebar";
 import { isInterfaceValues, sameInterface } from "./interface";
 import type { InterfaceValues } from "./interface";
 
@@ -35,16 +37,18 @@ export function isSplashMinimumSeconds(value: unknown): value is number {
 
 export interface Appearance extends SplashPreferences, ThemeDefinition {
   typography: InterfaceValues;
+  sidebar: SidebarValues;
   language: Language;
   themePresets: ThemePresetLibrary;
   highContrast: boolean;
   showTaskbar: boolean;
 }
 
-export const APPEARANCE_FIELDS = ["typography", "language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "backgroundMode", "themePresets", "highContrast", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
+export const APPEARANCE_FIELDS = ["typography", "sidebar", "language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "backgroundMode", "themePresets", "highContrast", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
 
 export function sameAppearance(left: Appearance, right: Appearance): boolean {
   return APPEARANCE_FIELDS.every((field) => {
+    if (field === "sidebar") return sameSidebar(left.sidebar, right.sidebar);
     if (field === "typography") return sameInterface(left.typography, right.typography);
     if (field === "themeSchedule") return sameThemeSchedule(left.themeSchedule, right.themeSchedule);
     if (field === "customTheme") return sameCustomTheme(left.customTheme, right.customTheme);
@@ -59,5 +63,5 @@ export function normalizeSplashMinimumSeconds(value: number, fallback: number): 
 }
 
 export function isAppearance(value: unknown): value is Appearance {
-  return exactRecord(value, APPEARANCE_FIELDS) && isInterfaceValues(value.typography) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && isThemeBackground(value.backgroundImage) && isBackgroundMode(value.backgroundMode) && isThemePresetLibrary(value.themePresets) && typeof value.highContrast === "boolean" && THEME_MODES.some((theme) => theme === value.theme);
+  return exactRecord(value, APPEARANCE_FIELDS) && isSidebarValues(value.sidebar) && isInterfaceValues(value.typography) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && isThemeBackground(value.backgroundImage) && isBackgroundMode(value.backgroundMode) && isThemePresetLibrary(value.themePresets) && typeof value.highContrast === "boolean" && THEME_MODES.some((theme) => theme === value.theme);
 }

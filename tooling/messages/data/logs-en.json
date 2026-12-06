@@ -110,6 +110,7 @@
   "test.settings.interface-font": ["Installed font preference migration and fallback are distinguished."],
   "test.settings.interface-font-size": ["Base text size uses an independent validated preference."],
   "test.settings.interface-numeric-font": ["Numeric font modes retain an independent saved and observed value."],
+  "test.settings.sidebar-width": ["Sidebar width persistence and observed application remain distinct."],
   "test.settings.interface-density": ["Density profiles are validated and preserved independently."],
   "test.build-info.ci-number": ["Build metadata and distribution configuration do not depend on a CI build number."],
   "test.build-info.archive": ["Source archives do not inherit an unrelated parent Git revision."],

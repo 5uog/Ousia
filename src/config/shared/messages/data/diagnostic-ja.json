@@ -245,5 +245,7 @@
   "diagnostic.interface.fontDiscovery.SecurityError": "ローカルフォントへのアクセスに必要なセキュリティ条件が成立しませんでした。",
   "diagnostic.interface.fontDiscovery.UnknownError": "フォントの列挙で不明なエラーが発生しました。",
   "diagnostic.interface.fontDiscovery.InvalidStateError": "文書の状態がフォントへのアクセス条件を満たしませんでした。",
-  "diagnostic.interface.fontDiscovery.AbortError": "フォントの列挙が中断されました。"
+  "diagnostic.interface.fontDiscovery.AbortError": "フォントの列挙が中断されました。",
+  "log.sidebar.applied": "{setting}を{value}で反映しました。",
+  "log.sidebar.width.adjusted": "保存したサイドバー幅{requested}に対し、実効幅{effective}を適用しました。"
 }

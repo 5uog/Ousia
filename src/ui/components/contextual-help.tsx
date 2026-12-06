@@ -4,15 +4,18 @@
  */
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { HELP_LAYOUT } from "../../config/ui/help";
 
-export function ContextualHelp({ label, description }: {
+export function ContextualHelp({ label, description, anchor }: {
   label: string;
-  description: string
+  description: string;
+  anchor?: RefObject<HTMLButtonElement | null>
 }) {
   const id = useId();
-  const trigger = useRef<HTMLButtonElement>(null);
+  const internalTrigger = useRef<HTMLButtonElement>(null);
+  const trigger = anchor ?? internalTrigger;
   const popup = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [open, setOpen] = useState(false);
@@ -47,6 +50,33 @@ export function ContextualHelp({ label, description }: {
       window.clearTimeout(timer.current);
     };
   }, [id]);
+
+  useEffect(() => {
+    const element = anchor?.current;
+    if (!element) return;
+
+    element.addEventListener("mouseenter", show);
+    element.addEventListener("mouseleave", leave);
+    element.addEventListener("focus", show);
+    element.addEventListener("blur", close);
+    element.addEventListener("click", close);
+
+    return () => {
+      element.removeEventListener("mouseenter", show);
+      element.removeEventListener("mouseleave", leave);
+      element.removeEventListener("focus", show);
+      element.removeEventListener("blur", close);
+      element.removeEventListener("click", close);
+    };
+  }, [anchor, id]);
+
+  useLayoutEffect(() => {
+    if (!open || !anchor?.current) return;
+
+    const element = anchor.current;
+    element.setAttribute("aria-describedby", id);
+    return () => element.removeAttribute("aria-describedby");
+  }, [anchor, id, open]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -109,7 +139,7 @@ export function ContextualHelp({ label, description }: {
   }, [open, description]);
 
   return (<>
-    <button ref={trigger} className="contextual-help-trigger" type="button" aria-label={label} aria-describedby={open ? id : undefined} aria-expanded={open} onMouseEnter={show} onMouseLeave={leave} onFocus={show} onBlur={close} onClick={(event) => {
+    {!anchor && (<button ref={trigger} className="contextual-help-trigger" type="button" aria-label={label} aria-describedby={open ? id : undefined} aria-expanded={open} onMouseEnter={show} onMouseLeave={leave} onFocus={show} onBlur={close} onClick={(event) => {
       event.preventDefault();
       event.stopPropagation();
       show();
@@ -118,7 +148,7 @@ export function ContextualHelp({ label, description }: {
         <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" />
         <path d="M8 7v4M8 4.5v1" stroke="currentColor" strokeLinecap="round" />
       </svg>
-    </button>
+    </button>)}
     {open && createPortal(<div className="contextual-help-overlay">
       <div ref={popup} id={id} className="contextual-help-tooltip" role="tooltip" onMouseEnter={() => window.clearTimeout(timer.current)} onMouseLeave={leave}>
         {description}

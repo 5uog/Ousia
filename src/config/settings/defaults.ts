@@ -10,23 +10,25 @@ import { DEFAULT_BACKGROUND_MODE } from "./theme-background";
 import { DEFAULT_THEME_VISUALS, restoreThemeVisuals } from "./theme-visuals";
 import { DEFAULT_CUSTOM_THEME } from "./custom-theme";
 import { DEFAULT_THEME_SCHEDULE } from "./theme-schedule";
+import { DEFAULT_SIDEBAR, restoreSidebar } from "./sidebar";
 import { DEFAULT_INTERFACE, restoreInterface } from "./interface";
 import { exactRecord, isRecord } from "../shared/validation";
 
 export const DEFAULT_SPLASH_PREFERENCES: Readonly<SplashPreferences> = Object.freeze({ showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: false });
-export const DEFAULT_APPEARANCE: Appearance = { typography: DEFAULT_INTERFACE, language: "en", theme: "dark", themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, visuals: DEFAULT_THEME_VISUALS, backgroundImage: null, backgroundMode: DEFAULT_BACKGROUND_MODE, themePresets: EMPTY_THEME_PRESETS, highContrast: false, showTaskbar: false, ...DEFAULT_SPLASH_PREFERENCES };
+export const DEFAULT_APPEARANCE: Appearance = { typography: DEFAULT_INTERFACE, sidebar: DEFAULT_SIDEBAR, language: "en", theme: "dark", themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, visuals: DEFAULT_THEME_VISUALS, backgroundImage: null, backgroundMode: DEFAULT_BACKGROUND_MODE, themePresets: EMPTY_THEME_PRESETS, highContrast: false, showTaskbar: false, ...DEFAULT_SPLASH_PREFERENCES };
 
 export function restoreAppearance(value: unknown): Appearance | null {
   if (isAppearance(value)) return value;
   if (!isRecord(value)) return null;
   const missing = APPEARANCE_FIELDS.filter((field) => !Object.hasOwn(value, field));
-  if (missing.some((field) => field !== "typography" && field !== "playSplashGif" && field !== "themeSchedule" && field !== "customTheme" && field !== "visuals" && field !== "backgroundImage" && field !== "backgroundMode" && field !== "themePresets" && field !== "highContrast") || !exactRecord(value, APPEARANCE_FIELDS.filter((field) => !missing.includes(field)))) return null;
+  if (missing.some((field) => field !== "sidebar" && field !== "typography" && field !== "playSplashGif" && field !== "themeSchedule" && field !== "customTheme" && field !== "visuals" && field !== "backgroundImage" && field !== "backgroundMode" && field !== "themePresets" && field !== "highContrast") || !exactRecord(value, APPEARANCE_FIELDS.filter((field) => !missing.includes(field)))) return null;
 
   if ((value.theme === "scheduled" && missing.includes("themeSchedule")) || (value.theme === "custom" && missing.includes("customTheme"))) return null;
 
   const customTheme = exactRecord(value.customTheme, ["base"]) ? { ...value.customTheme, colors: DEFAULT_CUSTOM_THEME.colors } : value.customTheme;
   const visuals = Object.hasOwn(value, "visuals") ? restoreThemeVisuals(value.visuals) : DEFAULT_THEME_VISUALS;
   const typography = Object.hasOwn(value, "typography") ? restoreInterface(value.typography) : DEFAULT_INTERFACE;
-  const restored = { playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, backgroundImage: null, backgroundMode: DEFAULT_BACKGROUND_MODE, themePresets: EMPTY_THEME_PRESETS, highContrast: false, ...value, visuals, typography, ...(Object.hasOwn(value, "customTheme") ? { customTheme } : {}) };
+  const sidebar = Object.hasOwn(value, "sidebar") ? restoreSidebar(value.sidebar) : DEFAULT_SIDEBAR;
+  const restored = { playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, backgroundImage: null, backgroundMode: DEFAULT_BACKGROUND_MODE, themePresets: EMPTY_THEME_PRESETS, highContrast: false, ...value, visuals, typography, sidebar, ...(Object.hasOwn(value, "customTheme") ? { customTheme } : {}) };
   return isAppearance(restored) ? restored : null;
 }

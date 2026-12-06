@@ -245,5 +245,7 @@
   "diagnostic.interface.fontDiscovery.SecurityError": "The local font access security conditions were not met.",
   "diagnostic.interface.fontDiscovery.UnknownError": "Font enumeration returned an unknown error.",
   "diagnostic.interface.fontDiscovery.InvalidStateError": "The document was not in a valid state for font access.",
-  "diagnostic.interface.fontDiscovery.AbortError": "Font enumeration was interrupted."
+  "diagnostic.interface.fontDiscovery.AbortError": "Font enumeration was interrupted.",
+  "log.sidebar.applied": "Applied {setting} as {value}.",
+  "log.sidebar.width.adjusted": "Applied a sidebar width of {effective} for the saved width of {requested}."
 }

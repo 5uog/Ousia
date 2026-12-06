@@ -6,6 +6,7 @@
 import { isAppearance } from "./appearance";
 import type { Appearance } from "./appearance";
 import { DEFAULT_APPEARANCE, restoreAppearance } from "./defaults";
+import { SIDEBAR_LOCATION } from "./sidebar";
 import { INTERFACE_LOCATION } from "./interface";
 import { SETTING_KEYS } from "../storage/paths";
 import type { ApplicationTiming, SettingCodec, SettingLocation } from "./definition";
@@ -21,6 +22,7 @@ export const APPEARANCE_STORAGE: SettingCodec<Appearance> = Object.freeze({
 });
 
 export const APPEARANCE_SETTINGS = {
+  sidebar: { location: SIDEBAR_LOCATION, timing: "immediate" },
   typography: { location: INTERFACE_LOCATION, timing: "immediate" },
   language: {
     location: { category: "general", section: "language" },

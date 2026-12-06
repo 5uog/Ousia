@@ -18,6 +18,7 @@ import type { ThemeBackgroundEdit } from "../../config/settings/theme-background
 import { projectBackground, sendThemeBackground, useThemeBackground } from "../client/theme-background";
 import { useLocalFonts } from "../client/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../config/settings/interface";
+import { projectSidebar } from "../client/sidebar";
 import { projectInterface } from "../client/interface";
 import { projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
@@ -115,12 +116,13 @@ export function App() {
 
     try {
       const values = projectInterface(document.documentElement, { uiScale, fontFamily, fontSize, numericFont, density }, localFonts.families);
+      const sidebar = projectSidebar(document.documentElement, appearance.sidebar);
       if (customFonts && localFonts.families === null) return;
-      void desktop.confirmInterface({ revision: appearanceRevision, values }).catch(reportClientFailure);
+      void desktop.confirmInterface({ revision: appearanceRevision, values, sidebar }).catch(reportClientFailure);
     } catch {
       reportClientFailure();
     }
-  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families]);
+  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;

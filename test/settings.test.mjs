@@ -2729,6 +2729,9 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
   assertFixedLog(restored.logs.find(({ message }) => message.id === "log.appearance.contrast.disabled.applied").message, "log.appearance.contrast.disabled.applied");
 });
 
+const { SIDEBAR_WIDTH } = load(join(root, "src/config/settings/sidebar.js"));
+const sidebarObserved = { width: SIDEBAR_WIDTH.initial };
+
 const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
 
 test(messages.logText("test.settings.interface-scaling"), () => {
@@ -2741,20 +2744,22 @@ test(messages.logText("test.settings.interface-scaling"), () => {
   });
   assert.equal(saved.logs.at(-1).message.id, "log.interface.saved");
   assertNaturalLog(saved.logs.at(-1).message);
-  assert.deepEqual(application.confirmInterface({ revision: initial.appearanceRevision, values: DEFAULT_INTERFACE }), saved);
+  assert.deepEqual(application.confirmInterface({ sidebar: sidebarObserved, revision: initial.appearanceRevision, values: DEFAULT_INTERFACE }), saved);
   const failed = application.confirmInterface({
+    sidebar: sidebarObserved,
     revision: saved.appearanceRevision,
     values: { ...values, uiScale: null }
   });
   assert.equal(failed.logs.at(-1).message.id, "log.interface.failed");
   assert.deepEqual(application.confirmInterface({
+    sidebar: sidebarObserved,
     revision: saved.appearanceRevision,
     values: { ...values, uiScale: null }
   }), failed);
-  const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+  const applied = application.confirmInterface({ sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
   assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
   assertNaturalLog(applied.logs.at(-1).message);
-  assert.deepEqual(application.confirmInterface({ revision: saved.appearanceRevision, values }), applied);
+  assert.deepEqual(application.confirmInterface({ sidebar: sidebarObserved, revision: saved.appearanceRevision, values }), applied);
   assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(applied.appearance))), applied.appearance);
   assert.equal(isInterfaceValues({ ...values, uiScale: 200 }), false);
   for (const uiScale of [50, 67, 75, 80, 90, 100, 110, 125, 133, 140, 150, 175]) {
@@ -2793,11 +2798,12 @@ test(messages.logText("test.settings.interface-font"), () => {
   });
   assertNaturalLog(saved.logs.at(-1).message);
   const failed = application.confirmInterface({
+    sidebar: sidebarObserved,
     revision: saved.appearanceRevision,
     values: { ...values, fontFamily: null }
   });
   assert.equal(failed.logs.at(-1).message.id, "log.interface.failed");
-  const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+  const applied = application.confirmInterface({ sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
   assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
   assert.deepEqual(restoreAppearance({
     ...applied.appearance,
@@ -2808,7 +2814,7 @@ test(messages.logText("test.settings.interface-font"), () => {
     expectedRevision: applied.appearanceRevision,
     value: { ...applied.appearance, typography: customFonts }
   });
-  const confirmed = application.confirmInterface({ revision: configured.appearanceRevision, values: customFonts });
+  const confirmed = application.confirmInterface({ sidebar: sidebarObserved, revision: configured.appearanceRevision, values: customFonts });
   const resetFonts = { ...customFonts, fontFamily: DEFAULT_INTERFACE.fontFamily, numericFont: DEFAULT_INTERFACE.numericFont };
   const reset = application.setAppearance({
     expectedRevision: confirmed.appearanceRevision,
@@ -2819,7 +2825,7 @@ test(messages.logText("test.settings.interface-font"), () => {
     assert.ok(message.id === "log.interface.saved");
     return message.params.setting.id;
   }), ["ui.interface.fontFamily", "ui.interface.numericFont"]);
-  const resetApplied = application.confirmInterface({ revision: reset.appearanceRevision, values: resetFonts });
+  const resetApplied = application.confirmInterface({ sidebar: sidebarObserved, revision: reset.appearanceRevision, values: resetFonts });
   assert.deepEqual(resetApplied.logs.slice(-2).map(({ message }) => {
     assert.ok(message.id === "log.interface.applied");
     return message.params.setting.id;
@@ -2840,7 +2846,7 @@ test(messages.logText("test.settings.interface-font-size"), () => {
     value: { ...initial.appearance, typography: values }
   });
   assertNaturalLog(saved.logs.at(-1).message);
-  const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+  const applied = application.confirmInterface({ sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
   assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
   assert.equal(applied.appearance.typography.uiScale, initial.appearance.typography.uiScale);
   const resetSize = { ...values, fontSize: BASE_FONT_SIZE.initial };
@@ -2851,7 +2857,7 @@ test(messages.logText("test.settings.interface-font-size"), () => {
   assert.deepEqual(reset.appearance.typography, resetSize);
   assert.equal(reset.logs.at(-1).message.id, "log.interface.saved");
   assertNaturalLog(reset.logs.at(-1).message);
-  const resetApplied = application.confirmInterface({ revision: reset.appearanceRevision, values: resetSize });
+  const resetApplied = application.confirmInterface({ sidebar: sidebarObserved, revision: reset.appearanceRevision, values: resetSize });
   assert.equal(resetApplied.logs.at(-1).message.id, "log.interface.applied");
   assertNaturalLog(resetApplied.logs.at(-1).message);
   assert.equal(isInterfaceValues({ ...values, fontSize: BASE_FONT_SIZE.maximum + BASE_FONT_SIZE.step }), false);
@@ -2866,7 +2872,7 @@ test(messages.logText("test.settings.interface-numeric-font"), () => {
       expectedRevision: initial.appearanceRevision,
       value: { ...initial.appearance, typography: values }
     });
-    const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+    const applied = application.confirmInterface({ sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
     assert.equal(applied.appearance.typography.numericFont, numericFont);
     if (initial.appearance.typography.numericFont !== numericFont) assertNaturalLog(applied.logs.at(-1).message);
   }
@@ -2882,9 +2888,51 @@ test(messages.logText("test.settings.interface-density"), () => {
       expectedRevision: initial.appearanceRevision,
       value: { ...initial.appearance, typography: values }
     });
-    const applied = application.confirmInterface({ revision: saved.appearanceRevision, values });
+    const applied = application.confirmInterface({ sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
     assert.deepEqual(restoreAppearance(applied.appearance), applied.appearance);
     if (initial.appearance.typography.density !== density) assertNaturalLog(applied.logs.at(-1).message);
   }
   assert.equal(isInterfaceValues({ ...DEFAULT_INTERFACE, density: null }), false);
+});
+
+
+function changeSidebar(application, change) {
+  const before = application.snapshot();
+  return application.setAppearance({
+    expectedRevision: before.appearanceRevision,
+    value: {
+      ...before.appearance,
+      sidebar: { ...before.appearance.sidebar, ...change }
+    }
+  });
+}
+
+function observeSidebar(application, snapshot, change = {}) {
+  return application.confirmInterface({
+    revision: snapshot.appearanceRevision,
+    values: snapshot.appearance.typography,
+    sidebar: { ...sidebarObserved, ...change }
+  });
+}
+
+test(messages.logText("test.settings.sidebar-width"), () => {
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const width = SIDEBAR_WIDTH.choices.at(-1);
+  const saved = changeSidebar(application, { width });
+  assert.equal(saved.logs.at(-1).message.id, "log.interface.saved");
+  assertNaturalLog(saved.logs.at(-1).message);
+  assert.deepEqual(observeSidebar(application, initial), saved);
+  const failed = observeSidebar(application, saved, { width: false });
+  assert.equal(failed.logs.at(-1).message.id, "log.interface.failed");
+  assert.deepEqual(observeSidebar(application, saved, { width: false }), failed);
+  const applied = observeSidebar(application, saved, { width });
+  assert.equal(applied.logs.at(-1).message.id, "log.sidebar.applied");
+  assertNaturalLog(applied.logs.at(-1).message);
+  assert.deepEqual(observeSidebar(application, saved, { width }), applied);
+  assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(saved.appearance))), saved.appearance);
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, width: 0 }), false);
+  const { sidebar, ...legacy } = DEFAULT_APPEARANCE;
+  assert.deepEqual(restoreAppearance(legacy).sidebar, sidebar);
+  assert.deepEqual(restoreSidebar({}), DEFAULT_SIDEBAR);
 });

@@ -371,5 +371,9 @@
   "ui.interface.density.help": "Adjust spacing and row heights using a density profile.",
   "ui.interface.density.compact": "Compact",
   "ui.interface.density.standard": "Standard",
-  "ui.interface.density.comfortable": "Comfortable"
+  "ui.interface.density.comfortable": "Comfortable",
+  "ui.sidebar.width": "Sidebar width",
+  "ui.sidebar.width.help": "Choose a fixed width or enter a width in CSS pixels. Available space and navigation content constrain the effective width. Press Enter or leave the field to commit; Escape cancels editing.",
+  "ui.sidebar.width.custom": "Custom width",
+  "ui.sidebar.width.reset": "Restore sidebar width"
 }

@@ -371,5 +371,9 @@
   "ui.interface.density.help": "表示密度のプロファイルに従って余白及び行高を調整します。",
   "ui.interface.density.compact": "コンパクト",
   "ui.interface.density.standard": "標準",
-  "ui.interface.density.comfortable": "ゆったり"
+  "ui.interface.density.comfortable": "ゆったり",
+  "ui.sidebar.width": "サイドバーの幅",
+  "ui.sidebar.width.help": "固定幅を選択するかCSSピクセルで指定します。実効幅は表示領域とナビゲーションの内容に応じて調整されます。Enter又は入力欄からの離脱で確定し、Escapeで取り消します。",
+  "ui.sidebar.width.custom": "任意指定",
+  "ui.sidebar.width.reset": "サイドバー幅を初期化"
 }

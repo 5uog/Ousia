@@ -42,7 +42,10 @@
   --chrome-divider-width: 1px;
   --sidebar-container-gap: calc(16px * var(--ui-density-ratio));
   --sidebar-group-gap: calc(12px * var(--ui-density-ratio));
-  --sidebar-effective-width: var(--sidebar-width);
+  --sidebar-label-minimum: 6rem;
+  --sidebar-width: var(--sidebar-minimum-width);
+  --sidebar-minimum-width: calc(2 * var(--sidebar-inline-padding) + var(--nav-link-icon-column) + var(--nav-link-gap) + var(--control-height) + var(--sidebar-label-minimum) + var(--chrome-divider-width));
+  --sidebar-effective-width: clamp(var(--sidebar-minimum-width), var(--sidebar-width), max(var(--sidebar-minimum-width), var(--sidebar-compact-width)));
   --sidebar-compact-width: 40vw;
   --sidebar-compact-icon-column: 1.5rem;
 
@@ -439,8 +442,8 @@ h3 {
     position: fixed;
     inset: 0;
     z-index: 79;
-    clip-path: polygon(0 0, 100% 0, 100% var(--titlebar-bottom), var(--sidebar-width) var(--titlebar-bottom), var(--sidebar-width) 100%, 0 100%);
-    background: linear-gradient(to right, var(--sidebar-glass-surface) 0 var(--sidebar-width), var(--mono-chrome-glass) var(--sidebar-width));
+    clip-path: polygon(0 0, 100% 0, 100% var(--titlebar-bottom), var(--sidebar-effective-width) var(--titlebar-bottom), var(--sidebar-effective-width) 100%, 0 100%);
+    background: linear-gradient(to right, var(--sidebar-glass-surface) 0 var(--sidebar-effective-width), var(--mono-chrome-glass) var(--sidebar-effective-width));
     backdrop-filter: var(--chrome-blur);
     pointer-events: none;
     content: "";
@@ -676,7 +679,8 @@ h3 {
   color: inherit;
   font-size: var(--nav-label-size);
   font-weight: 620;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .nav-quit {
@@ -860,7 +864,6 @@ h3 {
 
 @media (max-width: 820px) {
   :root {
-    --sidebar-effective-width: min(var(--sidebar-width), var(--sidebar-compact-width));
     --workspace-inline-padding: var(--sidebar-inline-padding);
   }
 

@@ -7,6 +7,8 @@ import type { ParameterlessMessageId } from "../shared/messages/types";
 import { exactRecord } from "../shared/validation";
 import { isSettingsCategory } from "./settings-categories";
 import type { SettingsCategory } from "./settings-categories";
+import { sidebarTarget } from "./sidebar";
+import { SIDEBAR_FIELDS, SIDEBAR_LABELS, SIDEBAR_LOCATION } from "../settings/sidebar";
 import { INTERFACE_FIELDS, INTERFACE_LABELS, INTERFACE_LOCATION } from "../settings/interface";
 import { THEME_VISUAL_KEYS } from "../settings/theme-visuals";
 import { THEME_COLOR_ROLES, themeColorTarget } from "../settings/theme-colors";
@@ -48,6 +50,7 @@ export const SEARCH_TARGETS = [
   { page: "settings", category: "theme", label: "ui.theme.background.image", target: UI_TARGETS.themeBackground },
   { page: "settings", category: "theme", label: "ui.theme.background.mode", target: UI_TARGETS.themeBackgroundMode },
   { page: "settings", category: "theme", label: "ui.theme.contrast", target: UI_TARGETS.highContrast },
+  ...SIDEBAR_FIELDS.map((key) => ({ page: "settings" as const, category: SIDEBAR_LOCATION.category, label: SIDEBAR_LABELS[key], target: sidebarTarget(key) })),
   ...INTERFACE_FIELDS.map((key) => ({ page: "settings" as const, category: INTERFACE_LOCATION.category, label: INTERFACE_LABELS[key], target: key })),
   ...THEME_VISUAL_KEYS.map((key) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.visual.${key}` as const, target: key })),
   ...THEME_COLOR_ROLES.map((role) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.color.${role}` as const, target: themeColorTarget(role) })),

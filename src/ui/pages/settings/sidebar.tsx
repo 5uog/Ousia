@@ -1,0 +1,99 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { useRef, useState } from "react";
+import type { SidebarField, SidebarValues } from "../../../config/settings/sidebar";
+import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth } from "../../../config/settings/sidebar";
+import { sidebarTarget } from "../../../config/ui/sidebar";
+import { iconUrl } from "../../../config/ui/assets";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { ContextualHelp } from "../../components/contextual-help";
+import type { ButtonHTMLAttributes } from "react";
+import { SettingsSection } from "../../components/settings-section";
+import { SettingTiming } from "../../components/setting-timing";
+import type { SettingsProps } from "../../client/settings-types";
+
+type Props = Pick<SettingsProps, "appearance" | "text" | "change" | "busy">;
+
+function FieldLabel({ field, text }: Pick<Props, "text"> & {
+  field: SidebarField
+}) {
+  return (<span className="contextual-help-anchor">
+    <label htmlFor={sidebarTarget(field)}>{text({ id: SIDEBAR_LABELS[field] })}</label>
+    <SettingTiming timing={APPEARANCE_SETTINGS.sidebar.timing} text={text} description={{ id: `ui.sidebar.${field}.help` }} />
+  </span>);
+}
+
+function changeSidebar<T extends SidebarField>(props: Props, field: T, value: SidebarValues[T]) {
+  props.change({
+    ...props.appearance,
+    sidebar: { ...props.appearance.sidebar, [field]: value }
+  });
+}
+
+function SidebarAction({ label, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
+  label: string
+}) {
+  const anchor = useRef<HTMLButtonElement>(null);
+  return (<>
+    <button {...props} ref={anchor} aria-label={label}>{children}</button>
+    <ContextualHelp anchor={anchor} label={label} description={label} />
+  </>);
+}
+
+function WidthField(props: Props) {
+  const { appearance, text, busy } = props;
+  const current = appearance.sidebar.width;
+  const [draft, setDraft] = useState(String(current));
+  const value = draft.trim() ? Number(draft) : NaN;
+  const valid = isSidebarWidth(value);
+  const reset = text({ id: "ui.sidebar.width.reset" });
+
+  function commit(width: number) {
+    setDraft(String(current));
+    if (busy || !isSidebarWidth(width) || width === current) return;
+
+    changeSidebar(props, "width", width);
+  }
+
+  return (<div className="field" onBlur={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) commit(value);
+  }}>
+    <FieldLabel field="width" text={text} />
+    <select id={sidebarTarget("width")} value={SIDEBAR_WIDTH.choices.some((choice) => choice === current) ? String(current) : "custom"} disabled={busy} onChange={(event) => {
+      if (event.currentTarget.value === "custom") {
+        document.getElementById(sidebarTarget("width-input"))?.focus();
+        return;
+      }
+      commit(Number(event.currentTarget.value));
+    }}>
+      {SIDEBAR_WIDTH.choices.map((width) => <option key={width} value={width}>{text({
+        id: "ui.interface.pixels",
+        params: { value: width }
+      })}</option>)}
+      <option value="custom">{text({ id: "ui.sidebar.width.custom" })}</option>
+    </select>
+    <div className="settings-control-with-undo">
+      <input id={sidebarTarget("width-input")} aria-label={text({ id: "ui.sidebar.width.custom" })} type="number" min={SIDEBAR_WIDTH.minimum} step={SIDEBAR_WIDTH.step} value={draft} disabled={busy} aria-invalid={!valid} onChange={(event) => setDraft(event.currentTarget.value)} onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          commit(value);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          setDraft(String(current));
+        }
+      }} />
+      <SidebarAction className="settings-undo" type="button" label={reset} disabled={busy || (current === SIDEBAR_WIDTH.initial && draft === String(current))} onMouseDown={(event) => event.preventDefault()} onClick={() => commit(SIDEBAR_WIDTH.initial)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></SidebarAction>
+    </div>
+  </div>);
+}
+
+export function SidebarSettings(props: Props) {
+  return (<SettingsSection {...SIDEBAR_LOCATION} text={props.text}>
+    <div className="settings-paired-fields">
+      <WidthField key={props.appearance.sidebar.width} {...props} />
+    </div>
+  </SettingsSection>);
+}
