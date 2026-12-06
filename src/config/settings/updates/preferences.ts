@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { isReleaseVersion, UPDATE_CHANNELS } from "./release";
+import manifest from "../../../../package.json";
+import { isReleaseVersion, releaseChannel, UPDATE_CHANNELS } from "./release";
 import type { UpdateChannel } from "./release";
 import { SETTING_KEYS } from "../../storage/paths";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
@@ -19,7 +20,7 @@ export const UPDATE_BACKOFF_MS = HOUR_MS;
 export const UPDATE_INTERVAL_LABELS = { startup: "ui.updates.interval.startup", daily: "ui.updates.interval.daily", weekly: "ui.updates.interval.weekly" } as const;
 export type UpdatePreferences = Readonly<{ automaticCheck: boolean; interval: UpdateInterval; channel: UpdateChannel; deferredVersion: string | null; automaticDownload: boolean; automaticNotes: boolean }>;
 export type UpdatePreferenceChange = Readonly<{ expectedRevision: number; value: UpdatePreferences }>;
-export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: "rc", deferredVersion: null, automaticDownload: false, automaticNotes: true });
+export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version), deferredVersion: null, automaticDownload: false, automaticNotes: true });
 
 export function isUpdatePreferences(value: unknown): value is UpdatePreferences {
   return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes"]) && typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel) && (value.deferredVersion === null || isReleaseVersion(value.deferredVersion)) && typeof value.automaticDownload === "boolean" && typeof value.automaticNotes === "boolean";
@@ -29,7 +30,7 @@ export function isUpdatePreferenceChange(value: unknown): value is UpdatePrefere
   return exactRecord(value, ["expectedRevision", "value"]) && isNonnegativeInteger(value.expectedRevision) && isUpdatePreferences(value.value);
 }
 
-export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.freeze({
+export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.freeze<SettingDefinition<UpdatePreferences>>({
   key: SETTING_KEYS.updatePreferences,
   defaultValue: DEFAULT_UPDATE_PREFERENCES,
   version: 1,
@@ -43,6 +44,14 @@ export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.f
   migrate: () => ({ ok: false as const })
 });
 
-export const UPDATE_LABELS = { automaticCheck: "ui.updates.automaticCheck", interval: "ui.updates.interval", channel: "ui.updates.channel", deferredVersion: "ui.updates.defer", automaticDownload: "ui.updates.automaticDownload", automaticNotes: "ui.updates.automaticNotes" } as const;
+export const UPDATE_SETTINGS = {
+  automaticCheck: { label: "ui.updates.automaticCheck", help: "ui.updates.automaticCheck.help", section: "check" },
+  interval: { label: "ui.updates.interval", help: "ui.updates.interval.help", section: "check" },
+  channel: { label: "ui.updates.channel", help: "ui.updates.channel.help", section: "check" },
+  deferredVersion: { label: "ui.updates.defer", help: "ui.updates.defer.help", section: "check" },
+  automaticDownload: { label: "ui.updates.automaticDownload", help: "ui.updates.automaticDownload.help", section: "apply" },
+  automaticNotes: { label: "ui.updates.automaticNotes", help: "ui.updates.automaticNotes.help", section: "release" }
+} as const;
+export const UPDATE_SETTING_IDS = Object.keys(UPDATE_SETTINGS) as (keyof UpdatePreferences)[];
 export const UPDATE_CHANNEL_LABELS = { stable: "ui.updates.channel.stable", rc: "ui.updates.channel.rc" } as const;
 export const updateTarget = (key: keyof UpdatePreferences) => `update-${key}`;

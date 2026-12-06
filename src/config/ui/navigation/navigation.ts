@@ -20,7 +20,7 @@ import type { Page } from "./navigation-pages";
 export { PAGES, DEFAULT_PAGE, LOG_PAGE, isPage } from "./navigation-pages";
 export type { Page } from "./navigation-pages";
 
-import { UPDATE_LABELS, updateTarget } from "../../settings/updates/preferences";
+import { UPDATE_SETTINGS, UPDATE_SETTING_IDS, updateTarget } from "../../settings/updates/preferences";
 
 export const NAVIGATION_SELECTION = Object.freeze({ offset: "--selection-offset", height: "--selection-height", attribute: "data-selection-indicator", selector: ".nav-link.active" });
 
@@ -57,7 +57,7 @@ export const SEARCH_TARGETS = [
   { page: "settings", category: "theme", label: "ui.theme.background.mode", target: UI_TARGETS.themeBackgroundMode },
   { page: "settings", category: "theme", label: "ui.theme.contrast", target: UI_TARGETS.highContrast },
   { page: "settings", label: "ui.settings", target: UI_TARGETS.settings },
-  ...Object.entries(UPDATE_LABELS).map(([key, label]) => ({ page: "settings" as const, category: "updates" as const, label, target: updateTarget(key as keyof typeof UPDATE_LABELS) })),
+  ...UPDATE_SETTING_IDS.map((key) => ({ page: "settings" as const, category: "updates" as const, label: UPDATE_SETTINGS[key].label, target: updateTarget(key) })),
   ...SETTINGS_CATEGORIES.map(({ id, label }) => ({ page: "settings" as const, category: id, label, target: settingsCategoryTarget(id) })),
   ...SIDEBAR_FIELDS.map((key) => ({ page: "settings" as const, category: SIDEBAR_LOCATION.category, label: SIDEBAR_LABELS[key], target: sidebarTarget(key) })),
   ...PRESENTATION_FIELDS.map((key) => ({ page: "settings" as const, category: PRESENTATION_LOCATIONS[key].category, label: PRESENTATION_LABELS[key], target: presentationTarget(key) })),
