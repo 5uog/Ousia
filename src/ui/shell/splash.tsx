@@ -97,7 +97,7 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
       if (!chunks) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
       if (dedicated.animated) {
         const playback = await prepareSplashGif(chunks, speed, repetition, splash);
-        playback.canvas.className = "splash-logo";
+        playback.canvas.className = "splash-dedicated";
         root?.replaceChildren(playback.canvas);
         ready(SPLASH_PRESENTATION.animated);
         return;
@@ -112,7 +112,10 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
       image.src = source;
       await image.decode();
       window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });
-      renderStatic(source, size);
+      image.className = "splash-dedicated";
+      image.alt = "";
+      root?.replaceChildren(image);
+      ready(SPLASH_PRESENTATION.static);
     } catch {
       if (url) URL.revokeObjectURL(url);
       renderStatic(fallback, size, SPLASH_PRESENTATION.dedicatedFallback);
