@@ -6,5 +6,6 @@
   "export": "export",
   "clear": "delete",
   "undo": "undo",
-  "overflow": "overflow"
+  "overflow": "overflow",
+  "dragHandle": "drag-handle"
 }

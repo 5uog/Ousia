@@ -3,16 +3,16 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { PAGES } from "../../../config/ui/navigation-pages";
-import { FAVORITE_DESTINATIONS, isFavoriteId, moveSidebarItem } from "../../../config/settings/sidebar";
+import { FAVORITE_DESTINATIONS, isFavoriteId, moveSidebarItem, sameSidebarItems } from "../../../config/settings/sidebar";
 import type { SidebarField, SidebarValues } from "../../../config/settings/sidebar";
 import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth, SIDEBAR_PLACEMENTS, isSidebarPlacement, SIDEBAR_MODES, isSidebarMode } from "../../../config/settings/sidebar";
 import { sidebarTarget } from "../../../config/ui/sidebar";
 import { iconUrl } from "../../../config/ui/assets";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { ContextualHelp } from "../../components/contextual-help";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, PointerEvent, ReactNode } from "react";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
@@ -35,13 +35,14 @@ function changeSidebar<T extends SidebarField>(props: Props, field: T, value: Si
   });
 }
 
-function SidebarAction({ label, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
-  label: string
+function SidebarAction({ label, children, showHelp = true, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
+  label: string;
+  showHelp?: boolean
 }) {
   const anchor = useRef<HTMLButtonElement>(null);
   return (<>
     <button {...props} ref={anchor} aria-label={label}>{children}</button>
-    <ContextualHelp anchor={anchor} label={label} description={label} />
+    {showHelp && <ContextualHelp anchor={anchor} label={label} description={label} />}
   </>);
 }
 
@@ -140,66 +141,166 @@ type ReorderListProps<T extends string> = Pick<Props, "text" | "busy"> & {
 };
 
 function ReorderList<T extends string>({ items, label, commit, action, target, busy, text }: ReorderListProps<T>) {
-  const dragged = useRef<T | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const rows = useRef(new Map<T, HTMLDivElement>());
+  const drag = useRef<{
+    item: T;
+    pointer: number;
+    offset: number;
+    y: number;
+    order: readonly T[]
+  } | null>(null);
+  const previousPositions = useRef(new Map<T, number>());
   const [source, setSource] = useState<T | null>(null);
-  const [destination, setDestination] = useState<T | null>(null);
+  const [preview, setPreview] = useState<readonly T[] | null>(null);
+  const displayed = preview ?? items;
 
-  function clear() {
-    dragged.current = null;
+  function rememberPositions() {
+    previousPositions.current = new Map([...rows.current].map(([item, row]) => [item, row.getBoundingClientRect().top]));
+  }
+
+  function followPointer() {
+    const active = drag.current;
+    const container = list.current;
+    if (!active || !container) return;
+
+    const row = rows.current.get(active.item);
+    if (!row) return;
+
+    const origin = container.getBoundingClientRect().top + row.offsetTop;
+    row.style.transform = `translateY(${active.y - active.offset - origin}px)`;
+  }
+
+  useLayoutEffect(() => {
+    const positions = previousPositions.current;
+    previousPositions.current = new Map();
+    const moving: HTMLDivElement[] = [];
+
+    for (const [item, row] of rows.current) {
+      const previous = positions.get(item);
+      if (previous === undefined || item === source) continue;
+
+      row.style.transition = "none";
+      row.style.removeProperty("transform");
+      const offset = previous - row.getBoundingClientRect().top;
+      row.style.transform = `translateY(${offset}px)`;
+      moving.push(row);
+    }
+
+    followPointer();
+    for (const row of moving) {
+      row.getBoundingClientRect();
+      row.style.removeProperty("transition");
+      row.style.removeProperty("transform");
+    }
+  }, [displayed, source]);
+
+  useLayoutEffect(() => {
+    if (!busy && drag.current === null && preview !== null) {
+      rememberPositions();
+      setPreview(null);
+    }
+  }, [busy, items, preview]);
+
+  function begin(event: PointerEvent<HTMLButtonElement>, item: T) {
+    const container = list.current;
+    const row = rows.current.get(item);
+    if (busy || drag.current || !event.isPrimary || event.button !== 0 || !container || !row) return;
+
+    event.preventDefault();
+    event.currentTarget.focus({ preventScroll: true });
+    container.setPointerCapture(event.pointerId);
+    drag.current = { item, pointer: event.pointerId, offset: event.clientY - row.getBoundingClientRect().top, y: event.clientY, order: items };
+    setSource(item);
+  }
+
+  function track(event: PointerEvent<HTMLDivElement>) {
+    const active = drag.current;
+    const container = list.current;
+    if (!active || !container || event.pointerId !== active.pointer) return;
+
+    active.y = event.clientY;
+    const moving = rows.current.get(active.item);
+    if (!moving) return;
+
+    const center = active.y - active.offset + moving.offsetHeight / 2 - container.getBoundingClientRect().top;
+    const origin = active.order.indexOf(active.item);
+    let destination = origin;
+
+    for (const [index, item] of active.order.entries()) {
+      const row = rows.current.get(item);
+      if (!row || item === active.item) continue;
+
+      const midpoint = row.offsetTop + row.offsetHeight / 2;
+      if (index < origin && center < midpoint) destination = Math.min(destination, index);
+      if (index > origin && center > midpoint) destination = Math.max(destination, index);
+    }
+
+    const reordered = moveSidebarItem(active.order, active.item, destination);
+    if (reordered !== active.order) {
+      rememberPositions();
+      active.order = reordered;
+      setPreview(reordered);
+    }
+    followPointer();
+  }
+
+  function finish(event: PointerEvent<HTMLDivElement>, accepted: boolean) {
+    const active = drag.current;
+    if (!active || event.pointerId !== active.pointer) return;
+
+    rememberPositions();
+    drag.current = null;
     setSource(null);
-    setDestination(null);
+    if (list.current?.hasPointerCapture(event.pointerId)) list.current.releasePointerCapture(event.pointerId);
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const inside = event.clientX >= bounds.left && event.clientX <= bounds.right && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+
+    if (accepted && inside && !busy && !sameSidebarItems(items, active.order)) {
+      commit(active.order);
+    } else {
+      setPreview(null);
+    }
   }
 
   function move(item: T, position: number) {
-    if (busy) return;
+    if (busy || drag.current) return;
 
     const reordered = moveSidebarItem(items, item, position);
-    if (reordered !== items) commit(reordered);
+    if (reordered !== items) {
+      rememberPositions();
+      commit(reordered);
+    }
   }
 
-  return (<div className="sidebar-reorder-list" role="list" onDragLeave={(event) => {
-    if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDestination(null);
+  return (<div ref={list} className="sidebar-reorder-list" role="list" onPointerMove={track} onPointerUp={(event) => finish(event, true)} onPointerCancel={(event) => finish(event, false)} onLostPointerCapture={(event) => finish(event, false)} onKeyDown={(event) => {
+    const active = drag.current;
+    if (event.key !== "Escape" || !active) return;
+
+    event.preventDefault();
+    rememberPositions();
+    drag.current = null;
+    setSource(null);
+    setPreview(null);
+    if (list.current?.hasPointerCapture(active.pointer)) list.current.releasePointerCapture(active.pointer);
   }}>
-    {items.map((item, index) => {
+    {displayed.map((item, index) => {
       const name = label(item);
       const handle = text({
         id: "ui.sidebar.reorder.item",
         params: { value: name }
       });
-      return (<div key={item} role="listitem" className="sidebar-reorder-row" data-drag-source={source === item} data-drop-target={destination === item && source !== item} onDragOver={(event) => {
-        if (busy || dragged.current === null) return;
-
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "move";
-        setDestination(item);
-      }} onDrop={(event) => {
-        if (dragged.current === null) return;
-
-        event.preventDefault();
-        move(dragged.current, index);
-        clear();
-      }}>
-        <SidebarAction id={index === 0 ? target : undefined} className="sidebar-drag-handle" type="button" label={handle} disabled={busy} draggable={!busy} onDragStart={(event) => {
-          if (busy) {
-            event.preventDefault();
-            return;
-          }
-
-          dragged.current = item;
-          setSource(item);
-          event.dataTransfer.effectAllowed = "move";
-          event.dataTransfer.setData("text/plain", item);
-          const row = event.currentTarget.closest<HTMLElement>(".sidebar-reorder-row");
-          if (row) {
-            const bounds = row.getBoundingClientRect();
-            event.dataTransfer.setDragImage(row, event.clientX - bounds.left, event.clientY - bounds.top);
-          }
-        }} onDragEnd={clear} onKeyDown={(event) => {
+      return (<div key={item} ref={(row) => {
+        if (row) rows.current.set(item, row);
+        else rows.current.delete(item);
+      }} role="listitem" className="sidebar-reorder-row" data-drag-source={source === item}>
+        <SidebarAction id={index === 0 ? target : undefined} className="sidebar-drag-handle" type="button" label={handle} showHelp={source === null} disabled={busy} onPointerDown={(event) => begin(event, item)} onKeyDown={(event) => {
           if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
 
           event.preventDefault();
           move(item, index + (event.key === "ArrowUp" ? -1 : 1));
-        }}><span className="sidebar-drag-grip" aria-hidden="true" /><span className="sidebar-reorder-name">{name}</span></SidebarAction>
+        }}><img className="sidebar-drag-grip" src={iconUrl("dragHandle")} alt="" aria-hidden="true" draggable={false} /><span className="sidebar-reorder-name">{name}</span></SidebarAction>
         {action(item, index)}
       </div>);
     })}

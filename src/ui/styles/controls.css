@@ -23,10 +23,6 @@
   --quiet-button-padding: 0.875rem;
 
   --settings-undo-hover-opacity: 0.7;
-  --sidebar-grip-dot: calc(var(--surface-border-width) * 2);
-  --sidebar-grip-step: calc(var(--sidebar-grip-dot) * 2);
-  --sidebar-grip-width: calc(2 * var(--sidebar-grip-step));
-  --sidebar-grip-height: calc(3 * var(--sidebar-grip-step));
   --icon-controls-medium-field-gap: 5px;
   --icon-controls-narrow-gap: 6px;
   --icon-controls-narrow-field-gap: 4px;
@@ -604,6 +600,8 @@ select:disabled {
   display: block;
   touch-action: none;
   cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
 
 .application-icon-crop-stage canvas:active {
@@ -1070,6 +1068,7 @@ select:disabled {
 }
 
 .sidebar-reorder-list {
+  position: relative;
   display: grid;
   gap: var(--settings-action-gap);
   min-width: 0;
@@ -1089,15 +1088,14 @@ select:disabled {
   background: var(--control-raised);
   box-shadow: var(--control-raised-shadow);
   backdrop-filter: var(--settings-section-blur);
+  transition: transform var(--sidebar-transition) var(--nav-selection-easing);
 }
 
 .sidebar-reorder-row[data-drag-source="true"] {
-  opacity: var(--disabled-control-opacity);
-}
-
-.sidebar-reorder-row[data-drop-target="true"] {
+  position: relative;
+  z-index: 1;
   border-color: var(--theme-accent);
-  box-shadow: var(--mono-field-inset);
+  transition: none;
 }
 
 .sidebar-drag-handle {
@@ -1113,6 +1111,8 @@ select:disabled {
   color: var(--theme-text-primary);
   text-align: start;
   cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
 
 .sidebar-drag-handle:active:not(:disabled) {
@@ -1125,10 +1125,11 @@ select:disabled {
 }
 
 .sidebar-drag-grip {
-  flex: 0 0 var(--sidebar-grip-width);
-  height: var(--sidebar-grip-height);
-  color: var(--theme-text-secondary);
-  background: radial-gradient(circle, currentcolor var(--sidebar-grip-dot), transparent var(--sidebar-grip-dot)) 0 0 / var(--sidebar-grip-step) var(--sidebar-grip-step);
+  flex: 0 0 var(--settings-undo-glyph-size);
+  width: var(--settings-undo-glyph-size);
+  height: var(--settings-undo-glyph-size);
+  object-fit: contain;
+  filter: var(--icon-filter);
 }
 
 .sidebar-reorder-name {
