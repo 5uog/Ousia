@@ -807,6 +807,11 @@ select:disabled {
   min-width: 0;
 }
 
+.splash-background-group {
+  padding-block-start: var(--settings-field-row-gap);
+  border-block-start: var(--surface-border-width) solid var(--custom-border, var(--settings-glass-edge));
+}
+
 .settings-independent-frame,
 .theme-background-fields {
   grid-row: auto;

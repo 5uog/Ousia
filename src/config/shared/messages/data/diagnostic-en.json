@@ -281,8 +281,6 @@
   "log.splash.gif.repetition.source.applied": "Started splash screen GIF playback using the original repetition setting.",
   "log.splash.gif.repetition.infinite.applied": "Started splash screen GIF playback with infinite repetition.",
   "log.splash.size.cancelled": "Cancelled the splash screen size edit.",
-  "log.splash.background.cancelled": "Cancelled the splash background image edit.",
-  "log.splash.background.color.cancelled": "Cancelled the splash screen background colour edit.",
   "log.splash.gif.frame.saved": "Saved GIF frame {frame} as the fixed splash frame.",
   "log.splash.gif.frame.applied": "Displayed GIF frame {frame} as the fixed splash frame."
 }

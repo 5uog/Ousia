@@ -1541,6 +1541,20 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const beforeRejected = application.snapshot().appearance;
     assert.equal((await uploadSplash(splashAsset, "splashBackgroundImage")).ok, false);
     assert.deepEqual(application.snapshot().appearance, beforeRejected);
+    const splashBackground = await uploadSplash(still, "splashBackgroundImage");
+    assert.equal(splashBackground.ok, true);
+    assert.equal(splashBackground.value.appearance.splashBackgroundMode, "image");
+    assert.equal(splashBackground.value.appearance.splashImage, dedicatedId);
+    backgroundStorage.appearance.save(splashBackground.value.appearance);
+    const color = updateTheme(application, { splashBackgroundMode: "color" });
+    const removed = await invoke("splashImageSave", { field: "splashBackgroundImage", expectedRevision: color.appearanceRevision, data: null });
+    assert.equal(removed.ok, true);
+    assert.equal(removed.value.appearance.splashBackgroundImage, null);
+    assert.equal(removed.value.appearance.splashBackgroundMode, "transparent");
+    assert.equal(removed.value.appearance.splashImage, dedicatedId);
+    backgroundStorage.appearance.save(removed.value.appearance);
+    assert.deepEqual(backgroundStorage.appearance.read(dedicatedId), splashAsset);
+
     const storageResult = await invoke("storageRoot", null);
     assert.equal(storageResult.ok, false);
     const storageFailure = application.snapshot().logs.at(-1);

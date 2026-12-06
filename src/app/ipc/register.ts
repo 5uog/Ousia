@@ -232,7 +232,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
 
     return application.setAppearance({
       expectedRevision,
-      value: { ...current.appearance, [field]: splashImage, ...(field === "splashBackgroundImage" && splashImage === null && current.appearance.splashBackgroundMode === "image" ? { splashBackgroundMode: "transparent" as const } : {}) }
+      value: { ...current.appearance, [field]: splashImage, ...(field === "splashBackgroundImage" ? { splashBackgroundMode: splashImage === null ? "transparent" as const : "image" as const } : {}) }
     }, fixedFrame === undefined ? undefined : {
       id: "log.splash.gif.frame.saved",
       params: { frame: fixedFrame }

@@ -4,83 +4,104 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { isThemeColor } from "../../../config/settings/theme-colors";
+import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode } from "../../../config/settings/splash";
+import { TooltipTarget } from "../../components/contextual-help";
 import { prepareBackgroundFile } from "../../client/theme-background";
 import type { BackgroundPreview } from "../../client/theme-background";
-import { desktop, reportRendererOperation } from "../../client/transport";
-import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
-import type { SplashImageField as SplashImageKey } from "../../../config/settings/splash";
+import { desktop } from "../../client/transport";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 
-export function SplashImageField({ appearance, text, busy, changeSplashImage, saved, field = "splashImage" }: Pick<SettingsProps, "appearance" | "text" | "busy" | "changeSplashImage"> & {
-  field?: SplashImageKey;
+type BackgroundProps = Pick<SettingsProps, "appearance" | "text" | "busy" | "change" | "changeSplashImage"> & {
   saved: BackgroundPreview | null
-}) {
-  const background = field === "splashBackgroundImage";
+};
+
+export function SplashBackgroundEditor({ appearance, text, busy, change, changeSplashImage, saved }: BackgroundProps) {
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
   const [loading, setLoading] = useState(false);
-  const [draft, setDraft] = useState<BackgroundPreview | null>(null);
   const disabled = busy || loading;
-  const preview = draft ?? saved;
+  const pick = text({ id: "ui.icon.pick_image" });
 
   useEffect(() => () => {
     request.current += 1;
   }, []);
-  useEffect(() => () => {
-    if (draft) URL.revokeObjectURL(draft.url);
-  }, [draft]);
 
   async function load(file: File) {
     const current = ++request.current;
     setLoading(true);
 
     try {
-      const result = await prepareBackgroundFile(file);
-      if (current !== request.current) {
-        if (result.ok) URL.revokeObjectURL(result.value.url);
+      const result = await prepareBackgroundFile(file, false);
+      if (!result.ok) {
+        if (current === request.current) void desktop.reportClientFailure("error.splash.background.invalid").catch(() => {});
         return;
       }
-      if (result.ok) setDraft(result.value);
-      else void desktop.reportClientFailure(background ? "error.splash.background.invalid" : "error.splash.image.invalid").catch(() => {});
+
+      try {
+        if (current === request.current) await changeSplashImage("splashBackgroundImage", result.value.data);
+      } finally {
+        URL.revokeObjectURL(result.value.url);
+      }
     } catch {
-      if (current === request.current) void desktop.reportClientFailure(background ? "error.splash.background.invalid" : "error.splash.image.invalid").catch(() => {});
+      if (current === request.current) void desktop.reportClientFailure("error.splash.background.invalid").catch(() => {});
     } finally {
       if (current === request.current) setLoading(false);
     }
   }
 
-  async function apply(data: ArrayBuffer | null) {
-    const current = request.current;
-    if (await changeSplashImage(field, data) && current === request.current) setDraft(null);
-  }
-
-  function cancel() {
-    request.current += 1;
-    setLoading(false);
-    setDraft(null);
-    reportRendererOperation(background ? RENDERER_OPERATION.splashBackgroundCancelled : RENDERER_OPERATION.splashImageCancelled);
-  }
-
-  return (<div className="field">
-    <span className="contextual-help-anchor"><span>{text({ id: background ? "ui.splash.background.imageLabel" : "ui.splash.image" })}</span><SettingTiming timing={APPEARANCE_SETTINGS[field].timing} text={text} description={{ id: background ? "ui.splash.background.imageHelp" : "ui.splash.image.help" }} /></span>
-    <input ref={input} type="file" accept="image/*" hidden disabled={disabled} onChange={(event) => {
-      const file = event.currentTarget.files?.[0];
-      event.currentTarget.value = "";
-      if (file) void load(file);
-    }} />
-    <div className="settings-paired-actions">
-      <button id={UI_TARGETS[field]} className="quiet-button" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>
-      <button className="quiet-button" type="button" disabled={disabled || appearance[field] === null} onClick={() => void apply(null)}>{text({ id: "ui.theme.background.remove" })}</button>
+  return (<div className="splash-background-group settings-category-fields">
+    <div className="contextual-help-anchor">
+      <span>{text({ id: "ui.splash.background.imageLabel" })}</span>
+      <SettingTiming timing={APPEARANCE_SETTINGS.splashBackgroundImage.timing} text={text} description={{ id: "ui.splash.background.imageHelp" }} />
     </div>
-    {preview && <div className="application-icon-crop-stage theme-background-stage theme-background-picker"><img src={preview.url} alt={text({ id: "ui.theme.background.preview" })} /></div>}
-    <div className="settings-paired-actions">
-      <button className="quiet-button" type="button" disabled={disabled || !draft} onClick={() => {
-        if (draft) void apply(draft.data);
-      }}>{text({ id: "ui.desktop.apply" })}</button>
-      <button className="quiet-button" type="button" disabled={busy || (!loading && !draft)} onClick={cancel}>{text({ id: "ui.cancel" })}</button>
+    <div className="theme-background-editor">
+      <div className="theme-background-preview-column">
+        <div className="application-icon-crop-stage theme-background-stage">
+          <input ref={input} type="file" accept="image/*" hidden disabled={disabled} onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+
+            if (file) void load(file);
+          }} />
+          <TooltipTarget description={pick}><button id={UI_TARGETS.splashBackgroundImage} className="application-icon-crop-empty theme-background-picker" type="button" aria-label={pick} disabled={disabled} onClick={() => input.current?.click()}>{saved ? <img src={saved.url} alt={text({ id: "ui.theme.background.preview" })} /> : pick}</button></TooltipTarget>
+        </div>
+      </div>
+      <div className="settings-category-fields">
+        <div className="field">
+          <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashBackgroundMode}>{text({ id: "ui.splash.background" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.splashBackgroundMode.timing} text={text} description={{ id: "ui.splash.background.help" }} /></span>
+          <select id={UI_TARGETS.splashBackgroundMode} value={appearance.splashBackgroundMode} disabled={disabled} onChange={(event) => {
+            const mode = event.currentTarget.value;
+
+            if (isSplashBackgroundMode(mode)) change({ ...appearance, splashBackgroundMode: mode });
+          }}>{SPLASH_BACKGROUND_MODES.map((mode) => <option key={mode} value={mode} disabled={mode === "image" && appearance.splashBackgroundImage === null}>{text({ id: `ui.splash.background.${mode}` })}</option>)}</select>
+        </div>
+        <SplashColorField key={appearance.splashBackgroundColor} appearance={appearance} text={text} change={change} busy={disabled} />
+        <button className="quiet-button" type="button" disabled={disabled || appearance.splashBackgroundImage === null} onClick={() => void changeSplashImage("splashBackgroundImage", null)}>{text({ id: "ui.theme.background.remove" })}</button>
+      </div>
     </div>
   </div>);
+}
+
+function SplashColorField({ appearance, text, change, busy }: Pick<SettingsProps, "appearance" | "text" | "change" | "busy">) {
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const element = input.current;
+    if (!element) return;
+
+    const commit = () => {
+      const color = element.value;
+      element.value = appearance.splashBackgroundColor;
+      if (!busy && color !== appearance.splashBackgroundColor && isThemeColor(color)) change({ ...appearance, splashBackgroundColor: color });
+    };
+
+    element.addEventListener("change", commit);
+    return () => element.removeEventListener("change", commit);
+  }, [appearance, change, busy]);
+
+  return <label className="field"><span>{text({ id: "ui.splash.background.colorLabel" })}</span><input ref={input} type="color" defaultValue={appearance.splashBackgroundColor} disabled={busy} /></label>;
 }

@@ -281,8 +281,6 @@
   "log.splash.gif.repetition.source.applied": "スプラッシュ画面のGIFを原本の反復設定で再生し始めました。",
   "log.splash.gif.repetition.infinite.applied": "スプラッシュ画面のGIFを無限に反復する設定で再生し始めました。",
   "log.splash.size.cancelled": "スプラッシュ画面のサイズ編集を取り消しました。",
-  "log.splash.background.cancelled": "スプラッシュ画面の背景画像の編集を取り消しました。",
-  "log.splash.background.color.cancelled": "スプラッシュ画面の背景色の編集を取り消しました。",
   "log.splash.gif.frame.saved": "スプラッシュ画面のGIF固定フレームを{frame}に設定して保存しました。",
   "log.splash.gif.frame.applied": "スプラッシュ画面にGIFの固定フレーム{frame}を表示しました。"
 }

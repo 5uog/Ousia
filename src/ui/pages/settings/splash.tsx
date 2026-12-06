@@ -3,19 +3,18 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { splashCropTarget, SPLASH_BACKGROUND_MODES, isSplashBackgroundMode } from "../../../config/settings/splash";
+import { splashCropTarget } from "../../../config/settings/splash";
 import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
 import { reportRendererOperation } from "../../client/transport";
 import { useThemeBackground } from "../../client/theme-background";
 import { useState } from "react";
-import { isThemeColor } from "../../../config/settings/theme-colors";
 import { isWindowSize } from "../../../config/settings/window-geometry";
 import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
 import { DedicatedSplashEditor } from "./splash-dedicated";
-import { SplashImageField } from "./splash-image";
+import { SplashBackgroundEditor } from "./splash-image";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
@@ -53,17 +52,7 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
     <SettingsSection category="splash" section="appearance" text={text}>
       <div className="settings-category-fields">
         <DedicatedSplashEditor saved={dedicated} appearance={appearance} icon={icon} iconPreview={iconPreview} text={text} busy={busy} change={change} changeSplashImage={changeSplashImage} target={target} />
-        <div className="settings-category-fields">
-          <div className="field">
-            <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashBackgroundMode}>{text({ id: "ui.splash.background" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.splashBackgroundMode.timing} text={text} description={{ id: "ui.splash.background.help" }} /></span>
-            <select id={UI_TARGETS.splashBackgroundMode} value={appearance.splashBackgroundMode} disabled={busy} onChange={(event) => {
-              const mode = event.currentTarget.value;
-              if (isSplashBackgroundMode(mode)) change({ ...appearance, splashBackgroundMode: mode });
-            }}>{SPLASH_BACKGROUND_MODES.map((mode) => <option key={mode} value={mode} disabled={mode === "image" && appearance.splashBackgroundImage === null}>{text({ id: `ui.splash.background.${mode}` })}</option>)}</select>
-          </div>
-          <SplashColorField key={appearance.splashBackgroundColor} appearance={appearance} text={text} change={change} busy={busy} />
-          <SplashImageField saved={background} field="splashBackgroundImage" appearance={appearance} text={text} busy={busy} changeSplashImage={changeSplashImage} />
-        </div>
+        <SplashBackgroundEditor saved={background} appearance={appearance} text={text} change={change} busy={busy} changeSplashImage={changeSplashImage} />
       </div>
     </SettingsSection>
   </>);
@@ -92,25 +81,6 @@ function SplashSizeFields({ appearance, text, change, busy }: Pick<SettingsProps
           reportRendererOperation(RENDERER_OPERATION.splashSizeCancelled);
         }}>{text({ id: "ui.cancel" })}</button>
       </div>
-    </div>
-  </form>);
-}
-
-function SplashColorField({ appearance, text, change, busy }: Pick<SettingsProps, "appearance" | "text" | "change" | "busy">) {
-  const [color, setColor] = useState(appearance.splashBackgroundColor);
-  const dirty = color !== appearance.splashBackgroundColor;
-
-  return (<form className="field" onSubmit={(event) => {
-    event.preventDefault();
-    if (!busy && dirty && isThemeColor(color)) change({ ...appearance, splashBackgroundColor: color });
-  }}>
-    <label className="field"><span>{text({ id: "ui.splash.background.colorLabel" })}</span><input type="color" value={color} disabled={busy} onChange={(event) => setColor(event.currentTarget.value)} /></label>
-    <div className="settings-paired-actions">
-      <button className="quiet-button" type="submit" disabled={busy || !dirty}>{text({ id: "ui.desktop.apply" })}</button>
-      <button className="quiet-button" type="button" disabled={busy || !dirty} onClick={() => {
-        setColor(appearance.splashBackgroundColor);
-        reportRendererOperation(RENDERER_OPERATION.splashColorCancelled);
-      }}>{text({ id: "ui.cancel" })}</button>
     </div>
   </form>);
 }
