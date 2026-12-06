@@ -52,7 +52,19 @@ export type ThemeColorLabel = {
 export type InterfaceLabelReference = {
   id: Extract<MessageId, `ui.interface.${string}` | `ui.sidebar.${string}`> & ParameterlessMessageId
 };
-export type InterfaceValueReference = {
+export type SidebarItemReference = {
+  id: Extract<ParameterlessMessageId, "ui.jobs" | "ui.logs" | "ui.settings" | "ui.sidebar.none">
+};
+
+export type InterfaceValueReference = SidebarItemReference | {
+  id: "ui.enabled" | "ui.disabled" | `ui.sidebar.mode.${"labels" | "icons"}` | `ui.sidebar.placement.${"left" | "right"}` | "ui.interface.fontDefault" | "ui.interface.numericFont.monospace" | "ui.interface.numericFont.proportional" | `ui.interface.density.${"compact" | "standard" | "comfortable"}`
+} | {
+  id: "ui.sidebar.list";
+  params: {
+    first: SidebarItemReference;
+    rest: InterfaceValueReference
+  }
+} | {
   id: "ui.interface.percent" | "ui.interface.pixels";
   params: {
     value: number
@@ -62,8 +74,6 @@ export type InterfaceValueReference = {
   params: {
     value: string
   }
-} | {
-  id: "ui.enabled" | "ui.disabled" | `ui.sidebar.mode.${"labels" | "icons"}` | `ui.sidebar.placement.${"left" | "right"}` | "ui.interface.fontDefault" | "ui.interface.numericFont.monospace" | "ui.interface.numericFont.proportional" | `ui.interface.density.${"compact" | "standard" | "comfortable"}`
 };
 
 export type LocalizedParameter = InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
@@ -93,6 +103,13 @@ type Parameters = {
   "log.sidebar.width.adjusted": {
     requested: InterfaceValueReference;
     effective: InterfaceValueReference
+  };
+  "ui.sidebar.order.position": {
+    value: number
+  };
+  "ui.sidebar.list": {
+    first: SidebarItemReference;
+    rest: InterfaceValueReference
   };
   "ui.interface.percent": {
     value: number

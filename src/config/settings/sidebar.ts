@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { PAGES, isPage } from "../ui/navigation-pages";
+import type { Page } from "../ui/navigation-pages";
 import { exactRecord, isRecord } from "../shared/validation";
 import type { ParameterlessMessageId } from "../shared/messages/types";
 
@@ -24,34 +26,58 @@ export function isSidebarMode(value: unknown): value is SidebarMode {
   return SIDEBAR_MODES.some((mode) => mode === value);
 }
 
+export const DEFAULT_PAGE_ORDER: readonly Page[] = Object.freeze(PAGES.map(({ id }) => id));
+
+export function isPageOrder(value: unknown): value is readonly Page[] {
+  return Array.isArray(value) && value.length === DEFAULT_PAGE_ORDER.length && value.every(isPage) && new Set(value).size === value.length;
+}
+
+export function restorePageOrder(value: readonly unknown[]): readonly Page[] {
+  return [...new Set([...value.filter(isPage), ...DEFAULT_PAGE_ORDER])];
+}
+
+export function swapPageOrder(order: readonly Page[], position: number, page: Page): readonly Page[] {
+  const selected = order.indexOf(page);
+  const replaced = order[position];
+  if (selected < 0 || replaced === undefined || selected === position) return order;
+
+  return order.map((item, index) => index === position ? page : index === selected ? replaced : item);
+}
+
 export interface SidebarValues {
+  order: readonly Page[];
   autoCollapse: boolean;
   mode: SidebarMode;
   width: number;
   placement: SidebarPlacement;
 }
 
-export const SIDEBAR_FIELDS = ["width", "placement", "mode", "autoCollapse"] as const satisfies readonly (keyof SidebarValues)[];
+export const SIDEBAR_FIELDS = ["width", "placement", "mode", "autoCollapse", "order"] as const satisfies readonly (keyof SidebarValues)[];
 export type SidebarField = (typeof SIDEBAR_FIELDS)[number];
-export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial, autoCollapse: false, mode: "labels", placement: "left" });
-export const SIDEBAR_LABELS = { width: "ui.sidebar.width", placement: "ui.sidebar.placement", mode: "ui.sidebar.mode", autoCollapse: "ui.sidebar.autoCollapse" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
+export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial, order: DEFAULT_PAGE_ORDER, autoCollapse: false, mode: "labels", placement: "left" });
+export const SIDEBAR_LABELS = { width: "ui.sidebar.width", placement: "ui.sidebar.placement", mode: "ui.sidebar.mode", autoCollapse: "ui.sidebar.autoCollapse", order: "ui.sidebar.order" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
 
 export function isSidebarWidth(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= SIDEBAR_WIDTH.minimum;
 }
 
 export function isSidebarValues(value: unknown): value is SidebarValues {
-  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && typeof value.autoCollapse === "boolean" && isSidebarMode(value.mode) && isSidebarPlacement(value.placement);
+  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isPageOrder(value.order) && typeof value.autoCollapse === "boolean" && isSidebarMode(value.mode) && isSidebarPlacement(value.placement);
 }
 
 export function restoreSidebar(value: unknown): SidebarValues | null {
   if (!isRecord(value)) return null;
 
-  const restored = { ...DEFAULT_SIDEBAR, ...value };
+  const restored = { ...DEFAULT_SIDEBAR, ...value, ...(Array.isArray(value.order) ? { order: restorePageOrder(value.order) } : {}) };
   return isSidebarValues(restored) ? restored : null;
 }
 
+export function sameSidebarItems(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((item, index) => item === right[index]);
+}
+
 export function sameSidebarField(left: SidebarValues, right: SidebarValues, field: SidebarField): boolean {
+  if (field === "order") return sameSidebarItems(left.order, right.order);
   return left[field] === right[field];
 }
 

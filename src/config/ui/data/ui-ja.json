@@ -386,5 +386,10 @@
   "ui.sidebar.mode.icons": "アイコンのみ",
   "ui.sidebar.autoCollapse": "サイドバーの自動折り畳み",
   "ui.sidebar.autoCollapse.help": "実効表示幅が狭いときにアイコンのみで表示し、幅が回復すると手動指定の表示形式に戻ります。",
+  "ui.sidebar.order": "ナビゲーション項目の並替え",
+  "ui.sidebar.order.help": "各位置の画面を選択します。他の画面を選択すると該当する二つの位置が入れ替わります。",
+  "ui.sidebar.order.position": "ナビゲーションの第{value}位置",
+  "ui.sidebar.list": "{first}、{rest}",
+  "ui.sidebar.none": "なし",
   "ui.sidebar.logs.unread": "ログ（未読{count}件）"
 }

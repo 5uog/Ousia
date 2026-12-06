@@ -2730,7 +2730,7 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
 });
 
 const { SIDEBAR_WIDTH } = load(join(root, "src/config/settings/sidebar.js"));
-const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: true, autoCollapse: true };
+const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: true, autoCollapse: true, order: true };
 
 const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
 
@@ -2968,4 +2968,22 @@ test(messages.logText("test.settings.sidebar-collapse"), () => {
   const expanded = observeSidebar(application, saved);
   assert.deepEqual(expanded.logs, contracted.logs);
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, autoCollapse: 1 }), false);
+});
+
+test(messages.logText("test.settings.sidebar-order"), () => {
+  const { DEFAULT_PAGE_ORDER, restorePageOrder, swapPageOrder } = load(join(root, "src/config/settings/sidebar.js"));
+  const order = [...DEFAULT_PAGE_ORDER].reverse();
+  const application = createApplication(fixtureVersion);
+  const saved = changeSidebar(application, { order });
+  assert.deepEqual(saved.appearance.sidebar.order, order);
+  assertNaturalLog(observeSidebar(application, saved).logs.at(-1).message);
+  assert.deepEqual(restoreSidebar({
+    order: [...order, order[0], "obsolete"]
+  }).order, order);
+  assert.deepEqual(restorePageOrder([order[0]]), [order[0], ...DEFAULT_PAGE_ORDER.filter((page) => page !== order[0])]);
+  assert.deepEqual(swapPageOrder(DEFAULT_PAGE_ORDER, 0, order[0]), [order[0], DEFAULT_PAGE_ORDER[1], DEFAULT_PAGE_ORDER[0]]);
+  assert.equal(isSidebarValues({
+    ...DEFAULT_SIDEBAR,
+    order: [order[0], order[0], order[0]]
+  }), false);
 });

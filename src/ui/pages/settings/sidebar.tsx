@@ -4,6 +4,8 @@
  */
 
 import { useRef, useState } from "react";
+import { PAGES, isPage } from "../../../config/ui/navigation-pages";
+import { swapPageOrder } from "../../../config/settings/sidebar";
 import type { SidebarField, SidebarValues } from "../../../config/settings/sidebar";
 import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth, SIDEBAR_PLACEMENTS, isSidebarPlacement, SIDEBAR_MODES, isSidebarMode } from "../../../config/settings/sidebar";
 import { sidebarTarget } from "../../../config/ui/sidebar";
@@ -124,6 +126,24 @@ function AutoCollapseField(props: Props) {
   </div>);
 }
 
+function OrderField(props: Props) {
+  const { appearance, text, busy } = props;
+  const order = appearance.sidebar.order;
+
+  return (<div className="field">
+    <FieldLabel field="order" text={text} />
+    {order.map((page, index) => (<select key={index} id={index === 0 ? sidebarTarget("order") : undefined} aria-label={text({
+      id: "ui.sidebar.order.position",
+      params: { value: index + 1 }
+    })} value={page} disabled={busy} onChange={(event) => {
+      const next = event.currentTarget.value;
+      if (isPage(next)) changeSidebar(props, "order", swapPageOrder(order, index, next));
+    }}>
+      {PAGES.map(({ id, label }) => <option key={id} value={id}>{text({ id: label })}</option>)}
+    </select>))}
+  </div>);
+}
+
 export function SidebarSettings(props: Props) {
   return (<SettingsSection {...SIDEBAR_LOCATION} text={props.text}>
     <div className="settings-paired-fields">
@@ -131,6 +151,7 @@ export function SidebarSettings(props: Props) {
       <PlacementField {...props} />
       <ModeField {...props} />
       <AutoCollapseField {...props} />
+      <OrderField {...props} />
     </div>
   </SettingsSection>);
 }

@@ -3,16 +3,32 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { PAGES } from "../ui/navigation-pages";
 import { SIDEBAR_FIELDS, SIDEBAR_LABELS, sameSidebarField } from "./sidebar";
 import type { SidebarField, SidebarObservation, SidebarValues } from "./sidebar";
-import type { InterfaceLabelReference, InterfaceValueReference, LogId, Message } from "../shared/messages/types";
+import type { InterfaceLabelReference, InterfaceValueReference, LogId, Message, SidebarItemReference } from "../shared/messages/types";
 
 export function sidebarLabel(field: SidebarField): InterfaceLabelReference {
   return { id: SIDEBAR_LABELS[field] };
 }
 
+function listValue(labels: readonly SidebarItemReference["id"][]): InterfaceValueReference {
+  const [first, ...remaining] = labels;
+  if (!first) return { id: "ui.sidebar.none" };
+  if (remaining.length === 0) return { id: first };
+
+  return {
+    id: "ui.sidebar.list",
+    params: {
+      first: { id: first },
+      rest: listValue(remaining)
+    }
+  };
+}
+
 export function sidebarValue(field: SidebarField, values: SidebarValues): InterfaceValueReference {
   switch (field) {
+    case "order": return listValue(values.order.map((page) => PAGES.find(({ id }) => id === page)!.label));
     case "autoCollapse": return { id: values.autoCollapse ? "ui.enabled" : "ui.disabled" };
     case "mode": return { id: `ui.sidebar.mode.${values.mode}` };
     case "placement": return { id: `ui.sidebar.placement.${values.placement}` };

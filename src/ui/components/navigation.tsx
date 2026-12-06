@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { ButtonHTMLAttributes } from "react";
 import { ContextualHelp } from "./contextual-help";
 import type { RegisteredGif } from "../client/icons/preview";
+import type { SidebarValues } from "../../config/settings/sidebar";
 import { PAGES, LOG_PAGE, NAVIGATION_SELECTION } from "../../config/ui/navigation";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
 import { iconUrl } from "../../config/ui/assets";
@@ -19,6 +20,7 @@ import type { SettingsCategory } from "../../config/ui/settings-categories";
 
 type Props = {
   product: string;
+  preferences: SidebarValues;
   logo: string;
   animation: RegisteredGif | null;
   page: Page;
@@ -40,7 +42,7 @@ function NavigationButton({ label, children, ...props }: ButtonHTMLAttributes<HT
   </>);
 }
 
-export function Sidebar({ product, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
+export function Sidebar({ product, preferences, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
   const nav = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -70,7 +72,7 @@ export function Sidebar({ product, logo, animation, page, category, unread, text
     update();
 
     return () => observer.disconnect();
-  }, [page]);
+  }, [page, preferences]);
 
   return (<aside id="sidebar" className="sidebar">
     <nav className="sidebar-container" aria-label={text({ id: "ui.workspace" })}>
@@ -84,7 +86,8 @@ export function Sidebar({ product, logo, animation, page, category, unread, text
             <h3 id="workspaceNavTitle" className="nav-subtitle">
               {text({ id: "ui.workspace" })}
             </h3>
-            {PAGES.map((item) => {
+            {preferences.order.map((id) => {
+              const item = PAGES.find((item) => item.id === id)!;
               const selected = page === item.id;
               const settings = item.id === "settings";
               const rowClass = `nav-link${selected ? " active" : ""}`;
@@ -92,7 +95,7 @@ export function Sidebar({ product, logo, animation, page, category, unread, text
                 id: "ui.sidebar.logs.unread",
                 params: { count: unread }
               }) : text({ id: item.label });
-              const button = (<NavigationButton key={item.id} className={`tab-button ${settings ? "nav-link-action" : rowClass}`} type="button" data-tab={item.id} aria-current={selected ? "page" : undefined} label={label} onClick={() => navigate(item.id)}>
+              const button = (<NavigationButton key={item.id} className={`tab-button ${settings ? "nav-link-action" : rowClass}`} type="button" data-tab={item.id} data-sidebar-page={item.id} aria-current={selected ? "page" : undefined} label={label} onClick={() => navigate(item.id)}>
                 <img className="nav-icon" src={iconUrl(item.icon)} alt="" aria-hidden="true" />
                 <span className="nav-name">{text({ id: item.label })}</span>
                 {item.id === LOG_PAGE && (<span className="nav-log-badge" hidden={unread === 0} aria-label={text({

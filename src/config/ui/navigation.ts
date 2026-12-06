@@ -13,22 +13,14 @@ import { INTERFACE_FIELDS, INTERFACE_LABELS, INTERFACE_LOCATION } from "../setti
 import { THEME_VISUAL_KEYS } from "../settings/theme-visuals";
 import { THEME_COLOR_ROLES, themeColorTarget } from "../settings/theme-colors";
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } from "../settings/desktop";
-import assets from "../app/data/assets.json";
+import { isPage } from "./navigation-pages";
+import type { Page } from "./navigation-pages";
 
-export const PAGES = [
-  { id: "jobs", label: "ui.jobs", icon: "export" },
-  { id: "logs", label: "ui.logs", icon: "logs" },
-  { id: "settings", label: "ui.settings", icon: "settings" }
-] as const satisfies readonly {
-  id: string;
-  label: ParameterlessMessageId;
-  icon: keyof typeof assets
-}[];
-export type Page = (typeof PAGES)[number]["id"];
+export { PAGES, DEFAULT_PAGE, LOG_PAGE, isPage } from "./navigation-pages";
+export type { Page } from "./navigation-pages";
+
 export const NAVIGATION_SELECTION = Object.freeze({ offset: "--selection-offset", height: "--selection-height", attribute: "data-selection-indicator", selector: ".nav-link.active" });
 
-export const DEFAULT_PAGE: Page = "settings";
-export const LOG_PAGE: Page = "logs";
 export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", themeSchedule: "interfaceThemeSchedule", themePresets: "themePresets", themeBackground: "themeBackground", themeBackgroundMode: "themeBackgroundMode", themeBackgroundFrame: "themeBackgroundFrame", themeBackgroundPlay: "themeBackgroundPlay", highContrast: "themeHighContrast", themePresetName: "themePresetName", themeImport: "themeImport", themeExport: "themeExport", customTheme: "interfaceCustomTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", showSplashLabel: "applicationShowSplashLabel", playSplashGif: "applicationPlaySplashGif", playSplashGifLabel: "applicationPlaySplashGifLabel", splashMinimumSeconds: "applicationSplashMinimumSeconds", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", logs: "logSearch", storage: "fileStorageLocation", jobs: "projectionInitial", projectionContribution: "projectionContribution", projectionRate: "projectionRate", projectionMonths: "projectionMonths", projectionCurrency: "projectionCurrency", projectionScale: "projectionScale", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
 export const SEARCH_TARGETS = [
   { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
@@ -62,10 +54,6 @@ export const SEARCH_TARGETS = [
   target: string
 }[];
 export type SearchTarget = (typeof SEARCH_TARGETS)[number];
-
-export function isPage(value: unknown): value is Page {
-  return PAGES.some(({ id }) => value === id);
-}
 
 export type NavigationIntent = Page | Readonly<{
   page: "settings";

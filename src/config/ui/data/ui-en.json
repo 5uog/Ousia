@@ -386,5 +386,10 @@
   "ui.sidebar.mode.icons": "Icons only",
   "ui.sidebar.autoCollapse": "Automatic sidebar collapse",
   "ui.sidebar.autoCollapse.help": "Use icons alone in a narrow effective viewport. The manually selected presentation returns when sufficient space is available.",
+  "ui.sidebar.order": "Navigation order",
+  "ui.sidebar.order.help": "Choose the page at each position. Selecting another page exchanges the two positions.",
+  "ui.sidebar.order.position": "Navigation position {value}",
+  "ui.sidebar.list": "{first}, {rest}",
+  "ui.sidebar.none": "None",
   "ui.sidebar.logs.unread": "Logs, {count} unread"
 }
