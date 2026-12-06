@@ -2730,7 +2730,7 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
 });
 
 const { SIDEBAR_WIDTH } = load(join(root, "src/config/settings/sidebar.js"));
-const sidebarObserved = { width: SIDEBAR_WIDTH.initial };
+const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true };
 
 const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
 
@@ -2935,4 +2935,14 @@ test(messages.logText("test.settings.sidebar-width"), () => {
   const { sidebar, ...legacy } = DEFAULT_APPEARANCE;
   assert.deepEqual(restoreAppearance(legacy).sidebar, sidebar);
   assert.deepEqual(restoreSidebar({}), DEFAULT_SIDEBAR);
+});
+
+test(messages.logText("test.settings.sidebar-placement"), () => {
+  const application = createApplication(fixtureVersion);
+  const saved = changeSidebar(application, { placement: "right" });
+  assert.equal(saved.appearance.sidebar.placement, "right");
+  const applied = observeSidebar(application, saved);
+  assert.equal(applied.logs.at(-1).message.id, "log.sidebar.applied");
+  assertNaturalLog(applied.logs.at(-1).message);
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, placement: "invalid" }), false);
 });

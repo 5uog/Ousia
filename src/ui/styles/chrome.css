@@ -909,3 +909,28 @@ input[inputmode="decimal"],
   font-family: var(--ui-numeric-font, inherit);
   font-variant-numeric: var(--ui-numeric-variant, normal);
 }
+
+.app-shell[data-sidebar-placement="right"] {
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-effective-width);
+}
+
+.app-shell[data-sidebar-placement="right"] > .sidebar {
+  grid-column: 2;
+  border-right: 0;
+  border-left: var(--chrome-divider-width) solid transparent;
+}
+
+.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace) {
+  grid-column: 1;
+}
+
+.app-shell[data-sidebar-placement="right"] .sidebar::after {
+  inset-inline: 0 auto;
+}
+
+@media (width > 820px) {
+  body:has(.app-shell[data-sidebar-placement="right"])::before {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--sidebar-effective-width)) 100%, calc(100% - var(--sidebar-effective-width)) var(--titlebar-bottom), 0 var(--titlebar-bottom));
+    background: linear-gradient(to left, var(--sidebar-glass-surface) 0 var(--sidebar-effective-width), var(--mono-chrome-glass) var(--sidebar-effective-width));
+  }
+}

@@ -375,5 +375,9 @@
   "ui.sidebar.width": "サイドバーの幅",
   "ui.sidebar.width.help": "固定幅を選択するかCSSピクセルで指定します。実効幅は表示領域とナビゲーションの内容に応じて調整されます。Enter又は入力欄からの離脱で確定し、Escapeで取り消します。",
   "ui.sidebar.width.custom": "任意指定",
-  "ui.sidebar.width.reset": "サイドバー幅を初期化"
+  "ui.sidebar.width.reset": "サイドバー幅を初期化",
+  "ui.sidebar.placement": "サイドバーの配置",
+  "ui.sidebar.placement.help": "サイドバーを配置する側を選択します。",
+  "ui.sidebar.placement.left": "左側",
+  "ui.sidebar.placement.right": "右側"
 }

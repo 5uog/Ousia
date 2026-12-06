@@ -10,14 +10,16 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   root.style.setProperty(SIDEBAR_PROJECTION.width, `${values.width}px`);
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
-  if (!sidebar || !shell) return { width: false };
+  if (!sidebar || !shell) return { width: false, placement: false };
 
   const bounds = sidebar.getBoundingClientRect();
   const columns = getComputedStyle(shell).gridTemplateColumns.split(/\s+/u).map(Number.parseFloat);
   const requested = Number.parseFloat(getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.width));
-  const column = columns[0];
+  const right = values.placement === "right";
+  const placement = shell.dataset.sidebarPlacement === values.placement && (right ? Math.abs(bounds.right - shell.getBoundingClientRect().right) : Math.abs(bounds.left - shell.getBoundingClientRect().left)) <= SIDEBAR_PROJECTION.tolerance;
+  const column = columns[right ? columns.length - 1 : 0];
   const widthMatches = column !== undefined && requested === values.width && bounds.width > 0 && Math.abs(bounds.width - column) <= SIDEBAR_PROJECTION.tolerance && bounds.width < shell.getBoundingClientRect().width;
   const width = widthMatches ? Math.round(bounds.width) : false;
 
-  return { width };
+  return { width, placement };
 }

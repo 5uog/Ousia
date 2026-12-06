@@ -375,5 +375,9 @@
   "ui.sidebar.width": "Sidebar width",
   "ui.sidebar.width.help": "Choose a fixed width or enter a width in CSS pixels. Available space and navigation content constrain the effective width. Press Enter or leave the field to commit; Escape cancels editing.",
   "ui.sidebar.width.custom": "Custom width",
-  "ui.sidebar.width.reset": "Restore sidebar width"
+  "ui.sidebar.width.reset": "Restore sidebar width",
+  "ui.sidebar.placement": "Sidebar placement",
+  "ui.sidebar.placement.help": "Choose the side of the workspace occupied by the sidebar.",
+  "ui.sidebar.placement.left": "Left",
+  "ui.sidebar.placement.right": "Right"
 }

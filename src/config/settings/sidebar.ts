@@ -10,21 +10,29 @@ const DEFAULT_SIDEBAR_WIDTH = 292;
 export const SIDEBAR_WIDTH = Object.freeze({ initial: DEFAULT_SIDEBAR_WIDTH, choices: [240, DEFAULT_SIDEBAR_WIDTH, 360] as const, minimum: 1, step: 1 });
 export const SIDEBAR_LOCATION = { category: "interface", section: "sidebar" } as const;
 
-export interface SidebarValues {
-  width: number;
+export const SIDEBAR_PLACEMENTS = ["left", "right"] as const;
+export type SidebarPlacement = (typeof SIDEBAR_PLACEMENTS)[number];
+
+export function isSidebarPlacement(value: unknown): value is SidebarPlacement {
+  return SIDEBAR_PLACEMENTS.some((placement) => placement === value);
 }
 
-export const SIDEBAR_FIELDS = ["width"] as const satisfies readonly (keyof SidebarValues)[];
+export interface SidebarValues {
+  width: number;
+  placement: SidebarPlacement;
+}
+
+export const SIDEBAR_FIELDS = ["width", "placement"] as const satisfies readonly (keyof SidebarValues)[];
 export type SidebarField = (typeof SIDEBAR_FIELDS)[number];
-export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial });
-export const SIDEBAR_LABELS = { width: "ui.sidebar.width" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
+export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial, placement: "left" });
+export const SIDEBAR_LABELS = { width: "ui.sidebar.width", placement: "ui.sidebar.placement" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
 
 export function isSidebarWidth(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= SIDEBAR_WIDTH.minimum;
 }
 
 export function isSidebarValues(value: unknown): value is SidebarValues {
-  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width);
+  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isSidebarPlacement(value.placement);
 }
 
 export function restoreSidebar(value: unknown): SidebarValues | null {
