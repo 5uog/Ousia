@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { JobRecord } from "../../config/jobs/contract";
 import type { CalculationInput, ProjectionInput } from "../../config/runtime/contract";
 import { isCalculationInput } from "../../config/runtime/validation";
-import type { Language } from "../../config/settings/appearance";
+import type { Language } from "../../config/settings/appearance/appearance";
 import type { Message } from "../../config/shared/messages/types";
 import { desktop } from "../client/transport";
 import { ProjectionForm } from "../components/jobs/projection-form";

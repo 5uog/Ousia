@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PRESENTATION_PROJECTION } from "../../config/ui/presentation";
-import { isPageTransition, isAnimationSpeed, motionScale, isScrollbarMode, isTooltipDelay } from "../../config/settings/presentation";
-import type { PresentationValues, PresentationObservation } from "../../config/settings/presentation";
+import { PRESENTATION_PROJECTION } from "../../config/ui/presentation/presentation";
+import { isPageTransition, isAnimationSpeed, motionScale, isScrollbarMode, isTooltipDelay } from "../../config/settings/interface/presentation";
+import type { PresentationValues, PresentationObservation } from "../../config/settings/interface/presentation";
 
 export function projectPresentation(root: HTMLElement, values: PresentationValues) {
   root.dataset.pageTransition = values.pageTransition;

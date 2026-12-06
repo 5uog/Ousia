@@ -4,9 +4,9 @@
  */
 
 import { useState } from "react";
-import { PAGE_TRANSITIONS, isPageTransition, ANIMATION_SPEEDS, isAnimationSpeed, SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../config/settings/presentation";
-import type { PresentationField, PresentationValues } from "../../../config/settings/presentation";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { PAGE_TRANSITIONS, isPageTransition, ANIMATION_SPEEDS, isAnimationSpeed, SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../config/settings/interface/presentation";
+import type { PresentationField, PresentationValues } from "../../../config/settings/interface/presentation";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
 import { DesktopSwitch } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";

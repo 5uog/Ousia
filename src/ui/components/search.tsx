@@ -4,10 +4,10 @@
  */
 
 import { useState } from "react";
-import { PAGES, SEARCH_TARGETS, UI_TARGETS } from "../../config/ui/navigation";
-import type { NavigationIntent, SearchTarget } from "../../config/ui/navigation";
+import { PAGES, SEARCH_TARGETS, UI_TARGETS } from "../../config/ui/navigation/navigation";
+import type { NavigationIntent, SearchTarget } from "../../config/ui/navigation/navigation";
 import type { Message } from "../../config/shared/messages/types";
-import { SETTINGS_CATEGORIES } from "../../config/ui/settings-categories";
+import { SETTINGS_CATEGORIES } from "../../config/ui/navigation/settings-categories";
 import { SearchField } from "./search-field";
 
 type Props = {

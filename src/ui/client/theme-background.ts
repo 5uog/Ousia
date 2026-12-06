@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { decodeSplashImage } from "../../config/settings/splash-image";
+import { decodeSplashImage } from "../../config/settings/splash/splash-image";
 import { drawIconCrop } from "./icons/crop";
-import type { ImageDimensions } from "../../config/settings/icon-crop";
-import type { SplashImageSource } from "../../config/settings/splash-image";
-import type { SplashImageField } from "../../config/settings/splash";
+import type { ImageDimensions } from "../../config/settings/image/icon-crop";
+import type { SplashImageSource } from "../../config/settings/splash/splash-image";
+import type { SplashImageField } from "../../config/settings/splash/splash";
 import { useEffect, useState } from "react";
-import { GIF_MIME, PNG_MIME } from "../../config/settings/application-icon";
-import { BACKGROUND_MODE_LAYOUTS, BACKGROUND_MODE_PROPERTIES, BACKGROUND_MODES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, DEFAULT_BACKGROUND_GIF_PLAYBACK, encodeBackgroundGif, THEME_BACKGROUND_PROPERTY } from "../../config/settings/theme-background";
-import type { ThemeBackground, ThemeBackgroundEdit, BackgroundMode, BackgroundImageSource } from "../../config/settings/theme-background";
+import { GIF_MIME, PNG_MIME } from "../../config/settings/image/application-icon";
+import { BACKGROUND_MODE_LAYOUTS, BACKGROUND_MODE_PROPERTIES, BACKGROUND_MODES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, DEFAULT_BACKGROUND_GIF_PLAYBACK, encodeBackgroundGif, THEME_BACKGROUND_PROPERTY } from "../../config/settings/theme/theme-background";
+import type { ThemeBackground, ThemeBackgroundEdit, BackgroundMode, BackgroundImageSource } from "../../config/settings/theme/theme-background";
 import { decodeGifFrame, openGif } from "./icons/gif";
 import { closeImageSource, loadImageSource } from "./image-source";
 import type { ImageSourceFailure } from "./image-source";

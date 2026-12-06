@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DESKTOP_SETTINGS, desktopSettingTarget } from "../../config/settings/desktop";
-import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop";
-import { isWindowSize } from "../../config/settings/window-geometry";
-import { desktopValueMessage } from "../../config/settings/desktop-label";
+import { DESKTOP_SETTINGS, desktopSettingTarget } from "../../config/settings/desktop/desktop";
+import type { DesktopSettingId, DesktopValues } from "../../config/settings/desktop/desktop";
+import { isWindowSize } from "../../config/settings/desktop/window-geometry";
+import { desktopValueMessage } from "../../config/settings/desktop/desktop-label";
 import { SettingTiming } from "./setting-timing";
 import type { SettingsProps } from "../client/settings-types";
 

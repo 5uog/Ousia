@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { splashCropTarget } from "../../../config/settings/splash";
-import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
+import { splashCropTarget } from "../../../config/settings/splash/splash";
+import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
 import { reportRendererOperation } from "../../client/transport";
 import { useThemeBackground } from "../../client/theme-background";
 import { useState } from "react";
-import { isWindowSize } from "../../../config/settings/window-geometry";
-import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/settings/appearance";
-import { UI_TARGETS } from "../../../config/ui/navigation";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { isWindowSize } from "../../../config/settings/desktop/window-geometry";
+import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/settings/appearance/appearance";
+import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
 import { DedicatedSplashEditor } from "./splash-dedicated";
 import { SplashBackgroundEditor } from "./splash-image";

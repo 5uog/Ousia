@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
-import { TITLE_BAR_COLORS, TITLE_BAR_OPTIONS } from "../../../config/app/window";
+import { DESKTOP_PLATFORMS } from "../../../config/app/desktop/platform";
+import { TITLE_BAR_COLORS, TITLE_BAR_OPTIONS } from "../../../config/app/desktop/window";
 import type { Snapshot } from "../../../config/ipc/contract";
-import { activeThemeColors } from "../../../config/settings/theme";
-import { themeContrast } from "../../../config/settings/theme-colors";
-import type { TitleBarStyle } from "../../../config/settings/window-behavior";
+import { activeThemeColors } from "../../../config/settings/theme/theme";
+import { themeContrast } from "../../../config/settings/theme/theme-colors";
+import type { TitleBarStyle } from "../../../config/settings/desktop/window-behavior";
 
 type TitleBarAppearance = Pick<Snapshot, "appearance" | "resolvedTheme" | "projectionRevision">;
 type TitleBarPalette = {

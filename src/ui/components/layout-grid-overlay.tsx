@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { RENDERER_OPERATION } from "../../config/ipc/renderer-operation";
+import { RENDERER_OPERATION } from "../../config/ipc/operations/renderer-operation";
 import { useLayoutEffect, useRef } from "react";
 import { attachLayoutGrid } from "../client/layout-grid";
 import { reportRendererOperation, reportClientFailure } from "../client/transport";

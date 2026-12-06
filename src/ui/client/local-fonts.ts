@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fontDiscoveryError, isFontFamily, DEFAULT_FONT } from "../../config/settings/interface";
+import { fontDiscoveryError, isFontFamily, DEFAULT_FONT } from "../../config/settings/interface/interface";
 import { desktop, reportClientFailure } from "./transport";
 
 type LocalFontWindow = Window & {

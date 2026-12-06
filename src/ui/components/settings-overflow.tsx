@@ -8,10 +8,10 @@ import { ContextualHelp } from "./contextual-help";
 import { createPortal } from "react-dom";
 import type { KeyboardEvent } from "react";
 import { iconUrl } from "../../config/ui/assets";
-import { SETTINGS_CATEGORIES } from "../../config/ui/settings-categories";
-import type { SettingsCategory } from "../../config/ui/settings-categories";
-import { settingsMenuPlacement } from "../../config/ui/settings-menu";
-import { POPUP_LAYOUT } from "../../config/ui/popup";
+import { SETTINGS_CATEGORIES } from "../../config/ui/navigation/settings-categories";
+import type { SettingsCategory } from "../../config/ui/navigation/settings-categories";
+import { settingsMenuPlacement } from "../../config/ui/navigation/settings-menu";
+import { POPUP_LAYOUT } from "../../config/ui/presentation/popup";
 import type { Message } from "../../config/shared/messages/types";
 
 type Props = {

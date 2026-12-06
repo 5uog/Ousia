@@ -4,7 +4,7 @@
  */
 
 import type { BrowserWindow, Event, RenderProcessGoneDetails } from "electron";
-import { STARTUP_DEADLINE } from "../../../config/app/window";
+import { STARTUP_DEADLINE } from "../../../config/app/desktop/window";
 import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
 
 export function deferredSignal() {

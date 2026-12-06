@@ -3,24 +3,24 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { isSplashImageField } from "../settings/splash";
+import { isSplashImageField } from "../settings/splash/splash";
 import { CONTRACT_VERSION } from "./channels";
-import { isRendererOperation } from "./renderer-operation";
+import { isRendererOperation } from "./operations/renderer-operation";
 import type { Operation, Request } from "./contract";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
-import { isDesktopSettingChange } from "../settings/desktop";
-import { isThemeTransferCommand } from "../settings/theme-transfer";
-import { isThemePresetCommand } from "../settings/theme-presets";
-import { isThemeBackground, isThemeBackgroundChange } from "../settings/theme-background";
-import { FONT_DISCOVERY_ERRORS, isInterfaceObservation } from "../settings/interface";
-import { isAppearanceProjection } from "../settings/theme";
-import { isAppearance } from "../settings/appearance";
-import { DEFAULT_ICON, GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-icon";
-import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/icon-validation";
+import { isDesktopSettingChange } from "../settings/desktop/desktop";
+import { isThemeTransferCommand } from "../settings/theme/theme-transfer";
+import { isThemePresetCommand } from "../settings/theme/theme-presets";
+import { isThemeBackground, isThemeBackgroundChange } from "../settings/theme/theme-background";
+import { FONT_DISCOVERY_ERRORS, isInterfaceObservation } from "../settings/interface/interface";
+import { isAppearanceProjection } from "../settings/theme/theme";
+import { isAppearance } from "../settings/appearance/appearance";
+import { DEFAULT_ICON, GIF_TRANSFER_CHUNK_BYTES } from "../settings/image/application-icon";
+import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/image/icon-validation";
 import { isJobId } from "../jobs/validation";
 import { isCalculationInput } from "../runtime/validation";
-import { isNavigationState } from "../ui/navigation-pages";
-import { isNavigationIntent } from "../ui/navigation";
+import { isNavigationState } from "../ui/navigation/navigation-pages";
+import { isNavigationIntent } from "../ui/navigation/navigation";
 
 function isBinaryUpload(input: unknown): boolean {
   if (exactRecord(input, ["action"])) return input.action === "cancel";

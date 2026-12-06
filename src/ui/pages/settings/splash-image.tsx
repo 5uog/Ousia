@@ -4,14 +4,14 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { isThemeColor } from "../../../config/settings/theme-colors";
-import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode } from "../../../config/settings/splash";
+import { isThemeColor } from "../../../config/settings/theme/theme-colors";
+import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode } from "../../../config/settings/splash/splash";
 import { TooltipTarget } from "../../components/contextual-help";
 import { prepareBackgroundFile } from "../../client/theme-background";
 import type { BackgroundPreview } from "../../client/theme-background";
 import { desktop } from "../../client/transport";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
-import { UI_TARGETS } from "../../../config/ui/navigation";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
+import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 

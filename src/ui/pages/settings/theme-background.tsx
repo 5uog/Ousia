@@ -5,12 +5,12 @@
 
 import { TooltipTarget } from "../../components/contextual-help";
 import { useEffect, useRef, useState } from "react";
-import { GIF_MIME } from "../../../config/settings/application-icon";
-import { BACKGROUND_MODES, encodeBackgroundGif, isBackgroundMode, KEEP_THEME_BACKGROUND } from "../../../config/settings/theme-background";
-import { isThemeVisualValue } from "../../../config/settings/theme-visuals";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
-import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
-import { UI_TARGETS } from "../../../config/ui/navigation";
+import { GIF_MIME } from "../../../config/settings/image/application-icon";
+import { BACKGROUND_MODES, encodeBackgroundGif, isBackgroundMode, KEEP_THEME_BACKGROUND } from "../../../config/settings/theme/theme-background";
+import { isThemeVisualValue } from "../../../config/settings/theme/theme-visuals";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
+import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
+import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { reportRendererOperation } from "../../client/transport";
 import { createBackgroundPreview, prepareBackgroundFile, reportBackgroundFailure } from "../../client/theme-background";
 import type { BackgroundFileResult, BackgroundPreview } from "../../client/theme-background";

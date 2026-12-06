@@ -6,11 +6,11 @@
 import { app, BrowserWindow, dialog, Menu, screen, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CONFIRMATION_DIALOG } from "../../../config/app/dialog";
+import { CONFIRMATION_DIALOG } from "../../../config/app/desktop/dialog";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../../config/shared/messages/catalog";
-import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY, FOLLOW_ACTIVE_OPACITY, opacityFraction, opacityPercent } from "../../../config/app/window";
+import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY, FOLLOW_ACTIVE_OPACITY, opacityFraction, opacityPercent } from "../../../config/app/desktop/window";
 import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../../config/shared/messages/failure";
 import type { Jobs } from "../../../jobs/entry";
 import type { Runtime } from "../../../runtime/entry";
@@ -34,10 +34,10 @@ import { createWindowTopmost } from "./topmost";
 import { createWindowSizeLock } from "./size-lock";
 import { connectWindowOpacity } from "./opacity";
 import { createWindowTitleBar } from "./title-bar";
-import { DESKTOP_PLATFORMS } from "../../../config/app/platform";
+import { DESKTOP_PLATFORMS } from "../../../config/app/desktop/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
-import { motionScale } from "../../../config/settings/presentation";
-import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop-label";
+import { motionScale } from "../../../config/settings/interface/presentation";
+import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop/desktop-label";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false) {
   const defaultIcon = defaultApplicationIcon();

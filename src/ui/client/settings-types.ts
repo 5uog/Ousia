@@ -6,18 +6,18 @@
 import type { useLocalFonts } from "./local-fonts";
 import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
-import type { DisplayOption } from "../../config/settings/window-geometry";
-import type { DesktopSettingId, DesktopSettingsSnapshot, DesktopValues } from "../../config/settings/desktop";
+import type { DisplayOption } from "../../config/settings/desktop/window-geometry";
+import type { DesktopSettingId, DesktopSettingsSnapshot, DesktopValues } from "../../config/settings/desktop/desktop";
 import type { BackgroundProjection } from "./theme-background";
-import type { SplashImageField } from "../../config/settings/splash";
-import type { ThemeBackgroundEdit } from "../../config/settings/theme-background";
-import type { ThemeColors } from "../../config/settings/theme-colors";
-import type { ThemePresetAction } from "../../config/settings/theme-presets";
-import type { CustomTheme } from "../../config/settings/custom-theme";
-import type { Appearance, Theme } from "../../config/settings/appearance";
-import type { SettingsCategory } from "../../config/ui/settings-categories";
+import type { SplashImageField } from "../../config/settings/splash/splash";
+import type { ThemeBackgroundEdit } from "../../config/settings/theme/theme-background";
+import type { ThemeColors } from "../../config/settings/theme/theme-colors";
+import type { ThemePresetAction } from "../../config/settings/theme/theme-presets";
+import type { CustomTheme } from "../../config/settings/theme/custom-theme";
+import type { Appearance, Theme } from "../../config/settings/appearance/appearance";
+import type { SettingsCategory } from "../../config/ui/navigation/settings-categories";
 import type { Message } from "../../config/shared/messages/types";
-import type { ApplicationIconState, IconCommand } from "../../config/settings/application-icon";
+import type { ApplicationIconState, IconCommand } from "../../config/settings/image/application-icon";
 import type { IconAsset } from "./icons/preview";
 
 export type SettingsProps = {

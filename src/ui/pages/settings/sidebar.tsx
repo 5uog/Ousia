@@ -4,13 +4,13 @@
  */
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { PAGES } from "../../../config/ui/navigation-pages";
-import { FAVORITE_DESTINATIONS, isFavoriteId, isHideablePage, moveSidebarItem, sameSidebarItems } from "../../../config/settings/sidebar";
-import type { SidebarField, SidebarValues } from "../../../config/settings/sidebar";
-import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth, SIDEBAR_PLACEMENTS, isSidebarPlacement, SIDEBAR_MODES, isSidebarMode } from "../../../config/settings/sidebar";
-import { sidebarTarget } from "../../../config/ui/sidebar";
+import { PAGES } from "../../../config/ui/navigation/navigation-pages";
+import { FAVORITE_DESTINATIONS, isFavoriteId, isHideablePage, moveSidebarItem, sameSidebarItems } from "../../../config/settings/interface/sidebar";
+import type { SidebarField, SidebarValues } from "../../../config/settings/interface/sidebar";
+import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth, SIDEBAR_PLACEMENTS, isSidebarPlacement, SIDEBAR_MODES, isSidebarMode } from "../../../config/settings/interface/sidebar";
+import { sidebarTarget } from "../../../config/ui/navigation/sidebar";
 import { iconUrl } from "../../../config/ui/assets";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
 import { ContextualHelp } from "../../components/contextual-help";
 import type { ButtonHTMLAttributes, PointerEvent, ReactNode } from "react";
 import { SettingsSection } from "../../components/settings-section";

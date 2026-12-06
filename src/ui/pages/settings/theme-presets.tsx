@@ -4,9 +4,9 @@
  */
 
 import { useState } from "react";
-import { isPresetName } from "../../../config/settings/theme-presets";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
-import { UI_TARGETS } from "../../../config/ui/navigation";
+import { isPresetName } from "../../../config/settings/theme/theme-presets";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
+import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 

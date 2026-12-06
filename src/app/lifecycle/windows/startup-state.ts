@@ -4,8 +4,8 @@
  */
 
 import type { BrowserWindow } from "electron";
-import type { StartupWindowState } from "../../../config/settings/window-behavior";
-import { STARTUP_DEADLINE } from "../../../config/app/window";
+import type { StartupWindowState } from "../../../config/settings/desktop/window-behavior";
+import { STARTUP_DEADLINE } from "../../../config/app/desktop/window";
 
 export function windowState(window: BrowserWindow): StartupWindowState {
   if (window.isFullScreen()) return "fullscreen";

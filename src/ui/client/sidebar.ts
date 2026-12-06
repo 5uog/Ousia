@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SIDEBAR_PROJECTION } from "../../config/ui/sidebar";
-import { sameSidebarItems, visiblePages } from "../../config/settings/sidebar";
-import type { SidebarObservation, SidebarValues } from "../../config/settings/sidebar";
+import { SIDEBAR_PROJECTION } from "../../config/ui/navigation/sidebar";
+import { sameSidebarItems, visiblePages } from "../../config/settings/interface/sidebar";
+import type { SidebarObservation, SidebarValues } from "../../config/settings/interface/sidebar";
 
 export function projectSidebar(root: HTMLElement, values: SidebarValues): SidebarObservation | null {
   root.style.setProperty(SIDEBAR_PROJECTION.width, `${values.width}px`);

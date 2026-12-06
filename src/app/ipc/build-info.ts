@@ -13,7 +13,7 @@ import { CONTRACT_VERSION } from "../../config/ipc/channels";
 import { WORKER } from "../../config/runtime/contract";
 import type { Runtime } from "../../runtime/entry";
 import { translate } from "../../config/shared/messages/catalog";
-import type { Language } from "../../config/settings/appearance";
+import type { Language } from "../../config/settings/appearance/appearance";
 
 async function metadata(): Promise<BuildMetadata> {
   try {

@@ -4,6 +4,6 @@
  */
 
 import { createContext } from "react";
-import { DEFAULT_PRESENTATION } from "../../config/settings/presentation";
+import { DEFAULT_PRESENTATION } from "../../config/settings/interface/presentation";
 
 export const PresentationContext = createContext(DEFAULT_PRESENTATION);

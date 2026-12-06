@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 import type { NativeImage } from "electron";
-import { DEFAULT_ICON, MAX_CUSTOM_ICON_BYTES, PNG_DATA_URL_PREFIX } from "../../config/settings/application-icon";
-import type { ApplicationIconState, IconAnimation, IconAnimationInput, IconCommand, IconPreview, IconSnapshot } from "../../config/settings/application-icon";
-import { inspectGif } from "../../config/settings/gif";
-import { constrainCrop } from "../../config/settings/icon-crop";
+import { DEFAULT_ICON, MAX_CUSTOM_ICON_BYTES, PNG_DATA_URL_PREFIX } from "../../config/settings/image/application-icon";
+import type { ApplicationIconState, IconAnimation, IconAnimationInput, IconCommand, IconPreview, IconSnapshot } from "../../config/settings/image/application-icon";
+import { inspectGif } from "../../config/settings/image/gif";
+import { constrainCrop } from "../../config/settings/image/icon-crop";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { decodePng, invalidIcon } from "./native-image";
 

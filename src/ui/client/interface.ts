@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_FONT, DEFAULT_NUMERIC_FONT, isBaseFontSize, isUiDensity, numericFontFamily } from "../../config/settings/interface";
-import type { InterfaceObservation, InterfaceValues } from "../../config/settings/interface";
-import { INTERFACE_PROPERTIES, NUMERIC_FONT_VARIANTS } from "../../config/ui/interface";
+import { DEFAULT_FONT, DEFAULT_NUMERIC_FONT, isBaseFontSize, isUiDensity, numericFontFamily } from "../../config/settings/interface/interface";
+import type { InterfaceObservation, InterfaceValues } from "../../config/settings/interface/interface";
+import { INTERFACE_PROPERTIES, NUMERIC_FONT_VARIANTS } from "../../config/ui/presentation/interface";
 import { desktop } from "./transport";
 
 function quotedFamily(family: string) {

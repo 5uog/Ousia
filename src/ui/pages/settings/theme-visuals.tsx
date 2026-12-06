@@ -6,11 +6,11 @@
 import { TooltipTarget } from "../../components/contextual-help";
 import { useState } from "react";
 import { iconUrl } from "../../../config/ui/assets";
-import type { ThemeVisualKey } from "../../../config/settings/theme-visuals";
-import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
+import type { ThemeVisualKey } from "../../../config/settings/theme/theme-visuals";
+import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
 import { reportRendererOperation } from "../../client/transport";
-import { CORNER_PRESETS, isThemeVisualValue, sameThemeVisuals, THEME_PERCENT, THEME_EFFECT_KEYS, THEME_VISUALS } from "../../../config/settings/theme-visuals";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { CORNER_PRESETS, isThemeVisualValue, sameThemeVisuals, THEME_PERCENT, THEME_EFFECT_KEYS, THEME_VISUALS } from "../../../config/settings/theme/theme-visuals";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";

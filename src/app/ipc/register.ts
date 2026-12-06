@@ -5,26 +5,26 @@
 
 import { open } from "node:fs/promises";
 import { writeFileSync } from "node:fs";
-import { isThemeTransfer, THEME_TRANSFER, themeTransferImage } from "../../config/settings/theme-transfer";
-import type { ThemeTransfer } from "../../config/settings/theme-transfer";
-import { themeDefinition } from "../../config/settings/theme-presets";
+import { isThemeTransfer, THEME_TRANSFER, themeTransferImage } from "../../config/settings/theme/theme-transfer";
+import type { ThemeTransfer } from "../../config/settings/theme/theme-transfer";
+import { themeDefinition } from "../../config/settings/theme/theme-presets";
 import { themeTransferDifferences } from "./theme-transfer-detail";
 import { dialog, ipcMain, nativeImage } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
-import { decodeSplashImage } from "../../config/settings/splash-image";
-import { decodeBackgroundAsset, KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme-background";
-import { GIF_MIME } from "../../config/settings/application-icon";
+import { decodeSplashImage } from "../../config/settings/splash/splash-image";
+import { decodeBackgroundAsset, KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme/theme-background";
+import { GIF_MIME } from "../../config/settings/image/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
-import { CONFIRMATION_DIALOG } from "../../config/app/dialog";
-import { SETTING_OPERATION_LABELS } from "../../config/ipc/operation-labels";
-import { RENDERER_OPERATIONS } from "../../config/ipc/renderer-operation";
+import { CONFIRMATION_DIALOG } from "../../config/app/desktop/dialog";
+import { SETTING_OPERATION_LABELS } from "../../config/ipc/operations/operation-labels";
+import { RENDERER_OPERATIONS } from "../../config/ipc/operations/renderer-operation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { exactRecord } from "../../config/shared/validation";
 import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../config/shared/messages/failure";
 import type { Message, ErrorId } from "../../config/shared/messages/types";
-import { desktopLogSubject } from "../../config/settings/desktop-label";
+import { desktopLogSubject } from "../../config/settings/desktop/desktop-label";
 import type { Jobs } from "../../jobs/entry";
 import type { Storage } from "../../storage/entry";
 import type { Application } from "../startup/composition";
@@ -45,7 +45,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   const iconTransfer = createIconTransfer(application.iconPreview);
   const splashImageUpload = createBinaryUpload();
   const backgroundUpload = createBinaryUpload();
-  const splashDownloads = new Map<import("../../config/settings/splash").SplashImageField, {
+  const splashDownloads = new Map<import("../../config/settings/splash/splash").SplashImageField, {
     id: string;
     data: ArrayBuffer
   }>();

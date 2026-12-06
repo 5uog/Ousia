@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SPLASH_LOGO_VIEWPORT_PERCENT, SPLASH_LOGO_SIZE_PROPERTY } from "../../config/settings/splash";
+import { SPLASH_LOGO_VIEWPORT_PERCENT, SPLASH_LOGO_SIZE_PROPERTY } from "../../config/settings/splash/splash";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { ROOT_ID } from "../../config/ui/document";
 import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
@@ -11,8 +11,8 @@ import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contr
 import { drawIconCrop } from "../client/icons/crop";
 import { prepareSplashGif } from "../client/splash-gif";
 import { openGif, decodeGifFrame } from "../client/icons/gif";
-import { GIF_MIME, PNG_MIME, ICON_CROP } from "../../config/settings/application-icon";
-import { cropGeometry } from "../../config/settings/icon-crop";
+import { GIF_MIME, PNG_MIME, ICON_CROP } from "../../config/settings/image/application-icon";
+import { cropGeometry } from "../../config/settings/image/icon-crop";
 import { readBinaryChunks } from "../client/binary-read";
 
 declare global {

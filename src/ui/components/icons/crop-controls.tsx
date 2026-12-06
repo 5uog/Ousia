@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ICON_CROP } from "../../../config/settings/application-icon";
-import type { Crop } from "../../../config/settings/application-icon";
-import { INITIAL_CROP } from "../../../config/settings/icon-crop";
+import { ICON_CROP } from "../../../config/settings/image/application-icon";
+import type { Crop } from "../../../config/settings/image/application-icon";
+import { INITIAL_CROP } from "../../../config/settings/image/icon-crop";
 import { iconUrl } from "../../../config/ui/assets";
 import type { Message } from "../../../config/shared/messages/types";
 import { TooltipTarget } from "../contextual-help";

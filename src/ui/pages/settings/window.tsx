@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { UI_TARGETS } from "../../../config/ui/navigation";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
 import { DisplaySetting } from "../../components/display-setting";
 import { WindowSizeSetting } from "../../components/window-size-setting";
-import { CLOSE_BEHAVIORS, STARTUP_WINDOW_STATES, TITLE_BAR_STYLES } from "../../../config/settings/window-behavior";
-import { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY } from "../../../config/app/window";
+import { CLOSE_BEHAVIORS, STARTUP_WINDOW_STATES, TITLE_BAR_STYLES } from "../../../config/settings/desktop/window-behavior";
+import { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY } from "../../../config/app/desktop/window";
 import { DesktopSelect, DesktopSwitch } from "../../components/desktop-setting";
 import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";

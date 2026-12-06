@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_MIME } from "../../../config/settings/application-icon";
-import type { Crop } from "../../../config/settings/application-icon";
-import { INITIAL_CROP } from "../../../config/settings/icon-crop";
-import type { ImageDimensions } from "../../../config/settings/icon-crop";
-import { encodeSplashImage } from "../../../config/settings/splash-image";
-import { encodeBackgroundGif } from "../../../config/settings/theme-background";
-import { isSplashGifSpeed, SPLASH_GIF_REPETITION_MODES, SPLASH_GIF_COUNTS, isSplashGifRepetition } from "../../../config/settings/splash";
+import { GIF_MIME } from "../../../config/settings/image/application-icon";
+import type { Crop } from "../../../config/settings/image/application-icon";
+import { INITIAL_CROP } from "../../../config/settings/image/icon-crop";
+import type { ImageDimensions } from "../../../config/settings/image/icon-crop";
+import { encodeSplashImage } from "../../../config/settings/splash/splash-image";
+import { encodeBackgroundGif } from "../../../config/settings/theme/theme-background";
+import { isSplashGifSpeed, SPLASH_GIF_REPETITION_MODES, SPLASH_GIF_COUNTS, isSplashGifRepetition } from "../../../config/settings/splash/splash";
 import { ImageCropControls } from "../../components/icons/crop-controls";
 import { useIconEditor } from "../../client/icons/editor";
 import type { EditorSource } from "../../client/icons/editor";
@@ -17,9 +17,9 @@ import { TooltipTarget } from "../../components/contextual-help";
 import { backgroundFrameBlob } from "../../client/theme-background";
 import type { BackgroundPreview } from "../../client/theme-background";
 import { desktop, reportRendererOperation } from "../../client/transport";
-import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
-import { UI_TARGETS } from "../../../config/ui/navigation";
+import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
+import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 

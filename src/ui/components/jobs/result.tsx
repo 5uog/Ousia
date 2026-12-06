@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobArtifact, JobRecord } from "../../../config/jobs/contract";
-import type { Language } from "../../../config/settings/appearance";
+import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 import { desktop } from "../../client/transport";
 import { ContextualHelp } from "../contextual-help";

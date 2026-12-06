@@ -7,7 +7,7 @@ import en from "../../ui/data/ui-en.json";
 import ja from "../../ui/data/ui-ja.json";
 import diagnosticEn from "./data/diagnostic-en.json";
 import diagnosticJa from "./data/diagnostic-ja.json";
-import type { Language } from "../../settings/appearance";
+import type { Language } from "../../settings/appearance/appearance";
 import type { Catalog, ErrorId, LocalizedParameter, Message } from "./types";
 
 const catalogs: Record<Language, Catalog> = {

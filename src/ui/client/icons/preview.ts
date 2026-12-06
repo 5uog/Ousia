@@ -4,8 +4,8 @@
  */
 
 import { useEffect, useState } from "react";
-import { DEFAULT_ICON, GIF_MIME, PNG_DATA_URL_PREFIX, PNG_MIME } from "../../../config/settings/application-icon";
-import type { Crop, GifMetadata, IconCommand } from "../../../config/settings/application-icon";
+import { DEFAULT_ICON, GIF_MIME, PNG_DATA_URL_PREFIX, PNG_MIME } from "../../../config/settings/image/application-icon";
+import type { Crop, GifMetadata, IconCommand } from "../../../config/settings/image/application-icon";
 import { readBinaryChunks } from "../binary-read";
 import { sendBinary } from "../binary-transfer";
 import { desktop, reportClientFailure } from "../transport";

@@ -5,10 +5,10 @@
 
 import { TooltipTarget } from "../../components/contextual-help";
 import { useState } from "react";
-import { INTERFACE_LOCATION, INTERFACE_LABELS, UI_SCALE, isUiScale, DEFAULT_FONT, BASE_FONT_SIZE, isBaseFontSize, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, DEFAULT_NUMERIC_FONT, numericFontFamily, UI_DENSITIES, isUiDensity } from "../../../config/settings/interface";
-import type { InterfaceField } from "../../../config/settings/interface";
+import { INTERFACE_LOCATION, INTERFACE_LABELS, UI_SCALE, isUiScale, DEFAULT_FONT, BASE_FONT_SIZE, isBaseFontSize, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, DEFAULT_NUMERIC_FONT, numericFontFamily, UI_DENSITIES, isUiDensity } from "../../../config/settings/interface/interface";
+import type { InterfaceField } from "../../../config/settings/interface/interface";
 import { iconUrl } from "../../../config/ui/assets";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
 import { SettingsSection } from "../../components/settings-section";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";

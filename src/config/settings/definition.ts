@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { SettingsCategory, SettingsSectionId } from "../ui/settings-categories";
+import type { SettingsCategory, SettingsSectionId } from "../ui/navigation/settings-categories";
 import type { ErrorId, Message, MessageId } from "../shared/messages/types";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 

@@ -6,7 +6,7 @@
 import { useId, useState } from "react";
 import { PROJECTION_CHART, gainTone } from "../../../config/ui/projection";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
-import type { Language } from "../../../config/settings/appearance";
+import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 
 type Props = {

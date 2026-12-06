@@ -8,7 +8,7 @@ import { BRIDGE_KEY, CONTRACT_VERSION, IPC } from "../config/ipc/channels";
 import type { DesktopApi, Input, Operation, Output, Request, Result } from "../config/ipc/contract";
 import { isRecord } from "../config/shared/validation";
 import { ApplicationFailure } from "../config/shared/messages/failure";
-import { isUiScale, UI_SCALE } from "../config/settings/interface";
+import { isUiScale, UI_SCALE } from "../config/settings/interface/interface";
 import { subscribe } from "./subscription";
 
 async function invoke<K extends Operation>(operation: K, input: Input[K]): Promise<Result<Output[K]>> {

@@ -4,8 +4,8 @@
  */
 
 import type { ReactNode } from "react";
-import { SETTINGS_CATEGORIES } from "../../config/ui/settings-categories";
-import type { SettingsCategory, SettingsSectionId } from "../../config/ui/settings-categories";
+import { SETTINGS_CATEGORIES } from "../../config/ui/navigation/settings-categories";
+import type { SettingsCategory, SettingsSectionId } from "../../config/ui/navigation/settings-categories";
 import type { Message } from "../../config/shared/messages/types";
 
 type SectionLocation = { [C in SettingsCategory]: {

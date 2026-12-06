@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_SIGNATURE_LENGTH, ICON_CROP } from "../../config/settings/application-icon";
-import { isGif } from "../../config/settings/gif";
+import { GIF_SIGNATURE_LENGTH, ICON_CROP } from "../../config/settings/image/application-icon";
+import { isGif } from "../../config/settings/image/gif";
 import { decodeGifFrame, openGif } from "./icons/gif";
 import type { GifSource } from "./icons/gif";
 

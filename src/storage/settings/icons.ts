@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_ICON, PNG_DATA_URL_PREFIX } from "../../config/settings/application-icon";
-import type { IconAnimationSettings, IconSnapshot } from "../../config/settings/application-icon";
-import { isAnimationSettings, isIconState, isPngDataUrl } from "../../config/settings/icon-validation";
-import { inspectGif } from "../../config/settings/gif";
+import { DEFAULT_ICON, PNG_DATA_URL_PREFIX } from "../../config/settings/image/application-icon";
+import type { IconAnimationSettings, IconSnapshot } from "../../config/settings/image/application-icon";
+import { isAnimationSettings, isIconState, isPngDataUrl } from "../../config/settings/image/icon-validation";
+import { inspectGif } from "../../config/settings/image/gif";
 import { exactRecord } from "../../config/shared/validation";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { ICON_FILES, SETTING_KEYS } from "../../config/storage/paths";

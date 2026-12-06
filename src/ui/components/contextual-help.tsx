@@ -7,8 +7,8 @@ import { cloneElement, useContext, useEffect, useId, useLayoutEffect, useRef, us
 import type { ReactElement, Ref, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { PresentationContext } from "../client/presentation-context";
-import { HELP_LAYOUT } from "../../config/ui/help";
-import { TOOLTIP_DELAY } from "../../config/settings/presentation";
+import { HELP_LAYOUT } from "../../config/ui/presentation/help";
+import { TOOLTIP_DELAY } from "../../config/settings/interface/presentation";
 
 type HelpProps = {
   label: string;

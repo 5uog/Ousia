@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { UI_TARGETS, settingsCategoryTarget } from "../../config/ui/navigation";
+import { UI_TARGETS, settingsCategoryTarget } from "../../config/ui/navigation/navigation";
 import { ApplicationIcon } from "../components/icons/editor";
 import { DebugSettings } from "../components/debug-settings";
 import { GeneralSettings } from "./settings/general";

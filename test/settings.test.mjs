@@ -38,29 +38,29 @@ function emit(relative) {
 
 for (const owner of ["config", "event-stream", "storage", "app/startup", "app/lifecycle", "app/ipc", "jobs"]) emit(`src/${owner}`);
 copyFileSync(requirePath(MANIFEST_PATH), join(root, MANIFEST_PATH));
-const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/settings-categories.js"));
-const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop.js"));
-const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation.js"));
-const { RENDERER_OPERATION } = load(join(root, "src/config/ipc/renderer-operation.js"));
+const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/navigation/settings-categories.js"));
+const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop/desktop.js"));
+const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation/navigation.js"));
+const { RENDERER_OPERATION } = load(join(root, "src/config/ipc/operations/renderer-operation.js"));
 const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(root, "src/config/ipc/channels.js"));
-const { settingsMenuPlacement } = load(join(root, "src/config/ui/settings-menu.js"));
-const { POPUP_LAYOUT } = load(join(root, "src/config/ui/popup.js"));
+const { settingsMenuPlacement } = load(join(root, "src/config/ui/navigation/settings-menu.js"));
+const { POPUP_LAYOUT } = load(join(root, "src/config/ui/presentation/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { isErrorId } = load(join(root, "src/config/jobs/validation.js"));
 const { gainTone } = load(join(root, "src/config/ui/projection.js"));
-const { THEME_COLOR_ROLES, isThemeColors, themeContrast } = load(join(root, "src/config/settings/theme-colors.js"));
-const { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme } = load(join(root, "src/config/settings/custom-theme.js"));
-const { DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme } = load(join(root, "src/config/settings/theme-schedule.js"));
-const { resolveTheme } = load(join(root, "src/config/settings/theme.js"));
-const { DEFAULT_APPEARANCE, restoreAppearance } = load(join(root, "src/config/settings/defaults.js"));
-const { APPEARANCE_STORAGE } = load(join(root, "src/config/settings/appearance-definition.js"));
+const { THEME_COLOR_ROLES, isThemeColors, themeContrast } = load(join(root, "src/config/settings/theme/theme-colors.js"));
+const { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme } = load(join(root, "src/config/settings/theme/custom-theme.js"));
+const { DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme } = load(join(root, "src/config/settings/theme/theme-schedule.js"));
+const { resolveTheme } = load(join(root, "src/config/settings/theme/theme.js"));
+const { DEFAULT_APPEARANCE, restoreAppearance } = load(join(root, "src/config/settings/appearance/defaults.js"));
+const { APPEARANCE_STORAGE } = load(join(root, "src/config/settings/appearance/appearance-definition.js"));
 const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/definition.js"));
-const { DEFAULT_ICON, GIF_MIME, ICON_CROP, GIF_STRUCTURE, GIF_TRANSFER_CHUNK_BYTES } = load(join(root, "src/config/settings/application-icon.js"));
+const { DEFAULT_ICON, GIF_MIME, ICON_CROP, GIF_STRUCTURE, GIF_TRANSFER_CHUNK_BYTES } = load(join(root, "src/config/settings/image/application-icon.js"));
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 const { ApplicationFailure, diagnosticOf } = /** @type {typeof import("../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
 const { failureDiagnostic, translate } = load(join(root, "src/config/shared/messages/catalog.js"));
-const { LANGUAGES, SPLASH_DURATION } = load(join(root, "src/config/settings/appearance.js"));
+const { LANGUAGES, SPLASH_DURATION } = load(join(root, "src/config/settings/appearance/appearance.js"));
 const diagnosticCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/shared/messages/data/diagnostic-${language}.json`))]));
 const uiCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/ui/data/ui-${language}.json`))]));
 const forbiddenLogSyntax = /[{}"「」『』“”：:]|\b(?:true|false|revision|next-startup|defaultSize|alwaysOnTop)\b|版/u;
@@ -83,7 +83,7 @@ function assertFixedLog(message, expectedId) {
 
 const { createEventStream } = load(join(root, "src/event-stream/stream.js"));
 const { DIAGNOSTIC_LIMIT } = load(join(root, "src/config/event-stream/logging.js"));
-const { desktopLogSubject, desktopLogValue, desktopValueMessage } = load(join(root, "src/config/settings/desktop-label.js"));
+const { desktopLogSubject, desktopLogValue, desktopValueMessage } = load(join(root, "src/config/settings/desktop/desktop-label.js"));
 
 const composition = join(root, "src/app/startup/composition.js");
 const compositionRequire = createRequire(composition);
@@ -384,16 +384,16 @@ test(messages.logText("test.settings.application-state"), async () => {
 });
 
 const { createDesktopSettings } = load(join(root, "src/app/startup/desktop-settings.js"));
-const { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } = load(join(root, "src/config/settings/window-geometry.js"));
-const { WINDOW, TOPMOST_CONFIRMATION, SPLASH } = load(join(root, "src/config/app/window.js"));
-const { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, opacityFraction } = load(join(root, "src/config/app/window.js"));
+const { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } = load(join(root, "src/config/settings/desktop/window-geometry.js"));
+const { WINDOW, TOPMOST_CONFIRMATION, SPLASH } = load(join(root, "src/config/app/desktop/window.js"));
+const { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, opacityFraction } = load(join(root, "src/config/app/desktop/window.js"));
 const { createWindowOpacity, connectWindowOpacity } = load(join(root, "src/app/lifecycle/windows/opacity.js"));
 const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/topmost.js"));
 const { createWindowSizeLock } = load(join(root, "src/app/lifecycle/windows/size-lock.js"));
 const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js"));
-const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/login.js"));
+const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/desktop/login.js"));
 const { PRODUCT } = load(join(root, "src/config/app/paths.js"));
-const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/platform.js"));
+const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
 const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/startup-state.js"));
 
 test(messages.logText("test.settings.desktop-storage"), async () => {
@@ -795,8 +795,8 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     assert.equal(unmanaged.window.moves, 0);
     assert.equal(handlers.size, 0);
 
-    const { inspectGif } = load(join(root, "src/config/settings/gif.js"));
-    const { INITIAL_CROP } = load(join(root, "src/config/settings/icon-crop.js"));
+    const { inspectGif } = load(join(root, "src/config/settings/image/gif.js"));
+    const { INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
     const readModule = "src/ui/client/binary-read.ts";
     const readPath = join(root, readModule.replace(/\.ts$/u, ".js"));
     mkdirSync(dirname(readPath), { recursive: true });
@@ -1426,8 +1426,8 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(afterAppearance.unread, beforeAppearance.unread + 1);
     assert.equal(afterAppearance.appearance.showTaskbar, true);
 
-    const { KEEP_THEME_BACKGROUND } = load(join(root, "src/config/settings/theme-background.js"));
-    const { THEME_VISUALS } = load(join(root, "src/config/settings/theme-visuals.js"));
+    const { KEEP_THEME_BACKGROUND } = load(join(root, "src/config/settings/theme/theme-background.js"));
+    const { THEME_VISUALS } = load(join(root, "src/config/settings/theme/theme-visuals.js"));
     const command = {
       expectedRevision: afterAppearance.appearanceRevision,
       data: KEEP_THEME_BACKGROUND,
@@ -1492,8 +1492,8 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.ok(isThemeTransfer(portable));
     assert.deepEqual(Uint8Array.from(Buffer.from(themeTransferImage(portable), "base64")).buffer, asset);
 
-    const { encodeSplashImage, decodeSplashImage } = load(join(root, "src/config/settings/splash-image.js"));
-    const { INITIAL_CROP } = load(join(root, "src/config/settings/icon-crop.js"));
+    const { encodeSplashImage, decodeSplashImage } = load(join(root, "src/config/settings/splash/splash-image.js"));
+    const { INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
     const original = backgroundGifBytes();
     const still = encodeBackgroundGif(original, 1, false);
     const splashAsset = encodeSplashImage(still, {
@@ -1953,8 +1953,8 @@ test(messages.logText("test.settings.title-bar"), async () => {
 
 test(messages.logText("test.settings.title-bar-palette"), () => {
   const { createWindowTitleBar } = /** @type {typeof import("../src/app/lifecycle/windows/title-bar.js")} */ (load(join(root, "src/app/lifecycle/windows/title-bar.js")));
-  const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/platform.js"));
-  const { TITLE_BAR_OPTIONS } = load(join(root, "src/config/app/window.js"));
+  const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
+  const { TITLE_BAR_OPTIONS } = load(join(root, "src/config/app/desktop/window.js"));
   let systemDark = false;
   let now = new Date(2026, 0, 1, 6, 59);
   const application = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, theme: "dark" }, undefined, undefined, undefined, undefined, () => systemDark, () => now);
@@ -1978,7 +1978,7 @@ test(messages.logText("test.settings.title-bar-palette"), () => {
   /** @type {{ color: string, symbolColor: string }[]} */
   const submitted = [];
   const unsubscribe = application.subscribe((snapshot) => titleBar.synchronize(snapshot, (palette) => submitted.push(palette)));
-  /** @param {Partial<import("../src/config/settings/appearance.js").Appearance>} change */
+  /** @param {Partial<import("../src/config/settings/appearance/appearance.js").Appearance>} change */
   function update(change) {
     const current = application.snapshot();
     return application.setAppearance({
@@ -2269,7 +2269,7 @@ test(messages.logText("test.settings.theme-accent"), () => {
   assert.equal(isThemeColors({ unsupported: "#123abc" }), false);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
-  /** @type {import("../src/config/settings/appearance.js").Appearance} */
+  /** @type {import("../src/config/settings/appearance/appearance.js").Appearance} */
   const value = {
     ...initial.appearance,
     theme: "custom",
@@ -2527,11 +2527,11 @@ test(messages.logText("test.settings.theme-badge-background"), () => {
   assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(next.appearance))), next.appearance);
 });
 
-const { THEME_VISUALS, THEME_VISUAL_KEYS, isThemeVisuals, isThemeVisualValue } = load(join(root, "src/config/settings/theme-visuals.js"));
-const { activeThemeColors, effectiveThemeVisuals, effectiveThemeBackground, sameAppearanceProjection } = load(join(root, "src/config/settings/theme.js"));
-const { BACKGROUND_MODES, decodeBackgroundAsset, encodeBackgroundGif, themeImageDimensions } = load(join(root, "src/config/settings/theme-background.js"));
-const { themeDefinition, isThemePresetLibrary } = load(join(root, "src/config/settings/theme-presets.js"));
-const { THEME_TRANSFER, isThemeTransfer, themeTransferImage } = load(join(root, "src/config/settings/theme-transfer.js"));
+const { THEME_VISUALS, THEME_VISUAL_KEYS, isThemeVisuals, isThemeVisualValue } = load(join(root, "src/config/settings/theme/theme-visuals.js"));
+const { activeThemeColors, effectiveThemeVisuals, effectiveThemeBackground, sameAppearanceProjection } = load(join(root, "src/config/settings/theme/theme.js"));
+const { BACKGROUND_MODES, decodeBackgroundAsset, encodeBackgroundGif, themeImageDimensions } = load(join(root, "src/config/settings/theme/theme-background.js"));
+const { themeDefinition, isThemePresetLibrary } = load(join(root, "src/config/settings/theme/theme-presets.js"));
+const { THEME_TRANSFER, isThemeTransfer, themeTransferImage } = load(join(root, "src/config/settings/theme/theme-transfer.js"));
 const { openStorage } = load(join(root, "src/storage/entry.js"));
 
 function observeTheme(snapshot) {
@@ -2804,11 +2804,11 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
   assertFixedLog(restored.logs.find(({ message }) => message.id === "log.appearance.contrast.disabled.applied").message, "log.appearance.contrast.disabled.applied");
 });
 
-const { DEFAULT_SIDEBAR, SIDEBAR_WIDTH, isSidebarValues, restoreSidebar } = load(join(root, "src/config/settings/sidebar.js"));
-const { DEFAULT_PRESENTATION, isPresentationValues } = load(join(root, "src/config/settings/presentation.js"));
+const { DEFAULT_SIDEBAR, SIDEBAR_WIDTH, isSidebarValues, restoreSidebar } = load(join(root, "src/config/settings/interface/sidebar.js"));
+const { DEFAULT_PRESENTATION, isPresentationValues } = load(join(root, "src/config/settings/interface/presentation.js"));
 const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: true, autoCollapse: true, order: true, hidden: true, favorites: true };
 
-const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
+const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface/interface.js"));
 
 test(messages.logText("test.settings.interface-scaling"), () => {
   const application = createApplication(fixtureVersion);
@@ -3062,7 +3062,7 @@ test(messages.logText("test.settings.sidebar-collapse"), () => {
 });
 
 test(messages.logText("test.settings.sidebar-order"), () => {
-  const { DEFAULT_PAGE_ORDER, restorePageOrder, moveSidebarItem } = load(join(root, "src/config/settings/sidebar.js"));
+  const { DEFAULT_PAGE_ORDER, restorePageOrder, moveSidebarItem } = load(join(root, "src/config/settings/interface/sidebar.js"));
   const order = [...DEFAULT_PAGE_ORDER].reverse();
   const application = createApplication(fixtureVersion);
   const saved = changeSidebar(application, { order });
@@ -3093,7 +3093,7 @@ test(messages.logText("test.settings.sidebar-order"), () => {
 });
 
 test(messages.logText("test.settings.sidebar-hidden"), () => {
-  const { DEFAULT_PAGE_ORDER, visiblePages, isHideablePage } = load(join(root, "src/config/settings/sidebar.js"));
+  const { DEFAULT_PAGE_ORDER, visiblePages, isHideablePage } = load(join(root, "src/config/settings/interface/sidebar.js"));
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
   const hideable = DEFAULT_PAGE_ORDER.filter(isHideablePage);
@@ -3124,7 +3124,7 @@ test(messages.logText("test.settings.sidebar-hidden"), () => {
 });
 
 test(messages.logText("test.settings.sidebar-favorites"), () => {
-  const { FAVORITE_DESTINATIONS, moveSidebarItem } = load(join(root, "src/config/settings/sidebar.js"));
+  const { FAVORITE_DESTINATIONS, moveSidebarItem } = load(join(root, "src/config/settings/interface/sidebar.js"));
   const favorites = FAVORITE_DESTINATIONS.map(({ id }) => id);
   const application = createApplication(fixtureVersion);
   const saved = changeSidebar(application, { favorites });
@@ -3153,7 +3153,7 @@ test(messages.logText("test.settings.sidebar-favorites"), () => {
 });
 
 test(messages.logText("test.settings.initial-navigation"), async () => {
-  const { initialNavigation, NAVIGATION_DESTINATIONS, isNavigationDestination } = load(join(root, "src/config/ui/navigation-pages.js"));
+  const { initialNavigation, NAVIGATION_DESTINATIONS, isNavigationDestination } = load(join(root, "src/config/ui/navigation/navigation-pages.js"));
   const database = openDatabase(MEMORY_DATABASE);
   try {
     const preferences = createDesktopSettings(createSettings(database));
@@ -3180,7 +3180,7 @@ test(messages.logText("test.settings.initial-navigation"), async () => {
 });
 
 test(messages.logText("test.settings.restore-navigation"), async () => {
-  const { NAVIGATION_STATE_STORAGE } = load(join(root, "src/config/settings/navigation-state.js"));
+  const { NAVIGATION_STATE_STORAGE } = load(join(root, "src/config/settings/desktop/navigation-state.js"));
   const database = openDatabase(MEMORY_DATABASE);
   try {
     const settings = createSettings(database);
@@ -3232,7 +3232,7 @@ test(messages.logText("test.settings.presentation"), () => {
 });
 
 test(messages.logText("test.settings.motion-scale"), () => {
-  const { ANIMATION_SPEEDS, motionScale, isAnimationSpeed } = load(join(root, "src/config/settings/presentation.js"));
+  const { ANIMATION_SPEEDS, motionScale, isAnimationSpeed } = load(join(root, "src/config/settings/interface/presentation.js"));
   for (const speed of ANIMATION_SPEEDS) {
     assert.equal(isAnimationSpeed(speed), true);
     assert.equal(motionScale({ uiAnimations: true, animationSpeed: speed }), 1 / speed);
@@ -3261,16 +3261,16 @@ test(messages.logText("test.settings.native-fade"), async () => {
 });
 
 test(messages.logText("test.settings.splash-contract"), () => {
-  const { fitSplashSize, splashLogoSize, splashCropTarget, splashFrameDelay, splashGifPasses } = load(join(root, "src/config/settings/splash.js"));
-  const { isAppearance } = load(join(root, "src/config/settings/appearance.js"));
-  const { appearanceMessages } = load(join(root, "src/config/settings/appearance-log.js"));
+  const { fitSplashSize, splashLogoSize, splashCropTarget, splashFrameDelay, splashGifPasses } = load(join(root, "src/config/settings/splash/splash.js"));
+  const { isAppearance } = load(join(root, "src/config/settings/appearance/appearance.js"));
+  const { appearanceMessages } = load(join(root, "src/config/settings/appearance/appearance-log.js"));
   const { splashSize, splashImage, splashBackgroundMode, splashBackgroundColor, splashBackgroundImage, splashGifSpeed, splashGifRepetition, ...legacy } = DEFAULT_APPEARANCE;
 
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
   assert.deepEqual(fitSplashSize({ width: 4000, height: 2000 }, { x: -1920, y: 0, width: 1920, height: 1080 }), { width: 1920, height: 960 });
   assert.deepEqual(fitSplashSize({ width: 300, height: 450 }, { x: 0, y: 0, width: 1920, height: 1080 }), { width: 300, height: 450 });
   assert.equal(splashLogoSize({ width: 300, height: 450 }), splashLogoSize({ width: 450, height: 300 }));
-  const { cropGeometry, constrainCrop, INITIAL_CROP } = load(join(root, "src/config/settings/icon-crop.js"));
+  const { cropGeometry, constrainCrop, INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
   const landscape = splashCropTarget({ width: 640, height: 320 });
   const portrait = splashCropTarget({ width: 320, height: 640 });
   assert.deepEqual(landscape, { width: 256, height: 128 });

@@ -4,7 +4,7 @@
  */
 
 import type { BrowserWindow } from "electron";
-import { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, opacityFraction, opacityPercent } from "../../../config/app/window";
+import { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, opacityFraction, opacityPercent } from "../../../config/app/desktop/window";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import type { DesktopSettings } from "../../startup/desktop-settings";
 

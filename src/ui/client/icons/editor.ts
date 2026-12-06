@@ -4,11 +4,11 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/application-icon";
-import type { Crop, IconCommand } from "../../../config/settings/application-icon";
+import { PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/image/application-icon";
+import type { Crop, IconCommand } from "../../../config/settings/image/application-icon";
 import { reportIconFailure } from "../transport";
 import { ICON_EDITOR_PREVIEW_SIZE_PROPERTY } from "../../../config/ui/assets";
-import { constrainCrop, INITIAL_CROP, ICON_CROP_TARGET } from "../../../config/settings/icon-crop";
+import { constrainCrop, INITIAL_CROP, ICON_CROP_TARGET } from "../../../config/settings/image/icon-crop";
 import { drawIconCrop } from "./crop";
 import type { IconAsset, RegisteredGif } from "./preview";
 import { closeImageSource, loadImageSource } from "../image-source";

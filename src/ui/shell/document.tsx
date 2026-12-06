@@ -4,7 +4,7 @@
  */
 
 import { prerender } from "react-dom/static";
-import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
+import { DEFAULT_APPEARANCE } from "../../config/settings/appearance/defaults";
 import { DOCUMENTS, ROOT_ID, VIEWPORT } from "../../config/ui/document";
 
 type Surface = (typeof DOCUMENTS)[number];

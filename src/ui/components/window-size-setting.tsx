@@ -4,9 +4,9 @@
  */
 
 import { useState } from "react";
-import { desktopSettingTarget } from "../../config/settings/desktop";
-import { DEFAULT_WINDOW_SIZE, isDefaultWindowSize, isWindowSize } from "../../config/settings/window-geometry";
-import { WINDOW } from "../../config/app/window";
+import { desktopSettingTarget } from "../../config/settings/desktop/desktop";
+import { DEFAULT_WINDOW_SIZE, isDefaultWindowSize, isWindowSize } from "../../config/settings/desktop/window-geometry";
+import { WINDOW } from "../../config/app/desktop/window";
 import { DesktopSettingLabel, desktopSettingLabelId } from "./desktop-setting";
 import type { DesktopControlProps } from "./desktop-setting";
 

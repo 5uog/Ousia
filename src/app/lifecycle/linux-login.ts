@@ -5,7 +5,7 @@
 
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, isAbsolute, join } from "node:path";
-import { LOGIN_ENTRY, loginEntry } from "../../config/app/login";
+import { LOGIN_ENTRY, loginEntry } from "../../config/app/desktop/login";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 
 export function createLinuxLogin(home: string, configuredDirectory: string | undefined, executable: string, systemDirectories?: string) {

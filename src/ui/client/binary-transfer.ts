@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_TRANSFER_CHUNK_BYTES } from "../../config/settings/application-icon";
-import type { IconUpload } from "../../config/settings/application-icon";
+import { GIF_TRANSFER_CHUNK_BYTES } from "../../config/settings/image/application-icon";
+import type { IconUpload } from "../../config/settings/image/application-icon";
 import type { Result } from "../../config/ipc/contract";
 import { reportClientFailure } from "./transport";
 

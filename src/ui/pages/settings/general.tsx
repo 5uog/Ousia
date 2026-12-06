@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { LANGUAGES } from "../../../config/settings/appearance";
-import { UI_TARGETS } from "../../../config/ui/navigation";
-import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
+import { LANGUAGES } from "../../../config/settings/appearance/appearance";
+import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
+import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
-import { NAVIGATION_DESTINATIONS } from "../../../config/ui/navigation-pages";
-import { navigationDestinationMessage } from "../../../config/settings/desktop-label";
+import { NAVIGATION_DESTINATIONS } from "../../../config/ui/navigation/navigation-pages";
+import { navigationDestinationMessage } from "../../../config/settings/desktop/desktop-label";
 import { DesktopSwitch, DesktopSelect } from "../../components/desktop-setting";
 import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";

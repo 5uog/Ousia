@@ -7,7 +7,7 @@ import { TooltipTarget } from "../contextual-help";
 import { useEffect, useRef, useState } from "react";
 import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobRecord } from "../../../config/jobs/contract";
-import type { Language } from "../../../config/settings/appearance";
+import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 import { iconUrl } from "../../../config/ui/assets";
 import { formatDecimal } from "./projection-result";

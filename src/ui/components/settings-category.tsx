@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SETTINGS_CATEGORIES, isSettingsCategory } from "../../config/ui/settings-categories";
-import type { SettingsCategory } from "../../config/ui/settings-categories";
+import { SETTINGS_CATEGORIES, isSettingsCategory } from "../../config/ui/navigation/settings-categories";
+import type { SettingsCategory } from "../../config/ui/navigation/settings-categories";
 import type { Message } from "../../config/shared/messages/types";
 
 type Props = {

@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { HIGH_CONTRAST_PROJECTION, THEME_VISUAL_KEYS, THEME_VISUALS } from "../../config/settings/theme-visuals";
-import type { ThemeVisuals } from "../../config/settings/theme-visuals";
-import { EMPTY_THEME_COLORS, isThemeColor, RGB_FORMAT, THEME_COLOR_ROLES, themeColorProperty } from "../../config/settings/theme-colors";
-import type { ThemeColorRole, ThemeColors } from "../../config/settings/theme-colors";
-import type { Theme } from "../../config/settings/appearance";
+import { HIGH_CONTRAST_PROJECTION, THEME_VISUAL_KEYS, THEME_VISUALS } from "../../config/settings/theme/theme-visuals";
+import type { ThemeVisuals } from "../../config/settings/theme/theme-visuals";
+import { EMPTY_THEME_COLORS, isThemeColor, RGB_FORMAT, THEME_COLOR_ROLES, themeColorProperty } from "../../config/settings/theme/theme-colors";
+import type { ThemeColorRole, ThemeColors } from "../../config/settings/theme/theme-colors";
+import type { Theme } from "../../config/settings/appearance/appearance";
 
 function defaultHex(value: unknown): string | undefined {
   if (isThemeColor(value)) return value.toLowerCase();

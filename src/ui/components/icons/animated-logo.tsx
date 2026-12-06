@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 import { useState } from "react";
-import { ICON_CROP } from "../../../config/settings/application-icon";
-import { cropGeometry } from "../../../config/settings/icon-crop";
+import { ICON_CROP } from "../../../config/settings/image/application-icon";
+import { cropGeometry } from "../../../config/settings/image/icon-crop";
 import type { RegisteredGif } from "../../client/icons/preview";
 
 export function AnimatedLogo({ animation, fallback }: {

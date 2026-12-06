@@ -8,18 +8,18 @@ import type { ButtonHTMLAttributes } from "react";
 import { ContextualHelp } from "./contextual-help";
 import { PresentationContext } from "../client/presentation-context";
 import type { RegisteredGif } from "../client/icons/preview";
-import { FAVORITE_DESTINATIONS, visiblePages } from "../../config/settings/sidebar";
-import type { SidebarValues } from "../../config/settings/sidebar";
-import { PAGES, LOG_PAGE, NAVIGATION_SELECTION } from "../../config/ui/navigation";
-import { SIDEBAR_PROJECTION } from "../../config/ui/sidebar";
-import type { NavigationIntent, Page } from "../../config/ui/navigation";
+import { FAVORITE_DESTINATIONS, visiblePages } from "../../config/settings/interface/sidebar";
+import type { SidebarValues } from "../../config/settings/interface/sidebar";
+import { PAGES, LOG_PAGE, NAVIGATION_SELECTION } from "../../config/ui/navigation/navigation";
+import { SIDEBAR_PROJECTION } from "../../config/ui/navigation/sidebar";
+import type { NavigationIntent, Page } from "../../config/ui/navigation/navigation";
 import { iconUrl } from "../../config/ui/assets";
 import { BADGE_LIMIT } from "../../config/ui/logs";
 import type { Message } from "../../config/shared/messages/types";
 import { AnimatedLogo } from "./icons/animated-logo";
 import { GlobalSearch } from "./search";
 import { SettingsOverflow } from "./settings-overflow";
-import type { SettingsCategory } from "../../config/ui/settings-categories";
+import type { SettingsCategory } from "../../config/ui/navigation/settings-categories";
 
 type Props = {
   product: string;

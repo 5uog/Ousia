@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DISPLAY_MODES } from "../../config/settings/window-geometry";
-import type { DisplayPreference } from "../../config/settings/window-geometry";
+import { DISPLAY_MODES } from "../../config/settings/desktop/window-geometry";
+import type { DisplayPreference } from "../../config/settings/desktop/window-geometry";
 import { DesktopSelect } from "./desktop-setting";
 import type { DesktopChoice, DesktopControlProps } from "./desktop-setting";
 import type { SettingsProps } from "../client/settings-types";

@@ -4,11 +4,11 @@
  */
 
 import { drawIconCrop } from "./icons/crop";
-import type { Crop } from "../../config/settings/application-icon";
-import type { ImageDimensions } from "../../config/settings/icon-crop";
-import { GIF_MIME } from "../../config/settings/application-icon";
-import { GIF_FRAME_TIMING, splashFrameDelay, splashGifPasses } from "../../config/settings/splash";
-import type { SplashGifRepetition } from "../../config/settings/splash";
+import type { Crop } from "../../config/settings/image/application-icon";
+import type { ImageDimensions } from "../../config/settings/image/icon-crop";
+import { GIF_MIME } from "../../config/settings/image/application-icon";
+import { GIF_FRAME_TIMING, splashFrameDelay, splashGifPasses } from "../../config/settings/splash/splash";
+import type { SplashGifRepetition } from "../../config/settings/splash/splash";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import { decodeTimedGifFrame, openGif } from "./icons/gif";
 import type { SplashApi } from "../../config/ipc/contract";

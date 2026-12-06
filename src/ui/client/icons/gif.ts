@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_MIME } from "../../../config/settings/application-icon";
-import { inspectGif } from "../../../config/settings/gif";
-import type { GifMetadata } from "../../../config/settings/application-icon";
+import { GIF_MIME } from "../../../config/settings/image/application-icon";
+import { inspectGif } from "../../../config/settings/image/gif";
+import type { GifMetadata } from "../../../config/settings/image/application-icon";
 
 export type GifSource = Readonly<{
   file: File;

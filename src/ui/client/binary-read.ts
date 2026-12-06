@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_TRANSFER_CHUNK_BYTES } from "../../config/settings/application-icon";
+import { GIF_TRANSFER_CHUNK_BYTES } from "../../config/settings/image/application-icon";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 
 export async function readBinaryChunks(byteLength: number, read: (offset: number) => Promise<ArrayBuffer | null>, active: () => boolean = () => true): Promise<ArrayBuffer[] | null> {

@@ -4,25 +4,25 @@
  */
 
 import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "./channels";
-import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/application-icon";
+import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/image/application-icon";
 import type { BuildInfo } from "../app/build-info";
-import type { AppearanceChange } from "../settings/appearance-definition";
-import type { DisplayOption } from "../settings/window-geometry";
-import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/desktop";
-import type { Appearance, Theme } from "../settings/appearance";
-import type { ThemeTransferCommand } from "../settings/theme-transfer";
-import type { ThemePresetCommand } from "../settings/theme-presets";
-import type { SplashImageChange, SplashImageField, SplashGifRepetition } from "../settings/splash";
-import type { ThemeBackgroundChange, ThemeBackgroundAsset, ThemeBackgroundRead } from "../settings/theme-background";
-import type { FontDiscoveryError, InterfaceObservation } from "../settings/interface";
-import type { AppearanceProjection } from "../settings/theme";
+import type { AppearanceChange } from "../settings/appearance/appearance-definition";
+import type { DisplayOption } from "../settings/desktop/window-geometry";
+import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/desktop/desktop";
+import type { Appearance, Theme } from "../settings/appearance/appearance";
+import type { ThemeTransferCommand } from "../settings/theme/theme-transfer";
+import type { ThemePresetCommand } from "../settings/theme/theme-presets";
+import type { SplashImageChange, SplashImageField, SplashGifRepetition } from "../settings/splash/splash";
+import type { ThemeBackgroundChange, ThemeBackgroundAsset, ThemeBackgroundRead } from "../settings/theme/theme-background";
+import type { FontDiscoveryError, InterfaceObservation } from "../settings/interface/interface";
+import type { AppearanceProjection } from "../settings/theme/theme";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
 import type { JobRecord, JobArtifact } from "../jobs/contract";
-import type { NavigationState } from "../ui/navigation-pages";
-import type { SettingsCategory } from "../ui/settings-categories";
-import type { NavigationIntent, Page } from "../ui/navigation";
-import type { RendererOperation } from "./renderer-operation";
+import type { NavigationState } from "../ui/navigation/navigation-pages";
+import type { SettingsCategory } from "../ui/navigation/settings-categories";
+import type { NavigationIntent, Page } from "../ui/navigation/navigation";
+import type { RendererOperation } from "./operations/renderer-operation";
 import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{

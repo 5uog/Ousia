@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { UI_TARGETS } from "../../../config/ui/navigation";
+import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { ContextualHelp } from "../../components/contextual-help";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";

@@ -5,7 +5,7 @@
 
 import { TooltipTarget } from "../components/contextual-help";
 import { useLayoutEffect, useRef } from "react";
-import { UI_TARGETS } from "../../config/ui/navigation";
+import { UI_TARGETS } from "../../config/ui/navigation/navigation";
 import { LEVELS } from "../../config/event-stream/logging";
 import { LOG_LEVEL_CLASS, SCROLL_TAIL_TOLERANCE } from "../../config/ui/logs";
 import type { Snapshot } from "../../config/ipc/contract";

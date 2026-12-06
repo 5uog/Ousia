@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, defaultDesktopSettings, isDesktopSettingChange } from "../../config/settings/desktop";
-import type { DesktopSettingId, DesktopSettingChange, DesktopSettingState, DesktopSettingsSnapshot, DesktopValue, DesktopValues } from "../../config/settings/desktop";
+import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, defaultDesktopSettings, isDesktopSettingChange } from "../../config/settings/desktop/desktop";
+import type { DesktopSettingId, DesktopSettingChange, DesktopSettingState, DesktopSettingsSnapshot, DesktopValue, DesktopValues } from "../../config/settings/desktop/desktop";
 import type { SettingDefinition, StoredSetting } from "../../config/settings/definition";
 import type { Storage } from "../../storage/entry";
 import { ApplicationFailure, failureDetailOf } from "../../config/shared/messages/failure";
-import { desktopLogSubject, desktopLogValue } from "../../config/settings/desktop-label";
-import { isWindowSize } from "../../config/settings/window-geometry";
+import { desktopLogSubject, desktopLogValue } from "../../config/settings/desktop/desktop-label";
+import { isWindowSize } from "../../config/settings/desktop/window-geometry";
 import type { ErrorId, LogId, Message } from "../../config/shared/messages/types";
 
 function sameDesktopValue(left: DesktopValue | null, right: DesktopValue | null) {

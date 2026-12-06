@@ -4,7 +4,7 @@
  */
 
 import { app } from "electron";
-import { DESKTOP_PLATFORMS, LINUX_DISPLAY } from "../../../config/app/platform";
+import { DESKTOP_PLATFORMS, LINUX_DISPLAY } from "../../../config/app/desktop/platform";
 
 export function canPositionWindow() {
   if (process.platform !== DESKTOP_PLATFORMS.linux) return true;

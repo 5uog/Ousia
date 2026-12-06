@@ -4,7 +4,7 @@
  */
 
 import { BRIDGE_KEY } from "../../config/ipc/channels";
-import type { RendererOperation } from "../../config/ipc/renderer-operation";
+import type { RendererOperation } from "../../config/ipc/operations/renderer-operation";
 import type { DesktopApi, IconClientFailure } from "../../config/ipc/contract";
 
 declare global {

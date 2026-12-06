@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
-import { ICON_CHOICES, ICON_CROP } from "../../../config/settings/application-icon";
-import type { ApplicationIconState, IconCommand } from "../../../config/settings/application-icon";
+import { ICON_CHOICES, ICON_CROP } from "../../../config/settings/image/application-icon";
+import type { ApplicationIconState, IconCommand } from "../../../config/settings/image/application-icon";
 import { LOGO_URL } from "../../../config/ui/assets";
-import { UI_TARGETS } from "../../../config/ui/navigation";
+import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import type { Message } from "../../../config/shared/messages/types";
 import type { IconAsset } from "../../client/icons/preview";
 import { SettingsSection } from "../settings-section";

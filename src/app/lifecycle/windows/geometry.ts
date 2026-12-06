@@ -5,13 +5,13 @@
 
 import { screen } from "electron";
 import type { BrowserWindow } from "electron";
-import { COMPOSITOR_SETTLE } from "../../../config/app/window";
+import { COMPOSITOR_SETTLE } from "../../../config/app/desktop/window";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import { delay } from "./animation";
 import { applyStartupWindowState, windowState } from "./startup-state";
 import { canPositionWindow } from "./platform";
-import { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } from "../../../config/settings/window-geometry";
-import type { DisplayOption, WindowSize } from "../../../config/settings/window-geometry";
+import { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } from "../../../config/settings/desktop/window-geometry";
+import type { DisplayOption, WindowSize } from "../../../config/settings/desktop/window-geometry";
 import { SETTING_KEYS } from "../../../config/storage/paths";
 import type { Storage } from "../../../storage/entry";
 import type { DesktopSettings } from "../../startup/desktop-settings";
