@@ -64,11 +64,11 @@ export function visiblePages(values: SidebarValues): readonly Page[] {
 
 export type FavoriteId = Page | `settings:${SettingsCategory}`;
 export const FAVORITE_DESTINATIONS = [...PAGES.map(({ id, label, icon }) => ({ id, label, icon, intent: id })), ...SETTINGS_CATEGORIES.map(({ id, label }) => ({
-    id: `settings:${id}` as const,
-    label,
-    icon: "settings" as const,
-    intent: { page: "settings" as const, category: id }
-  }))];
+  id: `settings:${id}` as const,
+  label,
+  icon: "settings" as const,
+  intent: { page: "settings" as const, category: id }
+}))];
 export const EMPTY_FAVORITES: readonly FavoriteId[] = Object.freeze([]);
 
 export function isFavoriteId(value: unknown): value is FavoriteId {
