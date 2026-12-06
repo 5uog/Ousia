@@ -4,5 +4,10 @@
   "objects": "objects",
   "staging": ".staging",
   "relocationPrefix": "Ousia-files-",
-  "hashBufferBytes": 1048576
+  "hashBufferBytes": 1048576,
+  "backups": "backups",
+  "backupPrefix": "Ousia-backup-",
+  "restorePrefix": "Ousia-restore-",
+  "backupManifest": "backup.json",
+  "backupPendingPrefix": ".pending-"
 }

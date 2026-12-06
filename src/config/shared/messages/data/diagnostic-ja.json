@@ -320,5 +320,6 @@
   "log.updates.download.revealed": "取得した更新ファイルの保存場所を開きました。",
   "error.updates.notes": "実行版のリリースノートの照合又は読込みに失敗しました。",
   "log.updates.automaticNotes.enabled": "リリースノートの自動表示を有効にしました。",
-  "log.updates.automaticNotes.disabled": "リリースノートの自動表示を無効にしました。"
+  "log.updates.automaticNotes.disabled": "リリースノートの自動表示を無効にしました。",
+  "error.storage.backup": "データのバックアップまたは復元に失敗しました。"
 }

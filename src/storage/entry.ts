@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createBackup } from "./backup/snapshot";
 import { join } from "node:path";
 import { SETTING_KEYS, STORAGE_PATHS } from "../config/storage/paths";
 import queries from "../config/storage/data/queries.json";
@@ -59,6 +60,11 @@ export function openStorage(directory: string, options: {
       jobs,
       icons: createIconSettings(settings, files),
       fileRoot: () => root,
+      backup() {
+        if (closed || !recovered || settings.read(SETTING_KEYS.resetPending) === true) throw new ApplicationFailure({ id: "error.storage.backup" });
+
+        return createBackup(database, files, root, join(directory, STORAGE_PATHS.backups));
+      },
       relocate(selectedParent: string) {
         if (jobs.active().length) throw new ApplicationFailure({ id: "error.job.relocation" });
         return relocateFiles(files, root, selectedParent, (destination) => {
@@ -93,5 +99,6 @@ export function openStorage(directory: string, options: {
 
 export type Storage = ReturnType<typeof openStorage>;
 
-export { checkCapacity, hashFile } from "./files/filesystem";
+export { checkCapacity, hashFile, flushPath, flushDirectory } from "./files/filesystem";
+export { restoreBackup } from "./backup/restore";
 export type { Settings } from "./settings/values";

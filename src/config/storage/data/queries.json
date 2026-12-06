@@ -43,5 +43,7 @@
   "pendingFileDeletions": "SELECT file_id FROM pending_file_delete ORDER BY file_id",
   "deleteFileDeletion": "DELETE FROM pending_file_delete WHERE file_id = ?",
   "deleteCatalogFile": "DELETE FROM file_catalog WHERE id = ?",
-  "catalogFile": "SELECT id FROM file_catalog WHERE id = ?"
+  "catalogFile": "SELECT id FROM file_catalog WHERE id = ?",
+  "snapshotDatabase": "VACUUM INTO ?",
+  "integrityCheck": "PRAGMA integrity_check"
 }
