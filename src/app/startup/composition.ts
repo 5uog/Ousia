@@ -202,6 +202,15 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
       return updates.revealDownload();
     },
+    showReleaseNotes() {
+      if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+
+      updates.showNotes();
+      return snapshot();
+    },
+    acknowledgeReleaseNotes(version: string) {
+      return updates?.acknowledgeNotes(version) ?? false;
+    },
     jobsChanged() {
       jobRevision += 1;
       return publish();

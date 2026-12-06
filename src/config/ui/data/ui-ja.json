@@ -496,5 +496,10 @@
   "ui.updates.download.help": "公開サイズとSHA-256を照合して取得します。この操作では発行者署名の検証は行いません。",
   "ui.updates.download.noDigest": "この配布物には公開SHA-256がありません。リリースページから手動で対応してください。",
   "ui.updates.download.progress": "ダウンロード進捗",
-  "ui.updates.download.reveal": "取得したファイルを表示"
+  "ui.updates.download.reveal": "取得したファイルを表示",
+  "ui.updates.automaticNotes": "リリースノートの自動表示",
+  "ui.updates.automaticNotes.help": "記録済みの実行版より新しい版で起動した際に、同梱されたリリースノートを表示します。",
+  "ui.updates.notes.current": "実行版のリリースノート",
+  "ui.updates.notes.show": "リリースノートを表示",
+  "ui.updates.notes.close": "閉じる"
 }

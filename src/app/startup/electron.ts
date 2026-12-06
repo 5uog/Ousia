@@ -4,7 +4,7 @@
  */
 
 import { app, dialog, nativeTheme, powerMonitor, session, shell } from "electron";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
 import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
@@ -24,6 +24,8 @@ import { nativeMotionScale } from "../lifecycle/windows/presentation/system-moti
 import { NAVIGATION_STATE_STORAGE } from "../../config/settings/desktop/navigation-state";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { createDesktopSettings } from "./settings/desktop-settings";
+import { releaseNotesPath } from "../../config/settings/updates/release";
+import { createReleaseNotes } from "./updates/notes";
 import { createUpdateService } from "./updates/service";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
@@ -143,6 +145,7 @@ async function bootstrap() {
       platform: process.platform,
       arch: process.arch,
       supported: app.isPackaged,
+      notes: createReleaseNotes(storage.settings, app.getVersion(), () => readFileSync(join(app.getAppPath(), releaseNotesPath(app.getVersion())), "utf8")),
       settings: storage.settings,
       request: fetch,
       openRelease: (url) => shell.openExternal(url),

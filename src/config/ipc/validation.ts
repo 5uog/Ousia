@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isReleaseVersion } from "../settings/updates/release";
 import { isUpdatePreferenceChange } from "../settings/updates/preferences";
 import { isConfirmationResponse, isRendererConfirmationAction } from "../app/desktop/dialog";
 import { isSplashImageField } from "../settings/splash/splash";
@@ -47,6 +48,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
 
   switch (operation) {
+    case "updateAcknowledgeNotes": return isReleaseVersion(value.input);
     case "updateDownload": return typeof value.input === "string";
     case "updatePreferences": return isUpdatePreferenceChange(value.input);
     case "confirmationAction": return isRendererConfirmationAction(value.input);

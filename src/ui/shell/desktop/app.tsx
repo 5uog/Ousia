@@ -46,6 +46,7 @@ import { desktop, reportClientFailure, reportRendererOperation } from "../../cli
 import { useLogView } from "../../client/state/log-state";
 import { SettingsCategorySelect } from "../../components/navigation/settings-category";
 import { Sidebar } from "../../components/navigation/navigation";
+import { ReleaseNotesDialog } from "../../components/overlays/release-notes";
 import { ConfirmationDialog } from "../../components/overlays/confirmation";
 import { confirmAction } from "../../client/state/confirmation";
 import type { ConfirmationRequest } from "../../../config/app/desktop/dialog";
@@ -489,6 +490,10 @@ export function App() {
     {debugGrid && (<LayoutGridOverlay applied={() => {
       appliedDebugGrid.current = true;
     }} failed={() => setDebugGrid(false)} />)}
+    {!confirmation && snapshot.updates.notes && <ReleaseNotesDialog key={snapshot.updates.notes.version} notes={snapshot.updates.notes} text={text} acknowledge={() => {
+      const version = snapshot.updates.notes?.version;
+      if (version) void desktop.acknowledgeReleaseNotes(version).catch(reportClientFailure);
+    }} />}
     {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted) => {
       if (confirmationRef.current !== confirmation.id) return;
 

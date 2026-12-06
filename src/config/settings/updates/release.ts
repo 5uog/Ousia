@@ -56,6 +56,10 @@ export function isReleaseVersion(value: unknown): value is string {
   return typeof value === "string" && parseVersion(value) !== null;
 }
 
+export function releaseNotesPath(version: string): string {
+  return `${RELEASE_SOURCE.notesDirectory}/${RELEASE_TAG_PREFIX}${version}.md`;
+}
+
 export function releaseTagUrl(version: string): string {
   return `${RELEASE_WEB}/tag/${RELEASE_TAG_PREFIX}${version}`;
 }

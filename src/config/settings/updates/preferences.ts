@@ -17,12 +17,12 @@ const WEEK_DAYS = 7;
 export const UPDATE_INTERVAL_MS = { startup: null, daily: DAY_MS, weekly: WEEK_DAYS * DAY_MS } as const satisfies Record<UpdateInterval, number | null>;
 export const UPDATE_BACKOFF_MS = HOUR_MS;
 export const UPDATE_INTERVAL_LABELS = { startup: "ui.updates.interval.startup", daily: "ui.updates.interval.daily", weekly: "ui.updates.interval.weekly" } as const;
-export type UpdatePreferences = Readonly<{ automaticCheck: boolean; interval: UpdateInterval; channel: UpdateChannel; deferredVersion: string | null; automaticDownload: boolean }>;
+export type UpdatePreferences = Readonly<{ automaticCheck: boolean; interval: UpdateInterval; channel: UpdateChannel; deferredVersion: string | null; automaticDownload: boolean; automaticNotes: boolean }>;
 export type UpdatePreferenceChange = Readonly<{ expectedRevision: number; value: UpdatePreferences }>;
-export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: "rc", deferredVersion: null, automaticDownload: false });
+export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: "rc", deferredVersion: null, automaticDownload: false, automaticNotes: true });
 
 export function isUpdatePreferences(value: unknown): value is UpdatePreferences {
-  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload"]) && typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel) && (value.deferredVersion === null || isReleaseVersion(value.deferredVersion)) && typeof value.automaticDownload === "boolean";
+  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes"]) && typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel) && (value.deferredVersion === null || isReleaseVersion(value.deferredVersion)) && typeof value.automaticDownload === "boolean" && typeof value.automaticNotes === "boolean";
 }
 
 export function isUpdatePreferenceChange(value: unknown): value is UpdatePreferenceChange {
@@ -43,6 +43,6 @@ export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.f
   migrate: () => ({ ok: false as const })
 });
 
-export const UPDATE_LABELS = { automaticCheck: "ui.updates.automaticCheck", interval: "ui.updates.interval", channel: "ui.updates.channel", deferredVersion: "ui.updates.defer", automaticDownload: "ui.updates.automaticDownload" } as const;
+export const UPDATE_LABELS = { automaticCheck: "ui.updates.automaticCheck", interval: "ui.updates.interval", channel: "ui.updates.channel", deferredVersion: "ui.updates.defer", automaticDownload: "ui.updates.automaticDownload", automaticNotes: "ui.updates.automaticNotes" } as const;
 export const UPDATE_CHANNEL_LABELS = { stable: "ui.updates.channel.stable", rc: "ui.updates.channel.rc" } as const;
 export const updateTarget = (key: keyof UpdatePreferences) => `update-${key}`;

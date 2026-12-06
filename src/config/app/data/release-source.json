@@ -8,5 +8,6 @@
   "timeoutMs": 30000,
   "assetOrigins": ["https://release-assets.githubusercontent.com", "https://objects.githubusercontent.com"],
   "redirectLimit": 5,
-  "partialSuffix": ".partial"
+  "partialSuffix": ".partial",
+  "notesDirectory": "docs/releases"
 }

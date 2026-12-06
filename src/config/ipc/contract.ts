@@ -67,6 +67,8 @@ export type Input = {
   updateDownload: string;
   updateCancelDownload: null;
   updateRevealDownload: null;
+  updateShowNotes: null;
+  updateAcknowledgeNotes: string;
   updateCheck: null;
   updateOpenRelease: null;
   confirmationAction: RendererConfirmationAction;
@@ -119,6 +121,8 @@ export type Output = {
   updateDownload: Snapshot;
   updateCancelDownload: boolean;
   updateRevealDownload: boolean;
+  updateShowNotes: Snapshot;
+  updateAcknowledgeNotes: boolean;
   updateCheck: Snapshot;
   updateOpenRelease: boolean;
   confirmationAction: boolean;
@@ -184,6 +188,8 @@ export interface DesktopApi {
   downloadUpdate(name: string): Promise<Result<Snapshot>>;
   cancelUpdateDownload(): Promise<Result<boolean>>;
   revealUpdateDownload(): Promise<Result<boolean>>;
+  showReleaseNotes(): Promise<Result<Snapshot>>;
+  acknowledgeReleaseNotes(version: string): Promise<Result<boolean>>;
   checkUpdates(): Promise<Result<Snapshot>>;
   openUpdateRelease(): Promise<Result<boolean>>;
   confirmAction(action: RendererConfirmationAction): Promise<Result<boolean>>;

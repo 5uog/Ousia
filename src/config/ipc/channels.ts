@@ -12,6 +12,8 @@ export const IPC = Object.freeze({
   updateDownload: channel("updates:download"),
   updateCancelDownload: channel("updates:cancel-download"),
   updateRevealDownload: channel("updates:reveal-download"),
+  updateShowNotes: channel("updates:show-notes"),
+  updateAcknowledgeNotes: channel("updates:acknowledge-notes"),
   updateCheck: channel("updates:check"),
   updateOpenRelease: channel("updates:open-release"),
   ready: channel("ready"),

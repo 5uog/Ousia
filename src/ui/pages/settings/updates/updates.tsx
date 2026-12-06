@@ -84,5 +84,20 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
         <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.revealUpdateDownload().catch(reportClientFailure)}>{text({ id: "ui.updates.download.reveal" })}</button>
       </div>}
     </div>
+  </SettingsSection>
+  <SettingsSection category="updates" section="release" text={text}>
+    <div className="settings-paired-fields">
+      <div className="field">
+        <span className="contextual-help-anchor"><span id={`${updateTarget("automaticNotes")}-label`}>{text({ id: UPDATE_LABELS.automaticNotes })}</span><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: "ui.updates.automaticNotes.help" }} /></span>
+        <button id={updateTarget("automaticNotes")} className="setting-switch" type="button" role="switch" aria-checked={preferences.value.automaticNotes} aria-labelledby={`${updateTarget("automaticNotes")}-label`} disabled={busy} onClick={() => change({ ...preferences.value, automaticNotes: !preferences.value.automaticNotes })}>
+          <span className="setting-switch-track" aria-hidden="true" />
+          <span>{text({ id: preferences.value.automaticNotes ? "ui.enabled" : "ui.disabled" })}</span>
+        </button>
+      </div>
+      <div className="field">
+        <span>{text({ id: "ui.updates.notes.current" })}</span>
+        <button className="quiet-button" type="button" disabled={busy || !updates.supported} onClick={() => void desktop.showReleaseNotes().catch(reportClientFailure)}>{text({ id: "ui.updates.notes.show" })}</button>
+      </div>
+    </div>
   </SettingsSection></>);
 }

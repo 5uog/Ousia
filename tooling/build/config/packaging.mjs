@@ -23,6 +23,9 @@ const macSigning = !process.env.CSC_LINK && !process.env.CSC_NAME ? {
   notarize: false
 } : {};
 
+const releaseSource = readJson("src/config/app/data/release-source.json");
+const releaseVersion = readJson(MANIFEST_PATH).version;
+
 export const BUILD_CONFIG = Object.freeze({
   appId: readJson(BUILD_PATHS.identity).appId,
   productName: PRODUCT_NAME,
@@ -30,7 +33,7 @@ export const BUILD_CONFIG = Object.freeze({
   asar: true,
   toolsets: { nsis: "2.0.4" },
   fileOptions: {
-    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH],
+    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, `${releaseSource.notesDirectory}/v${releaseVersion}.md`],
     extraResources: [
       {
         from: BUILD_PATHS.workerOutput,

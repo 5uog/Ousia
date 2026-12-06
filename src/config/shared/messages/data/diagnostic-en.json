@@ -317,5 +317,8 @@
   "log.updates.automaticDownload.disabled": "Disabled automatic update downloads.",
   "log.updates.download.verified": "Downloaded the update file and verified its size and digest.",
   "log.updates.download.cancelled": "Cancelled the update download.",
-  "log.updates.download.revealed": "Opened the location of the downloaded update file."
+  "log.updates.download.revealed": "Opened the location of the downloaded update file.",
+  "error.updates.notes": "The installed release notes could not be verified or read.",
+  "log.updates.automaticNotes.enabled": "Enabled automatic release-note presentation.",
+  "log.updates.automaticNotes.disabled": "Disabled automatic release-note presentation."
 }

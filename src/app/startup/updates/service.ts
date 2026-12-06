@@ -14,6 +14,7 @@ import type { UpdatePreferenceChange } from "../../../config/settings/updates/pr
 import type { Settings } from "../../../storage/settings/values";
 import type { ReleaseAsset } from "../../../config/settings/updates/release";
 import { downloadAsset, verifyDownloadedAsset } from "./download";
+import type { ReleaseNotes } from "./notes";
 import { listReleases, ReleaseRequestFailure } from "./github";
 
 type Dependencies = {
@@ -21,6 +22,7 @@ type Dependencies = {
   platform: string;
   arch: string;
   supported: boolean;
+  notes: ReleaseNotes;
   settings: Pick<Settings, "readVersioned" | "writeVersioned">;
   request: typeof fetch;
   openRelease: (url: string) => Promise<void>;
@@ -117,7 +119,16 @@ export function createUpdateService(dependencies: Dependencies) {
   }
 
   function start() {
+    if (started || stopped) return;
+
     started = true;
+    if (state.supported) {
+      try {
+        change({ notes: dependencies.notes.startup(state.preferences.value.automaticNotes) });
+      } catch (error) {
+        dependencies.log({ id: "error.updates.notes" }, "error", diagnosticOf(error));
+      }
+    }
     schedule();
   }
 
@@ -125,7 +136,7 @@ export function createUpdateService(dependencies: Dependencies) {
     if (stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (expectedRevision !== state.preferences.revision) throw new ApplicationFailure({ id: "error.settings.conflict" });
     const previous = state.preferences.value;
-    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval && value.channel === previous.channel && value.deferredVersion === previous.deferredVersion && value.automaticDownload === previous.automaticDownload) return;
+    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval && value.channel === previous.channel && value.deferredVersion === previous.deferredVersion && value.automaticDownload === previous.automaticDownload && value.automaticNotes === previous.automaticNotes) return;
     if (value.deferredVersion !== previous.deferredVersion && value.deferredVersion !== null && value.deferredVersion !== state.candidate?.version) throw new ApplicationFailure({ id: "error.invalid.request" });
 
     const preferences = dependencies.settings.writeVersioned(UPDATE_PREFERENCES, expectedRevision, value);
@@ -148,6 +159,10 @@ export function createUpdateService(dependencies: Dependencies) {
         automaticAttempt = null;
         autoDownload();
       }
+    }
+    if (value.automaticNotes !== previous.automaticNotes) {
+      dependencies.log({ id: value.automaticNotes ? "log.updates.automaticNotes.enabled" : "log.updates.automaticNotes.disabled" });
+      if (!value.automaticNotes && state.notes) acknowledgeNotes(state.notes.version);
     }
     if (value.automaticCheck && !previous.automaticCheck) attemptedAt = null;
     schedule();
@@ -219,7 +234,21 @@ export function createUpdateService(dependencies: Dependencies) {
     return true;
   }
 
-  return { snapshot: () => state, start, resume: schedule, check, openRelease, setPreferences, download, cancelDownload, revealDownload, dispose() { stopped = true; clearTimeout(timer); lifetime.abort(); } };
+  function showNotes() {
+    if (!state.supported || stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+
+    change({ notes: dependencies.notes.current() });
+  }
+
+  function acknowledgeNotes(version: string) {
+    if (stopped || state.notes?.version !== version) return false;
+
+    dependencies.notes.markSeen();
+    change({ notes: null });
+    return true;
+  }
+
+  return { snapshot: () => state, start, resume: schedule, check, openRelease, setPreferences, download, cancelDownload, revealDownload, showNotes, acknowledgeNotes, dispose() { stopped = true; clearTimeout(timer); lifetime.abort(); } };
 }
 
 export type UpdateService = ReturnType<typeof createUpdateService>;

@@ -17,9 +17,12 @@ export type DownloadState = Readonly<{
 }>;
 export const INITIAL_DOWNLOAD_STATE: DownloadState = Object.freeze({ status: "idle", name: null, received: 0, total: 0 });
 
+export type InstalledReleaseNotes = Readonly<{ version: string; body: string }>;
+
 export type UpdateSnapshot = Readonly<{
   preferences: StoredSetting<UpdatePreferences>;
   supported: boolean;
+  notes: InstalledReleaseNotes | null;
   download: DownloadState;
   status: "idle" | "checking" | "upToDate" | "available" | "failed";
   candidate: ReleaseCandidate | null;
@@ -27,4 +30,4 @@ export type UpdateSnapshot = Readonly<{
   lastSuccess: number | null
 }>;
 
-export const INITIAL_UPDATE_SNAPSHOT: UpdateSnapshot = Object.freeze({ download: INITIAL_DOWNLOAD_STATE, preferences: { version: UPDATE_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_UPDATE_PREFERENCES }, supported: false, status: "idle", candidate: null, lastAttempt: null, lastSuccess: null });
+export const INITIAL_UPDATE_SNAPSHOT: UpdateSnapshot = Object.freeze({ notes: null, download: INITIAL_DOWNLOAD_STATE, preferences: { version: UPDATE_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_UPDATE_PREFERENCES }, supported: false, status: "idle", candidate: null, lastAttempt: null, lastSuccess: null });

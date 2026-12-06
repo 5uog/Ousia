@@ -317,5 +317,8 @@
   "log.updates.automaticDownload.disabled": "更新の自動ダウンロードを無効にしました。",
   "log.updates.download.verified": "更新ファイルを取得し、サイズとハッシュを照合しました。",
   "log.updates.download.cancelled": "更新ファイルの取得を取り消しました。",
-  "log.updates.download.revealed": "取得した更新ファイルの保存場所を開きました。"
+  "log.updates.download.revealed": "取得した更新ファイルの保存場所を開きました。",
+  "error.updates.notes": "実行版のリリースノートの照合又は読込みに失敗しました。",
+  "log.updates.automaticNotes.enabled": "リリースノートの自動表示を有効にしました。",
+  "log.updates.automaticNotes.disabled": "リリースノートの自動表示を無効にしました。"
 }
