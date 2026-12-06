@@ -12,5 +12,16 @@
   "notesDirectory": "docs/releases",
   "versionPattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-rc\\.([1-9]\\d*)(?:\\.([1-9]\\d*))?)?$",
   "tagPrefix": "v",
-  "artifactNameTemplate": "${productName}-${version}-${label}-${arch}.${ext}"
+  "artifactNameTemplate": "${productName}-${version}-${label}-${arch}.${ext}",
+  "signatureSuffix": ".update.json",
+  "signatureMaxBytes": 16384,
+  "signaturePublicKey": "",
+  "signingKeyEnvironment": "OUSIA_UPDATE_SIGNING_KEY_FILE",
+  "updateDirectory": "updates",
+  "appImageEnvironment": "APPIMAGE",
+  "appImageRollbackSuffix": ".previous",
+  "appImageStagingSuffix": ".update",
+  "nsisUninstallerTemplate": "Uninstall ${productName}.exe",
+  "reservationPrefix": "update-",
+  "appImageExtension": ".AppImage"
 }

@@ -17,11 +17,14 @@ const VERSION_PATTERN = new RegExp(source.versionPattern, "u");
 const DIGEST_PREFIX = `${STORAGE_DIGEST.algorithm}:`;
 export const UPDATE_CHANNELS = ["stable", "rc"] as const;
 export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
-export type ReleaseAsset = Readonly<{
+export type ReleaseFile = Readonly<{
   name: string;
   url: string;
   digest: string | null;
   size: number
+}>;
+export type ReleaseAsset = ReleaseFile & Readonly<{
+  signature?: ReleaseFile
 }>;
 export type ReleaseCandidate = Readonly<{
   version: string;
@@ -76,12 +79,16 @@ export function releaseTagUrl(version: string): string {
   return `${RELEASE_WEB}/tag/${RELEASE_TAG_PREFIX}${version}`;
 }
 
+export function releaseAssetUrl(version: string, name: string): string {
+  return `${RELEASE_WEB}/download/${RELEASE_TAG_PREFIX}${version}/${name}`;
+}
+
 export function isDistributionSupported(platform: string, arch: string): boolean {
   const spec = Object.entries(distribution).find(([key]) => key === platform)?.[1];
   return Boolean(spec && Object.hasOwn(spec.rustTargets, arch));
 }
 
-function artifactNames(platform: string, arch: string, version: string): string[] {
+export function artifactNames(platform: string, arch: string, version: string): string[] {
   const spec = Object.entries(distribution).find(([key]) => key === platform)?.[1];
   if (!spec || !Object.hasOwn(spec.rustTargets, arch)) return [];
 
@@ -99,18 +106,26 @@ export function selectRelease(releases: readonly unknown[], current: string, cha
     if (selected && (compareProductVersions(version, selected.version) ?? 0) <= 0) continue;
 
     const names = artifactNames(platform, arch, version);
-    const assets = names.flatMap((name): ReleaseAsset[] => {
-      const matching = (release.assets as unknown[]).filter((asset) => isRecord(asset) && asset.name === name);
-      const asset = matching[0];
-      if (matching.length !== 1 || !isRecord(asset) || asset.state !== "uploaded" || !isNonnegativeInteger(asset.size) || asset.size === 0) return [];
+    const listed: unknown[] = release.assets;
 
-      const url = `${RELEASE_WEB}/download/${RELEASE_TAG_PREFIX}${version}/${name}`;
-      if (asset.browser_download_url !== url) return [];
+    function findAsset(name: string): ReleaseFile | null {
+      const matching = listed.filter((asset) => isRecord(asset) && asset.name === name);
+      const asset = matching[0];
+      if (matching.length !== 1 || !isRecord(asset) || asset.state !== "uploaded" || !isNonnegativeInteger(asset.size) || asset.size === 0) return null;
+
+      const url = releaseAssetUrl(version, name);
+      if (asset.browser_download_url !== url) return null;
 
       const digest = typeof asset.digest === "string" && asset.digest.startsWith(DIGEST_PREFIX) && SHA256_PATTERN.test(asset.digest.slice(DIGEST_PREFIX.length)) ? asset.digest.slice(DIGEST_PREFIX.length) : null;
-      return [
-        { name, url, digest, size: asset.size }
-      ];
+      return { name, url, digest, size: asset.size };
+    }
+
+    const assets = names.flatMap((name): ReleaseAsset[] => {
+      const asset = findAsset(name);
+      if (!asset) return [];
+
+      const signature = findAsset(`${name}${RELEASE_SOURCE.signatureSuffix}`);
+      return [signature?.digest && signature.size <= RELEASE_SOURCE.signatureMaxBytes ? { ...asset, signature } : asset];
     });
     if (assets.length) selected = { version, url: releaseTagUrl(version), assets };
   }

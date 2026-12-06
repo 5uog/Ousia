@@ -124,5 +124,6 @@
   "tooling.export.read_directory": ["Cannot read export directory ", ": ", ""],
   "tooling.export.read_file": ["Cannot read export file ", ": ", ""],
   "tooling.export.write_failed": ["Cannot write export output ", ": ", ""],
-  "tooling.build.unsupported_target": ["Unsupported desktop build target: ", "/", ""]
+  "tooling.build.unsupported_target": ["Unsupported desktop build target: ", "/", ""],
+  "tooling.build.update_signing_key": ["The update signing key does not match the configured public key."]
 }

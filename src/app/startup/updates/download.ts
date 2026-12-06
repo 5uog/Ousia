@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, open, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { RELEASE_SOURCE } from "../../../config/settings/updates/release";
-import type { ReleaseAsset } from "../../../config/settings/updates/release";
+import type { ReleaseFile } from "../../../config/settings/updates/release";
 import { PRODUCT } from "../../../config/app/paths";
 import { STORAGE_DIGEST } from "../../../config/storage/contract";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
@@ -15,7 +15,7 @@ import { checkCapacity, hashFile } from "../../../storage/entry";
 
 const REDIRECT_STATUSES = [301, 302, 303, 307, 308] as const;
 
-async function getAsset(request: typeof fetch, asset: ReleaseAsset, signal: AbortSignal): Promise<Response> {
+async function getAsset(request: typeof fetch, asset: ReleaseFile, signal: AbortSignal): Promise<Response> {
   let url = new URL(asset.url);
   for (let redirects = 0; redirects <= RELEASE_SOURCE.redirectLimit; redirects += 1) {
     if (url.username || url.password || (url.origin !== RELEASE_SOURCE.webOrigin && !RELEASE_SOURCE.assetOrigins.includes(url.origin))) throw new ApplicationFailure({ id: "error.updates.download.redirect" });
@@ -37,7 +37,7 @@ async function getAsset(request: typeof fetch, asset: ReleaseAsset, signal: Abor
   throw new ApplicationFailure({ id: "error.updates.download.redirect" });
 }
 
-export async function downloadAsset(request: typeof fetch, asset: ReleaseAsset, root: string, signal: AbortSignal, progress: (received: number) => void, verifying: () => void): Promise<string> {
+export async function downloadAsset(request: typeof fetch, asset: ReleaseFile, root: string, signal: AbortSignal, progress: (received: number) => void, verifying: () => void): Promise<string> {
   if (!asset.digest) throw new ApplicationFailure({ id: "error.updates.download.digest" });
   signal.throwIfAborted();
   await mkdir(root, { recursive: true });
@@ -105,7 +105,7 @@ export async function downloadAsset(request: typeof fetch, asset: ReleaseAsset, 
   }
 }
 
-export function verifyDownloadedAsset(path: string, asset: ReleaseAsset): void {
+export function verifyDownloadedAsset(path: string, asset: ReleaseFile): void {
   const actual = hashFile(path);
   if (actual.size !== asset.size || actual.sha256 !== asset.digest) throw new ApplicationFailure({ id: "error.updates.download.integrity" });
 }
