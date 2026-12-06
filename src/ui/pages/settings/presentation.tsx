@@ -69,11 +69,15 @@ function TooltipDelayField({ appearance, text, change, busy }: Props) {
 
 export function PresentationSettings(props: Props) {
   return (<SettingsSection category="interface" section="auxiliary" text={props.text}>
-    <div className="settings-paired-fields">
-      <PresentationSwitch {...props} field="statusBar" />
-      <PresentationSwitch {...props} field="tooltips" />
-      <TooltipDelayField key={props.appearance.presentation.tooltipDelay} {...props} />
-      <PresentationSwitch {...props} field="contextHelp" />
+    <div className="settings-paired-fields settings-aligned-fields">
+      <div className="settings-unframed-column settings-unframed-column--two-rows">
+        <PresentationSwitch {...props} field="statusBar" />
+      </div>
+      <div className="settings-framed-column">
+        <PresentationSwitch {...props} field="tooltips" />
+        <TooltipDelayField key={props.appearance.presentation.tooltipDelay} {...props} />
+        <PresentationSwitch {...props} field="contextHelp" />
+      </div>
     </div>
   </SettingsSection>);
 }
