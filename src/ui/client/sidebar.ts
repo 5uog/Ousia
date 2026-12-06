@@ -13,8 +13,8 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
   if (!sidebar || !shell) return { width: false, placement: false, mode: false, autoCollapse: false, order: false, hidden: false, favorites: false };
 
-  const narrow = getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.narrow).trim() === "true";
-  const effective = values.autoCollapse && narrow ? "icons" : values.mode;
+  const engaged = sidebar.dataset.sidebarPointer === "true" || sidebar.matches(':has(:focus-visible), :has(.global-search:focus-within), :has([aria-expanded="true"])');
+  const effective = values.mode === "icons" || (values.autoCollapse && !engaged) ? "icons" : "labels";
   const collapsed = String(effective === "icons");
   if (root.dataset.sidebarCollapsed !== collapsed) root.dataset.sidebarCollapsed = collapsed;
 
@@ -62,6 +62,29 @@ export function observeSidebar(root: HTMLElement, observe: () => void): () => vo
   const observer = new ResizeObserver(schedule);
   if (sidebar) observer.observe(sidebar);
   if (shell) observer.observe(shell);
+  const attributes = new MutationObserver(schedule);
+  if (sidebar) attributes.observe(sidebar, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["aria-expanded"]
+  });
+
+  function enter() {
+    if (sidebar) sidebar.dataset.sidebarPointer = "true";
+    schedule();
+  }
+
+  function leave() {
+    if (sidebar) sidebar.dataset.sidebarPointer = "false";
+    schedule();
+  }
+
+  sidebar?.addEventListener("pointerenter", enter);
+  sidebar?.addEventListener("pointerleave", leave);
+  sidebar?.addEventListener("pointercancel", leave);
+  window.addEventListener("blur", leave);
+  window.addEventListener("focusin", schedule);
+  window.addEventListener("focusout", schedule);
   window.addEventListener("resize", schedule);
   root.addEventListener("transitionend", schedule);
   root.addEventListener("transitioncancel", schedule);
@@ -70,6 +93,13 @@ export function observeSidebar(root: HTMLElement, observe: () => void): () => vo
   return () => {
     if (frame !== undefined) window.cancelAnimationFrame(frame);
     observer.disconnect();
+    attributes.disconnect();
+    sidebar?.removeEventListener("pointerenter", enter);
+    sidebar?.removeEventListener("pointerleave", leave);
+    sidebar?.removeEventListener("pointercancel", leave);
+    window.removeEventListener("blur", leave);
+    window.removeEventListener("focusin", schedule);
+    window.removeEventListener("focusout", schedule);
     window.removeEventListener("resize", schedule);
     root.removeEventListener("transitionend", schedule);
     root.removeEventListener("transitioncancel", schedule);

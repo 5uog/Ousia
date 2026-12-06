@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const SIDEBAR_PROJECTION = Object.freeze({ width: "--sidebar-width", selector: ".sidebar", narrow: "--sidebar-narrow", effectiveWidth: "--sidebar-effective-width", effectiveMode: "--sidebar-effective-mode", shell: ".app-shell", tolerance: 1 });
+export const SIDEBAR_PROJECTION = Object.freeze({ width: "--sidebar-width", selector: ".sidebar", effectiveWidth: "--sidebar-effective-width", effectiveMode: "--sidebar-effective-mode", shell: ".app-shell", tolerance: 1 });
 
 export function sidebarTarget(field: string): string {
   return `sidebar-${field}`;

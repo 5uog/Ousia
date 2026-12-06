@@ -62,7 +62,6 @@
   --nav-dot-size: calc(var(--nav-badge-size) / 3);
   --sidebar-effective-width: var(--sidebar-expanded-width);
   --sidebar-effective-mode: labels;
-  --sidebar-narrow: false;
   --sidebar-nav-columns: var(--sidebar-icon-rail) minmax(0, 1fr);
   --sidebar-compact-icon-column: 1.5rem;
 
@@ -879,7 +878,6 @@ h3 {
 
 @media (max-width: 820px) {
   :root {
-    --sidebar-narrow: true;
     --workspace-inline-padding: var(--sidebar-inline-padding);
   }
 
