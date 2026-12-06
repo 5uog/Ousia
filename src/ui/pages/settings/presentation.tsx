@@ -117,26 +117,26 @@ function PageTransitionField({ appearance, text, change, busy }: Props) {
 
 export function PresentationSettings(props: Props) {
   return (<>
-  <SettingsSection category="interface" section="auxiliary" text={props.text}>
-    <div className="settings-paired-fields settings-aligned-fields">
-      <div className="settings-unframed-column settings-unframed-column--two-rows">
-        <PresentationSwitch {...props} field="statusBar" />
-        <ScrollbarField {...props} />
+    <SettingsSection category="interface" section="auxiliary" text={props.text}>
+      <div className="settings-paired-fields settings-aligned-fields">
+        <div className="settings-unframed-column settings-unframed-column--two-rows">
+          <PresentationSwitch {...props} field="statusBar" />
+          <ScrollbarField {...props} />
+        </div>
+        <div className="settings-framed-column">
+          <PresentationSwitch {...props} field="tooltips" />
+          <TooltipDelayField key={props.appearance.presentation.tooltipDelay} {...props} />
+          <PresentationSwitch {...props} field="contextHelp" />
+        </div>
       </div>
-      <div className="settings-framed-column">
-        <PresentationSwitch {...props} field="tooltips" />
-        <TooltipDelayField key={props.appearance.presentation.tooltipDelay} {...props} />
-        <PresentationSwitch {...props} field="contextHelp" />
+    </SettingsSection>
+    <SettingsSection category="interface" section="animation" text={props.text}>
+      <div className="settings-paired-fields settings-aligned-fields">
+        <PresentationSwitch {...props} field="uiAnimations" />
+        <AnimationSpeedField {...props} />
+        <PageTransitionField {...props} />
+        <DesktopSwitch {...props} setting="windowFade" />
       </div>
-    </div>
-  </SettingsSection>
-  <SettingsSection category="interface" section="animation" text={props.text}>
-    <div className="settings-paired-fields settings-aligned-fields">
-      <PresentationSwitch {...props} field="uiAnimations" />
-      <AnimationSpeedField {...props} />
-      <PageTransitionField {...props} />
-      <DesktopSwitch {...props} setting="windowFade" />
-    </div>
-  </SettingsSection>
+    </SettingsSection>
   </>);
 }
