@@ -4,7 +4,7 @@
  */
 
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, QUALITY_LOG_PATH } from "../../repository/config/paths.mjs";
+import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, QUALITY_LOG_PATH, TEST_ROOT } from "../../repository/config/paths.mjs";
 
 import { RELOCATED_STORAGE_DIRECTORY } from "../../repository/config/exclusions.mjs";
 
@@ -13,19 +13,19 @@ export const SOURCE_PATTERN = /\.(?:[cm]?js|[cm]?ts|tsx)$/u;
 export const SOURCE_LOCATIONS = Object.freeze([
   {
     pattern: /\.[cm]?js$/u,
-    roots: ["tooling", "test"],
+    roots: ["tooling"],
     files: ["eslint.config.mjs"],
     exclusive: false
   },
   {
     pattern: /\.(?:[cm]?ts|tsx)$/u,
-    roots: [BUILD_PATHS.source, "test"],
+    roots: [BUILD_PATHS.source, TEST_ROOT],
     files: ["vite.config.ts"],
     exclusive: false
   },
   {
     pattern: /\.rs$/u,
-    roots: ["engine", "test/native"],
+    roots: ["engine", `${TEST_ROOT}/native`],
     files: [],
     exclusive: true
   },

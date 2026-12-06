@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, lstatSync, existsSync } from "node:fs";
 import { TextDecoder } from "node:util";
 import { containsSecret } from "../../../repository/src/secrets.mjs";
-import { PROJECT_ROOT } from "../../../repository/config/paths.mjs";
+import { PROJECT_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/manifest.mjs";
 import { absolute, requirePath } from "../../../repository/src/paths.mjs";
 import { verified } from "../../../messages/src/report.mjs";
@@ -43,7 +43,7 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
   const language = SOURCE_LOCATIONS.find(({ pattern }) => pattern.test(path));
   if (language) {
     const testName = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs)$/u.test(path);
-    assert.equal(testName, path.startsWith("test/"), path);
+    assert.equal(testName, path.startsWith(`${TEST_ROOT}/`), path);
     assert.ok(language.files.some((file) => file === path) || language.roots.some((root) => path.startsWith(`${root}/`)), messages.errorText("tooling.repository.misplaced", path));
 
     for (const other of SOURCE_LOCATIONS) {

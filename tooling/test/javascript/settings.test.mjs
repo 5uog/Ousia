@@ -13,9 +13,9 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { compileFunction } from "node:vm";
 import ts from "typescript";
-import messages from "../tooling/messages/src/catalog.cjs";
-import { requirePath } from "../tooling/repository/src/paths.mjs";
-import { MANIFEST_PATH } from "../tooling/repository/config/paths.mjs";
+import messages from "../../messages/src/catalog.cjs";
+import { requirePath } from "../../repository/src/paths.mjs";
+import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-settings-"));
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -58,7 +58,7 @@ const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/defini
 const { DEFAULT_ICON, GIF_MIME, ICON_CROP, GIF_STRUCTURE, GIF_TRANSFER_CHUNK_BYTES } = load(join(root, "src/config/settings/image/application-icon.js"));
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
-const { ApplicationFailure, diagnosticOf } = /** @type {typeof import("../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
+const { ApplicationFailure, diagnosticOf } = /** @type {typeof import("../../../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
 const { failureDiagnostic, translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 const { LANGUAGES, SPLASH_DURATION } = load(join(root, "src/config/settings/appearance/appearance.js"));
 const diagnosticCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/shared/messages/data/diagnostic-${language}.json`))]));
@@ -113,7 +113,7 @@ const iconFixture = {
   }
 };
 compileFunction(readFileSync(composition, "utf8"), ["exports", "require"])(exports, (name) => name === "../icons/state" ? iconFixture : compositionRequire(name));
-const { createApplication, createSettingApplication } = /** @type {typeof import("../src/app/startup/composition.js")} */ (exports);
+const { createApplication, createSettingApplication } = /** @type {typeof import("../../../src/app/startup/composition.js")} */ (exports);
 
 const expectedCategories = ["general", "window", "interface", "theme", "application-icon", "splash", "operation", "regional", "notifications", "privacy", "performance", "storage", "backup", "logs", "updates", "debug"];
 const invalidCategory = "unknown-category";
@@ -312,9 +312,9 @@ const fixtureKey = "test-setting";
 const fixtureSchema = 1;
 /** @param {unknown} value @returns {value is boolean} */
 const validate = (value) => typeof value === "boolean";
-/** @param {unknown} value @returns {import("../src/config/settings/definition.js").RestoredValue<boolean>} */
+/** @param {unknown} value @returns {import("../../../src/config/settings/definition.js").RestoredValue<boolean>} */
 const restore = (value) => typeof value === "boolean" ? { ok: true, value } : { ok: false };
-/** @type {import("../src/config/settings/definition.js").SettingDefinition<boolean>} */
+/** @type {import("../../../src/config/settings/definition.js").SettingDefinition<boolean>} */
 const definition = {
   key: fixtureKey,
   defaultValue: false,
@@ -679,7 +679,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       "./platform": platform
     });
     const handlers = new Map();
-    /** @type {() => import("../src/config/ipc/contract.js").SplashPresentation | Promise<import("../src/config/ipc/contract.js").SplashPresentation>} */
+    /** @type {() => import("../../../src/config/ipc/contract.js").SplashPresentation | Promise<import("../../../src/config/ipc/contract.js").SplashPresentation>} */
     let inspectSplash = () => SPLASH_PRESENTATION.static;
     const ipcMain = Object.assign(new EventEmitter(), {
       handle(channel, handler) {
@@ -1372,7 +1372,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   const preferences = createDesktopSettings(createSettings(database));
   const application = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, showTaskbar: true }, undefined, undefined, undefined, preferences);
   const language = DEFAULT_APPEARANCE.language;
-  /** @type {import("../src/config/shared/messages/types.js").Message<"error.desktop.recovery">} */
+  /** @type {import("../../../src/config/shared/messages/types.js").Message<"error.desktop.recovery">} */
   const readFailure = { id: "error.desktop.recovery" };
   preferences.setGuard(() => {
     throw new ApplicationFailure(readFailure);
@@ -1952,7 +1952,7 @@ test(messages.logText("test.settings.title-bar"), async () => {
 });
 
 test(messages.logText("test.settings.title-bar-palette"), () => {
-  const { createWindowTitleBar } = /** @type {typeof import("../src/app/lifecycle/windows/presentation/title-bar.js")} */ (load(join(root, "src/app/lifecycle/windows/presentation/title-bar.js")));
+  const { createWindowTitleBar } = /** @type {typeof import("../../../src/app/lifecycle/windows/presentation/title-bar.js")} */ (load(join(root, "src/app/lifecycle/windows/presentation/title-bar.js")));
   const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
   const { TITLE_BAR_OPTIONS } = load(join(root, "src/config/app/desktop/window.js"));
   let systemDark = false;
@@ -1978,7 +1978,7 @@ test(messages.logText("test.settings.title-bar-palette"), () => {
   /** @type {{ color: string, symbolColor: string }[]} */
   const submitted = [];
   const unsubscribe = application.subscribe((snapshot) => titleBar.synchronize(snapshot, (palette) => submitted.push(palette)));
-  /** @param {Partial<import("../src/config/settings/appearance/appearance.js").Appearance>} change */
+  /** @param {Partial<import("../../../src/config/settings/appearance/appearance.js").Appearance>} change */
   function update(change) {
     const current = application.snapshot();
     return application.setAppearance({
@@ -2269,7 +2269,7 @@ test(messages.logText("test.settings.theme-accent"), () => {
   assert.equal(isThemeColors({ unsupported: "#123abc" }), false);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
-  /** @type {import("../src/config/settings/appearance/appearance.js").Appearance} */
+  /** @type {import("../../../src/config/settings/appearance/appearance.js").Appearance} */
   const value = {
     ...initial.appearance,
     theme: "custom",

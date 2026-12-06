@@ -20,7 +20,7 @@ import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/files.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { commandEntrypoints } from "../../../repository/src/commands.mjs";
-import { MANIFEST_PATH, SOURCE_ROOTS } from "../../../repository/config/paths.mjs";
+import { MANIFEST_PATH, SOURCE_ROOTS, TEST_ROOT } from "../../../repository/config/paths.mjs";
 
 const ts = (await import("typescript")).default;
 const root = absolute(BUILD_PATHS.source);
@@ -78,11 +78,9 @@ function connect(file, specifier) {
 
   const fromPath = relativeToProject(file);
   const toPath = relativeToProject(target);
-  if (fromPath.startsWith("test/")) {
-    assert.ok(/^(?:test|tooling|src)\//u.test(toPath), messages.errorText("tooling.architecture.import", fromPath, toPath));
-  }
-
-  if (fromPath.startsWith("tooling/")) {
+  if (fromPath.startsWith(`${TEST_ROOT}/`)) {
+    assert.ok(/^(?:tooling|src)\//u.test(toPath), messages.errorText("tooling.architecture.import", fromPath, toPath));
+  } else if (fromPath.startsWith("tooling/")) {
     assert.ok(toPath.startsWith("tooling/"), messages.errorText("tooling.architecture.import", fromPath, toPath));
     const [, from, fromLayer] = fromPath.split("/");
     const [, to, toLayer] = toPath.split("/");
@@ -143,7 +141,7 @@ function mark(file) {
 
 for (const entry of commandEntrypoints()) mark(absolute(entry));
 
-for (const file of paths.filter((file) => /^test\/(?:[^/]+\/)*[^/]+\.test\.[cm]js$/u.test(relativeToProject(file)))) mark(file);
+for (const file of paths.filter((file) => relativeToProject(file).startsWith(`${TEST_ROOT}/`) && /\.test\.[cm]js$/u.test(file))) mark(file);
 
 const definitions = new Map(Object.keys(CANONICAL_DEFINITIONS).map((name) => [
   name,

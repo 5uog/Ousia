@@ -13,6 +13,6 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["tooling/**/*.js", "tooling/**/*.mjs", "tooling/**/*.cjs", "test/**/*.mjs", "test/**/*.cjs", "eslint.config.mjs"],
+  "include": ["tooling/**/*.js", "tooling/**/*.mjs", "tooling/**/*.cjs", "eslint.config.mjs"],
   "exclude": ["node_modules", "dist", "build-artifacts", "tooling/exporter/output"]
 }

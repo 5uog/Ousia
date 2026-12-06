@@ -9,12 +9,12 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
-import { MANIFEST_PATH, PROJECT_ROOT } from "../tooling/repository/config/paths.mjs";
-import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../tooling/quality/config/paths.mjs";
-import { STAGES, STAGE_NUMBER_WIDTH } from "../tooling/repository/config/stage.mjs";
-import { GATES } from "../tooling/quality/config/gates.mjs";
-import languageConfig from "../tooling/messages/config/language.cjs";
-import messages from "../tooling/messages/src/catalog.cjs";
+import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
+import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../../quality/config/paths.mjs";
+import { STAGES, STAGE_NUMBER_WIDTH } from "../../repository/config/stage.mjs";
+import { GATES } from "../../quality/config/gates.mjs";
+import languageConfig from "../../messages/config/language.cjs";
+import messages from "../../messages/src/catalog.cjs";
 
 const runner = "tooling/quality/scripts/run.mjs";
 const commandFile = "tooling/repository/config/commands.json";
@@ -25,6 +25,7 @@ const errorMarker = "quality-fixture-stderr";
 
 const failedStep = "lint:js";
 const formatSteps = GATES.format;
+const calculationTest = GATES["test:calculation"][0].target;
 const fixtureSteps = GATES.ci.filter(({ name }) => ["format:line-endings:check", failedStep, "test:calculation", "security:audit"].includes(name));
 
 function fixture(t) {
@@ -141,10 +142,10 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   write(commandFile, JSON.stringify(commands));
   assert.equal(run(["ci"]).result.status, 0);
 
-  rmSync(join(directory, "test/calculation.test.mjs"));
+  rmSync(join(directory, calculationTest));
   const missing = run(["test:calculation"]);
   assert.equal(missing.result.status, 1);
-  assert.ok(readFileSync(join(missing.latest, "test-calculation.log"), "utf8").includes("test/calculation.test.mjs"));
+  assert.ok(readFileSync(join(missing.latest, "test-calculation.log"), "utf8").includes(calculationTest));
 
   write("tooling/repository/config/stage.mjs", `export const STAGES = ${JSON.stringify(STAGES)};\nexport const STAGE_NUMBER_WIDTH = ${STAGE_NUMBER_WIDTH};\nexport const CURRENT_STAGE = ${STAGES.jobs - 1};\n`);
   const deferred = run(["test:calculation"]);

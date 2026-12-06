@@ -4,15 +4,15 @@
  */
 
 import { rmSync } from "node:fs";
-import { distribution } from "../tooling/build/src/distribution.mjs";
+import { distribution } from "../../build/src/distribution.mjs";
 import { join } from "node:path";
-import { BUILD_PATHS, WORKER_LAYOUT } from "../tooling/build/config/paths.mjs";
-import { requirePath } from "../tooling/repository/src/paths.mjs";
-import { temporaryDirectory } from "../tooling/repository/src/temporary.mjs";
-import { run } from "../tooling/repository/src/process.mjs";
+import { BUILD_PATHS, WORKER_LAYOUT } from "../../build/config/paths.mjs";
+import { requirePath } from "../../repository/src/paths.mjs";
+import { temporaryDirectory } from "../../repository/src/temporary.mjs";
+import { run } from "../../repository/src/process.mjs";
 
-import { electronExecutable } from "../tooling/build/src/electron.mjs";
-import { buildCompatibility } from "../tooling/build/src/rust.mjs";
+import { electronExecutable } from "../../build/src/electron.mjs";
+import { buildCompatibility } from "../../build/src/rust.mjs";
 
 const executable = buildCompatibility();
 run(executable, ["math"]);

@@ -41,7 +41,7 @@ jobs:
       - run: npm run ci
 
       - name: Verify distribution selection
-        run: node --test test/distribution.test.mjs
+        run: node --test tooling/test/javascript/distribution.test.mjs
 
       - name: Verify runtime compatibility
         if: runner.os != 'Linux'

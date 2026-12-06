@@ -11,4 +11,4 @@ ousia-market = { path = "../market" }
 
 [[test]]
 name = "domain"
-path = "../../../test/native/domain.test.rs"
+path = "../../../tooling/test/native/domain.test.rs"

@@ -18,7 +18,8 @@ export const QUALITY_LOG_PATH = "quality-gate-logs";
 export const QUALITY_REPORT = Object.freeze({ summary: "summary.json", initializationLog: "runner.log", stepLogExtension: ".log", stdoutSuffix: ".stdout", outputBufferBytes: 64 * 1024, fallbackRunLabel: "quality", indentation: 2 });
 export const EXPORT_OUTPUT_PATH = "tooling/exporter/output";
 
-export const SOURCE_ROOTS = Object.freeze(["tooling", "src", "test", "eslint.config.mjs", "vite.config.ts"]);
+export const TEST_ROOT = "tooling/test";
+export const SOURCE_ROOTS = Object.freeze(["tooling", "src", "eslint.config.mjs", "vite.config.ts"]);
 
 /** @param {string} label */
 export function qualityRunLabel(label = QUALITY_REPORT.fallbackRunLabel) {
