@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { test, after } from "node:test";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { createRequire } from "node:module";
@@ -4032,7 +4032,7 @@ test(messages.logText("test.settings.update-application"), async () => {
 });
 
 test(messages.logText("test.settings.update-appimage"), () => {
-  const directory = mkdtempSync(join(tmpdir(), "ousia-update-appimage-"));
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), "ousia-update-appimage-"));
   try {
     const fixture = signedUpdateFixture("linux");
     const appImage = join(directory, "current.AppImage");
