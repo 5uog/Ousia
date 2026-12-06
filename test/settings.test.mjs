@@ -2895,7 +2895,6 @@ test(messages.logText("test.settings.interface-density"), () => {
   assert.equal(isInterfaceValues({ ...DEFAULT_INTERFACE, density: null }), false);
 });
 
-
 function changeSidebar(application, change) {
   const before = application.snapshot();
   return application.setAppearance({
