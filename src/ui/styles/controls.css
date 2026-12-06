@@ -587,8 +587,7 @@ select:disabled {
 
 .application-icon-crop-hint {
   position: absolute;
-  inset-inline-start: var(--settings-action-gap);
-  inset-inline-end: var(--settings-action-gap);
+  inset-inline: var(--settings-action-gap);
   inset-block-end: var(--settings-action-gap);
   width: fit-content;
   max-width: calc(100% - 2 * var(--settings-action-gap));
