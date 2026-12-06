@@ -3,4 +3,4 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const PRESENTATION_PROJECTION = Object.freeze({ shell: ".app-shell", statusBar: ".workspace-status", scrollRegions: ".nav-list, .workspace:not(:has(> [data-panel=\"logs\"])), .log-view, .global-search-results, .settings-overflow-menu, .contextual-help-tooltip" });
+export const PRESENTATION_PROJECTION = Object.freeze({ motionScale: "--ui-motion-scale", shell: ".app-shell", statusBar: ".workspace-status", scrollRegions: ".nav-list, .workspace:not(:has(> [data-panel=\"logs\"])), .log-view, .global-search-results, .settings-overflow-menu, .contextual-help-tooltip" });

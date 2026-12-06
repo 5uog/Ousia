@@ -20,7 +20,7 @@
   --select-arrow-size: 5px;
   --select-arrow-near: 12px;
   --select-arrow-far: 17px;
-  --switch-transition: 150ms;
+  --switch-transition: calc(150ms * var(--ui-motion-scale));
   --quiet-button-padding: 0.875rem;
 
   --settings-undo-hover-opacity: 0.7;

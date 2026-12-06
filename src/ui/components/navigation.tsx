@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes } from "react";
 import { ContextualHelp } from "./contextual-help";
+import { PresentationContext } from "../client/presentation-context";
 import type { RegisteredGif } from "../client/icons/preview";
 import { FAVORITE_DESTINATIONS, visiblePages } from "../../config/settings/sidebar";
 import type { SidebarValues } from "../../config/settings/sidebar";
@@ -46,6 +47,7 @@ function NavigationButton({ label, compact, children, ...props }: ButtonHTMLAttr
 }
 
 export function Sidebar({ product, preferences, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
+  const { uiAnimations } = useContext(PresentationContext);
   const nav = useRef<HTMLElement>(null);
   const logoRegion = useRef<HTMLDivElement>(null);
   const [projectedCompact, setProjectedCompact] = useState(preferences.mode === "icons" || preferences.autoCollapse);
@@ -76,7 +78,7 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
 
     search.inert = true;
     const transitions = search.getAnimations().filter((animation) => animation instanceof CSSTransition && animation.transitionProperty === "opacity");
-    if (!transitions.length) {
+    if (!uiAnimations || !transitions.length) {
       setRetainSearch(false);
       return;
     }
@@ -89,7 +91,7 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
     return () => {
       current = false;
     };
-  }, [compact]);
+  }, [compact, uiAnimations]);
 
   useLayoutEffect(() => {
     const section = nav.current;

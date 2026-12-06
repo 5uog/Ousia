@@ -83,7 +83,8 @@ function ScrollbarField({ appearance, text, change, busy }: Props) {
 }
 
 export function PresentationSettings(props: Props) {
-  return (<SettingsSection category="interface" section="auxiliary" text={props.text}>
+  return (<>
+  <SettingsSection category="interface" section="auxiliary" text={props.text}>
     <div className="settings-paired-fields settings-aligned-fields">
       <div className="settings-unframed-column settings-unframed-column--two-rows">
         <PresentationSwitch {...props} field="statusBar" />
@@ -95,5 +96,9 @@ export function PresentationSettings(props: Props) {
         <PresentationSwitch {...props} field="contextHelp" />
       </div>
     </div>
-  </SettingsSection>);
+  </SettingsSection>
+  <SettingsSection category="interface" section="animation" text={props.text}>
+    <div className="settings-paired-fields"><PresentationSwitch {...props} field="uiAnimations" /></div>
+  </SettingsSection>
+  </>);
 }

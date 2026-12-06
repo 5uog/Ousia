@@ -10,6 +10,7 @@
 }
 
 :root {
+  --ui-motion-scale: 1;
   --page-heading-size: clamp(1.625rem, 3vw, 2.375rem);
   --section-heading-size: 1rem;
   --heading-weight: 650;
@@ -22,9 +23,9 @@
   --workspace-inline-padding: clamp(24px, 3vw, 48px);
   --topbar-heading-size: clamp(1.4375rem, 2.3vw, 1.9375rem);
 
-  --search-control-duration: 150ms;
+  --search-control-duration: calc(150ms * var(--ui-motion-scale));
   --search-icon-opacity: 0.72;
-  --search-popup-duration: 145ms;
+  --search-popup-duration: calc(145ms * var(--ui-motion-scale));
   --search-list-gap: calc(2px * var(--ui-density-ratio));
   --search-status-padding: 6px 8px;
   --search-status-size: 0.6875rem;
@@ -65,7 +66,7 @@
   --sidebar-nav-columns: var(--sidebar-icon-rail) minmax(0, 1fr);
   --sidebar-compact-icon-column: 1.5rem;
 
-  --nav-selection-duration: 220ms;
+  --nav-selection-duration: calc(220ms * var(--ui-motion-scale));
   --nav-selection-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
   --nav-subtitle-font: 650 0.5625rem/1.2 var(--font-family-monospace);
   --nav-subtitle-tracking: 0.14em;

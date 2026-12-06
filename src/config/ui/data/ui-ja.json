@@ -419,5 +419,7 @@
   "ui.interface.scrollbars": "スクロールバーの表示方式",
   "ui.interface.scrollbars.help": "スクロール領域のスクロールバーを常時表示するか、内容が溢れる場合に表示します。いずれの方式でもスクロール操作は維持されます。",
   "ui.interface.scrollbars.auto": "必要時のみ表示",
-  "ui.interface.scrollbars.always": "常時表示"
+  "ui.interface.scrollbars.always": "常時表示",
+  "ui.interface.uiAnimations": "UIアニメーション",
+  "ui.interface.uiAnimations.help": "任意のUIアニメーションを有効にします。操作の成立及び完了はアニメーションに依存しません。"
 }

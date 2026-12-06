@@ -4,10 +4,12 @@
  */
 
 import { PRESENTATION_PROJECTION } from "../../config/ui/presentation";
-import { isScrollbarMode, isTooltipDelay } from "../../config/settings/presentation";
+import { motionScale, isScrollbarMode, isTooltipDelay } from "../../config/settings/presentation";
 import type { PresentationValues, PresentationObservation } from "../../config/settings/presentation";
 
 export function projectPresentation(root: HTMLElement, values: PresentationValues) {
+  root.dataset.uiAnimations = String(values.uiAnimations);
+  root.style.setProperty(PRESENTATION_PROJECTION.motionScale, String(motionScale(values)));
   root.dataset.scrollbars = values.scrollbars;
 }
 
@@ -19,5 +21,7 @@ export function observePresentation(root: HTMLElement): PresentationObservation 
   const scrollbars = root.dataset.scrollbars;
   const regions = [...root.querySelectorAll<HTMLElement>(PRESENTATION_PROJECTION.scrollRegions)];
   const scrollbarsApplied = isScrollbarMode(scrollbars) && regions.length > 0 && regions.every((region) => getComputedStyle(region).overflowY === (scrollbars === "always" ? "scroll" : "auto"));
-  return { statusBar: Boolean(root.querySelector(PRESENTATION_PROJECTION.statusBar)), tooltips: tooltips === undefined ? null : tooltips === "true", tooltipDelay: isTooltipDelay(delay) ? delay : null, contextHelp: contextHelp === undefined ? null : contextHelp === "true", scrollbars: scrollbarsApplied && isScrollbarMode(scrollbars) ? scrollbars : null };
+  const motion = Number(getComputedStyle(root).getPropertyValue(PRESENTATION_PROJECTION.motionScale));
+  const uiAnimations = root.dataset.uiAnimations;
+  return { uiAnimations: uiAnimations === undefined || motion !== (uiAnimations === "true" ? 1 : 0) ? null : uiAnimations === "true", statusBar: Boolean(root.querySelector(PRESENTATION_PROJECTION.statusBar)), tooltips: tooltips === undefined ? null : tooltips === "true", tooltipDelay: isTooltipDelay(delay) ? delay : null, contextHelp: contextHelp === undefined ? null : contextHelp === "true", scrollbars: scrollbarsApplied && isScrollbarMode(scrollbars) ? scrollbars : null };
 }
