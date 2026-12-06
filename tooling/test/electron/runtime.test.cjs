@@ -64,7 +64,7 @@ async function verify() {
   process.stdout.write(`${JSON.stringify({ electron: process.versions.electron, node: process.versions.node, sqlite: process.versions.sqlite })}\n`);
 }
 
-app.whenReady().then(verify).then(() => app.exit(0), (error) => {
+app.whenReady().then(verify).then(() => app.quit(), (error) => {
   console.error(error);
   app.exit(1);
 });
