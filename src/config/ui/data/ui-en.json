@@ -431,5 +431,9 @@
   "ui.interface.pageTransition.fade": "Fade",
   "ui.interface.pageTransition.slide": "Slide",
   "ui.desktop.windowFade": "Window presentation fade",
-  "ui.desktop.windowFade.help": "Fade the main window on its next presentation where native opacity is supported. When disabled, the main window remains hidden until the splash closes."
+  "ui.desktop.windowFade.help": "Fade the main window on its next presentation where native opacity is supported. When disabled, the main window remains hidden until the splash closes.",
+  "ui.splash.size": "Splash screen size",
+  "ui.splash.width": "Width (DIP)",
+  "ui.splash.height": "Height (DIP)",
+  "ui.splash.size.help": "Enter positive whole-number dimensions. The next splash screen fits within the display work area while preserving its proportions."
 }

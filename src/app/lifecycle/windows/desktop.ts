@@ -286,7 +286,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (appearance.showSplash && !startupSplash && !(initialOpening && backgroundPreference && tray.visible() && !explicit && !revealRequested)) {
         const animation = appearance.playSplashGif && applicationIcon.selection === "custom" ? application.iconPreview()?.animation ?? null : null;
         const { display } = geometry.initialOptions();
-        startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, display.workArea, animation, motionScale(appearance.presentation));
+        startupSplash = await showSplash(icon(), appearance.splashMinimumSeconds, display.workArea, animation, motionScale(appearance.presentation), appearance.splashSize);
       }
       if (quitting) return;
 
@@ -512,6 +512,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (!canReveal()) return;
 
       if (splash && !splash.window.isDestroyed() && splash.window.isVisible()) {
+        const { width, height } = splash.window.getBounds();
+        application.log({ id: "log.splash.size.applied", params: { width, height } });
         application.log({ id: splash.presentation === SPLASH_PRESENTATION.animated ? "log.splash.animated" : "log.splash.static" });
         if (splash.gifRequested && splash.presentation === SPLASH_PRESENTATION.static) {
           application.log({ id: "log.splash.gif.fallback" }, "warning", translate(application.snapshot().appearance.language, { id: "ui.log.detail.splash.fallback" }));

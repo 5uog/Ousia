@@ -9,6 +9,8 @@ import { isThemeBackground, isBackgroundMode } from "./theme-background";
 import { isThemeVisuals, sameThemeVisuals } from "./theme-visuals";
 import { isCustomTheme, sameCustomTheme } from "./custom-theme";
 import { isThemeSchedule, sameThemeSchedule } from "./theme-schedule";
+import { isWindowSize } from "./window-geometry";
+import type { WindowSize } from "./window-geometry";
 import { exactRecord } from "../shared/validation";
 import { THEME_MODES } from "./theme-base";
 import { isPresentationValues, samePresentation } from "./presentation";
@@ -28,6 +30,7 @@ export const LANGUAGES = ["en", "ja"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export interface SplashPreferences {
+  splashSize: WindowSize;
   showSplash: boolean;
   splashMinimumSeconds: number;
   playSplashGif: boolean;
@@ -47,10 +50,11 @@ export interface Appearance extends SplashPreferences, ThemeDefinition {
   showTaskbar: boolean;
 }
 
-export const APPEARANCE_FIELDS = ["presentation", "typography", "sidebar", "language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "backgroundMode", "themePresets", "highContrast", "showTaskbar", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
+export const APPEARANCE_FIELDS = ["presentation", "typography", "sidebar", "language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "backgroundMode", "themePresets", "highContrast", "showTaskbar", "splashSize", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
 
 export function sameAppearance(left: Appearance, right: Appearance): boolean {
   return APPEARANCE_FIELDS.every((field) => {
+    if (field === "splashSize") return left.splashSize.width === right.splashSize.width && left.splashSize.height === right.splashSize.height;
     if (field === "presentation") return samePresentation(left.presentation, right.presentation);
     if (field === "sidebar") return sameSidebar(left.sidebar, right.sidebar);
     if (field === "typography") return sameInterface(left.typography, right.typography);
@@ -67,5 +71,5 @@ export function normalizeSplashMinimumSeconds(value: number, fallback: number): 
 }
 
 export function isAppearance(value: unknown): value is Appearance {
-  return exactRecord(value, APPEARANCE_FIELDS) && isPresentationValues(value.presentation) && isSidebarValues(value.sidebar) && isInterfaceValues(value.typography) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && isThemeBackground(value.backgroundImage) && isBackgroundMode(value.backgroundMode) && isThemePresetLibrary(value.themePresets) && typeof value.highContrast === "boolean" && THEME_MODES.some((theme) => theme === value.theme);
+  return exactRecord(value, APPEARANCE_FIELDS) && isPresentationValues(value.presentation) && isSidebarValues(value.sidebar) && isInterfaceValues(value.typography) && isWindowSize(value.splashSize) && typeof value.showTaskbar === "boolean" && typeof value.showSplash === "boolean" && typeof value.playSplashGif === "boolean" && isSplashMinimumSeconds(value.splashMinimumSeconds) && LANGUAGES.some((language) => language === value.language) && isThemeSchedule(value.themeSchedule) && isCustomTheme(value.customTheme) && isThemeVisuals(value.visuals) && isThemeBackground(value.backgroundImage) && isBackgroundMode(value.backgroundMode) && isThemePresetLibrary(value.themePresets) && typeof value.highContrast === "boolean" && THEME_MODES.some((theme) => theme === value.theme);
 }

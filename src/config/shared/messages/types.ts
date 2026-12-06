@@ -218,6 +218,8 @@ type Parameters = {
   "ui.setting.effective": {
     value: string
   };
+  "log.splash.size.saved": DimensionParameters;
+  "log.splash.size.applied": DimensionParameters;
   "log.appearance.duration": {
     previous: number;
     current: number

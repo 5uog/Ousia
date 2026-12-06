@@ -26,6 +26,7 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
     messages.push({ id: `log.appearance.${presence}.${value.showTaskbar ? "enabled" : "disabled"}` });
   }
 
+  if (previous.splashSize.width !== value.splashSize.width || previous.splashSize.height !== value.splashSize.height) messages.push({ id: "log.splash.size.saved", params: value.splashSize });
   if (previous.showSplash !== value.showSplash) messages.push({ id: `log.appearance.splash.${value.showSplash ? "enabled" : "disabled"}` });
   if (previous.splashMinimumSeconds !== value.splashMinimumSeconds) messages.push({
     id: "log.appearance.duration",

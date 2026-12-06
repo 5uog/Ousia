@@ -8,7 +8,6 @@ import { createRoot } from "react-dom/client";
 import { ROOT_ID } from "../../config/ui/document";
 import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
 import type { SplashApi, SplashLogo } from "../../config/ipc/contract";
-import { SPLASH } from "../../config/app/window";
 import { GIF_MIME, ICON_CROP } from "../../config/settings/application-icon";
 import { cropGeometry } from "../../config/settings/icon-crop";
 import { readBinaryChunks } from "../client/binary-read";
@@ -25,15 +24,15 @@ if (!root) throw new ApplicationFailure({ id: "error.ui.root" });
 const renderer = createRoot(root);
 const splash = window[SPLASH_BRIDGE_KEY];
 
-function renderStatic(logo: string) {
-  renderer.render(<img key="static" src={logo} alt="" width={SPLASH.logoSize} height={SPLASH.logoSize} onLoad={(event) => {
+function renderStatic(logo: string, size: number) {
+  renderer.render(<img key="static" src={logo} alt="" width={size} height={size} onLoad={(event) => {
     void event.currentTarget.decode().then(() => splash.ready(SPLASH_PRESENTATION.static), () => splash.ready(SPLASH_PRESENTATION.failed));
   }} onError={() => splash.ready(SPLASH_PRESENTATION.failed)} />);
 }
 
-async function renderLogo({ fallback, animation }: SplashLogo) {
+async function renderLogo({ fallback, animation, size }: SplashLogo) {
   if (!animation) {
-    renderStatic(fallback);
+    renderStatic(fallback, size);
     return;
   }
 
@@ -54,16 +53,16 @@ async function renderLogo({ fallback, animation }: SplashLogo) {
 
     const useFallback = () => {
       URL.revokeObjectURL(source);
-      renderStatic(fallback);
+      renderStatic(fallback, size);
     };
 
-    renderer.render(<div key="animated" className="splash-animation" style={{ width: SPLASH.logoSize, height: SPLASH.logoSize }}><img src={source} alt="" style={style} onLoad={(event) => {
+    renderer.render(<div key="animated" className="splash-animation" style={{ width: size, height: size }}><img src={source} alt="" style={style} onLoad={(event) => {
       void event.currentTarget.decode().then(() => splash.ready(SPLASH_PRESENTATION.animated), useFallback);
     }} onError={useFallback} /></div>);
   } catch {
     if (url) URL.revokeObjectURL(url);
 
-    renderStatic(fallback);
+    renderStatic(fallback, size);
   }
 }
 

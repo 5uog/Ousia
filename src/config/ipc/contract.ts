@@ -184,6 +184,7 @@ export interface DesktopApi {
 }
 
 export type SplashLogo = Readonly<{
+  size: number;
   fallback: string;
   animation: Readonly<{
     byteLength: number;

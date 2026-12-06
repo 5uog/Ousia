@@ -250,5 +250,7 @@
   "log.sidebar.width.adjusted": "Applied a sidebar width of {effective} for the saved width of {requested}.",
   "ui.log.subject.startupPage": "initial screen",
   "ui.log.subject.restorePage": "restore the last screen",
-  "ui.log.subject.windowFade": "window presentation fade"
+  "ui.log.subject.windowFade": "window presentation fade",
+  "log.splash.size.saved": "Saved the splash screen size of {width} × {height} DIP.",
+  "log.splash.size.applied": "Displayed the splash screen at {width} × {height} DIP."
 }

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isWindowSize } from "../../../config/settings/window-geometry";
 import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
@@ -34,6 +35,19 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
           }} onKeyDown={(event) => {
             if (event.key === "Enter") event.currentTarget.blur();
           }} />
+        </div>
+        <div className="field">
+          <span className="contextual-help-anchor"><span>{text({ id: "ui.splash.size" })}</span><SettingTiming timing={APPEARANCE_SETTINGS.splashSize.timing} text={text} description={{ id: "ui.splash.size.help" }} /></span>
+          <div className="settings-paired-actions">
+            {(["width", "height"] as const).map((axis) => <input key={`${axis}-${appearance.splashSize[axis]}`} id={axis === "width" ? UI_TARGETS.splashSize : undefined} aria-label={text({ id: `ui.splash.${axis}` })} type="number" min={1} step={1} defaultValue={appearance.splashSize[axis]} disabled={busy || !appearance.showSplash} onBlur={(event) => {
+              const size = { ...appearance.splashSize, [axis]: event.currentTarget.valueAsNumber };
+              event.currentTarget.value = String(appearance.splashSize[axis]);
+              if (isWindowSize(size) && size[axis] !== appearance.splashSize[axis]) change({ ...appearance, splashSize: size });
+            }} onKeyDown={(event) => {
+              if (event.key === "Escape") event.currentTarget.value = String(appearance.splashSize[axis]);
+              if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
+            }} />)}
+          </div>
         </div>
       </div>
     </SettingsSection>

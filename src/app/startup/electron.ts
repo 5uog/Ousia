@@ -131,7 +131,7 @@ async function bootstrap() {
       const png = storage.icons.selectedPng();
       const animation = png && appearance.playSplashGif ? storage.icons.load().preview?.animation ?? null : null;
       const { display } = geometry.initialOptions();
-      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, display.workArea, animation, motionScale(appearance.presentation));
+      splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, display.workArea, animation, motionScale(appearance.presentation), appearance.splashSize);
       await splash.shown;
     }
 

@@ -250,5 +250,7 @@
   "log.sidebar.width.adjusted": "保存したサイドバー幅{requested}に対し、実効幅{effective}を適用しました。",
   "ui.log.subject.startupPage": "起動時の初期画面",
   "ui.log.subject.restorePage": "前回開いていた画面の復元",
-  "ui.log.subject.windowFade": "ウィンドウ表示時のフェード"
+  "ui.log.subject.windowFade": "ウィンドウ表示時のフェード",
+  "log.splash.size.saved": "スプラッシュ画面のサイズを{width} × {height} DIPに設定して保存しました。",
+  "log.splash.size.applied": "スプラッシュ画面を{width} × {height} DIPで表示しました。"
 }

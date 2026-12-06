@@ -431,5 +431,9 @@
   "ui.interface.pageTransition.fade": "フェード",
   "ui.interface.pageTransition.slide": "スライド",
   "ui.desktop.windowFade": "ウィンドウ表示時のフェード",
-  "ui.desktop.windowFade.help": "対応する環境で次回のメインウィンドウ表示時にフェードを適用します。無効時はスプラッシュ画面が閉じるまでメインウィンドウを表示しません。"
+  "ui.desktop.windowFade.help": "対応する環境で次回のメインウィンドウ表示時にフェードを適用します。無効時はスプラッシュ画面が閉じるまでメインウィンドウを表示しません。",
+  "ui.splash.size": "スプラッシュ画面のサイズ",
+  "ui.splash.width": "幅（DIP）",
+  "ui.splash.height": "高さ（DIP）",
+  "ui.splash.size.help": "正の整数で寸法を指定します。次回のスプラッシュ画面は縦横比を保持して画面作業領域内に収まります。"
 }
