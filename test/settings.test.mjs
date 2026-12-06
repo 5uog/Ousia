@@ -3020,7 +3020,7 @@ test(messages.logText("test.settings.sidebar-hidden"), () => {
 });
 
 test(messages.logText("test.settings.sidebar-favorites"), () => {
-  const { FAVORITE_DESTINATIONS } = load(join(root, "src/config/settings/sidebar.js"));
+  const { FAVORITE_DESTINATIONS, moveSidebarItem } = load(join(root, "src/config/settings/sidebar.js"));
   const favorites = FAVORITE_DESTINATIONS.map(({ id }) => id);
   const application = createApplication(fixtureVersion);
   const saved = changeSidebar(application, { favorites });
@@ -3036,6 +3036,12 @@ test(messages.logText("test.settings.sidebar-favorites"), () => {
   for (const { intent } of FAVORITE_DESTINATIONS) assert.equal(isNavigationIntent(intent), true);
   for (const { id, label } of SETTINGS_CATEGORIES) assert.ok(SEARCH_TARGETS.some((target) => target.category === id && target.label === label));
   assert.equal(new Set(SEARCH_TARGETS.map(({ target }) => target)).size, SEARCH_TARGETS.length);
+  const [first, ...following] = favorites;
+  const reordered = moveSidebarItem(favorites, first, favorites.length - 1);
+  const moved = changeSidebar(application, { favorites: reordered });
+  assert.deepEqual(moved.appearance.sidebar.favorites, [...following, first]);
+  assertNaturalLog(observeSidebar(application, moved).logs.at(-1).message);
+  assert.deepEqual(restoreSidebar({ favorites: reordered }).favorites, reordered);
   const removed = changeSidebar(application, {
     favorites: []
   });

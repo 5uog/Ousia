@@ -238,18 +238,14 @@ function FavoritesField(props: Props) {
       changeSidebar(props, "favorites", [...favorites, candidate]);
       setCandidate("");
     }}>{text({ id: "ui.sidebar.favorites.add" })}</button>
-    {favorites.map((id) => {
+    <ReorderList items={favorites} label={(id) => text({ id: FAVORITE_DESTINATIONS.find((item) => item.id === id)!.label })} text={text} busy={busy} commit={(value) => changeSidebar(props, "favorites", value)} action={(id) => {
       const destination = FAVORITE_DESTINATIONS.find((item) => item.id === id)!;
-      const label = text({ id: destination.label });
       const remove = text({
         id: "ui.sidebar.favorites.removeItem",
-        params: { value: label }
+        params: { value: text({ id: destination.label }) }
       });
-      return (<div key={id} className="settings-control-with-undo">
-        <span>{label}</span>
-        <SidebarAction className="settings-undo" type="button" label={remove} disabled={busy} onClick={() => changeSidebar(props, "favorites", favorites.filter((item) => item !== id))}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></SidebarAction>
-      </div>);
-    })}
+      return (<SidebarAction className="settings-undo" type="button" label={remove} disabled={busy} onClick={() => changeSidebar(props, "favorites", favorites.filter((item) => item !== id))}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></SidebarAction>);
+    }} />
   </div>);
 }
 

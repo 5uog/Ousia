@@ -393,7 +393,7 @@
   "ui.sidebar.hidden": "Hidden navigation items",
   "ui.sidebar.hidden.help": "Enable a switch to hide its navigation item. The current screen remains open and global search retains access to every page, including settings.",
   "ui.sidebar.favorites": "Favorite screens",
-  "ui.sidebar.favorites.help": "Pin a page or settings category to the sidebar. Each destination can be pinned once. Remove it to unpin it.",
+  "ui.sidebar.favorites.help": "Pin a page or settings category once. Drag a row or use the Up or Down arrow key on its handle to change its position. Remove an entry to unpin it.",
   "ui.sidebar.favorites.add": "Add favorite",
   "ui.sidebar.favorites.select": "Choose a screen",
   "ui.sidebar.logs.unread": "Logs, {count} unread",

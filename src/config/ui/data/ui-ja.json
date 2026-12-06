@@ -393,7 +393,7 @@
   "ui.sidebar.hidden": "ナビゲーション項目の非表示",
   "ui.sidebar.hidden.help": "スイッチを有効にしたナビゲーション項目を非表示にします。表示中の画面は維持され、設定を含む全画面にグローバル検索から到達できます。",
   "ui.sidebar.favorites": "お気に入り画面",
-  "ui.sidebar.favorites.help": "画面又は設定カテゴリをサイドバーに固定します。同一の遷移先は一度だけ固定できます。解除するには一覧から削除します。",
+  "ui.sidebar.favorites.help": "画面又は設定カテゴリを一度だけ固定できます。行をドラッグするか、ハンドルにフォーカスして上下矢印キーを押すと順序を変更できます。一覧から削除すると固定を解除します。",
   "ui.sidebar.favorites.add": "お気に入りを追加",
   "ui.sidebar.favorites.select": "画面を選択",
   "ui.sidebar.logs.unread": "ログ（未読{count}件）",
