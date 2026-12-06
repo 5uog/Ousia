@@ -3157,3 +3157,13 @@ test(messages.logText("test.settings.presentation"), () => {
   assertNaturalLog(applied.logs.at(-1).message);
   assert.deepEqual(application.confirmInterface(observed), applied);
 });
+
+test(messages.logText("test.settings.motion-scale"), () => {
+  const { ANIMATION_SPEEDS, motionScale, isAnimationSpeed } = load(join(root, "src/config/settings/presentation.js"));
+  for (const speed of ANIMATION_SPEEDS) {
+    assert.equal(isAnimationSpeed(speed), true);
+    assert.equal(motionScale({ uiAnimations: true, animationSpeed: speed }), 1 / speed);
+    assert.equal(motionScale({ uiAnimations: false, animationSpeed: speed }), 0);
+  }
+  assert.equal(isAnimationSpeed(0), false);
+});

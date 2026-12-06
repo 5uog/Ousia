@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../config/settings/presentation";
+import { ANIMATION_SPEEDS, isAnimationSpeed, SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../config/settings/presentation";
 import type { PresentationField, PresentationValues } from "../../../config/settings/presentation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingsSection } from "../../components/settings-section";
@@ -82,6 +82,24 @@ function ScrollbarField({ appearance, text, change, busy }: Props) {
   </div>);
 }
 
+function AnimationSpeedField({ appearance, text, change, busy }: Props) {
+  return (<div className="field">
+    <FieldLabel field="animationSpeed" text={text} />
+    <select id={presentationTarget("animationSpeed")} value={appearance.presentation.animationSpeed} disabled={busy} onChange={(event) => {
+      const animationSpeed = Number(event.currentTarget.value);
+      if (isAnimationSpeed(animationSpeed)) change({
+        ...appearance,
+        presentation: { ...appearance.presentation, animationSpeed }
+      });
+    }}>
+      {ANIMATION_SPEEDS.map((value) => <option key={value} value={value}>{text({
+        id: "ui.interface.multiplier",
+        params: { value }
+      })}</option>)}
+    </select>
+  </div>);
+}
+
 export function PresentationSettings(props: Props) {
   return (<>
   <SettingsSection category="interface" section="auxiliary" text={props.text}>
@@ -98,7 +116,7 @@ export function PresentationSettings(props: Props) {
     </div>
   </SettingsSection>
   <SettingsSection category="interface" section="animation" text={props.text}>
-    <div className="settings-paired-fields"><PresentationSwitch {...props} field="uiAnimations" /></div>
+    <div className="settings-paired-fields"><PresentationSwitch {...props} field="uiAnimations" /><AnimationSpeedField {...props} /></div>
   </SettingsSection>
   </>);
 }

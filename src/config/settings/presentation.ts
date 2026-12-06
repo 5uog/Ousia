@@ -8,6 +8,7 @@ import type { ParameterlessMessageId } from "../shared/messages/types";
 import type { SettingLocation } from "./definition";
 
 export interface PresentationValues {
+  animationSpeed: AnimationSpeed;
   uiAnimations: boolean;
   scrollbars: ScrollbarMode;
   contextHelp: boolean;
@@ -29,15 +30,24 @@ export function isScrollbarMode(value: unknown): value is ScrollbarMode {
   return SCROLLBAR_MODES.some((mode) => mode === value);
 }
 
+export const ANIMATION_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
+export type AnimationSpeed = (typeof ANIMATION_SPEEDS)[number];
+export const DEFAULT_ANIMATION_SPEED: AnimationSpeed = 1;
+
+export function isAnimationSpeed(value: unknown): value is AnimationSpeed {
+  return ANIMATION_SPEEDS.some((speed) => speed === value);
+}
+
 function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
 
-const VALIDATORS = { uiAnimations: isBoolean, scrollbars: isScrollbarMode, contextHelp: isBoolean, tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
+const VALIDATORS = { animationSpeed: isAnimationSpeed, uiAnimations: isBoolean, scrollbars: isScrollbarMode, contextHelp: isBoolean, tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
 export const PRESENTATION_FIELDS = Object.keys(VALIDATORS) as (keyof PresentationValues)[];
 export type PresentationField = keyof PresentationValues;
-export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ uiAnimations: true, scrollbars: "always", contextHelp: true, tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
+export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ animationSpeed: DEFAULT_ANIMATION_SPEED, uiAnimations: true, scrollbars: "always", contextHelp: true, tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
 export const PRESENTATION_LOCATIONS = {
+  animationSpeed: { category: "interface", section: "animation" },
   uiAnimations: { category: "interface", section: "animation" },
   scrollbars: { category: "interface", section: "auxiliary" },
   contextHelp: { category: "interface", section: "auxiliary" },
@@ -45,7 +55,7 @@ export const PRESENTATION_LOCATIONS = {
   tooltips: { category: "interface", section: "auxiliary" },
   statusBar: { category: "interface", section: "auxiliary" }
 } as const satisfies Record<PresentationField, SettingLocation>;
-export const PRESENTATION_LABELS = { uiAnimations: "ui.interface.uiAnimations", scrollbars: "ui.interface.scrollbars", contextHelp: "ui.interface.contextHelp", tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
+export const PRESENTATION_LABELS = { animationSpeed: "ui.interface.animationSpeed", uiAnimations: "ui.interface.uiAnimations", scrollbars: "ui.interface.scrollbars", contextHelp: "ui.interface.contextHelp", tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
 
 export function presentationTarget(key: PresentationField) {
   return `presentation-${key}`;
@@ -65,6 +75,6 @@ export function isPresentationObservation(value: unknown): value is Presentation
   return exactRecord(value, PRESENTATION_FIELDS) && PRESENTATION_FIELDS.every((key) => value[key] === null || VALIDATORS[key](value[key]));
 }
 
-export function motionScale(values: PresentationValues): number {
-  return values.uiAnimations ? 1 : 0;
+export function motionScale(values: Pick<PresentationValues, "uiAnimations" | "animationSpeed">): number {
+  return values.uiAnimations ? DEFAULT_ANIMATION_SPEED / values.animationSpeed : 0;
 }

@@ -421,5 +421,8 @@
   "ui.interface.scrollbars.auto": "When needed",
   "ui.interface.scrollbars.always": "Always",
   "ui.interface.uiAnimations": "UI animations",
-  "ui.interface.uiAnimations.help": "Enable optional interface motion. Required operations and their completion remain independent of animation."
+  "ui.interface.uiAnimations.help": "Enable optional interface motion. Required operations and their completion remain independent of animation.",
+  "ui.interface.animationSpeed": "Animation speed",
+  "ui.interface.animationSpeed.help": "Scale optional animation durations without altering calculation or minimum splash display times.",
+  "ui.interface.multiplier": "{value}×"
 }

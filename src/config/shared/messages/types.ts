@@ -71,7 +71,7 @@ export type InterfaceValueReference = SidebarItemReference | {
     rest: InterfaceValueReference
   }
 } | {
-  id: "ui.interface.percent" | "ui.interface.pixels" | "ui.interface.milliseconds";
+  id: "ui.interface.percent" | "ui.interface.pixels" | "ui.interface.milliseconds" | "ui.interface.multiplier";
   params: {
     value: number
   }
@@ -99,6 +99,9 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "ui.interface.multiplier": {
+    value: number
+  };
   "ui.status.jobs": {
     count: number
   };

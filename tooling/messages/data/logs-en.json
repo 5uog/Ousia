@@ -150,5 +150,6 @@
   "test.build-info.invalid": ["Unavailable fields are omitted when metadata is invalid."],
   "test.settings.initial-navigation": ["Initial navigation resolves only registered destinations."],
   "test.settings.restore-navigation": ["Last navigation restores only a valid stored page and category."],
-  "test.settings.presentation": ["Presentation settings are validated, persisted and confirmed by revision."]
+  "test.settings.presentation": ["Presentation settings are validated, persisted and confirmed by revision."],
+  "test.settings.motion-scale": ["Motion scale obeys velocity and the master switch."]
 }
