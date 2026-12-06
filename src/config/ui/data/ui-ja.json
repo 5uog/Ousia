@@ -384,5 +384,7 @@
   "ui.sidebar.mode.help": "アイコンと文字又はアイコンのみを表示します。アクセシブル名及びホバー時の説明から操作対象を識別できます。",
   "ui.sidebar.mode.labels": "アイコンと文字",
   "ui.sidebar.mode.icons": "アイコンのみ",
+  "ui.sidebar.autoCollapse": "サイドバーの自動折り畳み",
+  "ui.sidebar.autoCollapse.help": "実効表示幅が狭いときにアイコンのみで表示し、幅が回復すると手動指定の表示形式に戻ります。",
   "ui.sidebar.logs.unread": "ログ（未読{count}件）"
 }

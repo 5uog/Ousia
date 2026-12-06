@@ -2730,7 +2730,7 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
 });
 
 const { SIDEBAR_WIDTH } = load(join(root, "src/config/settings/sidebar.js"));
-const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: true };
+const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: true, autoCollapse: true };
 
 const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
 
@@ -2957,4 +2957,15 @@ test(messages.logText("test.settings.sidebar-mode"), () => {
   const observed = observeSidebar(application, expanded, { width });
   assert.ok(observed.logs.some(({ message }) => message.id === "log.sidebar.applied" && message.params.setting.id === "ui.sidebar.width"));
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, mode: "invalid" }), false);
+});
+
+test(messages.logText("test.settings.sidebar-collapse"), () => {
+  const application = createApplication(fixtureVersion);
+  const saved = changeSidebar(application, { autoCollapse: true });
+  const contracted = observeSidebar(application, saved, { width: null, mode: null });
+  assert.equal(contracted.appearance.sidebar.mode, DEFAULT_SIDEBAR.mode);
+  assert.equal(contracted.logs.at(-1).message.id, "log.sidebar.applied");
+  const expanded = observeSidebar(application, saved);
+  assert.deepEqual(expanded.logs, contracted.logs);
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, autoCollapse: 1 }), false);
 });

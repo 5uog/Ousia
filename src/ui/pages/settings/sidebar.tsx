@@ -114,12 +114,23 @@ function ModeField(props: Props) {
   </div>);
 }
 
+function AutoCollapseField(props: Props) {
+  return (<div className="field">
+    <FieldLabel field="autoCollapse" text={props.text} />
+    <select id={sidebarTarget("autoCollapse")} value={String(props.appearance.sidebar.autoCollapse)} disabled={props.busy} onChange={(event) => changeSidebar(props, "autoCollapse", event.currentTarget.value === "true")}>
+      <option value="false">{props.text({ id: "ui.disabled" })}</option>
+      <option value="true">{props.text({ id: "ui.enabled" })}</option>
+    </select>
+  </div>);
+}
+
 export function SidebarSettings(props: Props) {
   return (<SettingsSection {...SIDEBAR_LOCATION} text={props.text}>
     <div className="settings-paired-fields">
       <WidthField key={props.appearance.sidebar.width} {...props} />
       <PlacementField {...props} />
       <ModeField {...props} />
+      <AutoCollapseField {...props} />
     </div>
   </SettingsSection>);
 }

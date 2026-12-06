@@ -113,6 +113,7 @@
   "test.settings.sidebar-width": ["Sidebar width persistence and observed application remain distinct."],
   "test.settings.sidebar-placement": ["Bilateral sidebar placement is validated and acknowledged."],
   "test.settings.sidebar-mode": ["Contracted presentation defers width application."],
+  "test.settings.sidebar-collapse": ["Responsive observations preserve the manual presentation."],
   "test.settings.interface-density": ["Density profiles are validated and preserved independently."],
   "test.build-info.ci-number": ["Build metadata and distribution configuration do not depend on a CI build number."],
   "test.build-info.archive": ["Source archives do not inherit an unrelated parent Git revision."],

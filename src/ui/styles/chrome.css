@@ -50,6 +50,7 @@
   --sidebar-icon-width: calc(2 * var(--sidebar-inline-padding) + max(var(--nav-logo-size), 2 * var(--control-height), var(--nav-icon-size) + var(--nav-badge-size)) + var(--chrome-divider-width));
   --sidebar-effective-width: var(--sidebar-expanded-width);
   --sidebar-effective-mode: labels;
+  --sidebar-narrow: false;
   --sidebar-label-display: block;
   --sidebar-nav-columns: var(--nav-link-icon-column) minmax(0, 1fr);
   --sidebar-log-columns: var(--nav-link-icon-column) minmax(0, 1fr) auto;
@@ -871,6 +872,7 @@ h3 {
 
 @media (max-width: 820px) {
   :root {
+    --sidebar-narrow: true;
     --workspace-inline-padding: var(--sidebar-inline-padding);
   }
 

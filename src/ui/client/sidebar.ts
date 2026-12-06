@@ -10,9 +10,10 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   root.style.setProperty(SIDEBAR_PROJECTION.width, `${values.width}px`);
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
-  if (!sidebar || !shell) return { width: false, placement: false, mode: false };
+  if (!sidebar || !shell) return { width: false, placement: false, mode: false, autoCollapse: false };
 
-  const effective = values.mode;
+  const narrow = getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.narrow).trim() === "true";
+  const effective = values.autoCollapse && narrow ? "icons" : values.mode;
   root.dataset.sidebarCollapsed = String(effective === "icons");
   const bounds = sidebar.getBoundingClientRect();
   const columns = getComputedStyle(shell).gridTemplateColumns.split(/\s+/u).map(Number.parseFloat);
@@ -24,8 +25,10 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const width = !widthMatches ? false : effective === "icons" ? null : Math.round(bounds.width);
 
   const labels = Array.from(sidebar.querySelectorAll<HTMLElement>(".nav-name"));
-  const rendered = getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.effectiveMode).trim() === effective && labels.length > 0 && labels.every((label) => (getComputedStyle(label).display === "none") === (effective === "icons"));
-  const mode = shell.dataset.sidebarMode === values.mode && rendered;
+  const rootStyle = getComputedStyle(root);
+  const rendered = rootStyle.getPropertyValue(SIDEBAR_PROJECTION.effectiveMode).trim() === effective && labels.length > 0 && labels.every((label) => (getComputedStyle(label).display === "none") === (effective === "icons"));
+  const mode = shell.dataset.sidebarMode !== values.mode || !rendered ? false : effective !== values.mode ? null : true;
+  const autoCollapse = shell.dataset.sidebarAuto === String(values.autoCollapse) && rendered;
 
-  return { width, placement, mode };
+  return { width, placement, mode, autoCollapse };
 }

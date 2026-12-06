@@ -56,6 +56,7 @@ export function App() {
   } | null>(null);
   const navigationRequest = useRef(0);
 
+  const lastInterfaceReport = useRef<string | null>(null);
   const lastAppearanceReport = useRef<AppearanceProjection | null>(null);
   const [themePreview, setThemePreview] = useState<CustomTheme | null>(null);
   const [themeDefaults, setThemeDefaults] = useState<Readonly<Record<Theme, ThemeColors>>>({ dark: EMPTY_THEME_COLORS, light: EMPTY_THEME_COLORS });
@@ -114,14 +115,38 @@ export function App() {
   useLayoutEffect(() => {
     if (appearanceRevision === undefined) return;
 
+    const revision = appearanceRevision;
+    const root = document.documentElement;
+    let values: ReturnType<typeof projectInterface>;
     try {
-      const values = projectInterface(document.documentElement, { uiScale, fontFamily, fontSize, numericFont, density }, localFonts.families);
-      const sidebar = projectSidebar(document.documentElement, appearance.sidebar);
-      if (customFonts && localFonts.families === null) return;
-      void desktop.confirmInterface({ revision: appearanceRevision, values, sidebar }).catch(reportClientFailure);
+      values = projectInterface(root, { uiScale, fontFamily, fontSize, numericFont, density }, localFonts.families);
     } catch {
       reportClientFailure();
+      return;
     }
+
+    function observe() {
+      try {
+        const sidebar = projectSidebar(root, appearance.sidebar);
+        if (customFonts && localFonts.families === null) return;
+
+        const report = { revision, values, sidebar };
+        const signature = JSON.stringify(report);
+        if (lastInterfaceReport.current === signature) return;
+
+        lastInterfaceReport.current = signature;
+        void desktop.confirmInterface(report).catch(() => {
+          if (lastInterfaceReport.current === signature) lastInterfaceReport.current = null;
+          reportClientFailure();
+        });
+      } catch {
+        reportClientFailure();
+      }
+    }
+
+    observe();
+    window.addEventListener("resize", observe);
+    return () => window.removeEventListener("resize", observe);
   }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar]);
 
   useLayoutEffect(() => {
@@ -376,7 +401,7 @@ export function App() {
 
   return (<>
     <div className="titlebar-drag-region" aria-hidden="true" />
-    <div className="app-shell" data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode}>
+    <div className="app-shell" data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
       {appearance.sidebar.placement === "left" && sidebar}
       <header className="topbar">
         <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>
