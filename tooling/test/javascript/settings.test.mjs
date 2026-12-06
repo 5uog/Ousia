@@ -3747,3 +3747,87 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
   assert.equal(await broker.request(content), false);
   assert.equal(broker.respond({ id: requests.at(-1).id, accepted: true }), false);
 });
+
+const { selectRelease, compareProductVersions, RELEASE_WEB } = load(join(root, "src/config/settings/updates/release.js"));
+const { listReleases } = load(join(root, "src/app/startup/updates/github.js"));
+const { downloadAsset } = load(join(root, "src/app/startup/updates/download.js"));
+const { createReleaseNotes } = load(join(root, "src/app/startup/updates/notes.js"));
+const fixtureDigest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+
+function updateRelease(version, arch = "x64") {
+  const name = `Ousia-${version}-Windows-${arch}.exe`;
+  return {
+    tag_name: `v${version}`,
+    draft: false,
+    prerelease: version.includes("-rc."),
+    assets: [
+    { name, state: "uploaded", size: 3, digest: `sha256:${fixtureDigest}`, browser_download_url: `${RELEASE_WEB}/download/v${version}/${name}` }
+  ]
+  };
+}
+
+test("update selection uses numeric version precedence and distribution compatibility", () => {
+  const releases = [
+    updateRelease("0.1.1-rc.4.9"),
+    updateRelease("0.1.1-rc.4.14"),
+    updateRelease("0.1.1-rc.4.15", "arm64"),
+    { ...updateRelease("0.1.1-rc.5"), draft: true },
+    updateRelease("0.1.0")
+  ];
+  assert.equal(compareProductVersions("0.1.1-rc.4.10", "0.1.1-rc.4.9"), 1);
+  assert.equal(selectRelease(releases, "0.1.1-rc.4.13", "rc", "win32", "x64")?.version, "0.1.1-rc.4.14");
+  assert.equal(selectRelease(releases, "0.1.1-rc.4.13", "stable", "win32", "x64"), null);
+  assert.equal(selectRelease([...releases, updateRelease("0.1.1")], "0.1.1-rc.4.13", "stable", "win32", "x64")?.version, "0.1.1");
+  assert.equal(selectRelease(releases, "0.1.1-rc.4.14", "rc", "win32", "x64"), null);
+});
+
+test("update discovery follows pagination and preserves rate-limit deadlines", async () => {
+  const pages = [];
+  const releases = await listReleases(async (url) => {
+    pages.push(url.searchParams.get("page"));
+    return Response.json([pages.length], { headers: pages.length === 1 ? { link: '<https://api.github.com/example>; rel="next"' } : {} });
+  }, new AbortController().signal);
+  assert.deepEqual(pages, ["1", "2"]);
+  assert.deepEqual(releases, [1, 2]);
+  await assert.rejects(listReleases(async () => new Response(null, {
+    status: 429,
+    headers: { "retry-after": "3600" }
+  }), new AbortController().signal), (error) => error.retryAt >= Date.now() + 3599000);
+});
+
+test("update acquisition verifies bytes and removes rejected transfers", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-update-test-"));
+  try {
+    const asset = selectRelease([updateRelease("0.1.1-rc.4.14")], "0.1.1-rc.4.13", "rc", "win32", "x64").assets[0];
+    const signal = new AbortController().signal;
+    const path = await downloadAsset(async () => new Response("abc"), asset, directory, signal, () => {}, () => {});
+    assert.equal(readFileSync(path, "utf8"), "abc");
+    await assert.rejects(downloadAsset(async () => new Response("abd"), asset, directory, signal, () => {}, () => {}));
+    await assert.rejects(downloadAsset(async () => new Response(null, {
+      status: 302,
+      headers: { location: "https://example.invalid/artifact" }
+    }), asset, directory, signal, () => {}, () => {}));
+    const controller = new AbortController();
+    controller.abort();
+    await assert.rejects(downloadAsset(async () => new Response("abc"), asset, directory, controller.signal, () => {}, () => {}));
+    assert.equal(readdirSync(directory).length, 1);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("release notes follow the recorded installed version and acknowledgement", () => {
+  let recorded = "0.1.1-rc.4.13";
+  const notes = createReleaseNotes({
+    read: () => recorded,
+    write: (_, version) => {
+    recorded = version;
+  }
+  }, "0.1.1-rc.4.14", () => "# [v0.1.1-rc.4.14] Fixture");
+  assert.equal(notes.startup(true).version, "0.1.1-rc.4.14");
+  notes.markSeen();
+  assert.equal(notes.startup(true), null);
+  recorded = "0.1.1-rc.4.13";
+  assert.equal(notes.startup(false), null);
+  assert.equal(recorded, "0.1.1-rc.4.14");
+});

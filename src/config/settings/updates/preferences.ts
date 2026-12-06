@@ -18,8 +18,18 @@ const WEEK_DAYS = 7;
 export const UPDATE_INTERVAL_MS = { startup: null, daily: DAY_MS, weekly: WEEK_DAYS * DAY_MS } as const satisfies Record<UpdateInterval, number | null>;
 export const UPDATE_BACKOFF_MS = HOUR_MS;
 export const UPDATE_INTERVAL_LABELS = { startup: "ui.updates.interval.startup", daily: "ui.updates.interval.daily", weekly: "ui.updates.interval.weekly" } as const;
-export type UpdatePreferences = Readonly<{ automaticCheck: boolean; interval: UpdateInterval; channel: UpdateChannel; deferredVersion: string | null; automaticDownload: boolean; automaticNotes: boolean }>;
-export type UpdatePreferenceChange = Readonly<{ expectedRevision: number; value: UpdatePreferences }>;
+export type UpdatePreferences = Readonly<{
+  automaticCheck: boolean;
+  interval: UpdateInterval;
+  channel: UpdateChannel;
+  deferredVersion: string | null;
+  automaticDownload: boolean;
+  automaticNotes: boolean
+}>;
+export type UpdatePreferenceChange = Readonly<{
+  expectedRevision: number;
+  value: UpdatePreferences
+}>;
 export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version), deferredVersion: null, automaticDownload: false, automaticNotes: true });
 
 export function isUpdatePreferences(value: unknown): value is UpdatePreferences {

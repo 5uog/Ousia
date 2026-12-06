@@ -30,7 +30,10 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
       <UpdateSelect {...control} setting="channel" choices={UPDATE_CHANNELS} labels={UPDATE_CHANNEL_LABELS} />
       <div className="field" id={updateTarget("deferredVersion")} tabIndex={-1}>
         <UpdateSettingLabel setting="deferredVersion" text={text} />
-        {preferences.value.deferredVersion !== null ? <button className="quiet-button" type="button" disabled={busy} onClick={() => change({ ...preferences.value, deferredVersion: null })}>{text({ id: "ui.updates.defer.clear", params: { version: preferences.value.deferredVersion } })}</button> : <button className="quiet-button" type="button" disabled={busy || !updates.candidate} onClick={() => {
+        {preferences.value.deferredVersion !== null ? <button className="quiet-button" type="button" disabled={busy} onClick={() => change({ ...preferences.value, deferredVersion: null })}>{text({
+          id: "ui.updates.defer.clear",
+          params: { version: preferences.value.deferredVersion }
+        })}</button> : <button className="quiet-button" type="button" disabled={busy || !updates.candidate} onClick={() => {
           if (updates.candidate) change({ ...preferences.value, deferredVersion: updates.candidate.version });
         }}>{text({ id: "ui.updates.defer.action" })}</button>}
       </div>

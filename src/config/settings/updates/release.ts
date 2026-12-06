@@ -17,10 +17,22 @@ const VERSION_PATTERN = new RegExp(source.versionPattern, "u");
 const DIGEST_PREFIX = `${STORAGE_DIGEST.algorithm}:`;
 export const UPDATE_CHANNELS = ["stable", "rc"] as const;
 export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
-export type ReleaseAsset = Readonly<{ name: string; url: string; digest: string | null; size: number }>;
-export type ReleaseCandidate = Readonly<{ version: string; url: string; assets: readonly ReleaseAsset[] }>;
+export type ReleaseAsset = Readonly<{
+  name: string;
+  url: string;
+  digest: string | null;
+  size: number
+}>;
+export type ReleaseCandidate = Readonly<{
+  version: string;
+  url: string;
+  assets: readonly ReleaseAsset[]
+}>;
 
-type Version = { core: readonly bigint[]; rc: readonly bigint[] };
+type Version = {
+  core: readonly bigint[];
+  rc: readonly bigint[]
+};
 
 function parseVersion(value: string): Version | null {
   const match = VERSION_PATTERN.exec(value);
@@ -96,7 +108,9 @@ export function selectRelease(releases: readonly unknown[], current: string, cha
       if (asset.browser_download_url !== url) return [];
 
       const digest = typeof asset.digest === "string" && asset.digest.startsWith(DIGEST_PREFIX) && SHA256_PATTERN.test(asset.digest.slice(DIGEST_PREFIX.length)) ? asset.digest.slice(DIGEST_PREFIX.length) : null;
-      return [{ name, url, digest, size: asset.size }];
+      return [
+        { name, url, digest, size: asset.size }
+      ];
     });
     if (assets.length) selected = { version, url: releaseTagUrl(version), assets };
   }

@@ -46,7 +46,11 @@ export function createUpdateService(dependencies: Dependencies) {
   const lifetime = new AbortController();
   let downloading: Promise<void> | null = null;
   let transfer: AbortController | null = null;
-  let downloaded: { asset: ReleaseAsset; path: string; version: string } | null = null;
+  let downloaded: {
+    asset: ReleaseAsset;
+    path: string;
+    version: string
+  } | null = null;
   let automaticAttempt: string | null = null;
 
   function change(next: Partial<UpdateSnapshot>) {
@@ -90,7 +94,7 @@ export function createUpdateService(dependencies: Dependencies) {
       } catch (error) {
         if (stopped) return;
 
-        retryAt = performance.now() + Math.max(UPDATE_BACKOFF_MS, error instanceof ReleaseRequestFailure && error.retryAt !== null ? error.retryAt - performance.now() : 0);
+        retryAt = performance.now() + Math.max(UPDATE_BACKOFF_MS, error instanceof ReleaseRequestFailure && error.retryAt !== null ? error.retryAt - Date.now() : 0);
         if (requestedGeneration !== generation) return;
 
         change({ status: "failed", candidate: null, download: INITIAL_DOWNLOAD_STATE });
@@ -120,7 +124,7 @@ export function createUpdateService(dependencies: Dependencies) {
 
     const elapsed = attemptedAt === null ? 0 : Math.max(performance.now() - attemptedAt, attemptedWallTime === null ? 0 : Date.now() - attemptedWallTime);
     const remaining = attemptedAt === null ? 0 : Math.max(0, (interval ?? 0) - elapsed);
-    const delay = Math.max(remaining, retryAt - Date.now());
+    const delay = Math.max(remaining, retryAt - performance.now());
     if (delay <= 0) void check(false);
     else timer = setTimeout(schedule, Math.min(delay, UPDATE_BACKOFF_MS));
   }
@@ -190,18 +194,26 @@ export function createUpdateService(dependencies: Dependencies) {
     transfer = controller;
     downloaded = null;
     automaticAttempt = candidate.version;
-    change({ download: { status: "downloading", name, received: 0, total: asset.size } });
+    change({
+      download: { status: "downloading", name, received: 0, total: asset.size }
+    });
     downloading = (async () => {
       try {
         const path = await downloadAsset(dependencies.request, asset, dependencies.downloadRoot(), AbortSignal.any([lifetime.signal, controller.signal]), (received) => {
-          if (!stopped && generation === requestedGeneration) change({ download: { ...state.download, received } });
+          if (!stopped && generation === requestedGeneration) change({
+            download: { ...state.download, received }
+          });
         }, () => {
-          if (!stopped && generation === requestedGeneration) change({ download: { ...state.download, status: "verifying" } });
+          if (!stopped && generation === requestedGeneration) change({
+            download: { ...state.download, status: "verifying" }
+          });
         });
         if (stopped || requestedGeneration !== generation) return;
 
         downloaded = { path, asset, version: candidate.version };
-        change({ download: { status: "ready", name, received: asset.size, total: asset.size } });
+        change({
+          download: { status: "ready", name, received: asset.size, total: asset.size }
+        });
         dependencies.log({ id: "log.updates.download.verified" });
       } catch (error) {
         if (stopped || requestedGeneration !== generation) return;
@@ -209,7 +221,9 @@ export function createUpdateService(dependencies: Dependencies) {
           change({ download: INITIAL_DOWNLOAD_STATE });
           dependencies.log({ id: "log.updates.download.cancelled" });
         } else {
-          change({ download: { ...state.download, status: "failed" } });
+          change({
+            download: { ...state.download, status: "failed" }
+          });
           dependencies.log({ id: "error.updates.download" }, "error", diagnosticOf(error));
         }
       } finally {
@@ -258,7 +272,24 @@ export function createUpdateService(dependencies: Dependencies) {
     return true;
   }
 
-  return { snapshot: () => state, start, resume: schedule, check, openRelease, setPreferences, download, cancelDownload, revealDownload, showNotes, acknowledgeNotes, dispose() { stopped = true; clearTimeout(timer); lifetime.abort(); } };
+  return {
+    snapshot: () => state,
+    start,
+    resume: schedule,
+    check,
+    openRelease,
+    setPreferences,
+    download,
+    cancelDownload,
+    revealDownload,
+    showNotes,
+    acknowledgeNotes,
+    dispose() {
+    stopped = true;
+    clearTimeout(timer);
+    lifetime.abort();
+  }
+  };
 }
 
 export type UpdateService = ReturnType<typeof createUpdateService>;

@@ -15,12 +15,16 @@ type ControlProps = Pick<SettingsProps, "busy" | "text"> & {
 };
 type BooleanKey = { [K in keyof UpdatePreferences]: UpdatePreferences[K] extends boolean ? K : never }[keyof UpdatePreferences];
 
-export function UpdateSettingLabel({ setting, text }: Pick<ControlProps, "text"> & { setting: keyof UpdatePreferences }) {
+export function UpdateSettingLabel({ setting, text }: Pick<ControlProps, "text"> & {
+  setting: keyof UpdatePreferences
+}) {
   const definition = UPDATE_SETTINGS[setting];
   return (<span className="contextual-help-anchor"><span id={`${updateTarget(setting)}-label`}>{text({ id: definition.label })}</span><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: definition.help }} /></span>);
 }
 
-export function UpdateSwitch({ setting, value, change, text, busy }: ControlProps & { setting: BooleanKey }) {
+export function UpdateSwitch({ setting, value, change, text, busy }: ControlProps & {
+  setting: BooleanKey
+}) {
   const checked = value[setting];
   return (<div className="field">
     <UpdateSettingLabel setting={setting} text={text} />
@@ -31,7 +35,11 @@ export function UpdateSwitch({ setting, value, change, text, busy }: ControlProp
   </div>);
 }
 
-export function UpdateSelect<K extends "interval" | "channel">({ setting, value, change, text, busy, choices, labels }: ControlProps & { setting: K; choices: readonly UpdatePreferences[K][]; labels: Readonly<Record<UpdatePreferences[K], ParameterlessMessageId>> }) {
+export function UpdateSelect<K extends "interval" | "channel">({ setting, value, change, text, busy, choices, labels }: ControlProps & {
+  setting: K;
+  choices: readonly UpdatePreferences[K][];
+  labels: Readonly<Record<UpdatePreferences[K], ParameterlessMessageId>>
+}) {
   return (<div className="field">
     <UpdateSettingLabel setting={setting} text={text} />
     <select id={updateTarget(setting)} aria-labelledby={`${updateTarget(setting)}-label`} value={value[setting]} disabled={busy} onChange={(event) => {

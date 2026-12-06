@@ -6,14 +6,8 @@
       "x64": "x86_64-pc-windows-msvc"
     },
     "targets": [
-      {
-        "target": "nsis",
-        "extension": "exe"
-      },
-      {
-        "target": "msi",
-        "extension": "msi"
-      }
+      { "target": "nsis", "extension": "exe" },
+      { "target": "msi", "extension": "msi" }
     ]
   },
   "darwin": {
@@ -24,10 +18,7 @@
       "arm64": "aarch64-apple-darwin"
     },
     "targets": [
-      {
-        "target": "dmg",
-        "extension": "dmg"
-      }
+      { "target": "dmg", "extension": "dmg" }
     ]
   },
   "linux": {
@@ -38,10 +29,7 @@
       "arm64": "aarch64-unknown-linux-gnu"
     },
     "targets": [
-      {
-        "target": "AppImage",
-        "extension": "AppImage"
-      }
+      { "target": "AppImage", "extension": "AppImage" }
     ]
   }
 }
