@@ -4,7 +4,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { mkdtemp, open, rename, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, open, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { RELEASE_SOURCE } from "../../../config/settings/updates/release";
 import type { ReleaseAsset } from "../../../config/settings/updates/release";
@@ -40,6 +40,7 @@ async function getAsset(request: typeof fetch, asset: ReleaseAsset, signal: Abor
 export async function downloadAsset(request: typeof fetch, asset: ReleaseAsset, root: string, signal: AbortSignal, progress: (received: number) => void, verifying: () => void): Promise<string> {
   if (!asset.digest) throw new ApplicationFailure({ id: "error.updates.download.digest" });
   signal.throwIfAborted();
+  await mkdir(root, { recursive: true });
   checkCapacity(root, BigInt(asset.size));
 
   const directory = await mkdtemp(join(root, `${PRODUCT.name}-update-`));
@@ -83,14 +84,18 @@ export async function downloadAsset(request: typeof fetch, asset: ReleaseAsset, 
         await output.close();
       }
     } finally {
-      await reader.cancel();
-      reader.releaseLock();
+      try {
+        await reader.cancel().catch(() => undefined);
+      } finally {
+        reader.releaseLock();
+      }
     }
     combined.throwIfAborted();
     const actual = hashFile(partial);
     if (actual.sha256 !== asset.digest || actual.size !== asset.size) throw new ApplicationFailure({ id: "error.updates.download.integrity" });
 
     await rename(partial, destination);
+    combined.throwIfAborted();
     return destination;
   } catch (error) {
     await rm(directory, { recursive: true, force: true });

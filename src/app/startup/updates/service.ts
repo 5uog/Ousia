@@ -77,8 +77,9 @@ export function createUpdateService(dependencies: Dependencies) {
         if (stopped || requestedGeneration !== generation) return;
 
         const candidate = selectRelease(releases, dependencies.current, requestedChannel, dependencies.platform, dependencies.arch);
-        if (downloaded && downloaded.version !== candidate?.version) {
+        if (downloaded && (downloaded.version !== candidate?.version || !candidate.assets.some((asset) => asset.name === downloaded?.asset.name && asset.digest === downloaded.asset.digest && asset.size === downloaded.asset.size))) {
           downloaded = null;
+          automaticAttempt = null;
           change({ download: INITIAL_DOWNLOAD_STATE });
         }
         change({ status: candidate ? "available" : "upToDate", candidate, lastSuccess: Date.now() });
@@ -148,7 +149,10 @@ export function createUpdateService(dependencies: Dependencies) {
     const preferences = dependencies.settings.writeVersioned(UPDATE_PREFERENCES, expectedRevision, value);
     if (value.channel !== previous.channel) {
       generation += 1;
-      transfer?.abort();
+      if (transfer && !transfer.signal.aborted) {
+        transfer.abort();
+        dependencies.log({ id: "log.updates.download.cancelled" });
+      }
       downloaded = null;
       automaticAttempt = null;
       attemptedAt = null;
@@ -175,7 +179,7 @@ export function createUpdateService(dependencies: Dependencies) {
   }
 
   function download(name: string): Promise<void> {
-    if (stopped || !state.candidate) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+    if (stopped || !state.candidate || state.status === "checking") throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (downloading) return downloading;
     const candidate = state.candidate;
     const asset = candidate.assets.find((entry) => entry.name === name);
