@@ -1159,13 +1159,20 @@ input[inputmode="decimal"],
   overflow: hidden;
 }
 
-:root[data-ui-animations="true"][data-page-transition="fade"] .workspace > .tab-panel:not([data-panel="settings"]),
-:root[data-ui-animations="true"][data-page-transition="fade"] .workspace > [data-panel="settings"] > .settings-form {
+:root[data-motion-enabled="false"],
+:root[data-motion-enabled="false"] *,
+:root[data-motion-enabled="false"] *::before,
+:root[data-motion-enabled="false"] *::after {
+  transition-property: none !important;
+}
+
+:root[data-motion-enabled="true"][data-page-transition="fade"] .workspace > .tab-panel:not([data-panel="settings"]),
+:root[data-motion-enabled="true"][data-page-transition="fade"] .workspace > [data-panel="settings"] > .settings-form {
   animation: workspace-fade var(--nav-selection-duration) ease;
 }
 
-:root[data-ui-animations="true"][data-page-transition="slide"] .workspace > .tab-panel:not([data-panel="settings"]),
-:root[data-ui-animations="true"][data-page-transition="slide"] .workspace > [data-panel="settings"] > .settings-form {
+:root[data-motion-enabled="true"][data-page-transition="slide"] .workspace > .tab-panel:not([data-panel="settings"]),
+:root[data-motion-enabled="true"][data-page-transition="slide"] .workspace > [data-panel="settings"] > .settings-form {
   animation: workspace-slide var(--nav-selection-duration) ease;
 }
 

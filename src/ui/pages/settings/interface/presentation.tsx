@@ -139,6 +139,7 @@ export function PresentationSettings(props: Props) {
         <AnimationSpeedField {...props} />
         <PageTransitionField {...props} />
         <DesktopSwitch {...props} setting="windowFade" />
+        <PresentationSwitch {...props} field="pauseInactive" />
       </div>
     </SettingsSection>
   </>);

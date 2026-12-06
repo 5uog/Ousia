@@ -3292,6 +3292,14 @@ test(messages.logText("test.settings.restore-navigation"), async () => {
 test(messages.logText("test.settings.presentation"), () => {
   const baseAppearance = { ...DEFAULT_APPEARANCE };
   delete baseAppearance.presentation;
+  const { pauseInactive, ...legacyPresentation } = DEFAULT_PRESENTATION;
+  assert.equal(pauseInactive, false);
+  assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, presentation: legacyPresentation }), DEFAULT_APPEARANCE);
+  assert.equal(isPresentationValues(legacyPresentation), false);
+  assert.equal(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    presentation: { ...legacyPresentation, pauseInactive: "yes" }
+  }), null);
   assert.equal(DEFAULT_PRESENTATION.scrollbars, "always");
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
@@ -3301,28 +3309,34 @@ test(messages.logText("test.settings.presentation"), () => {
   assert.equal(isPresentationValues({ ...DEFAULT_PRESENTATION, statusBar: "yes" }), false);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
-  const presentation = { ...DEFAULT_PRESENTATION, statusBar: true };
+  const presentation = { ...DEFAULT_PRESENTATION, statusBar: true, pauseInactive: true };
   const saved = application.setAppearance({
     expectedRevision: initial.appearanceRevision,
     value: { ...initial.appearance, presentation }
   });
   assert.equal(saved.logs.at(-1).message.id, "log.interface.saved");
+  assert.ok(saved.logs.some((entry) => entry.message.id === "log.interface.saved" && entry.message.params?.setting?.id === "ui.interface.pauseInactive"));
   const observed = { revision: saved.appearanceRevision, values: DEFAULT_INTERFACE, sidebar: sidebarObserved, presentation };
   assert.deepEqual(application.confirmInterface({ ...observed, revision: initial.appearanceRevision }), saved);
   const applied = application.confirmInterface(observed);
   assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
   assertNaturalLog(applied.logs.at(-1).message);
+  assert.ok(applied.logs.some((entry) => entry.message.id === "log.interface.applied" && entry.message.params?.setting?.id === "ui.interface.pauseInactive"));
   assert.deepEqual(application.confirmInterface(observed), applied);
 });
 
 test(messages.logText("test.settings.motion-scale"), () => {
-  const { ANIMATION_SPEEDS, motionScale, isAnimationSpeed } = load(join(root, "src/config/settings/interface/presentation.js"));
+  const { ANIMATION_SPEEDS, motionScale, motionSuppressed, isAnimationSpeed } = load(join(root, "src/config/settings/interface/presentation.js"));
   for (const speed of ANIMATION_SPEEDS) {
     assert.equal(isAnimationSpeed(speed), true);
     assert.equal(motionScale({ uiAnimations: true, animationSpeed: speed }), 1 / speed);
     assert.equal(motionScale({ uiAnimations: false, animationSpeed: speed }), 0);
+    assert.equal(motionScale({ uiAnimations: true, animationSpeed: speed }, true), 0);
   }
   assert.equal(isAnimationSpeed(0), false);
+  for (const pauseInactive of [false, true]) {
+    for (const active of [false, true]) assert.equal(motionSuppressed({ pauseInactive }, active), pauseInactive && !active);
+  }
 });
 
 test(messages.logText("test.settings.native-fade"), async () => {

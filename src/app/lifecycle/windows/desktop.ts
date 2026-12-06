@@ -37,7 +37,7 @@ import { connectWindowOpacity } from "./presentation/opacity";
 import { createWindowTitleBar } from "./presentation/title-bar";
 import { DESKTOP_PLATFORMS, MACOS_QUIT_ACCELERATOR } from "../../../config/app/desktop/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
-import { motionScale } from "../../../config/settings/interface/presentation";
+import { motionScale, motionSuppressed } from "../../../config/settings/interface/presentation";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop/desktop-label";
 
 export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false) {
@@ -254,11 +254,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const attempt = Symbol();
     fadeAttempt = attempt;
     const { record } = desktopSettings.snapshot().windowFade;
-    const { presentation } = application.snapshot().appearance;
-    const scale = motionScale(presentation);
+    const windowMotion = () => {
+      const values = application.snapshot().appearance.presentation;
+      return motionScale(values, motionSuppressed(values, window.isFocused() && window.isVisible() && !window.isMinimized()));
+    };
+    const scale = windowMotion();
     const enabled = record.value === true && supportsFade && scale > 0;
     const live = () => !quitting && current === window && !window.isDestroyed() && fadeAttempt === attempt;
-    const relevant = () => live() && window.isVisible() && !window.isMinimized() && desktopSettings.snapshot().windowFade.record.revision === record.revision && motionScale(application.snapshot().appearance.presentation) === scale;
+    const relevant = () => live() && window.isVisible() && !window.isMinimized() && desktopSettings.snapshot().windowFade.record.revision === record.revision && windowMotion() === scale;
     let completed = false;
     let failure: unknown;
     let failed = false;
@@ -620,7 +623,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       initialized = true;
       const motion = motionScale(application.snapshot().appearance.presentation);
-      const crossfade = Boolean(splash && !splash.window.isDestroyed() && !background && positionAvailable && shouldFade());
+      const crossfade = Boolean(splash && !splash.window.isDestroyed() && !background && positionAvailable && !application.snapshot().appearance.presentation.pauseInactive && shouldFade());
 
       if (crossfade) {
         preparePresentation(window);

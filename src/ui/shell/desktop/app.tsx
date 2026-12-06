@@ -21,6 +21,8 @@ import { projectBackground, sendThemeBackground, useThemeBackground } from "../.
 import { useLocalFonts } from "../../client/presentation/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../../config/settings/interface/interface";
 import { observeSidebar, projectSidebar } from "../../client/presentation/sidebar";
+import { motionSuppressed } from "../../../config/settings/interface/presentation";
+import { useWindowActivity } from "../../client/presentation/window-activity";
 import { PresentationContext } from "../../client/presentation/presentation-context";
 import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/presentation";
 import { projectPresentation, observePresentation } from "../../client/presentation/presentation";
@@ -88,6 +90,9 @@ export function App() {
 
   const logView = useLogView();
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
+  const active = useWindowActivity();
+  const ambientMotionAllowed = !motionSuppressed(appearance.presentation, active);
+  const motionEnabled = appearance.presentation.uiAnimations && ambientMotionAllowed;
   const backgroundId = effectiveThemeBackground(appearance);
   const loadedBackground = useThemeBackground(appearance.backgroundImage);
   const background = appearance.highContrast ? null : loadedBackground;
@@ -132,7 +137,7 @@ export function App() {
     const root = document.documentElement;
     let values: ReturnType<typeof projectInterface>;
     try {
-      projectPresentation(root, appearance.presentation);
+      projectPresentation(root, appearance.presentation, active);
       values = projectInterface(root, { uiScale, fontFamily, fontSize, numericFont, density }, localFonts.families);
     } catch {
       reportClientFailure();
@@ -144,7 +149,7 @@ export function App() {
         const sidebar = projectSidebar(root, appearance.sidebar);
         if (!sidebar || (customFonts && localFonts.families === null)) return;
 
-        const report = { revision, values, sidebar, presentation: observePresentation(root) };
+        const report = { revision, values, sidebar, presentation: observePresentation(root, appearance.presentation, active) };
         const signature = JSON.stringify(report);
         if (lastInterfaceReport.current === signature) return;
 
@@ -159,7 +164,7 @@ export function App() {
     }
 
     return observeSidebar(root, observe);
-  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar, appearance.presentation]);
+  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar, appearance.presentation, active]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;
@@ -233,13 +238,13 @@ export function App() {
       setTarget(null);
     }
 
-    if (animations.length) void Promise.allSettled(animations.map((animation) => animation.finished)).then(focus);
+    if (motionEnabled && animations.length) void Promise.allSettled(animations.map((animation) => animation.finished)).then(focus);
     else focus();
 
     return () => {
       active = false;
     };
-  }, [snapshot, target]);
+  }, [snapshot, target, motionEnabled]);
 
   async function change(value: Appearance) {
     if (busyRef.current || !snapshot || busy) return;
@@ -461,7 +466,7 @@ export function App() {
 
   const sidebar = (<Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />);
 
-  return (<PresentationContext.Provider value={appearance.presentation}>
+  return (<PresentationContext.Provider value={{ ...appearance.presentation, motionEnabled, ambientMotionAllowed }}>
     <div className="titlebar-drag-region" aria-hidden="true" />
     <div className="app-shell" data-context-help={appearance.presentation.contextHelp} data-tooltips={appearance.presentation.tooltips} data-tooltip-delay={appearance.presentation.tooltipDelay} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
       {appearance.sidebar.placement === "left" && sidebar}

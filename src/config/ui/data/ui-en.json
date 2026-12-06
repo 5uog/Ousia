@@ -427,6 +427,8 @@
   "ui.interface.scrollbars.help": "Reserve a visible scrollbar on scrollable regions, or display it when content overflows. Scrolling remains available in either mode.",
   "ui.interface.scrollbars.auto": "When needed",
   "ui.interface.scrollbars.always": "Always",
+  "ui.interface.pauseInactive": "Suspend animations when inactive",
+  "ui.interface.pauseInactive.help": "Suppress optional motion and sidebar GIF playback while the main window is unfocused or hidden. Playback resumes when the window becomes active; calculation jobs continue.",
   "ui.interface.uiAnimations": "UI animations",
   "ui.interface.uiAnimations.help": "Enable optional interface motion. Required operations and their completion remain independent of animation.",
   "ui.interface.animationSpeed": "Animation speed",

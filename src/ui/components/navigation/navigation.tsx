@@ -47,7 +47,7 @@ function NavigationButton({ label, compact, children, ...props }: ButtonHTMLAttr
 }
 
 export function Sidebar({ product, preferences, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
-  const { uiAnimations } = useContext(PresentationContext);
+  const { motionEnabled, ambientMotionAllowed } = useContext(PresentationContext);
   const nav = useRef<HTMLElement>(null);
   const logoRegion = useRef<HTMLDivElement>(null);
   const [projectedCompact, setProjectedCompact] = useState(preferences.mode === "icons" || preferences.autoCollapse);
@@ -78,7 +78,7 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
 
     search.inert = true;
     const transitions = search.getAnimations().filter((animation) => animation instanceof CSSTransition && animation.transitionProperty === "opacity");
-    if (!uiAnimations || !transitions.length) {
+    if (!motionEnabled || !transitions.length) {
       setRetainSearch(false);
       return;
     }
@@ -91,7 +91,7 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
     return () => {
       current = false;
     };
-  }, [compact, uiAnimations]);
+  }, [compact, motionEnabled]);
 
   useLayoutEffect(() => {
     const section = nav.current;
@@ -126,7 +126,7 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
     <nav className="sidebar-container" aria-label={text({ id: "ui.workspace" })}>
       <div className="sidebar-main">
         <div ref={logoRegion} className="nav-logo" data-search-exiting={compact}>
-          {animation?.playSidebar ? (<AnimatedLogo key={animation.url} animation={animation} fallback={logo} />) : (<img className="nav-logo-image" src={logo} alt="" aria-hidden="true" />)}
+          {ambientMotionAllowed && animation?.playSidebar ? (<AnimatedLogo key={animation.url} animation={animation} fallback={logo} />) : (<img className="nav-logo-image" src={logo} alt="" aria-hidden="true" />)}
           {(!compact || retainSearch) && <GlobalSearch product={product} text={text} navigate={navigate} />}
         </div>
         <div className="nav-list">

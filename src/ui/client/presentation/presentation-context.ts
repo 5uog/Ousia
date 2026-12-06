@@ -6,4 +6,4 @@
 import { createContext } from "react";
 import { DEFAULT_PRESENTATION } from "../../../config/settings/interface/presentation";
 
-export const PresentationContext = createContext(DEFAULT_PRESENTATION);
+export const PresentationContext = createContext({ ...DEFAULT_PRESENTATION, motionEnabled: DEFAULT_PRESENTATION.uiAnimations, ambientMotionAllowed: true });

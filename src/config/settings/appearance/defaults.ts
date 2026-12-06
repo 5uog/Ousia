@@ -12,7 +12,7 @@ import { DEFAULT_THEME_VISUALS, restoreThemeVisuals } from "../theme/theme-visua
 import { DEFAULT_CUSTOM_THEME } from "../theme/custom-theme";
 import { DEFAULT_THEME_SCHEDULE } from "../theme/theme-schedule";
 import { DEFAULT_SIDEBAR, restoreSidebar } from "../interface/sidebar";
-import { DEFAULT_PRESENTATION } from "../interface/presentation";
+import { DEFAULT_PRESENTATION, restorePresentation } from "../interface/presentation";
 import { DEFAULT_INTERFACE, restoreInterface } from "../interface/interface";
 import { exactRecord, isRecord } from "../../shared/validation";
 
@@ -30,7 +30,7 @@ export function restoreAppearance(value: unknown): Appearance | null {
   const customTheme = exactRecord(value.customTheme, ["base"]) ? { ...value.customTheme, colors: DEFAULT_CUSTOM_THEME.colors } : value.customTheme;
   const visuals = Object.hasOwn(value, "visuals") ? restoreThemeVisuals(value.visuals) : DEFAULT_THEME_VISUALS;
   const typography = Object.hasOwn(value, "typography") ? restoreInterface(value.typography) : DEFAULT_INTERFACE;
-  const presentation = Object.hasOwn(value, "presentation") ? value.presentation : DEFAULT_PRESENTATION;
+  const presentation = Object.hasOwn(value, "presentation") ? restorePresentation(value.presentation) : DEFAULT_PRESENTATION;
   const sidebar = Object.hasOwn(value, "sidebar") ? restoreSidebar(value.sidebar) : DEFAULT_SIDEBAR;
   const restored = { splashGifRepetition: DEFAULT_SPLASH_PREFERENCES.splashGifRepetition, splashGifSpeed: DEFAULT_SPLASH_PREFERENCES.splashGifSpeed, splashBackgroundImage: DEFAULT_SPLASH_PREFERENCES.splashBackgroundImage, splashBackgroundColor: DEFAULT_SPLASH_PREFERENCES.splashBackgroundColor, splashBackgroundMode: DEFAULT_SPLASH_PREFERENCES.splashBackgroundMode, splashImage: DEFAULT_SPLASH_PREFERENCES.splashImage, splashSize: DEFAULT_SPLASH_PREFERENCES.splashSize, playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, backgroundImage: null, backgroundMode: DEFAULT_BACKGROUND_MODE, themePresets: EMPTY_THEME_PRESETS, highContrast: false, ...value, visuals, typography, sidebar, presentation, ...(Object.hasOwn(value, "customTheme") ? { customTheme } : {}) };
   return isAppearance(restored) ? restored : null;
