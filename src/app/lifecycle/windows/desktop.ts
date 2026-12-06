@@ -131,7 +131,20 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let menuLanguage = application.snapshot().appearance.language;
   const synchronizeMenu = () => {
     Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
-      { role: "appMenu", submenu: [{ role: "about" }, { type: "separator" }, { role: "services" }, { type: "separator" }, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, { type: "separator" }, { label: translate(menuLanguage, { id: "ui.quit" }), accelerator: MACOS_QUIT_ACCELERATOR, click: quit }] },
+      {
+        role: "appMenu",
+        submenu: [
+            { role: "about" },
+            { type: "separator" },
+            { role: "services" },
+            { type: "separator" },
+            { role: "hide" },
+            { role: "hideOthers" },
+            { role: "unhide" },
+            { type: "separator" },
+            { label: translate(menuLanguage, { id: "ui.quit" }), accelerator: MACOS_QUIT_ACCELERATOR, click: quit }
+        ]
+      },
       { role: "editMenu" },
       { role: "windowMenu" }
     ]) : null);
