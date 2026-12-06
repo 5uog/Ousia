@@ -164,6 +164,7 @@
   "test.settings.update-controls": ["Bind update controls to the detected version and automatic check preference"],
   "test.settings.update-deferral": ["Preserve version-specific notification deferrals across checks and restarts"],
   "test.settings.update-application": ["Reserve updates and gate launch on successful backup and shutdown"],
+  "test.settings.update-cache": ["Reuse verified update artifacts across restarts and clean only recognized legacy downloads"],
   "test.settings.update-appimage": ["Replace an AppImage reversibly after authentication"],
   "test.settings.update-dmg": ["Replace a verified macOS application bundle and preserve the previous installation on failure"],
   "test.settings.update-msi": ["Bind MSI application to the registered installation and defer restart to the installer result"],

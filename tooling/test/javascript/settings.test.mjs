@@ -3751,7 +3751,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
 
 const { selectRelease, compareProductVersions, RELEASE_WEB, artifactNames } = load(join(root, "src/config/settings/updates/release.js"));
 const { listReleases, ReleaseRequestFailure } = /** @type {typeof import("../../../src/app/startup/updates/github.js")} */ (load(join(root, "src/app/startup/updates/github.js")));
-const { downloadAsset } = load(join(root, "src/app/startup/updates/download.js"));
+const { downloadAsset, cachedAsset, updateCacheDirectory, pruneUpdateCache, removeLegacyDownloads } = load(join(root, "src/app/startup/updates/download.js"));
 const { createReleaseNotes } = load(join(root, "src/app/startup/updates/notes.js"));
 const fixtureDigest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
@@ -3950,7 +3950,8 @@ test(messages.logText("test.settings.update-preferences-migration"), () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-update-preferences-"));
   const storage = openStorage(directory);
   try {
-    const { backupBeforeUpdate, applyTiming, ...previous } = DEFAULT_UPDATE_PREFERENCES;
+    const { backupBeforeUpdate, applyTiming, automaticInstall, ...fields } = DEFAULT_UPDATE_PREFERENCES;
+    const previous = { ...fields, automaticDownload: automaticInstall };
     storage.settings.write(SETTING_KEYS.updatePreferences, {
       version: 1,
       revision: 7,
@@ -3959,10 +3960,10 @@ test(messages.logText("test.settings.update-preferences-migration"), () => {
     const migrated = storage.settings.readVersioned(UPDATE_PREFERENCES);
     assert.equal(migrated.revision, 7);
     assert.equal(migrated.value.automaticCheck, true);
-    assert.equal(migrated.version, 4);
+    assert.equal(migrated.version, 5);
     assert.equal(migrated.value.channel, "all");
     assert.equal(migrated.value.backupBeforeUpdate, backupBeforeUpdate);
-    assert.equal(migrated.value.applyTiming, applyTiming);
+    assert.equal(migrated.value.applyTiming, "manual");
     storage.settings.writeVersioned(UPDATE_PREFERENCES, migrated.revision, { ...migrated.value, backupBeforeUpdate: false, applyTiming: "restart" });
     assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.applyTiming, "restart");
     storage.settings.write(SETTING_KEYS.updatePreferences, {
@@ -3973,14 +3974,14 @@ test(messages.logText("test.settings.update-preferences-migration"), () => {
     assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.backupBeforeUpdate, false);
     assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.applyTiming, "manual");
     assert.equal(storage.settings.readVersioned(UPDATE_PREFERENCES).value.channel, "stable");
-    const legacy = { ...DEFAULT_UPDATE_PREFERENCES, channel: "rc", deferredVersion: "0.1.1-rc.5.2", interval: "weekly", automaticCheck: true };
+    const legacy = { ...previous, backupBeforeUpdate, applyTiming, channel: "rc", deferredVersion: "0.1.1-rc.5.2", interval: "weekly", automaticCheck: true };
     storage.settings.write(SETTING_KEYS.updatePreferences, { version: 3, revision: 11, value: legacy });
     assert.deepEqual(storage.settings.readVersioned(UPDATE_PREFERENCES), {
-      version: 4,
+      version: 5,
       revision: 11,
-      value: { ...legacy, channel: "all" }
+      value: { ...fields, backupBeforeUpdate, applyTiming, automaticInstall, channel: "all", deferredVersion: legacy.deferredVersion, interval: legacy.interval, automaticCheck: true }
     });
-    const updated = storage.settings.writeVersioned(UPDATE_PREFERENCES, 11, { ...legacy, channel: "rc" });
+    const updated = storage.settings.writeVersioned(UPDATE_PREFERENCES, 11, { ...storage.settings.readVersioned(UPDATE_PREFERENCES).value, channel: "rc" });
     assert.equal(updated.value.channel, "rc");
     assert.deepEqual(storage.settings.readVersioned(UPDATE_PREFERENCES), updated);
   } finally {
@@ -4113,7 +4114,7 @@ test(messages.logText("test.settings.update-deferral"), async () => {
     supported: true,
     settings: storage.settings,
     notes: createReleaseNotes(storage.settings, "0.1.1-rc.5.1", () => "# [v0.1.1-rc.5.1] Fixture"),
-    request: async () => Response.json(releases),
+    request: async (url) => String(url).startsWith(RELEASE_API) ? Response.json(releases) : new Response("abc"),
     installer: createUpdateInstaller({
       platform: "win32",
       arch: "x64",
@@ -4194,12 +4195,15 @@ test(messages.logText("test.settings.update-application"), async () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-update-application-"));
   const storage = openStorage(directory);
   const fixture = signedUpdateFixture();
+  const msi = signedUpdateFixture("win32", "msi");
+  fixture.release.assets.push(msi.release.assets[0]);
   const executable = join(directory, "Ousia.exe");
   writeFileSync(executable, "old");
   writeFileSync(join(directory, "Uninstall Ousia.exe"), "uninstaller");
   const calls = [];
   const logs = [];
   let failBackup = false;
+  let transfers = 0;
   const installer = createUpdateInstaller({
     platform: "win32",
     arch: "x64",
@@ -4223,7 +4227,10 @@ test(messages.logText("test.settings.update-application"), async () => {
     request: async (url) => {
       if (String(url).startsWith(RELEASE_API)) return Response.json([fixture.release]);
       if (String(url) === fixture.signature.url) return new Response(fixture.proof);
-      if (String(url) === fixture.asset.url) return new Response("abc");
+      if (String(url) === fixture.asset.url || String(url) === msi.asset.url) {
+        transfers += 1;
+        return new Response("abc");
+      }
       throw new ApplicationFailure({ id: "error.updates.unavailable" });
     },
     openRelease: async () => undefined,
@@ -4233,7 +4240,11 @@ test(messages.logText("test.settings.update-application"), async () => {
       if (failBackup) throw new ApplicationFailure({ id: "error.storage.backup" });
       return storage.backup();
     },
-    revealDownload: () => calls.push("reveal"),
+    revealDownload: (path) => {
+      assert.ok(readdirSync(path).includes(fixture.asset.name));
+      assert.ok(readdirSync(path).includes(msi.asset.name));
+      calls.push("reveal");
+    },
     changed: () => undefined,
     log: (message) => logs.push(message.id)
   };
@@ -4241,25 +4252,22 @@ test(messages.logText("test.settings.update-application"), async () => {
   try {
     service.start();
     await service.check();
-    await service.download(fixture.asset.name);
     assert.equal(service.snapshot().application.capability, "restart");
     assert.equal(service.snapshot().application.phase, "idle");
-    const old = service.snapshot().preferences;
+    await service.revealDownload();
+    assert.deepEqual(calls, ["reveal"]);
+    calls.length = 0;
+    const automatic = service.snapshot().preferences;
     service.setPreferences({
-      expectedRevision: old.revision,
-      value: { ...old.value, applyTiming: "restart" }
+      expectedRevision: automatic.revision,
+      value: { ...automatic.value, automaticInstall: true, applyTiming: "restart" }
     });
+    await service.check();
     assert.equal(service.snapshot().application.phase, "reserved");
     assert.deepEqual(calls, []);
     assert.equal(service.cancelApplication(), true);
     assert.equal(service.snapshot().application.phase, "idle");
     assert.equal(storage.settings.read(SETTING_KEYS.updateReservation), null);
-    const automatic = service.snapshot().preferences;
-    service.setPreferences({
-      expectedRevision: automatic.revision,
-      value: { ...automatic.value, automaticDownload: true }
-    });
-    assert.equal(service.snapshot().download.status, "downloading");
     await service.check();
     assert.equal(service.snapshot().application.phase, "reserved");
     service.dispose();
@@ -4298,9 +4306,16 @@ test(messages.logText("test.settings.update-application"), async () => {
       "backup",
       ["--updated", "/S"]
     ]);
-    assert.equal(storage.settings.read(SETTING_KEYS.updateReservation), null);
+    assert.deepEqual(storage.settings.read(SETTING_KEYS.updateReservation), reserved);
     installer.launch(installer.restore(reserved));
     assert.deepEqual(calls.at(-1), ["--updated", "/S", "--force-run"]);
+    service.dispose();
+    service = createUpdateService(dependencies);
+    service.start();
+    await service.check();
+    assert.equal(service.snapshot().application.phase, "idle");
+    assert.equal(service.snapshot().download.status, "ready");
+    assert.equal(transfers, 2);
     service.dispose();
     service = createUpdateService({ ...dependencies, current: fixture.version });
     service.start();
@@ -4308,6 +4323,41 @@ test(messages.logText("test.settings.update-application"), async () => {
   } finally {
     service.dispose();
     storage.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test(messages.logText("test.settings.update-cache"), async () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-update-cache-"));
+  try {
+    const storageRoot = join(directory, "cache");
+    const legacyRoot = join(directory, "Downloads");
+    const fixture = signedUpdateFixture();
+    const msi = signedUpdateFixture("win32", "msi");
+    const assets = [fixture.asset, msi.asset];
+    let transfers = 0;
+    const request = async () => {
+      transfers += 1;
+      return new Response("abc");
+    };
+    for (let startup = 0; startup < 3; startup += 1) {
+      pruneUpdateCache(storageRoot, "0.1.1-rc.4.13");
+      const cache = updateCacheDirectory(storageRoot, fixture.version);
+      for (const asset of assets) await cachedAsset(request, asset, cache, new AbortController().signal, () => undefined, () => undefined);
+      assert.deepEqual(readdirSync(cache).sort(), assets.map((asset) => asset.name).sort());
+    }
+    assert.equal(transfers, 2);
+    const obsolete = join(legacyRoot, "Ousia-update-5zg75O");
+    const unrelated = join(legacyRoot, "Ousia-update-abcdef");
+    mkdirSync(obsolete, { recursive: true });
+    mkdirSync(unrelated, { recursive: true });
+    writeFileSync(join(obsolete, msi.asset.name), "abc");
+    writeFileSync(join(unrelated, "personal.txt"), "keep");
+    removeLegacyDownloads(legacyRoot, "win32", "x64");
+    assert.deepEqual(readdirSync(legacyRoot), ["Ousia-update-abcdef"]);
+    pruneUpdateCache(storageRoot, fixture.version);
+    assert.deepEqual(readdirSync(storageRoot), []);
+  } finally {
     rmSync(directory, { recursive: true, force: true });
   }
 });
