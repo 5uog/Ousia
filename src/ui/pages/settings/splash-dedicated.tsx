@@ -13,7 +13,7 @@ import { isSplashGifSpeed, SPLASH_GIF_REPETITION_MODES, SPLASH_GIF_COUNTS, isSpl
 import { ImageCropControls } from "../../components/icons/crop-controls";
 import { useIconEditor } from "../../client/icons/editor";
 import type { EditorSource } from "../../client/icons/editor";
-import { ContextualHelp, TooltipTarget } from "../../components/contextual-help";
+import { TooltipTarget } from "../../components/contextual-help";
 import { backgroundFrameBlob } from "../../client/theme-background";
 import type { BackgroundPreview } from "../../client/theme-background";
 import { desktop, reportRendererOperation } from "../../client/transport";
@@ -78,8 +78,7 @@ export function DedicatedSplashEditor({ saved, appearance, icon, iconPreview, te
   return (<div className="application-icon-settings">
     <div className="contextual-help-anchor">
       <span>{text({ id: "ui.splash.image" })}</span>
-      <SettingTiming timing={APPEARANCE_SETTINGS.splashImage.timing} text={text} description={{ id: "ui.splash.image.help" }} />
-      <ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.icon.drag" })} />
+      <SettingTiming timing={APPEARANCE_SETTINGS.splashImage.timing} text={text} description={{ id: "ui.splash.image.help" }} details={[text({ id: "ui.icon.drag" })]} />
     </div>
     <div ref={editor} className="application-icon-editor">
       <div className="application-icon-crop-stage" data-empty={!source} style={{ aspectRatio: `${target.width} / ${target.height}` }}>
