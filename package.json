@@ -15,6 +15,7 @@
   "scripts": {
     "dev": "node tooling/repository/scripts/dispatch.mjs dev",
     "build": "node tooling/repository/scripts/dispatch.mjs build",
+    "release:sign": "node tooling/repository/scripts/dispatch.mjs release:sign",
     "build:preflight": "node tooling/repository/scripts/dispatch.mjs build:preflight",
     "build:compile": "node tooling/repository/scripts/dispatch.mjs build:compile",
     "build:native": "node tooling/repository/scripts/dispatch.mjs build:native",

@@ -160,5 +160,6 @@
   "test.settings.update-preferences-migration": ["既存更新設定の移行時の保全"],
   "test.settings.update-authentication": ["更新署名と配布成果物の同一性"],
   "test.settings.update-application": ["更新予約とバックアップ及び終了の成立条件"],
-  "test.settings.update-appimage": ["署名検証後のAppImageの可逆的な置換"]
+  "test.settings.update-appimage": ["署名検証後のAppImageの可逆的な置換"],
+  "tooling.build.update_signed": ["更新署名を生成しました。", ""]
 }

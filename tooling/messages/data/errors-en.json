@@ -125,5 +125,9 @@
   "tooling.export.read_file": ["Cannot read export file ", ": ", ""],
   "tooling.export.write_failed": ["Cannot write export output ", ": ", ""],
   "tooling.build.unsupported_target": ["Unsupported desktop build target: ", "/", ""],
-  "tooling.build.update_signing_key": ["The update signing key does not match the configured public key."]
+  "tooling.build.update_signing_key": ["The update signing key does not match the configured public key."],
+  "tooling.build.update_signing_required": ["Set the signing key file path in ", "."],
+  "tooling.build.update_signing_report": ["The distribution report does not match the current build."],
+  "tooling.build.update_artifact": ["The distribution artifact is invalid or differs from its recorded fingerprint: ", "."],
+  "tooling.build.update_signature_exists": ["The release signature already exists: ", "."]
 }

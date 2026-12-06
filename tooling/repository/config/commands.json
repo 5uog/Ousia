@@ -8,6 +8,9 @@
     ["script", "build:preflight"],
     ["node", "tooling/build/scripts/package.mjs"]
   ],
+  "release:sign": [
+    ["node", "tooling/build/scripts/sign-release.mjs"]
+  ],
   "build:preflight": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/build/scripts/preflight.mjs"]

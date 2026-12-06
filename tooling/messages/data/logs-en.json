@@ -160,5 +160,6 @@
   "test.settings.update-preferences-migration": ["Preserve previous update settings during migration"],
   "test.settings.update-authentication": ["Bind update signatures to the exact release artifact"],
   "test.settings.update-application": ["Reserve updates and gate launch on successful backup and shutdown"],
-  "test.settings.update-appimage": ["Replace an AppImage reversibly after authentication"]
+  "test.settings.update-appimage": ["Replace an AppImage reversibly after authentication"],
+  "tooling.build.update_signed": ["Created update signature ", "."]
 }
