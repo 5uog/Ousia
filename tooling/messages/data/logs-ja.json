@@ -161,5 +161,7 @@
   "test.settings.update-authentication": ["更新署名と配布成果物の同一性"],
   "test.settings.update-application": ["更新予約とバックアップ及び終了の成立条件"],
   "test.settings.update-appimage": ["署名検証後のAppImageの可逆的な置換"],
-  "tooling.build.update_signed": ["更新署名を生成しました。", ""]
+  "tooling.build.update_signed": ["更新署名を生成しました。", ""],
+  "test.distribution.update-public-key": ["更新検証用の公開鍵はEd25519公開鍵です。"],
+  "test.distribution.update-signatures": ["配布記録の照合及び配布成果物の署名検証。"]
 }

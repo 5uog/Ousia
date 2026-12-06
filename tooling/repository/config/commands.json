@@ -131,7 +131,8 @@
     ["node", "tooling/build/scripts/dependency-report.mjs"]
   ],
   "test:settings": [
-    ["node", "tooling/test/javascript/settings.test.mjs"]
+    ["node", "tooling/test/javascript/settings.test.mjs"],
+    ["node", "tooling/test/javascript/update-signature.test.mjs"]
   ],
   "test:build-info": [
     ["node", "tooling/test/javascript/build-info.test.mjs"]

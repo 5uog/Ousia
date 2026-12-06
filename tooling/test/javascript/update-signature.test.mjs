@@ -1,0 +1,61 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import assert from "node:assert/strict";
+import { createPublicKey, generateKeyPairSync, verify } from "node:crypto";
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { test } from "node:test";
+import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
+import { readJson } from "../../repository/src/manifest.mjs";
+import { distribution } from "../../build/src/distribution.mjs";
+import { artifactFingerprint } from "../../build/src/artifact-fingerprint.mjs";
+import { signDistribution, updateSigner } from "../../build/src/update-signature.mjs";
+import messages from "../../messages/src/catalog.cjs";
+
+const { version } = readJson(MANIFEST_PATH);
+
+test(messages.logText("test.distribution.update-public-key"), () => {
+  assert.equal(createPublicKey(RELEASE_SOURCE.signaturePublicKey).asymmetricKeyType, "ed25519");
+  assert.throws(() => updateSigner(""));
+});
+
+test(messages.logText("test.distribution.update-signatures"), async () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-signing-"));
+  try {
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const key = join(directory, "fixture.pem");
+    writeFileSync(key, privateKey.export({ format: "pem", type: "pkcs8" }));
+    const trust = publicKey.export({ format: "pem", type: "spki" }).toString();
+    assert.throws(() => updateSigner(key));
+    const signer = updateSigner(key, trust);
+    const target = distribution("win32", "x64");
+    target.installers = target.installers.map((file) => join(directory, basename(file)));
+    for (const file of target.installers) writeFileSync(file, basename(file));
+
+    const report = { version, platform: target.platform, arch: target.arch, files: await Promise.all(target.installers.map(artifactFingerprint)) };
+    const signatures = target.installers.map((file) => `${file}${RELEASE_SOURCE.signatureSuffix}`);
+    await assert.rejects(() => signDistribution(version, target, { ...report, version: "0.0.0" }, signer));
+    const changed = target.installers[1];
+    writeFileSync(changed, "changed");
+    await assert.rejects(() => signDistribution(version, target, report, signer));
+    assert.ok(signatures.every((file) => !existsSync(file)));
+    writeFileSync(changed, basename(changed));
+
+    assert.deepEqual(await signDistribution(version, target, report, signer), signatures);
+    for (const [index, file] of signatures.entries()) {
+      const { payload, signature } = JSON.parse(readFileSync(file, "utf8"));
+      assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, "base64")), true);
+      const { file: artifact, size, sha256 } = report.files[index];
+      assert.deepEqual(JSON.parse(payload), { version, name: basename(artifact), size, sha256 });
+    }
+    await assert.rejects(() => signDistribution(version, target, report, signer));
+    assert.ok(signatures.every((file) => existsSync(file)));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

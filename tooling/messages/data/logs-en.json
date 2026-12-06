@@ -161,5 +161,7 @@
   "test.settings.update-authentication": ["Bind update signatures to the exact release artifact"],
   "test.settings.update-application": ["Reserve updates and gate launch on successful backup and shutdown"],
   "test.settings.update-appimage": ["Replace an AppImage reversibly after authentication"],
-  "tooling.build.update_signed": ["Created update signature ", "."]
+  "tooling.build.update_signed": ["Created update signature ", "."],
+  "test.distribution.update-public-key": ["The update verification key is an Ed25519 public key."],
+  "test.distribution.update-signatures": ["Release signing verifies the build report and authenticates the distribution artifacts."]
 }
