@@ -6,6 +6,7 @@
 import "../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
+import { createPublicKey } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { CURRENT_STAGE, STAGES } from "../../repository/config/stage.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
@@ -25,6 +26,7 @@ assert.ok(png.subarray(0, PNG_STRUCTURE.signature.length).equals(Buffer.from(PNG
 assert.ok(png.readUInt32BE(PNG_STRUCTURE.signature.length + PNG_STRUCTURE.chunkHeaderBytes + PNG_STRUCTURE.header.widthOffset) >= MIN_ICON_SIZE && png.readUInt32BE(PNG_STRUCTURE.signature.length + PNG_STRUCTURE.chunkHeaderBytes + PNG_STRUCTURE.header.heightOffset) >= MIN_ICON_SIZE, ICON);
 assert.equal(typeof manifest.version, "string");
 assert.match(manifest.version, PRODUCT_VERSION_PATTERN);
+assert.equal(createPublicKey(RELEASE_SOURCE.signaturePublicKey).asymmetricKeyType, "ed25519");
 assert.equal(BUILD_CONFIG.productName, manifest.productName);
 assert.equal(manifest.main, BUILD_PATHS.mainOutput);
 assert.equal(BUILD_CONFIG.appId, readJson(BUILD_PATHS.identity).appId);

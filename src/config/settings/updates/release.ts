@@ -5,11 +5,12 @@
 
 import distribution from "../../app/data/distribution.json";
 import source from "../../app/data/release-source.json";
+import trust from "../../app/data/update-public-key.json";
 import manifest from "../../../../package.json";
 import { SHA256_PATTERN, STORAGE_DIGEST } from "../../storage/contract";
 import { isNonnegativeInteger, isRecord } from "../../shared/validation";
 
-export const RELEASE_SOURCE = Object.freeze(source);
+export const RELEASE_SOURCE = Object.freeze({ ...source, signaturePublicKey: trust.publicKey });
 export const RELEASE_API = `${source.apiOrigin}/repos/${source.owner}/${source.repo}/releases`;
 export const RELEASE_WEB = `${source.webOrigin}/${source.owner}/${source.repo}/releases`;
 export const RELEASE_TAG_PREFIX = source.tagPrefix;
