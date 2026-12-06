@@ -12,6 +12,7 @@ jobs:
   dependencies:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os:
           [
@@ -36,6 +37,14 @@ jobs:
         run: npm install --global $(node -p "require('./package.json').packageManager")
 
       - run: npm run deps:ci
+      - name: Prepare Linux Electron sandbox
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          node --input-type=module -e 'import { electronExecutable } from "./tooling/build/src/electron.mjs"; electronExecutable();'
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+          test "$(stat -c '%u:%g:%a' node_modules/electron/dist/chrome-sandbox)" = '0:0:4755'
       - run: rustup show
 
       - run: npm run ci
