@@ -16,6 +16,8 @@
   "signatureSuffix": ".update.json",
   "signatureMaxBytes": 16384,
   "signingKeyEnvironment": "OUSIA_UPDATE_SIGNING_KEY_FILE",
+  "signingKeyDirectory": ".ousia-signing",
+  "signingKeyFilename": "update-private.pem",
   "updateDirectory": "updates",
   "appImageEnvironment": "APPIMAGE",
   "appImageRollbackSuffix": ".previous",

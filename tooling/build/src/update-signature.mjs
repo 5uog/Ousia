@@ -5,13 +5,22 @@
 
 import { createPrivateKey, createPublicKey, sign } from "node:crypto";
 import { readFileSync, writeFileSync, rmSync, existsSync, openSync, closeSync } from "node:fs";
-import { basename } from "node:path";
+import { basename, join } from "node:path";
+import { homedir } from "node:os";
 import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
-export function updateSigner(path = process.env[RELEASE_SOURCE.signingKeyEnvironment], publicKey = RELEASE_SOURCE.signaturePublicKey) {
+export function signingKeyPath(environment = process.env, home = homedir()) {
+  const configured = environment[RELEASE_SOURCE.signingKeyEnvironment];
+  if (configured) return configured;
+
+  const path = join(home, RELEASE_SOURCE.signingKeyDirectory, RELEASE_SOURCE.signingKeyFilename);
+  return existsSync(path) ? path : null;
+}
+
+export function updateSigner(path = signingKeyPath(), publicKey = RELEASE_SOURCE.signaturePublicKey) {
   if (!path) throw new Error(messages.errorText("tooling.build.update_signing_required", RELEASE_SOURCE.signingKeyEnvironment));
 
   const key = createPrivateKey(readFileSync(path));
@@ -28,17 +37,27 @@ export function updateSigner(path = process.env[RELEASE_SOURCE.signingKeyEnviron
 export async function signDistribution(version, target, report, signer) {
   if (report.version !== version || report.platform !== target.platform || report.arch !== target.arch || !Array.isArray(report.files)) throw new Error(messages.errorText("tooling.build.update_signing_report"));
 
+  return signArtifacts(version, target.installers, signer, report.files);
+}
+
+// Explicit signing accepts trusted local build outputs assembled from several hosts.
+export async function signArtifacts(version, files, signer, recordedFiles = null) {
   const pending = [];
-  for (const file of target.installers) {
+  const completed = [];
+  for (const file of files) {
     const fingerprint = await artifactFingerprint(file);
-    const recorded = report.files.filter((entry) => entry.file === file);
-    if (recorded.length !== 1 || recorded[0].size !== fingerprint.size || recorded[0].sha256 !== fingerprint.sha256) throw new Error(messages.errorText("tooling.build.update_artifact", file));
+    if (recordedFiles !== null) {
+      const recorded = recordedFiles.filter((entry) => entry.file === file);
+      if (recorded.length !== 1 || recorded[0].size !== fingerprint.size || recorded[0].sha256 !== fingerprint.sha256) throw new Error(messages.errorText("tooling.build.update_artifact", file));
+    }
 
     const signatureFile = `${file}${RELEASE_SOURCE.signatureSuffix}`;
     const destination = absolute(signatureFile);
-    if (existsSync(destination)) throw new Error(messages.errorText("tooling.build.update_signature_exists", destination));
-
-    pending.push({ signatureFile, destination, document: signer(version, file, fingerprint) });
+    const document = signer(version, file, fingerprint);
+    if (existsSync(destination)) {
+      if (readFileSync(destination, "utf8") !== document) throw new Error(messages.errorText("tooling.build.update_signature_exists", destination));
+      completed.push(signatureFile);
+    } else pending.push({ signatureFile, destination, document });
   }
 
   const written = [];
@@ -57,5 +76,5 @@ export async function signDistribution(version, target, report, signer) {
     throw error;
   }
 
-  return pending.map(({ signatureFile }) => signatureFile);
+  return [...completed, ...pending.map(({ signatureFile }) => signatureFile)];
 }

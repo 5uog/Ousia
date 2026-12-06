@@ -169,6 +169,7 @@
   "test.settings.update-dmg": ["検証済みmacOSバンドルの置換と失敗時の旧版保全"],
   "test.settings.update-msi": ["MSI登録に基づく更新適用とインストール結果に従う再起動"],
   "tooling.build.update_signed": ["更新署名を生成しました。", ""],
+  "tooling.build.update_unsigned": ["更新署名鍵が見つかりません。生成物は利用できますが、今回のインストーラーを署名検証付き自動更新に使用することはできません。"],
   "test.distribution.update-public-key": ["更新検証用の公開鍵はEd25519公開鍵です。"],
   "test.distribution.update-signatures": ["配布記録の照合及び配布成果物の署名検証。"]
 }

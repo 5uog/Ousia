@@ -7,6 +7,7 @@ import "../../messages/src/cli-language.mjs";
 
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { artifactFingerprint } from "../src/artifact-fingerprint.mjs";
+import { signDistribution, signingKeyPath, updateSigner } from "../src/update-signature.mjs";
 import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { dirname, join } from "node:path";
 import { findPackageJSON } from "node:module";
@@ -21,6 +22,8 @@ import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const target = distribution();
+const signingPath = signingKeyPath();
+const signer = signingPath ? updateSigner(signingPath) : null;
 const { main } = readJson(MANIFEST_PATH);
 if (typeof main !== "string" || !main.startsWith(`${BUILD_PATHS.appOutput}/`)) throw new Error(messages.errorText("tooling.requirement", "package.json main"));
 requirePath(main);
@@ -51,4 +54,12 @@ const files = [];
 
 for (const file of [...target.installers, target.executable, join(target.resources, "app.asar"), target.worker]) files.push(await artifactFingerprint(file));
 
-writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify({ version: manifest.version, platform: target.platform, arch: target.arch, files }, null, 2)}\n`);
+const report = { version: manifest.version, platform: target.platform, arch: target.arch, files };
+if (signer) {
+  for (const file of await signDistribution(manifest.version, target, report, signer)) {
+    report.files.push(await artifactFingerprint(file));
+    console.log(messages.logText("tooling.build.update_signed", file));
+  }
+} else console.warn(messages.logText("tooling.build.update_unsigned"));
+
+writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify(report, null, 2)}\n`);

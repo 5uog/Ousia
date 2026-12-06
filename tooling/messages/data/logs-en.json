@@ -169,6 +169,7 @@
   "test.settings.update-dmg": ["Replace a verified macOS application bundle and preserve the previous installation on failure"],
   "test.settings.update-msi": ["Bind MSI application to the registered installation and defer restart to the installer result"],
   "tooling.build.update_signed": ["Created update signature ", "."],
+  "tooling.build.update_unsigned": ["No update signing key was found. The build is usable, but its installers cannot serve as authenticated automatic-update artifacts."],
   "test.distribution.update-public-key": ["The update verification key is an Ed25519 public key."],
   "test.distribution.update-signatures": ["Release signing verifies the build report and authenticates the distribution artifacts."]
 }
