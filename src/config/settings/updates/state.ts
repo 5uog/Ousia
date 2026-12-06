@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { INITIAL_UPDATE_APPLY } from "./application";
+import type { UpdateApplyState } from "./application";
 import { DEFAULT_UPDATE_PREFERENCES, UPDATE_PREFERENCES } from "./preferences";
 import { INITIAL_SETTING_REVISION } from "../definition";
 import type { StoredSetting } from "../definition";
@@ -27,6 +29,7 @@ export type UpdateSnapshot = Readonly<{
   supported: boolean;
   notes: InstalledReleaseNotes | null;
   download: DownloadState;
+  application: UpdateApplyState;
   status: "idle" | "checking" | "upToDate" | "available" | "failed";
   candidate: ReleaseCandidate | null;
   lastAttempt: number | null;
@@ -36,6 +39,7 @@ export type UpdateSnapshot = Readonly<{
 export const INITIAL_UPDATE_SNAPSHOT: UpdateSnapshot = Object.freeze({
   notes: null,
   download: INITIAL_DOWNLOAD_STATE,
+  application: INITIAL_UPDATE_APPLY,
   preferences: { version: UPDATE_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_UPDATE_PREFERENCES },
   supported: false,
   status: "idle",

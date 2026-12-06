@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isUpdateApplyRequest } from "../settings/updates/application";
 import { isReleaseVersion } from "../settings/updates/release";
 import { isUpdatePreferenceChange } from "../settings/updates/preferences";
 import { isConfirmationResponse, isRendererConfirmationAction } from "../app/desktop/dialog";
@@ -49,6 +50,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
 
   switch (operation) {
     case "updateAcknowledgeNotes": return isReleaseVersion(value.input);
+    case "updateApply": return isUpdateApplyRequest(value.input);
     case "updateDownload": return typeof value.input === "string";
     case "updatePreferences": return isUpdatePreferenceChange(value.input);
     case "confirmationAction": return isRendererConfirmationAction(value.input);

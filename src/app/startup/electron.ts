@@ -24,8 +24,9 @@ import { nativeMotionScale } from "../lifecycle/windows/presentation/system-moti
 import { NAVIGATION_STATE_STORAGE } from "../../config/settings/desktop/navigation-state";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { createDesktopSettings } from "./settings/desktop-settings";
-import { isDistributionSupported, releaseNotesPath } from "../../config/settings/updates/release";
+import { RELEASE_SOURCE, isDistributionSupported, releaseNotesPath } from "../../config/settings/updates/release";
 import { createReleaseNotes } from "./updates/notes";
+import { createUpdateInstaller } from "./updates/installer";
 import { createUpdateService } from "./updates/service";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
@@ -92,6 +93,7 @@ async function bootstrap() {
   let jobs: Jobs | undefined;
   let shutdownStarted = false;
   let shutdownComplete = false;
+  let shutdownFailure: unknown;
 
   app.on("before-quit", (event) => {
     if (shutdownComplete) return;
@@ -101,6 +103,7 @@ async function bootstrap() {
 
     shutdownStarted = true;
     void (jobs ? jobs.close() : runtime.close()).catch((error: unknown) => {
+      shutdownFailure = error;
       application?.log({ id: "error.runtime.process" }, "error", diagnosticOf(error), "native");
     }).finally(() => {
       shutdownComplete = true;
@@ -116,9 +119,26 @@ async function bootstrap() {
         storage.settings.writeTyped(NAVIGATION_STATE_STORAGE, { page, category });
       } else if (application) storage.settings.writeTyped(NAVIGATION_STATE_STORAGE, null);
     } catch (error) {
+      shutdownFailure = error;
       application?.log({ id: "error.storage.settings" }, "error", diagnosticOf(error));
     } finally {
-      storage.close();
+      const applying = application?.snapshot().updates.application.phase === "applying";
+      let launch: (() => void) | null = null;
+      try {
+        try {
+          if (applying) launch = application?.prepareUpdateRestart(shutdownFailure) ?? null;
+        } finally {
+          storage.close();
+        }
+        if (applying) {
+          if (launch) launch();
+          else app.relaunch();
+        }
+      } catch (error) {
+        application?.log({ id: "error.updates.apply" }, "error", diagnosticOf(error));
+        if (applying) app.relaunch();
+        else throw error;
+      }
     }
   });
 
@@ -151,6 +171,19 @@ async function bootstrap() {
       openRelease: (url) => shell.openExternal(url),
       downloadRoot: () => app.getPath("downloads"),
       backup: storage.backup,
+      installer: createUpdateInstaller({
+        current: app.getVersion(),
+        platform: process.platform,
+        arch: process.arch,
+        executable: app.getPath("exe"),
+        appImage: process.env[RELEASE_SOURCE.appImageEnvironment],
+        root: join(userData, RELEASE_SOURCE.updateDirectory),
+        publicKey: RELEASE_SOURCE.signaturePublicKey,
+        relaunch: (path) => app.relaunch({
+          execPath: path,
+          args: []
+        })
+      }),
       revealDownload: (path) => shell.showItemInFolder(path),
       changed: () => application?.updatesChanged(),
       log: (message, level, diagnostic) => application?.log(message, level, diagnostic)

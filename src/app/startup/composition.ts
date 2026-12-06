@@ -51,6 +51,7 @@ import type { DesktopSettingChange } from "../../config/settings/desktop/desktop
 import type { DisplayOption } from "../../config/settings/desktop/window-geometry";
 import type { DesktopSettings } from "./settings/desktop-settings";
 import { INITIAL_UPDATE_SNAPSHOT } from "../../config/settings/updates/state";
+import type { UpdateApplyRequest } from "../../config/settings/updates/application";
 import type { UpdatePreferenceChange } from "../../config/settings/updates/preferences";
 import type { UpdateService } from "./updates/service";
 import { createEventStream } from "../../event-stream/stream";
@@ -201,6 +202,19 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
 
       return updates.revealDownload();
+    },
+    requestUpdateApplication(request: UpdateApplyRequest) {
+      if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+      return updates.requestApplication(request);
+    },
+    cancelUpdateApplication() {
+      return updates?.cancelApplication() ?? false;
+    },
+    beginUpdateRestart() {
+      return updates?.beginRestart() ?? false;
+    },
+    prepareUpdateRestart(shutdownFailure?: unknown) {
+      return updates?.prepareRestart(shutdownFailure) ?? null;
     },
     showReleaseNotes() {
       if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });

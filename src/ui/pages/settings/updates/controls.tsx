@@ -35,7 +35,7 @@ export function UpdateSwitch({ setting, value, change, text, busy }: ControlProp
   </div>);
 }
 
-export function UpdateSelect<K extends "interval" | "channel">({ setting, value, change, text, busy, choices, labels }: ControlProps & {
+export function UpdateSelect<K extends "interval" | "channel" | "applyTiming">({ setting, value, change, text, busy, choices, labels }: ControlProps & {
   setting: K;
   choices: readonly UpdatePreferences[K][];
   labels: Readonly<Record<UpdatePreferences[K], ParameterlessMessageId>>

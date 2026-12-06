@@ -503,5 +503,19 @@
   "ui.updates.notes.show": "リリースノートを表示",
   "ui.updates.notes.close": "閉じる",
   "ui.updates.backupBeforeUpdate": "更新前バックアップ",
-  "ui.updates.backupBeforeUpdate.help": "更新適用前にデータベースと登録済みファイルの整合バックアップを作成し、検証します。"
+  "ui.updates.backupBeforeUpdate.help": "更新適用前にデータベースと登録済みファイルの整合バックアップを作成し、検証します。",
+  "ui.updates.applyTiming": "更新の適用時期",
+  "ui.updates.applyTiming.help": "確認後に適用するか、署名を検証した更新を次回のアプリケーション再起動時まで予約します。その他の配布形式では手動インストールが必要です。",
+  "ui.updates.applyTiming.manual": "手動",
+  "ui.updates.applyTiming.restart": "次回再起動時",
+  "ui.updates.apply": "更新を適用",
+  "ui.updates.apply.help": "署名を検証した更新は通常の終了処理後に引き渡されます。次回起動時に実行版を確認します。",
+  "ui.updates.apply.confirm": "選択した更新を準備しますか？署名を検証した更新の適用時にはアプリケーションを終了し、実行中の計算を終了する場合があります。",
+  "ui.updates.apply.reserve": "次回再起動時に適用を予約",
+  "ui.updates.apply.cancel": "更新予約を取り消す",
+  "ui.updates.manual": "手動更新を準備",
+  "ui.updates.manual.help": "この配布形式は自動適用できません。設定に従ってバックアップを作成した後、検証済みファイルを表示します。アプリケーションを終了してから手動でインストールしてください。",
+  "ui.updates.restore": "バックアップの復元コピー",
+  "ui.updates.restore.help": "バックアップフォルダーと出力先を選択します。現在のデータを置き換えず、検証済みの復元コピーを作成します。",
+  "ui.updates.restore.confirm": "選択したバックアップから独立した復元コピーを作成しますか？現在のデータは保持されます。"
 }

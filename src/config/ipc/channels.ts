@@ -4,13 +4,16 @@
  */
 
 export const BRIDGE_KEY = "ousia";
-export const CONTRACT_VERSION = 37;
+export const CONTRACT_VERSION = 38;
 const channel = (name: string) => `${BRIDGE_KEY}:${name}`;
 export const IPC = Object.freeze({
   snapshot: channel("snapshot"),
   updatePreferences: channel("updates:preferences"),
   updateDownload: channel("updates:download"),
   updateCancelDownload: channel("updates:cancel-download"),
+  updateApply: channel("updates:apply"),
+  updateCancelApply: channel("updates:cancel-apply"),
+  updateRestoreBackup: channel("updates:restore-backup"),
   updateRevealDownload: channel("updates:reveal-download"),
   updateShowNotes: channel("updates:show-notes"),
   updateAcknowledgeNotes: channel("updates:acknowledge-notes"),

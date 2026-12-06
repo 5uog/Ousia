@@ -322,7 +322,18 @@
   "log.updates.automaticNotes.enabled": "リリースノートの自動表示を有効にしました。",
   "log.updates.automaticNotes.disabled": "リリースノートの自動表示を無効にしました。",
   "error.storage.backup": "データのバックアップまたは復元に失敗しました。",
+  "error.updates.signature": "更新ファイルの署名を検証できませんでした。",
   "log.updates.backup.enabled": "更新前バックアップを有効にしました。",
   "log.updates.backup.disabled": "更新前バックアップを無効にしました。",
-  "log.updates.backup.created": "更新前バックアップを作成し、整合性を確認しました。"
+  "log.updates.backup.created": "更新前バックアップを作成し、整合性を確認しました。",
+  "error.updates.apply": "更新の適用に失敗したか、インストールの完了を確認できませんでした。",
+  "error.updates.reserved": "次回再起動時の更新が予約されています。",
+  "log.updates.applyTiming.manual": "更新の適用時期を手動に設定しました。",
+  "log.updates.applyTiming.restart": "更新の適用時期を次回再起動時に設定しました。",
+  "log.updates.apply.reserved": "署名を検証した更新を予約しました。",
+  "log.updates.apply.cancelled": "更新の適用を取り消しました。",
+  "log.updates.applied": "起動後に更新の適用を確認しました。",
+  "log.updates.manual.prepared": "検証済みファイルを手動インストール用に準備しました。",
+  "log.updates.restore.cancelled": "バックアップの復元を取り消しました。",
+  "log.updates.restore.created": "検証済みのバックアップ復元コピーを作成しました。"
 }

@@ -503,5 +503,19 @@
   "ui.updates.notes.show": "Show release notes",
   "ui.updates.notes.close": "Close",
   "ui.updates.backupBeforeUpdate": "Back up before updating",
-  "ui.updates.backupBeforeUpdate.help": "Create and verify a consistent database and registered file backup before applying an update."
+  "ui.updates.backupBeforeUpdate.help": "Create and verify a consistent database and registered file backup before applying an update.",
+  "ui.updates.applyTiming": "Update application timing",
+  "ui.updates.applyTiming.help": "Apply immediately after confirmation or reserve the authenticated update for the next application restart. Other distribution formats require manual installation.",
+  "ui.updates.applyTiming.manual": "Manual",
+  "ui.updates.applyTiming.restart": "Next restart",
+  "ui.updates.apply": "Apply update",
+  "ui.updates.apply.help": "Authenticated updates are handed off after the normal shutdown procedure. The installed version is checked on the next launch.",
+  "ui.updates.apply.confirm": "Prepare the selected update? Applying an authenticated update may close the application and terminate active calculations.",
+  "ui.updates.apply.reserve": "Reserve for next restart",
+  "ui.updates.apply.cancel": "Cancel reserved update",
+  "ui.updates.manual": "Prepare manual update",
+  "ui.updates.manual.help": "This distribution cannot be applied automatically. The verified file is revealed after any configured backup. Close the application before installing it manually.",
+  "ui.updates.restore": "Restore backup copy",
+  "ui.updates.restore.help": "Select a backup folder and an output folder. A verified recovery copy is created without replacing current data.",
+  "ui.updates.restore.confirm": "Create an independent recovery copy of a selected backup? Current data will be preserved."
 }

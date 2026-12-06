@@ -9,7 +9,7 @@ import { isThemeTransfer, THEME_TRANSFER, themeTransferImage } from "../../confi
 import type { ThemeTransfer } from "../../config/settings/theme/theme-transfer";
 import { themeDefinition } from "../../config/settings/theme/theme-presets";
 import { themeTransferDifferences } from "./services/theme-transfer-detail";
-import { dialog, ipcMain, nativeImage } from "electron";
+import { dialog, ipcMain, nativeImage, shell } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { decodeSplashImage } from "../../config/settings/splash/splash-image";
 import { decodeBackgroundAsset, KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme/theme-background";
@@ -28,6 +28,7 @@ import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../config/
 import type { Message, ErrorId } from "../../config/shared/messages/types";
 import { desktopLogSubject } from "../../config/settings/desktop/desktop-label";
 import type { Jobs } from "../../jobs/entry";
+import { restoreBackup } from "../../storage/entry";
 import type { Storage } from "../../storage/entry";
 import type { Application } from "../startup/composition";
 import { trustedSender } from "./sender";
@@ -40,7 +41,7 @@ function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
 }
 
-export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: () => void, notifyReady: () => void, storage: Storage, jobs: Jobs, runtime: Runtime, resetDesktop: () => (() => void) | null, observeTitleBar: (visible: boolean) => void = () => undefined) {
+export function registerIpc(window: BrowserWindow, url: string, application: Application, quit: () => void, restart: (allowUpdate?: boolean) => void, notifyReady: () => void, storage: Storage, jobs: Jobs, runtime: Runtime, resetDesktop: () => (() => void) | null, observeTitleBar: (visible: boolean) => void = () => undefined) {
   const registered: string[] = [];
   let resetPending = false;
   let disposed = false;
@@ -141,6 +142,51 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("updateDownload", application.downloadUpdate);
   bind("updateCancelDownload", application.cancelUpdateDownload);
   bind("updateRevealDownload", application.revealUpdateDownload);
+  bind("updateApply", async (request) => {
+    const { updates } = application.snapshot();
+    if (updates.candidate?.version !== request.version || updates.download.name !== request.name || updates.preferences.revision !== request.revision || updates.download.status !== "ready" || updates.application.phase !== "idle") throw new ApplicationFailure({ id: "error.updates.unavailable" });
+
+    const accepted = await confirm("applyUpdate", `${request.version}\n${request.name}`);
+    if (disposed || window.isDestroyed()) return false;
+    if (!accepted) {
+      application.log({ id: "log.updates.apply.cancelled" });
+      return false;
+    }
+    if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
+
+    const immediate = application.requestUpdateApplication(request);
+    if (immediate) setImmediate(() => restart(true));
+    return true;
+  });
+  bind("updateCancelApply", application.cancelUpdateApplication);
+  bind("updateRestoreBackup", async () => {
+    const accepted = await confirm("restoreUpdateBackup");
+    if (disposed || window.isDestroyed()) return false;
+    if (!accepted) {
+      application.log({ id: "log.updates.restore.cancelled" });
+      return false;
+    }
+    const selected = await dialog.showOpenDialog(window, {
+      properties: ["openDirectory"]
+    });
+    if (selected.canceled || !selected.filePaths[0]) {
+      application.log({ id: "log.updates.restore.cancelled" });
+      return false;
+    }
+    const target = await dialog.showOpenDialog(window, {
+      properties: ["openDirectory", "createDirectory"]
+    });
+    if (target.canceled || !target.filePaths[0]) {
+      application.log({ id: "log.updates.restore.cancelled" });
+      return false;
+    }
+    if (disposed || window.isDestroyed() || resetPending) return false;
+
+    const restored = restoreBackup(selected.filePaths[0], target.filePaths[0]);
+    application.log({ id: "log.updates.restore.created" });
+    shell.showItemInFolder(restored);
+    return true;
+  });
   bind("updatePreferences", application.setUpdatePreferences);
   bind("updateCheck", application.checkUpdates);
   bind("updateOpenRelease", application.openUpdateRelease);
@@ -492,7 +538,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
 
     application.log({ id: "log.app.restart" });
-    setImmediate(restart);
+    setImmediate(() => restart(true));
     return true;
   });
 

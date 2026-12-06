@@ -174,11 +174,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
     synchronizeMenu();
   });
 
-  function restart() {
+  function restart(allowUpdate = false) {
     if (quitting) return;
 
     restartDevelopment = !app.isPackaged && process.argv.includes(DEVELOPMENT_RESTART.launchArgument);
-    if (!restartDevelopment) app.relaunch();
+    if (!restartDevelopment && !(allowUpdate && application.beginUpdateRestart())) app.relaunch();
     app.quit();
   }
 

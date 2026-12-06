@@ -18,6 +18,9 @@ const WEEK_DAYS = 7;
 export const UPDATE_INTERVAL_MS = { startup: null, daily: DAY_MS, weekly: WEEK_DAYS * DAY_MS } as const satisfies Record<UpdateInterval, number | null>;
 export const UPDATE_BACKOFF_MS = HOUR_MS;
 export const UPDATE_INTERVAL_LABELS = { startup: "ui.updates.interval.startup", daily: "ui.updates.interval.daily", weekly: "ui.updates.interval.weekly" } as const;
+export const UPDATE_APPLY_TIMINGS = ["manual", "restart"] as const;
+export type UpdateApplyTiming = (typeof UPDATE_APPLY_TIMINGS)[number];
+export const UPDATE_APPLY_TIMING_LABELS = { manual: "ui.updates.applyTiming.manual", restart: "ui.updates.applyTiming.restart" } as const;
 export type UpdatePreferences = Readonly<{
   automaticCheck: boolean;
   interval: UpdateInterval;
@@ -25,15 +28,17 @@ export type UpdatePreferences = Readonly<{
   deferredVersion: string | null;
   automaticDownload: boolean;
   backupBeforeUpdate: boolean;
+  applyTiming: UpdateApplyTiming;
   automaticNotes: boolean
 }>;
 export type UpdatePreferenceChange = Readonly<{
   expectedRevision: number;
   value: UpdatePreferences
 }>;
-export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version), deferredVersion: null, automaticDownload: false, backupBeforeUpdate: true, automaticNotes: true });
+export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version), deferredVersion: null, automaticDownload: false, backupBeforeUpdate: true, applyTiming: "manual", automaticNotes: true });
 
-type PreviousUpdatePreferences = Omit<UpdatePreferences, "backupBeforeUpdate">;
+type BackupUpdatePreferences = Omit<UpdatePreferences, "applyTiming">;
+type PreviousUpdatePreferences = Omit<BackupUpdatePreferences, "backupBeforeUpdate">;
 
 function validUpdateFields(value: Record<string, unknown>): boolean {
   return typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel) && (value.deferredVersion === null || isReleaseVersion(value.deferredVersion)) && typeof value.automaticDownload === "boolean" && typeof value.automaticNotes === "boolean";
@@ -43,8 +48,12 @@ function isPreviousUpdatePreferences(value: unknown): value is PreviousUpdatePre
   return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes"]) && validUpdateFields(value);
 }
 
-export function isUpdatePreferences(value: unknown): value is UpdatePreferences {
+function isBackupUpdatePreferences(value: unknown): value is BackupUpdatePreferences {
   return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes", "backupBeforeUpdate"]) && validUpdateFields(value) && typeof value.backupBeforeUpdate === "boolean";
+}
+
+export function isUpdatePreferences(value: unknown): value is UpdatePreferences {
+  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes", "backupBeforeUpdate", "applyTiming"]) && validUpdateFields(value) && typeof value.backupBeforeUpdate === "boolean" && UPDATE_APPLY_TIMINGS.some((timing) => timing === value.applyTiming);
 }
 
 export function isUpdatePreferenceChange(value: unknown): value is UpdatePreferenceChange {
@@ -54,7 +63,7 @@ export function isUpdatePreferenceChange(value: unknown): value is UpdatePrefere
 export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.freeze<SettingDefinition<UpdatePreferences>>({
   key: SETTING_KEYS.updatePreferences,
   defaultValue: DEFAULT_UPDATE_PREFERENCES,
-  version: 2,
+  version: 3,
   location: { category: "updates", section: "check" },
   timing: "immediate",
   earlyStartup: false,
@@ -62,10 +71,17 @@ export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.f
   resettable: true,
   validate: isUpdatePreferences,
   restore: (value: unknown) => isUpdatePreferences(value) ? { ok: true as const, value } : { ok: false as const },
-  migrate: (version, value) => version === 1 && isPreviousUpdatePreferences(value) ? {
-    ok: true as const,
-    value: { ...value, backupBeforeUpdate: DEFAULT_UPDATE_PREFERENCES.backupBeforeUpdate }
-  } : { ok: false as const }
+  migrate: (version, value) => {
+    if (version === 1 && isPreviousUpdatePreferences(value)) return {
+      ok: true,
+      value: { ...value, backupBeforeUpdate: DEFAULT_UPDATE_PREFERENCES.backupBeforeUpdate, applyTiming: DEFAULT_UPDATE_PREFERENCES.applyTiming }
+    };
+    if (version === 2 && isBackupUpdatePreferences(value)) return {
+      ok: true,
+      value: { ...value, applyTiming: DEFAULT_UPDATE_PREFERENCES.applyTiming }
+    };
+    return { ok: false };
+  }
 });
 
 export const UPDATE_SETTINGS = {
@@ -74,6 +90,7 @@ export const UPDATE_SETTINGS = {
   channel: { label: "ui.updates.channel", help: "ui.updates.channel.help", section: "check" },
   deferredVersion: { label: "ui.updates.defer", help: "ui.updates.defer.help", section: "check" },
   automaticDownload: { label: "ui.updates.automaticDownload", help: "ui.updates.automaticDownload.help", section: "apply" },
+  applyTiming: { label: "ui.updates.applyTiming", help: "ui.updates.applyTiming.help", section: "apply" },
   backupBeforeUpdate: { label: "ui.updates.backupBeforeUpdate", help: "ui.updates.backupBeforeUpdate.help", section: "apply" },
   automaticNotes: { label: "ui.updates.automaticNotes", help: "ui.updates.automaticNotes.help", section: "release" }
 } as const;

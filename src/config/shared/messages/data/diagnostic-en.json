@@ -322,7 +322,18 @@
   "log.updates.automaticNotes.enabled": "Enabled automatic release-note presentation.",
   "log.updates.automaticNotes.disabled": "Disabled automatic release-note presentation.",
   "error.storage.backup": "The data backup could not be created or restored.",
+  "error.updates.signature": "The update signature could not be authenticated.",
   "log.updates.backup.enabled": "Enabled backups before updates.",
   "log.updates.backup.disabled": "Disabled backups before updates.",
-  "log.updates.backup.created": "Created and verified a backup before updating."
+  "log.updates.backup.created": "Created and verified a backup before updating.",
+  "error.updates.apply": "The update could not be applied or its installation could not be confirmed.",
+  "error.updates.reserved": "An update is reserved for the next restart.",
+  "log.updates.applyTiming.manual": "Set update application to manual.",
+  "log.updates.applyTiming.restart": "Set update application to the next restart.",
+  "log.updates.apply.reserved": "Reserved the authenticated update.",
+  "log.updates.apply.cancelled": "Cancelled update application.",
+  "log.updates.applied": "Confirmed the installed update after startup.",
+  "log.updates.manual.prepared": "Prepared the verified file for manual installation.",
+  "log.updates.restore.cancelled": "Cancelled backup restoration.",
+  "log.updates.restore.created": "Created a verified backup recovery copy."
 }
