@@ -3372,8 +3372,8 @@ test(messages.logText("test.settings.motion-scale"), () => {
   const { nativeMotionScale } = injected("src/app/lifecycle/windows/presentation/system-motion.js", {
     electron: {
       systemPreferences: {
-      getAnimationSettings: () => ({ prefersReducedMotion: systemReduced })
-    }
+        getAnimationSettings: () => ({ prefersReducedMotion: systemReduced })
+      }
     }
   });
   for (const pauseInactive of [false, true]) {
@@ -3402,8 +3402,8 @@ test(messages.logText("test.settings.splash-motion"), async () => {
   const require = createRequire(filename);
   const moduleExports = {};
   let reduced = true;
-  let started;
-  let motionChanged;
+  /** @type {{ started?: () => void; motionChanged?: () => void }} */
+  const callbacks = {};
   let closed = false;
   let nextTimer = 0;
   const timers = new Map();
@@ -3413,9 +3413,9 @@ test(messages.logText("test.settings.splash-motion"), async () => {
     width: 0,
     height: 0,
     getContext: () => ({
-    clearRect() {},
-    drawImage: (frame) => drawn.push(frame.index)
-  })
+      clearRect() {},
+      drawImage: (frame) => drawn.push(frame.index)
+    })
   };
   const substitutions = {
     "../icons/crop": {
@@ -3425,28 +3425,28 @@ test(messages.logText("test.settings.splash-motion"), async () => {
       openGif: async () => ({
         metadata: { width: 1, height: 1, frameCount: 2 },
         decoder: {
-        tracks: {
-        selectedTrack: { repetitionCount: 0 }
-      },
-        close: () => {
-        closed = true;
-      }
-      }
+          tracks: {
+            selectedTrack: { repetitionCount: 0 }
+          },
+          close: () => {
+            closed = true;
+          }
+        }
       }),
       decodeTimedGifFrame: async (_source, index) => ({
         duration: 100000,
         bitmap: {
-        index,
-        close() {}
-      }
+          index,
+          close() {}
+        }
       })
     },
     "../presentation/system-motion": {
       readReducedMotion: () => reduced,
       subscribeReducedMotion: (callback) => {
-        motionChanged = callback;
+        callbacks.motionChanged = callback;
         return () => {
-          motionChanged = undefined;
+          callbacks.motionChanged = undefined;
         };
       }
     }
@@ -3466,21 +3466,23 @@ test(messages.logText("test.settings.splash-motion"), async () => {
   const { prepareSplashGif } = /** @type {typeof import("../../../src/ui/client/images/splash-gif.js")} */ (moduleExports);
   const api = /** @type {import("../../../src/config/ipc/contract.js").SplashApi} */ (/** @type {unknown} */ ({
     onStart: (callback) => {
-      started = callback;
+      callbacks.started = callback;
       return () => {
-      started = undefined;
-    };
+        callbacks.started = undefined;
+      };
     },
     playback: (result) => events.push(result)
   }));
   const { SPLASH_PLAYBACK } = load(join(root, "src/config/ipc/channels.js"));
   const player = await prepareSplashGif([], 1, "infinite", api, true);
-  started();
+  assert.ok(callbacks.started);
+  callbacks.started();
   assert.deepEqual(drawn, [0]);
   assert.equal(timers.size, 0);
   assert.deepEqual(events, []);
   reduced = false;
-  motionChanged();
+  assert.ok(callbacks.motionChanged);
+  callbacks.motionChanged();
   assert.equal(timers.size, 1);
   assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
   const [id, callback] = timers.entries().next().value;
@@ -3489,16 +3491,19 @@ test(messages.logText("test.settings.splash-motion"), async () => {
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(drawn, [0, 1]);
   reduced = true;
-  motionChanged();
+  assert.ok(callbacks.motionChanged);
+  callbacks.motionChanged();
   assert.equal(timers.size, 0);
   reduced = false;
-  motionChanged();
+  assert.ok(callbacks.motionChanged);
+  callbacks.motionChanged();
   assert.equal(timers.size, 1);
   assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
   player.close();
   assert.equal(timers.size, 0);
   assert.equal(closed, true);
-  assert.equal(motionChanged, undefined);
+  assert.equal(callbacks.started, undefined);
+  assert.equal(callbacks.motionChanged, undefined);
 });
 
 test(messages.logText("test.settings.native-fade"), async () => {
