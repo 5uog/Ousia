@@ -32,6 +32,7 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
   if (previous.splashBackgroundColor !== value.splashBackgroundColor) messages.push({ id: "log.splash.background.color.value", params: { value: value.splashBackgroundColor } });
   if (previous.splashBackgroundImage !== value.splashBackgroundImage) messages.push({ id: value.splashBackgroundImage === null ? "log.splash.background.image.removed" : "log.splash.background.asset.saved" });
   if (previous.splashGifSpeed !== value.splashGifSpeed) messages.push({ id: "log.splash.gif.speed.saved", params: { value: value.splashGifSpeed } });
+  if (previous.splashGifRepetition !== value.splashGifRepetition) messages.push(typeof value.splashGifRepetition === "number" ? { id: "log.splash.gif.repetition.count.saved", params: { count: value.splashGifRepetition } } : { id: `log.splash.gif.repetition.${value.splashGifRepetition}.saved` });
   if (previous.showSplash !== value.showSplash) messages.push({ id: `log.appearance.splash.${value.showSplash ? "enabled" : "disabled"}` });
   if (previous.splashMinimumSeconds !== value.splashMinimumSeconds) messages.push({
     id: "log.appearance.duration",

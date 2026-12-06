@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION } from "./channels";
+import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "./channels";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/application-icon";
 import type { BuildInfo } from "../app/build-info";
 import type { AppearanceChange } from "../settings/appearance-definition";
@@ -12,7 +12,7 @@ import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/
 import type { Appearance, Theme } from "../settings/appearance";
 import type { ThemeTransferCommand } from "../settings/theme-transfer";
 import type { ThemePresetCommand } from "../settings/theme-presets";
-import type { SplashImageChange } from "../settings/splash";
+import type { SplashImageChange, SplashGifRepetition } from "../settings/splash";
 import type { ThemeBackgroundChange, ThemeBackgroundAsset, ThemeBackgroundRead } from "../settings/theme-background";
 import type { FontDiscoveryError, InterfaceObservation } from "../settings/interface";
 import type { AppearanceProjection } from "../settings/theme";
@@ -193,6 +193,7 @@ export interface DesktopApi {
 export type SplashLogo = Readonly<{
   size: number;
   speed: number;
+  repetition: SplashGifRepetition;
   background: Readonly<{ color: string | null; byteLength: number; mime: string | null }>;
   dedicated: Readonly<{ byteLength: number; mime: string; animated: boolean }> | null;
   fallback: string;
@@ -206,7 +207,7 @@ export type SplashLogo = Readonly<{
 export type SplashResult = (typeof SPLASH_PRESENTATION)[keyof typeof SPLASH_PRESENTATION];
 export type SplashPresentation = Exclude<SplashResult, typeof SPLASH_PRESENTATION.failed | typeof SPLASH_PRESENTATION.dedicatedFallback>;
 
-export type SplashPlayback = (typeof import("./channels").SPLASH_PLAYBACK)[keyof typeof import("./channels").SPLASH_PLAYBACK];
+export type SplashPlayback = (typeof SPLASH_PLAYBACK)[keyof typeof SPLASH_PLAYBACK];
 
 export interface SplashApi {
   logo(): Promise<SplashLogo>;

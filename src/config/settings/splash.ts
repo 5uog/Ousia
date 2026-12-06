@@ -7,6 +7,21 @@ import { DEFAULT_ANIMATION_SPEED } from "./presentation";
 import { SPLASH } from "../app/window";
 import type { WindowRectangle, WindowSize } from "./window-geometry";
 
+export type SplashGifRepetition = "source" | "infinite" | number;
+export const DEFAULT_SPLASH_GIF_REPETITION: SplashGifRepetition = "source";
+export const SPLASH_GIF_REPETITION_MODES = ["source", "infinite", "once", "count"] as const;
+export const SPLASH_GIF_COUNTS = Object.freeze({ once: 1, customInitial: 2 });
+
+export function isSplashGifRepetition(value: unknown): value is SplashGifRepetition {
+  return value === "source" || value === "infinite" || (typeof value === "number" && Number.isSafeInteger(value) && value >= SPLASH_GIF_COUNTS.once);
+}
+
+export function splashGifPasses(value: SplashGifRepetition, sourceRepetitions: number): number {
+  if (value === "infinite") return Infinity;
+  if (value === "source") return sourceRepetitions === Infinity ? Infinity : Math.max(SPLASH_GIF_COUNTS.once, sourceRepetitions + 1);
+  return value;
+}
+
 export const DEFAULT_SPLASH_GIF_SPEED = DEFAULT_ANIMATION_SPEED;
 export const GIF_FRAME_TIMING = Object.freeze({ microsecondsPerMillisecond: 1000, defaultDelayMilliseconds: 100, minimumTimerMilliseconds: 1, maximumTimerMilliseconds: 2 ** 31 - 1 });
 

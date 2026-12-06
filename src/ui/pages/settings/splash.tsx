@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode, isSplashGifSpeed } from "../../../config/settings/splash";
+import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode, isSplashGifSpeed, SPLASH_GIF_REPETITION_MODES, SPLASH_GIF_COUNTS, isSplashGifRepetition } from "../../../config/settings/splash";
 import { isWindowSize } from "../../../config/settings/window-geometry";
 import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
@@ -15,6 +15,8 @@ import type { SettingsProps } from "../../client/settings-types";
 
 export function SplashSettings({ appearance, icon, iconPreview, text, change, busy, changeSplashImage }: Pick<SettingsProps, "appearance" | "icon" | "iconPreview" | "text" | "change" | "busy" | "changeSplashImage">) {
   const canAnimateSplash = appearance.splashImage !== null || (icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1);
+  const repetition = appearance.splashGifRepetition;
+  const repetitionMode = typeof repetition === "number" ? repetition === SPLASH_GIF_COUNTS.once ? "once" : "count" : repetition;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
 
   return (<>
@@ -90,6 +92,27 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
           if (event.key === "Escape") event.currentTarget.value = String(appearance.splashGifSpeed);
           if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
         }} />
+      </div>
+      <div className="settings-category-fields">
+        <div className="field">
+          <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashGifRepetition}>{text({ id: "ui.splash.gifRepetition" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.splashGifRepetition.timing} text={text} description={{ id: "ui.splash.gifRepetition.help" }} /></span>
+          <select id={UI_TARGETS.splashGifRepetition} value={repetitionMode} disabled={busy || !appearance.showSplash || !splashAnimated} onChange={(event) => {
+            const mode = event.currentTarget.value;
+            const next = mode === "once" ? SPLASH_GIF_COUNTS.once : mode === "count" ? SPLASH_GIF_COUNTS.customInitial : mode;
+            if (isSplashGifRepetition(next)) change({ ...appearance, splashGifRepetition: next });
+          }}>{SPLASH_GIF_REPETITION_MODES.map((mode) => <option key={mode} value={mode}>{text({ id: `ui.splash.gifRepetition.${mode}` })}</option>)}</select>
+        </div>
+        <label className="field">
+          <span>{text({ id: "ui.splash.gifRepetition.countLabel" })}</span>
+          <input key={String(repetition)} type="number" min={SPLASH_GIF_COUNTS.customInitial} step={1} defaultValue={typeof repetition === "number" ? repetition : ""} disabled={busy || !appearance.showSplash || !splashAnimated || repetitionMode !== "count"} onBlur={(event) => {
+            const count = event.currentTarget.valueAsNumber;
+            event.currentTarget.value = typeof repetition === "number" ? String(repetition) : "";
+            if (isSplashGifRepetition(count) && count >= SPLASH_GIF_COUNTS.customInitial && count !== repetition) change({ ...appearance, splashGifRepetition: count });
+          }} onKeyDown={(event) => {
+            if (event.key === "Escape") event.currentTarget.value = typeof repetition === "number" ? String(repetition) : "";
+            if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
+          }} />
+        </label>
       </div>
     </SettingsSection>
   </>);

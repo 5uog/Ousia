@@ -58,14 +58,14 @@ function renderStatic(logo: string, size: number, result: SplashResult = SPLASH_
   }} onError={() => ready(SPLASH_PRESENTATION.failed)} />);
 }
 
-async function renderLogo({ fallback, animation, size, dedicated, speed }: SplashLogo) {
+async function renderLogo({ fallback, animation, size, dedicated, speed, repetition }: SplashLogo) {
   if (dedicated) {
     let url: string | undefined;
     try {
       const chunks = await readBinaryChunks(dedicated.byteLength, (offset) => splash.read(offset));
       if (!chunks) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
       if (dedicated.animated) {
-        const playback = await prepareSplashGif(chunks, speed, splash);
+        const playback = await prepareSplashGif(chunks, speed, repetition, splash);
         playback.canvas.style.width = `${size}px`;
         playback.canvas.style.height = `${size}px`;
         root?.replaceChildren(playback.canvas);
@@ -115,7 +115,7 @@ async function renderLogo({ fallback, animation, size, dedicated, speed }: Splas
     const chunks = await readBinaryChunks(animation.byteLength, (offset) => splash.read(offset));
     if (!chunks) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
-    const playback = await prepareSplashGif(chunks, speed, splash);
+    const playback = await prepareSplashGif(chunks, speed, repetition, splash);
     const { width, height } = cropGeometry(animation.metadata, animation.crop);
     const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
     const stage = document.createElement("div");

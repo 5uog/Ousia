@@ -18,8 +18,8 @@ import { SPLASH_DURATION } from "../../../config/settings/appearance";
 import { SPLASH_IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "../../../config/ipc/channels";
 import type { SplashLogo, SplashPresentation } from "../../../config/ipc/contract";
 import { GIF_TRANSFER_CHUNK_BYTES } from "../../../config/settings/application-icon";
-import { fitSplashSize, splashLogoSize, DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_GIF_SPEED } from "../../../config/settings/splash";
-import type { SplashBackgroundMode } from "../../../config/settings/splash";
+import { fitSplashSize, splashLogoSize, DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_GIF_SPEED, DEFAULT_SPLASH_GIF_REPETITION } from "../../../config/settings/splash";
+import type { SplashBackgroundMode, SplashGifRepetition } from "../../../config/settings/splash";
 import type { WindowSize } from "../../../config/settings/window-geometry";
 import type { WindowRectangle } from "../../../config/settings/window-geometry";
 import type { IconAnimation } from "../../../config/settings/application-icon";
@@ -43,6 +43,7 @@ export interface StartupSplash {
   backgroundMode: SplashBackgroundMode;
   backgroundFailure: string | null;
   speed: number;
+  repetition: SplashGifRepetition;
   playback: { started: boolean; failed: boolean };
 }
 
@@ -111,8 +112,9 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   const data = dedicated?.data ?? gif?.data;
 
   const speed = appearance?.splashGifSpeed ?? DEFAULT_SPLASH_GIF_SPEED;
+  const repetition = appearance?.splashGifRepetition ?? DEFAULT_SPLASH_GIF_REPETITION;
   const playback = { started: false, failed: false };
-  const logo: SplashLogo = { size: logoSize, speed, background: { color: transparent ? null : color, byteLength: background?.data.byteLength ?? 0, mime: background?.mime ?? null }, dedicated: dedicated ? { byteLength: dedicated.data.byteLength, mime: dedicated.mime, animated: gifRequested } : null, fallback: icon.resize({ width: logoSize, height: logoSize, quality: "best" }).toDataURL(), animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null };
+  const logo: SplashLogo = { size: logoSize, speed, repetition, background: { color: transparent ? null : color, byteLength: background?.data.byteLength ?? 0, mime: background?.mime ?? null }, dedicated: dedicated ? { byteLength: dedicated.data.byteLength, mime: dedicated.mime, animated: gifRequested } : null, fallback: icon.resize({ width: logoSize, height: logoSize, quality: "best" }).toDataURL(), animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null };
 
   ipcMain.handle(SPLASH_IPC.logo, (event, ...args: unknown[]) => {
     if (!trustedSender(window, url, event) || args.length !== 0)
@@ -185,7 +187,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     if (presentation === SPLASH_PRESENTATION.animated) window.webContents.send(SPLASH_IPC.start);
 
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, backgroundMode, backgroundFailure, speed, playback };
+    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, backgroundMode, backgroundFailure, speed, repetition, playback };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

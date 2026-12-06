@@ -274,5 +274,11 @@
   "error.splash.background.invalid": "スプラッシュ画面の背景画像をデコードできませんでした。",
   "log.splash.background.failed": "スプラッシュ画面の背景画像を準備できませんでした。",
   "log.splash.gif.speed.saved": "スプラッシュ画面のGIF再生速度を{value}倍に設定して保存しました。",
-  "log.splash.gif.speed.applied": "スプラッシュ画面のGIFを{value}倍速で再生し始めました。"
+  "log.splash.gif.speed.applied": "スプラッシュ画面のGIFを{value}倍速で再生し始めました。",
+  "log.splash.gif.repetition.count.saved": "スプラッシュ画面のGIF再生回数を{count}回に設定して保存しました。",
+  "log.splash.gif.repetition.source.saved": "スプラッシュ画面のGIFの反復再生を原本の設定にして保存しました。",
+  "log.splash.gif.repetition.infinite.saved": "スプラッシュ画面のGIFを無限に反復再生する設定を保存しました。",
+  "log.splash.gif.repetition.count.applied": "スプラッシュ画面のGIFを{count}回再生する設定で再生を開始しました。",
+  "log.splash.gif.repetition.source.applied": "スプラッシュ画面のGIFを原本の反復設定で再生し始めました。",
+  "log.splash.gif.repetition.infinite.applied": "スプラッシュ画面のGIFを無限に反復する設定で再生し始めました。"
 }

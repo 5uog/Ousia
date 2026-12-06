@@ -4,13 +4,14 @@
  */
 
 import { GIF_MIME } from "../../config/settings/application-icon";
-import { GIF_FRAME_TIMING, splashFrameDelay } from "../../config/settings/splash";
+import { GIF_FRAME_TIMING, splashFrameDelay, splashGifPasses } from "../../config/settings/splash";
+import type { SplashGifRepetition } from "../../config/settings/splash";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { decodeTimedGifFrame, openGif } from "./icons/gif";
 import type { SplashApi } from "../../config/ipc/contract";
 import { SPLASH_PLAYBACK } from "../../config/ipc/channels";
 
-export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, api: SplashApi) {
+export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, repetition: SplashGifRepetition, api: SplashApi) {
   const source = await openGif(new File(chunks, "", { type: GIF_MIME }));
   if (!source) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
@@ -26,8 +27,8 @@ export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, api
   let closed = false;
   let timer: number | undefined;
   let index = 0;
-  let repetitions = 0;
-  const repeat = source.decoder.tracks.selectedTrack?.repetitionCount ?? 0;
+  let passes = 0;
+  const passLimit = splashGifPasses(repetition, source.decoder.tracks.selectedTrack?.repetitionCount ?? 0);
   let unsubscribe: (() => void) | undefined;
 
   function close() {
@@ -69,11 +70,11 @@ export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, api
     if (!source || closed) return;
     try {
       if (index + 1 === source.metadata.frameCount) {
-        if (repetitions >= repeat) {
+        passes += 1;
+        if (passes >= passLimit) {
           close();
           return;
         }
-        repetitions += 1;
         index = 0;
       } else index += 1;
 

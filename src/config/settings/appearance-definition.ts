@@ -74,6 +74,7 @@ export const APPEARANCE_SETTINGS = {
   splashBackgroundColor: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
   splashBackgroundImage: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
   splashGifSpeed: { location: { category: "splash", section: "gif" }, timing: "next-startup" },
+  splashGifRepetition: { location: { category: "splash", section: "gif" }, timing: "next-startup" },
   showSplash: {
     location: { category: "splash", section: "basic" },
     timing: "next-startup"

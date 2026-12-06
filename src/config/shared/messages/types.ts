@@ -223,6 +223,8 @@ type Parameters = {
   "log.splash.background.color.value": { value: string };
   "log.splash.gif.speed.saved": { value: number };
   "log.splash.gif.speed.applied": { value: number };
+  "log.splash.gif.repetition.count.saved": { count: number };
+  "log.splash.gif.repetition.count.applied": { count: number };
   "log.appearance.duration": {
     previous: number;
     current: number

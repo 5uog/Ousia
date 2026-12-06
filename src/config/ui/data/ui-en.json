@@ -448,5 +448,12 @@
   "ui.splash.background.imageLabel": "Background image",
   "ui.splash.background.imageHelp": "Select a separate image for the background layer. If it cannot be loaded, the saved solid colour is used.",
   "ui.splash.gifSpeed": "GIF playback speed",
-  "ui.splash.gifSpeed.help": "Enter a positive multiplier relative to the GIF frame durations. This does not change the minimum splash display time."
+  "ui.splash.gifSpeed.help": "Enter a positive multiplier relative to the GIF frame durations. This does not change the minimum splash display time.",
+  "ui.splash.gifRepetition": "GIF repetition",
+  "ui.splash.gifRepetition.source": "Original GIF setting",
+  "ui.splash.gifRepetition.infinite": "Infinite",
+  "ui.splash.gifRepetition.once": "Once",
+  "ui.splash.gifRepetition.count": "Specified count",
+  "ui.splash.gifRepetition.countLabel": "Number of complete passes",
+  "ui.splash.gifRepetition.help": "Choose how many complete passes to play. The final frame remains visible when the count is exhausted. Startup completion remains independent of the count."
 }
