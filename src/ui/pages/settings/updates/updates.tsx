@@ -34,7 +34,7 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
         <span className="contextual-help-anchor"><span>{text({ id: "ui.updates.check" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: updates.supported ? "ui.updates.check.help" : "ui.updates.unavailable" })} /></span>
         <button className="quiet-button" type="button" disabled={busy || reserved || !updates.supported || updates.status === "checking" || transferring} onClick={() => void desktop.checkUpdates().catch(reportClientFailure)}>{text({ id: "ui.updates.check.now" })}</button>
       </div>
-      <UpdateSelect {...control} setting="interval" choices={UPDATE_INTERVALS} labels={UPDATE_INTERVAL_LABELS} />
+      <UpdateSelect {...control} busy={control.busy || !preferences.value.automaticCheck} setting="interval" choices={UPDATE_INTERVALS} labels={UPDATE_INTERVAL_LABELS} />
       <UpdateSelect {...control} setting="channel" choices={UPDATE_CHANNELS} labels={UPDATE_CHANNEL_LABELS} />
       <div className="field" id={updateTarget("deferredVersion")} tabIndex={-1}>
         <UpdateSettingLabel setting="deferredVersion" text={text} />
