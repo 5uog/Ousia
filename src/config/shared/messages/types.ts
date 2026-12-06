@@ -22,7 +22,13 @@ type DisplayIdentifierParameters = {
 type OpacityParameters = {
   percent: number
 };
-export type DesktopValueReference = {
+export type NavigationDestinationReference = SidebarItemReference | {
+  id: "ui.desktop.startupPage.category";
+  params: {
+    category: SidebarItemReference
+  }
+};
+export type DesktopValueReference = NavigationDestinationReference | {
   id: Extract<MessageId, "ui.enabled" | "ui.disabled" | `ui.desktop.startupState.${string}` | `ui.desktop.closeBehavior.${string}` | "ui.desktop.display.primary" | "ui.desktop.display.previous" | "ui.desktop.inactiveOpacity.follow-active" | `ui.desktop.titleBar.${string}`>
 } | {
   id: "ui.desktop.dimensions";
@@ -34,7 +40,7 @@ export type DesktopValueReference = {
   id: "ui.desktop.opacity.percent";
   params: OpacityParameters
 };
-export type DesktopLogValueReference = {
+export type DesktopLogValueReference = NavigationDestinationReference | {
   id: Exclude<Extract<MessageId, `ui.log.value.${string}`>, "ui.log.value.display">
 } | {
   id: "ui.log.value.display";
@@ -93,6 +99,9 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "ui.desktop.startupPage.category": {
+    category: SidebarItemReference
+  };
   "ui.sidebar.reorder.item": {
     value: string
   };

@@ -147,5 +147,6 @@
   "test.build-info.development": ["Diagnostics and clipboard share the same observed development build."],
   "test.build-info.missing": ["Unavailable fields are omitted when metadata is missing."],
   "test.build-info.malformed": ["Unavailable fields are omitted when metadata is malformed."],
-  "test.build-info.invalid": ["Unavailable fields are omitted when metadata is invalid."]
+  "test.build-info.invalid": ["Unavailable fields are omitted when metadata is invalid."],
+  "test.settings.initial-navigation": ["Initial navigation resolves only registered destinations."]
 }

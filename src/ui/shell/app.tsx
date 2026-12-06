@@ -25,7 +25,7 @@ import type { CustomTheme } from "../../config/settings/custom-theme";
 import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme, sameAppearanceProjection } from "../../config/settings/theme";
 import type { AppearanceProjection } from "../../config/settings/theme";
 import type { Appearance, Theme } from "../../config/settings/appearance";
-import { DEFAULT_PAGE, LOG_PAGE, PAGES } from "../../config/ui/navigation";
+import { DEFAULT_PAGE, LOG_PAGE, PAGES, settingsCategoryTarget } from "../../config/ui/navigation";
 import type { Result, Snapshot } from "../../config/ipc/contract";
 import type { NavigationIntent } from "../../config/ui/navigation";
 import { translate } from "../../config/shared/messages/catalog";
@@ -172,9 +172,14 @@ export function App() {
   }, [debugGrid]);
 
   useLayoutEffect(() => {
-    if (!ready) return;
+    if (!snapshot) return;
+    const panel = document.querySelector(`[data-panel="${snapshot.page}"]`);
+    if (!panel || (snapshot.page === "settings" && !document.getElementById(settingsCategoryTarget(snapshot.settingsCategory)))) {
+      reportClientFailure();
+      return;
+    }
 
-    void desktop.ready().catch(reportClientFailure);
+    void desktop.ready({ page: snapshot.page, category: snapshot.settingsCategory }).catch(reportClientFailure);
   }, [ready]);
 
   useLayoutEffect(() => {

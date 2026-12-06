@@ -3,10 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SETTINGS_CATEGORIES } from "../ui/settings-categories";
-import type { SettingsCategory } from "../ui/settings-categories";
-import { PAGES, isPage } from "../ui/navigation-pages";
-import type { Page } from "../ui/navigation-pages";
+import { PAGES, isPage, NAVIGATION_DESTINATIONS, isNavigationDestination } from "../ui/navigation-pages";
+import type { Page, NavigationDestination } from "../ui/navigation-pages";
 import { exactRecord, isRecord } from "../shared/validation";
 import type { ParameterlessMessageId } from "../shared/messages/types";
 
@@ -62,18 +60,11 @@ export function visiblePages(values: SidebarValues): readonly Page[] {
   return values.order.filter((page) => !isHideablePage(page) || !values.hidden.includes(page));
 }
 
-export type FavoriteId = Page | `settings:${SettingsCategory}`;
-export const FAVORITE_DESTINATIONS = [...PAGES.map(({ id, label, icon }) => ({ id, label, icon, intent: id })), ...SETTINGS_CATEGORIES.map(({ id, label }) => ({
-  id: `settings:${id}` as const,
-  label,
-  icon: "settings" as const,
-  intent: { page: "settings" as const, category: id }
-}))];
+export type FavoriteId = NavigationDestination;
+export const FAVORITE_DESTINATIONS = NAVIGATION_DESTINATIONS;
 export const EMPTY_FAVORITES: readonly FavoriteId[] = Object.freeze([]);
 
-export function isFavoriteId(value: unknown): value is FavoriteId {
-  return FAVORITE_DESTINATIONS.some(({ id }) => id === value);
-}
+export const isFavoriteId = isNavigationDestination;
 
 export function isFavorites(value: unknown): value is readonly FavoriteId[] {
   return Array.isArray(value) && value.every(isFavoriteId) && new Set(value).size === value.length;

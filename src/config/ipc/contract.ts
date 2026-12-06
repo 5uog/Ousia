@@ -18,6 +18,7 @@ import type { AppearanceProjection } from "../settings/theme";
 import type { LogEntry } from "../event-stream/entry";
 import type { CalculationInput } from "../runtime/contract";
 import type { JobRecord, JobArtifact } from "../jobs/contract";
+import type { NavigationState } from "../ui/navigation-pages";
 import type { SettingsCategory } from "../ui/settings-categories";
 import type { NavigationIntent, Page } from "../ui/navigation";
 import type { RendererOperation } from "./renderer-operation";
@@ -62,7 +63,7 @@ export type Input = {
   copyBuildInfo: null;
   resetLocalData: null;
   snapshot: null;
-  ready: null;
+  ready: NavigationState;
   appearance: AppearanceChange;
   appearanceApplied: AppearanceProjection;
   interfaceApplied: InterfaceObservation;
@@ -148,7 +149,7 @@ export interface DesktopApi {
   copyBuildInfo(): Promise<Result<boolean>>;
   resetLocalData(): Promise<Result<boolean>>;
   snapshot(): Promise<Result<Snapshot>>;
-  ready(): Promise<Result<boolean>>;
+  ready(value: NavigationState): Promise<Result<boolean>>;
   setAppearance(value: AppearanceChange): Promise<Result<Snapshot>>;
   confirmAppearance(value: AppearanceProjection): Promise<Result<Snapshot>>;
   confirmInterface(value: InterfaceObservation): Promise<Result<Snapshot>>;

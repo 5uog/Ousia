@@ -67,7 +67,7 @@ export function restoreSetting<T>(definition: SettingDefinition<T>, raw: unknown
   if (exactRecord(raw, ["version", "revision", "value"])) {
     if (!isNonnegativeInteger(raw.version) || !isNonnegativeInteger(raw.revision) || raw.version > definition.version) return null;
 
-    const restored = raw.version === definition.version ? (definition.validate(raw.value) ? { ok: true as const, value: raw.value } : { ok: false as const }) : definition.migrate(raw.version, raw.value);
+    const restored = raw.version === definition.version ? (definition.restore(raw.value)) : definition.migrate(raw.version, raw.value);
     return restored.ok && definition.validate(restored.value) ? { version: definition.version, revision: raw.revision, value: restored.value } : null;
   }
 

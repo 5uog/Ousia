@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { NAVIGATION_DESTINATIONS, isNavigationDestination } from "../ui/navigation-pages";
+import type { NavigationDestination } from "../ui/navigation-pages";
+import type { NavigationDestinationReference } from "../shared/messages/types";
 import type { DesktopSettingId, DesktopValue } from "./desktop";
 import { isWindowSize } from "./window-geometry";
 import type { WindowSize } from "./window-geometry";
@@ -28,7 +31,17 @@ function percentageMessage(value: number): Extract<DesktopValueReference, {
   };
 }
 
+export function navigationDestinationMessage(value: NavigationDestination): NavigationDestinationReference {
+  const destination = NAVIGATION_DESTINATIONS.find(({ id }) => id === value)!;
+  const label = { id: destination.label } as const;
+  return typeof destination.intent === "string" ? label : {
+    id: "ui.desktop.startupPage.category",
+    params: { category: label }
+  };
+}
+
 export function desktopValueMessage(value: DesktopValue, key?: DesktopSettingId): DesktopValueReference {
+  if (isNavigationDestination(value)) return navigationDestinationMessage(value);
   if ((key === "opacity" || key === "inactiveOpacity") && typeof value === "number") return percentageMessage(value);
   if (value === FOLLOW_ACTIVE_OPACITY) return { id: "ui.desktop.inactiveOpacity.follow-active" };
   if (typeof value === "boolean") return { id: value ? "ui.enabled" : "ui.disabled" };
@@ -54,6 +67,7 @@ export function presenceLogSubject(label: keyof typeof PRESENCE_LOG_SUBJECTS): D
 }
 
 export function desktopLogValue(value: DesktopValue, key?: DesktopSettingId): DesktopLogValueReference {
+  if (isNavigationDestination(value)) return navigationDestinationMessage(value);
   if ((key === "opacity" || key === "inactiveOpacity") && typeof value === "number") return percentageMessage(value);
   if (typeof value === "boolean") return { id: value ? "ui.log.value.enabled" : "ui.log.value.disabled" };
   if (isWindowSize(value)) return dimensionsMessage(value);

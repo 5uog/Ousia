@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DEFAULT_PAGE, isNavigationDestination } from "../ui/navigation-pages";
+import type { NavigationDestination } from "../ui/navigation-pages";
 import { DEFAULT_CLOSE_BEHAVIOR, DEFAULT_STARTUP_WINDOW_STATE, DEFAULT_TITLE_BAR_STYLE, isCloseBehavior, isStartupWindowState, isTitleBarStyle } from "./window-behavior";
 import type { CloseBehavior, StartupWindowState, TitleBarStyle } from "./window-behavior";
 import { DEFAULT_DISPLAY, isDisplayPreference, DEFAULT_WINDOW_SIZE, isDefaultWindowSize } from "./window-geometry";
@@ -18,6 +20,7 @@ import { INITIAL_SETTING_REVISION } from "./definition";
 const DESKTOP_SETTING_VERSION = 1;
 
 export interface DesktopValues {
+  startupPage: NavigationDestination;
   login: boolean;
   background: boolean;
   alwaysOnTop: boolean;
@@ -77,6 +80,11 @@ function definition<T>(key: string, defaultValue: T, validate: (value: unknown) 
 }
 
 export const DESKTOP_SETTINGS: DesktopDefinitions = {
+  startupPage: {
+    ...definition(SETTING_KEYS.startupPage, DEFAULT_PAGE, isNavigationDestination, { category: "general", section: "startup" }, "next-startup", "ui.desktop.startupPage", "ui.desktop.startupPage.help"),
+    restore: (value) => ({ ok: true, value: isNavigationDestination(value) ? value : DEFAULT_PAGE }),
+    migrate: (_version, value) => ({ ok: true, value: isNavigationDestination(value) ? value : DEFAULT_PAGE })
+  },
   login: definition(SETTING_KEYS.login, false, isBoolean, { category: "general", section: "startup" }, "immediate", "ui.desktop.login", "ui.desktop.login.help"),
   background: definition(SETTING_KEYS.background, false, isBoolean, { category: "general", section: "startup" }, "next-startup", "ui.desktop.background", "ui.desktop.background.help"),
 

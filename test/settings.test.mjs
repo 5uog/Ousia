@@ -401,8 +401,8 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, 15);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 15);
+    assert.equal(DESKTOP_SETTING_IDS.length, 16);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 16);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
@@ -1090,6 +1090,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
     const fitted = { width: 1201, height: 960 };
     const displayIdentifier = 42;
     const cases = {
+      startupPage: ["jobs", "logs", "settings:theme"],
       login: [true, false],
       background: [true, false],
       alwaysOnTop: [true, false],
@@ -3070,4 +3071,31 @@ test(messages.logText("test.settings.sidebar-favorites"), () => {
     favorites: []
   });
   assert.deepEqual(removed.appearance.sidebar.favorites, []);
+});
+
+test(messages.logText("test.settings.initial-navigation"), async () => {
+  const { initialNavigation, NAVIGATION_DESTINATIONS, isNavigationDestination } = load(join(root, "src/config/ui/navigation-pages.js"));
+  const database = openDatabase(MEMORY_DATABASE);
+  try {
+    const preferences = createDesktopSettings(createSettings(database));
+    for (const { id, intent } of NAVIGATION_DESTINATIONS) {
+      const state = initialNavigation(id);
+      assert.equal(isNavigationDestination(id), true);
+      assert.equal(state.page, typeof intent === "string" ? intent : intent.page);
+    }
+    assert.equal(isNavigationDestination("unregistered"), false);
+    const updated = await preferences.update({ key: "startupPage", expectedRevision: INITIAL_SETTING_REVISION, value: "settings:theme" });
+    const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
+    assert.equal(application.snapshot().settingsCategory, "theme");
+    assert.throws(() => application.confirmStartupNavigation({ page: "jobs", category: "general" }), errorId("error.desktop.apply"));
+    application.confirmStartupNavigation({ page: "settings", category: "theme" });
+    assert.equal(preferences.snapshot().startupPage.application.status, "applied");
+    assert.equal(preferences.snapshot().startupPage.record.revision, updated.record.revision);
+    assert.equal(isRequest("ready", {
+      version: CONTRACT_VERSION,
+      input: { page: "settings", category: "theme" }
+    }), true);
+  } finally {
+    database.close();
+  }
 });

@@ -400,5 +400,8 @@
   "ui.sidebar.favorites.removeItem": "お気に入りから{value}を解除",
   "ui.sidebar.reorder.item": "{value}を並べ替え",
   "ui.sidebar.hidden.item": "{value}を非表示にする",
-  "ui.sidebar.settings.menu.help": "右クリックで設定カテゴリを開きます。キーボード操作ではコンテキストメニューキー、Shift+F10又は下矢印キーを使用できます。"
+  "ui.sidebar.settings.menu.help": "右クリックで設定カテゴリを開きます。キーボード操作ではコンテキストメニューキー、Shift+F10又は下矢印キーを使用できます。",
+  "ui.desktop.startupPage": "起動時の初期画面",
+  "ui.desktop.startupPage.help": "起動時に表示する画面又は設定カテゴリを指定します。",
+  "ui.desktop.startupPage.category": "設定／{category}"
 }

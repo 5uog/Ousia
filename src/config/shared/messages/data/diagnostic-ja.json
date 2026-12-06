@@ -247,5 +247,6 @@
   "diagnostic.interface.fontDiscovery.InvalidStateError": "文書の状態がフォントへのアクセス条件を満たしませんでした。",
   "diagnostic.interface.fontDiscovery.AbortError": "フォントの列挙が中断されました。",
   "log.sidebar.applied": "{setting}を{value}で反映しました。",
-  "log.sidebar.width.adjusted": "保存したサイドバー幅{requested}に対し、実効幅{effective}を適用しました。"
+  "log.sidebar.width.adjusted": "保存したサイドバー幅{requested}に対し、実効幅{effective}を適用しました。",
+  "ui.log.subject.startupPage": "起動時の初期画面"
 }

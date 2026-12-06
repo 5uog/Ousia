@@ -30,7 +30,8 @@ import type { AppearanceProjection } from "../../config/settings/theme";
 import { isAppearance, sameAppearance } from "../../config/settings/appearance";
 import type { Appearance } from "../../config/settings/appearance";
 import { DEFAULT_PAGE, LOG_PAGE } from "../../config/ui/navigation";
-import { DEFAULT_SETTINGS_CATEGORY } from "../../config/ui/settings-categories";
+import { initialNavigation, navigationDestination } from "../../config/ui/navigation-pages";
+import type { NavigationState } from "../../config/ui/navigation-pages";
 import { isNavigationIntent } from "../../config/ui/navigation";
 import { isNonnegativeInteger } from "../../config/shared/validation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
@@ -63,8 +64,11 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   let projectedMode: Appearance["theme"] | null = null;
   let projectedPreset: string | null = null;
   let projectedSchedule: ThemeSchedule | null = null;
-  let page: Page = DEFAULT_PAGE;
-  let settingsCategory = DEFAULT_SETTINGS_CATEGORY;
+  const startupPreference = desktopSettings?.snapshot().startupPage.record;
+  const startup = initialNavigation(desktopSettings?.get("startupPage") ?? DEFAULT_PAGE);
+  let page: Page = startup.page;
+  let settingsCategory = startup.category;
+  let startupConfirmed = false;
   let visible = false;
   let revision = 0;
   let jobRevision = 0;
@@ -169,6 +173,15 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       };
     },
     desktopChanged: publish,
+    confirmStartupNavigation(observed: NavigationState) {
+      if (startupConfirmed) return;
+      const matches = observed.page === startup.page && observed.category === startup.category;
+      if (!matches) throw new ApplicationFailure({ id: "error.desktop.apply" });
+
+      startupConfirmed = true;
+      desktopSettings?.recordEffective("startupPage", startupPreference?.value ?? navigationDestination(observed), undefined, startupPreference?.revision);
+      publish();
+    },
     setDisplays(value: readonly DisplayOption[]) {
       displays = value;
       return publish();

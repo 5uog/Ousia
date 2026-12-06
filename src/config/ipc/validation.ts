@@ -18,6 +18,7 @@ import { DEFAULT_ICON, GIF_TRANSFER_CHUNK_BYTES } from "../settings/application-
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/icon-validation";
 import { isJobId } from "../jobs/validation";
 import { isCalculationInput } from "../runtime/validation";
+import { isNavigationState } from "../ui/navigation-pages";
 import { isNavigationIntent } from "../ui/navigation";
 
 function isBinaryUpload(input: unknown): boolean {
@@ -43,6 +44,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
 
   switch (operation) {
+    case "ready": return isNavigationState(value.input);
     case "reportRendererOperation": return isRendererOperation(value.input);
     case "reportClientFailure": return value.input === null || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large" || value.input === "error.theme.background.invalid" || value.input === "error.theme.background.decode_failed" || value.input === "error.theme.background.source_too_large";
     case "desktopSetting": return isDesktopSettingChange(value.input);

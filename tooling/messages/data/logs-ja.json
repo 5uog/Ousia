@@ -147,5 +147,6 @@
   "test.build-info.development": ["開発版の診断情報とクリップボードは同じ観測済みビルド情報を使用する。"],
   "test.build-info.missing": ["ビルド情報が存在しない場合は取得不能な項目を省略する。"],
   "test.build-info.malformed": ["ビルド情報の構文が不正な場合は取得不能な項目を省略する。"],
-  "test.build-info.invalid": ["ビルド情報の値が不正な場合は取得不能な項目を省略する。"]
+  "test.build-info.invalid": ["ビルド情報の値が不正な場合は取得不能な項目を省略する。"],
+  "test.settings.initial-navigation": ["初期画面は登録済みの遷移先に解決される。"]
 }

@@ -247,5 +247,6 @@
   "diagnostic.interface.fontDiscovery.InvalidStateError": "The document was not in a valid state for font access.",
   "diagnostic.interface.fontDiscovery.AbortError": "Font enumeration was interrupted.",
   "log.sidebar.applied": "Applied {setting} as {value}.",
-  "log.sidebar.width.adjusted": "Applied a sidebar width of {effective} for the saved width of {requested}."
+  "log.sidebar.width.adjusted": "Applied a sidebar width of {effective} for the saved width of {requested}.",
+  "ui.log.subject.startupPage": "initial screen"
 }

@@ -7,7 +7,9 @@ import { LANGUAGES } from "../../../config/settings/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
-import { DesktopSwitch } from "../../components/desktop-setting";
+import { NAVIGATION_DESTINATIONS } from "../../../config/ui/navigation-pages";
+import { navigationDestinationMessage } from "../../../config/settings/desktop-label";
+import { DesktopSwitch, DesktopSelect } from "../../components/desktop-setting";
 import type { DesktopControlProps } from "../../components/desktop-setting";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
@@ -30,6 +32,7 @@ export function GeneralSettings(props: Pick<SettingsProps, "appearance" | "chang
       <div className="settings-paired-fields">
         <DesktopSwitch {...props} setting="login" />
         <DesktopSwitch {...props} setting="background" />
+        <DesktopSelect {...props} setting="startupPage" choices={NAVIGATION_DESTINATIONS.map(({ id }) => ({ value: id, label: text(navigationDestinationMessage(id)) }))} />
       </div>
     </SettingsSection>
     <SettingsSection category="general" section="exit" text={text}>

@@ -181,7 +181,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     }
   });
   bind("snapshot", () => application.snapshot());
-  bind("ready", () => {
+  bind("ready", (observed) => {
+    application.confirmStartupNavigation(observed);
     notifyReady();
     return true;
   });

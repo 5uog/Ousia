@@ -400,5 +400,8 @@
   "ui.sidebar.favorites.removeItem": "Remove favorite {value}",
   "ui.sidebar.reorder.item": "Reorder {value}",
   "ui.sidebar.hidden.item": "Hide {value}",
-  "ui.sidebar.settings.menu.help": "Right-click to open the settings categories. With keyboard focus, press the context-menu key, Shift+F10 or the Down arrow."
+  "ui.sidebar.settings.menu.help": "Right-click to open the settings categories. With keyboard focus, press the context-menu key, Shift+F10 or the Down arrow.",
+  "ui.desktop.startupPage": "Initial screen",
+  "ui.desktop.startupPage.help": "Choose the page or settings category displayed at startup.",
+  "ui.desktop.startupPage.category": "Settings / {category}"
 }
