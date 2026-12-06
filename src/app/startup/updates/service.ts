@@ -285,10 +285,10 @@ export function createUpdateService(dependencies: Dependencies) {
     showNotes,
     acknowledgeNotes,
     dispose() {
-    stopped = true;
-    clearTimeout(timer);
-    lifetime.abort();
-  }
+      stopped = true;
+      clearTimeout(timer);
+      lifetime.abort();
+    }
   };
 }
 

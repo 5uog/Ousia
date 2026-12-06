@@ -3761,8 +3761,8 @@ function updateRelease(version, arch = "x64") {
     draft: false,
     prerelease: version.includes("-rc."),
     assets: [
-    { name, state: "uploaded", size: 3, digest: `sha256:${fixtureDigest}`, browser_download_url: `${RELEASE_WEB}/download/v${version}/${name}` }
-  ]
+      { name, state: "uploaded", size: 3, digest: `sha256:${fixtureDigest}`, browser_download_url: `${RELEASE_WEB}/download/v${version}/${name}` }
+    ]
   };
 }
 
@@ -3821,8 +3821,8 @@ test("release notes follow the recorded installed version and acknowledgement", 
   const notes = createReleaseNotes({
     read: () => recorded,
     write: (_, version) => {
-    recorded = version;
-  }
+      recorded = version;
+    }
   }, "0.1.1-rc.4.14", () => "# [v0.1.1-rc.4.14] Fixture");
   assert.equal(notes.startup(true).version, "0.1.1-rc.4.14");
   notes.markSeen();
