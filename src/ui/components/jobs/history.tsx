@@ -4,7 +4,6 @@
  */
 
 import { TooltipTarget } from "../overlays/contextual-help";
-import { useEffect, useRef, useState } from "react";
 import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobRecord } from "../../../config/jobs/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
@@ -23,39 +22,8 @@ type Props = {
   remove: (id: string) => void
 };
 
-function RemovalConfirmation({ text, close, confirm }: {
-  text: Props["text"];
-  close: () => void;
-  confirm: () => void
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-
-  return (<dialog className="settings-section confirmation-dialog" aria-label={text({ id: "ui.jobs.remove_confirm" })} ref={dialog} onCancel={(event) => {
-    event.preventDefault();
-    close();
-  }}>
-    <form method="dialog" onSubmit={(event) => {
-      event.preventDefault();
-      confirm();
-    }}>
-      <h3>{text({ id: "ui.jobs.remove_confirm" })}</h3>
-      <div className="confirmation-actions">
-        <button className="quiet-button" type="button" onClick={close}>{text({ id: "ui.cancel" })}</button>
-        <button className="quiet-button" type="submit">{text({ id: "ui.jobs.remove" })}</button>
-      </div>
-    </form>
-  </dialog>);
-}
-
 export function JobHistory({ jobs, selected, language, text, select, removing, removalError, remove }: Props) {
-  const [confirmation, setConfirmation] = useState<string | null>(null);
-
   const records = jobs.filter((job) => !isActiveJob(job.state));
-  const target = records.find((job) => job.id === confirmation);
 
   return (<section className="settings-section calculation-panel">
     <h3>{text({ id: "ui.jobs.history" })}</h3>
@@ -75,12 +43,8 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
           </span> : <span>{text({ id: `ui.jobs.kind.${input.kind}` })}</span>}
           {(job.state === "failed" || job.state === "cancelled") && <span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span>}
         </button>
-        <TooltipTarget description={text({ id: "ui.jobs.remove" })}><button className="log-icon-action calculation-history-remove" type="button" aria-label={text({ id: "ui.jobs.remove" })} disabled={removing.includes(job.id)} onClick={() => setConfirmation(job.id)}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></button></TooltipTarget>
+        <TooltipTarget description={text({ id: "ui.jobs.remove" })}><button className="log-icon-action calculation-history-remove" type="button" aria-label={text({ id: "ui.jobs.remove" })} disabled={removing.includes(job.id)} onClick={() => remove(job.id)}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></button></TooltipTarget>
       </div>);
     })}
-    {target && <RemovalConfirmation text={text} close={() => setConfirmation(null)} confirm={() => {
-      setConfirmation(null);
-      remove(target.id);
-    }} />}
   </section>);
 }

@@ -111,7 +111,7 @@ export function JobsPage({ revision, language, text }: {
     try {
       const result = await desktop.jobRemove(id);
       if (!result.ok) setRemovalError(result.error);
-      else setJobs((current) => current.filter((job) => job.id !== id));
+      else if (result.value) setJobs((current) => current.filter((job) => job.id !== id));
     } catch {
       setRemovalError({ id: "error.request.failed" });
     } finally {

@@ -153,5 +153,6 @@
   "test.settings.presentation": ["Presentation settings are validated, persisted and confirmed by revision."],
   "test.settings.motion-scale": ["Motion scale obeys velocity and the master switch."],
   "test.settings.native-fade": ["Native opacity interpolation reports completion, cancellation and failure."],
-  "test.settings.splash-contract": ["Splash dimensions, frame timing, repetition, compatibility and diagnostic contracts"]
+  "test.settings.splash-contract": ["Splash dimensions, frame timing, repetition, compatibility and diagnostic contracts"],
+  "test.settings.confirmation-dialog": ["Confirmation dialogs retain bilingual content, correlate replies and distinguish presentation modes."]
 }

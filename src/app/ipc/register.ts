@@ -15,9 +15,11 @@ import { decodeSplashImage } from "../../config/settings/splash/splash-image";
 import { decodeBackgroundAsset, KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme/theme-background";
 import { GIF_MIME } from "../../config/settings/image/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
-import type { ChangeEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
+import type { ChangeEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
-import { CONFIRMATION_DIALOG } from "../../config/app/desktop/dialog";
+import { isConfirmationStyle } from "../../config/app/desktop/dialog";
+import type { ConfirmationAction } from "../../config/app/desktop/dialog";
+import { confirmationContent, createConfirmationBroker, showNativeConfirmation, unavailableConfirmation } from "./services/confirmation";
 import { SETTING_OPERATION_LABELS } from "../../config/ipc/operations/operation-labels";
 import { RENDERER_OPERATIONS } from "../../config/ipc/operations/renderer-operation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
@@ -42,6 +44,36 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   const registered: string[] = [];
   let resetPending = false;
   let disposed = false;
+  let rendererReady = false;
+  const contents = window.webContents;
+  const confirmation = createConfirmationBroker({
+    style: () => {
+      const value = application.snapshot().desktopSettings.confirmationStyle.record.value;
+      if (!isConfirmationStyle(value)) throw unavailableConfirmation();
+
+      return value;
+    },
+    native: (content) => showNativeConfirmation(dialog, !window.isDestroyed() && window.isVisible() && !window.isMinimized() ? window : null, content),
+    send: (value) => {
+      if (!rendererReady || disposed || window.isDestroyed() || window.webContents.isDestroyed() || window.webContents.isCrashed() || window.webContents.getURL() !== url) throw unavailableConfirmation();
+
+      const event: ConfirmationEvent = { version: CONTRACT_VERSION, value };
+      window.webContents.send(IPC.confirmationRequested, event);
+    }
+  });
+
+  function confirm(action: ConfirmationAction, detail?: string) {
+    return confirmation.request(confirmationContent(application.snapshot().appearance.language, action, detail));
+  }
+
+  function rendererUnavailable() {
+    rendererReady = false;
+    confirmation.invalidate();
+  }
+
+  contents.on("render-process-gone", rendererUnavailable);
+  contents.on("destroyed", rendererUnavailable);
+
   const iconTransfer = createIconTransfer(application.iconPreview);
   const splashImageUpload = createBinaryUpload();
   const backgroundUpload = createBinaryUpload();
@@ -74,7 +106,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         return failure({ id: "error.invalid.request" });
       }
 
-      if (resetPending) {
+      if (resetPending && operation !== "confirmationResponse") {
         application.log({ id: "log.ipc.rejected" }, "warning", translate(application.snapshot().appearance.language, { id: "error.debug.reset.pending" }), "ipc");
         return failure({ id: "error.debug.reset.pending" });
       }
@@ -104,10 +136,24 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     registered.push(channel);
   }
 
+  bind("confirmationAction", (action) => confirm(action));
+  bind("confirmationResponse", confirmation.respond);
   bind("jobList", jobs.list);
   bind("jobSubmit", jobs.submit);
   bind("jobResult", jobs.result);
-  bind("jobRemove", jobs.remove);
+  bind("jobRemove", async (id) => {
+    const accepted = await confirm("removeJob");
+    if (disposed || window.isDestroyed()) return false;
+    if (!accepted) {
+      application.log({ id: "log.job.remove.cancelled" });
+      return false;
+    }
+    if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
+
+    const removed = jobs.remove(id);
+    if (removed) application.log({ id: "log.job.removed" });
+    return removed;
+  });
   bind("storageRoot", storage.fileRoot);
 
   bind("relocateStorage", async () => {
@@ -147,19 +193,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     let committed = false;
 
     try {
-      const language = application.snapshot().appearance.language;
-      const selected = await dialog.showMessageBox(window, {
-        type: "warning",
-        title: translate(language, { id: "ui.debug.reset" }),
-        message: translate(language, { id: "ui.debug.reset.confirm" }),
-        detail: translate(language, { id: "ui.debug.reset.detail" }),
-        buttons: [translate(language, { id: "ui.cancel" }), translate(language, { id: "ui.debug.reset" })],
-        defaultId: CONFIRMATION_DIALOG.cancel,
-        cancelId: CONFIRMATION_DIALOG.cancel,
-        noLink: true
-      });
+      const accepted = await confirm("reset");
       if (disposed || window.isDestroyed()) return false;
-      if (selected.response !== CONFIRMATION_DIALOG.confirm) {
+      if (!accepted) {
         application.log({ id: "log.debug.reset.cancelled" });
         return false;
       }
@@ -189,6 +225,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("snapshot", () => application.snapshot());
   bind("ready", (observed) => {
     application.confirmStartupNavigation(observed);
+    rendererReady = true;
     notifyReady();
     return true;
   });
@@ -401,18 +438,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     currentThemeRequest(expectedRevision);
     if (preset) {
       const previousImage = preset.definition.backgroundImage === null ? null : Buffer.from(storage.appearance.read(preset.definition.backgroundImage)).toString("base64");
-      const confirmation = await dialog.showMessageBox(window, {
-        type: "warning",
-        title: translate(appearance.language, { id: "ui.theme.transfer.import" }),
-        message: translate(appearance.language, { id: "ui.theme.transfer.overwrite" }),
-        detail: themeTransferDifferences(appearance.language, preset.name, raw.name, preset.definition, raw.definition, previousImage !== encodedImage),
-        buttons: [translate(appearance.language, { id: "ui.cancel" }), translate(appearance.language, { id: "ui.theme.transfer.replace" })],
-        defaultId: CONFIRMATION_DIALOG.cancel,
-        cancelId: CONFIRMATION_DIALOG.cancel,
-        noLink: true
-      });
+      const accepted = await confirm("overwriteTheme", themeTransferDifferences(appearance.language, preset.name, raw.name, preset.definition, raw.definition, previousImage !== encodedImage));
       currentThemeRequest(expectedRevision);
-      if (confirmation.response !== CONFIRMATION_DIALOG.confirm) return application.log({ id: "log.theme.transfer.import_cancelled" });
+      if (!accepted) return application.log({ id: "log.theme.transfer.import_cancelled" });
     }
 
     const backgroundImage = data === null ? null : storage.appearance.commit(data);
@@ -446,7 +474,15 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
 
-  bind("restart", () => {
+  bind("restart", async () => {
+    const accepted = await confirm("restart");
+    if (disposed || window.isDestroyed()) return false;
+    if (!accepted) {
+      application.log({ id: "log.app.restart.cancelled" });
+      return false;
+    }
+    if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
+
     application.log({ id: "log.app.restart" });
     setImmediate(restart);
     return true;
@@ -459,8 +495,13 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     window.webContents.send(IPC.changed, event);
   });
 
-  return () => {
+  function dispose() {
     disposed = true;
+    confirmation.dispose();
+    if (!contents.isDestroyed()) {
+      contents.removeListener("render-process-gone", rendererUnavailable);
+      contents.removeListener("destroyed", rendererUnavailable);
+    }
     unsubscribe();
     iconTransfer.cancel();
     splashImageUpload.cancel();
@@ -469,5 +510,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     backgroundDownload = null;
 
     for (const channel of registered) ipcMain.removeHandler(channel);
-  };
+  }
+
+  return { dispose, confirm, presentingConfirmation: confirmation.presenting };
 }

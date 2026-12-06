@@ -9,7 +9,7 @@ import type { DesktopApi, Input, Operation, Output, Request, Result } from "../c
 import { isRecord } from "../config/shared/validation";
 import { ApplicationFailure } from "../config/shared/messages/failure";
 import { isUiScale, UI_SCALE } from "../config/settings/interface/interface";
-import { subscribe } from "./subscription";
+import { subscribe, subscribeConfirmation } from "./subscription";
 
 async function invoke<K extends Operation>(operation: K, input: Input[K]): Promise<Result<Output[K]>> {
   const request: Request<K> = { version: CONTRACT_VERSION, input };
@@ -21,6 +21,9 @@ async function invoke<K extends Operation>(operation: K, input: Input[K]): Promi
 }
 
 const api: DesktopApi = {
+  confirmAction: (action) => invoke("confirmationAction", action),
+  respondToConfirmation: (value) => invoke("confirmationResponse", value),
+  subscribeConfirmation,
   clearCache: () => invoke("clearCache", null),
   buildInfo: () => invoke("buildInfo", null),
   copyBuildInfo: () => invoke("copyBuildInfo", null),

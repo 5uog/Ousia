@@ -401,8 +401,8 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, 19);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 19);
+    assert.equal(DESKTOP_SETTING_IDS.length, 20);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 20);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
@@ -411,6 +411,12 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
         input: { key, expectedRevision: record.revision, value: record.value }
       }));
     }
+    assert.equal(settings.get("confirmationStyle"), "application");
+    settings.connect("confirmationStyle", (value) => value);
+    await assert.rejects(() => settings.update({ key: "confirmationStyle", expectedRevision: INITIAL_SETTING_REVISION, value: "invalid" }), errorId("error.invalid.request"));
+    const style = await settings.update({ key: "confirmationStyle", expectedRevision: INITIAL_SETTING_REVISION, value: "system" });
+    assert.equal(style.application.effective, "system");
+
     let top = false;
     settings.connect("alwaysOnTop", (value) => {
       top = value;
@@ -436,6 +442,7 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
     database = openDatabase(path);
     settings = createDesktopSettings(createSettings(database));
     assert.deepEqual(settings.snapshot().alwaysOnTop.record, failed.record);
+    assert.equal(settings.get("confirmationStyle"), "system");
     assert.equal(settings.get("tray"), true);
     const prior = settings.snapshot().background.record.revision;
     await settings.update({ key: "background", expectedRevision: prior, value: true });
@@ -1097,6 +1104,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
     const fitted = { width: 1201, height: 960 };
     const displayIdentifier = 42;
     const cases = {
+      confirmationStyle: ["system", "application"],
       confirmQuit: [true, false],
       windowFade: [false, true],
       restorePage: [true, false],
@@ -1335,15 +1343,28 @@ test(messages.logText("test.settings.failure-details"), async () => {
 test(messages.logText("test.settings.ipc-details"), async () => {
   const database = openDatabase(MEMORY_DATABASE);
   const handlers = new Map();
+  const confirmationRequests = [];
+  const nativeConfirmations = [];
+  const { CONFIRMATION_DIALOG } = load(join(root, "src/config/app/desktop/dialog.js"));
+  const nativeDialog = {
+    showMessageBox: async (_parent, options) => {
+      nativeConfirmations.push(options);
+      return { response: CONFIRMATION_DIALOG.cancel };
+    }
+  };
+  const removedJobs = [];
+  const jobs = {
+    remove: (id) => {
+      removedJobs.push(id);
+      return true;
+    }
+  };
   const ipcMain = {
     handle: (channel, handler) => handlers.set(channel, handler),
     removeHandler: (channel) => handlers.delete(channel)
   };
   const { registerIpc } = injected("src/app/ipc/register.js", {
-    electron: {
-      ipcMain,
-      dialog: {}
-    },
+    electron: { ipcMain, dialog: nativeDialog },
     "./services/build-info": {
       createBuildInfo: () => ({
         read: () => undefined,
@@ -1357,15 +1378,21 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   const url = pathToFileURL(join(root, MANIFEST_PATH)).href;
   const frame = { url };
   const webContents = {
+    on: () => undefined,
+    removeListener: () => undefined,
     mainFrame: frame,
     isDestroyed: () => false,
     isCrashed: () => false,
     getURL: () => url,
-    send: () => undefined
+    send: (channel, event) => {
+      if (channel === IPC.confirmationRequested) confirmationRequests.push(event);
+    }
   };
   const window = {
     webContents,
-    isDestroyed: () => false
+    isDestroyed: () => false,
+    isVisible: () => true,
+    isMinimized: () => false
   };
   const trusted = { sender: webContents, senderFrame: frame };
   const invoke = (operation, input, event = trusted, version = CONTRACT_VERSION) => handlers.get(IPC[operation])(event, { version, input });
@@ -1387,8 +1414,65 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     },
     appearance: backgroundStorage.appearance
   };
-  const dispose = registerIpc(window, url, application, () => undefined, () => undefined, () => undefined, storage, {}, {}, () => null);
+  const { dispose } = registerIpc(window, url, application, () => undefined, () => undefined, () => undefined, storage, jobs, {}, () => null);
   try {
+    const initialNavigation = application.snapshot();
+    const ready = await invoke("ready", { page: initialNavigation.page, category: initialNavigation.settingsCategory });
+    assert.equal(ready.ok, true);
+
+    const reset = invoke("resetLocalData", null);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(confirmationRequests.length, 1);
+    const resetConfirmation = confirmationRequests[0];
+    assert.equal(resetConfirmation.version, CONTRACT_VERSION);
+    assert.equal(resetConfirmation.value.message, translate(language, { id: "ui.debug.reset.confirm" }));
+    assert.equal(resetConfirmation.value.detail, translate(language, { id: "ui.debug.reset.detail" }));
+    assert.equal((await invoke("confirmationResponse", { id: resetConfirmation.value.id, accepted: false }, { ...trusted, senderFrame: null })).ok, false);
+    assert.equal((await invoke("confirmationResponse", { id: resetConfirmation.value.id + 1, accepted: true })).value, false);
+    assert.equal((await invoke("confirmationResponse", { id: resetConfirmation.value.id, accepted: false })).value, true);
+    assert.equal((await reset).value, false);
+    assert.equal(application.snapshot().logs.at(-1).message.id, "log.debug.reset.cancelled");
+    assert.equal((await invoke("snapshot", null)).ok, true);
+    assert.equal((await invoke("confirmationAction", "reset")).ok, false);
+
+    const restart = invoke("restart", null);
+    await new Promise((resolve) => setImmediate(resolve));
+    const restartConfirmation = confirmationRequests.at(-1).value;
+    assert.equal(restartConfirmation.message, translate(language, { id: "ui.restart.confirm" }));
+    assert.equal((await invoke("confirmationResponse", { id: restartConfirmation.id, accepted: false })).value, true);
+    assert.equal((await restart).value, false);
+    assert.equal(application.snapshot().logs.at(-1).message.id, "log.app.restart.cancelled");
+
+    const jobId = "00000000-0000-0000-0000-000000000001";
+    const deletion = invoke("jobRemove", jobId);
+    await new Promise((resolve) => setImmediate(resolve));
+    const deletionConfirmation = confirmationRequests.at(-1).value;
+    assert.equal(deletionConfirmation.message, translate(language, { id: "ui.jobs.remove_confirm" }));
+    assert.equal((await invoke("confirmationResponse", { id: deletionConfirmation.id, accepted: false })).value, true);
+    assert.equal((await deletion).value, false);
+    assert.deepEqual(removedJobs, []);
+    assert.equal(application.snapshot().logs.at(-1).message.id, "log.job.remove.cancelled");
+    const confirmedDeletion = invoke("jobRemove", jobId);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal((await invoke("confirmationResponse", { id: confirmationRequests.at(-1).value.id, accepted: true })).value, true);
+    assert.equal((await confirmedDeletion).value, true);
+    assert.deepEqual(removedJobs, [jobId]);
+    assert.equal(application.snapshot().logs.at(-1).message.id, "log.job.removed");
+
+    preferences.setGuard(() => undefined);
+    preferences.connect("confirmationStyle", (value) => value);
+    const style = await invoke("desktopSetting", { key: "confirmationStyle", expectedRevision: preferences.snapshot().confirmationStyle.record.revision, value: "system" });
+    assert.equal(style.ok, true);
+    const customCount = confirmationRequests.length;
+    assert.equal((await invoke("resetLocalData", null)).value, false);
+    assert.equal(nativeConfirmations.length, 1);
+    assert.equal(nativeConfirmations[0].message, resetConfirmation.value.message);
+    assert.equal(confirmationRequests.length, customCount);
+    assert.equal((await invoke("desktopSetting", { key: "confirmationStyle", expectedRevision: preferences.snapshot().confirmationStyle.record.revision, value: "application" })).ok, true);
+    preferences.setGuard(() => {
+      throw new ApplicationFailure(readFailure);
+    });
+
     const denied = await invoke("snapshot", null, { ...trusted, senderFrame: null });
     assert.equal(denied.ok, false);
     assert.equal(application.snapshot().logs.at(-1).diagnostic, translate(language, denied.error));
@@ -3395,4 +3479,85 @@ test("exit confirmation discards a late response after shutdown and reports dial
   await controller.request();
   assert.deepEqual(errors, [failure]);
   assert.equal(exits, 0);
+});
+
+test(messages.logText("test.settings.confirmation-dialog"), async () => {
+  const { CONFIRMATION_ACTIONS, CONFIRMATION_STYLES, DEFAULT_CONFIRMATION_STYLE, CONFIRMATION_DIALOG } = load(join(root, "src/config/app/desktop/dialog.js"));
+  const { confirmationContent, createConfirmationBroker, showNativeConfirmation } = load(join(root, "src/app/ipc/services/confirmation.js"));
+  let style = DEFAULT_CONFIRMATION_STYLE;
+  const requests = [];
+  const nativeRequests = [];
+  const broker = createConfirmationBroker({
+    style: () => style,
+    native: async (content) => {
+      nativeRequests.push(content);
+      return true;
+    },
+    send: (request) => requests.push(request)
+  });
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+  assert.equal(DEFAULT_CONFIRMATION_STYLE, "application");
+  assert.deepEqual(CONFIRMATION_STYLES, ["application", "system"]);
+
+  for (const action of Object.keys(CONFIRMATION_ACTIONS)) {
+    for (const language of LANGUAGES) {
+      const content = confirmationContent(language, action);
+      const definition = CONFIRMATION_ACTIONS[action];
+      assert.equal(content.message, translate(language, { id: definition.message }));
+      assert.equal(content.accept, translate(language, { id: definition.accept }));
+      assert.equal(content.cancel, translate(language, { id: "ui.cancel" }));
+      if ("detail" in definition) assert.equal(content.detail, translate(language, { id: definition.detail }));
+    }
+  }
+
+  const content = confirmationContent(DEFAULT_APPEARANCE.language, "quit");
+  const first = broker.request(content);
+  const second = broker.request(content);
+  await flush();
+  assert.equal(requests.length, 1);
+  const firstId = requests[0].id;
+  assert.equal(broker.respond({ id: firstId + 1, accepted: true }), false);
+  assert.equal(broker.respond({ id: firstId, accepted: false }), true);
+  assert.equal(await first, false);
+  await flush();
+  assert.equal(requests.length, 2);
+  const secondId = requests[1].id;
+  assert.equal(broker.respond({ id: firstId, accepted: true }), false);
+  assert.equal(broker.respond({ id: secondId, accepted: true }), true);
+  assert.equal(await second, true);
+
+  const failed = broker.request(content);
+  await flush();
+  assert.equal(broker.respond({ id: requests.at(-1).id, accepted: null }), true);
+  await assert.rejects(failed, errorId("error.app.confirmation.unavailable"));
+  const interrupted = broker.request(content);
+  await flush();
+  broker.invalidate();
+  await assert.rejects(interrupted, errorId("error.app.confirmation.unavailable"));
+  assert.equal(broker.respond({ id: requests.at(-1).id, accepted: true }), false);
+
+  style = "system";
+  const requestCount = requests.length;
+  assert.equal(await broker.request(content), true);
+  assert.deepEqual(nativeRequests, [content]);
+  assert.equal(requests.length, requestCount);
+  let observedOptions;
+  const native = {
+    showMessageBox: async (options) => {
+      observedOptions = options;
+      return { response: CONFIRMATION_DIALOG.cancel };
+    }
+  };
+  assert.equal(await showNativeConfirmation(native, null, content), false);
+  assert.deepEqual(observedOptions.buttons, [content.cancel, content.accept]);
+  assert.equal(observedOptions.defaultId, CONFIRMATION_DIALOG.cancel);
+  assert.equal(observedOptions.cancelId, CONFIRMATION_DIALOG.cancel);
+
+  style = "application";
+  const pending = broker.request(content);
+  await flush();
+  broker.dispose();
+  assert.equal(await pending, false);
+  assert.equal(await broker.request(content), false);
+  assert.equal(broker.respond({ id: requests.at(-1).id, accepted: true }), false);
 });

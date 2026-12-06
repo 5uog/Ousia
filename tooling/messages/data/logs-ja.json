@@ -153,5 +153,6 @@
   "test.settings.presentation": ["表示設定は検証及び保存され、リビジョンに従って反映を確認する。"],
   "test.settings.motion-scale": ["アニメーション時間は速度及び全体の切替に従う。"],
   "test.settings.native-fade": ["ネイティブ不透明度補間の完了及び取消と失敗を確認する。"],
-  "test.settings.splash-contract": ["スプラッシュ寸法・フレーム時間・反復回数・互換読込み及びログ契約"]
+  "test.settings.splash-contract": ["スプラッシュ寸法・フレーム時間・反復回数・互換読込み及びログ契約"],
+  "test.settings.confirmation-dialog": ["確認ダイアログは日英文言と要求応答の対応関係を維持し、表示方式を区別します。"]
 }

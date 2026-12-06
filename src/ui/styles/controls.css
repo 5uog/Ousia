@@ -918,6 +918,11 @@ select:disabled {
   background: var(--mono-popup-glass);
 }
 
+.confirmation-detail {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .confirmation-dialog::backdrop {
   background: var(--mono-translucent-glass);
   backdrop-filter: var(--chrome-blur);

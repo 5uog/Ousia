@@ -43,7 +43,9 @@ import { desktop, reportClientFailure, reportRendererOperation } from "../../cli
 import { useLogView } from "../../client/state/log-state";
 import { SettingsCategorySelect } from "../../components/navigation/settings-category";
 import { Sidebar } from "../../components/navigation/navigation";
-import { RestartConfirmation, TrayVisibilityConfirmation } from "../../components/overlays/confirmation";
+import { ConfirmationDialog } from "../../components/overlays/confirmation";
+import { confirmAction } from "../../client/state/confirmation";
+import type { ConfirmationRequest } from "../../../config/app/desktop/dialog";
 import { LayoutGridOverlay } from "../../components/overlays/layout-grid-overlay";
 import { JobsPage } from "../../pages/jobs";
 import { Settings } from "../../pages/settings";
@@ -72,8 +74,13 @@ export function App() {
   const maintenance = useMaintenance();
   const busy = changing || storage.changing || maintenance.working;
   const busyRef = useRef(false);
-  const [confirmation, setConfirmation] = useState(false);
-  const [trayConfirmation, setTrayConfirmation] = useState(false);
+  const [confirmation, setConfirmation] = useState<ConfirmationRequest | null>(null);
+  const confirmationRef = useRef<number | null>(null);
+
+  useLayoutEffect(() => desktop.subscribeConfirmation((request) => {
+    confirmationRef.current = request.id;
+    setConfirmation(request);
+  }), []);
   const [debugOutline, setDebugOutline] = useState(false);
   const [debugGrid, setDebugGrid] = useState(false);
   const previousDebugOutline = useRef(false);
@@ -336,14 +343,11 @@ export function App() {
     }
   }
 
-  async function changeDesktop<K extends DesktopSettingId>(key: K, value: DesktopValues[K], reconcileTray = false) {
+  async function changeDesktop<K extends DesktopSettingId>(key: K, value: DesktopValues[K]) {
     if (busyRef.current || !snapshot || busy) return;
 
     const hidingTray = key === "tray" && value === false;
-    if (hidingTray && !reconcileTray && (!snapshot.appearance.showTaskbar || snapshot.desktopSettings.closeBehavior.record.value === "tray" || snapshot.desktopSettings.background.record.value === true)) {
-      setTrayConfirmation(true);
-      return;
-    }
+    let reconcileTray = false;
 
     busyRef.current = true;
     setBusy(true);
@@ -365,6 +369,14 @@ export function App() {
     }
 
     try {
+      if (hidingTray && (!current.appearance.showTaskbar || current.desktopSettings.closeBehavior.record.value === "tray" || current.desktopSettings.background.record.value === true)) {
+        const accepted = await confirmAction("tray");
+        if (accepted === false) reportRendererOperation(RENDERER_OPERATION.trayCancelled);
+        if (!accepted) return;
+        if (!accept(await desktop.snapshot())) return;
+        reconcileTray = true;
+      }
+
       if (hidingTray && reconcileTray) {
         if (!current.appearance.showTaskbar && !accept(await desktop.setAppearance({
           expectedRevision: current.appearanceRevision,
@@ -462,7 +474,7 @@ export function App() {
       </header>
 
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => void exit(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
       {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
       {appearance.sidebar.placement === "right" && sidebar}
@@ -470,19 +482,12 @@ export function App() {
     {debugGrid && (<LayoutGridOverlay applied={() => {
       appliedDebugGrid.current = true;
     }} failed={() => setDebugGrid(false)} />)}
-    {trayConfirmation && (<TrayVisibilityConfirmation text={text} close={() => {
-      setTrayConfirmation(false);
-      reportRendererOperation(RENDERER_OPERATION.trayCancelled);
-    }} confirm={() => {
-      setTrayConfirmation(false);
-      void changeDesktop("tray", false, true);
-    }} />)}
-    {confirmation && (<RestartConfirmation text={text} close={() => {
-      setConfirmation(false);
-      reportRendererOperation(RENDERER_OPERATION.restartCancelled);
-    }} confirm={() => {
-      setConfirmation(false);
-      void exit(true);
-    }} />)}
+    {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted) => {
+      if (confirmationRef.current !== confirmation.id) return;
+
+      confirmationRef.current = null;
+      setConfirmation(null);
+      void desktop.respondToConfirmation({ id: confirmation.id, accepted }).catch(reportClientFailure);
+    }} />}
   </PresentationContext.Provider>);
 }

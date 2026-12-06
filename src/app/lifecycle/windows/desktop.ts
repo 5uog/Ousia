@@ -6,7 +6,7 @@
 import { app, BrowserWindow, dialog, Menu, screen, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CONFIRMATION_DIALOG } from "../../../config/app/desktop/dialog";
+import { confirmationContent, showNativeConfirmation, unavailableConfirmation } from "../../ipc/services/confirmation";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../../config/shared/messages/catalog";
@@ -45,6 +45,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   const icon = () => application.applicationIconImage() ?? defaultIcon;
 
   let current: BrowserWindow | null = null;
+  let activeConfirmation: ReturnType<typeof registerIpc> | null = null;
   let topmostReady = false;
   const topmost = createWindowTopmost(() => topmostReady ? current : null);
   let opacityReady = false;
@@ -60,6 +61,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let initialOpening = true;
 
   let desktopReadyToOpen = false;
+  const initialPresentation = deferredSignal();
+  let openingCompletion: ReturnType<typeof deferredSignal> | null = null;
   let revealRequested = startupRevealRequested;
   let startupStatePending = true;
   let shownGeometry: ReturnType<typeof geometry.initialOptions> | null = null;
@@ -104,20 +107,34 @@ export async function startDesktop(application: Application, onFailure: (error: 
     enabled: () => desktopSettings.get("confirmQuit"),
     stopping: () => quitting,
     confirm: async () => {
-      const language = application.snapshot().appearance.language;
-      const options = {
-        type: "question" as const,
-        title: PRODUCT.name,
-        message: translate(language, { id: "ui.quit.confirm" }),
-        buttons: [translate(language, { id: "ui.cancel" }), translate(language, { id: "ui.quit" })],
-        defaultId: CONFIRMATION_DIALOG.cancel,
-        cancelId: CONFIRMATION_DIALOG.cancel,
-        noLink: true
-      };
-      const parent = current && !current.isDestroyed() && current.isVisible() && !current.isMinimized() ? current : null;
-      const result = await (parent ? dialog.showMessageBox(parent, options) : dialog.showMessageBox(options));
+      if (desktopSettings.get("confirmationStyle") === "application") {
+        await initialPresentation.promise;
+        await openingCompletion?.promise;
+        if (quitting) return false;
+      }
 
-      return result.response === CONFIRMATION_DIALOG.confirm;
+      const previousWindow = current && !current.isDestroyed() ? current : null;
+      const previousVisibility = previousWindow?.isVisible() ?? false;
+      const previousMinimized = previousWindow?.isMinimized() ?? false;
+      const revealForConfirmation = desktopSettings.get("confirmationStyle") === "application" && (!previousVisibility || previousMinimized);
+      let accepted = false;
+
+      try {
+        if (revealForConfirmation) {
+          await reveal(true);
+          if (!current || current.isDestroyed() || !current.isVisible() || current.isMinimized()) throw unavailableConfirmation();
+        }
+        if (activeConfirmation) accepted = await activeConfirmation.confirm("quit");
+        else if (desktopSettings.get("confirmationStyle") === "system") accepted = await showNativeConfirmation(dialog, null, confirmationContent(application.snapshot().appearance.language, "quit"));
+        else throw unavailableConfirmation();
+
+        return accepted;
+      } finally {
+        if (revealForConfirmation && !accepted && !quitting && current && !current.isDestroyed() && current === previousWindow) {
+          if (previousMinimized) current.minimize();
+          else if (!previousVisibility) current.hide();
+        }
+      }
     },
     exit: () => app.quit(),
     log: (id) => application.log({ id }),
@@ -329,6 +346,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
     }
 
     opening = true;
+    const completion = deferredSignal();
+    openingCompletion = completion;
 
     try {
       const { appearance, applicationIcon } = application.snapshot();
@@ -349,9 +368,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
       startupSplash = undefined;
       opening = false;
 
-      if (revealRequested && !quitting) {
-        revealRequested = false;
-        await reveal(true);
+      try {
+        if (revealRequested && !quitting) {
+          revealRequested = false;
+          await reveal(true);
+        }
+      } finally {
+        if (openingCompletion === completion) openingCompletion = null;
+        completion.notify();
       }
     }
   }
@@ -402,7 +426,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       }).catch(onFailure);
     }
 
-    const dispose = registerIpc(window, url, application, quit, restart, rendererReady.notify, storage, jobs, runtime, () => {
+    const ipc = registerIpc(window, url, application, quit, restart, rendererReady.notify, storage, jobs, runtime, () => {
       if (!login.available() || !desktopSettings.get("login")) return null;
       const wasEnabled = login.read() === true;
       if (login.write(false) !== false) throw new ApplicationFailure({ id: "error.desktop.login" });
@@ -414,6 +438,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       titleBarObservation = visible;
       reconcileTitleBar();
     });
+    activeConfirmation = ipc;
     let showTaskbar = application.snapshot().appearance.showTaskbar;
     let currentIcon = icon();
 
@@ -526,6 +551,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       if (quitting) return;
 
       event.preventDefault();
+      if (ipc.presentingConfirmation()) return;
       if (desktopSettings.snapshot().closeBehavior.application.effective === "tray" && tray.visible()) {
         const wasVisible = window.isVisible();
         window.hide();
@@ -535,7 +561,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     window.once("closed", () => {
       unsubscribeAppearance();
-      dispose();
+      ipc.dispose();
+      if (activeConfirmation === ipc) activeConfirmation = null;
 
       if (current === window) {
         topmostReady = false;
@@ -692,6 +719,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (key === "closeBehavior" && value === "tray" && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
     if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray" || desktopSettings.get("background") || (process.platform === DESKTOP_PLATFORMS.mac && !app.dock?.isVisible()))) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
+  desktopSettings.connect("confirmationStyle", (value) => value, () => desktopSettings.get("confirmationStyle"));
+  await desktopSettings.applyStored("confirmationStyle");
   desktopSettings.connect("confirmQuit", (value) => value, () => desktopSettings.get("confirmQuit"));
   await desktopSettings.applyStored("confirmQuit");
   desktopSettings.connect("login", login.write, login.read);
@@ -765,7 +794,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (restartDevelopment) setImmediate(() => app.exit(DEVELOPMENT_RESTART.exitCode));
   });
   desktopReadyToOpen = true;
-  await reveal(false);
+  try {
+    await reveal(false);
+  } finally {
+    initialPresentation.notify();
+  }
 
   if (!quitting) app.on("activate", revealWindow);
 }

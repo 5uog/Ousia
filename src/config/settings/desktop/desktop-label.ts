@@ -10,6 +10,7 @@ import type { DesktopSettingId, DesktopValue } from "./desktop";
 import { isWindowSize } from "./window-geometry";
 import type { WindowSize } from "./window-geometry";
 import { isStartupWindowState, isCloseBehavior, isTitleBarStyle } from "./window-behavior";
+import { isConfirmationStyle } from "../../app/desktop/dialog";
 import { FOLLOW_ACTIVE_OPACITY } from "../../app/desktop/window";
 import type { DesktopLabelReference, DesktopLogValueReference, DesktopValueReference } from "../../shared/messages/types";
 
@@ -41,6 +42,7 @@ export function navigationDestinationMessage(value: NavigationDestination): Navi
 }
 
 export function desktopValueMessage(value: DesktopValue, key?: DesktopSettingId): DesktopValueReference {
+  if (value === "application" || (key === "confirmationStyle" && isConfirmationStyle(value))) return { id: `ui.desktop.confirmationStyle.${value}` };
   if (isNavigationDestination(value)) return navigationDestinationMessage(value);
   if ((key === "opacity" || key === "inactiveOpacity") && typeof value === "number") return percentageMessage(value);
   if (value === FOLLOW_ACTIVE_OPACITY) return { id: "ui.desktop.inactiveOpacity.follow-active" };
@@ -67,6 +69,7 @@ export function presenceLogSubject(label: keyof typeof PRESENCE_LOG_SUBJECTS): D
 }
 
 export function desktopLogValue(value: DesktopValue, key?: DesktopSettingId): DesktopLogValueReference {
+  if (value === "application" || (key === "confirmationStyle" && isConfirmationStyle(value))) return { id: `ui.log.value.confirmation.${value}` };
   if (isNavigationDestination(value)) return navigationDestinationMessage(value);
   if ((key === "opacity" || key === "inactiveOpacity") && typeof value === "number") return percentageMessage(value);
   if (typeof value === "boolean") return { id: value ? "ui.log.value.enabled" : "ui.log.value.disabled" };

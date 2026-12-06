@@ -3,59 +3,46 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useEffect, useRef } from "react";
-import type { Message } from "../../../config/shared/messages/types";
+import { useId, useLayoutEffect, useRef } from "react";
+import type { ConfirmationRequest } from "../../../config/app/desktop/dialog";
 
 type Props = {
-  text: (message: Message) => string;
-  close: () => void;
-  confirm: () => void
+  request: ConfirmationRequest;
+  respond: (accepted: boolean | null) => void
 };
 
-export function RestartConfirmation({ text, close, confirm }: Props) {
+export function ConfirmationDialog({ request, respond }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const detailId = useId();
 
-  useEffect(() => {
-    dialog.current?.showModal();
+  useLayoutEffect(() => {
+    try {
+      if (!dialog.current) {
+        respond(null);
+        return;
+      }
+
+      dialog.current.showModal();
+      cancel.current?.focus();
+    } catch {
+      respond(null);
+    }
   }, []);
 
-  return (<dialog className="settings-section confirmation-dialog" aria-label={text({ id: "ui.restart.confirm" })} ref={dialog} onCancel={(event) => {
+  return (<dialog className="settings-section confirmation-dialog" aria-label={request.message} aria-describedby={request.detail ? detailId : undefined} ref={dialog} onCancel={(event) => {
     event.preventDefault();
-    close();
+    respond(false);
   }}>
     <form method="dialog" onSubmit={(event) => {
       event.preventDefault();
-      confirm();
+      respond(true);
     }}>
-      <h3>{text({ id: "ui.restart.confirm" })}</h3>
+      <h3>{request.message}</h3>
+      {request.detail && <p id={detailId} className="confirmation-detail">{request.detail}</p>}
       <div className="confirmation-actions">
-        <button className="quiet-button" type="button" onClick={close}>{text({ id: "ui.cancel" })}</button>
-        <button className="quiet-button" type="submit">{text({ id: "ui.restart" })}</button>
-      </div>
-    </form>
-  </dialog>);
-}
-
-export function TrayVisibilityConfirmation({ text, close, confirm }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-
-  return (<dialog className="settings-section confirmation-dialog" aria-label={text({ id: "ui.desktop.tray.confirm" })} ref={dialog} onCancel={(event) => {
-    event.preventDefault();
-    close();
-  }}>
-    <form method="dialog" onSubmit={(event) => {
-      event.preventDefault();
-      confirm();
-    }}>
-      <h3>{text({ id: "ui.desktop.tray.confirm" })}</h3>
-      <p>{text({ id: "ui.desktop.tray.confirm.detail" })}</p>
-      <div className="confirmation-actions">
-        <button className="quiet-button" type="button" onClick={close}>{text({ id: "ui.cancel" })}</button>
-        <button className="quiet-button" type="submit">{text({ id: "ui.desktop.tray.confirm.action" })}</button>
+        <button className="quiet-button" type="button" ref={cancel} onClick={() => respond(false)}>{request.cancel}</button>
+        <button className="quiet-button" type="submit">{request.accept}</button>
       </div>
     </form>
   </dialog>);

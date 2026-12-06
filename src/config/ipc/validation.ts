@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isConfirmationResponse, isRendererConfirmationAction } from "../app/desktop/dialog";
 import { isSplashImageField } from "../settings/splash/splash";
 import { CONTRACT_VERSION } from "./channels";
 import { isRendererOperation } from "./operations/renderer-operation";
@@ -45,6 +46,8 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
 
   switch (operation) {
+    case "confirmationAction": return isRendererConfirmationAction(value.input);
+    case "confirmationResponse": return isConfirmationResponse(value.input);
     case "ready": return isNavigationState(value.input);
     case "reportRendererOperation": return isRendererOperation(value.input);
     case "reportClientFailure": return value.input === null || value.input === "error.splash.background.invalid" || value.input === "error.splash.image.invalid" || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large" || value.input === "error.theme.background.invalid" || value.input === "error.theme.background.decode_failed" || value.input === "error.theme.background.source_too_large";

@@ -23,6 +23,7 @@ import type { NavigationState } from "../ui/navigation/navigation-pages";
 import type { SettingsCategory } from "../ui/navigation/settings-categories";
 import type { NavigationIntent, Page } from "../ui/navigation/navigation";
 import type { RendererOperation } from "./operations/renderer-operation";
+import type { ConfirmationRequest, ConfirmationResponse, RendererConfirmationAction } from "../app/desktop/dialog";
 import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
@@ -54,11 +55,13 @@ export type Result<T> = {
   ok: false;
   error: Message<ErrorId>
 };
-export type Operation = Exclude<keyof typeof IPC, "changed">;
+export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationRequested">;
 
 export type IconClientFailure = Extract<ErrorId, "error.splash.background.invalid" | "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
+  confirmationAction: RendererConfirmationAction;
+  confirmationResponse: ConfirmationResponse;
   clearCache: null;
   buildInfo: null;
   copyBuildInfo: null;
@@ -103,6 +106,8 @@ export type Input = {
 };
 
 export type Output = {
+  confirmationAction: boolean;
+  confirmationResponse: boolean;
   clearCache: boolean;
   buildInfo: BuildInfo;
   copyBuildInfo: boolean;
@@ -154,7 +159,15 @@ export type ChangeEvent = {
   value: Snapshot
 };
 
+export type ConfirmationEvent = {
+  version: typeof CONTRACT_VERSION;
+  value: ConfirmationRequest
+};
+
 export interface DesktopApi {
+  confirmAction(action: RendererConfirmationAction): Promise<Result<boolean>>;
+  respondToConfirmation(value: ConfirmationResponse): Promise<Result<boolean>>;
+  subscribeConfirmation(listener: (value: ConfirmationRequest) => void): () => void;
   clearCache(): Promise<Result<boolean>>;
   buildInfo(): Promise<Result<BuildInfo>>;
   copyBuildInfo(): Promise<Result<boolean>>;

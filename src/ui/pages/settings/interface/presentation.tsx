@@ -7,7 +7,9 @@ import { useState } from "react";
 import { PAGE_TRANSITIONS, isPageTransition, ANIMATION_SPEEDS, isAnimationSpeed, SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../../config/settings/interface/presentation";
 import type { PresentationField, PresentationValues } from "../../../../config/settings/interface/presentation";
 import { APPEARANCE_SETTINGS } from "../../../../config/settings/appearance/appearance-definition";
-import { DesktopSwitch } from "../../../components/settings/desktop-setting";
+import { CONFIRMATION_STYLES } from "../../../../config/app/desktop/dialog";
+import { desktopValueMessage } from "../../../../config/settings/desktop/desktop-label";
+import { DesktopSelect, DesktopSwitch } from "../../../components/settings/desktop-setting";
 import { SettingsSection } from "../../../components/settings/settings-section";
 import { SettingTiming } from "../../../components/settings/setting-timing";
 import type { SettingsProps } from "../../../client/settings/settings-types";
@@ -119,9 +121,10 @@ export function PresentationSettings(props: Props) {
   return (<>
     <SettingsSection category="interface" section="auxiliary" text={props.text}>
       <div className="settings-paired-fields settings-aligned-fields">
-        <div className="settings-unframed-column settings-unframed-column--two-rows">
+        <div className="settings-unframed-column">
           <PresentationSwitch {...props} field="statusBar" />
           <ScrollbarField {...props} />
+          <DesktopSelect {...props} setting="confirmationStyle" choices={CONFIRMATION_STYLES.map((value) => ({ value, label: props.text(desktopValueMessage(value, "confirmationStyle")) }))} />
         </div>
         <div className="settings-framed-column">
           <PresentationSwitch {...props} field="tooltips" />
