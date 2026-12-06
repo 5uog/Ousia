@@ -42,6 +42,8 @@ const api: DesktopApi = {
   },
   uploadSplashImage: (value) => invoke("splashImageUpload", value),
   saveSplashImage: (value) => invoke("splashImageSave", value),
+  readSplashImage: (field) => invoke("splashImageRead", field),
+  readSplashImageChunk: (value) => invoke("splashImageChunk", value),
   saveThemeBackground: (value) => invoke("themeBackgroundSave", value),
   readThemeBackground: () => invoke("themeBackgroundRead", null),
   uploadThemeBackground: (value) => invoke("themeBackgroundUpload", value),

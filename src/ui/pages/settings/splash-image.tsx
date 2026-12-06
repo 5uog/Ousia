@@ -14,13 +14,14 @@ import { UI_TARGETS } from "../../../config/ui/navigation";
 import { SettingTiming } from "../../components/setting-timing";
 import type { SettingsProps } from "../../client/settings-types";
 
-export function SplashImageField({ appearance, text, busy, changeSplashImage, field = "splashImage" }: Pick<SettingsProps, "appearance" | "text" | "busy" | "changeSplashImage"> & { field?: SplashImageKey }) {
+export function SplashImageField({ appearance, text, busy, changeSplashImage, saved, field = "splashImage" }: Pick<SettingsProps, "appearance" | "text" | "busy" | "changeSplashImage"> & { field?: SplashImageKey; saved: BackgroundPreview | null }) {
   const background = field === "splashBackgroundImage";
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
   const [loading, setLoading] = useState(false);
   const [draft, setDraft] = useState<BackgroundPreview | null>(null);
   const disabled = busy || loading;
+  const preview = draft ?? saved;
 
   useEffect(() => () => { request.current += 1; }, []);
   useEffect(() => () => { if (draft) URL.revokeObjectURL(draft.url); }, [draft]);
@@ -67,7 +68,7 @@ export function SplashImageField({ appearance, text, busy, changeSplashImage, fi
       <button id={UI_TARGETS[field]} className="quiet-button" type="button" disabled={disabled} onClick={() => input.current?.click()}>{text({ id: "ui.icon.pick_image" })}</button>
       <button className="quiet-button" type="button" disabled={disabled || appearance[field] === null} onClick={() => void apply(null)}>{text({ id: "ui.theme.background.remove" })}</button>
     </div>
-    {draft && <div className="application-icon-crop-stage theme-background-stage theme-background-picker"><img src={draft.url} alt={text({ id: "ui.theme.background.preview" })} /></div>}
+    {preview && <div className="application-icon-crop-stage theme-background-stage theme-background-picker"><img src={preview.url} alt={text({ id: "ui.theme.background.preview" })} /></div>}
     <div className="settings-paired-actions">
       <button className="quiet-button" type="button" disabled={disabled || !draft} onClick={() => { if (draft) void apply(draft.data); }}>{text({ id: "ui.desktop.apply" })}</button>
       <button className="quiet-button" type="button" disabled={busy || (!loading && !draft)} onClick={cancel}>{text({ id: "ui.cancel" })}</button>

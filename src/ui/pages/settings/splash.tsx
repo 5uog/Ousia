@@ -6,6 +6,8 @@
 import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode, isSplashGifSpeed, SPLASH_GIF_REPETITION_MODES, SPLASH_GIF_COUNTS, isSplashGifRepetition } from "../../../config/settings/splash";
 import { RENDERER_OPERATION } from "../../../config/ipc/renderer-operation";
 import { reportRendererOperation } from "../../client/transport";
+import { useThemeBackground } from "../../client/theme-background";
+import { GIF_MIME } from "../../../config/settings/application-icon";
 import { useState } from "react";
 import { isThemeColor } from "../../../config/settings/theme-colors";
 import { isWindowSize } from "../../../config/settings/window-geometry";
@@ -18,7 +20,9 @@ import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
 export function SplashSettings({ appearance, icon, iconPreview, text, change, busy, changeSplashImage }: Pick<SettingsProps, "appearance" | "icon" | "iconPreview" | "text" | "change" | "busy" | "changeSplashImage">) {
-  const canAnimateSplash = appearance.splashImage !== null || (icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1);
+  const dedicated = useThemeBackground(appearance.splashImage, "splashImage");
+  const background = useThemeBackground(appearance.splashBackgroundImage, "splashBackgroundImage");
+  const canAnimateSplash = appearance.splashImage !== null ? dedicated?.source.mime === GIF_MIME && dedicated.source.metadata.frameCount > 1 : icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
   const repetition = appearance.splashGifRepetition;
   const repetitionMode = typeof repetition === "number" ? repetition === SPLASH_GIF_COUNTS.once ? "once" : "count" : repetition;
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
@@ -49,7 +53,7 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
     </SettingsSection>
     <SettingsSection category="splash" section="appearance" text={text}>
       <div className="settings-category-fields">
-        <SplashImageField appearance={appearance} text={text} busy={busy} changeSplashImage={changeSplashImage} />
+        <SplashImageField saved={dedicated} appearance={appearance} text={text} busy={busy} changeSplashImage={changeSplashImage} />
         <div className="settings-category-fields">
           <div className="field">
             <span className="contextual-help-anchor"><label htmlFor={UI_TARGETS.splashBackgroundMode}>{text({ id: "ui.splash.background" })}</label><SettingTiming timing={APPEARANCE_SETTINGS.splashBackgroundMode.timing} text={text} description={{ id: "ui.splash.background.help" }} /></span>
@@ -59,7 +63,7 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
             }}>{SPLASH_BACKGROUND_MODES.map((mode) => <option key={mode} value={mode} disabled={mode === "image" && appearance.splashBackgroundImage === null}>{text({ id: `ui.splash.background.${mode}` })}</option>)}</select>
           </div>
           <SplashColorField key={appearance.splashBackgroundColor} appearance={appearance} text={text} change={change} busy={busy} />
-          <SplashImageField field="splashBackgroundImage" appearance={appearance} text={text} busy={busy} changeSplashImage={changeSplashImage} />
+          <SplashImageField saved={background} field="splashBackgroundImage" appearance={appearance} text={text} busy={busy} changeSplashImage={changeSplashImage} />
         </div>
       </div>
     </SettingsSection>

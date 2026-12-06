@@ -44,6 +44,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   const iconTransfer = createIconTransfer(application.iconPreview);
   const splashImageUpload = createBinaryUpload();
   const backgroundUpload = createBinaryUpload();
+  const splashDownloads = new Map<import("../../config/settings/splash").SplashImageField, { id: string; data: ArrayBuffer }>();
   let backgroundDownload: {
     id: string;
     data: ArrayBuffer
@@ -223,6 +224,23 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     } else splashImageUpload.cancel();
 
     return application.setAppearance({ expectedRevision, value: { ...current.appearance, [field]: splashImage, ...(field === "splashBackgroundImage" && splashImage === null && current.appearance.splashBackgroundMode === "image" ? { splashBackgroundMode: "transparent" as const } : {}) } });
+  });
+  bind("splashImageRead", (field) => {
+    splashDownloads.delete(field);
+    const id = application.snapshot().appearance[field];
+    if (id === null) return null;
+
+    const data = storage.appearance.read(id);
+    splashDownloads.set(field, { id, data });
+    return { id, byteLength: data.byteLength };
+  });
+  bind("splashImageChunk", ({ field, id, offset }) => {
+    const download = splashDownloads.get(field);
+    if (!download || download.id !== id || application.snapshot().appearance[field] !== id) throw new ApplicationFailure({ id: "error.settings.conflict" });
+
+    const chunk = readBinaryChunk(download.data, offset);
+    if (offset + chunk.byteLength === download.data.byteLength) splashDownloads.delete(field);
+    return chunk;
   });
   bind("themeBackgroundSave", ({ expectedRevision, data, backgroundMode, visuals }) => {
     const current = application.snapshot();
@@ -433,6 +451,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     unsubscribe();
     iconTransfer.cancel();
     splashImageUpload.cancel();
+    splashDownloads.clear();
     backgroundUpload.cancel();
     backgroundDownload = null;
 

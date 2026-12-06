@@ -54,6 +54,8 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "themeExport": return isThemeTransferCommand(value.input);
     case "themePreset": return isThemePresetCommand(value.input);
     case "splashImageSave": return exactRecord(value.input, ["expectedRevision", "data", "field"]) && isSplashImageField(value.input.field) && isNonnegativeInteger(value.input.expectedRevision) && (value.input.data === null || (exactRecord(value.input.data, ["byteLength"]) && isNonnegativeInteger(value.input.data.byteLength) && value.input.data.byteLength > 0));
+    case "splashImageRead": return isSplashImageField(value.input);
+    case "splashImageChunk": return exactRecord(value.input, ["id", "offset", "field"]) && isSplashImageField(value.input.field) && value.input.id !== null && isThemeBackground(value.input.id) && isNonnegativeInteger(value.input.offset);
     case "themeBackgroundSave": return isThemeBackgroundChange(value.input);
     case "fontDiscoveryFailed": return FONT_DISCOVERY_ERRORS.some((error) => error === value.input);
     case "interfaceApplied": return isInterfaceObservation(value.input);

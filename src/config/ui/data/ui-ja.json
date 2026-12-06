@@ -455,5 +455,6 @@
   "ui.splash.gifRepetition.once": "1回",
   "ui.splash.gifRepetition.count": "指定回数",
   "ui.splash.gifRepetition.countLabel": "再生回数",
-  "ui.splash.gifRepetition.help": "再生回数を指定します。指定回数の終了後は最終フレームを保持します。起動完了条件は再生回数から独立しています。"
+  "ui.splash.gifRepetition.help": "再生回数を指定します。指定回数の終了後は最終フレームを保持します。起動完了条件は再生回数から独立しています。",
+  "ui.log.operation.splashImageRead": "スプラッシュ画面の画像の読込み"
 }

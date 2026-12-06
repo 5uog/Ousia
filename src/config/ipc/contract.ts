@@ -12,7 +12,7 @@ import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/
 import type { Appearance, Theme } from "../settings/appearance";
 import type { ThemeTransferCommand } from "../settings/theme-transfer";
 import type { ThemePresetCommand } from "../settings/theme-presets";
-import type { SplashImageChange, SplashGifRepetition } from "../settings/splash";
+import type { SplashImageChange, SplashImageField, SplashGifRepetition } from "../settings/splash";
 import type { ThemeBackgroundChange, ThemeBackgroundAsset, ThemeBackgroundRead } from "../settings/theme-background";
 import type { FontDiscoveryError, InterfaceObservation } from "../settings/interface";
 import type { AppearanceProjection } from "../settings/theme";
@@ -71,6 +71,8 @@ export type Input = {
   fontDiscoveryFailed: FontDiscoveryError;
   splashImageUpload: IconUpload;
   splashImageSave: SplashImageChange;
+  splashImageRead: SplashImageField;
+  splashImageChunk: ThemeBackgroundRead & { field: SplashImageField };
   themeBackgroundSave: ThemeBackgroundChange;
   themeBackgroundRead: null;
   themeBackgroundUpload: IconUpload;
@@ -111,6 +113,8 @@ export type Output = {
   fontDiscoveryFailed: boolean;
   splashImageUpload: boolean;
   splashImageSave: Snapshot;
+  splashImageRead: ThemeBackgroundAsset | null;
+  splashImageChunk: ArrayBuffer;
   themeBackgroundSave: Snapshot;
   themeBackgroundRead: ThemeBackgroundAsset | null;
   themeBackgroundUpload: boolean;
@@ -162,6 +166,8 @@ export interface DesktopApi {
   reportFontDiscoveryFailure(error: FontDiscoveryError): Promise<Result<boolean>>;
   uploadSplashImage(value: IconUpload): Promise<Result<boolean>>;
   saveSplashImage(value: SplashImageChange): Promise<Result<Snapshot>>;
+  readSplashImage(field: SplashImageField): Promise<Result<ThemeBackgroundAsset | null>>;
+  readSplashImageChunk(value: ThemeBackgroundRead & { field: SplashImageField }): Promise<Result<ArrayBuffer>>;
   saveThemeBackground(value: ThemeBackgroundChange): Promise<Result<Snapshot>>;
   readThemeBackground(): Promise<Result<ThemeBackgroundAsset | null>>;
   uploadThemeBackground(value: IconUpload): Promise<Result<boolean>>;

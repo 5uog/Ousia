@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { SplashImageField } from "../../config/settings/splash";
 import { useEffect, useState } from "react";
 import { GIF_MIME, PNG_MIME } from "../../config/settings/application-icon";
 import { BACKGROUND_MODE_LAYOUTS, BACKGROUND_MODE_PROPERTIES, BACKGROUND_MODES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, DEFAULT_BACKGROUND_GIF_PLAYBACK, encodeBackgroundGif, THEME_BACKGROUND_PROPERTY } from "../../config/settings/theme-background";
@@ -123,7 +124,7 @@ export function sendThemeBackground(expectedRevision: number, edit: ThemeBackgro
   }));
 }
 
-export function useThemeBackground(id: ThemeBackground): BackgroundProjection | null {
+export function useThemeBackground(id: ThemeBackground, field?: SplashImageField): BackgroundProjection | null {
   const [asset, setAsset] = useState<BackgroundProjection | null>(null);
 
   useEffect(() => {
@@ -133,11 +134,11 @@ export function useThemeBackground(id: ThemeBackground): BackgroundProjection | 
     let active = true;
     let preview: BackgroundPreview | null = null;
 
-    void desktop.readThemeBackground().then(async (result) => {
+    void (field ? desktop.readSplashImage(field) : desktop.readThemeBackground()).then(async (result) => {
       if (!active || !result.ok || result.value?.id !== id) return;
 
       const chunks = await readBinaryChunks(result.value.byteLength, async (offset) => {
-        const chunk = await desktop.readThemeBackgroundChunk({ id, offset });
+        const chunk = await (field ? desktop.readSplashImageChunk({ field, id, offset }) : desktop.readThemeBackgroundChunk({ id, offset }));
         return chunk.ok ? chunk.value : null;
       }, () => active);
       if (!chunks || !active) return;
@@ -160,7 +161,7 @@ export function useThemeBackground(id: ThemeBackground): BackgroundProjection | 
       active = false;
       if (preview) URL.revokeObjectURL(preview.url);
     };
-  }, [id]);
+  }, [id, field]);
 
   return asset?.id === id ? asset : null;
 }

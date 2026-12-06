@@ -455,5 +455,6 @@
   "ui.splash.gifRepetition.once": "Once",
   "ui.splash.gifRepetition.count": "Specified count",
   "ui.splash.gifRepetition.countLabel": "Number of complete passes",
-  "ui.splash.gifRepetition.help": "Choose how many complete passes to play. The final frame remains visible when the count is exhausted. Startup completion remains independent of the count."
+  "ui.splash.gifRepetition.help": "Choose how many complete passes to play. The final frame remains visible when the count is exhausted. Startup completion remains independent of the count.",
+  "ui.log.operation.splashImageRead": "Read splash image"
 }
