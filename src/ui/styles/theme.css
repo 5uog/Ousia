@@ -148,11 +148,6 @@
   --settings-undo-size: 24px;
   --settings-undo-glyph-size: 16px;
   --application-icon-crop-radius: calc(14px * var(--corner-ratio));
-  --application-icon-crop-hint-inset: 10px;
-  --application-icon-crop-hint-padding: 5px 8px;
-  --application-icon-crop-hint-radius: calc(6px * var(--corner-ratio));
-  --application-icon-crop-hint-font-size: 0.625rem;
-  --application-icon-crop-hint-background: color-mix(in srgb, var(--mono-translucent-glass), var(--mono-bg) 20%);
   --application-icon-checker-size: 18px;
   --application-icon-checker-offset: 9px;
 
