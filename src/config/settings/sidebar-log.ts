@@ -28,6 +28,7 @@ function listValue(labels: readonly SidebarItemReference["id"][]): InterfaceValu
 
 export function sidebarValue(field: SidebarField, values: SidebarValues): InterfaceValueReference {
   switch (field) {
+    case "hidden": return listValue(PAGES.filter(({ id }) => values.hidden.includes(id)).map(({ label }) => label));
     case "order": return listValue(values.order.map((page) => PAGES.find(({ id }) => id === page)!.label));
     case "autoCollapse": return { id: values.autoCollapse ? "ui.enabled" : "ui.disabled" };
     case "mode": return { id: `ui.sidebar.mode.${values.mode}` };

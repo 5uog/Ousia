@@ -115,6 +115,7 @@
   "test.settings.sidebar-mode": ["Contracted presentation defers width application."],
   "test.settings.sidebar-collapse": ["Responsive observations preserve the manual presentation."],
   "test.settings.sidebar-order": ["Navigation permutations reconcile obsolete and missing identifiers."],
+  "test.settings.sidebar-hidden": ["Concealment retains navigation state and search recovery."],
   "test.settings.interface-density": ["Density profiles are validated and preserved independently."],
   "test.build-info.ci-number": ["Build metadata and distribution configuration do not depend on a CI build number."],
   "test.build-info.archive": ["Source archives do not inherit an unrelated parent Git revision."],

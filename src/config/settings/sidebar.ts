@@ -44,7 +44,18 @@ export function swapPageOrder(order: readonly Page[], position: number, page: Pa
   return order.map((item, index) => index === position ? page : index === selected ? replaced : item);
 }
 
+export const EMPTY_HIDDEN_PAGES: readonly Page[] = Object.freeze([]);
+
+export function isHiddenPages(value: unknown): value is readonly Page[] {
+  return Array.isArray(value) && value.every(isPage) && new Set(value).size === value.length;
+}
+
+export function visiblePages(values: SidebarValues): readonly Page[] {
+  return values.order.filter((page) => !values.hidden.includes(page));
+}
+
 export interface SidebarValues {
+  hidden: readonly Page[];
   order: readonly Page[];
   autoCollapse: boolean;
   mode: SidebarMode;
@@ -52,23 +63,25 @@ export interface SidebarValues {
   placement: SidebarPlacement;
 }
 
-export const SIDEBAR_FIELDS = ["width", "placement", "mode", "autoCollapse", "order"] as const satisfies readonly (keyof SidebarValues)[];
+export const SIDEBAR_FIELDS = ["width", "placement", "mode", "autoCollapse", "order", "hidden"] as const satisfies readonly (keyof SidebarValues)[];
 export type SidebarField = (typeof SIDEBAR_FIELDS)[number];
-export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial, order: DEFAULT_PAGE_ORDER, autoCollapse: false, mode: "labels", placement: "left" });
-export const SIDEBAR_LABELS = { width: "ui.sidebar.width", placement: "ui.sidebar.placement", mode: "ui.sidebar.mode", autoCollapse: "ui.sidebar.autoCollapse", order: "ui.sidebar.order" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
+export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial, hidden: EMPTY_HIDDEN_PAGES, order: DEFAULT_PAGE_ORDER, autoCollapse: false, mode: "labels", placement: "left" });
+export const SIDEBAR_LABELS = { width: "ui.sidebar.width", placement: "ui.sidebar.placement", mode: "ui.sidebar.mode", autoCollapse: "ui.sidebar.autoCollapse", order: "ui.sidebar.order", hidden: "ui.sidebar.hidden" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
 
 export function isSidebarWidth(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= SIDEBAR_WIDTH.minimum;
 }
 
 export function isSidebarValues(value: unknown): value is SidebarValues {
-  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isPageOrder(value.order) && typeof value.autoCollapse === "boolean" && isSidebarMode(value.mode) && isSidebarPlacement(value.placement);
+  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isHiddenPages(value.hidden) && isPageOrder(value.order) && typeof value.autoCollapse === "boolean" && isSidebarMode(value.mode) && isSidebarPlacement(value.placement);
 }
 
 export function restoreSidebar(value: unknown): SidebarValues | null {
   if (!isRecord(value)) return null;
 
-  const restored = { ...DEFAULT_SIDEBAR, ...value, ...(Array.isArray(value.order) ? { order: restorePageOrder(value.order) } : {}) };
+  const restored = { ...DEFAULT_SIDEBAR, ...value, ...(Array.isArray(value.order) ? { order: restorePageOrder(value.order) } : {}), ...(Array.isArray(value.hidden) ? {
+    hidden: [...new Set(value.hidden.filter(isPage))]
+  } : {}) };
   return isSidebarValues(restored) ? restored : null;
 }
 
@@ -77,6 +90,7 @@ export function sameSidebarItems(left: readonly string[], right: readonly string
 }
 
 export function sameSidebarField(left: SidebarValues, right: SidebarValues, field: SidebarField): boolean {
+  if (field === "hidden") return left.hidden.length === right.hidden.length && left.hidden.every((page) => right.hidden.includes(page));
   if (field === "order") return sameSidebarItems(left.order, right.order);
   return left[field] === right[field];
 }

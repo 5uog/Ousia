@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { ButtonHTMLAttributes } from "react";
 import { ContextualHelp } from "./contextual-help";
 import type { RegisteredGif } from "../client/icons/preview";
+import { visiblePages } from "../../config/settings/sidebar";
 import type { SidebarValues } from "../../config/settings/sidebar";
 import { PAGES, LOG_PAGE, NAVIGATION_SELECTION } from "../../config/ui/navigation";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
@@ -86,7 +87,7 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
             <h3 id="workspaceNavTitle" className="nav-subtitle">
               {text({ id: "ui.workspace" })}
             </h3>
-            {preferences.order.map((id) => {
+            {visiblePages(preferences).map((id) => {
               const item = PAGES.find((item) => item.id === id)!;
               const selected = page === item.id;
               const settings = item.id === "settings";

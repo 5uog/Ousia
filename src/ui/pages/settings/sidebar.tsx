@@ -144,6 +144,19 @@ function OrderField(props: Props) {
   </div>);
 }
 
+function HiddenField(props: Props) {
+  const { appearance, text, busy } = props;
+  const hidden = appearance.sidebar.hidden;
+
+  return (<div className="field">
+    <FieldLabel field="hidden" text={text} />
+    {PAGES.map(({ id, label }, index) => (<button key={id} id={index === 0 ? sidebarTarget("hidden") : undefined} className="setting-switch" type="button" role="switch" aria-label={text({ id: label })} aria-checked={hidden.includes(id)} disabled={busy} onClick={() => changeSidebar(props, "hidden", hidden.includes(id) ? hidden.filter((page) => page !== id) : [...hidden, id])}>
+      <span className="setting-switch-track" aria-hidden="true" />
+      <span>{text({ id: label })}</span>
+    </button>))}
+  </div>);
+}
+
 export function SidebarSettings(props: Props) {
   return (<SettingsSection {...SIDEBAR_LOCATION} text={props.text}>
     <div className="settings-paired-fields">
@@ -152,6 +165,7 @@ export function SidebarSettings(props: Props) {
       <ModeField {...props} />
       <AutoCollapseField {...props} />
       <OrderField {...props} />
+      <HiddenField {...props} />
     </div>
   </SettingsSection>);
 }

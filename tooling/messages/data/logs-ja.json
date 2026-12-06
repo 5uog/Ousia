@@ -115,6 +115,7 @@
   "test.settings.sidebar-mode": ["折り畳み表示中の幅の反映確認を保留する。"],
   "test.settings.sidebar-collapse": ["自動折り畳み時にも手動表示形式を保持する。"],
   "test.settings.sidebar-order": ["ナビゲーション順序の移行で廃止IDと欠落IDを処理する。"],
+  "test.settings.sidebar-hidden": ["全項目の非表示時も画面状態と検索復帰を保持する。"],
   "test.settings.interface-density": ["表示密度のプロファイルを独立して検証し保持する。"],
   "test.build-info.ci-number": ["ビルド情報と配布設定はCIのビルド番号に依存しない。"],
   "test.build-info.archive": ["ソースアーカイブは無関係な親リポジトリのGitリビジョンを継承しない。"],

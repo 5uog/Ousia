@@ -391,5 +391,7 @@
   "ui.sidebar.order.position": "Navigation position {value}",
   "ui.sidebar.list": "{first}, {rest}",
   "ui.sidebar.none": "None",
+  "ui.sidebar.hidden": "Hidden navigation items",
+  "ui.sidebar.hidden.help": "Enable a switch to hide its navigation item. The current screen remains open and global search retains access to every page, including settings.",
   "ui.sidebar.logs.unread": "Logs, {count} unread"
 }

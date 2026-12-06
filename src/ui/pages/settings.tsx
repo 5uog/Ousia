@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { UI_TARGETS } from "../../config/ui/navigation";
 import { ApplicationIcon } from "../components/icons/editor";
 import { DebugSettings } from "../components/debug-settings";
 import { GeneralSettings } from "./settings/general";
@@ -29,7 +30,7 @@ function CategoryContent(props: SettingsProps) {
 }
 
 export function Settings(props: SettingsProps) {
-  return (<section className="tab-panel application-panel" data-panel="settings">
+  return (<section id={UI_TARGETS.settings} tabIndex={-1} className="tab-panel application-panel" data-panel="settings">
     <div className="settings-form">
       <CategoryContent {...props} />
     </div>

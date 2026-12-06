@@ -4,14 +4,14 @@
  */
 
 import { SIDEBAR_PROJECTION } from "../../config/ui/sidebar";
-import { sameSidebarItems } from "../../config/settings/sidebar";
+import { sameSidebarItems, visiblePages } from "../../config/settings/sidebar";
 import type { SidebarObservation, SidebarValues } from "../../config/settings/sidebar";
 
 export function projectSidebar(root: HTMLElement, values: SidebarValues): SidebarObservation {
   root.style.setProperty(SIDEBAR_PROJECTION.width, `${values.width}px`);
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
-  if (!sidebar || !shell) return { width: false, placement: false, mode: false, autoCollapse: false, order: false };
+  if (!sidebar || !shell) return { width: false, placement: false, mode: false, autoCollapse: false, order: false, hidden: false };
 
   const narrow = getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.narrow).trim() === "true";
   const effective = values.autoCollapse && narrow ? "icons" : values.mode;
@@ -32,7 +32,8 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const autoCollapse = shell.dataset.sidebarAuto === String(values.autoCollapse) && rendered;
 
   const visible = Array.from(sidebar.querySelectorAll<HTMLElement>("[data-sidebar-page]"), (element) => element.dataset.sidebarPage ?? "");
-  const order = sameSidebarItems(visible, values.order);
+  const order = sameSidebarItems(visible, visiblePages(values));
+  const hidden = values.order.every((page) => visible.includes(page) !== values.hidden.includes(page));
 
-  return { width, placement, mode, autoCollapse, order };
+  return { width, placement, mode, autoCollapse, order, hidden };
 }

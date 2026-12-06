@@ -391,5 +391,7 @@
   "ui.sidebar.order.position": "ナビゲーションの第{value}位置",
   "ui.sidebar.list": "{first}、{rest}",
   "ui.sidebar.none": "なし",
+  "ui.sidebar.hidden": "ナビゲーション項目の非表示",
+  "ui.sidebar.hidden.help": "スイッチを有効にしたナビゲーション項目を非表示にします。表示中の画面は維持され、設定を含む全画面にグローバル検索から到達できます。",
   "ui.sidebar.logs.unread": "ログ（未読{count}件）"
 }
