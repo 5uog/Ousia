@@ -501,5 +501,7 @@
   "ui.updates.automaticNotes.help": "記録済みの実行版より新しい版で起動した際に、同梱されたリリースノートを表示します。",
   "ui.updates.notes.current": "実行版のリリースノート",
   "ui.updates.notes.show": "リリースノートを表示",
-  "ui.updates.notes.close": "閉じる"
+  "ui.updates.notes.close": "閉じる",
+  "ui.updates.backupBeforeUpdate": "更新前バックアップ",
+  "ui.updates.backupBeforeUpdate.help": "更新適用前にデータベースと登録済みファイルの整合バックアップを作成し、検証します。"
 }

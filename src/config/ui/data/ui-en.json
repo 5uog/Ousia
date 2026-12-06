@@ -501,5 +501,7 @@
   "ui.updates.automaticNotes.help": "Show the installed release notes on the first launch after a recorded version increases.",
   "ui.updates.notes.current": "Installed release notes",
   "ui.updates.notes.show": "Show release notes",
-  "ui.updates.notes.close": "Close"
+  "ui.updates.notes.close": "Close",
+  "ui.updates.backupBeforeUpdate": "Back up before updating",
+  "ui.updates.backupBeforeUpdate.help": "Create and verify a consistent database and registered file backup before applying an update."
 }

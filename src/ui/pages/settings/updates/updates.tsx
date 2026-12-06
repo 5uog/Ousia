@@ -46,6 +46,7 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
   <SettingsSection category="updates" section="apply" text={text}>
     <div className="settings-paired-fields">
       <UpdateSwitch {...control} setting="automaticDownload" />
+      <UpdateSwitch {...control} setting="backupBeforeUpdate" />
       {updates.candidate?.assets.map((asset) => <div className="field" key={asset.name}>
         <span className="contextual-help-anchor"><span>{asset.name}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: asset.digest ? "ui.updates.download.help" : "ui.updates.download.noDigest" })} /></span>
         <button className="quiet-button" type="button" disabled={busy || transferring || updates.status === "checking" || asset.digest === null} onClick={() => void desktop.downloadUpdate(asset.name).catch(reportClientFailure)}>{text({ id: "ui.updates.download" })}</button>

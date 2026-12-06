@@ -321,5 +321,8 @@
   "error.updates.notes": "The installed release notes could not be verified or read.",
   "log.updates.automaticNotes.enabled": "Enabled automatic release-note presentation.",
   "log.updates.automaticNotes.disabled": "Disabled automatic release-note presentation.",
-  "error.storage.backup": "The data backup could not be created or restored."
+  "error.storage.backup": "The data backup could not be created or restored.",
+  "log.updates.backup.enabled": "Enabled backups before updates.",
+  "log.updates.backup.disabled": "Disabled backups before updates.",
+  "log.updates.backup.created": "Created and verified a backup before updating."
 }

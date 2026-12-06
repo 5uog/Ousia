@@ -150,6 +150,7 @@ async function bootstrap() {
       request: fetch,
       openRelease: (url) => shell.openExternal(url),
       downloadRoot: () => app.getPath("downloads"),
+      backup: storage.backup,
       revealDownload: (path) => shell.showItemInFolder(path),
       changed: () => application?.updatesChanged(),
       log: (message, level, diagnostic) => application?.log(message, level, diagnostic)

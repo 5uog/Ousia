@@ -321,5 +321,8 @@
   "error.updates.notes": "実行版のリリースノートの照合又は読込みに失敗しました。",
   "log.updates.automaticNotes.enabled": "リリースノートの自動表示を有効にしました。",
   "log.updates.automaticNotes.disabled": "リリースノートの自動表示を無効にしました。",
-  "error.storage.backup": "データのバックアップまたは復元に失敗しました。"
+  "error.storage.backup": "データのバックアップまたは復元に失敗しました。",
+  "log.updates.backup.enabled": "更新前バックアップを有効にしました。",
+  "log.updates.backup.disabled": "更新前バックアップを無効にしました。",
+  "log.updates.backup.created": "更新前バックアップを作成し、整合性を確認しました。"
 }

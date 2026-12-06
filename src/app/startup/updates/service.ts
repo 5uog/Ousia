@@ -27,6 +27,7 @@ type Dependencies = {
   request: typeof fetch;
   openRelease: (url: string) => Promise<void>;
   downloadRoot: () => string;
+  backup: () => string;
   revealDownload: (path: string) => void;
   changed: () => void;
   log: (message: Message<LogId | ErrorId>, level?: Level, diagnostic?: string) => void
@@ -147,7 +148,7 @@ export function createUpdateService(dependencies: Dependencies) {
     if (stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (expectedRevision !== state.preferences.revision) throw new ApplicationFailure({ id: "error.settings.conflict" });
     const previous = state.preferences.value;
-    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval && value.channel === previous.channel && value.deferredVersion === previous.deferredVersion && value.automaticDownload === previous.automaticDownload && value.automaticNotes === previous.automaticNotes) return;
+    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval && value.channel === previous.channel && value.deferredVersion === previous.deferredVersion && value.automaticDownload === previous.automaticDownload && value.automaticNotes === previous.automaticNotes && value.backupBeforeUpdate === previous.backupBeforeUpdate) return;
     if (value.deferredVersion !== previous.deferredVersion && value.deferredVersion !== null && value.deferredVersion !== state.candidate?.version) throw new ApplicationFailure({ id: "error.invalid.request" });
 
     const preferences = dependencies.settings.writeVersioned(UPDATE_PREFERENCES, expectedRevision, value);
@@ -174,6 +175,7 @@ export function createUpdateService(dependencies: Dependencies) {
         autoDownload();
       }
     }
+    if (value.backupBeforeUpdate !== previous.backupBeforeUpdate) dependencies.log({ id: value.backupBeforeUpdate ? "log.updates.backup.enabled" : "log.updates.backup.disabled" });
     if (value.automaticNotes !== previous.automaticNotes) {
       dependencies.log({ id: value.automaticNotes ? "log.updates.automaticNotes.enabled" : "log.updates.automaticNotes.disabled" });
       if (!value.automaticNotes && state.notes) acknowledgeNotes(state.notes.version);
@@ -258,6 +260,13 @@ export function createUpdateService(dependencies: Dependencies) {
     return true;
   }
 
+  function backupBeforeApply() {
+    if (!state.preferences.value.backupBeforeUpdate) return;
+
+    dependencies.backup();
+    dependencies.log({ id: "log.updates.backup.created" });
+  }
+
   function showNotes() {
     if (!state.supported || stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
 
@@ -282,6 +291,7 @@ export function createUpdateService(dependencies: Dependencies) {
     download,
     cancelDownload,
     revealDownload,
+    backupBeforeApply,
     showNotes,
     acknowledgeNotes,
     dispose() {

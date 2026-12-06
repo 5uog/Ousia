@@ -24,16 +24,27 @@ export type UpdatePreferences = Readonly<{
   channel: UpdateChannel;
   deferredVersion: string | null;
   automaticDownload: boolean;
+  backupBeforeUpdate: boolean;
   automaticNotes: boolean
 }>;
 export type UpdatePreferenceChange = Readonly<{
   expectedRevision: number;
   value: UpdatePreferences
 }>;
-export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version), deferredVersion: null, automaticDownload: false, automaticNotes: true });
+export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version), deferredVersion: null, automaticDownload: false, backupBeforeUpdate: true, automaticNotes: true });
+
+type PreviousUpdatePreferences = Omit<UpdatePreferences, "backupBeforeUpdate">;
+
+function validUpdateFields(value: Record<string, unknown>): boolean {
+  return typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel) && (value.deferredVersion === null || isReleaseVersion(value.deferredVersion)) && typeof value.automaticDownload === "boolean" && typeof value.automaticNotes === "boolean";
+}
+
+function isPreviousUpdatePreferences(value: unknown): value is PreviousUpdatePreferences {
+  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes"]) && validUpdateFields(value);
+}
 
 export function isUpdatePreferences(value: unknown): value is UpdatePreferences {
-  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes"]) && typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel) && (value.deferredVersion === null || isReleaseVersion(value.deferredVersion)) && typeof value.automaticDownload === "boolean" && typeof value.automaticNotes === "boolean";
+  return exactRecord(value, ["automaticCheck", "interval", "channel", "deferredVersion", "automaticDownload", "automaticNotes", "backupBeforeUpdate"]) && validUpdateFields(value) && typeof value.backupBeforeUpdate === "boolean";
 }
 
 export function isUpdatePreferenceChange(value: unknown): value is UpdatePreferenceChange {
@@ -43,7 +54,7 @@ export function isUpdatePreferenceChange(value: unknown): value is UpdatePrefere
 export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.freeze<SettingDefinition<UpdatePreferences>>({
   key: SETTING_KEYS.updatePreferences,
   defaultValue: DEFAULT_UPDATE_PREFERENCES,
-  version: 1,
+  version: 2,
   location: { category: "updates", section: "check" },
   timing: "immediate",
   earlyStartup: false,
@@ -51,7 +62,10 @@ export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.f
   resettable: true,
   validate: isUpdatePreferences,
   restore: (value: unknown) => isUpdatePreferences(value) ? { ok: true as const, value } : { ok: false as const },
-  migrate: () => ({ ok: false as const })
+  migrate: (version, value) => version === 1 && isPreviousUpdatePreferences(value) ? {
+    ok: true as const,
+    value: { ...value, backupBeforeUpdate: DEFAULT_UPDATE_PREFERENCES.backupBeforeUpdate }
+  } : { ok: false as const }
 });
 
 export const UPDATE_SETTINGS = {
@@ -60,6 +74,7 @@ export const UPDATE_SETTINGS = {
   channel: { label: "ui.updates.channel", help: "ui.updates.channel.help", section: "check" },
   deferredVersion: { label: "ui.updates.defer", help: "ui.updates.defer.help", section: "check" },
   automaticDownload: { label: "ui.updates.automaticDownload", help: "ui.updates.automaticDownload.help", section: "apply" },
+  backupBeforeUpdate: { label: "ui.updates.backupBeforeUpdate", help: "ui.updates.backupBeforeUpdate.help", section: "apply" },
   automaticNotes: { label: "ui.updates.automaticNotes", help: "ui.updates.automaticNotes.help", section: "release" }
 } as const;
 export const UPDATE_SETTING_IDS = Object.keys(UPDATE_SETTINGS) as (keyof UpdatePreferences)[];
