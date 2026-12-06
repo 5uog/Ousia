@@ -252,5 +252,12 @@
   "ui.log.subject.restorePage": "restore the last screen",
   "ui.log.subject.windowFade": "window presentation fade",
   "log.splash.size.saved": "Saved the splash screen size of {width} × {height} DIP.",
-  "log.splash.size.applied": "Displayed the splash screen at {width} × {height} DIP."
+  "log.splash.size.applied": "Displayed the splash screen at {width} × {height} DIP.",
+  "log.splash.image.saved": "Saved the dedicated splash screen image.",
+  "log.splash.image.removed": "Removed the dedicated splash screen image.",
+  "log.splash.image.applied": "Displayed the dedicated splash screen image.",
+  "log.splash.image.fallback": "Could not display the dedicated splash screen image.",
+  "log.splash.image.cancelled": "Cancelled the splash image edit.",
+  "error.splash.image.invalid": "The splash screen image could not be decoded.",
+  "log.splash.image.failed": "Could not prepare the splash screen image."
 }

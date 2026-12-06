@@ -27,6 +27,7 @@ export type SettingsProps = {
   appearance: Readonly<Appearance>;
   previewTheme: (value: CustomTheme | null) => void;
   backgroundPreview: BackgroundProjection | null;
+  changeSplashImage: (data: ArrayBuffer | null) => Promise<boolean>;
   changeBackground: (edit: ThemeBackgroundEdit) => Promise<boolean>;
   changePreset: (command: ThemePresetAction) => Promise<boolean>;
   transferTheme: (action: "import" | "export", id: string | null) => Promise<boolean>;

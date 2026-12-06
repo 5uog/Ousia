@@ -252,5 +252,12 @@
   "ui.log.subject.restorePage": "前回開いていた画面の復元",
   "ui.log.subject.windowFade": "ウィンドウ表示時のフェード",
   "log.splash.size.saved": "スプラッシュ画面のサイズを{width} × {height} DIPに設定して保存しました。",
-  "log.splash.size.applied": "スプラッシュ画面を{width} × {height} DIPで表示しました。"
+  "log.splash.size.applied": "スプラッシュ画面を{width} × {height} DIPで表示しました。",
+  "log.splash.image.saved": "スプラッシュ画面の専用画像を保存しました。",
+  "log.splash.image.removed": "スプラッシュ画面の専用画像を削除しました。",
+  "log.splash.image.applied": "スプラッシュ画面の専用画像を表示しました。",
+  "log.splash.image.fallback": "スプラッシュ画面の専用画像を表示できませんでした。",
+  "log.splash.image.cancelled": "スプラッシュ画面の画像編集を取り消しました。",
+  "error.splash.image.invalid": "スプラッシュ画面の画像をデコードできませんでした。",
+  "log.splash.image.failed": "スプラッシュ画面の画像を準備できませんでした。"
 }

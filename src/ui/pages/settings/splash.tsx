@@ -8,11 +8,12 @@ import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../config/
 import { UI_TARGETS } from "../../../config/ui/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance-definition";
 import { SettingTiming } from "../../components/setting-timing";
+import { SplashImageField } from "./splash-image";
 import { SettingsSection } from "../../components/settings-section";
 import type { SettingsProps } from "../../client/settings-types";
 
-export function SplashSettings({ appearance, icon, iconPreview, text, change, busy }: Pick<SettingsProps, "appearance" | "icon" | "iconPreview" | "text" | "change" | "busy">) {
-  const canAnimateSplash = icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1;
+export function SplashSettings({ appearance, icon, iconPreview, text, change, busy, changeSplashImage }: Pick<SettingsProps, "appearance" | "icon" | "iconPreview" | "text" | "change" | "busy" | "changeSplashImage">) {
+  const canAnimateSplash = appearance.splashImage !== null || (icon.selection === "custom" && (iconPreview?.animation?.metadata.frameCount ?? 0) > 1);
   const splashAnimated = canAnimateSplash && appearance.playSplashGif;
 
   return (<>
@@ -50,6 +51,9 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
           </div>
         </div>
       </div>
+    </SettingsSection>
+    <SettingsSection category="splash" section="appearance" text={text}>
+      <div className="settings-category-fields"><SplashImageField appearance={appearance} text={text} busy={busy} changeSplashImage={changeSplashImage} /></div>
     </SettingsSection>
     <SettingsSection category="splash" section="gif" text={text}>
       <div className="field">

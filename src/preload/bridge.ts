@@ -40,6 +40,8 @@ const api: DesktopApi = {
     const observed = Math.round(webFrame.getZoomFactor() * UI_SCALE.initial);
     return isUiScale(observed) ? observed : null;
   },
+  uploadSplashImage: (value) => invoke("splashImageUpload", value),
+  saveSplashImage: (value) => invoke("splashImageSave", value),
   saveThemeBackground: (value) => invoke("themeBackgroundSave", value),
   readThemeBackground: () => invoke("themeBackgroundRead", null),
   uploadThemeBackground: (value) => invoke("themeBackgroundUpload", value),

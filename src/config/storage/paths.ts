@@ -7,5 +7,6 @@ import storagePaths from "./data/paths.json";
 
 export const STORAGE_PATHS = Object.freeze(storagePaths);
 export const ICON_FILES = Object.freeze({ pngRole: "png", gifRole: "gif", pngKind: "application-icon-png", gifKind: "application-icon-gif", origin: "application-settings" });
+export const SPLASH_IMAGE_ROLE = "splash-image";
 export const THEME_BACKGROUND_FILES = Object.freeze({ kind: "theme-background-png", gifKind: "theme-background-gif", origin: ICON_FILES.origin, activeRole: "theme-background" });
 export const SETTING_KEYS = Object.freeze({ windowFade: "desktop-windowFade", navigationState: "navigation-state", restorePage: "desktop-restorePage", startupPage: "desktop-startupPage", appearance: "appearance", applicationIcon: "application-icon", fileRoot: "file-root", resetPending: "reset-pending", startupState: "desktop-startupState", background: "desktop-background", login: "desktop-login", closeBehavior: "desktop-closeBehavior", display: "desktop-display", defaultSize: "desktop-defaultSize", rememberSize: "desktop-rememberSize", windowGeometry: "window-geometry", rememberPosition: "desktop-rememberPosition", startupFocus: "desktop-startupFocus", alwaysOnTop: "desktop-alwaysOnTop", tray: "desktop-tray", opacity: "desktop-opacity", inactiveOpacity: "desktop-inactiveOpacity", titleBar: "desktop-titleBar", sizeLocked: "desktop-sizeLocked" });

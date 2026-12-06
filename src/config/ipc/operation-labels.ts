@@ -10,6 +10,8 @@ export const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Messag
   appearance: "ui.log.operation.appearance",
   appearanceApplied: "ui.log.operation.appearance",
   interfaceApplied: "ui.log.operation.appearance",
+  splashImageUpload: "ui.log.operation.splashImage",
+  splashImageSave: "ui.log.operation.splashImage",
   themeBackgroundSave: "ui.log.operation.themeBackground",
   themeBackgroundRead: "ui.log.operation.themeBackgroundRead",
   themeBackgroundChunk: "ui.log.operation.themeBackgroundRead",

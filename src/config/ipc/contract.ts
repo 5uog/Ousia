@@ -12,6 +12,7 @@ import type { DesktopSettingChange, DesktopSettingsSnapshot } from "../settings/
 import type { Appearance, Theme } from "../settings/appearance";
 import type { ThemeTransferCommand } from "../settings/theme-transfer";
 import type { ThemePresetCommand } from "../settings/theme-presets";
+import type { SplashImageChange } from "../settings/splash";
 import type { ThemeBackgroundChange, ThemeBackgroundAsset, ThemeBackgroundRead } from "../settings/theme-background";
 import type { FontDiscoveryError, InterfaceObservation } from "../settings/interface";
 import type { AppearanceProjection } from "../settings/theme";
@@ -55,7 +56,7 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed">;
 
-export type IconClientFailure = Extract<ErrorId, "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
+export type IconClientFailure = Extract<ErrorId, "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
   clearCache: null;
@@ -68,6 +69,8 @@ export type Input = {
   appearanceApplied: AppearanceProjection;
   interfaceApplied: InterfaceObservation;
   fontDiscoveryFailed: FontDiscoveryError;
+  splashImageUpload: IconUpload;
+  splashImageSave: SplashImageChange;
   themeBackgroundSave: ThemeBackgroundChange;
   themeBackgroundRead: null;
   themeBackgroundUpload: IconUpload;
@@ -106,6 +109,8 @@ export type Output = {
   appearanceApplied: Snapshot;
   interfaceApplied: Snapshot;
   fontDiscoveryFailed: boolean;
+  splashImageUpload: boolean;
+  splashImageSave: Snapshot;
   themeBackgroundSave: Snapshot;
   themeBackgroundRead: ThemeBackgroundAsset | null;
   themeBackgroundUpload: boolean;
@@ -155,6 +160,8 @@ export interface DesktopApi {
   confirmInterface(value: InterfaceObservation): Promise<Result<Snapshot>>;
   projectUiScale(percent: number): number | null;
   reportFontDiscoveryFailure(error: FontDiscoveryError): Promise<Result<boolean>>;
+  uploadSplashImage(value: IconUpload): Promise<Result<boolean>>;
+  saveSplashImage(value: SplashImageChange): Promise<Result<Snapshot>>;
   saveThemeBackground(value: ThemeBackgroundChange): Promise<Result<Snapshot>>;
   readThemeBackground(): Promise<Result<ThemeBackgroundAsset | null>>;
   uploadThemeBackground(value: IconUpload): Promise<Result<boolean>>;
@@ -185,6 +192,7 @@ export interface DesktopApi {
 
 export type SplashLogo = Readonly<{
   size: number;
+  dedicated: Readonly<{ byteLength: number; mime: string; animated: boolean }> | null;
   fallback: string;
   animation: Readonly<{
     byteLength: number;
@@ -194,7 +202,7 @@ export type SplashLogo = Readonly<{
 }>;
 
 export type SplashResult = (typeof SPLASH_PRESENTATION)[keyof typeof SPLASH_PRESENTATION];
-export type SplashPresentation = Exclude<SplashResult, typeof SPLASH_PRESENTATION.failed>;
+export type SplashPresentation = Exclude<SplashResult, typeof SPLASH_PRESENTATION.failed | typeof SPLASH_PRESENTATION.dedicatedFallback>;
 
 export interface SplashApi {
   logo(): Promise<SplashLogo>;

@@ -86,7 +86,7 @@
   "ui.jobs.state.cancelled": "中断済み",
   "ui.jobs.details": "詳細",
   "ui.help.info": "詳細情報",
-  "ui.help.splash_gif": "複数フレームのGIFをアプリケーションアイコンとして選択している場合に使用できます。オフのときは保存済みの固定フレームを表示します。",
+  "ui.help.splash_gif": "有効時は専用画像又は選択済みアプリケーションアイコンが複数フレームのGIFであれば再生します。無効時は静止フレームを表示します。",
   "ui.help.splash_minimum": "起動時にスプラッシュ画面を表示する最短時間です。アプリケーションの準備が完了するまで表示は継続します。",
   "ui.jobs.kind.projection": "定率積立計算",
   "ui.jobs.initial": "初期資産",
@@ -435,5 +435,8 @@
   "ui.splash.size": "スプラッシュ画面のサイズ",
   "ui.splash.width": "幅（DIP）",
   "ui.splash.height": "高さ（DIP）",
-  "ui.splash.size.help": "正の整数で寸法を指定します。次回のスプラッシュ画面は縦横比を保持して画面作業領域内に収まります。"
+  "ui.splash.size.help": "正の整数で寸法を指定します。次回のスプラッシュ画面は縦横比を保持して画面作業領域内に収まります。",
+  "ui.splash.image": "スプラッシュ画面の専用画像",
+  "ui.splash.image.help": "アプリケーションアイコンと独立した画像を指定します。削除すると次回起動時にアプリケーションアイコンへ復帰します。",
+  "ui.log.operation.splashImage": "スプラッシュ画面の画像を保存する"
 }

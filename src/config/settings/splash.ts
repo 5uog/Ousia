@@ -16,3 +16,8 @@ export function fitSplashSize(size: WindowSize, area: WindowRectangle): WindowSi
 export function splashLogoSize(size: WindowSize): number {
   return Math.max(1, Math.floor(Math.min(size.width, size.height) * SPLASH.logoSize / SPLASH.size));
 }
+
+export type SplashImageChange = Readonly<{
+  expectedRevision: number;
+  data: Readonly<{ byteLength: number }> | null
+}>;

@@ -86,7 +86,7 @@
   "ui.jobs.state.cancelled": "Cancelled",
   "ui.jobs.details": "Details",
   "ui.help.info": "More information",
-  "ui.help.splash_gif": "Available when a multi-frame GIF is selected as the application icon. When disabled, the saved still frame is displayed.",
+  "ui.help.splash_gif": "When enabled, the dedicated image or selected application icon plays if it contains multiple GIF frames. When disabled, a still frame is displayed.",
   "ui.help.splash_minimum": "Minimum time the splash screen remains visible. It stays open until the application is ready.",
   "ui.jobs.kind.projection": "Constant-rate accumulation",
   "ui.jobs.initial": "Initial assets",
@@ -435,5 +435,8 @@
   "ui.splash.size": "Splash screen size",
   "ui.splash.width": "Width (DIP)",
   "ui.splash.height": "Height (DIP)",
-  "ui.splash.size.help": "Enter positive whole-number dimensions. The next splash screen fits within the display work area while preserving its proportions."
+  "ui.splash.size.help": "Enter positive whole-number dimensions. The next splash screen fits within the display work area while preserving its proportions.",
+  "ui.splash.image": "Dedicated splash image",
+  "ui.splash.image.help": "Select an image independently of the application icon. Removing it restores the application icon on the next startup.",
+  "ui.log.operation.splashImage": "save the splash image"
 }

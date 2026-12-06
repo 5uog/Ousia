@@ -69,6 +69,7 @@ export const APPEARANCE_SETTINGS = {
     timing: "immediate"
   },
   splashSize: { location: { category: "splash", section: "basic" }, timing: "next-startup" },
+  splashImage: { location: { category: "splash", section: "appearance" }, timing: "next-startup" },
   showSplash: {
     location: { category: "splash", section: "basic" },
     timing: "next-startup"

@@ -15,6 +15,7 @@ import type { DesktopSettingId, DesktopValues } from "../../config/settings/desk
 import { EMPTY_THEME_COLORS } from "../../config/settings/theme-colors";
 import type { ThemeColors } from "../../config/settings/theme-colors";
 import type { ThemeBackgroundEdit } from "../../config/settings/theme-background";
+import { sendBinary } from "../client/binary-transfer";
 import { projectBackground, sendThemeBackground, useThemeBackground } from "../client/theme-background";
 import { useLocalFonts } from "../client/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../config/settings/interface";
@@ -249,6 +250,26 @@ export function App() {
     }
   }
 
+  async function changeSplashImage(data: ArrayBuffer | null): Promise<boolean> {
+    if (busyRef.current || !snapshot || busy) return false;
+
+    busyRef.current = true;
+    setBusy(true);
+
+    try {
+      const expectedRevision = snapshot.appearanceRevision;
+      const result = data === null ? await desktop.saveSplashImage({ expectedRevision, data }) : await sendBinary(data, desktop.uploadSplashImage, (byteLength) => desktop.saveSplashImage({ expectedRevision, data: { byteLength } }));
+      if (result.ok) state.accept(result.value);
+      return result.ok;
+    } catch {
+      reportClientFailure();
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
   async function changeBackground(edit: ThemeBackgroundEdit): Promise<boolean> {
     if (busyRef.current || !snapshot || busy) return false;
 
@@ -436,7 +457,7 @@ export function App() {
       </header>
 
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
       {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
       {appearance.sidebar.placement === "right" && sidebar}

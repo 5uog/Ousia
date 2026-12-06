@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ApplicationFailure } from "../../../config/shared/messages/failure";
+import { decodeBackgroundAsset } from "../../../config/settings/theme-background";
+import { GIF_MIME } from "../../../config/settings/application-icon";
+import type { Appearance } from "../../../config/settings/appearance";
+import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
 import { BrowserWindow, ipcMain, screen } from "electron";
 import type { IpcMainEvent, NativeImage } from "electron";
 import { join } from "node:path";
@@ -34,6 +37,8 @@ export interface StartupSplash {
   minimumElapsed: Promise<void>;
   presentation: SplashPresentation;
   gifRequested: boolean;
+  dedicatedRequested: boolean;
+  dedicatedFailure: string | null;
 }
 
 function splashPosition(area: WindowRectangle, size: WindowSize) {
@@ -50,7 +55,7 @@ export function positionSplash(window: BrowserWindow, area: WindowRectangle) {
   if (currentX !== x || currentY !== y) window.setPosition(x, y);
 }
 
-export async function showSplash(icon: NativeImage, minimumSeconds: number, area: WindowRectangle, animation: IconAnimation | null = null, motion = 1, requestedSize = DEFAULT_SPLASH_SIZE): Promise<StartupSplash> {
+export async function showSplash(icon: NativeImage, minimumSeconds: number, area: WindowRectangle, animation: IconAnimation | null = null, motion = 1, requestedSize = DEFAULT_SPLASH_SIZE, appearance?: Appearance, readAsset?: (id: string) => ArrayBuffer): Promise<StartupSplash> {
   const size = fitSplashSize(requestedSize, screen.getDisplayMatching(area).workArea);
   const logoSize = splashLogoSize(size);
   const position = canPositionWindow() ? splashPosition(area, size) : {};
@@ -70,10 +75,23 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   const url = pathToFileURL(file).href;
   const signal = deferredSignal();
   const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
-  const gifRequested = animation !== null && animation.metadata.frameCount > 1;
-  const gif = gifRequested && animation.data.byteLength > 0 ? animation : null;
+  const dedicatedRequested = appearance?.splashImage != null;
+  let dedicatedFailure: string | null = null;
+  let dedicated: ReturnType<typeof decodeBackgroundAsset> = null;
+  if (appearance?.splashImage && readAsset) {
+    try {
+      dedicated = decodeBackgroundAsset(readAsset(appearance.splashImage));
+      if (!dedicated) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+    } catch (error) {
+      dedicatedFailure = diagnosticOf(error);
+    }
+  }
 
-  const logo: SplashLogo = { size: logoSize, fallback: icon.resize({ width: logoSize, height: logoSize, quality: "best" }).toDataURL(), animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null };
+  const gifRequested = dedicated ? dedicated.mime === GIF_MIME && dedicated.metadata.frameCount > 1 && appearance?.playSplashGif === true : animation !== null && animation.metadata.frameCount > 1;
+  const gif = !dedicated && gifRequested && animation && animation.data.byteLength > 0 ? animation : null;
+  const data = dedicated?.data ?? gif?.data;
+
+  const logo: SplashLogo = { size: logoSize, dedicated: dedicated ? { byteLength: dedicated.data.byteLength, mime: dedicated.mime, animated: gifRequested } : null, fallback: icon.resize({ width: logoSize, height: logoSize, quality: "best" }).toDataURL(), animation: gif ? { byteLength: gif.data.byteLength, metadata: gif.metadata, crop: constrainCrop(gif.metadata, gif.crop) } : null };
 
   ipcMain.handle(SPLASH_IPC.logo, (event, ...args: unknown[]) => {
     if (!trustedSender(window, url, event) || args.length !== 0)
@@ -84,10 +102,10 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
 
   ipcMain.handle(SPLASH_IPC.read, (event, ...args: unknown[]) => {
     const offset = args[0];
-    if (!trustedSender(window, url, event) || args.length !== 1 || !gif || !isNonnegativeInteger(offset) || offset % GIF_TRANSFER_CHUNK_BYTES !== 0)
+    if (!trustedSender(window, url, event) || args.length !== 1 || !data || !isNonnegativeInteger(offset) || offset % GIF_TRANSFER_CHUNK_BYTES !== 0)
       throw new ApplicationFailure({ id: "error.invalid.request" });
 
-    return readBinaryChunk(gif.data, offset);
+    return readBinaryChunk(data, offset);
   });
 
   const readiness: {
@@ -99,14 +117,17 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     if (!trustedSender(window, url, event) || args.length !== 1 || readiness.settled) return;
 
     const result = args[0];
-    if (result !== SPLASH_PRESENTATION.static && result !== SPLASH_PRESENTATION.animated && result !== SPLASH_PRESENTATION.failed) return;
-    if (result === SPLASH_PRESENTATION.animated && !gif) return;
+    if (result !== SPLASH_PRESENTATION.static && result !== SPLASH_PRESENTATION.animated && result !== SPLASH_PRESENTATION.failed && result !== SPLASH_PRESENTATION.dedicatedFallback) return;
+    if (result === SPLASH_PRESENTATION.animated && !gifRequested) return;
 
     readiness.settled = true;
 
     if (result === SPLASH_PRESENTATION.failed) signal.fail();
     else {
-      readiness.presentation = result;
+      if (result === SPLASH_PRESENTATION.dedicatedFallback) {
+        dedicatedFailure = "";
+        readiness.presentation = SPLASH_PRESENTATION.static;
+      } else readiness.presentation = result;
       signal.notify();
     }
   }
@@ -123,7 +144,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     else window.show();
 
     const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
-    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested };
+    return { window, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();
     throw error;

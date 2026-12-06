@@ -7,8 +7,9 @@ import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { createRoot } from "react-dom/client";
 import { ROOT_ID } from "../../config/ui/document";
 import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
-import type { SplashApi, SplashLogo } from "../../config/ipc/contract";
-import { GIF_MIME, ICON_CROP } from "../../config/settings/application-icon";
+import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contract";
+import { openGif, decodeGifFrame } from "../client/icons/gif";
+import { GIF_MIME, PNG_MIME, ICON_CROP } from "../../config/settings/application-icon";
 import { cropGeometry } from "../../config/settings/icon-crop";
 import { readBinaryChunks } from "../client/binary-read";
 
@@ -24,13 +25,52 @@ if (!root) throw new ApplicationFailure({ id: "error.ui.root" });
 const renderer = createRoot(root);
 const splash = window[SPLASH_BRIDGE_KEY];
 
-function renderStatic(logo: string, size: number) {
+function renderStatic(logo: string, size: number, result: SplashResult = SPLASH_PRESENTATION.static) {
   renderer.render(<img key="static" src={logo} alt="" width={size} height={size} onLoad={(event) => {
-    void event.currentTarget.decode().then(() => splash.ready(SPLASH_PRESENTATION.static), () => splash.ready(SPLASH_PRESENTATION.failed));
+    void event.currentTarget.decode().then(() => splash.ready(result), () => splash.ready(SPLASH_PRESENTATION.failed));
   }} onError={() => splash.ready(SPLASH_PRESENTATION.failed)} />);
 }
 
-async function renderLogo({ fallback, animation, size }: SplashLogo) {
+async function renderLogo({ fallback, animation, size, dedicated }: SplashLogo) {
+  if (dedicated) {
+    let url: string | undefined;
+    try {
+      const chunks = await readBinaryChunks(dedicated.byteLength, (offset) => splash.read(offset));
+      if (!chunks) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+      let blob = new Blob(chunks, { type: dedicated.mime });
+      if (dedicated.mime === GIF_MIME && !dedicated.animated) {
+        const gif = await openGif(new File([blob], "", { type: GIF_MIME }));
+        if (!gif) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+        try {
+          const frame = await decodeGifFrame(gif, 0);
+          if (!frame) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = frame.width;
+            canvas.height = frame.height;
+            const context = canvas.getContext("2d");
+            if (!context) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+            context.drawImage(frame, 0, 0);
+            const still = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, PNG_MIME));
+            if (!still) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+            blob = still;
+          } finally { frame.close(); }
+        } finally { gif.decoder.close(); }
+      }
+      const source = URL.createObjectURL(blob);
+      url = source;
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });
+      renderStatic(source, size, dedicated.animated ? SPLASH_PRESENTATION.animated : SPLASH_PRESENTATION.static);
+    } catch {
+      if (url) URL.revokeObjectURL(url);
+      renderStatic(fallback, size, SPLASH_PRESENTATION.dedicatedFallback);
+    }
+    return;
+  }
+
   if (!animation) {
     renderStatic(fallback, size);
     return;
