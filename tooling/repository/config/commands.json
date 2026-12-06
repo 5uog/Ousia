@@ -11,6 +11,9 @@
   "release:sign": [
     ["node", "tooling/build/scripts/sign-release.mjs"]
   ],
+  "release:bundle": [
+    ["node", "tooling/build/scripts/release-bundle.mjs"]
+  ],
   "build:preflight": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/build/scripts/preflight.mjs"]

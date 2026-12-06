@@ -171,5 +171,6 @@
   "tooling.build.update_signed": ["Created update signature ", "."],
   "tooling.build.update_unsigned": ["No update signing key was found. The build is usable, but its installers cannot serve as authenticated automatic-update artifacts."],
   "test.distribution.update-public-key": ["The update verification key is an Ed25519 public key."],
-  "test.distribution.update-signatures": ["Release signing verifies the build report and authenticates the distribution artifacts."]
+  "test.distribution.update-signatures": ["Release signing verifies the build report and authenticates the distribution artifacts."],
+  "test.distribution.release-bundle": ["Collect and authenticate all native release artifacts."]
 }

@@ -1,0 +1,83 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import assert from "node:assert/strict";
+import { generateKeyPairSync, verify } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { test } from "node:test";
+import { BUILD_PATHS } from "../../build/config/paths.mjs";
+import { artifactFingerprint } from "../../build/src/artifact-fingerprint.mjs";
+import { collectReleaseTarget, releaseTargets, signReleaseBundle } from "../../build/src/release-bundle.mjs";
+import { updateSigner } from "../../build/src/update-signature.mjs";
+import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
+import { readJson } from "../../repository/src/manifest.mjs";
+import messages from "../../messages/src/catalog.cjs";
+
+const { version } = readJson(MANIFEST_PATH);
+const reportName = basename(BUILD_PATHS.distributionReport);
+
+test(messages.logText("test.distribution.release-bundle"), async () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-release-"));
+  try {
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const key = join(directory, RELEASE_SOURCE.signingKeyFilename);
+    writeFileSync(key, privateKey.export({ format: "pem", type: "pkcs8" }));
+    const signer = updateSigner(key, publicKey.export({ format: "pem", type: "spki" }).toString());
+    const input = join(directory, "input");
+    const output = join(directory, "output");
+    mkdirSync(input);
+    const targets = releaseTargets();
+    assert.equal(targets.length, 5);
+    const expected = new Map();
+    for (const target of targets) {
+      const path = join(input, `release-input-${target.platform}-${target.arch}`);
+      mkdirSync(path);
+      const files = [];
+      for (const installer of target.installers) {
+        const name = basename(installer);
+        const artifact = join(path, name);
+        writeFileSync(artifact, name);
+        const { size, sha256 } = await artifactFingerprint(artifact);
+        expected.set(name, { version, name, size, sha256 });
+        files.push({ file: target.platform === "win32" ? installer.replaceAll("/", "\\") : installer.replaceAll("\\", "/"), size, sha256 });
+      }
+      writeFileSync(join(path, reportName), JSON.stringify({ version, platform: target.platform, arch: target.arch, files }));
+    }
+    assert.equal(expected.size, 6);
+    const [target] = targets;
+    const path = join(input, `release-input-${target.platform}-${target.arch}`);
+    const artifact = join(path, basename(target.installers[0]));
+    const original = readFileSync(artifact);
+    rmSync(artifact);
+    await assert.rejects(() => signReleaseBundle(input, output, signer));
+    assert.equal(existsSync(output), false);
+    writeFileSync(artifact, "changed");
+    await assert.rejects(() => signReleaseBundle(input, output, signer));
+    assert.equal(existsSync(output), false);
+    writeFileSync(artifact, original);
+    const signatures = await signReleaseBundle(input, output, signer);
+    assert.equal(signatures.length, 12);
+    assert.equal(readdirSync(output).length, 12);
+    for (const [name, record] of expected) {
+      const { payload, signature } = readJson(join(output, `${name}${RELEASE_SOURCE.signatureSuffix}`));
+      assert.deepEqual(JSON.parse(payload), record);
+      assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, "base64")), true);
+      const { size, sha256 } = await artifactFingerprint(join(output, name));
+      assert.deepEqual({ size, sha256 }, { size: record.size, sha256: record.sha256 });
+    }
+    const collection = join(directory, "collection");
+    const report = join(directory, reportName);
+    const nativeTarget = { ...target, installers: target.installers.map((installer) => join(path, basename(installer))) };
+    const files = await Promise.all(nativeTarget.installers.map(artifactFingerprint));
+    writeFileSync(report, JSON.stringify({ version, platform: target.platform, arch: target.arch, files }));
+    await collectReleaseTarget(collection, nativeTarget, report);
+    assert.deepEqual(readdirSync(collection).sort(), [reportName, ...nativeTarget.installers.map((file) => basename(file))].sort());
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
