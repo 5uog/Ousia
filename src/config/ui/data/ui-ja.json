@@ -403,5 +403,7 @@
   "ui.sidebar.settings.menu.help": "右クリックで設定カテゴリを開きます。キーボード操作ではコンテキストメニューキー、Shift+F10又は下矢印キーを使用できます。",
   "ui.desktop.startupPage": "起動時の初期画面",
   "ui.desktop.startupPage.help": "起動時に表示する画面又は設定カテゴリを指定します。",
-  "ui.desktop.startupPage.category": "設定／{category}"
+  "ui.desktop.startupPage.category": "設定／{category}",
+  "ui.desktop.restorePage": "前回開いていた画面の復元",
+  "ui.desktop.restorePage.help": "正常終了時に保存した画面及び設定カテゴリを復元します。有効な記録がない場合は起動時の初期画面を使用します。"
 }

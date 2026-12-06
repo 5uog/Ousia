@@ -33,6 +33,7 @@ export function GeneralSettings(props: Pick<SettingsProps, "appearance" | "chang
         <DesktopSwitch {...props} setting="login" />
         <DesktopSwitch {...props} setting="background" />
         <DesktopSelect {...props} setting="startupPage" choices={NAVIGATION_DESTINATIONS.map(({ id }) => ({ value: id, label: text(navigationDestinationMessage(id)) }))} />
+        <DesktopSwitch {...props} setting="restorePage" />
       </div>
     </SettingsSection>
     <SettingsSection category="general" section="exit" text={text}>

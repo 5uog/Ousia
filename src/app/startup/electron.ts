@@ -20,6 +20,8 @@ import { DEFAULT_APPEARANCE } from "../../config/settings/defaults";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
+import { NAVIGATION_STATE_STORAGE } from "../../config/settings/navigation-state";
+import { SETTING_KEYS } from "../../config/storage/paths";
 import { createDesktopSettings } from "./desktop-settings";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
@@ -102,7 +104,19 @@ async function bootstrap() {
     });
   });
 
-  app.once("will-quit", () => storage.close());
+  app.once("will-quit", () => {
+    try {
+      if (storage.settings.read(SETTING_KEYS.resetPending) === true) return;
+      if (application && desktopSettings.get("restorePage")) {
+        const { page, settingsCategory: category } = application.snapshot();
+        storage.settings.writeTyped(NAVIGATION_STATE_STORAGE, { page, category });
+      } else if (application) storage.settings.writeTyped(NAVIGATION_STATE_STORAGE, null);
+    } catch (error) {
+      application?.log({ id: "error.storage.settings" }, "error", diagnosticOf(error));
+    } finally {
+      storage.close();
+    }
+  });
 
   const desktopSettings = createDesktopSettings(storage.settings);
   const geometry = createWindowGeometry(storage.settings, desktopSettings);
@@ -122,7 +136,7 @@ async function bootstrap() {
 
     storage.recover();
     storage.appearance.save(appearance);
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection);
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE));
     const currentApplication = application;
     const refreshTheme = () => currentApplication.refreshTheme();
     nativeTheme.on("updated", refreshTheme);

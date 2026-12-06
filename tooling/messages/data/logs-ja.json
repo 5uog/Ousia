@@ -148,5 +148,6 @@
   "test.build-info.missing": ["ビルド情報が存在しない場合は取得不能な項目を省略する。"],
   "test.build-info.malformed": ["ビルド情報の構文が不正な場合は取得不能な項目を省略する。"],
   "test.build-info.invalid": ["ビルド情報の値が不正な場合は取得不能な項目を省略する。"],
-  "test.settings.initial-navigation": ["初期画面は登録済みの遷移先に解決される。"]
+  "test.settings.initial-navigation": ["初期画面は登録済みの遷移先に解決される。"],
+  "test.settings.restore-navigation": ["前回画面は有効な保存済みページ及びカテゴリから復元される。"]
 }

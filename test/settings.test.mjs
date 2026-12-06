@@ -401,8 +401,8 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, 16);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 16);
+    assert.equal(DESKTOP_SETTING_IDS.length, 17);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, 17);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
@@ -1090,6 +1090,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
     const fitted = { width: 1201, height: 960 };
     const displayIdentifier = 42;
     const cases = {
+      restorePage: [true, false],
       startupPage: ["jobs", "logs", "settings:theme"],
       login: [true, false],
       background: [true, false],
@@ -3095,6 +3096,32 @@ test(messages.logText("test.settings.initial-navigation"), async () => {
       version: CONTRACT_VERSION,
       input: { page: "settings", category: "theme" }
     }), true);
+  } finally {
+    database.close();
+  }
+});
+
+test(messages.logText("test.settings.restore-navigation"), async () => {
+  const { NAVIGATION_STATE_STORAGE } = load(join(root, "src/config/settings/navigation-state.js"));
+  const database = openDatabase(MEMORY_DATABASE);
+  try {
+    const settings = createSettings(database);
+    const preferences = createDesktopSettings(settings);
+    await preferences.update({ key: "startupPage", expectedRevision: INITIAL_SETTING_REVISION, value: "jobs" });
+    await preferences.update({ key: "restorePage", expectedRevision: INITIAL_SETTING_REVISION, value: true });
+    for (const page of ["jobs", "logs", "settings"]) {
+      const state = { page, category: "theme" };
+      settings.writeTyped(NAVIGATION_STATE_STORAGE, state);
+      const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences, undefined, undefined, undefined, settings.readTyped(NAVIGATION_STATE_STORAGE));
+      assert.equal(application.snapshot().page, page);
+      assert.equal(application.snapshot().settingsCategory, state.category);
+      application.confirmStartupNavigation(state);
+      assert.equal(preferences.snapshot().restorePage.application.effective, true);
+    }
+    settings.write(NAVIGATION_STATE_STORAGE.key, { page: "obsolete", category: "theme" });
+    assert.equal(settings.readTyped(NAVIGATION_STATE_STORAGE), null);
+    const fallback = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences, undefined, undefined, undefined, settings.readTyped(NAVIGATION_STATE_STORAGE));
+    assert.equal(fallback.snapshot().page, "jobs");
   } finally {
     database.close();
   }

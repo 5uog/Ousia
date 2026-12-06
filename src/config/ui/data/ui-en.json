@@ -403,5 +403,7 @@
   "ui.sidebar.settings.menu.help": "Right-click to open the settings categories. With keyboard focus, press the context-menu key, Shift+F10 or the Down arrow.",
   "ui.desktop.startupPage": "Initial screen",
   "ui.desktop.startupPage.help": "Choose the page or settings category displayed at startup.",
-  "ui.desktop.startupPage.category": "Settings / {category}"
+  "ui.desktop.startupPage.category": "Settings / {category}",
+  "ui.desktop.restorePage": "Restore the last screen",
+  "ui.desktop.restorePage.help": "Restore the page and settings category saved at normal shutdown. If no valid state exists, use the configured initial screen."
 }

@@ -248,5 +248,6 @@
   "diagnostic.interface.fontDiscovery.AbortError": "フォントの列挙が中断されました。",
   "log.sidebar.applied": "{setting}を{value}で反映しました。",
   "log.sidebar.width.adjusted": "保存したサイドバー幅{requested}に対し、実効幅{effective}を適用しました。",
-  "ui.log.subject.startupPage": "起動時の初期画面"
+  "ui.log.subject.startupPage": "起動時の初期画面",
+  "ui.log.subject.restorePage": "前回開いていた画面の復元"
 }

@@ -50,7 +50,7 @@ import type { DisplayOption } from "../../config/settings/window-geometry";
 import type { DesktopSettings } from "./desktop-settings";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null) {
   let appearance: Appearance = { ...initial };
   let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
@@ -65,7 +65,9 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   let projectedPreset: string | null = null;
   let projectedSchedule: ThemeSchedule | null = null;
   const startupPreference = desktopSettings?.snapshot().startupPage.record;
-  const startup = initialNavigation(desktopSettings?.get("startupPage") ?? DEFAULT_PAGE);
+  const restorePreference = desktopSettings?.snapshot().restorePage.record;
+  const restorePage = desktopSettings?.get("restorePage") ?? false;
+  const startup = (restorePage ? lastNavigation : null) ?? initialNavigation(desktopSettings?.get("startupPage") ?? DEFAULT_PAGE);
   let page: Page = startup.page;
   let settingsCategory = startup.category;
   let startupConfirmed = false;
@@ -179,7 +181,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (!matches) throw new ApplicationFailure({ id: "error.desktop.apply" });
 
       startupConfirmed = true;
-      desktopSettings?.recordEffective("startupPage", startupPreference?.value ?? navigationDestination(observed), undefined, startupPreference?.revision);
+      if (!restorePage || lastNavigation === null) desktopSettings?.recordEffective("startupPage", startupPreference?.value ?? navigationDestination(observed), undefined, startupPreference?.revision);
+      desktopSettings?.recordEffective("restorePage", restorePage, undefined, restorePreference?.revision);
       publish();
     },
     setDisplays(value: readonly DisplayOption[]) {
