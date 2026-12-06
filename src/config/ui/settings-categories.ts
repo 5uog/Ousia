@@ -31,7 +31,6 @@ export const SETTINGS_CATEGORIES = [
       { id: "typography", label: "ui.settings.section.interface.typography" },
       { id: "sidebar", label: "ui.settings.section.interface.sidebar" },
       { id: "auxiliary", label: "ui.settings.section.interface.auxiliary" },
-      { id: "layout", label: "ui.settings.section.interface.layout" },
       { id: "animation", label: "ui.settings.section.interface.animation" }
     ]
   },
