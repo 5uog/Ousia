@@ -64,6 +64,9 @@ export type IconClientFailure = Extract<ErrorId, "error.splash.background.invali
 
 export type Input = {
   updatePreferences: UpdatePreferenceChange;
+  updateDownload: string;
+  updateCancelDownload: null;
+  updateRevealDownload: null;
   updateCheck: null;
   updateOpenRelease: null;
   confirmationAction: RendererConfirmationAction;
@@ -113,6 +116,9 @@ export type Input = {
 
 export type Output = {
   updatePreferences: Snapshot;
+  updateDownload: Snapshot;
+  updateCancelDownload: boolean;
+  updateRevealDownload: boolean;
   updateCheck: Snapshot;
   updateOpenRelease: boolean;
   confirmationAction: boolean;
@@ -175,6 +181,9 @@ export type ConfirmationEvent = {
 
 export interface DesktopApi {
   setUpdatePreferences(value: UpdatePreferenceChange): Promise<Result<Snapshot>>;
+  downloadUpdate(name: string): Promise<Result<Snapshot>>;
+  cancelUpdateDownload(): Promise<Result<boolean>>;
+  revealUpdateDownload(): Promise<Result<boolean>>;
   checkUpdates(): Promise<Result<Snapshot>>;
   openUpdateRelease(): Promise<Result<boolean>>;
   confirmAction(action: RendererConfirmationAction): Promise<Result<boolean>>;

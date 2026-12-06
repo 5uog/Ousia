@@ -308,5 +308,14 @@
   "log.updates.channel.stable": "Selected the Stable update channel.",
   "log.updates.channel.rc": "Selected the Release Candidate update channel.",
   "log.updates.defer.saved": "Deferred automatic notifications for the selected release.",
-  "log.updates.defer.cleared": "Cleared the release notification deferral."
+  "log.updates.defer.cleared": "Cleared the release notification deferral.",
+  "error.updates.download": "The update download failed.",
+  "error.updates.download.redirect": "The update download redirect is not permitted.",
+  "error.updates.download.digest": "The update file has no usable published digest.",
+  "error.updates.download.integrity": "The downloaded file does not match the published size or digest.",
+  "log.updates.automaticDownload.enabled": "Enabled automatic update downloads.",
+  "log.updates.automaticDownload.disabled": "Disabled automatic update downloads.",
+  "log.updates.download.verified": "Downloaded the update file and verified its size and digest.",
+  "log.updates.download.cancelled": "Cancelled the update download.",
+  "log.updates.download.revealed": "Opened the location of the downloaded update file."
 }

@@ -136,6 +136,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     registered.push(channel);
   }
 
+  bind("updateDownload", application.downloadUpdate);
+  bind("updateCancelDownload", application.cancelUpdateDownload);
+  bind("updateRevealDownload", application.revealUpdateDownload);
   bind("updatePreferences", application.setUpdatePreferences);
   bind("updateCheck", application.checkUpdates);
   bind("updateOpenRelease", application.openUpdateRelease);

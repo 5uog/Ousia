@@ -22,6 +22,9 @@ async function invoke<K extends Operation>(operation: K, input: Input[K]): Promi
 
 const api: DesktopApi = {
   setUpdatePreferences: (value) => invoke("updatePreferences", value),
+  downloadUpdate: (name) => invoke("updateDownload", name),
+  cancelUpdateDownload: () => invoke("updateCancelDownload", null),
+  revealUpdateDownload: () => invoke("updateRevealDownload", null),
   checkUpdates: () => invoke("updateCheck", null),
   openUpdateRelease: () => invoke("updateOpenRelease", null),
   confirmAction: (action) => invoke("confirmationAction", action),

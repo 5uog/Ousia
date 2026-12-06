@@ -9,6 +9,9 @@ const channel = (name: string) => `${BRIDGE_KEY}:${name}`;
 export const IPC = Object.freeze({
   snapshot: channel("snapshot"),
   updatePreferences: channel("updates:preferences"),
+  updateDownload: channel("updates:download"),
+  updateCancelDownload: channel("updates:cancel-download"),
+  updateRevealDownload: channel("updates:reveal-download"),
   updateCheck: channel("updates:check"),
   updateOpenRelease: channel("updates:open-release"),
   ready: channel("ready"),

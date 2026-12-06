@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { INITIAL_UPDATE_SNAPSHOT } from "../../../config/settings/updates/state";
+import { INITIAL_DOWNLOAD_STATE, INITIAL_UPDATE_SNAPSHOT } from "../../../config/settings/updates/state";
 import type { UpdateSnapshot } from "../../../config/settings/updates/state";
 import { RELEASE_SOURCE, selectRelease } from "../../../config/settings/updates/release";
 import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
@@ -12,6 +12,8 @@ import type { Level } from "../../../config/event-stream/logging";
 import { UPDATE_BACKOFF_MS, UPDATE_INTERVAL_MS, UPDATE_PREFERENCES } from "../../../config/settings/updates/preferences";
 import type { UpdatePreferenceChange } from "../../../config/settings/updates/preferences";
 import type { Settings } from "../../../storage/settings/values";
+import type { ReleaseAsset } from "../../../config/settings/updates/release";
+import { downloadAsset, verifyDownloadedAsset } from "./download";
 import { listReleases, ReleaseRequestFailure } from "./github";
 
 type Dependencies = {
@@ -22,6 +24,8 @@ type Dependencies = {
   settings: Pick<Settings, "readVersioned" | "writeVersioned">;
   request: typeof fetch;
   openRelease: (url: string) => Promise<void>;
+  downloadRoot: () => string;
+  revealDownload: (path: string) => void;
   changed: () => void;
   log: (message: Message<LogId | ErrorId>, level?: Level, diagnostic?: string) => void
 };
@@ -37,6 +41,10 @@ export function createUpdateService(dependencies: Dependencies) {
   let announcedVersion: string | null = null;
   let generation = 0;
   const lifetime = new AbortController();
+  let downloading: Promise<void> | null = null;
+  let transfer: AbortController | null = null;
+  let downloaded: { asset: ReleaseAsset; path: string; version: string } | null = null;
+  let automaticAttempt: string | null = null;
 
   function change(next: Partial<UpdateSnapshot>) {
     state = { ...state, ...next };
@@ -46,6 +54,7 @@ export function createUpdateService(dependencies: Dependencies) {
   function check(manual = true): Promise<void> {
     if (!state.supported || stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (pending) return pending;
+    if (downloading) return downloading;
     if (Date.now() < retryAt) {
       if (manual) dependencies.log({ id: "error.updates.rateLimited" }, "warning");
       return Promise.resolve();
@@ -64,10 +73,15 @@ export function createUpdateService(dependencies: Dependencies) {
         if (stopped || requestedGeneration !== generation) return;
 
         const candidate = selectRelease(releases, dependencies.current, requestedChannel, dependencies.platform, dependencies.arch);
+        if (downloaded && downloaded.version !== candidate?.version) {
+          downloaded = null;
+          change({ download: INITIAL_DOWNLOAD_STATE });
+        }
         change({ status: candidate ? "available" : "upToDate", candidate, lastSuccess: Date.now() });
         retryAt = 0;
         if (manual || (candidate && candidate.version !== announcedVersion && candidate.version !== state.preferences.value.deferredVersion)) dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
         announcedVersion = candidate?.version ?? null;
+        autoDownload();
       } catch (error) {
         if (stopped || requestedGeneration !== generation) return;
 
@@ -91,7 +105,7 @@ export function createUpdateService(dependencies: Dependencies) {
 
   function schedule() {
     clearTimeout(timer);
-    if (!started || stopped || !state.supported || !state.preferences.value.automaticCheck || pending) return;
+    if (!started || stopped || !state.supported || !state.preferences.value.automaticCheck || pending || downloading) return;
 
     const interval = UPDATE_INTERVAL_MS[state.preferences.value.interval];
     if (attemptedAt !== null && interval === null) return;
@@ -111,25 +125,101 @@ export function createUpdateService(dependencies: Dependencies) {
     if (stopped) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (expectedRevision !== state.preferences.revision) throw new ApplicationFailure({ id: "error.settings.conflict" });
     const previous = state.preferences.value;
-    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval && value.channel === previous.channel && value.deferredVersion === previous.deferredVersion) return;
+    if (value.automaticCheck === previous.automaticCheck && value.interval === previous.interval && value.channel === previous.channel && value.deferredVersion === previous.deferredVersion && value.automaticDownload === previous.automaticDownload) return;
     if (value.deferredVersion !== previous.deferredVersion && value.deferredVersion !== null && value.deferredVersion !== state.candidate?.version) throw new ApplicationFailure({ id: "error.invalid.request" });
 
     const preferences = dependencies.settings.writeVersioned(UPDATE_PREFERENCES, expectedRevision, value);
     if (value.channel !== previous.channel) {
       generation += 1;
+      transfer?.abort();
+      downloaded = null;
+      automaticAttempt = null;
       attemptedAt = null;
       announcedVersion = null;
-      change({ preferences, candidate: null, status: "idle" });
+      change({ preferences, candidate: null, status: "idle", download: INITIAL_DOWNLOAD_STATE });
     } else change({ preferences });
     if (value.automaticCheck !== previous.automaticCheck) dependencies.log({ id: value.automaticCheck ? "log.updates.automaticCheck.enabled" : "log.updates.automaticCheck.disabled" });
     if (value.deferredVersion !== previous.deferredVersion) dependencies.log({ id: value.deferredVersion === null ? "log.updates.defer.cleared" : "log.updates.defer.saved" });
     if (value.channel !== previous.channel) dependencies.log({ id: `log.updates.channel.${value.channel}` });
     if (value.interval !== previous.interval) dependencies.log({ id: `log.updates.interval.${value.interval}` });
+    if (value.automaticDownload !== previous.automaticDownload) {
+      dependencies.log({ id: value.automaticDownload ? "log.updates.automaticDownload.enabled" : "log.updates.automaticDownload.disabled" });
+      if (value.automaticDownload) {
+        automaticAttempt = null;
+        autoDownload();
+      }
+    }
     if (value.automaticCheck && !previous.automaticCheck) attemptedAt = null;
     schedule();
   }
 
-  return { snapshot: () => state, start, resume: schedule, check, openRelease, setPreferences, dispose() { stopped = true; clearTimeout(timer); lifetime.abort(); } };
+  function download(name: string): Promise<void> {
+    if (stopped || !state.candidate) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+    if (downloading) return downloading;
+    const candidate = state.candidate;
+    const asset = candidate.assets.find((entry) => entry.name === name);
+    if (!asset || !asset.digest) throw new ApplicationFailure({ id: "error.updates.download.digest" });
+
+    const requestedGeneration = generation;
+    const controller = new AbortController();
+    transfer = controller;
+    downloaded = null;
+    automaticAttempt = candidate.version;
+    change({ download: { status: "downloading", name, received: 0, total: asset.size } });
+    downloading = (async () => {
+      try {
+        const path = await downloadAsset(dependencies.request, asset, dependencies.downloadRoot(), AbortSignal.any([lifetime.signal, controller.signal]), (received) => {
+          if (!stopped && generation === requestedGeneration) change({ download: { ...state.download, received } });
+        }, () => {
+          if (!stopped && generation === requestedGeneration) change({ download: { ...state.download, status: "verifying" } });
+        });
+        if (stopped || requestedGeneration !== generation) return;
+
+        downloaded = { path, asset, version: candidate.version };
+        change({ download: { status: "ready", name, received: asset.size, total: asset.size } });
+        dependencies.log({ id: "log.updates.download.verified" });
+      } catch (error) {
+        if (stopped || requestedGeneration !== generation) return;
+        if (controller.signal.aborted) {
+          change({ download: INITIAL_DOWNLOAD_STATE });
+          dependencies.log({ id: "log.updates.download.cancelled" });
+        } else {
+          change({ download: { ...state.download, status: "failed" } });
+          dependencies.log({ id: "error.updates.download" }, "error", diagnosticOf(error));
+        }
+      } finally {
+        transfer = null;
+        downloading = null;
+        schedule();
+      }
+    })();
+    return downloading;
+  }
+
+  function autoDownload() {
+    if (stopped || !state.preferences.value.automaticDownload || !state.candidate || downloading || automaticAttempt === state.candidate.version || downloaded?.version === state.candidate.version) return;
+
+    const asset = state.candidate.assets.find((entry) => entry.digest !== null);
+    if (asset) void download(asset.name);
+  }
+
+  function cancelDownload() {
+    if (!transfer || transfer.signal.aborted) return false;
+
+    transfer.abort();
+    return true;
+  }
+
+  function revealDownload() {
+    if (!downloaded || stopped || state.candidate?.version !== downloaded.version) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+
+    verifyDownloadedAsset(downloaded.path, downloaded.asset);
+    dependencies.revealDownload(downloaded.path);
+    dependencies.log({ id: "log.updates.download.revealed" });
+    return true;
+  }
+
+  return { snapshot: () => state, start, resume: schedule, check, openRelease, setPreferences, download, cancelDownload, revealDownload, dispose() { stopped = true; clearTimeout(timer); lifetime.abort(); } };
 }
 
 export type UpdateService = ReturnType<typeof createUpdateService>;

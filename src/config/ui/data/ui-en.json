@@ -489,5 +489,12 @@
   "ui.updates.defer": "Defer notification for a specific version",
   "ui.updates.defer.help": "Suppress automatic notifications for the selected release until the deferral is cleared. Manual checks and notifications for newer releases remain available.",
   "ui.updates.defer.action": "Defer current candidate",
-  "ui.updates.defer.clear": "Clear deferral for {version}"
+  "ui.updates.defer.clear": "Clear deferral for {version}",
+  "ui.updates.automaticDownload": "Download updates automatically",
+  "ui.updates.automaticDownload.help": "Download the first compatible distribution with a published SHA-256 digest. Installation remains a separate operation.",
+  "ui.updates.download": "Download",
+  "ui.updates.download.help": "Download and verify the file against the published size and SHA-256. Publisher signatures are not verified by this operation.",
+  "ui.updates.download.noDigest": "This asset has no published SHA-256 digest. Open the release page for manual handling.",
+  "ui.updates.download.progress": "Download progress",
+  "ui.updates.download.reveal": "Show downloaded file"
 }

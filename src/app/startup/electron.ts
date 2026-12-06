@@ -146,6 +146,8 @@ async function bootstrap() {
       settings: storage.settings,
       request: fetch,
       openRelease: (url) => shell.openExternal(url),
+      downloadRoot: () => app.getPath("downloads"),
+      revealDownload: (path) => shell.showItemInFolder(path),
       changed: () => application?.updatesChanged(),
       log: (message, level, diagnostic) => application?.log(message, level, diagnostic)
     });

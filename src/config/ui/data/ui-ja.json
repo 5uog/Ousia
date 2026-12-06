@@ -489,5 +489,12 @@
   "ui.updates.defer": "特定バージョンの通知保留",
   "ui.updates.defer.help": "解除するまで選択した版の自動通知を保留します。手動確認及び他の新版の通知は引き続き利用できます。",
   "ui.updates.defer.action": "候補版の通知を保留",
-  "ui.updates.defer.clear": "{version} の通知保留を解除"
+  "ui.updates.defer.clear": "{version} の通知保留を解除",
+  "ui.updates.automaticDownload": "更新の自動ダウンロード",
+  "ui.updates.automaticDownload.help": "公開されたSHA-256を持つ対応配布物を自動取得します。インストールは別途行います。",
+  "ui.updates.download": "ダウンロード",
+  "ui.updates.download.help": "公開サイズとSHA-256を照合して取得します。この操作では発行者署名の検証は行いません。",
+  "ui.updates.download.noDigest": "この配布物には公開SHA-256がありません。リリースページから手動で対応してください。",
+  "ui.updates.download.progress": "ダウンロード進捗",
+  "ui.updates.download.reveal": "取得したファイルを表示"
 }

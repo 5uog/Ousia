@@ -188,6 +188,20 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       await updates.openRelease();
       return true;
     },
+    async downloadUpdate(name: string) {
+      if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+
+      await updates.download(name);
+      return snapshot();
+    },
+    cancelUpdateDownload() {
+      return updates?.cancelDownload() ?? false;
+    },
+    revealUpdateDownload() {
+      if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+
+      return updates.revealDownload();
+    },
     jobsChanged() {
       jobRevision += 1;
       return publish();

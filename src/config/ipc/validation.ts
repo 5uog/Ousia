@@ -47,6 +47,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
 
   switch (operation) {
+    case "updateDownload": return typeof value.input === "string";
     case "updatePreferences": return isUpdatePreferenceChange(value.input);
     case "confirmationAction": return isRendererConfirmationAction(value.input);
     case "confirmationResponse": return isConfirmationResponse(value.input);

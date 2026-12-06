@@ -6,6 +6,7 @@
 import distribution from "../../app/data/distribution.json";
 import source from "../../app/data/release-source.json";
 import manifest from "../../../../package.json";
+import { SHA256_PATTERN, STORAGE_DIGEST } from "../../storage/contract";
 import { isNonnegativeInteger, isRecord } from "../../shared/validation";
 
 export const RELEASE_SOURCE = Object.freeze(source);
@@ -13,7 +14,7 @@ export const RELEASE_API = `${source.apiOrigin}/repos/${source.owner}/${source.r
 export const RELEASE_WEB = `${source.webOrigin}/${source.owner}/${source.repo}/releases`;
 export const RELEASE_TAG_PREFIX = "v";
 const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.([1-9]\d*)(?:\.([1-9]\d*))?)?$/u;
-const ASSET_DIGEST = /^sha256:[a-f0-9]{64}$/u;
+const DIGEST_PREFIX = `${STORAGE_DIGEST.algorithm}:`;
 export const UPDATE_CHANNELS = ["stable", "rc"] as const;
 export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
 export type ReleaseAsset = Readonly<{ name: string; url: string; digest: string | null; size: number }>;
@@ -85,7 +86,7 @@ export function selectRelease(releases: readonly unknown[], current: string, cha
       const url = `${RELEASE_WEB}/download/${RELEASE_TAG_PREFIX}${version}/${name}`;
       if (asset.browser_download_url !== url) return [];
 
-      const digest = typeof asset.digest === "string" && ASSET_DIGEST.test(asset.digest) ? asset.digest : null;
+      const digest = typeof asset.digest === "string" && asset.digest.startsWith(DIGEST_PREFIX) && SHA256_PATTERN.test(asset.digest.slice(DIGEST_PREFIX.length)) ? asset.digest.slice(DIGEST_PREFIX.length) : null;
       return [{ name, url, digest, size: asset.size }];
     });
     if (assets.length) selected = { version, url: releaseTagUrl(version), assets };

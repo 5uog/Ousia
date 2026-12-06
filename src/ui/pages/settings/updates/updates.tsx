@@ -17,7 +17,9 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
   const change = (value: UpdatePreferences) => void desktop.setUpdatePreferences({ expectedRevision: preferences.revision, value }).catch(reportClientFailure);
   const automatic = preferences.value.automaticCheck;
 
-  return (<SettingsSection category="updates" section="check" text={text}>
+  const transferring = updates.download.status === "downloading" || updates.download.status === "verifying";
+
+  return (<><SettingsSection category="updates" section="check" text={text}>
     <div className="settings-paired-fields">
       <div className="field">
         <span className="contextual-help-anchor"><span id={`${updateTarget("automaticCheck")}-label`}>{text({ id: UPDATE_LABELS.automaticCheck })}</span><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: "ui.updates.automaticCheck.help" }} /></span>
@@ -28,7 +30,7 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
       </div>
       <div className="field">
         <span className="contextual-help-anchor"><span>{text({ id: "ui.updates.check" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: updates.supported ? "ui.updates.check.help" : "ui.updates.unavailable" })} /></span>
-        <button className="quiet-button" type="button" disabled={busy || !updates.supported || updates.status === "checking"} onClick={() => void desktop.checkUpdates().catch(reportClientFailure)}>{text({ id: "ui.updates.check.now" })}</button>
+        <button className="quiet-button" type="button" disabled={busy || !updates.supported || updates.status === "checking" || transferring} onClick={() => void desktop.checkUpdates().catch(reportClientFailure)}>{text({ id: "ui.updates.check.now" })}</button>
       </div>
       <div className="field">
         <span className="contextual-help-anchor"><label htmlFor={updateTarget("interval")}>{text({ id: UPDATE_LABELS.interval })}</label><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: "ui.updates.interval.help" }} /></span>
@@ -59,5 +61,28 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
         <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.openUpdateRelease().catch(reportClientFailure)}>{text({ id: "ui.updates.release.open" })}</button>
       </div>}
     </div>
-  </SettingsSection>);
+  </SettingsSection>
+  <SettingsSection category="updates" section="apply" text={text}>
+    <div className="settings-paired-fields">
+      <div className="field">
+        <span className="contextual-help-anchor"><span id={`${updateTarget("automaticDownload")}-label`}>{text({ id: UPDATE_LABELS.automaticDownload })}</span><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: "ui.updates.automaticDownload.help" }} /></span>
+        <button id={updateTarget("automaticDownload")} className="setting-switch" type="button" role="switch" aria-checked={preferences.value.automaticDownload} aria-labelledby={`${updateTarget("automaticDownload")}-label`} disabled={busy} onClick={() => change({ ...preferences.value, automaticDownload: !preferences.value.automaticDownload })}>
+          <span className="setting-switch-track" aria-hidden="true" />
+          <span>{text({ id: preferences.value.automaticDownload ? "ui.enabled" : "ui.disabled" })}</span>
+        </button>
+      </div>
+      {updates.candidate?.assets.map((asset) => <div className="field" key={asset.name}>
+        <span className="contextual-help-anchor"><span>{asset.name}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: asset.digest ? "ui.updates.download.help" : "ui.updates.download.noDigest" })} /></span>
+        <button className="quiet-button" type="button" disabled={busy || transferring || updates.status === "checking" || asset.digest === null} onClick={() => void desktop.downloadUpdate(asset.name).catch(reportClientFailure)}>{text({ id: "ui.updates.download" })}</button>
+      </div>)}
+      {transferring && <div className="field">
+        <label>{text({ id: "ui.updates.download.progress" })}<progress value={updates.download.received} max={updates.download.total} /></label>
+        <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.cancelUpdateDownload().catch(reportClientFailure)}>{text({ id: "ui.cancel" })}</button>
+      </div>}
+      {updates.download.status === "ready" && <div className="field">
+        <span>{updates.download.name}</span>
+        <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.revealUpdateDownload().catch(reportClientFailure)}>{text({ id: "ui.updates.download.reveal" })}</button>
+      </div>}
+    </div>
+  </SettingsSection></>);
 }

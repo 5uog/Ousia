@@ -9,13 +9,22 @@ import type { StoredSetting } from "../definition";
 import type { UpdatePreferences } from "./preferences";
 import type { ReleaseCandidate } from "./release";
 
+export type DownloadState = Readonly<{
+  status: "idle" | "downloading" | "verifying" | "ready" | "failed";
+  name: string | null;
+  received: number;
+  total: number
+}>;
+export const INITIAL_DOWNLOAD_STATE: DownloadState = Object.freeze({ status: "idle", name: null, received: 0, total: 0 });
+
 export type UpdateSnapshot = Readonly<{
   preferences: StoredSetting<UpdatePreferences>;
   supported: boolean;
+  download: DownloadState;
   status: "idle" | "checking" | "upToDate" | "available" | "failed";
   candidate: ReleaseCandidate | null;
   lastAttempt: number | null;
   lastSuccess: number | null
 }>;
 
-export const INITIAL_UPDATE_SNAPSHOT: UpdateSnapshot = Object.freeze({ preferences: { version: UPDATE_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_UPDATE_PREFERENCES }, supported: false, status: "idle", candidate: null, lastAttempt: null, lastSuccess: null });
+export const INITIAL_UPDATE_SNAPSHOT: UpdateSnapshot = Object.freeze({ download: INITIAL_DOWNLOAD_STATE, preferences: { version: UPDATE_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_UPDATE_PREFERENCES }, supported: false, status: "idle", candidate: null, lastAttempt: null, lastSuccess: null });
