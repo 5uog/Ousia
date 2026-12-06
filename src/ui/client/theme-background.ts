@@ -81,19 +81,20 @@ async function previewFromBlob(data: ArrayBuffer, source: BackgroundPreview["sou
 
 export async function createBackgroundPreview(data: ArrayBuffer, field?: SplashImageField, target?: ImageDimensions): Promise<BackgroundPreview | null> {
   const dedicated = field === "splashImage";
-  const source = dedicated ? decodeSplashImage(data) : decodeBackgroundAsset(data);
+  const splashSource = dedicated ? decodeSplashImage(data) : null;
+  const source = dedicated ? splashSource : decodeBackgroundAsset(data);
   if (!source) return null;
 
   let blob: Blob | null;
-  if (dedicated && target && "crop" in source && source.crop) {
-    const decoded = await loadImageSource(new File([source.data], source.name ?? "", { type: source.mime }), source.mime === GIF_MIME ? source.frame : 0, true);
+  if (target && splashSource?.crop) {
+    const decoded = await loadImageSource(new File([splashSource.data], splashSource.name ?? "", { type: splashSource.mime }), splashSource.mime === GIF_MIME ? splashSource.frame : 0, true);
     if (!decoded.ok) return null;
 
     try {
       const canvas = document.createElement("canvas");
       canvas.width = target.width;
       canvas.height = target.height;
-      if (!drawIconCrop(canvas, decoded.value.bitmap, source.crop, target)) return null;
+      if (!drawIconCrop(canvas, decoded.value.bitmap, splashSource.crop, target)) return null;
       blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, PNG_MIME));
     } finally {
       closeImageSource(decoded.value);
