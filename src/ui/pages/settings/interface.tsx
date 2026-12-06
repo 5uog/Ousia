@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { TooltipTarget } from "../../components/contextual-help";
 import { useState } from "react";
 import { INTERFACE_LOCATION, INTERFACE_LABELS, UI_SCALE, isUiScale, DEFAULT_FONT, BASE_FONT_SIZE, isBaseFontSize, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, DEFAULT_NUMERIC_FONT, numericFontFamily, UI_DENSITIES, isUiDensity } from "../../../config/settings/interface";
 import type { InterfaceField } from "../../../config/settings/interface";
@@ -55,7 +56,7 @@ function FontSizeField({ appearance, text, change, busy }: Props) {
           setDraft(String(current));
         }
       }} />
-      <button className="settings-undo" type="button" aria-label={reset} title={reset} disabled={busy || (current === BASE_FONT_SIZE.initial && draft === initial)} onClick={() => commit(BASE_FONT_SIZE.initial)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+      <TooltipTarget description={reset}><button className="settings-undo" type="button" aria-label={reset} disabled={busy || (current === BASE_FONT_SIZE.initial && draft === initial)} onClick={() => commit(BASE_FONT_SIZE.initial)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button></TooltipTarget>
     </div>
   </div>);
 }

@@ -39,6 +39,7 @@ export function PresentationSettings(props: Props) {
   return (<SettingsSection category="interface" section="auxiliary" text={props.text}>
     <div className="settings-paired-fields">
       <PresentationSwitch {...props} field="statusBar" />
+      <PresentationSwitch {...props} field="tooltips" />
     </div>
   </SettingsSection>);
 }

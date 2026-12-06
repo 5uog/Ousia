@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { TooltipTarget } from "../components/contextual-help";
 import { useLayoutEffect, useRef } from "react";
 import { UI_TARGETS } from "../../config/ui/navigation";
 import { LEVELS } from "../../config/event-stream/logging";
@@ -31,12 +32,12 @@ export function LogToolbar({ view, text, clear, exportLogs }: ToolbarProps) {
     </div>
     <SearchField id={UI_TARGETS.logs} label={text({ id: "ui.search" })} value={view.query} onChange={view.setQuery} compact />
     <div className="log-actions">
-      <button className="log-icon-action" type="button" title={text({ id: "ui.log.export" })} aria-label={text({ id: "ui.log.export" })} onClick={exportLogs}>
+      <TooltipTarget description={text({ id: "ui.log.export" })}><button className="log-icon-action" type="button" aria-label={text({ id: "ui.log.export" })} onClick={exportLogs}>
         <img src={iconUrl("export")} alt="" aria-hidden="true" />
-      </button>
-      <button className="log-icon-action" type="button" title={text({ id: "ui.log.clear" })} aria-label={text({ id: "ui.log.clear" })} onClick={clear}>
+      </button></TooltipTarget>
+      <TooltipTarget description={text({ id: "ui.log.clear" })}><button className="log-icon-action" type="button" aria-label={text({ id: "ui.log.clear" })} onClick={clear}>
         <img src={iconUrl("clear")} alt="" aria-hidden="true" />
-      </button>
+      </button></TooltipTarget>
     </div>
   </div>);
 }

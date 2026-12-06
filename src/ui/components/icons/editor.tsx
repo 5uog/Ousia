@@ -10,7 +10,7 @@ import type { Message } from "../../../config/shared/messages/types";
 import { INITIAL_CROP } from "../../../config/settings/icon-crop";
 import type { IconAsset } from "../../client/icons/preview";
 import { SettingsSection } from "../settings-section";
-import { ContextualHelp } from "../contextual-help";
+import { ContextualHelp, TooltipTarget } from "../contextual-help";
 import { useIconEditor } from "../../client/icons/editor";
 
 type Props = {
@@ -60,20 +60,20 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
               if (file) void load(file);
             }} />
             <div className="application-icon-file-row">
-              <span className="application-icon-file-name" aria-live="polite" title={fileName}>{fileName ?? text({ id: "ui.icon.no_image" })}</span>
+              <TooltipTarget description={fileName}><span className="application-icon-file-name" aria-live="polite">{fileName ?? text({ id: "ui.icon.no_image" })}</span></TooltipTarget>
             </div>
             <div className="field">
               <label htmlFor={UI_TARGETS.iconZoom}>{text({ id: "ui.icon.zoom" })}</label>
               <div className="settings-control-with-undo">
                 <input id={UI_TARGETS.iconZoom} type="range" min={ICON_CROP.zoomMin} max={ICON_CROP.zoomMax} step={ICON_CROP.zoomStep} value={crop.zoom} disabled={disabled || !source} onChange={(event) => adjust({ zoom: event.currentTarget.valueAsNumber })} />
-                <button className="settings-undo" type="button" aria-label={text({ id: "ui.icon.reset_zoom" })} title={text({ id: "ui.icon.reset_zoom" })} disabled={disabled || !source || crop.zoom === INITIAL_CROP.zoom} onClick={() => adjust({ zoom: INITIAL_CROP.zoom })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+                <TooltipTarget description={text({ id: "ui.icon.reset_zoom" })}><button className="settings-undo" type="button" aria-label={text({ id: "ui.icon.reset_zoom" })} disabled={disabled || !source || crop.zoom === INITIAL_CROP.zoom} onClick={() => adjust({ zoom: INITIAL_CROP.zoom })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button></TooltipTarget>
               </div>
             </div>
             <div className="field">
               <label htmlFor={UI_TARGETS.iconRotation}>{text({ id: "ui.icon.rotation" })}</label>
               <div className="settings-control-with-undo">
                 <input id={UI_TARGETS.iconRotation} type="range" min={ICON_CROP.rotationMin} max={ICON_CROP.rotationMax} step={ICON_CROP.rotationStep} value={crop.rotation} disabled={disabled || !source} onChange={(event) => adjust({ rotation: event.currentTarget.valueAsNumber })} />
-                <button className="settings-undo" type="button" aria-label={text({ id: "ui.icon.reset_rotation" })} title={text({ id: "ui.icon.reset_rotation" })} disabled={disabled || !source || crop.rotation === INITIAL_CROP.rotation} onClick={() => adjust({ rotation: INITIAL_CROP.rotation })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+                <TooltipTarget description={text({ id: "ui.icon.reset_rotation" })}><button className="settings-undo" type="button" aria-label={text({ id: "ui.icon.reset_rotation" })} disabled={disabled || !source || crop.rotation === INITIAL_CROP.rotation} onClick={() => adjust({ rotation: INITIAL_CROP.rotation })}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button></TooltipTarget>
               </div>
             </div>
             <div className="settings-actions application-icon-actions">

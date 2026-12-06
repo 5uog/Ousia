@@ -408,5 +408,7 @@
   "ui.interface.statusBar": "Status bar",
   "ui.interface.statusBar.help": "Show current calculation activity in the workspace status bar.",
   "ui.status.jobs": "Active calculations: {count}",
-  "ui.status.unavailable": "Calculation status unavailable"
+  "ui.status.unavailable": "Calculation status unavailable",
+  "ui.interface.tooltips": "Tooltips",
+  "ui.interface.tooltips.help": "Show optional explanations on hover or keyboard focus. Explicit help remains accessible."
 }

@@ -7,5 +7,7 @@ import { PRESENTATION_PROJECTION } from "../../config/ui/presentation";
 import type { PresentationObservation } from "../../config/settings/presentation";
 
 export function observePresentation(root: HTMLElement): PresentationObservation {
-  return { statusBar: Boolean(root.querySelector(PRESENTATION_PROJECTION.statusBar)) };
+  const shell = root.querySelector<HTMLElement>(PRESENTATION_PROJECTION.shell);
+  const tooltips = shell?.dataset.tooltips;
+  return { statusBar: Boolean(root.querySelector(PRESENTATION_PROJECTION.statusBar)), tooltips: tooltips === undefined ? null : tooltips === "true" };
 }

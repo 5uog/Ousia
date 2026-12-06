@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { TooltipTarget } from "../../components/contextual-help";
 import { useEffect, useRef, useState } from "react";
 import { GIF_MIME } from "../../../config/settings/application-icon";
 import { BACKGROUND_MODES, encodeBackgroundGif, isBackgroundMode, KEEP_THEME_BACKGROUND } from "../../../config/settings/theme-background";
@@ -144,9 +145,9 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
 
             if (file) void load(file);
           }} />
-          <button id={UI_TARGETS.themeBackground} className="application-icon-crop-empty theme-background-picker" type="button" aria-label={pickImage} title={pickImage} disabled={disabled} onClick={() => input.current?.click()}>
+          <TooltipTarget description={pickImage}><button id={UI_TARGETS.themeBackground} className="application-icon-crop-empty theme-background-picker" type="button" aria-label={pickImage} disabled={disabled} onClick={() => input.current?.click()}>
             {preview ? <img src={preview.url} alt={text({ id: "ui.theme.background.preview" })} /> : pickImage}
-          </button>
+          </button></TooltipTarget>
         </div>
       </div>
       <div className="settings-category-fields">

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { TooltipTarget } from "../contextual-help";
 import { useEffect, useRef, useState } from "react";
 import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobRecord } from "../../../config/jobs/contract";
@@ -67,14 +68,14 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
         <button className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
           <time dateTime={job.manifest.createdAt}>{new Date(job.manifest.createdAt).toLocaleString(language)}</time>
           {input.kind === "projection" ? <span className="calculation-history-conditions">
-            <span title={text({ id: "ui.jobs.initial" })}><span className="calculation-number">{formatDecimal(input.initial, language)}</span>{` ${input.currency}`}</span>
-            <span title={text({ id: "ui.jobs.contribution" })}><span className="calculation-number">{formatDecimal(input.contribution, language)}</span>{` ${input.currency} / `}{text({ id: "ui.jobs.month_unit" })}</span>
-            <span title={text({ id: "ui.jobs.monthly_rate" })}><span className="calculation-number">{formatDecimal(input.monthlyRate, language)}</span>{"%"}</span>
-            <span title={text({ id: "ui.jobs.months" })}><span className="calculation-number">{input.months}</span>{" "}{text({ id: "ui.jobs.month_unit" })}</span>
+            <TooltipTarget description={text({ id: "ui.jobs.initial" })}><span><span className="calculation-number">{formatDecimal(input.initial, language)}</span>{` ${input.currency}`}</span></TooltipTarget>
+            <TooltipTarget description={text({ id: "ui.jobs.contribution" })}><span><span className="calculation-number">{formatDecimal(input.contribution, language)}</span>{` ${input.currency} / `}{text({ id: "ui.jobs.month_unit" })}</span></TooltipTarget>
+            <TooltipTarget description={text({ id: "ui.jobs.monthly_rate" })}><span><span className="calculation-number">{formatDecimal(input.monthlyRate, language)}</span>{"%"}</span></TooltipTarget>
+            <TooltipTarget description={text({ id: "ui.jobs.months" })}><span><span className="calculation-number">{input.months}</span>{" "}{text({ id: "ui.jobs.month_unit" })}</span></TooltipTarget>
           </span> : <span>{text({ id: `ui.jobs.kind.${input.kind}` })}</span>}
           {(job.state === "failed" || job.state === "cancelled") && <span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span>}
         </button>
-        <button className="log-icon-action calculation-history-remove" type="button" title={text({ id: "ui.jobs.remove" })} aria-label={text({ id: "ui.jobs.remove" })} disabled={removing.includes(job.id)} onClick={() => setConfirmation(job.id)}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></button>
+        <TooltipTarget description={text({ id: "ui.jobs.remove" })}><button className="log-icon-action calculation-history-remove" type="button" aria-label={text({ id: "ui.jobs.remove" })} disabled={removing.includes(job.id)} onClick={() => setConfirmation(job.id)}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></button></TooltipTarget>
       </div>);
     })}
     {target && <RemovalConfirmation text={text} close={() => setConfirmation(null)} confirm={() => {

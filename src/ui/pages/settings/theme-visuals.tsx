@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { TooltipTarget } from "../../components/contextual-help";
 import { useState } from "react";
 import { iconUrl } from "../../../config/ui/assets";
 import type { ThemeVisualKey } from "../../../config/settings/theme-visuals";
@@ -69,7 +70,7 @@ export function ThemeVisualField({ visual, value, text, busy, change }: Pick<Set
     </span>
     <div className="settings-control-with-undo">
       <input id={visual} list={presetList} type="number" min={definition.minimum} max={definition.maximum} step={THEME_PERCENT.step} value={value} required aria-invalid={!valid} disabled={busy} onChange={(event) => change(event.currentTarget.value)} />
-      <button className="settings-undo" type="button" aria-label={reset} title={reset} disabled={busy || value === initial} onClick={() => change(initial)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+      <TooltipTarget description={reset}><button className="settings-undo" type="button" aria-label={reset} disabled={busy || value === initial} onClick={() => change(initial)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button></TooltipTarget>
     </div>
     {presetList && <datalist id={presetList}>{Object.entries(CORNER_PRESETS).map(([name, preset]) => <option key={name} value={preset} label={text({ id: `ui.theme.corner.${name as keyof typeof CORNER_PRESETS}` })} />)}</datalist>}
   </div>);

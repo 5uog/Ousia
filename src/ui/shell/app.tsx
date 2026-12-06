@@ -19,6 +19,7 @@ import { projectBackground, sendThemeBackground, useThemeBackground } from "../c
 import { useLocalFonts } from "../client/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../config/settings/interface";
 import { observeSidebar, projectSidebar } from "../client/sidebar";
+import { PresentationContext } from "../client/presentation-context";
 import { observePresentation } from "../client/presentation";
 import { StatusBar } from "../components/status-bar";
 import { projectInterface } from "../client/interface";
@@ -404,9 +405,9 @@ export function App() {
 
   const sidebar = (<Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />);
 
-  return (<>
+  return (<PresentationContext.Provider value={appearance.presentation}>
     <div className="titlebar-drag-region" aria-hidden="true" />
-    <div className="app-shell" data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
+    <div className="app-shell" data-tooltips={appearance.presentation.tooltips} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
       {appearance.sidebar.placement === "left" && sidebar}
       <header className="topbar">
         <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>
@@ -439,5 +440,5 @@ export function App() {
       setConfirmation(false);
       void exit(true);
     }} />)}
-  </>);
+  </PresentationContext.Provider>);
 }

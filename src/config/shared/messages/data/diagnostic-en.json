@@ -235,7 +235,7 @@
   "log.appearance.contrast.enabled.applied": "High contrast mode was applied.",
   "log.appearance.contrast.disabled.applied": "High contrast mode was removed.",
   "log.interface.saved": "Saved {setting} as {value}.",
-  "log.interface.applied": "Applied {setting} at {value}.",
+  "log.interface.applied": "Applied {setting} with the value {value}.",
   "log.interface.failed": "Could not apply {setting}.",
   "diagnostic.interface.unavailable": "The effective value could not be confirmed.",
   "log.interface.fontDiscovery.failed": "Could not retrieve the installed fonts.",

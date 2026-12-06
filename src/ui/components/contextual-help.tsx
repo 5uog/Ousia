@@ -3,15 +3,38 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { RefObject } from "react";
+import { cloneElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactElement, Ref, RefObject } from "react";
 import { createPortal } from "react-dom";
+import { PresentationContext } from "../client/presentation-context";
 import { HELP_LAYOUT } from "../../config/ui/help";
 
-export function ContextualHelp({ label, description, anchor }: {
+type HelpProps = {
   label: string;
   description: string;
-  anchor?: RefObject<HTMLButtonElement | null>
+  anchor?: RefObject<HTMLElement | null>;
+  required?: boolean
+};
+
+export function TooltipTarget({ description, children }: {
+  description: string | null | undefined;
+  children: ReactElement<{
+  ref?: Ref<HTMLElement>
+}>
+}) {
+  const anchor = useRef<HTMLElement>(null);
+  return (<>{cloneElement(children, { ref: anchor })}{description && <ContextualHelp anchor={anchor} label={description} description={description} />}</>);
+}
+
+export function ContextualHelp(props: HelpProps) {
+  const preferences = useContext(PresentationContext);
+  if (props.anchor && !preferences.tooltips && !props.required) return null;
+
+  return <HelpPopup {...props} automatic={preferences.tooltips || props.required === true} />;
+}
+
+function HelpPopup({ label, description, anchor, automatic }: HelpProps & {
+  automatic: boolean
 }) {
   const id = useId();
   const internalTrigger = useRef<HTMLButtonElement>(null);
@@ -39,6 +62,10 @@ export function ContextualHelp({ label, description, anchor }: {
   }
 
   useEffect(() => {
+    close();
+  }, [automatic]);
+
+  useEffect(() => {
     function other(event: Event) {
       if ((event as CustomEvent<string>).detail !== id) close();
     }
@@ -55,6 +82,8 @@ export function ContextualHelp({ label, description, anchor }: {
     const element = anchor?.current;
     if (!element) return;
 
+    if (!automatic) return;
+
     element.addEventListener("mouseenter", show);
     element.addEventListener("mouseleave", leave);
     element.addEventListener("focus", show);
@@ -68,14 +97,18 @@ export function ContextualHelp({ label, description, anchor }: {
       element.removeEventListener("blur", close);
       element.removeEventListener("click", close);
     };
-  }, [anchor, id]);
+  }, [anchor, id, automatic]);
 
   useLayoutEffect(() => {
     if (!open || !anchor?.current) return;
 
     const element = anchor.current;
-    element.setAttribute("aria-describedby", id);
-    return () => element.removeAttribute("aria-describedby");
+    const previous = element.getAttribute("aria-describedby");
+    element.setAttribute("aria-describedby", previous ? `${previous} ${id}` : id);
+    return () => {
+      if (previous === null) element.removeAttribute("aria-describedby");
+      else element.setAttribute("aria-describedby", previous);
+    };
   }, [anchor, id, open]);
 
   useLayoutEffect(() => {
@@ -139,7 +172,7 @@ export function ContextualHelp({ label, description, anchor }: {
   }, [open, description]);
 
   return (<>
-    {!anchor && (<button ref={trigger} className="contextual-help-trigger" type="button" aria-label={label} aria-describedby={open ? id : undefined} aria-expanded={open} onMouseEnter={show} onMouseLeave={leave} onFocus={show} onBlur={close} onClick={(event) => {
+    {!anchor && (<button ref={internalTrigger} className="contextual-help-trigger" type="button" aria-label={label} aria-describedby={open ? id : undefined} aria-expanded={open} onMouseEnter={automatic ? show : undefined} onMouseLeave={leave} onFocus={automatic ? show : undefined} onBlur={close} onClick={(event) => {
       event.preventDefault();
       event.stopPropagation();
       show();

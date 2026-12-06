@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { TooltipTarget } from "../../components/contextual-help";
 import { ThemePresetSettings } from "./theme-presets";
 import { ThemeBackgroundSettings } from "./theme-background";
 import { ThemeVisualSettings } from "./theme-visuals";
@@ -100,7 +101,7 @@ function ThemeFields({ appearance, transferTheme, changePreset, changeBackground
               <label htmlFor={target}>{text({ id: `ui.theme.color.${role}` })}</label>
               <div className="settings-control-with-undo">
                 {value !== undefined && <input id={target} type="color" value={value} disabled={busy} onChange={(event) => setColor(role, event.currentTarget.value)} />}
-                <button className="settings-undo" type="button" aria-label={text({ id: "ui.theme.color.inherit" })} title={text({ id: "ui.theme.color.inherit" })} disabled={busy || draft.colors[role] === undefined} onClick={() => setColor(role, undefined)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button>
+                <TooltipTarget description={text({ id: "ui.theme.color.inherit" })}><button className="settings-undo" type="button" aria-label={text({ id: "ui.theme.color.inherit" })} disabled={busy || draft.colors[role] === undefined} onClick={() => setColor(role, undefined)}><img src={iconUrl("undo")} alt="" aria-hidden="true" /></button></TooltipTarget>
               </div>
             </div>);
           })}
