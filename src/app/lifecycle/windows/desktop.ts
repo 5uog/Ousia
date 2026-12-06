@@ -204,26 +204,26 @@ export async function startDesktop(application: Application, onFailure: (error: 
     } catch (error) {
       failed = true;
       failure = error;
-    } finally {
-      if (live()) {
-        try {
-          if (supportsFade) window.setOpacity(finalOpacity(window));
-          if (failed && relevant()) {
-            desktopSettings.recordEffective("windowFade", null, "error.desktop.apply", record.revision, failureDetailOf(failure));
-          } else if (completed && relevant()) {
-            const matches = !supportsFade || opacityPercent(window.getOpacity()) === opacityPercent(finalOpacity(window));
-            if (!matches) desktopSettings.recordEffective("windowFade", null, "error.desktop.apply", record.revision);
-            else if (!record.value || scale > 0 || !supportsFade) desktopSettings.recordEffective("windowFade", enabled, undefined, record.revision);
-          }
-        } catch (error) {
-          if (relevant()) desktopSettings.recordEffective("windowFade", null, "error.desktop.apply", record.revision, failureDetailOf(error));
-          throw error;
-        } finally {
-          opacityReady = true;
-          await opacity.reconcile();
-          application.desktopChanged();
-        }
+    }
+
+    if (!live()) return;
+
+    try {
+      if (supportsFade) window.setOpacity(finalOpacity(window));
+      if (failed && relevant()) {
+        desktopSettings.recordEffective("windowFade", null, "error.desktop.apply", record.revision, failureDetailOf(failure));
+      } else if (completed && relevant()) {
+        const matches = !supportsFade || opacityPercent(window.getOpacity()) === opacityPercent(finalOpacity(window));
+        if (!matches) desktopSettings.recordEffective("windowFade", null, "error.desktop.apply", record.revision);
+        else if (!record.value || scale > 0 || !supportsFade) desktopSettings.recordEffective("windowFade", enabled, undefined, record.revision);
       }
+    } catch (error) {
+      if (relevant()) desktopSettings.recordEffective("windowFade", null, "error.desktop.apply", record.revision, failureDetailOf(error));
+      throw error;
+    } finally {
+      opacityReady = true;
+      await opacity.reconcile();
+      application.desktopChanged();
     }
   }
 

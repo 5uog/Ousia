@@ -3183,7 +3183,7 @@ test(messages.logText("test.settings.native-fade"), async () => {
   await assert.rejects(() => fade({
     ...window,
     setOpacity: () => {
-    throw new ApplicationFailure({ id: "error.desktop.apply" });
-  }
+      throw new ApplicationFailure({ id: "error.desktop.apply" });
+    }
   }, 0, 1, 0), errorId("error.desktop.apply"));
 });
