@@ -252,18 +252,18 @@ function FavoritesField(props: Props) {
 export function SidebarSettings(props: Props) {
   return (<SettingsSection {...SIDEBAR_LOCATION} text={props.text}>
     <div className="settings-paired-fields settings-paired-fields--sidebar">
-      <div className="settings-unframed-column settings-unframed-column--two-rows">
+      <div className="sidebar-settings-column">
         <WidthField key={props.appearance.sidebar.width} {...props} />
         <PlacementField {...props} />
+        <div className="settings-framed-column sidebar-presentation-fields">
+          <ModeField {...props} />
+          <AutoCollapseField {...props} />
+        </div>
       </div>
-      <div className="settings-framed-column settings-framed-column--two-rows">
-        <ModeField {...props} />
-        <AutoCollapseField {...props} />
+      <div className="sidebar-settings-column">
+        <OrderField {...props} />
+        <FavoritesField {...props} />
       </div>
-    </div>
-    <div className="settings-paired-fields sidebar-list-fields">
-      <OrderField {...props} />
-      <FavoritesField {...props} />
     </div>
   </SettingsSection>);
 }
