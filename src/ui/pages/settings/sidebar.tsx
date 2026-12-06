@@ -5,7 +5,7 @@
 
 import { useRef, useState } from "react";
 import { PAGES, isPage } from "../../../config/ui/navigation-pages";
-import { swapPageOrder } from "../../../config/settings/sidebar";
+import { FAVORITE_DESTINATIONS, isFavoriteId, swapPageOrder } from "../../../config/settings/sidebar";
 import type { SidebarField, SidebarValues } from "../../../config/settings/sidebar";
 import { SIDEBAR_LOCATION, SIDEBAR_LABELS, SIDEBAR_WIDTH, isSidebarWidth, SIDEBAR_PLACEMENTS, isSidebarPlacement, SIDEBAR_MODES, isSidebarMode } from "../../../config/settings/sidebar";
 import { sidebarTarget } from "../../../config/ui/sidebar";
@@ -157,6 +157,40 @@ function HiddenField(props: Props) {
   </div>);
 }
 
+function FavoritesField(props: Props) {
+  const { appearance, text, busy } = props;
+  const favorites = appearance.sidebar.favorites;
+  const [candidate, setCandidate] = useState("");
+  const available = FAVORITE_DESTINATIONS.filter(({ id }) => !favorites.includes(id));
+  const valid = isFavoriteId(candidate) && available.some(({ id }) => id === candidate);
+
+  return (<div className="field">
+    <FieldLabel field="favorites" text={text} />
+    <select id={sidebarTarget("favorites")} value={valid ? candidate : ""} disabled={busy || available.length === 0} onChange={(event) => setCandidate(event.currentTarget.value)}>
+      <option value="">{text({ id: "ui.sidebar.favorites.select" })}</option>
+      {available.map(({ id, label }) => <option key={id} value={id}>{text({ id: label })}</option>)}
+    </select>
+    <button className="quiet-button" type="button" disabled={busy || !valid} onClick={() => {
+      if (!isFavoriteId(candidate) || favorites.includes(candidate)) return;
+
+      changeSidebar(props, "favorites", [...favorites, candidate]);
+      setCandidate("");
+    }}>{text({ id: "ui.sidebar.favorites.add" })}</button>
+    {favorites.map((id) => {
+      const destination = FAVORITE_DESTINATIONS.find((item) => item.id === id)!;
+      const label = text({ id: destination.label });
+      const remove = text({
+        id: "ui.sidebar.favorites.removeItem",
+        params: { value: label }
+      });
+      return (<div key={id} className="settings-control-with-undo">
+        <span>{label}</span>
+        <SidebarAction className="settings-undo" type="button" label={remove} disabled={busy} onClick={() => changeSidebar(props, "favorites", favorites.filter((item) => item !== id))}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></SidebarAction>
+      </div>);
+    })}
+  </div>);
+}
+
 export function SidebarSettings(props: Props) {
   return (<SettingsSection {...SIDEBAR_LOCATION} text={props.text}>
     <div className="settings-paired-fields">
@@ -166,6 +200,7 @@ export function SidebarSettings(props: Props) {
       <AutoCollapseField {...props} />
       <OrderField {...props} />
       <HiddenField {...props} />
+      <FavoritesField {...props} />
     </div>
   </SettingsSection>);
 }

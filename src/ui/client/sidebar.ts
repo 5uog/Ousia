@@ -11,7 +11,7 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   root.style.setProperty(SIDEBAR_PROJECTION.width, `${values.width}px`);
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
-  if (!sidebar || !shell) return { width: false, placement: false, mode: false, autoCollapse: false, order: false, hidden: false };
+  if (!sidebar || !shell) return { width: false, placement: false, mode: false, autoCollapse: false, order: false, hidden: false, favorites: false };
 
   const narrow = getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.narrow).trim() === "true";
   const effective = values.autoCollapse && narrow ? "icons" : values.mode;
@@ -35,5 +35,8 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const order = sameSidebarItems(visible, visiblePages(values));
   const hidden = values.order.every((page) => visible.includes(page) !== values.hidden.includes(page));
 
-  return { width, placement, mode, autoCollapse, order, hidden };
+  const pinned = Array.from(sidebar.querySelectorAll<HTMLElement>("[data-sidebar-favorite]"), (element) => element.dataset.sidebarFavorite ?? "");
+  const favorites = sameSidebarItems(pinned, values.favorites);
+
+  return { width, placement, mode, autoCollapse, order, hidden, favorites };
 }

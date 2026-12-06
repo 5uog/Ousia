@@ -4,7 +4,7 @@
  */
 
 import { PAGES } from "../ui/navigation-pages";
-import { SIDEBAR_FIELDS, SIDEBAR_LABELS, sameSidebarField } from "./sidebar";
+import { FAVORITE_DESTINATIONS, SIDEBAR_FIELDS, SIDEBAR_LABELS, sameSidebarField } from "./sidebar";
 import type { SidebarField, SidebarObservation, SidebarValues } from "./sidebar";
 import type { InterfaceLabelReference, InterfaceValueReference, LogId, Message, SidebarItemReference } from "../shared/messages/types";
 
@@ -28,6 +28,7 @@ function listValue(labels: readonly SidebarItemReference["id"][]): InterfaceValu
 
 export function sidebarValue(field: SidebarField, values: SidebarValues): InterfaceValueReference {
   switch (field) {
+    case "favorites": return listValue(values.favorites.map((id) => FAVORITE_DESTINATIONS.find((destination) => destination.id === id)!.label));
     case "hidden": return listValue(PAGES.filter(({ id }) => values.hidden.includes(id)).map(({ label }) => label));
     case "order": return listValue(values.order.map((page) => PAGES.find(({ id }) => id === page)!.label));
     case "autoCollapse": return { id: values.autoCollapse ? "ui.enabled" : "ui.disabled" };

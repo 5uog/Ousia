@@ -5,7 +5,7 @@
 
 import type { ParameterlessMessageId } from "../shared/messages/types";
 import { exactRecord } from "../shared/validation";
-import { isSettingsCategory } from "./settings-categories";
+import { SETTINGS_CATEGORIES, isSettingsCategory } from "./settings-categories";
 import type { SettingsCategory } from "./settings-categories";
 import { sidebarTarget } from "./sidebar";
 import { SIDEBAR_FIELDS, SIDEBAR_LABELS, SIDEBAR_LOCATION } from "../settings/sidebar";
@@ -22,6 +22,11 @@ export type { Page } from "./navigation-pages";
 export const NAVIGATION_SELECTION = Object.freeze({ offset: "--selection-offset", height: "--selection-height", attribute: "data-selection-indicator", selector: ".nav-link.active" });
 
 export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", themeSchedule: "interfaceThemeSchedule", themePresets: "themePresets", themeBackground: "themeBackground", themeBackgroundMode: "themeBackgroundMode", themeBackgroundFrame: "themeBackgroundFrame", themeBackgroundPlay: "themeBackgroundPlay", highContrast: "themeHighContrast", themePresetName: "themePresetName", themeImport: "themeImport", themeExport: "themeExport", customTheme: "interfaceCustomTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", showSplashLabel: "applicationShowSplashLabel", playSplashGif: "applicationPlaySplashGif", playSplashGifLabel: "applicationPlaySplashGifLabel", splashMinimumSeconds: "applicationSplashMinimumSeconds", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", settings: "settingsPage", logs: "logSearch", storage: "fileStorageLocation", jobs: "projectionInitial", projectionContribution: "projectionContribution", projectionRate: "projectionRate", projectionMonths: "projectionMonths", projectionCurrency: "projectionCurrency", projectionScale: "projectionScale", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
+
+export function settingsCategoryTarget(category: SettingsCategory): string {
+  return `settings-category-${category}`;
+}
+
 export const SEARCH_TARGETS = [
   { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
   { page: "settings", category: "general", label: "ui.language", target: UI_TARGETS.language },
@@ -43,6 +48,7 @@ export const SEARCH_TARGETS = [
   { page: "settings", category: "theme", label: "ui.theme.background.mode", target: UI_TARGETS.themeBackgroundMode },
   { page: "settings", category: "theme", label: "ui.theme.contrast", target: UI_TARGETS.highContrast },
   { page: "settings", label: "ui.settings", target: UI_TARGETS.settings },
+  ...SETTINGS_CATEGORIES.map(({ id, label }) => ({ page: "settings" as const, category: id, label, target: settingsCategoryTarget(id) })),
   ...SIDEBAR_FIELDS.map((key) => ({ page: "settings" as const, category: SIDEBAR_LOCATION.category, label: SIDEBAR_LABELS[key], target: sidebarTarget(key) })),
   ...INTERFACE_FIELDS.map((key) => ({ page: "settings" as const, category: INTERFACE_LOCATION.category, label: INTERFACE_LABELS[key], target: key })),
   ...THEME_VISUAL_KEYS.map((key) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.visual.${key}` as const, target: key })),

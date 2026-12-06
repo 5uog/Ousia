@@ -53,7 +53,7 @@ export type InterfaceLabelReference = {
   id: Extract<MessageId, `ui.interface.${string}` | `ui.sidebar.${string}`> & ParameterlessMessageId
 };
 export type SidebarItemReference = {
-  id: Extract<ParameterlessMessageId, "ui.jobs" | "ui.logs" | "ui.settings" | "ui.sidebar.none">
+  id: Extract<ParameterlessMessageId, "ui.jobs" | "ui.logs" | "ui.settings" | "ui.sidebar.none" | `ui.settings.category.${string}` | "ui.appearance" | "ui.theme" | "ui.icon" | "ui.debug">
 };
 
 export type InterfaceValueReference = SidebarItemReference | {
@@ -93,6 +93,9 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "ui.sidebar.favorites.removeItem": {
+    value: string
+  };
   "ui.sidebar.logs.unread": {
     count: number
   };

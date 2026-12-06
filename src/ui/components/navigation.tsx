@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { ButtonHTMLAttributes } from "react";
 import { ContextualHelp } from "./contextual-help";
 import type { RegisteredGif } from "../client/icons/preview";
-import { visiblePages } from "../../config/settings/sidebar";
+import { FAVORITE_DESTINATIONS, visiblePages } from "../../config/settings/sidebar";
 import type { SidebarValues } from "../../config/settings/sidebar";
 import { PAGES, LOG_PAGE, NAVIGATION_SELECTION } from "../../config/ui/navigation";
 import type { NavigationIntent, Page } from "../../config/ui/navigation";
@@ -115,6 +115,26 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
               </div>);
             })}
           </section>
+          {preferences.favorites.length > 0 && (<section className="nav-items" aria-label={text({ id: "ui.sidebar.favorites" })}>
+            <h3 className="nav-subtitle">{text({ id: "ui.sidebar.favorites" })}</h3>
+            {preferences.favorites.map((id) => {
+              const destination = FAVORITE_DESTINATIONS.find((item) => item.id === id)!;
+              const active = typeof destination.intent === "string" ? page === destination.intent : page === "settings" && category === destination.intent.category;
+              const showBadge = id === LOG_PAGE && preferences.hidden.includes(LOG_PAGE);
+              const label = showBadge && unread > 0 ? text({
+                id: "ui.sidebar.logs.unread",
+                params: { count: unread }
+              }) : text({ id: destination.label });
+              return (<NavigationButton key={id} className={`nav-link${active ? " active" : ""}`} type="button" data-sidebar-favorite={id} data-tab={id === LOG_PAGE ? LOG_PAGE : undefined} label={label} aria-current={active ? "page" : undefined} onClick={() => navigate(destination.intent)}>
+                <img className="nav-icon" src={iconUrl(destination.icon)} alt="" aria-hidden="true" />
+                <span className="nav-name">{label}</span>
+                {showBadge && (<span className="nav-log-badge" hidden={unread === 0} aria-label={text({
+                  id: "ui.badge",
+                  params: { count: unread }
+                })}>{unread > BADGE_LIMIT ? `${BADGE_LIMIT}+` : unread}</span>)}
+              </NavigationButton>);
+            })}
+          </section>)}
         </div>
       </div>
       <div className="sidebar-footer">

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SETTINGS_CATEGORIES } from "../ui/settings-categories";
+import type { SettingsCategory } from "../ui/settings-categories";
 import { PAGES, isPage } from "../ui/navigation-pages";
 import type { Page } from "../ui/navigation-pages";
 import { exactRecord, isRecord } from "../shared/validation";
@@ -54,7 +56,25 @@ export function visiblePages(values: SidebarValues): readonly Page[] {
   return values.order.filter((page) => !values.hidden.includes(page));
 }
 
+export type FavoriteId = Page | `settings:${SettingsCategory}`;
+export const FAVORITE_DESTINATIONS = [...PAGES.map(({ id, label, icon }) => ({ id, label, icon, intent: id })), ...SETTINGS_CATEGORIES.map(({ id, label }) => ({
+    id: `settings:${id}` as const,
+    label,
+    icon: "settings" as const,
+    intent: { page: "settings" as const, category: id }
+  }))];
+export const EMPTY_FAVORITES: readonly FavoriteId[] = Object.freeze([]);
+
+export function isFavoriteId(value: unknown): value is FavoriteId {
+  return FAVORITE_DESTINATIONS.some(({ id }) => id === value);
+}
+
+export function isFavorites(value: unknown): value is readonly FavoriteId[] {
+  return Array.isArray(value) && value.every(isFavoriteId) && new Set(value).size === value.length;
+}
+
 export interface SidebarValues {
+  favorites: readonly FavoriteId[];
   hidden: readonly Page[];
   order: readonly Page[];
   autoCollapse: boolean;
@@ -63,17 +83,17 @@ export interface SidebarValues {
   placement: SidebarPlacement;
 }
 
-export const SIDEBAR_FIELDS = ["width", "placement", "mode", "autoCollapse", "order", "hidden"] as const satisfies readonly (keyof SidebarValues)[];
+export const SIDEBAR_FIELDS = ["width", "placement", "mode", "autoCollapse", "order", "hidden", "favorites"] as const satisfies readonly (keyof SidebarValues)[];
 export type SidebarField = (typeof SIDEBAR_FIELDS)[number];
-export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial, hidden: EMPTY_HIDDEN_PAGES, order: DEFAULT_PAGE_ORDER, autoCollapse: false, mode: "labels", placement: "left" });
-export const SIDEBAR_LABELS = { width: "ui.sidebar.width", placement: "ui.sidebar.placement", mode: "ui.sidebar.mode", autoCollapse: "ui.sidebar.autoCollapse", order: "ui.sidebar.order", hidden: "ui.sidebar.hidden" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
+export const DEFAULT_SIDEBAR: Readonly<SidebarValues> = Object.freeze({ width: SIDEBAR_WIDTH.initial, favorites: EMPTY_FAVORITES, hidden: EMPTY_HIDDEN_PAGES, order: DEFAULT_PAGE_ORDER, autoCollapse: false, mode: "labels", placement: "left" });
+export const SIDEBAR_LABELS = { width: "ui.sidebar.width", placement: "ui.sidebar.placement", mode: "ui.sidebar.mode", autoCollapse: "ui.sidebar.autoCollapse", order: "ui.sidebar.order", hidden: "ui.sidebar.hidden", favorites: "ui.sidebar.favorites" } as const satisfies Record<SidebarField, ParameterlessMessageId>;
 
 export function isSidebarWidth(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= SIDEBAR_WIDTH.minimum;
 }
 
 export function isSidebarValues(value: unknown): value is SidebarValues {
-  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isHiddenPages(value.hidden) && isPageOrder(value.order) && typeof value.autoCollapse === "boolean" && isSidebarMode(value.mode) && isSidebarPlacement(value.placement);
+  return exactRecord(value, SIDEBAR_FIELDS) && isSidebarWidth(value.width) && isFavorites(value.favorites) && isHiddenPages(value.hidden) && isPageOrder(value.order) && typeof value.autoCollapse === "boolean" && isSidebarMode(value.mode) && isSidebarPlacement(value.placement);
 }
 
 export function restoreSidebar(value: unknown): SidebarValues | null {
@@ -81,6 +101,8 @@ export function restoreSidebar(value: unknown): SidebarValues | null {
 
   const restored = { ...DEFAULT_SIDEBAR, ...value, ...(Array.isArray(value.order) ? { order: restorePageOrder(value.order) } : {}), ...(Array.isArray(value.hidden) ? {
     hidden: [...new Set(value.hidden.filter(isPage))]
+  } : {}), ...(Array.isArray(value.favorites) ? {
+    favorites: [...new Set(value.favorites.filter(isFavoriteId))]
   } : {}) };
   return isSidebarValues(restored) ? restored : null;
 }
@@ -90,6 +112,7 @@ export function sameSidebarItems(left: readonly string[], right: readonly string
 }
 
 export function sameSidebarField(left: SidebarValues, right: SidebarValues, field: SidebarField): boolean {
+  if (field === "favorites") return sameSidebarItems(left.favorites, right.favorites);
   if (field === "hidden") return left.hidden.length === right.hidden.length && left.hidden.every((page) => right.hidden.includes(page));
   if (field === "order") return sameSidebarItems(left.order, right.order);
   return left[field] === right[field];

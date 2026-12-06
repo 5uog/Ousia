@@ -2729,8 +2729,8 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
   assertFixedLog(restored.logs.find(({ message }) => message.id === "log.appearance.contrast.disabled.applied").message, "log.appearance.contrast.disabled.applied");
 });
 
-const { SIDEBAR_WIDTH } = load(join(root, "src/config/settings/sidebar.js"));
-const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: true, autoCollapse: true, order: true, hidden: true };
+const { DEFAULT_SIDEBAR, SIDEBAR_WIDTH, isSidebarValues, restoreSidebar } = load(join(root, "src/config/settings/sidebar.js"));
+const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: true, autoCollapse: true, order: true, hidden: true, favorites: true };
 
 const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface.js"));
 
@@ -3004,4 +3004,27 @@ test(messages.logText("test.settings.sidebar-hidden"), () => {
     ...DEFAULT_SIDEBAR,
     hidden: ["obsolete"]
   }), false);
+});
+
+test(messages.logText("test.settings.sidebar-favorites"), () => {
+  const { FAVORITE_DESTINATIONS } = load(join(root, "src/config/settings/sidebar.js"));
+  const favorites = FAVORITE_DESTINATIONS.map(({ id }) => id);
+  const application = createApplication(fixtureVersion);
+  const saved = changeSidebar(application, { favorites });
+  assert.deepEqual(saved.appearance.sidebar.favorites, favorites);
+  assertNaturalLog(observeSidebar(application, saved).logs.at(-1).message);
+  assert.deepEqual(restoreSidebar({
+    favorites: [...favorites, favorites[0], "obsolete"]
+  }).favorites, favorites);
+  assert.equal(isSidebarValues({
+    ...DEFAULT_SIDEBAR,
+    favorites: [favorites[0], favorites[0]]
+  }), false);
+  for (const { intent } of FAVORITE_DESTINATIONS) assert.equal(isNavigationIntent(intent), true);
+  for (const { id, label } of SETTINGS_CATEGORIES) assert.ok(SEARCH_TARGETS.some((target) => target.category === id && target.label === label));
+  assert.equal(new Set(SEARCH_TARGETS.map(({ target }) => target)).size, SEARCH_TARGETS.length);
+  const removed = changeSidebar(application, {
+    favorites: []
+  });
+  assert.deepEqual(removed.appearance.sidebar.favorites, []);
 });
