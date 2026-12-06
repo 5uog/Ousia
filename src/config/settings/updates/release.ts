@@ -16,7 +16,7 @@ export const RELEASE_WEB = `${source.webOrigin}/${source.owner}/${source.repo}/r
 export const RELEASE_TAG_PREFIX = source.tagPrefix;
 const VERSION_PATTERN = new RegExp(source.versionPattern, "u");
 const DIGEST_PREFIX = `${STORAGE_DIGEST.algorithm}:`;
-export const UPDATE_CHANNELS = ["stable", "rc"] as const;
+export const UPDATE_CHANNELS = ["stable", "rc", "all"] as const;
 export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
 export type ReleaseFile = Readonly<{
   name: string;
@@ -64,8 +64,12 @@ export function compareProductVersions(left: string, right: string): number | nu
   return a.rc.length - b.rc.length;
 }
 
-export function releaseChannel(version: string): UpdateChannel {
+export function releaseChannel(version: string): Exclude<UpdateChannel, "all"> {
   return parseVersion(version)?.rc.length ? "rc" : "stable";
+}
+
+export function acceptsReleaseChannel(channel: UpdateChannel, version: string): boolean {
+  return channel === "all" || channel === releaseChannel(version);
 }
 
 export function isReleaseVersion(value: unknown): value is string {
@@ -112,7 +116,7 @@ export function selectRelease(releases: readonly unknown[], current: string, cha
 
     const version = release.tag_name.slice(RELEASE_TAG_PREFIX.length);
     const parsed = parseVersion(version);
-    if (!parsed || release.prerelease !== Boolean(parsed.rc.length) || (channel === "stable" && release.prerelease) || (compareProductVersions(version, current) ?? 0) <= 0) continue;
+    if (!parsed || release.prerelease !== Boolean(parsed.rc.length) || !acceptsReleaseChannel(channel, version) || (compareProductVersions(version, current) ?? 0) <= 0) continue;
     if (selected && (compareProductVersions(version, selected.version) ?? 0) <= 0) continue;
 
     const names = artifactNames(platform, arch, version);

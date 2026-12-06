@@ -35,10 +35,14 @@ export type UpdatePreferenceChange = Readonly<{
   expectedRevision: number;
   value: UpdatePreferences
 }>;
-export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version), deferredVersion: null, automaticDownload: false, backupBeforeUpdate: true, applyTiming: "manual", automaticNotes: true });
+export const DEFAULT_UPDATE_PREFERENCES: UpdatePreferences = Object.freeze({ automaticCheck: false, interval: "daily", channel: releaseChannel(manifest.version) === "rc" ? "all" : "stable", deferredVersion: null, automaticDownload: false, backupBeforeUpdate: true, applyTiming: "manual", automaticNotes: true });
 
 type BackupUpdatePreferences = Omit<UpdatePreferences, "applyTiming">;
 type PreviousUpdatePreferences = Omit<BackupUpdatePreferences, "backupBeforeUpdate">;
+
+function migrateChannel(channel: UpdateChannel): UpdateChannel {
+  return channel === "rc" ? "all" : channel;
+}
 
 function validUpdateFields(value: Record<string, unknown>): boolean {
   return typeof value.automaticCheck === "boolean" && UPDATE_INTERVALS.some((interval) => interval === value.interval) && UPDATE_CHANNELS.some((channel) => channel === value.channel) && (value.deferredVersion === null || isReleaseVersion(value.deferredVersion)) && typeof value.automaticDownload === "boolean" && typeof value.automaticNotes === "boolean";
@@ -63,7 +67,7 @@ export function isUpdatePreferenceChange(value: unknown): value is UpdatePrefere
 export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.freeze<SettingDefinition<UpdatePreferences>>({
   key: SETTING_KEYS.updatePreferences,
   defaultValue: DEFAULT_UPDATE_PREFERENCES,
-  version: 3,
+  version: 4,
   location: { category: "updates", section: "check" },
   timing: "immediate",
   earlyStartup: false,
@@ -74,11 +78,15 @@ export const UPDATE_PREFERENCES: SettingDefinition<UpdatePreferences> = Object.f
   migrate: (version, value) => {
     if (version === 1 && isPreviousUpdatePreferences(value)) return {
       ok: true,
-      value: { ...value, backupBeforeUpdate: DEFAULT_UPDATE_PREFERENCES.backupBeforeUpdate, applyTiming: DEFAULT_UPDATE_PREFERENCES.applyTiming }
+      value: { ...value, channel: migrateChannel(value.channel), backupBeforeUpdate: DEFAULT_UPDATE_PREFERENCES.backupBeforeUpdate, applyTiming: DEFAULT_UPDATE_PREFERENCES.applyTiming }
     };
     if (version === 2 && isBackupUpdatePreferences(value)) return {
       ok: true,
-      value: { ...value, applyTiming: DEFAULT_UPDATE_PREFERENCES.applyTiming }
+      value: { ...value, channel: migrateChannel(value.channel), applyTiming: DEFAULT_UPDATE_PREFERENCES.applyTiming }
+    };
+    if (version === 3 && isUpdatePreferences(value)) return {
+      ok: true,
+      value: { ...value, channel: migrateChannel(value.channel) }
     };
     return { ok: false };
   }
@@ -95,5 +103,5 @@ export const UPDATE_SETTINGS = {
   automaticNotes: { label: "ui.updates.automaticNotes", help: "ui.updates.automaticNotes.help", section: "release" }
 } as const;
 export const UPDATE_SETTING_IDS = Object.keys(UPDATE_SETTINGS) as (keyof UpdatePreferences)[];
-export const UPDATE_CHANNEL_LABELS = { stable: "ui.updates.channel.stable", rc: "ui.updates.channel.rc" } as const;
+export const UPDATE_CHANNEL_LABELS = { stable: "ui.updates.channel.stable", rc: "ui.updates.channel.rc", all: "ui.updates.channel.all" } as const;
 export const updateTarget = (key: keyof UpdatePreferences) => `update-${key}`;

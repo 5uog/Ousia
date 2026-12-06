@@ -11,7 +11,7 @@ import { exactRecord } from "../../../config/shared/validation";
 import type { InstallableUpdate, UpdateInstaller, UpdateReservation } from "./installer";
 import { INITIAL_DOWNLOAD_STATE, INITIAL_UPDATE_SNAPSHOT } from "../../../config/settings/updates/state";
 import type { UpdateSnapshot } from "../../../config/settings/updates/state";
-import { RELEASE_SOURCE, isReleaseVersion, releaseChannel, releaseTagUrl, selectRelease } from "../../../config/settings/updates/release";
+import { RELEASE_SOURCE, isReleaseVersion, acceptsReleaseChannel, releaseTagUrl, selectRelease } from "../../../config/settings/updates/release";
 import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
 import type { ErrorId, LogId, Message } from "../../../config/shared/messages/types";
 import type { Level } from "../../../config/event-stream/logging";
@@ -310,7 +310,7 @@ export function createUpdateService(dependencies: Dependencies) {
     if (saved === undefined || saved === null) return;
     try {
       const update = dependencies.installer.restore(saved);
-      if (state.preferences.value.channel === "stable" && releaseChannel(update.version) !== "stable") throw new ApplicationFailure({ id: "error.updates.reserved" });
+      if (!acceptsReleaseChannel(state.preferences.value.channel, update.version)) throw new ApplicationFailure({ id: "error.updates.reserved" });
 
       reservation = saved as UpdateReservation;
       downloaded = update;
