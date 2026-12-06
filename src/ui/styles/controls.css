@@ -7,6 +7,7 @@
   --settings-form-gap: calc(14px * var(--ui-density-ratio));
   --settings-section-blur: blur(calc(26px * var(--glass-blur-ratio))) saturate(120%);
   --settings-title-spacing: calc(16px * var(--ui-density-ratio));
+  --settings-leading-group-inset: calc(var(--settings-group-padding) + var(--settings-group-border-width));
 
   --checkbox-size: 16px;
   --checkbox-radius: calc(5px * var(--corner-ratio));
@@ -51,6 +52,11 @@
 
 .settings-section-title {
   margin-bottom: var(--settings-title-spacing);
+}
+
+.settings-section-title:has(+ .settings-paired-fields > :is(.settings-framed-column, .settings-unframed-column)),
+.settings-section-title:has(+ :is(.settings-framed-column, .debug-build-info-group)) {
+  margin-bottom: max(0px, calc(var(--settings-title-spacing) - var(--settings-leading-group-inset)));
 }
 
 .settings-section-title--with-action {
@@ -841,6 +847,10 @@ select:disabled {
 }
 
 @container workspace (max-width: 560px) {
+  .settings-section-title:has(+ .settings-paired-fields > :not(.settings-framed-column):first-child) {
+    margin-bottom: var(--settings-title-spacing);
+  }
+
   .settings-paired-fields {
     grid-template-columns: minmax(0, 1fr);
   }
