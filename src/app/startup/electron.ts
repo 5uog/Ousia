@@ -94,6 +94,7 @@ async function bootstrap() {
   let shutdownStarted = false;
   let shutdownComplete = false;
   let shutdownFailure: unknown;
+  let restartAfterUpdate = false;
 
   app.on("before-quit", (event) => {
     if (shutdownComplete) return;
@@ -102,6 +103,13 @@ async function bootstrap() {
     if (shutdownStarted) return;
 
     shutdownStarted = true;
+    restartAfterUpdate = application?.snapshot().updates.application.phase === "applying";
+    try {
+      application?.beginUpdateShutdown(storage.settings.read(SETTING_KEYS.resetPending) !== true);
+    } catch (error) {
+      shutdownFailure = error;
+      application?.log({ id: "error.updates.apply" }, "error", diagnosticOf(error));
+    }
     void (jobs ? jobs.close() : runtime.close()).catch((error: unknown) => {
       shutdownFailure = error;
       application?.log({ id: "error.runtime.process" }, "error", diagnosticOf(error), "native");
@@ -127,19 +135,20 @@ async function bootstrap() {
         application?.log({ id: "error.storage.settings" }, "error", diagnosticOf(error));
       } finally {
         try {
-          if (applying) launch = application?.prepareUpdateRestart(shutdownFailure) ?? null;
+          if (applying) launch = application?.prepareUpdateRestart(shutdownFailure, restartAfterUpdate) ?? null;
         } finally {
           storage.close();
         }
       }
       if (applying) {
         if (launch) launch();
-        else app.relaunch();
+        else if (restartAfterUpdate) app.relaunch();
       }
     } catch (error) {
       application?.log({ id: "error.updates.apply" }, "error", diagnosticOf(error));
-      if (applying) app.relaunch();
-      else throw error;
+      if (applying) {
+        if (restartAfterUpdate) app.relaunch();
+      } else throw error;
     }
   });
 
@@ -180,10 +189,7 @@ async function bootstrap() {
         appImage: process.env[RELEASE_SOURCE.appImageEnvironment],
         root: join(userData, RELEASE_SOURCE.updateDirectory),
         publicKey: RELEASE_SOURCE.signaturePublicKey,
-        relaunch: (path) => app.relaunch({
-          execPath: path,
-          args: []
-        })
+        relaunch: (path, args = []) => app.relaunch({ execPath: path, args })
       }),
       revealDownload: (path) => shell.showItemInFolder(path),
       changed: () => application?.updatesChanged(),

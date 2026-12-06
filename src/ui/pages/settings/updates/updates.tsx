@@ -21,6 +21,8 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
   const transferring = updates.download.status === "downloading" || updates.download.status === "verifying";
   const progress = updates.download.total > 0 ? Math.min(100, Math.max(0, Math.floor(updates.download.received / updates.download.total * 100))) : 0;
   const progressLabel = text({ id: updates.download.status === "verifying" ? "ui.updates.download.verifying" : "ui.updates.download.progress" });
+  const downloadedAsset = updates.candidate?.assets.find((asset) => asset.name === updates.download.name);
+  const applicationHelp = updates.application.capability === "manual" ? downloadedAsset?.signature ? "ui.updates.manual.help" : "ui.updates.manual.noSignature" : "ui.updates.apply.help";
 
   return (<><SettingsSection category="updates" section="check" text={text}>
     <div className="settings-paired-fields">
@@ -68,7 +70,7 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
         <button className="quiet-button" type="button" disabled={busy || updates.status === "checking" || !updates.candidate} onClick={() => void desktop.revealUpdateDownload().catch(reportClientFailure)}>{text({ id: "ui.updates.download.reveal" })}</button>
       </div>}
       {updates.download.status === "ready" && updates.candidate && <div className="field">
-        <span className="contextual-help-anchor"><span>{text({ id: updates.application.capability === "manual" ? "ui.updates.manual" : "ui.updates.apply" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: updates.application.capability === "manual" ? "ui.updates.manual.help" : "ui.updates.apply.help" })} /></span>
+        <span className="contextual-help-anchor"><span>{text({ id: updates.application.phase === "reserved" ? "ui.updates.apply.reserved" : updates.application.capability === "manual" ? "ui.updates.manual" : "ui.updates.apply" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: applicationHelp })} /></span>
         {updates.application.phase === "reserved" ? <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.cancelUpdateApplication().catch(reportClientFailure)}>{text({ id: "ui.updates.apply.cancel" })}</button> : <button className="quiet-button" type="button" disabled={busy || reserved || updates.status === "checking" || !updates.download.name || updates.application.capability === "none"} onClick={() => {
           if (updates.candidate && updates.download.name) void desktop.applyUpdate({ version: updates.candidate.version, name: updates.download.name, revision: preferences.revision }).catch(reportClientFailure);
         }}>{text({ id: updates.application.capability === "manual" ? "ui.updates.manual" : preferences.value.applyTiming === "restart" ? "ui.updates.apply.reserve" : "ui.updates.apply" })}</button>}

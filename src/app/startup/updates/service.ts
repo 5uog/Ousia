@@ -56,6 +56,7 @@ export function createUpdateService(dependencies: Dependencies) {
   let downloaded: InstallableUpdate | null = null;
   let reservation: UpdateReservation | null = null;
   let automaticAttempt: string | null = null;
+  let automaticReservationAttempt: InstallableUpdate | null = null;
 
   function change(next: Partial<UpdateSnapshot>) {
     state = { ...state, ...next };
@@ -107,6 +108,7 @@ export function createUpdateService(dependencies: Dependencies) {
         dependencies.log({ id: "error.updates.check" }, "error", diagnosticOf(error));
       } finally {
         pending = null;
+        autoReserve();
         schedule();
       }
     })();
@@ -173,7 +175,10 @@ export function createUpdateService(dependencies: Dependencies) {
       attemptedAt = null;
       announcedVersion = null;
       change({ preferences, candidate: null, status: "idle", download: INITIAL_DOWNLOAD_STATE, application: INITIAL_UPDATE_APPLY });
-    } else change({ preferences });
+    } else {
+      if (reservation && value.applyTiming === "manual" && previous.applyTiming !== "manual") cancelApplication(false);
+      change({ preferences });
+    }
     if (value.automaticCheck !== previous.automaticCheck) dependencies.log({ id: value.automaticCheck ? "log.updates.automaticCheck.enabled" : "log.updates.automaticCheck.disabled" });
     if (value.deferredVersion !== previous.deferredVersion) dependencies.log({ id: value.deferredVersion === null ? "log.updates.defer.cleared" : "log.updates.defer.saved" });
     if (value.channel !== previous.channel) dependencies.log({ id: `log.updates.channel.${value.channel}` });
@@ -185,13 +190,17 @@ export function createUpdateService(dependencies: Dependencies) {
         autoDownload();
       }
     }
-    if (value.applyTiming !== previous.applyTiming) dependencies.log({ id: `log.updates.applyTiming.${value.applyTiming}` });
+    if (value.applyTiming !== previous.applyTiming) {
+      automaticReservationAttempt = null;
+      dependencies.log({ id: `log.updates.applyTiming.${value.applyTiming}` });
+    }
     if (value.backupBeforeUpdate !== previous.backupBeforeUpdate) dependencies.log({ id: value.backupBeforeUpdate ? "log.updates.backup.enabled" : "log.updates.backup.disabled" });
     if (value.automaticNotes !== previous.automaticNotes) {
       dependencies.log({ id: value.automaticNotes ? "log.updates.automaticNotes.enabled" : "log.updates.automaticNotes.disabled" });
       if (!value.automaticNotes && state.notes) acknowledgeNotes(state.notes.version);
     }
     if (value.automaticCheck && !previous.automaticCheck) attemptedAt = null;
+    autoReserve();
     schedule();
   }
 
@@ -251,6 +260,7 @@ export function createUpdateService(dependencies: Dependencies) {
       } finally {
         transfer = null;
         downloading = null;
+        autoReserve();
         schedule();
       }
     })();
@@ -260,7 +270,8 @@ export function createUpdateService(dependencies: Dependencies) {
   function autoDownload() {
     if (reservation || stopped || !state.preferences.value.automaticDownload || !state.candidate || downloading || automaticAttempt === state.candidate.version || downloaded?.version === state.candidate.version) return;
 
-    const asset = state.candidate.assets.find((entry) => entry.digest !== null);
+    const assets = state.candidate.assets.filter((entry) => entry.digest !== null);
+    const asset = assets.find((entry) => dependencies.installer.hasTrustKey && entry.signature && dependencies.installer.canInstall(entry)) ?? assets[0];
     if (asset) void download(asset.name);
   }
 
@@ -331,7 +342,12 @@ export function createUpdateService(dependencies: Dependencies) {
     }
     if (state.application.capability !== "restart") throw new ApplicationFailure({ id: "error.updates.unavailable" });
 
-    const next = dependencies.installer.reserve(downloaded);
+    reserveApplication(downloaded);
+    return state.preferences.value.applyTiming === "manual";
+  }
+
+  function reserveApplication(update: InstallableUpdate) {
+    const next = dependencies.installer.reserve(update);
     try {
       dependencies.settings.write(SETTING_KEYS.updateReservation, next);
     } catch (error) {
@@ -344,7 +360,17 @@ export function createUpdateService(dependencies: Dependencies) {
       application: { phase: "reserved", capability: "restart" }
     });
     dependencies.log({ id: "log.updates.apply.reserved" });
-    return state.preferences.value.applyTiming === "manual";
+  }
+
+  function autoReserve() {
+    if (stopped || pending || downloading || reservation || !downloaded || state.candidate?.version !== downloaded.version || state.application.capability !== "restart" || state.application.phase !== "idle" || state.preferences.value.applyTiming !== "restart" || automaticReservationAttempt === downloaded) return;
+
+    automaticReservationAttempt = downloaded;
+    try {
+      reserveApplication(downloaded);
+    } catch (error) {
+      dependencies.log({ id: "error.updates.apply" }, "error", diagnosticOf(error));
+    }
   }
 
   function cancelApplication(reschedule = true): boolean {
@@ -378,7 +404,14 @@ export function createUpdateService(dependencies: Dependencies) {
     return true;
   }
 
-  function prepareRestart(shutdownFailure?: unknown): (() => void) | null {
+  function beginShutdown(allowUpdate: boolean) {
+    if (allowUpdate && state.preferences.value.applyTiming === "restart") beginRestart();
+    stopped = true;
+    clearTimeout(timer);
+    lifetime.abort();
+  }
+
+  function prepareRestart(shutdownFailure?: unknown, restart = true): (() => void) | null {
     if (!reservation || state.application.phase !== "applying") return null;
 
     const version = reservation.version;
@@ -389,7 +422,7 @@ export function createUpdateService(dependencies: Dependencies) {
       backupBeforeApply();
       dependencies.settings.write(SETTING_KEYS.updateAttempt, { version, failure: null });
       dependencies.settings.write(SETTING_KEYS.updateReservation, null);
-      return () => dependencies.installer.launch(update);
+      return () => dependencies.installer.launch(update, restart);
     } catch (error) {
       dependencies.settings.write(SETTING_KEYS.updateAttempt, { version, failure: diagnosticOf(error) });
       dependencies.log({ id: "error.updates.apply" }, "error", diagnosticOf(error));
@@ -424,6 +457,7 @@ export function createUpdateService(dependencies: Dependencies) {
     requestApplication,
     cancelApplication,
     beginRestart,
+    beginShutdown,
     prepareRestart,
     showNotes,
     acknowledgeNotes,

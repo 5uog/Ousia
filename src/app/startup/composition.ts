@@ -213,8 +213,11 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     beginUpdateRestart() {
       return updates?.beginRestart() ?? false;
     },
-    prepareUpdateRestart(shutdownFailure?: unknown) {
-      return updates?.prepareRestart(shutdownFailure) ?? null;
+    beginUpdateShutdown(allowUpdate: boolean) {
+      updates?.beginShutdown(allowUpdate);
+    },
+    prepareUpdateRestart(shutdownFailure?: unknown, restart = true) {
+      return updates?.prepareRestart(shutdownFailure, restart) ?? null;
     },
     showReleaseNotes() {
       if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });

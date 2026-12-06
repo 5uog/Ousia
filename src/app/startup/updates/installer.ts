@@ -40,7 +40,7 @@ type Dependencies = {
   appImage: string | undefined;
   root: string;
   publicKey: string;
-  relaunch: (path: string) => void
+  relaunch: (path: string, args?: string[]) => void
 };
 
 function unavailable(): never {
@@ -124,11 +124,11 @@ export function createUpdateInstaller(dependencies: Dependencies) {
     rmSync(join(root, value.directory), { recursive: true, force: true });
   }
 
-  function launch(update: InstallableUpdate) {
+  function launch(update: InstallableUpdate, restart = true) {
     authenticate(update);
     if (!canInstall(update.asset)) unavailable();
     if (platform === DESKTOP_PLATFORMS.windows) {
-      dependencies.relaunch(update.path);
+      dependencies.relaunch(update.path, ["--updated", "/S", ...(restart ? ["--force-run"] : [])]);
       return;
     }
 
@@ -151,7 +151,7 @@ export function createUpdateInstaller(dependencies: Dependencies) {
       renameSync(staged, destination);
       replaced = true;
       flushDirectory(dirname(destination));
-      dependencies.relaunch(destination);
+      if (restart) dependencies.relaunch(destination);
     } catch (error) {
       if (replaced) renameSync(previous, destination);
       rmSync(candidate, { recursive: true, force: true });
