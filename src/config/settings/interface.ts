@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isPresentationObservation } from "./presentation";
+import type { PresentationObservation } from "./presentation";
 import { isSidebarObservation } from "./sidebar";
 import type { SidebarObservation } from "./sidebar";
 import { exactRecord, isNonnegativeInteger, isRecord } from "../shared/validation";
@@ -94,11 +96,12 @@ export function sameInterface(left: InterfaceValues, right: InterfaceValues): bo
 export type InterfaceObservation = Readonly<{
   revision: number;
   sidebar: SidebarObservation;
+  presentation: PresentationObservation;
   values: { [K in InterfaceField]: InterfaceValues[K] | null }
 }>;
 
 export function isInterfaceObservation(value: unknown): value is InterfaceObservation {
-  if (!exactRecord(value, ["revision", "values", "sidebar"]) || !isSidebarObservation(value.sidebar) || !isNonnegativeInteger(value.revision) || !exactRecord(value.values, INTERFACE_FIELDS)) return false;
+  if (!exactRecord(value, ["revision", "values", "sidebar", "presentation"]) || !isPresentationObservation(value.presentation) || !isSidebarObservation(value.sidebar) || !isNonnegativeInteger(value.revision) || !exactRecord(value.values, INTERFACE_FIELDS)) return false;
 
   return (value.values.uiScale === null || isUiScale(value.values.uiScale)) && (value.values.fontFamily === null || isFontFamily(value.values.fontFamily)) && (value.values.fontSize === null || isBaseFontSize(value.values.fontSize)) && (value.values.numericFont === null || isNumericFont(value.values.numericFont)) && (value.values.density === null || isUiDensity(value.values.density));
 }

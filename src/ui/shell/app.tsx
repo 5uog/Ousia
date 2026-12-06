@@ -19,6 +19,8 @@ import { projectBackground, sendThemeBackground, useThemeBackground } from "../c
 import { useLocalFonts } from "../client/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../config/settings/interface";
 import { observeSidebar, projectSidebar } from "../client/sidebar";
+import { observePresentation } from "../client/presentation";
+import { StatusBar } from "../components/status-bar";
 import { projectInterface } from "../client/interface";
 import { projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../client/theme";
 import type { CustomTheme } from "../../config/settings/custom-theme";
@@ -130,7 +132,7 @@ export function App() {
         const sidebar = projectSidebar(root, appearance.sidebar);
         if (!sidebar || (customFonts && localFonts.families === null)) return;
 
-        const report = { revision, values, sidebar };
+        const report = { revision, values, sidebar, presentation: observePresentation(root) };
         const signature = JSON.stringify(report);
         if (lastInterfaceReport.current === signature) return;
 
@@ -145,7 +147,7 @@ export function App() {
     }
 
     return observeSidebar(root, observe);
-  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar]);
+  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar, appearance.presentation]);
 
   useLayoutEffect(() => {
     document.body.dataset.activeTab = page;
@@ -417,6 +419,7 @@ export function App() {
       <main className="workspace">
         {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => setConfirmation(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
+      {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
       {appearance.sidebar.placement === "right" && sidebar}
     </div>
     {debugGrid && (<LayoutGridOverlay applied={() => {

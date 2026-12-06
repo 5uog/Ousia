@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { PRESENTATION_FIELDS } from "../../config/settings/presentation";
+import { presentationApplicationMessages, presentationLabel, presentationMessages, presentationValue } from "../../config/settings/presentation-log";
 import { SIDEBAR_FIELDS, sameSidebarField } from "../../config/settings/sidebar";
 import { sidebarApplicationMessages, sidebarLabel, sidebarMessages, sidebarValue } from "../../config/settings/sidebar-log";
 import { INTERFACE_FIELDS, isInterfaceObservation } from "../../config/settings/interface";
@@ -59,6 +61,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   let projectedInterface: InterfaceObservation | null = null;
   let requestedSidebar: Appearance["sidebar"] | null = null;
   let appliedSidebar = { ...DEFAULT_APPEARANCE.sidebar };
+  let requestedPresentation: Appearance["presentation"] | null = null;
   let requestedInterface: typeof appearance.typography | null = null;
   let projectedAppearance: AppearanceProjection | null = null;
   let projectedMode: Appearance["theme"] | null = null;
@@ -147,7 +150,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     if (appearance.showTaskbar && !value.showTaskbar && desktopSettings && (!desktopSettings.get("tray") || desktopSettings.snapshot().tray.application.effective !== true)) throw new ApplicationFailure({ id: "error.desktop.recovery" });
 
     const gif = value.backgroundImage !== null && value.backgroundImage !== appearance.backgroundImage ? readBackgroundGif?.(value.backgroundImage) ?? null : null;
-    const changes = [...appearanceMessages(appearance, value, process.platform, gif), ...interfaceMessages(appearance.typography, value.typography), ...sidebarMessages(appearance.sidebar, value.sidebar)];
+    const changes = [...appearanceMessages(appearance, value, process.platform, gif), ...interfaceMessages(appearance.typography, value.typography), ...sidebarMessages(appearance.sidebar, value.sidebar), ...presentationMessages(appearance.presentation, value.presentation)];
 
     persistAppearance?.(value);
     appearance = { ...value };
@@ -258,7 +261,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     confirmInterface(observed: InterfaceObservation) {
       if (!isInterfaceObservation(observed)) throw new ApplicationFailure({ id: "error.invalid.request" });
       if (observed.revision !== appearanceRevision) return snapshot();
-      if (projectedInterface?.revision === observed.revision && INTERFACE_FIELDS.every((key) => projectedInterface?.values[key] === observed.values[key]) && SIDEBAR_FIELDS.every((field) => projectedInterface?.sidebar[field] === observed.sidebar[field])) return snapshot();
+      if (projectedInterface?.revision === observed.revision && INTERFACE_FIELDS.every((key) => projectedInterface?.values[key] === observed.values[key]) && PRESENTATION_FIELDS.every((key) => projectedInterface?.presentation[key] === observed.presentation[key]) && SIDEBAR_FIELDS.every((field) => projectedInterface?.sidebar[field] === observed.sidebar[field])) return snapshot();
 
       const expected = appearance.typography;
       for (const key of INTERFACE_FIELDS) {
@@ -277,6 +280,24 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       }
 
       for (const message of interfaceApplicationMessages(expected, observed, projectedInterface)) append(message);
+      const presentation = appearance.presentation;
+      for (const key of PRESENTATION_FIELDS) {
+        if (observed.presentation[key] === presentation[key]) continue;
+        if (requestedPresentation?.[key] === presentation[key] && projectedInterface?.presentation[key] === observed.presentation[key]) continue;
+
+        const value = observed.presentation[key];
+        const detail = translate(appearance.language, {
+          id: "diagnostic.appearance.projection",
+          params: { expected: translate(appearance.language, presentationValue(key, presentation[key])), observed: value === null ? translate(appearance.language, { id: "diagnostic.interface.unavailable" }) : translate(appearance.language, presentationValue(key, value)) }
+        });
+        append({
+          id: "log.interface.failed",
+          params: { setting: presentationLabel(key) }
+        }, "warning", detail, "renderer");
+      }
+      for (const message of presentationApplicationMessages(presentation, observed.presentation, projectedInterface?.presentation ?? null)) append(message);
+      requestedPresentation = presentation;
+
       const sidebar = appearance.sidebar;
       for (const field of SIDEBAR_FIELDS) {
         if (observed.sidebar[field] !== false || (requestedSidebar && sameSidebarField(requestedSidebar, sidebar, field) && projectedInterface?.sidebar[field] === false)) continue;

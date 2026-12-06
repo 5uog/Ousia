@@ -99,6 +99,9 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "ui.status.jobs": {
+    count: number
+  };
   "ui.desktop.startupPage.category": {
     category: SidebarItemReference
   };

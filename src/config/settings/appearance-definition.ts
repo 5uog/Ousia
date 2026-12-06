@@ -22,6 +22,10 @@ export const APPEARANCE_STORAGE: SettingCodec<Appearance> = Object.freeze({
 });
 
 export const APPEARANCE_SETTINGS = {
+  presentation: {
+    location: { category: "interface", section: "auxiliary" },
+    timing: "immediate"
+  },
   sidebar: { location: SIDEBAR_LOCATION, timing: "immediate" },
   typography: { location: INTERFACE_LOCATION, timing: "immediate" },
   language: {

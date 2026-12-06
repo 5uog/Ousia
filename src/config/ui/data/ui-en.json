@@ -405,5 +405,9 @@
   "ui.desktop.startupPage.help": "Choose the page or settings category displayed at startup.",
   "ui.desktop.startupPage.category": "Settings / {category}",
   "ui.desktop.restorePage": "Restore the last screen",
-  "ui.desktop.restorePage.help": "Restore the page and settings category saved at normal shutdown. If no valid state exists, use the configured initial screen."
+  "ui.desktop.restorePage.help": "Restore the page and settings category saved at normal shutdown. If no valid state exists, use the configured initial screen.",
+  "ui.interface.statusBar": "Status bar",
+  "ui.interface.statusBar.help": "Show current calculation activity in the workspace status bar.",
+  "ui.status.jobs": "Active calculations: {count}",
+  "ui.status.unavailable": "Calculation status unavailable"
 }

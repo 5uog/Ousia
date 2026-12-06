@@ -432,7 +432,7 @@ h3 {
 .app-shell {
   display: grid;
   grid-template-columns: var(--sidebar-effective-width) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100vh;
   min-height: 0;
   padding-top: var(--titlebar-inset);
@@ -936,7 +936,7 @@ input[inputmode="decimal"],
   border-left: var(--chrome-divider-width) solid transparent;
 }
 
-.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace) {
+.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace, .workspace-status) {
   grid-column: 1;
 }
 
@@ -1132,4 +1132,19 @@ input[inputmode="decimal"],
   :root {
     --sidebar-transition: 0s;
   }
+}
+
+.workspace-status {
+  grid-column: 2;
+  grid-row: 3;
+  min-width: 0;
+  min-height: var(--control-height);
+  display: flex;
+  align-items: center;
+  padding: var(--log-entry-padding);
+  border-top: var(--chrome-divider-width) solid var(--custom-border, var(--chrome-divider));
+  background: var(--mono-chrome-glass);
+  color: var(--theme-text-secondary);
+  font-size: var(--field-label-font-size);
+  overflow-wrap: anywhere;
 }

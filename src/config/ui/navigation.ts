@@ -13,6 +13,7 @@ import { INTERFACE_FIELDS, INTERFACE_LABELS, INTERFACE_LOCATION } from "../setti
 import { THEME_VISUAL_KEYS } from "../settings/theme-visuals";
 import { THEME_COLOR_ROLES, themeColorTarget } from "../settings/theme-colors";
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } from "../settings/desktop";
+import { PRESENTATION_FIELDS, PRESENTATION_LABELS, PRESENTATION_LOCATIONS, presentationTarget } from "../settings/presentation";
 import { isPage } from "./navigation-pages";
 import type { Page } from "./navigation-pages";
 
@@ -50,6 +51,7 @@ export const SEARCH_TARGETS = [
   { page: "settings", label: "ui.settings", target: UI_TARGETS.settings },
   ...SETTINGS_CATEGORIES.map(({ id, label }) => ({ page: "settings" as const, category: id, label, target: settingsCategoryTarget(id) })),
   ...SIDEBAR_FIELDS.map((key) => ({ page: "settings" as const, category: SIDEBAR_LOCATION.category, label: SIDEBAR_LABELS[key], target: sidebarTarget(key) })),
+  ...PRESENTATION_FIELDS.map((key) => ({ page: "settings" as const, category: PRESENTATION_LOCATIONS[key].category, label: PRESENTATION_LABELS[key], target: presentationTarget(key) })),
   ...INTERFACE_FIELDS.map((key) => ({ page: "settings" as const, category: INTERFACE_LOCATION.category, label: INTERFACE_LABELS[key], target: key })),
   ...THEME_VISUAL_KEYS.map((key) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.visual.${key}` as const, target: key })),
   ...THEME_COLOR_ROLES.map((role) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.color.${role}` as const, target: themeColorTarget(role) })),
