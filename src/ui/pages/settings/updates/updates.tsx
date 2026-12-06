@@ -18,6 +18,9 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
   const reserved = updates.application.phase !== "idle";
   const control = { value: preferences.value, change, text, busy: busy || updates.application.phase === "applying" };
 
+  const candidateVersion = updates.candidate?.version ?? null;
+  const deferredVersion = preferences.value.deferredVersion;
+
   const transferring = updates.download.status === "downloading" || updates.download.status === "verifying";
   const progress = updates.download.total > 0 ? Math.min(100, Math.max(0, Math.floor(updates.download.received / updates.download.total * 100))) : 0;
   const progressLabel = text({ id: updates.download.status === "verifying" ? "ui.updates.download.verifying" : "ui.updates.download.progress" });
@@ -35,12 +38,15 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
       <UpdateSelect {...control} setting="channel" choices={UPDATE_CHANNELS} labels={UPDATE_CHANNEL_LABELS} />
       <div className="field" id={updateTarget("deferredVersion")} tabIndex={-1}>
         <UpdateSettingLabel setting="deferredVersion" text={text} />
-        {preferences.value.deferredVersion !== null ? <button className="quiet-button" type="button" disabled={busy} onClick={() => change({ ...preferences.value, deferredVersion: null })}>{text({
+        {candidateVersion !== null && candidateVersion !== deferredVersion && <button className="quiet-button" type="button" disabled={control.busy} onClick={() => change({ ...preferences.value, deferredVersion: candidateVersion })}>{text({
+          id: "ui.updates.defer.action",
+          params: { version: candidateVersion }
+        })}</button>}
+        {deferredVersion !== null && <button className="quiet-button" type="button" disabled={control.busy} onClick={() => change({ ...preferences.value, deferredVersion: null })}>{text({
           id: "ui.updates.defer.clear",
-          params: { version: preferences.value.deferredVersion }
-        })}</button> : <button className="quiet-button" type="button" disabled={busy || !updates.candidate} onClick={() => {
-          if (updates.candidate) change({ ...preferences.value, deferredVersion: updates.candidate.version });
-        }}>{text({ id: "ui.updates.defer.action" })}</button>}
+          params: { version: deferredVersion }
+        })}</button>}
+        {candidateVersion === null && deferredVersion === null && <button className="quiet-button" type="button" disabled>{text({ id: "ui.updates.defer.unavailable" })}</button>}
       </div>
       {updates.candidate && <div className="field">
         <span>{updates.candidate.version}</span>

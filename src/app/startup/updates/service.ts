@@ -180,7 +180,10 @@ export function createUpdateService(dependencies: Dependencies) {
       change({ preferences });
     }
     if (value.automaticCheck !== previous.automaticCheck) dependencies.log({ id: value.automaticCheck ? "log.updates.automaticCheck.enabled" : "log.updates.automaticCheck.disabled" });
-    if (value.deferredVersion !== previous.deferredVersion) dependencies.log({ id: value.deferredVersion === null ? "log.updates.defer.cleared" : "log.updates.defer.saved" });
+    if (value.deferredVersion !== previous.deferredVersion) {
+      if (announcedVersion === previous.deferredVersion) announcedVersion = null;
+      dependencies.log({ id: value.deferredVersion === null ? "log.updates.defer.cleared" : "log.updates.defer.saved" });
+    }
     if (value.channel !== previous.channel) dependencies.log({ id: `log.updates.channel.${value.channel}` });
     if (value.interval !== previous.interval) dependencies.log({ id: `log.updates.interval.${value.interval}` });
     if (value.automaticDownload !== previous.automaticDownload) {
