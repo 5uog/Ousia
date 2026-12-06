@@ -3948,9 +3948,9 @@ test(messages.logText("test.settings.update-application"), async () => {
     root: join(directory, "staged"),
     publicKey: fixture.publicKey,
     relaunch: (path) => {
-    assert.equal(readFileSync(path, "utf8"), "abc");
-    calls.push("launch");
-  }
+      assert.equal(readFileSync(path, "utf8"), "abc");
+      calls.push("launch");
+    }
   });
   const dependencies = {
     current: "0.1.1-rc.4.13",
@@ -3961,18 +3961,18 @@ test(messages.logText("test.settings.update-application"), async () => {
     installer,
     notes: createReleaseNotes(storage.settings, "0.1.1-rc.4.13", () => "# [v0.1.1-rc.4.13] Fixture"),
     request: async (url) => {
-    if (String(url).startsWith(RELEASE_API)) return Response.json([fixture.release]);
-    if (String(url) === fixture.signature.url) return new Response(fixture.proof);
-    if (String(url) === fixture.asset.url) return new Response("abc");
-    throw new ApplicationFailure({ id: "error.updates.unavailable" });
-  },
+      if (String(url).startsWith(RELEASE_API)) return Response.json([fixture.release]);
+      if (String(url) === fixture.signature.url) return new Response(fixture.proof);
+      if (String(url) === fixture.asset.url) return new Response("abc");
+      throw new ApplicationFailure({ id: "error.updates.unavailable" });
+    },
     openRelease: async () => undefined,
     downloadRoot: () => join(directory, "downloads"),
     backup: () => {
-    calls.push("backup");
-    if (failBackup) throw new ApplicationFailure({ id: "error.storage.backup" });
-    return storage.backup();
-  },
+      calls.push("backup");
+      if (failBackup) throw new ApplicationFailure({ id: "error.storage.backup" });
+      return storage.backup();
+    },
     revealDownload: () => calls.push("reveal"),
     changed: () => undefined,
     log: (message) => logs.push(message.id)
@@ -4049,9 +4049,9 @@ test(messages.logText("test.settings.update-appimage"), () => {
       root: join(directory, "staged"),
       publicKey: fixture.publicKey,
       relaunch: (file) => {
-      assert.equal(file, appImage);
-      if (failLaunch) throw new ApplicationFailure({ id: "error.updates.apply" });
-    }
+        assert.equal(file, appImage);
+        if (failLaunch) throw new ApplicationFailure({ id: "error.updates.apply" });
+      }
     });
     const reserved = installer.reserve({ version: fixture.version, asset: fixture.asset, path, signature: fixture.proof });
     const update = installer.restore(reserved);
