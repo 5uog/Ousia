@@ -8,6 +8,7 @@ import type { ReactElement, Ref, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { PresentationContext } from "../client/presentation-context";
 import { HELP_LAYOUT } from "../../config/ui/help";
+import { TOOLTIP_DELAY } from "../../config/settings/presentation";
 
 type HelpProps = {
   label: string;
@@ -19,8 +20,8 @@ type HelpProps = {
 export function TooltipTarget({ description, children }: {
   description: string | null | undefined;
   children: ReactElement<{
-  ref?: Ref<HTMLElement>
-}>
+    ref?: Ref<HTMLElement>
+  }>
 }) {
   const anchor = useRef<HTMLElement>(null);
   return (<>{cloneElement(children, { ref: anchor })}{description && <ContextualHelp anchor={anchor} label={description} description={description} />}</>);
@@ -60,7 +61,8 @@ function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps &
 
   function show() {
     window.clearTimeout(timer.current);
-    if (delay === 0) showImmediately();
+    window.dispatchEvent(new CustomEvent(HELP_LAYOUT.event, { detail: id }));
+    if (delay === TOOLTIP_DELAY.minimum) showImmediately();
     else timer.current = window.setTimeout(showImmediately, delay);
   }
 
