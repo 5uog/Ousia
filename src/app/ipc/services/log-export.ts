@@ -6,8 +6,8 @@
 import { dialog } from "electron";
 import type { BrowserWindow } from "electron";
 import { writeFile } from "node:fs/promises";
-import type { Application } from "../startup/composition";
-import { translate } from "../../config/shared/messages/catalog";
+import type { Application } from "../../startup/composition";
+import { translate } from "../../../config/shared/messages/catalog";
 
 export async function exportLogs(window: BrowserWindow, application: Application): Promise<boolean> {
   const snapshot = application.snapshot();

@@ -383,18 +383,18 @@ test(messages.logText("test.settings.application-state"), async () => {
   }
 });
 
-const { createDesktopSettings } = load(join(root, "src/app/startup/desktop-settings.js"));
+const { createDesktopSettings } = load(join(root, "src/app/startup/settings/desktop-settings.js"));
 const { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } = load(join(root, "src/config/settings/desktop/window-geometry.js"));
 const { WINDOW, TOPMOST_CONFIRMATION, SPLASH } = load(join(root, "src/config/app/desktop/window.js"));
 const { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, opacityFraction } = load(join(root, "src/config/app/desktop/window.js"));
-const { createWindowOpacity, connectWindowOpacity } = load(join(root, "src/app/lifecycle/windows/opacity.js"));
-const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/topmost.js"));
-const { createWindowSizeLock } = load(join(root, "src/app/lifecycle/windows/size-lock.js"));
-const { createLinuxLogin } = load(join(root, "src/app/lifecycle/linux-login.js"));
+const { createWindowOpacity, connectWindowOpacity } = load(join(root, "src/app/lifecycle/windows/presentation/opacity.js"));
+const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/state/topmost.js"));
+const { createWindowSizeLock } = load(join(root, "src/app/lifecycle/windows/state/size-lock.js"));
+const { createLinuxLogin } = load(join(root, "src/app/lifecycle/login/linux-login.js"));
 const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/desktop/login.js"));
 const { PRODUCT } = load(join(root, "src/config/app/paths.js"));
 const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
-const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/startup-state.js"));
+const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/state/startup-state.js"));
 
 test(messages.logText("test.settings.desktop-storage"), async () => {
   const path = join(root, "desktop-preferences.sqlite3");
@@ -594,7 +594,7 @@ test(messages.logText("test.settings.windows-login"), () => {
       ] : [];
     }
   };
-  const { createLoginRegistration } = injected("src/app/lifecycle/login.js", {
+  const { createLoginRegistration } = injected("src/app/lifecycle/login/login.js", {
     electron: { app },
     "node:process": {
       platform: DESKTOP_PLATFORMS.windows,
@@ -674,7 +674,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     const platform = {
       canPositionWindow: () => positioning
     };
-    const { createWindowGeometry } = injected("src/app/lifecycle/windows/geometry.js", {
+    const { createWindowGeometry } = injected("src/app/lifecycle/windows/state/geometry.js", {
       electron: { screen },
       "./platform": platform
     });
@@ -727,16 +727,16 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     }
 
     const delays = [];
-    const { showSplash, positionSplash } = injected("src/app/lifecycle/windows/splash.js", {
+    const { showSplash, positionSplash } = injected("src/app/lifecycle/windows/startup/splash.js", {
       electron: { screen, ipcMain, BrowserWindow: SplashWindow },
-      "./platform": platform,
-      "./security": {
+      "../state/platform": platform,
+      "../security": {
         protectWindow: () => undefined
       },
-      "../../ipc/sender": {
+      "../../../ipc/sender": {
         trustedSender: () => true
       },
-      "./animation": {
+      "../presentation/animation": {
         delay: async (milliseconds) => {
           delays.push(milliseconds);
         },
@@ -923,7 +923,7 @@ test(messages.logText("test.settings.normal-bounds"), async () => {
       scaleFactor: 1,
       workArea: { x: 0, y: 0, width: 1920, height: 1080 }
     };
-    const { createWindowGeometry } = injected("src/app/lifecycle/windows/geometry.js", {
+    const { createWindowGeometry } = injected("src/app/lifecycle/windows/state/geometry.js", {
       electron: {
         screen: {
           getAllDisplays: () => [display],
@@ -981,7 +981,7 @@ test(messages.logText("test.settings.default-size"), async () => {
       getDisplayMatching: () => display,
       getDisplayNearestPoint: () => display
     };
-    const { createWindowGeometry } = injected("src/app/lifecycle/windows/geometry.js", {
+    const { createWindowGeometry } = injected("src/app/lifecycle/windows/state/geometry.js", {
       electron: { screen },
       "./platform": {
         canPositionWindow: () => true
@@ -1344,13 +1344,13 @@ test(messages.logText("test.settings.ipc-details"), async () => {
       ipcMain,
       dialog: {}
     },
-    "./build-info": {
+    "./services/build-info": {
       createBuildInfo: () => ({
         read: () => undefined,
         copy: () => true
       })
     },
-    "./log-export": {
+    "./services/log-export": {
       exportLogs: () => true
     }
   });
@@ -1952,7 +1952,7 @@ test(messages.logText("test.settings.title-bar"), async () => {
 });
 
 test(messages.logText("test.settings.title-bar-palette"), () => {
-  const { createWindowTitleBar } = /** @type {typeof import("../src/app/lifecycle/windows/title-bar.js")} */ (load(join(root, "src/app/lifecycle/windows/title-bar.js")));
+  const { createWindowTitleBar } = /** @type {typeof import("../src/app/lifecycle/windows/presentation/title-bar.js")} */ (load(join(root, "src/app/lifecycle/windows/presentation/title-bar.js")));
   const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
   const { TITLE_BAR_OPTIONS } = load(join(root, "src/config/app/desktop/window.js"));
   let systemDark = false;
@@ -3242,7 +3242,7 @@ test(messages.logText("test.settings.motion-scale"), () => {
 });
 
 test(messages.logText("test.settings.native-fade"), async () => {
-  const { fade } = load(join(root, "src/app/lifecycle/windows/animation.js"));
+  const { fade } = load(join(root, "src/app/lifecycle/windows/presentation/animation.js"));
   const values = [];
   const window = {
     isDestroyed: () => false,

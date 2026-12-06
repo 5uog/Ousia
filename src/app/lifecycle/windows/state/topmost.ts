@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { COMPOSITOR_SETTLE, TOPMOST_CONFIRMATION } from "../../../config/app/desktop/window";
-import { delay } from "./animation";
+import { COMPOSITOR_SETTLE, TOPMOST_CONFIRMATION } from "../../../../config/app/desktop/window";
+import { delay } from "../presentation/animation";
 
 type TopmostWindow = {
   isDestroyed(): boolean;

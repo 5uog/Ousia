@@ -49,7 +49,7 @@ import { defaultDesktopSettings } from "../../config/settings/desktop/desktop";
 import { desktopLogSubject } from "../../config/settings/desktop/desktop-label";
 import type { DesktopSettingChange } from "../../config/settings/desktop/desktop";
 import type { DisplayOption } from "../../config/settings/desktop/window-geometry";
-import type { DesktopSettings } from "./desktop-settings";
+import type { DesktopSettings } from "./settings/desktop-settings";
 import { createEventStream } from "../../event-stream/stream";
 
 export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null) {
@@ -427,4 +427,4 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
 export type Application = ReturnType<typeof createApplication>;
 
-export { createSettingApplication } from "./setting-application";
+export { createSettingApplication } from "./settings/setting-application";

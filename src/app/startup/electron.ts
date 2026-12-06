@@ -8,7 +8,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
 import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
-import { setDockVisibility } from "../lifecycle/windows/presence";
+import { setDockVisibility } from "../lifecycle/windows/presentation/presence";
 import { createJobs } from "../../jobs/entry";
 import type { Jobs } from "../../jobs/entry";
 import { createRuntime } from "../../runtime/entry";
@@ -23,13 +23,13 @@ import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/f
 import { motionScale } from "../../config/settings/interface/presentation";
 import { NAVIGATION_STATE_STORAGE } from "../../config/settings/desktop/navigation-state";
 import { SETTING_KEYS } from "../../config/storage/paths";
-import { createDesktopSettings } from "./desktop-settings";
+import { createDesktopSettings } from "./settings/desktop-settings";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
 import { defaultApplicationIcon, decodePng } from "../icons/native-image";
-import { showSplash } from "../lifecycle/windows/splash";
-import { createWindowGeometry } from "../lifecycle/windows/geometry";
-import type { StartupSplash } from "../lifecycle/windows/splash";
+import { showSplash } from "../lifecycle/windows/startup/splash";
+import { createWindowGeometry } from "../lifecycle/windows/state/geometry";
+import type { StartupSplash } from "../lifecycle/windows/startup/splash";
 
 let language = DEFAULT_APPEARANCE.language;
 let application: ReturnType<typeof createApplication> | undefined;

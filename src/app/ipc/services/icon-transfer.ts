@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_TRANSFER_CHUNK_BYTES } from "../../config/settings/image/application-icon";
-import type { IconCommand, IconPreview, IconPreviewDescriptor, IconRead, IconUpload, IconWireCommand } from "../../config/settings/image/application-icon";
-import { ApplicationFailure } from "../../config/shared/messages/failure";
+import { GIF_TRANSFER_CHUNK_BYTES } from "../../../config/settings/image/application-icon";
+import type { IconCommand, IconPreview, IconPreviewDescriptor, IconRead, IconUpload, IconWireCommand } from "../../../config/settings/image/application-icon";
+import { ApplicationFailure } from "../../../config/shared/messages/failure";
 
 type Upload = {
   byteLength: number;

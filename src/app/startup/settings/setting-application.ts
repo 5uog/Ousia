@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { SettingApplication, SettingDefinition, StoredSetting } from "../../config/settings/definition";
-import type { Storage } from "../../storage/entry";
-import { ApplicationFailure } from "../../config/shared/messages/failure";
+import type { SettingApplication, SettingDefinition, StoredSetting } from "../../../config/settings/definition";
+import type { Storage } from "../../../storage/entry";
+import { ApplicationFailure } from "../../../config/shared/messages/failure";
 
 export type SettingUpdate<T> = Readonly<{
   record: StoredSetting<T>;

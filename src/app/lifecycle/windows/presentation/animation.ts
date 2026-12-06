@@ -4,7 +4,7 @@
  */
 
 import type { BrowserWindow } from "electron";
-import { SPLASH } from "../../../config/app/desktop/window";
+import { SPLASH } from "../../../../config/app/desktop/window";
 
 export function delay(duration: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, duration));

@@ -6,14 +6,14 @@
 import { app, clipboard } from "electron";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { APP_FILES } from "../../config/app/paths";
-import { buildInfoRows, parseBuildMetadata } from "../../config/app/build-info";
-import type { BuildInfo, BuildMetadata } from "../../config/app/build-info";
-import { CONTRACT_VERSION } from "../../config/ipc/channels";
-import { WORKER } from "../../config/runtime/contract";
-import type { Runtime } from "../../runtime/entry";
-import { translate } from "../../config/shared/messages/catalog";
-import type { Language } from "../../config/settings/appearance/appearance";
+import { APP_FILES } from "../../../config/app/paths";
+import { buildInfoRows, parseBuildMetadata } from "../../../config/app/build-info";
+import type { BuildInfo, BuildMetadata } from "../../../config/app/build-info";
+import { CONTRACT_VERSION } from "../../../config/ipc/channels";
+import { WORKER } from "../../../config/runtime/contract";
+import type { Runtime } from "../../../runtime/entry";
+import { translate } from "../../../config/shared/messages/catalog";
+import type { Language } from "../../../config/settings/appearance/appearance";
 
 async function metadata(): Promise<BuildMetadata> {
   try {

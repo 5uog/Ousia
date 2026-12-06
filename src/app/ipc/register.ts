@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import { isThemeTransfer, THEME_TRANSFER, themeTransferImage } from "../../config/settings/theme/theme-transfer";
 import type { ThemeTransfer } from "../../config/settings/theme/theme-transfer";
 import { themeDefinition } from "../../config/settings/theme/theme-presets";
-import { themeTransferDifferences } from "./theme-transfer-detail";
+import { themeTransferDifferences } from "./services/theme-transfer-detail";
 import { dialog, ipcMain, nativeImage } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { decodeSplashImage } from "../../config/settings/splash/splash-image";
@@ -29,10 +29,10 @@ import type { Jobs } from "../../jobs/entry";
 import type { Storage } from "../../storage/entry";
 import type { Application } from "../startup/composition";
 import { trustedSender } from "./sender";
-import { exportLogs } from "./log-export";
-import { createBuildInfo } from "./build-info";
+import { exportLogs } from "./services/log-export";
+import { createBuildInfo } from "./services/build-info";
 import type { Runtime } from "../../runtime/entry";
-import { createBinaryUpload, createIconTransfer, readBinaryChunk } from "./icon-transfer";
+import { createBinaryUpload, createIconTransfer, readBinaryChunk } from "./services/icon-transfer";
 
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };

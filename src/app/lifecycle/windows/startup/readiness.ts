@@ -4,8 +4,8 @@
  */
 
 import type { BrowserWindow, Event, RenderProcessGoneDetails } from "electron";
-import { STARTUP_DEADLINE } from "../../../config/app/desktop/window";
-import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
+import { STARTUP_DEADLINE } from "../../../../config/app/desktop/window";
+import { ApplicationFailure, diagnosticOf } from "../../../../config/shared/messages/failure";
 
 export function deferredSignal() {
   let notify: () => void = () => undefined;
