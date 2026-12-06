@@ -3779,6 +3779,9 @@ test("update selection uses numeric version precedence and distribution compatib
   assert.equal(selectRelease(releases, "0.1.1-rc.4.13", "stable", "win32", "x64"), null);
   assert.equal(selectRelease([...releases, updateRelease("0.1.1")], "0.1.1-rc.4.13", "stable", "win32", "x64")?.version, "0.1.1");
   assert.equal(selectRelease(releases, "0.1.1-rc.4.14", "rc", "win32", "x64"), null);
+  assert.equal(compareProductVersions("0.1.1-rc.5", "0.1.1-rc.4.13"), 1);
+  assert.equal(selectRelease([...releases.filter((release) => !release.draft), updateRelease("0.1.1-rc.5")], "0.1.1-rc.4.13", "rc", "win32", "x64")?.version, "0.1.1-rc.5");
+  assert.equal(selectRelease([...releases, updateRelease("0.1.1-rc.5")], "0.1.1-rc.5", "rc", "win32", "x64"), null);
 });
 
 test("update discovery follows pagination and preserves rate-limit deadlines", async () => {
