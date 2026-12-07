@@ -5,7 +5,7 @@
 
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { RELEASE_WORKFLOW } from "../../config/paths.mjs";
+import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_NOTES_PATH } from "../../config/packaging.mjs";
 import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";

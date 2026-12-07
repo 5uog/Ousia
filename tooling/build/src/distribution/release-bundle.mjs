@@ -6,7 +6,8 @@
 import { createPublicKey, verify } from "node:crypto";
 import { copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
-import { BUILD_PATHS, RELEASE_WORKFLOW } from "../../config/paths.mjs";
+import { BUILD_PATHS } from "../../config/paths.mjs";
+import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { distribution, releaseTargets } from "./distribution.mjs";
 import { signArtifacts } from "./update-signature.mjs";
