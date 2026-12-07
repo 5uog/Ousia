@@ -7,5 +7,6 @@
   "clear": "delete",
   "undo": "undo",
   "overflow": "overflow",
-  "dragHandle": "drag-handle"
+  "dragHandle": "drag-handle",
+  "info": "info"
 }

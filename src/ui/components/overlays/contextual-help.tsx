@@ -7,6 +7,7 @@ import { cloneElement, useContext, useEffect, useId, useLayoutEffect, useRef, us
 import type { ReactElement, Ref, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { PresentationContext } from "../../client/presentation/presentation-context";
+import { iconUrl } from "../../../config/ui/assets";
 import { HELP_LAYOUT } from "../../../config/ui/presentation/help";
 import { TOOLTIP_DELAY } from "../../../config/settings/interface/presentation";
 
@@ -199,10 +200,7 @@ function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps &
       event.stopPropagation();
       showImmediately();
     }}>
-      <svg viewBox="0 0 16 16" className="contextual-help-icon" aria-hidden="true">
-        <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" />
-        <path d="M8 7v4M8 4.5v1" stroke="currentColor" strokeLinecap="round" />
-      </svg>
+      <img className="contextual-help-icon" src={iconUrl("info")} alt="" aria-hidden="true" />
     </button>)}
     {open && createPortal(<div className="contextual-help-overlay">
       <div ref={popup} id={id} className="contextual-help-tooltip" role="tooltip" onMouseEnter={() => window.clearTimeout(timer.current)} onMouseLeave={leave}>

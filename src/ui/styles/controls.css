@@ -33,6 +33,7 @@
   --icon-file-name-font-size: 0.6875rem;
   --icon-empty-padding: 20px;
   --icon-empty-focus-offset: -3px;
+  --help-icon-opacity: 0.76;
 }
 
 .settings-form {
@@ -991,6 +992,15 @@ select:disabled {
 .contextual-help-icon {
   width: var(--help-icon-size);
   height: var(--help-icon-size);
+  object-fit: contain;
+  filter: var(--icon-filter);
+  opacity: var(--help-icon-opacity);
+}
+
+.contextual-help-trigger:hover .contextual-help-icon,
+.contextual-help-trigger:focus-visible .contextual-help-icon,
+.contextual-help-trigger[aria-expanded="true"] .contextual-help-icon {
+  opacity: 1;
 }
 
 .contextual-help-overlay {
