@@ -26,6 +26,9 @@ const macSigning = !process.env.CSC_LINK && !process.env.CSC_NAME ? {
 const releaseVersion = readJson(MANIFEST_PATH).version;
 export const RELEASE_NOTES_PATH = `${RELEASE_SOURCE.notesDirectory}/${RELEASE_SOURCE.tagPrefix}${releaseVersion}.md`;
 
+const { directory: msiScriptDirectory, ...msiScriptNames } = RELEASE_SOURCE.msiScripts;
+export const MSI_SCRIPT_PATHS = Object.freeze(Object.values(msiScriptNames).map((name) => `${msiScriptDirectory}/${name}`));
+
 export const BUILD_CONFIG = Object.freeze({
   appId: readJson(BUILD_PATHS.identity).appId,
   productName: PRODUCT_NAME,
@@ -33,7 +36,7 @@ export const BUILD_CONFIG = Object.freeze({
   asar: true,
   toolsets: { nsis: "2.0.4" },
   fileOptions: {
-    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, RELEASE_NOTES_PATH],
+    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, RELEASE_NOTES_PATH, ...MSI_SCRIPT_PATHS],
     extraResources: [
       {
         from: BUILD_PATHS.workerOutput,

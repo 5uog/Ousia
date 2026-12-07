@@ -20,6 +20,7 @@ const root = compiledSettingsSources(["config", "storage", "app/startup/updates"
 const load = createRequire(import.meta.url);
 const { openStorage } = load(join(root, "src/storage/entry.js"));
 const { ApplicationFailure } = /** @type {typeof import("../../../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
+const { MSI_UPDATE } = load(join(root, "src/config/settings/updates/msi.js"));
 const { selectRelease, compareProductVersions, RELEASE_WEB, artifactNames } = load(join(root, "src/config/settings/updates/release.js"));
 const { listReleases, ReleaseRequestFailure } = /** @type {typeof import("../../../src/app/startup/updates/github.js")} */ (load(join(root, "src/app/startup/updates/github.js")));
 const { downloadAsset } = load(join(root, "src/app/startup/updates/download.js"));
@@ -766,6 +767,7 @@ test(messages.logText("test.settings.update-msi"), () => {
     let registered = registration;
     const executable = "C:\\Program Files\\Ousia\\Ousia.exe";
     const commands = [];
+    const scripts = Object.fromEntries(Object.entries(MSI_UPDATE.scripts).map(([key, name]) => [key, readFileSync(requirePath(`${MSI_UPDATE.scriptDirectory}/${name}`), "utf8")]));
     const installer = createUpdateInstaller({
       platform: "win32",
       arch: "x64",
@@ -775,10 +777,15 @@ test(messages.logText("test.settings.update-msi"), () => {
       root: join(directory, "staged"),
       publicKey: fixture.publicKey,
       systemRoot: "C:\\Windows",
+      appRoot: requirePath("."),
+      language: () => "en",
       runTool: (file, args) => {
         assert.equal(file, "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe");
         assert.deepEqual(args.slice(0, 5), ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand"]);
         const source = Buffer.from(args[5], "base64").toString("utf16le");
+        assert.ok(source.includes(scripts.registration));
+        assert.ok(source.includes(scripts.query));
+        assert.ok(!source.includes(scripts.install));
         assert.ok(source.includes("ProductsEx"));
         assert.ok(source.includes("ComponentPath"));
         return JSON.stringify(registered);
@@ -786,7 +793,7 @@ test(messages.logText("test.settings.update-msi"), () => {
       relaunch: (file, args) => {
         assert.equal(file, "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe");
         const source = Buffer.from(args[5], "base64").toString("utf16le");
-        const encoded = source.match(/FromBase64String\('([^']+)'\)/u)?.[1];
+        const encoded = source.match(/\} '([A-Za-z0-9+/=]+)'$/u)?.[1];
         assert.ok(encoded);
         const data = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
         assert.equal(data.executable, executable);
@@ -794,6 +801,8 @@ test(messages.logText("test.settings.update-msi"), () => {
         assert.equal(data.digest, fixture.asset.digest);
         assert.equal(readFileSync(data.path, "utf8"), "abc");
         assert.equal(data.upgradeCode, registration.upgradeCode);
+        assert.ok(source.includes(scripts.registration));
+        assert.ok(source.includes(scripts.install));
         assert.ok(source.includes("/quiet /norestart"));
         assert.ok(source.includes("APPLICATIONFOLDER="));
         assert.ok(source.includes("REINSTALLMODE=vamus"));

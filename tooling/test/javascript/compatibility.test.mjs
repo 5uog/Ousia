@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { distribution } from "../../build/src/distribution.mjs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { MSI_SCRIPT_PATHS } from "../../build/config/packaging.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "../../build/config/paths.mjs";
 import { requirePath } from "../../repository/src/paths.mjs";
 import { temporaryDirectory } from "../../repository/src/temporary.mjs";
@@ -18,11 +20,12 @@ import { buildCompatibility } from "../../build/src/rust.mjs";
 const executable = buildCompatibility();
 run(executable, ["math"]);
 const directory = temporaryDirectory("compatibility");
+const scripts = MSI_SCRIPT_PATHS.map((path) => ({ path, sha256: createHash("sha256").update(readFileSync(requirePath(path))).digest("hex") }));
 const packageRoot = process.argv.includes("--packaged") ? requirePath(join(distribution().resources, "app.asar")) : "development";
 try {
   const electron = electronExecutable();
   for (const mode of ["write", "read"]) {
-    run(electron, [requirePath(BUILD_PATHS.runtimeTest), directory, executable, mode, packageRoot], { timeout: WORKER_LAYOUT.compatibilityTimeout });
+    run(electron, [requirePath(BUILD_PATHS.runtimeTest), directory, executable, mode, packageRoot, JSON.stringify(scripts)], { timeout: WORKER_LAYOUT.compatibilityTimeout });
     await waitForBuildIdle();
   }
 } finally {

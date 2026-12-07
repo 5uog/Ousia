@@ -192,6 +192,8 @@ async function bootstrap() {
         publicKey: RELEASE_SOURCE.signaturePublicKey,
         runTool: runUpdateTool,
         systemRoot: process.env.SystemRoot,
+        appRoot: app.getAppPath(),
+        language: () => application?.snapshot().appearance.language ?? language,
         relaunch: (path, args = []) => app.relaunch({ execPath: path, args })
       }),
       revealDownload: async (path) => {

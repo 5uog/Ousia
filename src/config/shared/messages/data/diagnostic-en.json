@@ -335,5 +335,10 @@
   "log.updates.applied": "Confirmed the installed update after startup.",
   "log.updates.restore.cancelled": "Cancelled backup restoration.",
   "log.updates.restore.created": "Created a verified backup recovery copy.",
-  "error.updates.signature.missing": "The update has no authenticated signature manifest."
+  "error.updates.signature.missing": "The update has no authenticated signature manifest.",
+  "diagnostic.updates.msi.property": "The required MSI property is missing.",
+  "diagnostic.updates.msi.registration": "The running executable has no unique MSI registration.",
+  "diagnostic.updates.msi.registrationChanged": "The MSI registration changed.",
+  "diagnostic.updates.msi.digest": "The update digest changed.",
+  "diagnostic.updates.msi.identity": "The MSI package identity does not match the installation."
 }

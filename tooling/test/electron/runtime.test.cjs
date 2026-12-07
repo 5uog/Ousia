@@ -6,18 +6,20 @@
 const { app } = require("electron");
 const { DatabaseSync } = require("node:sqlite");
 const { createRequire } = require("node:module");
-const { existsSync } = require("node:fs");
+const { existsSync, readFileSync } = require("node:fs");
+const { createHash } = require("node:crypto");
 const assert = require("node:assert/strict");
 const { join } = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-const [directory, executable, mode, packageRoot] = process.argv.slice(-4);
+const [directory, executable, mode, packageRoot, scripts] = process.argv.slice(-5);
 const packaged = packageRoot !== "development";
 const packageRequire = packaged ? createRequire(join(packageRoot, "package.json")) : require;
 const { DuckDBInstance } = packageRequire("@duckdb/node-api");
 if (packaged) {
   const manifest = packageRequire("./package.json");
   assert.ok(existsSync(join(packageRoot, manifest.main)));
+  for (const { path, sha256 } of JSON.parse(scripts)) assert.equal(createHash("sha256").update(readFileSync(join(packageRoot, path))).digest("hex"), sha256);
 }
 app.setPath("userData", directory);
 

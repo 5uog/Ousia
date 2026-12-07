@@ -1,0 +1,20 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { RELEASE_SOURCE } from "./release";
+import type { MessageId } from "../../shared/messages/types";
+
+const { directory, ...scripts } = RELEASE_SOURCE.msiScripts;
+export const MSI_UPDATE = Object.freeze({
+  scriptDirectory: directory,
+  scripts,
+  contexts: [2, 4] as const,
+  guid: /^\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$/iu,
+  powerShellPath: ["System32", "WindowsPowerShell", "v1.0", "powershell.exe"],
+  msiexecPath: ["System32", "msiexec.exe"],
+  arguments: ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand"],
+  logSuffix: ".install.log",
+  diagnostics: { property: "diagnostic.updates.msi.property", registration: "diagnostic.updates.msi.registration", registrationChanged: "diagnostic.updates.msi.registrationChanged", digest: "diagnostic.updates.msi.digest", identity: "diagnostic.updates.msi.identity" } as const satisfies Record<string, MessageId>
+});

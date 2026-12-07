@@ -8,6 +8,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { PRODUCT } from "../../../config/app/paths";
 import { DESKTOP_PLATFORMS } from "../../../config/app/desktop/platform";
 import { RELEASE_SOURCE, artifactNames, compareProductVersions, isReleaseVersion, releaseAssetUrl } from "../../../config/settings/updates/release";
+import type { Language } from "../../../config/settings/appearance/appearance";
 import type { ReleaseAsset } from "../../../config/settings/updates/release";
 import { SHA256_PATTERN } from "../../../config/storage/contract";
 import { exactRecord, isNonnegativeInteger } from "../../../config/shared/validation";
@@ -41,6 +42,8 @@ type Dependencies = {
   publicKey: string;
   runTool?: UpdateSystemTool;
   systemRoot?: string | undefined;
+  appRoot?: string;
+  language?: () => Language;
   relaunch: (path: string, args?: string[]) => void
 };
 
@@ -67,7 +70,7 @@ export function createUpdateInstaller(dependencies: Dependencies) {
   let msi: MsiInstallation | null | undefined;
 
   function msiInstallation(): MsiInstallation | null {
-    if (msi === undefined) msi = dependencies.runTool && dependencies.systemRoot ? installedMsi(dependencies.executable, dependencies.systemRoot, dependencies.runTool) : null;
+    if (msi === undefined) msi = dependencies.runTool && dependencies.systemRoot && dependencies.appRoot && dependencies.language ? installedMsi(dependencies.executable, dependencies.systemRoot, dependencies.runTool, dependencies.appRoot, dependencies.language()) : null;
     return msi;
   }
 
@@ -157,10 +160,10 @@ export function createUpdateInstaller(dependencies: Dependencies) {
     }
     if (platform === DESKTOP_PLATFORMS.windows && update.asset.name.endsWith(".msi")) {
       const installation = msiInstallation();
-      if (!installation || !dependencies.runTool || !dependencies.systemRoot) unavailable();
-      const confirmed = installedMsi(dependencies.executable, dependencies.systemRoot, dependencies.runTool);
+      if (!installation || !dependencies.runTool || !dependencies.systemRoot || !dependencies.appRoot || !dependencies.language) unavailable();
+      const confirmed = installedMsi(dependencies.executable, dependencies.systemRoot, dependencies.runTool, dependencies.appRoot, dependencies.language());
       if (!confirmed || confirmed.productCode !== installation.productCode || confirmed.context !== installation.context || confirmed.upgradeCode !== installation.upgradeCode) unavailable();
-      const { executable, args } = msiLaunchArguments(update, confirmed, dependencies.executable, dependencies.systemRoot, restart);
+      const { executable, args } = msiLaunchArguments(update, confirmed, dependencies.executable, dependencies.systemRoot, restart, dependencies.appRoot, dependencies.language());
       dependencies.relaunch(executable, args);
       return;
     }

@@ -335,5 +335,10 @@
   "log.updates.applied": "起動後に更新の適用を確認しました。",
   "log.updates.restore.cancelled": "バックアップの復元を取り消しました。",
   "log.updates.restore.created": "検証済みのバックアップ復元コピーを作成しました。",
-  "error.updates.signature.missing": "更新ファイルに検証済みの署名マニフェストがありません。"
+  "error.updates.signature.missing": "更新ファイルに検証済みの署名マニフェストがありません。",
+  "diagnostic.updates.msi.property": "MSIプロパティが見つかりません。",
+  "diagnostic.updates.msi.registration": "実行ファイルに対応する一意のMSI登録がありません。",
+  "diagnostic.updates.msi.registrationChanged": "MSIの登録情報が変更されました。",
+  "diagnostic.updates.msi.digest": "更新ファイルのダイジェストが変更されました。",
+  "diagnostic.updates.msi.identity": "MSIパッケージの識別情報がインストール済みの製品と一致しません。"
 }
