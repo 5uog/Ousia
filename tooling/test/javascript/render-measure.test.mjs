@@ -59,8 +59,6 @@ function fixture(abort, failStop = false) {
 
 for (const failStop of [false, true]) test(`trace cancellation releases observers (stop failure: ${failStop})`, async () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-measure-test-"));
-  const previous = process.env[CAPTURE.presentMonEnvironment];
-  delete process.env[CAPTURE.presentMonEnvironment];
   const abort = new AbortController();
   const { electron, window, stops } = fixture(abort, failStop);
   try {
@@ -71,7 +69,6 @@ for (const failStop of [false, true]) test(`trace cancellation releases observer
     assert.equal(window.listenerCount("will-resize"), 0);
     assert.equal(JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8")).coverage.chromium, failStop ? "failed" : "captured-unverified");
   } finally {
-    if (previous !== undefined) process.env[CAPTURE.presentMonEnvironment] = previous;
     rmSync(directory, { recursive: true, force: true });
   }
 });

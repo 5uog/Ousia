@@ -138,5 +138,7 @@
   "tooling.build.sandbox_platform": ["The Electron sandbox preparation command requires Linux."],
   "tooling.build.sandbox_permissions": ["The Electron sandbox ownership or permission mode is incorrect."],
   "tooling.render_measure.unavailable": ["Measurement operation unavailable: ", "."],
-  "tooling.render_measure.invalid": ["Invalid measurement input: ", "."]
+  "tooling.render_measure.invalid": ["Invalid measurement input: ", "."],
+  "tooling.render_measure.presentmon_invalid": ["PresentMon console executable is missing or incompatible: ", "."],
+  "tooling.render_measure.presentmon_missing": ["PresentMon console executable was not found. Obtain it from ", " and specify its absolute path with ", ". To record Chromium only, explicitly use ", "."]
 }

@@ -12,6 +12,7 @@
   "test:render-measure": [
     ["node", "tooling/test/javascript/render-measure.test.mjs"],
     ["node", "tooling/test/javascript/render-startup.test.mjs"],
+    ["node", "tooling/test/javascript/render-presentmon.test.mjs"],
     ["node", "tooling/test/javascript/render-analysis.test.mjs"],
     ["node", "tooling/test/javascript/render-native.test.mjs"]
   ],

@@ -70,8 +70,8 @@ async function pixelCapture(contents, directory, observations) {
   observations.pixelCapture = metadata;
 }
 
-/** @param {typeof import("electron")} electron @param {Electron.BrowserWindow} window @param {string} directory @param {string} name @param {string} mode @param {string} condition @param {AbortSignal} signal */
-export async function captureScenario(electron, window, directory, name, mode, condition, signal) {
+/** @param {typeof import("electron")} electron @param {Electron.BrowserWindow} window @param {string} directory @param {string} name @param {string} mode @param {string} condition @param {AbortSignal} signal @param {string | null} [presentMonPath] */
+export async function captureScenario(electron, window, directory, name, mode, condition, signal, presentMonPath = null) {
   const { app, screen, contentTracing } = electron;
   const contents = window.webContents;
   const status = {
@@ -154,7 +154,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
     }
     if (performanceEnabled) observations.performance.push({ stage: "before", beforeNs: process.hrtime.bigint().toString(), result: await attempt("cdp-performance-before", () => contents.debugger.sendCommand(CDP.performanceMetrics)), afterNs: process.hrtime.bigint().toString() });
     const gpuPids = app.getAppMetrics().filter(({ type }) => type === "GPU").map(({ pid }) => pid);
-    stopNative = await attempt("native-start", () => startNative(directory, [process.pid, ...gpuPids]));
+    stopNative = await attempt("native-start", () => startNative(directory, [process.pid, ...gpuPids], presentMonPath));
     status.coverage.native = stopNative ? "started" : "unavailable";
     stopWindow = windowObserver(window, screen);
     await installRendererObserver(contents);

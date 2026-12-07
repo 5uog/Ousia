@@ -3,24 +3,19 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { CAPTURE, NATIVE } from "../config/contract.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
+import { PRESENTMON } from "../config/presentmon.mjs";
+import { probe } from "./native/probe.mjs";
+import messages from "../../messages/src/catalog.cjs";
 
-function probe(command, args) {
-  const result = spawnSync(command, args, { encoding: "utf8", windowsHide: true, timeout: NATIVE.probeTimeoutMs });
-  return { command, args, status: result.status, stdout: result.stdout, stderr: result.stderr, error: result.error ? diagnostic(result.error) : null };
-}
-
-export function nativeCapabilities() {
-  if (process.platform === "win32") {
-    const path = process.env[CAPTURE.presentMonEnvironment];
-    return { presentMon: path && isAbsolute(path) && existsSync(path) ? probe(path, ["--help"]) : null, wpr: probe("wpr.exe", ["-profiles"]) };
-  }
+export function nativeCapabilities(presentMon = null) {
+  if (process.platform === "win32") return { presentMon, wpr: probe("wpr.exe", ["-profiles"]) };
   if (process.platform === "darwin") return { xctrace: probe("xcrun", ["xctrace", "list", "templates"]) };
   return { perfetto: probe("perfetto", ["--version"]) };
 }
@@ -34,10 +29,11 @@ export function qpcAnchor() {
   return { beforeNs, afterNs, qpcTicks: valid ? values[0] : null, frequencyHz: valid ? values[1] : null, probe: result };
 }
 
-/** @param {string} directory @param {number[]} pids */
-export function startNative(directory, pids) {
-  const path = process.env[CAPTURE.presentMonEnvironment];
-  if (process.platform !== "win32" || !path || !isAbsolute(path) || !existsSync(path)) return null;
+/** @param {string} directory @param {number[]} pids @param {string | null} [path] */
+export function startNative(directory, pids, path = null) {
+  if (process.platform !== "win32" || !path) return null;
+  if (!isAbsolute(path) || !existsSync(path)) throw new Error(messages.errorText("tooling.render_measure.presentmon_invalid", path));
+  const flags = PRESENTMON.flags;
 
   const output = join(directory, CAPTURE.native);
   mkdirSync(output, { recursive: true });
@@ -45,7 +41,7 @@ export function startNative(directory, pids) {
   const captures = [...new Set(pids)].map((pid) => {
     const session = `ousia-${randomUUID()}`;
     const csv = join(output, `${pid}.csv`);
-    const args = ["--process_id", String(pid), "--session_name", session, "--output_file", csv, "--qpc_time", "--no_track_input", "--no_console_stats", "--timed", String(NATIVE.maximumSeconds), "--terminate_after_timed"];
+    const args = [flags.processId, String(pid), flags.sessionName, session, flags.outputFile, csv, flags.qpcTime, flags.noTrackInput, flags.noConsoleStats, flags.timed, String(NATIVE.maximumSeconds), flags.terminateAfterTimed];
     const child = spawn(path, args, {
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"]
@@ -82,7 +78,7 @@ export function startNative(directory, pids) {
   return async () => {
     const records = [];
     for (const capture of captures) {
-      const stop = capture.outcome() ? null : probe(path, ["--session_name", capture.session, "--terminate_existing_session"]);
+      const stop = capture.outcome() ? null : probe(path, [flags.sessionName, capture.session, flags.terminateExistingSession]);
       const outcome = await Promise.race([capture.finished, delay(NATIVE.stopTimeoutMs, null, { ref: false })]);
       if (!outcome) capture.child.kill();
       writeFileSync(join(output, `${capture.pid}.stdout.txt`), Buffer.concat(capture.stdout));

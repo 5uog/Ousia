@@ -18,9 +18,10 @@ if (process.versions.electron) {
 } else {
   try {
     const { launch } = await import("../src/launch.mjs");
-    process.exitCode = await launch();
+    process.exitCode = await launch(process.argv.slice(2));
   } catch (error) {
     console.error(messages.errorText("tooling.render_measure.unavailable", error instanceof Error ? error.stack : error));
+    if (error instanceof Error && error.cause) console.error(error.cause);
     process.exitCode = 1;
   }
 }

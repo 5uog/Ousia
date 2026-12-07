@@ -194,5 +194,7 @@
   "tooling.render_measure.analysis": ["Analysis saved: ", "."],
   "tooling.render_measure.raw_active": ["WPR recording is active (instance ", "). Press Enter to stop; it will stop automatically after ", " seconds."],
   "tooling.render_measure.raw_pending": ["Native trace process started. Confirm the recorder is active before measuring. Maximum recording time: ", " seconds; press Enter to request early stop."],
-  "tooling.render_measure.raw_path": ["System-wide trace may contain other processes and paths. Review before sharing. Output: ", "."]
+  "tooling.render_measure.raw_path": ["System-wide trace may contain other processes and paths. Review before sharing. Output: ", "."],
+  "tooling.render_measure.presentmon_ready": ["PresentMon console configured: ", " (version ", ")."],
+  "tooling.render_measure.presentmon_prompt": ["PresentMon console was not detected. Obtain it from ", " and enter its absolute executable path: "]
 }

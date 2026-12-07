@@ -18,21 +18,24 @@ import { CAPTURE } from "../config/contract.mjs";
 import { diagnostic, sourceIdentity, writeJson } from "./files.mjs";
 import { analyzeSession } from "./analysis/session.mjs";
 import { stageApplication } from "./staging.mjs";
+import { configurePresentMon } from "./native/presentmon.mjs";
 
-export async function launch() {
+/** @param {string[]} args */
+export async function launch(args) {
   const archiveCommand = process.platform === "win32" ? "tar.exe" : "zip";
   const archiveProbe = spawnSync(archiveCommand, [process.platform === "win32" ? "--version" : "-v"], { stdio: "ignore" });
   if (archiveProbe.status !== 0) throw new Error(messages.errorText("tooling.requirement", archiveCommand));
-  prepareDesktop();
   const root = absolute(CAPTURE.directory);
   mkdirSync(root, { recursive: true });
+  const presentMon = await configurePresentMon(root, args);
+  prepareDesktop();
   const directory = mkdtempSync(join(root, CAPTURE.sessionPrefix));
   const results = join(directory, CAPTURE.results);
   const execution = realpathSync(mkdtempSync(join(tmpdir(), CAPTURE.executionPrefix)));
   mkdirSync(results);
 
   const manifest = JSON.parse(readFileSync(absolute(MANIFEST_PATH), "utf8"));
-  writeJson(results, CAPTURE.manifest, { contract: CAPTURE.version, product: manifest.version, expectedElectron: manifest.devDependencies.electron, source: sourceIdentity(), startedAt: new Date().toISOString(), launch: "local-unpackaged-build-copy" });
+  writeJson(results, CAPTURE.manifest, { contract: CAPTURE.version, product: manifest.version, expectedElectron: manifest.devDependencies.electron, source: sourceIdentity(), startedAt: new Date().toISOString(), launch: "local-unpackaged-build-copy", presentMon });
 
   /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }} */
   let outcome;

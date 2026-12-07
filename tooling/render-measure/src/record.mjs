@@ -5,7 +5,7 @@
 
 import * as electron from "electron";
 import { createRequire } from "node:module";
-import { mkdirSync, realpathSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createInterface } from "node:readline";
@@ -45,6 +45,7 @@ export async function record(directory, execution) {
   }
   const results = join(directory, CAPTURE.results);
   const profile = join(execution, CAPTURE.profile);
+  const { presentMon } = JSON.parse(readFileSync(join(results, CAPTURE.manifest), "utf8"));
   const { userDataDirectory } = readJson(BUILD_PATHS.identity);
   const expected = readJson(MANIFEST_PATH);
   const userData = join(profile, userDataDirectory);
@@ -93,7 +94,7 @@ export async function record(directory, execution) {
       hardwareAcceleration: app.isHardwareAccelerationEnabled(),
       browserPid: process.pid,
       initialMetrics: app.getAppMetrics(),
-      native: nativeCapabilities(),
+      native: nativeCapabilities(presentMon),
       clock: { wallMs: Date.now(), monotonicNs: process.hrtime.bigint().toString() },
       measurement: { durationMs: CAPTURE.durationMs, sampleMs: CAPTURE.sampleMs, traceBufferKb: CAPTURE.traceBufferKb }
     });
@@ -119,7 +120,7 @@ export async function record(directory, execution) {
       const condition = await lines.next();
       if (condition.done) break;
       const scenario = join(results, `${++index}-${name}`);
-      const status = await captureScenario(electron, window, scenario, name, mode.value, condition.value, abort.signal);
+      const status = await captureScenario(electron, window, scenario, name, mode.value, condition.value, abort.signal, presentMon?.state === "available" ? presentMon.path : null);
       console.log(messages.logText("tooling.render_measure.finished", status.state));
     }
     writeJson(results, CAPTURE.status, { state: abort.signal.aborted ? "cancelled" : "completed-unverified", scenarios: index });
