@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { RELEASE_SOURCE } from "./release";
-import type { MessageId } from "../../shared/messages/types";
+import distribution from "../../../app/data/distribution/distribution.json";
+import { RELEASE_SOURCE } from "../release";
+import type { MessageId } from "../../../shared/messages/types";
 
 const { directory, ...scripts } = RELEASE_SOURCE.msiScripts;
 export const MSI_UPDATE = Object.freeze({
+  extension: `.${distribution.win32.targets.find(({ target }) => target === "msi")!.extension}`,
   scriptDirectory: directory,
   scripts,
   contexts: [2, 4] as const,

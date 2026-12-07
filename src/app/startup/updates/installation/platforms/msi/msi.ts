@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { join, win32 } from "node:path";
-import { MSI_UPDATE } from "../../../../../../config/settings/updates/msi";
+import { MSI_UPDATE } from "../../../../../../config/settings/updates/platforms/msi";
 import { translate } from "../../../../../../config/shared/messages/catalog";
 import type { Language } from "../../../../../../config/settings/appearance/appearance";
 import { PRODUCT } from "../../../../../../config/app/paths";

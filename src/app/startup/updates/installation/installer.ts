@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { accessSync, chmodSync, constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
-import { PRODUCT } from "../../../../config/app/paths";
+import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { basename, join } from "node:path";
 import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
 import { RELEASE_SOURCE, artifactNames, compareProductVersions, isReleaseVersion, releaseAssetUrl } from "../../../../config/settings/updates/release";
+import { MAC_UPDATE } from "../../../../config/settings/updates/platforms/macos";
+import { MSI_UPDATE } from "../../../../config/settings/updates/platforms/msi";
+import { NSIS_UPDATE } from "../../../../config/settings/updates/platforms/nsis";
 import type { Language } from "../../../../config/settings/appearance/appearance";
 import type { ReleaseAsset } from "../../../../config/settings/updates/release";
 import { SHA256_PATTERN } from "../../../../config/storage/contract";
@@ -16,6 +18,8 @@ import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import { flushPath, flushDirectory } from "../../../../storage/entry";
 import { verifyDownloadedAsset } from "../acquisition/download";
 import { verifyReleaseSignature } from "./authenticity";
+import { installedAppImage, installAppImageUpdate } from "./platforms/appimage";
+import { installedNsis, nsisLaunchArguments } from "./platforms/nsis";
 import { installedMacBundle, installMacUpdate } from "./platforms/macos";
 import { installedMsi, msiLaunchArguments } from "./platforms/msi/msi";
 import type { MsiInstallation } from "./platforms/msi/msi";
@@ -55,16 +59,7 @@ export function createUpdateInstaller(dependencies: Dependencies) {
   const { platform, arch, root, current, publicKey } = dependencies;
 
   function appImagePath(): string | null {
-    if (platform !== DESKTOP_PLATFORMS.linux || !dependencies.appImage) return null;
-    try {
-      const path = dependencies.appImage;
-      if (!path.endsWith(RELEASE_SOURCE.appImageExtension) || !lstatSync(path).isFile() || realpathSync(path) !== resolve(path)) return null;
-
-      accessSync(dirname(path), constants.W_OK);
-      return path;
-    } catch {
-      return null;
-    }
+    return platform === DESKTOP_PLATFORMS.linux ? installedAppImage(dependencies.appImage) : null;
   }
 
   let msi: MsiInstallation | null | undefined;
@@ -79,16 +74,9 @@ export function createUpdateInstaller(dependencies: Dependencies) {
   }
 
   function canInstall(asset: ReleaseAsset): boolean {
-    if (platform === DESKTOP_PLATFORMS.windows && asset.name.endsWith(".exe")) {
-      try {
-        const uninstaller = RELEASE_SOURCE.nsisUninstallerTemplate.replace("${productName}", PRODUCT.name);
-        return lstatSync(join(dirname(dependencies.executable), uninstaller)).isFile();
-      } catch {
-        return false;
-      }
-    }
-    if (platform === DESKTOP_PLATFORMS.windows && asset.name.endsWith(".msi")) return msiInstallation() !== null;
-    if (platform === DESKTOP_PLATFORMS.mac && asset.name.endsWith(".dmg")) return macBundle() !== null;
+    if (platform === DESKTOP_PLATFORMS.windows && asset.name.endsWith(NSIS_UPDATE.extension)) return installedNsis(dependencies.executable);
+    if (platform === DESKTOP_PLATFORMS.windows && asset.name.endsWith(MSI_UPDATE.extension)) return msiInstallation() !== null;
+    if (platform === DESKTOP_PLATFORMS.mac && asset.name.endsWith(MAC_UPDATE.extension)) return macBundle() !== null;
     return asset.name.endsWith(RELEASE_SOURCE.appImageExtension) && appImagePath() !== null;
   }
 
@@ -158,7 +146,7 @@ export function createUpdateInstaller(dependencies: Dependencies) {
       installMacUpdate(update, bundle, dependencies.runTool, () => authenticate(update), dependencies.relaunch, restart);
       return;
     }
-    if (platform === DESKTOP_PLATFORMS.windows && update.asset.name.endsWith(".msi")) {
+    if (platform === DESKTOP_PLATFORMS.windows && update.asset.name.endsWith(MSI_UPDATE.extension)) {
       const installation = msiInstallation();
       if (!installation || !dependencies.runTool || !dependencies.systemRoot || !dependencies.appRoot || !dependencies.language) unavailable();
       const confirmed = installedMsi(dependencies.executable, dependencies.systemRoot, dependencies.runTool, dependencies.appRoot, dependencies.language());
@@ -168,35 +156,13 @@ export function createUpdateInstaller(dependencies: Dependencies) {
       return;
     }
     if (platform === DESKTOP_PLATFORMS.windows) {
-      dependencies.relaunch(update.path, ["--updated", "/S", ...(restart ? ["--force-run"] : [])]);
+      dependencies.relaunch(update.path, nsisLaunchArguments(restart));
       return;
     }
 
     const destination = appImagePath();
     if (!destination) unavailable();
-    const candidate = mkdtempSync(join(dirname(destination), RELEASE_SOURCE.reservationPrefix));
-    const previous = join(candidate, `${basename(destination)}${RELEASE_SOURCE.appImageRollbackSuffix}`);
-    const staged = join(candidate, `${basename(destination)}${RELEASE_SOURCE.appImageStagingSuffix}`);
-    let replaced = false;
-    try {
-      const mode = lstatSync(destination).mode;
-      copyFileSync(destination, previous, constants.COPYFILE_EXCL);
-      copyFileSync(update.path, staged, constants.COPYFILE_EXCL);
-      chmodSync(staged, mode);
-      chmodSync(previous, mode);
-      authenticate({ ...update, path: staged });
-      flushPath(previous);
-      flushPath(staged);
-      flushDirectory(candidate);
-      renameSync(staged, destination);
-      replaced = true;
-      flushDirectory(dirname(destination));
-      if (restart) dependencies.relaunch(destination);
-    } catch (error) {
-      if (replaced) renameSync(previous, destination);
-      rmSync(candidate, { recursive: true, force: true });
-      throw error;
-    }
+    installAppImageUpdate(update, destination, authenticate, dependencies.relaunch, restart);
   }
 
   return {
