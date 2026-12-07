@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/image/application-icon";
 import type { Crop, IconCommand } from "../../../config/settings/image/application-icon";
@@ -46,6 +46,9 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
   const loading = useRef(0);
   const drag = useRef<Drag | null>(null);
   const [source, setSource] = useState<EditorSource | null>(null);
+  const pendingSource = useRef<EditorSource | null>(null);
+  const bitmaps = useRef(new Set<ImageBitmap>());
+  const decoders = useRef(new Set<ImageDecoder>());
   const [crop, setCrop] = useState<Crop>(INITIAL_CROP);
   const [decoding, setDecoding] = useState(false);
   const [playSidebar, setPlaySidebar] = useState<boolean>(DEFAULT_SIDEBAR_ANIMATION);
@@ -59,13 +62,34 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
 
   useLayoutEffect(() => () => {
     loading.current += 1;
+    for (const bitmap of bitmaps.current) bitmap.close();
+    for (const decoder of decoders.current) decoder.close();
+    bitmaps.current.clear();
+    decoders.current.clear();
+    pendingSource.current = null;
   }, []);
 
-  const bitmap = source?.bitmap;
-  const gif = source?.gif;
+  function replaceSource(next: EditorSource | null) {
+    if (next) bitmaps.current.add(next.bitmap);
+    if (next?.gif) decoders.current.add(next.gif.decoder);
+    pendingSource.current = next;
+    setSource(next);
+  }
 
-  useEffect(() => () => bitmap?.close(), [bitmap]);
-  useEffect(() => () => gif?.decoder.close(), [gif]);
+  useLayoutEffect(() => {
+    if (source !== pendingSource.current) return;
+
+    for (const bitmap of bitmaps.current) {
+      if (bitmap === source?.bitmap) continue;
+      bitmap.close();
+      bitmaps.current.delete(bitmap);
+    }
+    for (const decoder of decoders.current) {
+      if (decoder === source?.gif?.decoder) continue;
+      decoder.close();
+      decoders.current.delete(decoder);
+    }
+  }, [source]);
   useLayoutEffect(() => {
     if (canvas.current && !drawIconCrop(canvas.current, source?.bitmap ?? null, crop, target)) reportFailure("error.app.icon.decode_failed");
   }, [source, crop, target.width, target.height, reportFailure]);
@@ -113,7 +137,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
 
       const { bitmap, gif } = result.value;
       drag.current = null;
-      setSource({ file, bitmap, name: file.name, gif, frame });
+      replaceSource({ file, bitmap, name: file.name, gif, frame });
       setPlaySidebar(registered?.playSidebar ?? DEFAULT_SIDEBAR_ANIMATION);
       setCrop(registered ? constrainCrop(bitmap, registered.crop, target) : INITIAL_CROP);
     } finally {
@@ -140,7 +164,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
       }
 
       drag.current = null;
-      setSource({ ...source, bitmap: next, frame });
+      replaceSource({ ...source, bitmap: next, frame });
     } catch {
       if (sequence === loading.current) reportFailure("error.app.icon.decode_failed");
     } finally {
@@ -189,7 +213,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
 
     try {
       if (options.saveImage) {
-        if (await options.saveImage(source, constrainCrop(source.bitmap, crop, target), () => sequence === loading.current) && sequence === loading.current) setSource(null);
+        if (await options.saveImage(source, constrainCrop(source.bitmap, crop, target), () => sequence === loading.current) && sequence === loading.current) replaceSource(null);
         return;
       }
 
@@ -213,7 +237,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
   function reset() {
     loading.current += 1;
     drag.current = null;
-    setSource(null);
+    replaceSource(null);
     setDecoding(false);
   }
 
