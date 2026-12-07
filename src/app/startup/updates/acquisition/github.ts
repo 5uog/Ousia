@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { RELEASE_API, RELEASE_SOURCE } from "../../../config/settings/updates/release";
-import { ApplicationFailure } from "../../../config/shared/messages/failure";
+import { RELEASE_API, RELEASE_SOURCE } from "../../../../config/settings/updates/release";
+import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 
 export class ReleaseRequestFailure extends ApplicationFailure {
   constructor(status: number, readonly retryAt: number | null) {

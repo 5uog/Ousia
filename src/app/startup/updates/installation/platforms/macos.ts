@@ -5,12 +5,12 @@
 
 import { accessSync, constants, lstatSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { PRODUCT } from "../../../config/app/paths";
-import { RELEASE_SOURCE } from "../../../config/settings/updates/release";
-import { isRecord } from "../../../config/shared/validation";
-import { ApplicationFailure } from "../../../config/shared/messages/failure";
-import { flushDirectory } from "../../../storage/entry";
-import type { InstallableUpdate, UpdateSystemTool } from "./system";
+import { PRODUCT } from "../../../../../config/app/paths";
+import { RELEASE_SOURCE } from "../../../../../config/settings/updates/release";
+import { isRecord } from "../../../../../config/shared/validation";
+import { ApplicationFailure } from "../../../../../config/shared/messages/failure";
+import { flushDirectory } from "../../../../../storage/entry";
+import type { InstallableUpdate, UpdateSystemTool } from "../system";
 
 function bundleInfo(bundle: string, run: UpdateSystemTool) {
   const path = join(bundle, "Contents", "Info.plist");

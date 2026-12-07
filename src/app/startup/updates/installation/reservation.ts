@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SETTING_KEYS } from "../../../config/storage/paths";
-import { isRecord } from "../../../config/shared/validation";
-import { acceptsReleaseChannel, compareProductVersions, isReleaseVersion, releaseTagUrl } from "../../../config/settings/updates/release";
-import { diagnosticOf } from "../../../config/shared/messages/failure";
-import type { ErrorId, LogId, Message } from "../../../config/shared/messages/types";
-import type { Level } from "../../../config/event-stream/logging";
-import type { UpdatePreferences } from "../../../config/settings/updates/preferences";
-import type { UpdateSnapshot } from "../../../config/settings/updates/state";
-import type { Settings } from "../../../storage/entry";
+import { SETTING_KEYS } from "../../../../config/storage/paths";
+import { isRecord } from "../../../../config/shared/validation";
+import { acceptsReleaseChannel, compareProductVersions, isReleaseVersion, releaseTagUrl } from "../../../../config/settings/updates/release";
+import { diagnosticOf } from "../../../../config/shared/messages/failure";
+import type { ErrorId, LogId, Message } from "../../../../config/shared/messages/types";
+import type { Level } from "../../../../config/event-stream/logging";
+import type { UpdatePreferences } from "../../../../config/settings/updates/preferences";
+import type { UpdateSnapshot } from "../../../../config/settings/updates/state";
+import type { Settings } from "../../../../storage/entry";
 import type { InstallableUpdate, UpdateInstaller, UpdateReservation } from "./installer";
 
 type Dependencies = {

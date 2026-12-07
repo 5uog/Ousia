@@ -5,9 +5,9 @@
 
 import { readFileSync } from "node:fs";
 import { cachedAsset, updateCacheDirectory } from "./cache";
-import type { ReleaseAsset } from "../../../config/settings/updates/release";
-import type { InstallableUpdate } from "./system";
-import type { UpdateInstaller } from "./installer";
+import type { ReleaseAsset } from "../../../../config/settings/updates/release";
+import type { InstallableUpdate } from "../installation/system";
+import type { UpdateInstaller } from "../installation/installer";
 
 type Acquisition = {
   request: typeof fetch;

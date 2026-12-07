@@ -5,13 +5,13 @@
 
 import { readFileSync } from "node:fs";
 import { join, win32 } from "node:path";
-import { MSI_UPDATE } from "../../../config/settings/updates/msi";
-import { translate } from "../../../config/shared/messages/catalog";
-import type { Language } from "../../../config/settings/appearance/appearance";
-import { PRODUCT } from "../../../config/app/paths";
-import { isRecord } from "../../../config/shared/validation";
-import { ApplicationFailure } from "../../../config/shared/messages/failure";
-import type { InstallableUpdate, UpdateSystemTool } from "./system";
+import { MSI_UPDATE } from "../../../../../../config/settings/updates/msi";
+import { translate } from "../../../../../../config/shared/messages/catalog";
+import type { Language } from "../../../../../../config/settings/appearance/appearance";
+import { PRODUCT } from "../../../../../../config/app/paths";
+import { isRecord } from "../../../../../../config/shared/validation";
+import { ApplicationFailure } from "../../../../../../config/shared/messages/failure";
+import type { InstallableUpdate, UpdateSystemTool } from "../../system";
 
 export type MsiInstallation = Readonly<{
   productCode: string;

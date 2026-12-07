@@ -26,7 +26,7 @@ import { SETTING_KEYS } from "../../config/storage/paths";
 import { createDesktopSettings } from "./settings/desktop-settings";
 import { RELEASE_SOURCE, isDistributionSupported, releaseNotesPath } from "../../config/settings/updates/release";
 import { createReleaseNotes } from "./updates/notes";
-import { createUpdateInstaller } from "./updates/installer";
+import { createUpdateInstaller } from "./updates/installation/installer";
 import { createUpdateService } from "./updates/service";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";

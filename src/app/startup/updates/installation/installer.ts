@@ -5,20 +5,20 @@
 
 import { accessSync, chmodSync, constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { PRODUCT } from "../../../config/app/paths";
-import { DESKTOP_PLATFORMS } from "../../../config/app/desktop/platform";
-import { RELEASE_SOURCE, artifactNames, compareProductVersions, isReleaseVersion, releaseAssetUrl } from "../../../config/settings/updates/release";
-import type { Language } from "../../../config/settings/appearance/appearance";
-import type { ReleaseAsset } from "../../../config/settings/updates/release";
-import { SHA256_PATTERN } from "../../../config/storage/contract";
-import { exactRecord, isNonnegativeInteger } from "../../../config/shared/validation";
-import { ApplicationFailure } from "../../../config/shared/messages/failure";
-import { flushPath, flushDirectory } from "../../../storage/entry";
-import { verifyDownloadedAsset } from "./download";
+import { PRODUCT } from "../../../../config/app/paths";
+import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
+import { RELEASE_SOURCE, artifactNames, compareProductVersions, isReleaseVersion, releaseAssetUrl } from "../../../../config/settings/updates/release";
+import type { Language } from "../../../../config/settings/appearance/appearance";
+import type { ReleaseAsset } from "../../../../config/settings/updates/release";
+import { SHA256_PATTERN } from "../../../../config/storage/contract";
+import { exactRecord, isNonnegativeInteger } from "../../../../config/shared/validation";
+import { ApplicationFailure } from "../../../../config/shared/messages/failure";
+import { flushPath, flushDirectory } from "../../../../storage/entry";
+import { verifyDownloadedAsset } from "../acquisition/download";
 import { verifyReleaseSignature } from "./authenticity";
-import { installedMacBundle, installMacUpdate } from "./macos";
-import { installedMsi, msiLaunchArguments } from "./msi";
-import type { MsiInstallation } from "./msi";
+import { installedMacBundle, installMacUpdate } from "./platforms/macos";
+import { installedMsi, msiLaunchArguments } from "./platforms/msi/msi";
+import type { MsiInstallation } from "./platforms/msi/msi";
 import type { InstallableUpdate, UpdateSystemTool } from "./system";
 
 export type { InstallableUpdate } from "./system";

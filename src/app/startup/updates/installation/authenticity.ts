@@ -4,10 +4,10 @@
  */
 
 import { createPublicKey, verify } from "node:crypto";
-import { RELEASE_SOURCE } from "../../../config/settings/updates/release";
-import type { ReleaseAsset } from "../../../config/settings/updates/release";
-import { exactRecord } from "../../../config/shared/validation";
-import { ApplicationFailure } from "../../../config/shared/messages/failure";
+import { RELEASE_SOURCE } from "../../../../config/settings/updates/release";
+import type { ReleaseAsset } from "../../../../config/settings/updates/release";
+import { exactRecord } from "../../../../config/shared/validation";
+import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 
 export function verifyReleaseSignature(version: string, asset: ReleaseAsset, document: string, publicKey = RELEASE_SOURCE.signaturePublicKey): void {
   try {

@@ -22,9 +22,9 @@ const { openStorage } = load(join(root, "src/storage/entry.js"));
 const { ApplicationFailure } = /** @type {typeof import("../../../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
 const { MSI_UPDATE } = load(join(root, "src/config/settings/updates/msi.js"));
 const { selectRelease, compareProductVersions, RELEASE_WEB, artifactNames } = load(join(root, "src/config/settings/updates/release.js"));
-const { listReleases, ReleaseRequestFailure } = /** @type {typeof import("../../../src/app/startup/updates/github.js")} */ (load(join(root, "src/app/startup/updates/github.js")));
-const { downloadAsset } = load(join(root, "src/app/startup/updates/download.js"));
-const { cachedAsset, updateCacheDirectory, pruneUpdateCache, removeLegacyDownloads } = load(join(root, "src/app/startup/updates/cache.js"));
+const { listReleases, ReleaseRequestFailure } = /** @type {typeof import("../../../src/app/startup/updates/acquisition/github.js")} */ (load(join(root, "src/app/startup/updates/acquisition/github.js")));
+const { downloadAsset } = load(join(root, "src/app/startup/updates/acquisition/download.js"));
+const { cachedAsset, updateCacheDirectory, pruneUpdateCache, removeLegacyDownloads } = load(join(root, "src/app/startup/updates/acquisition/cache.js"));
 const { createReleaseNotes } = load(join(root, "src/app/startup/updates/notes.js"));
 const fixtureDigest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
@@ -180,9 +180,9 @@ test(messages.logText("test.settings.update-notes-rendering"), async () => {
 const { restoreBackup } = load(join(root, "src/storage/entry.js"));
 const { STORAGE_PATHS, SETTING_KEYS } = load(join(root, "src/config/storage/paths.js"));
 const { UPDATE_PREFERENCES, DEFAULT_UPDATE_PREFERENCES } = load(join(root, "src/config/settings/updates/preferences.js"));
-const { createUpdateInstaller } = load(join(root, "src/app/startup/updates/installer.js"));
+const { createUpdateInstaller } = load(join(root, "src/app/startup/updates/installation/installer.js"));
 const { createUpdateService } = load(join(root, "src/app/startup/updates/service.js"));
-const { verifyReleaseSignature } = load(join(root, "src/app/startup/updates/authenticity.js"));
+const { verifyReleaseSignature } = load(join(root, "src/app/startup/updates/installation/authenticity.js"));
 const { RELEASE_SOURCE, RELEASE_API } = load(join(root, "src/config/settings/updates/release.js"));
 
 test(messages.logText("test.settings.update-backup"), () => {

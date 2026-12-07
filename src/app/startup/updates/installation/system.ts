@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { ReleaseAsset } from "../../../config/settings/updates/release";
+import type { ReleaseAsset } from "../../../../config/settings/updates/release";
 
 export type InstallableUpdate = Readonly<{
   version: string;

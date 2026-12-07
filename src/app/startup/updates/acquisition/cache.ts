@@ -6,9 +6,9 @@
 import { rename, rm } from "node:fs/promises";
 import { lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { UPDATE_DOWNLOAD_PREFIX, UPDATE_DOWNLOAD_DIRECTORY_PATTERN, artifactNames, compareProductVersions, isReleaseVersion, legacyArtifact } from "../../../config/settings/updates/release";
-import type { ReleaseFile } from "../../../config/settings/updates/release";
-import { ApplicationFailure } from "../../../config/shared/messages/failure";
+import { UPDATE_DOWNLOAD_PREFIX, UPDATE_DOWNLOAD_DIRECTORY_PATTERN, artifactNames, compareProductVersions, isReleaseVersion, legacyArtifact } from "../../../../config/settings/updates/release";
+import type { ReleaseFile } from "../../../../config/settings/updates/release";
+import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import { downloadAsset, verifyDownloadedAsset } from "./download";
 
 // Only the application-owned cache contains these version directories.

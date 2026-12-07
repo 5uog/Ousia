@@ -29,7 +29,7 @@
   "reservationPrefix": "update-",
   "appImageExtension": ".AppImage",
   "msiScripts": {
-    "directory": "src/app/startup/updates/scripts",
+    "directory": "src/app/startup/updates/installation/platforms/msi/scripts",
     "registration": "msi-registration.ps1",
     "query": "msi-query.ps1",
     "install": "msi-install.ps1"

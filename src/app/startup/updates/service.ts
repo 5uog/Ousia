@@ -5,7 +5,7 @@
 
 import { dirname } from "node:path";
 import { INITIAL_UPDATE_APPLY } from "../../../config/settings/updates/application";
-import type { InstallableUpdate, UpdateInstaller } from "./installer";
+import type { InstallableUpdate, UpdateInstaller } from "./installation/installer";
 import { INITIAL_DOWNLOAD_STATE, INITIAL_UPDATE_SNAPSHOT } from "../../../config/settings/updates/state";
 import type { UpdateSnapshot } from "../../../config/settings/updates/state";
 import { RELEASE_SOURCE, selectRelease } from "../../../config/settings/updates/release";
@@ -15,13 +15,13 @@ import type { Level } from "../../../config/event-stream/logging";
 import { UPDATE_BACKOFF_MS, UPDATE_INTERVAL_MS, UPDATE_PREFERENCES, UPDATE_SETTING_IDS } from "../../../config/settings/updates/preferences";
 import type { UpdatePreferenceChange } from "../../../config/settings/updates/preferences";
 import type { Settings } from "../../../storage/entry";
-import { pruneUpdateCache, removeLegacyDownloads } from "./cache";
-import { verifyDownloadedAsset } from "./download";
-import { acquireReleaseFiles } from "./acquisition";
+import { pruneUpdateCache, removeLegacyDownloads } from "./acquisition/cache";
+import { verifyDownloadedAsset } from "./acquisition/download";
+import { acquireReleaseFiles } from "./acquisition/acquisition";
 import type { ReleaseCandidate } from "../../../config/settings/updates/release";
 import type { ReleaseNotes } from "./notes";
-import { listReleases, ReleaseRequestFailure } from "./github";
-import { createUpdateReservation } from "./reservation";
+import { listReleases, ReleaseRequestFailure } from "./acquisition/github";
+import { createUpdateReservation } from "./installation/reservation";
 
 type Dependencies = {
   current: string;
