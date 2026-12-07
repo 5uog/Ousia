@@ -191,5 +191,8 @@
   "tooling.render_measure.begin": ["Ousiaにフォーカスを戻してください。", "秒後に計測を開始し、", "秒間記録します。manual-resizeでは実際のウィンドウ境界をドラッグし、interactionでは対象UIを操作してください。idle及びpixelsでは操作を控えてください。"],
   "tooling.render_measure.finished": ["シナリオを保存しました：", "。"],
   "tooling.render_measure.archive": ["共有前に診断データの内容を確認してください。ZIP：", "。"],
-  "tooling.render_measure.analysis": ["解析結果を保存しました。保存先：", "。"]
+  "tooling.render_measure.analysis": ["解析結果を保存しました。保存先：", "。"],
+  "tooling.render_measure.raw_active": ["WPRの記録を開始しました。インスタンス名：", "。Enterで停止します。", "秒後にも自動停止します。"],
+  "tooling.render_measure.raw_pending": ["ネイティブ計測プロセスを起動しました。記録開始を確認してから計測してください。記録時間の上限は", "秒です。Enterで早期停止を要求できます。"],
+  "tooling.render_measure.raw_path": ["システム全体のトレースには他のプロセスやパスが含まれる場合があります。共有前に確認してください。保存先：", "。"]
 }

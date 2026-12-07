@@ -25,7 +25,7 @@ export function nativeCapabilities() {
   return { perfetto: probe("perfetto", ["--version"]) };
 }
 
-function qpcAnchor() {
+export function qpcAnchor() {
   const beforeNs = process.hrtime.bigint().toString();
   const result = probe("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "[Diagnostics.Stopwatch]::GetTimestamp(); [Diagnostics.Stopwatch]::Frequency"]);
   const afterNs = process.hrtime.bigint().toString();

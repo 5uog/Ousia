@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { CAPTURE } from "../../config/contract.mjs";
+import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { ANALYSIS } from "../../config/analysis.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { analyzeTrace } from "./trace.mjs";
@@ -51,7 +52,9 @@ export function analyzeSession(directory) {
     const native = attempt(() => nativeSummary(path, observations));
     scenarios.push({ directory: entry.name, status, trace, native, memory: processMemory(observations), dimensions: observations ? { initial: observations.initial, final: observations.final, mainEvents: observations.main?.length ?? null, rendererEvents: observations.renderer?.samples?.length ?? null } : null, pixel: observations?.pixelCapture ?? null });
   }
-  const summary = { analysisVersion: ANALYSIS.version, captureContract: manifest.contract, source: manifest.source, product: manifest.product, environment: attempt(() => read(directory, "environment.json")), sessionState: attempt(() => read(directory, CAPTURE.status)), processExit: attempt(() => read(directory, "process-exit.json")), scenarios, acceptance: "unverified; absence of a metric is not zero" };
+  const rawDirectory = join(directory, RAW_NATIVE.directory);
+  const rawNative = existsSync(rawDirectory) ? readdirSync(rawDirectory, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => ({ directory: entry.name, status: attempt(() => read(join(rawDirectory, entry.name), CAPTURE.status)) })) : [];
+  const summary = { rawNative, analysisVersion: ANALYSIS.version, captureContract: manifest.contract, source: manifest.source, product: manifest.product, environment: attempt(() => read(directory, "environment.json")), sessionState: attempt(() => read(directory, CAPTURE.status)), processExit: attempt(() => read(directory, "process-exit.json")), scenarios, acceptance: "unverified; absence of a metric is not zero" };
   writeJson(directory, CAPTURE.summary, summary);
   return summary;
 }

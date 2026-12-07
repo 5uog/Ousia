@@ -191,5 +191,8 @@
   "tooling.render_measure.begin": ["Return focus to Ousia. Recording starts in ", " seconds and lasts ", " seconds. For manual-resize drag the actual window border; for interaction use the requested UI controls; for idle/pixels leave it untouched."],
   "tooling.render_measure.finished": ["Scenario saved: ", "."],
   "tooling.render_measure.archive": ["Review the diagnostic data before sharing. Archive: ", "."],
-  "tooling.render_measure.analysis": ["Analysis saved: ", "."]
+  "tooling.render_measure.analysis": ["Analysis saved: ", "."],
+  "tooling.render_measure.raw_active": ["WPR recording is active (instance ", "). Press Enter to stop; it will stop automatically after ", " seconds."],
+  "tooling.render_measure.raw_pending": ["Native trace process started. Confirm the recorder is active before measuring. Maximum recording time: ", " seconds; press Enter to request early stop."],
+  "tooling.render_measure.raw_path": ["System-wide trace may contain other processes and paths. Review before sharing. Output: ", "."]
 }
