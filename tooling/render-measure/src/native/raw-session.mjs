@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, join, relative, sep } from "node:path";
 import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
@@ -14,22 +14,9 @@ import messages from "../../../messages/src/catalog.cjs";
 import { CAPTURE, NATIVE } from "../../config/contract.mjs";
 import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
-import { qpcAnchor } from "../native.mjs";
-import { linuxTraceConfig, wprArguments } from "./raw-commands.mjs";
-
-function stamp() {
-  return { monotonicNs: process.hrtime.bigint().toString(), wallMs: Date.now() };
-}
-
-/** @param {string} directory @param {string} label @param {string} command @param {string[]} args @param {number} [timeout] */
-function runLogged(directory, label, command, args, timeout = NATIVE.probeTimeoutMs) {
-  const before = stamp();
-  const result = spawnSync(command, args, { windowsHide: true, timeout });
-  const after = stamp();
-  if (result.stdout) writeFileSync(join(directory, `${label}.stdout`), result.stdout);
-  if (result.stderr) writeFileSync(join(directory, `${label}.stderr`), result.stderr);
-  return { command, args, before, after, status: result.status, signal: result.signal, error: result.error ? diagnostic(result.error) : null };
-}
+import { linuxTraceConfig } from "./raw-commands.mjs";
+import { runLogged, stamp } from "./command-log.mjs";
+import { startWpr } from "./wpr.mjs";
 
 function stopRequest() {
   const input = createInterface({ input: process.stdin, terminal: false });
@@ -56,23 +43,18 @@ function stopRequest() {
 }
 
 async function windowsCapture(directory, instance) {
-  const command = "wpr.exe";
-  const output = join(directory, RAW_NATIVE.wprOutput);
-  const qpcBefore = qpcAnchor();
-  const start = runLogged(directory, "start", command, wprArguments("start", instance));
-  if (start.status !== 0) return { provider: "WPR GPU", instance, start, qpcBefore, state: "failed" };
-  let stop, status, cancel, reason;
+  const capture = startWpr(directory, instance);
+  if (capture.initial.state !== "started") return capture.initial;
   const request = stopRequest();
+  let reason, result;
   try {
     console.log(messages.logText("tooling.render_measure.raw_active", instance, NATIVE.maximumSeconds));
     reason = await request.pending;
-    status = runLogged(directory, "status", command, wprArguments("status", instance));
   } finally {
     request.dispose();
-    stop = runLogged(directory, "stop", command, wprArguments("stop", instance, output), RAW_NATIVE.mergeTimeoutMs);
-    if (stop.status !== 0) cancel = runLogged(directory, "cancel", command, wprArguments("cancel", instance));
+    result = capture.stop(reason);
   }
-  return { provider: "WPR GPU", instance, start, status, stop, cancel, reason, qpcBefore, qpcAfter: qpcAnchor(), state: stop.status === 0 && existsSync(output) && statSync(output).size > 0 ? "captured-unverified" : "failed", rawEtl: existsSync(output) ? RAW_NATIVE.wprOutput : null };
+  return result;
 }
 
 async function timedCapture(directory, command, args, output, details) {

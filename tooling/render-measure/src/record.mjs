@@ -14,10 +14,10 @@ import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
-import { CAPTURE, MODES, SCENARIOS } from "../config/contract.mjs";
+import { CAPTURE } from "../config/contract.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
 import { nativeCapabilities } from "./native.mjs";
-import { captureScenario } from "./scenario.mjs";
+import { runAutomation } from "./automation/run.mjs";
 import { observeStartup } from "./startup.mjs";
 import { CONTROL } from "../config/control.mjs";
 import { openCollectorControl } from "./control/receiver.mjs";
@@ -46,7 +46,8 @@ export async function record(directory, execution) {
   }
   const results = join(directory, CAPTURE.results);
   const profile = join(execution, CAPTURE.profile);
-  const { presentMon } = JSON.parse(readFileSync(join(results, CAPTURE.manifest), "utf8"));
+  const manifest = JSON.parse(readFileSync(join(results, CAPTURE.manifest), "utf8"));
+  const { presentMon } = manifest;
   const { userDataDirectory } = readJson(BUILD_PATHS.identity);
   const expected = readJson(MANIFEST_PATH);
   const userData = join(profile, userDataDirectory);
@@ -70,7 +71,7 @@ export async function record(directory, execution) {
   process.on("SIGTERM", beforeQuit);
 
   let finishStartup;
-  let index = 0;
+  let outcome;
   try {
     finishStartup = observeStartup(app, results);
     if (app.getVersion() !== expected.version || process.versions.electron !== expected.devDependencies.electron) throw new Error(messages.errorText("tooling.render_measure.invalid", "runtime version"));
@@ -102,45 +103,17 @@ export async function record(directory, execution) {
       initialMetrics: app.getAppMetrics(),
       native: nativeCapabilities(presentMon),
       clock: { wallMs: Date.now(), monotonicNs: process.hrtime.bigint().toString() },
-      measurement: { durationMs: CAPTURE.durationMs, sampleMs: CAPTURE.sampleMs, traceBufferKb: CAPTURE.traceBufferKb }
+      measurement: { durationMs: CAPTURE.durationMs, sampleMs: CAPTURE.sampleMs, traceBufferKb: CAPTURE.traceBufferKb, detailedTraceBufferKb: CAPTURE.detailedTraceBufferKb }
     });
     abort.signal.throwIfAborted();
-    control.report(messages.logText("tooling.render_measure.ready", results));
-    let completed = false;
-    while (!abort.signal.aborted && !window.isDestroyed()) {
-      control.report(messages.logText("tooling.render_measure.select"));
-      const selected = await control.next();
-      if (selected === undefined) break;
-      const name = selected.trim();
-      if (name === CAPTURE.quit) {
-        completed = true;
-        break;
-      }
-      if (!SCENARIOS.includes(name)) {
-        control.report(messages.errorText("tooling.render_measure.invalid", name));
-        continue;
-      }
-      control.report(messages.logText("tooling.render_measure.mode"));
-      const mode = await control.next();
-      if (mode === undefined) break;
-      if (!MODES.includes(mode)) {
-        control.report(messages.errorText("tooling.render_measure.invalid", mode));
-        continue;
-      }
-      control.report(messages.logText("tooling.render_measure.condition"));
-      const condition = await control.next();
-      if (condition === undefined || abort.signal.aborted) break;
-      const scenario = join(results, `${++index}-${name}`);
-      const status = await captureScenario(electron, window, scenario, name, mode, condition, abort.signal, presentMon?.state === "available" ? presentMon.path : null, control.report);
-      control.report(messages.logText("tooling.render_measure.finished", status.state));
-    }
+    control.report(messages.logText("tooling.render_measure.auto_ready", results));
+    outcome = await runAutomation(electron, window, results, execution, manifest, abort.signal, control.report);
     if (control.failure) throw control.failure;
-    completed = completed && !abort.signal.aborted;
-    const reason = completed ? "quit" : abort.signal.aborted || window.isDestroyed() ? "cancel-requested" : "terminal-eof";
-    if (reason === "terminal-eof") control.report(messages.errorText("tooling.render_measure.terminal_closed"));
-    writeJson(results, CAPTURE.status, { state: completed ? "completed-unverified" : "cancelled", reason, scenarios: index });
+    abort.signal.throwIfAborted();
+    const complete = Object.keys(outcome.counts).every((state) => state === "captured-unverified");
+    writeJson(results, CAPTURE.status, { state: complete ? "completed-unverified" : "completed-with-invalid-scenarios", ...outcome });
   } catch (error) {
-    writeJson(results, CAPTURE.status, { state: abort.signal.aborted && !control.failure ? "cancelled" : "failed", scenarios: index, error: diagnostic(error) });
+    writeJson(results, CAPTURE.status, { state: abort.signal.aborted && !control.failure ? "cancelled" : "failed", outcome, error: diagnostic(error) });
     console.error(messages.errorText("tooling.render_measure.unavailable", error instanceof Error ? error.stack : error));
     process.exitCode = 1;
   } finally {

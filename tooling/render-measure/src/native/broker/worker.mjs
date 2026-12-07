@@ -1,0 +1,121 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { CAPTURE, NATIVE } from "../../../config/contract.mjs";
+import { AUTOMATION } from "../../../config/automation.mjs";
+import { BROKER } from "../../../config/native-broker.mjs";
+import { RAW_NATIVE } from "../../../config/native-raw.mjs";
+import { absolute } from "../../../../repository/src/paths.mjs";
+import messages from "../../../../messages/src/catalog.cjs";
+import { diagnostic } from "../../files.mjs";
+import { startNative } from "../../native.mjs";
+import { startWpr } from "../wpr.mjs";
+import { readMessage, requestName, responseName, safeChildDirectory, writeAtomic } from "./protocol.mjs";
+
+/** @param {any} request @param {number} sequence @param {any[]} plan @param {number} browserPid */
+export function validateBrokerRequest(request, sequence, plan, browserPid) {
+  if (request?.sequence !== sequence || typeof request.scenario !== "string") return null;
+  const entry = plan.find(({ index, name }) => `${index}-${name}` === request.scenario);
+  if (!entry?.supported || entry.name === "pixels") return null;
+  if (request.operation === BROKER.requests.stop && Object.keys(request).length === 3) return entry;
+  if (request.operation !== BROKER.requests.start || Object.keys(request).length !== 4 || !Array.isArray(request.pids) || !request.pids.includes(browserPid) || !request.pids.every((pid) => Number.isSafeInteger(pid) && pid > 0)) return null;
+  return entry;
+}
+
+function parentExists(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error?.code !== "ESRCH";
+  }
+}
+
+function verifiedPresentMon(path, hash) {
+  if (path === "disabled" && hash === "disabled") return null;
+  const executable = realpathSync(path);
+  if (createHash("sha256").update(readFileSync(executable)).digest("hex") !== hash) throw new Error(messages.errorText("tooling.render_measure.presentmon_invalid", path));
+  return executable;
+}
+
+/** @param {string} directory @param {string} results @param {number} parentPid @param {string} path @param {string} hash */
+export async function runBroker(directory, results, parentPid, path, hash) {
+  let sequence = 1, priorStop, failure;
+  /** @type {{scenario: string, deadline: number, raw: ReturnType<typeof startWpr> | null, presentMon: Awaited<ReturnType<typeof startNative>>} | undefined} */
+  let active;
+  const stopActive = async (reason) => {
+    if (!active) return null;
+    const current = active;
+    active = undefined;
+    let records, raw, presentMonError;
+    try {
+      records = current.presentMon ? await current.presentMon() : null;
+    } catch (error) {
+      presentMonError = diagnostic(error);
+    } finally {
+      raw = current.raw ? current.raw.stop(reason) : null;
+    }
+    return { scenario: current.scenario, records, raw, presentMonError, reason };
+  };
+  try {
+    const root = realpathSync(absolute(CAPTURE.directory));
+    if (process.platform !== "win32" || !Number.isSafeInteger(parentPid) || parentPid <= 0 || basename(directory) !== BROKER.directory || basename(results) !== CAPTURE.results || dirname(realpathSync(dirname(results))) !== root) throw new Error(messages.errorText("tooling.render_measure.invalid", results));
+    directory = safeChildDirectory(dirname(directory), BROKER.directory);
+    results = safeChildDirectory(dirname(results), CAPTURE.results);
+    const presentMon = verifiedPresentMon(path, hash);
+    writeAtomic(directory, BROKER.ready, { state: "ready", pid: process.pid, presentMon: presentMon !== null });
+    while (!existsSync(join(directory, BROKER.shutdown)) && parentExists(parentPid)) {
+      if (active && Date.now() >= active.deadline) priorStop = await stopActive("time-limit");
+      const request = readMessage(directory, requestName(sequence));
+      if (!request) {
+        await delay(BROKER.pollMs);
+        continue;
+      }
+      try {
+        const plan = readMessage(results, AUTOMATION.plan)?.entries ?? [];
+        const browserPid = readMessage(results, RAW_NATIVE.environment)?.browserPid;
+        const entry = validateBrokerRequest(request, sequence, plan, browserPid);
+        if (!entry) throw new Error(messages.errorText("tooling.render_measure.invalid", requestName(sequence)));
+        let value;
+        if (request.operation === BROKER.requests.start) {
+          if (active) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
+          const scenario = safeChildDirectory(results, request.scenario);
+          if (existsSync(join(scenario, CAPTURE.native))) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
+          active = { scenario: request.scenario, deadline: Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond, raw: null, presentMon: null };
+          if (entry.mode === "detailed" && BROKER.rawConditions.includes(entry.condition)) {
+            const rawRoot = join(results, RAW_NATIVE.directory);
+            mkdirSync(rawRoot, { recursive: true });
+            const safeRoot = safeChildDirectory(results, RAW_NATIVE.directory);
+            mkdirSync(join(safeRoot, request.scenario));
+            active.raw = startWpr(safeChildDirectory(safeRoot, request.scenario));
+          }
+          active.presentMon = await startNative(scenario, request.pids, presentMon);
+          active.deadline = Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond;
+          value = { presentMon: active.presentMon ? "started" : "not-requested", raw: active.raw?.initial.state ?? "not-requested" };
+          priorStop = null;
+        } else {
+          if (active?.scenario === request.scenario) priorStop = await stopActive("scenario-finished");
+          if (priorStop?.scenario !== request.scenario) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
+          value = priorStop;
+        }
+        writeAtomic(directory, responseName(sequence), { sequence, state: "ok", value });
+      } catch (error) {
+        const cleanup = await stopActive("request-failed");
+        writeAtomic(directory, responseName(sequence), { sequence, state: "failed", error: diagnostic(error), cleanup });
+      }
+      sequence += 1;
+    }
+  } catch (error) {
+    failure = diagnostic(error);
+    if (!existsSync(join(directory, BROKER.ready))) writeAtomic(directory, BROKER.ready, { state: "failed", error: failure });
+  } finally {
+    const cleanup = await stopActive("broker-shutdown");
+    writeAtomic(directory, BROKER.stopped, { state: failure ? "failed" : "stopped", failure, cleanup, sequence });
+  }
+}

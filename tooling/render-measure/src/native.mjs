@@ -30,7 +30,7 @@ export function qpcAnchor() {
 }
 
 /** @param {string} directory @param {number[]} pids @param {string | null} [path] */
-export function startNative(directory, pids, path = null) {
+export async function startNative(directory, pids, path = null) {
   if (process.platform !== "win32" || !path) return null;
   if (!isAbsolute(path) || !existsSync(path)) throw new Error(messages.errorText("tooling.render_measure.presentmon_invalid", path));
   const flags = PRESENTMON.flags;
@@ -75,7 +75,7 @@ export function startNative(directory, pids, path = null) {
     };
   });
 
-  return async () => {
+  const stopCapture = async () => {
     const records = [];
     for (const capture of captures) {
       const stop = capture.outcome() ? null : probe(path, [flags.sessionName, capture.session, flags.terminateExistingSession]);
@@ -90,4 +90,10 @@ export function startNative(directory, pids, path = null) {
     writeJson(output, CAPTURE.status, { provider: "PresentMon ETW-derived CSV", rawEtl: "not-collected", before, after, records, correspondence: "QPC anchors only; no Chromium frame identity asserted" });
     return records;
   };
+  await delay(CAPTURE.sampleMs);
+  if (captures.every((capture) => capture.outcome() !== null)) {
+    const records = await stopCapture();
+    throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify({ provider: "PresentMon", records })));
+  }
+  return stopCapture;
 }

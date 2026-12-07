@@ -1,0 +1,101 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { AUTOMATION } from "../../render-measure/config/automation.mjs";
+import { createPlan, automationOptions } from "../../render-measure/src/automation/plan.mjs";
+import { scenarioActivity } from "../../render-measure/src/automation/activity.mjs";
+
+const displays = [
+  { id: 1, primary: true },
+  { id: 2, primary: false },
+  { id: 3, primary: false }
+];
+
+test("automatic Windows plan covers native edges, separate API resize, settings and displays", () => {
+  const plan = createPlan("win32", displays);
+  assert.equal(plan.length, 101);
+  assert.ok(plan.every(({ supported }) => supported));
+  assert.equal(new Set(plan.map(({ condition, mode }) => `${condition}:${mode}`)).size, plan.length);
+  for (const edge of AUTOMATION.edgeNames) for (const mode of ["low", "detailed"]) assert.ok(plan.some((entry) => entry.name === "native-resize" && entry.edge === edge && entry.mode === mode && entry.settings.background === "png"));
+  for (const background of AUTOMATION.backgroundVariants) for (const name of ["idle", "scroll", "programmatic-resize", "native-resize"]) assert.ok(plan.some((entry) => entry.name === name && entry.settings.background === background));
+  for (const display of displays.slice(1)) assert.ok(plan.some((entry) => entry.settings.display === display.id));
+  assert.ok(plan.some(({ settings }) => settings.theme === "custom"));
+  assert.ok(plan.some(({ settings }) => settings.grid));
+  assert.ok(plan.some(({ settings }) => settings.highContrast));
+  assert.ok(plan.some(({ name, popup }) => name === "native-resize" && popup));
+  assert.ok(plan.some(({ name }) => name === "search"));
+  assert.ok(plan.every(({ name }) => name !== "manual-resize"));
+});
+
+test("repetitions preserve condition identity; unsupported native operations remain explicit", () => {
+  const plan = createPlan("linux", displays, 2);
+  const first = plan.filter(({ repetition }) => repetition === 1), second = plan.filter(({ repetition }) => repetition === 2);
+  assert.deepEqual(first.map(({ condition }) => condition), second.map(({ condition }) => condition));
+  assert.equal(new Set(plan.map(({ index }) => index)).size, plan.length);
+  assert.ok(plan.filter(({ name }) => name === "native-resize").every(({ supported }) => !supported));
+  assert.deepEqual(automationOptions(["--repetitions=2", "--without-presentmon"]), {
+    repetitions: 2,
+    nativeArgs: ["--without-presentmon"]
+  });
+  assert.equal(automationOptions(["--repetitions=0"]), null);
+  assert.equal(automationOptions(["--repetitions=2", "--repetitions=3"]), null);
+});
+
+function observations(events, drag = null) {
+  return { measurementStartNs: "100", measurementEndNs: "200", main: events, nativeDrag: drag };
+}
+
+test("unperformed resize is invalid, and outside-interval operations cannot validate it", () => {
+  const outside = [900, 920, 900].map((width, index) => ({
+    type: "resize",
+    timeNs: String(index + 1),
+    boundsDip: { width, height: 700 }
+  }));
+  assert.equal(scenarioActivity("manual-resize", observations([])).state, "insufficient-activity");
+  assert.equal(scenarioActivity("native-resize", observations(outside, { state: "completed", edge: "right" }), "right").state, "insufficient-activity");
+});
+
+test("native resize requires both directions, matching will-resize edge, and completed input", () => {
+  const events = [900, 920, 900].flatMap((width, index) => [
+    {
+    type: "will-resize",
+    timeNs: String(110 + index),
+    details: { edge: "right" }
+  },
+    {
+    type: "resize",
+    timeNs: String(120 + index),
+    boundsDip: { width, height: 700 }
+  }
+  ]);
+  assert.equal(scenarioActivity("native-resize", observations(events, { state: "completed", edge: "right" }), "right").state, "observed");
+  assert.equal(scenarioActivity("native-resize", observations(events, { state: "completed", edge: "left" }), "left").state, "insufficient-activity");
+  assert.equal(scenarioActivity("native-resize", observations(events, { state: "failed", edge: "right" }), "right").state, "insufficient-activity");
+  assert.equal(scenarioActivity("programmatic-resize", observations(events)).state, "insufficient-activity");
+});
+
+test("scroll requires actual bidirectional movement and a renderer scroll event", () => {
+  const data = {
+    ...observations([]),
+    actions: [0, 40, 0].map((top, index) => ({
+    timeNs: String(120 + index),
+    result: { top }
+  })),
+    renderer: {
+    samples: [
+    { type: "scroll" }
+  ]
+  }
+  };
+  assert.equal(scenarioActivity("scroll", data).state, "observed");
+  assert.equal(scenarioActivity("scroll", {
+    ...data,
+    renderer: {
+    samples: []
+  }
+  }).state, "insufficient-activity");
+});

@@ -6,8 +6,9 @@
 /* global document, window, innerWidth, innerHeight, devicePixelRatio, visualViewport, getComputedStyle, Element */
 
 import { DOM } from "../config/contract.mjs";
+import { AUTOMATION } from "../config/automation.mjs";
 
-async function snapshot(selectors) {
+async function snapshot(selectors, automation) {
   const workspace = document.querySelector(selectors.workspace);
   const root = document.documentElement;
   const rectangle = (element) => element.getBoundingClientRect().toJSON();
@@ -29,6 +30,7 @@ async function snapshot(selectors) {
     }
   }
   return {
+    popupOpen: Boolean(document.querySelector(automation.searchOpen)),
     backgroundAsset,
     backgroundEnabled: background !== "none",
     timeOriginMs: performance.timeOrigin,
@@ -75,7 +77,7 @@ function install(selectors) {
 
 /** @param {Electron.WebContents} contents */
 export function rendererSnapshot(contents) {
-  return contents.executeJavaScript(`(${snapshot.toString()})(${JSON.stringify(DOM)})`);
+  return contents.executeJavaScript(`(${snapshot.toString()})(${JSON.stringify(DOM)}, ${JSON.stringify(AUTOMATION)})`);
 }
 
 /** @param {Electron.WebContents} contents */

@@ -7,6 +7,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realp
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
+import { Readable } from "node:stream";
 import { BUILD_DIRECTORY_REMOVAL, DEVELOPMENT_RESTART } from "../../build/config/paths.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
@@ -20,7 +21,10 @@ import { analyzeSession } from "./analysis/session.mjs";
 import { stageApplication } from "./staging.mjs";
 import { configurePresentMon } from "./native/presentmon.mjs";
 import { CONTROL } from "../config/control.mjs";
+import { AUTOMATION } from "../config/automation.mjs";
+import { automationOptions } from "./automation/plan.mjs";
 import { openTerminalControl } from "./control/terminal.mjs";
+import { launchBroker } from "./native/broker/launch.mjs";
 
 /** @param {string[]} args */
 export async function launch(args) {
@@ -29,27 +33,50 @@ export async function launch(args) {
   if (archiveProbe.status !== 0) throw new Error(messages.errorText("tooling.requirement", archiveCommand));
   const root = absolute(CAPTURE.directory);
   mkdirSync(root, { recursive: true });
-  const presentMon = await configurePresentMon(root, args);
-  prepareDesktop();
+  const automation = automationOptions(args);
+  if (!automation) throw new Error(messages.errorText("tooling.render_measure.invalid", args.join(" ")));
+  const presentMon = await configurePresentMon(root, automation.nativeArgs);
   const directory = mkdtempSync(join(root, CAPTURE.sessionPrefix));
   const results = join(directory, CAPTURE.results);
   const execution = realpathSync(mkdtempSync(join(tmpdir(), CAPTURE.executionPrefix)));
   mkdirSync(results);
 
   const manifest = JSON.parse(readFileSync(absolute(MANIFEST_PATH), "utf8"));
-  writeJson(results, CAPTURE.manifest, { contract: CAPTURE.version, product: manifest.version, expectedElectron: manifest.devDependencies.electron, source: sourceIdentity(), startedAt: new Date().toISOString(), launch: "local-unpackaged-build-copy", presentMon });
+  writeJson(results, CAPTURE.manifest, {
+    contract: CAPTURE.version,
+    product: manifest.version,
+    expectedElectron: manifest.devDependencies.electron,
+    source: sourceIdentity(),
+    startedAt: new Date().toISOString(),
+    launch: "local-unpackaged-build-copy",
+    automation: { version: AUTOMATION.version, repetitions: automation.repetitions },
+    presentMon
+  });
 
-  /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }} */
-  let outcome;
+  /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic>, brokerError?: ReturnType<typeof diagnostic> }} */
+  let outcome, broker, brokerStopped = true;
   try {
+    prepareDesktop();
     const { application, verified } = stageApplication(PROJECT_ROOT, execution, results);
     writeJson(results, CAPTURE.startupDiagnostics, { state: "staged", application, execution, verified });
+    brokerStopped = process.platform !== "win32";
+    broker = await launchBroker(execution, results, presentMon);
+    brokerStopped = true;
     outcome = await runApplication(application, directory, execution, results);
   } catch (error) {
     outcome = { error: diagnostic(error) };
     console.error(messages.errorText("tooling.render_measure.unavailable", outcome.error.stack ?? outcome.error.message));
   } finally {
+    if (broker) {
+      try {
+        await broker.stop();
+      } catch (error) {
+        brokerStopped = false;
+        outcome = { ...outcome, brokerError: diagnostic(error) };
+      }
+    }
     writeJson(results, CAPTURE.processExit, outcome ?? { interrupted: true });
+    if (!brokerStopped) writeJson(results, CAPTURE.status, { state: "failed", stage: "native-broker-cleanup", outcome });
     if (!existsSync(join(results, CAPTURE.status))) {
       writeJson(results, CAPTURE.status, { state: "failed", stage: "startup", outcome });
       const startupPath = join(results, CAPTURE.startupDiagnostics);
@@ -57,7 +84,7 @@ export async function launch(args) {
       writeJson(results, CAPTURE.startupDiagnostics, { ...startup, state: "failed", outcome });
     }
     try {
-      rmSync(execution, BUILD_DIRECTORY_REMOVAL);
+      if (brokerStopped) rmSync(execution, BUILD_DIRECTORY_REMOVAL);
     } catch (error) {
       writeJson(results, CAPTURE.processExit, { ...outcome, cleanup: diagnostic(error) });
     }
@@ -72,13 +99,13 @@ export async function launch(args) {
     console.log(messages.logText("tooling.render_measure.archive", archive));
   }
   const status = JSON.parse(readFileSync(join(results, CAPTURE.status), "utf8"));
-  return outcome?.code === 0 && status.state === "completed-unverified" ? 0 : 1;
+  return outcome?.code === 0 && brokerStopped && status.state === "completed-unverified" ? 0 : 1;
 }
 
 /** @param {string} application @param {string} directory @param {string} execution @param {string} results @returns {Promise<{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }>} */
 async function runApplication(application, directory, execution, results) {
   const executable = electronExecutable();
-  const control = await openTerminalControl(execution, process.stdin, (text) => {
+  const control = await openTerminalControl(execution, Readable.from([]), (text) => {
     appendFileSync(join(results, CONTROL.output), `${text}\n`);
     console.log(text);
   });
