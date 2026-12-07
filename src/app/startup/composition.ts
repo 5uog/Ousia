@@ -7,7 +7,7 @@ import { PRESENTATION_FIELDS } from "../../config/settings/interface/presentatio
 import { presentationApplicationMessages, presentationLabel, presentationMessages, presentationValue } from "../../config/settings/interface/presentation-log";
 import { SIDEBAR_FIELDS, sameSidebarField } from "../../config/settings/interface/sidebar";
 import { sidebarApplicationMessages, sidebarLabel, sidebarMessages, sidebarValue } from "../../config/settings/interface/sidebar-log";
-import { INTERFACE_FIELDS, isInterfaceObservation } from "../../config/settings/interface/interface";
+import { INTERFACE_FIELDS, isInterfaceObservation, sameInterfaceObservation } from "../../config/settings/interface/interface";
 import type { InterfaceObservation } from "../../config/settings/interface/interface";
 import { interfaceApplicationMessages, interfaceLabel, interfaceMessages, interfaceValue } from "../../config/settings/interface/interface-log";
 import { randomUUID } from "node:crypto";
@@ -313,7 +313,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     confirmInterface(observed: InterfaceObservation) {
       if (!isInterfaceObservation(observed)) throw new ApplicationFailure({ id: "error.invalid.request" });
       if (observed.revision !== appearanceRevision) return snapshot();
-      if (projectedInterface?.revision === observed.revision && INTERFACE_FIELDS.every((key) => projectedInterface?.values[key] === observed.values[key]) && PRESENTATION_FIELDS.every((key) => projectedInterface?.presentation[key] === observed.presentation[key]) && SIDEBAR_FIELDS.every((field) => projectedInterface?.sidebar[field] === observed.sidebar[field])) return snapshot();
+      if (projectedInterface && sameInterfaceObservation(projectedInterface, observed)) return snapshot();
 
       const logRevision = stream.revision;
       const expected = appearance.typography;

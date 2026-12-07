@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { isPresentationObservation } from "./presentation";
+import { isPresentationObservation, PRESENTATION_FIELDS } from "./presentation";
 import type { PresentationObservation } from "./presentation";
-import { isSidebarObservation } from "./sidebar";
+import { isSidebarObservation, SIDEBAR_FIELDS } from "./sidebar";
 import type { SidebarObservation } from "./sidebar";
 import { exactRecord, isNonnegativeInteger, isRecord } from "../../shared/validation";
 import type { ParameterlessMessageId } from "../../shared/messages/types";
@@ -99,6 +99,10 @@ export type InterfaceObservation = Readonly<{
   presentation: PresentationObservation;
   values: { [K in InterfaceField]: InterfaceValues[K] | null }
 }>;
+
+export function sameInterfaceObservation(left: InterfaceObservation, right: InterfaceObservation): boolean {
+  return left.revision === right.revision && INTERFACE_FIELDS.every((key) => left.values[key] === right.values[key]) && PRESENTATION_FIELDS.every((key) => left.presentation[key] === right.presentation[key]) && SIDEBAR_FIELDS.every((field) => left.sidebar[field] === right.sidebar[field]);
+}
 
 export function isInterfaceObservation(value: unknown): value is InterfaceObservation {
   if (!exactRecord(value, ["revision", "values", "sidebar", "presentation"]) || !isPresentationObservation(value.presentation) || !isSidebarObservation(value.sidebar) || !isNonnegativeInteger(value.revision) || !exactRecord(value.values, INTERFACE_FIELDS)) return false;

@@ -19,7 +19,8 @@ import type { SplashImageField } from "../../../config/settings/splash/splash";
 import { sendBinary } from "../../client/images/binary-transfer";
 import { projectBackground, sendThemeBackground, useThemeBackground } from "../../client/images/theme-background";
 import { useLocalFonts } from "../../client/presentation/local-fonts";
-import { DEFAULT_FONT, numericFontFamily } from "../../../config/settings/interface/interface";
+import type { InterfaceObservation } from "../../../config/settings/interface/interface";
+import { DEFAULT_FONT, numericFontFamily, sameInterfaceObservation } from "../../../config/settings/interface/interface";
 import { observeSidebar, projectSidebar } from "../../client/presentation/sidebar";
 import { observeHeader } from "../../client/presentation/header";
 import { observeFieldFocus } from "../../client/presentation/focus";
@@ -70,7 +71,7 @@ export function App() {
   } | null>(null);
   const navigationRequest = useRef(0);
 
-  const lastInterfaceReport = useRef<string | null>(null);
+  const lastInterfaceReport = useRef<InterfaceObservation | null>(null);
   const lastAppearanceReport = useRef<AppearanceProjection | null>(null);
   const [themePreview, setThemePreview] = useState<CustomTheme | null>(null);
   const [themeDefaults, setThemeDefaults] = useState<Readonly<Record<Theme, ThemeColors>>>({ dark: EMPTY_THEME_COLORS, light: EMPTY_THEME_COLORS });
@@ -157,12 +158,13 @@ export function App() {
         if (!sidebar || (customFonts && localFonts.families === null)) return;
 
         const report = { revision, values, sidebar, presentation: observePresentation(root, appearance.presentation, active, reducedMotion) };
-        const signature = JSON.stringify(report);
-        if (lastInterfaceReport.current === signature) return;
+        if (lastInterfaceReport.current && sameInterfaceObservation(lastInterfaceReport.current, report)) return;
 
-        lastInterfaceReport.current = signature;
-        void desktop.confirmInterface(report).catch(() => {
-          if (lastInterfaceReport.current === signature) lastInterfaceReport.current = null;
+        lastInterfaceReport.current = report;
+        void desktop.confirmInterface(report).then((result) => {
+          if (!result.ok && lastInterfaceReport.current === report) lastInterfaceReport.current = null;
+        }).catch(() => {
+          if (lastInterfaceReport.current === report) lastInterfaceReport.current = null;
           reportClientFailure();
         });
       } catch {
