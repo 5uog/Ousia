@@ -9,6 +9,8 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { FIXTURE_CONTEXT_ENV, FIXTURE_CONTEXT_FILE } from "../fixtures/quality/context.fixture.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../../../quality/config/paths.mjs";
 import { STAGES, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
@@ -16,6 +18,16 @@ import { GATES } from "../../../quality/config/gates.mjs";
 import { COMMANDS_PATH } from "../../../repository/config/commands.mjs";
 import languageConfig from "../../../messages/config/language.cjs";
 import messages from "../../../messages/src/catalog.cjs";
+
+const require = createRequire(import.meta.url);
+const contextSource = require.resolve("../fixtures/quality/context.fixture.mjs");
+
+function copyFixture(directory, target, source) {
+  const destination = join(directory, target);
+  mkdirSync(dirname(destination), { recursive: true });
+  cpSync(source, destination);
+  cpSync(contextSource, join(dirname(destination), "context.fixture.mjs"));
+}
 
 const runner = "tooling/quality/scripts/run.mjs";
 const dependencyCheck = "tooling/repository/scripts/check-dependencies.mjs";
@@ -53,10 +65,9 @@ function fixture(t) {
 
   const manifest = JSON.parse(readFileSync(join(PROJECT_ROOT, "package.json"), "utf8"));
   write("node_modules/eslint/package.json", JSON.stringify({ version: manifest.devDependencies.eslint, bin: "fixture.mjs" }));
-  write("node_modules/eslint/fixture.mjs", `import { writeSync } from "node:fs"; writeSync(1, ${JSON.stringify(outputMarker)} + "x".repeat(2 * 1024 * 1024)); writeSync(2, ${JSON.stringify(errorMarker)}); process.exitCode = 7;`);
-
-  write("fixture.mjs", `import { writeSync } from "node:fs"; writeSync(1, ${JSON.stringify(outputMarker)} + " " + process.argv.slice(2).join(" "));`);
-  write(dependencyCheck, `import { writeSync } from "node:fs"; writeSync(2, ${JSON.stringify(errorMarker)}); process.exitCode = 9;`);
+  copyFixture(directory, "node_modules/eslint/fixture.mjs", require.resolve("../fixtures/quality/eslint.fixture.mjs"));
+  copyFixture(directory, "fixture.mjs", require.resolve("../fixtures/quality/command.fixture.mjs"));
+  copyFixture(directory, dependencyCheck, require.resolve("../fixtures/quality/dependency-check.fixture.mjs"));
 
   const commands = {};
   const gates = { ci: fixtureSteps, format: formatSteps, "deps:check": GATES["deps:check"] };
@@ -68,7 +79,7 @@ function fixture(t) {
     gates[step.name] = [step];
   }
 
-  write("tooling/quality/config/gates.mjs", `export const GATES = ${JSON.stringify(gates)};\n`);
+  copyFixture(directory, "tooling/quality/config/gates.mjs", require.resolve("../fixtures/quality/gates.fixture.mjs"));
 
   commands[failedStep] = [
     ["cli", "eslint"]
@@ -91,7 +102,13 @@ function fixture(t) {
 
   write(COMMANDS_PATH, JSON.stringify(commands));
 
-  const environment = { ...process.env, npm_execpath: join(directory, "fixture.mjs"), [languageConfig.LANGUAGE_ENVIRONMENT]: "en" };
+  const context = { outputMarker, errorMarker, payloadBytes: 2 * 1024 * 1024, eslintFailure: 7, dependencyFailure: 9, gates, stage: null };
+  const updateContext = (changes = {}) => {
+    Object.assign(context, changes);
+    write(FIXTURE_CONTEXT_FILE, JSON.stringify(context));
+  };
+  updateContext();
+  const environment = { ...process.env, npm_execpath: join(directory, "fixture.mjs"), [languageConfig.LANGUAGE_ENVIRONMENT]: "en", [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
 
   function run(args) {
     const result = spawnSync(process.execPath, [runner, ...args], { cwd: directory, env: environment, encoding: "utf8" });
@@ -108,11 +125,11 @@ function fixture(t) {
     return { result, latest };
   }
 
-  return { directory, write, commands, run };
+  return { directory, write, commands, run, updateContext };
 }
 
 test(messages.logText("test.quality-gate.streams"), (t) => {
-  const { run, directory, commands, write } = fixture(t);
+  const { run, directory, commands, write, updateContext } = fixture(t);
 
   const { result, latest } = run(["ci"]);
   assert.equal(result.status, 1);
@@ -147,7 +164,10 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   assert.equal(missing.result.status, 1);
   assert.ok(readFileSync(join(missing.latest, "test-calculation.log"), "utf8").includes(calculationTest));
 
-  write("tooling/repository/config/stage.mjs", `export const STAGES = ${JSON.stringify(STAGES)};\nexport const STAGE_NUMBER_WIDTH = ${STAGE_NUMBER_WIDTH};\nexport const CURRENT_STAGE = ${STAGES.jobs - 1};\n`);
+  copyFixture(directory, "tooling/repository/config/stage.mjs", require.resolve("../fixtures/quality/stage.fixture.mjs"));
+  updateContext({
+    stage: { STAGES, STAGE_NUMBER_WIDTH, CURRENT_STAGE: STAGES.jobs - 1 }
+  });
   const deferred = run(["test:calculation"]);
   const deferredReport = JSON.parse(readFileSync(join(deferred.latest, QUALITY_REPORT.summary), "utf8"));
 
@@ -176,12 +196,12 @@ test(messages.logText("test.quality-gate.diagnostics"), (t) => {
 });
 
 test(messages.logText("test.quality-gate.format"), (t) => {
-  const { run, write, commands } = fixture(t);
+  const { run, write, commands, updateContext } = fixture(t);
   const names = ["deps:check", "format:line-endings", "format:prettier", "format:json", "format:js", "format:css", "format:rust"];
 
   assert.deepEqual(formatSteps.map(({ name }) => name), names);
 
-  write(dependencyCheck, "process.exitCode = 0;");
+  updateContext({ dependencyFailure: 0 });
   const success = run(["format"]);
   const report = JSON.parse(readFileSync(join(success.latest, QUALITY_REPORT.summary), "utf8"));
 
@@ -221,7 +241,6 @@ function dependencyInstallationFixture(t) {
   const availability = "tooling/build/src/availability.mjs";
   const npm = "npm-fixture.mjs";
   const calls = "calls.jsonl";
-  const scenario = "scenario.json";
 
   for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/messages", "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
     const destination = join(directory, path);
@@ -240,20 +259,8 @@ function dependencyInstallationFixture(t) {
     writeFileSync(destination, content);
   }
 
-  write(availability, `import { appendFileSync } from "node:fs";
-export function requireDependencyIdle() {
-  appendFileSync(${JSON.stringify(calls)}, JSON.stringify(${JSON.stringify(guardCall)}) + "\\n");
-}
-`);
-  write(npm, `import { appendFileSync, readFileSync } from "node:fs";
-const args = process.argv.slice(2);
-const scenario = JSON.parse(readFileSync(${JSON.stringify(scenario)}, "utf8"));
-appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args) + "\\n");
-if (args[0] === "--version") {
-  if (scenario.versionFails) process.exitCode = ${npmFailure};
-  else process.stdout.write(scenario.npmVersion + "\\n");
-} else if (scenario.installFails) process.exitCode = ${npmFailure};
-`);
+  copyFixture(directory, availability, require.resolve("../fixtures/quality/availability.fixture.mjs"));
+  copyFixture(directory, npm, require.resolve("../fixtures/quality/npm.fixture.mjs"));
 
   function run({ language = "en", requiredNode = process.versions.node, detectedNpm = npmVersion, versionFails = false, installFails = false, missingNpm = false, missingManifest = false } = {}) {
     write(MANIFEST_PATH, JSON.stringify({
@@ -262,10 +269,15 @@ if (args[0] === "--version") {
     }));
     if (missingManifest) rmSync(join(directory, MANIFEST_PATH));
 
-    write(scenario, JSON.stringify({ npmVersion: detectedNpm, versionFails, installFails }));
+    write(FIXTURE_CONTEXT_FILE, JSON.stringify({
+      calls,
+      guardCall,
+      npmFailure,
+      scenario: { npmVersion: detectedNpm, versionFails, installFails }
+    }));
     write(calls, "");
 
-    const env = { ...process.env, npm_execpath: join(directory, npm), [languageConfig.LANGUAGE_ENVIRONMENT]: language };
+    const env = { ...process.env, npm_execpath: join(directory, npm), [languageConfig.LANGUAGE_ENVIRONMENT]: language, [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
     if (missingNpm) delete env.npm_execpath;
 
     const result = spawnSync(process.execPath, [installer], { cwd: directory, env, encoding: "utf8" });
