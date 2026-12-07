@@ -3561,6 +3561,87 @@ test(messages.logText("test.settings.presentation"), () => {
   assert.deepEqual(application.confirmInterface(observed), applied);
 });
 
+test(messages.logText("test.settings.geometry-observation"), () => {
+  const filename = join(root, "src/ui/client/presentation/geometry.js");
+  const moduleExports = {};
+  const listeners = new Map();
+  const notifications = [];
+  const events = [];
+  const element = {
+    getBoundingClientRect() {
+      events.push("rect");
+      return { width: 100, height: 40 };
+    }
+  };
+  const mockWindow = {
+    innerWidth: 800,
+    innerHeight: 600,
+    addEventListener: (name, callback) => listeners.set(name, callback),
+    removeEventListener: (name) => listeners.delete(name)
+  };
+
+  class Observer {
+    constructor(callback) {
+      notifications.push(callback);
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {
+      events.push("disconnect");
+    }
+  }
+
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "window", "ResizeObserver", "getComputedStyle"])(moduleExports, mockWindow, Observer, () => {
+    events.push("style");
+    return { width: "100px" };
+  });
+  const { geometry } = /** @type {ReturnType<typeof load>} */ (moduleExports);
+  const first = geometry.register((stage) => {
+    events.push("read-first");
+    assert.equal(stage.rect(element).width, 100);
+    assert.equal(stage.style(element).width, "100px");
+    return () => {
+      events.push("write-first");
+      return (next) => {
+        events.push("read-after-write");
+        assert.equal(next.rect(element).height, 40);
+      };
+    };
+  }, { resize: true });
+  const second = geometry.register((stage) => {
+    events.push("read-second");
+    assert.equal(stage.rect(element).height, 40);
+    assert.equal(stage.style(element).width, "100px");
+    return () => {
+      events.push("write-second");
+    };
+  }, { resize: true });
+  listeners.get("resize")();
+  assert.deepEqual(events, ["read-first", "rect", "style", "read-second", "write-first", "write-second", "read-after-write", "rect"]);
+  first.disconnect();
+  second.disconnect();
+  assert.equal(listeners.size, 0);
+
+  events.length = 0;
+  const border = geometry.register((stage) => {
+    assert.equal(stage.borderBox(element)?.blockSize, 40);
+  });
+  border.observe(element, "border-box");
+  assert.equal(notifications.length, 1);
+  notifications[0]([
+    {
+    target: element,
+    borderBoxSize: [
+    { inlineSize: 100, blockSize: 40 }
+  ]
+  }
+  ]);
+  assert.deepEqual(events, []);
+  border.disconnect();
+  assert.deepEqual(events, ["disconnect"]);
+  assert.equal(listeners.size, 0);
+});
+
 test(messages.logText("test.settings.motion-scale"), () => {
   const { ANIMATION_SPEEDS, motionScale, motionSuppressed, isAnimationSpeed } = load(join(root, "src/config/settings/interface/presentation.js"));
   for (const speed of ANIMATION_SPEEDS) {
