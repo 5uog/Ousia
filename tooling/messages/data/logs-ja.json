@@ -176,5 +176,7 @@
   "test.settings.update-selection": ["版の数値順序及び配布互換性に従って更新を選定する"],
   "test.settings.update-discovery": ["リリースのページ分割と要求制限の期限を検証する"],
   "test.settings.update-acquisition": ["取得内容の検証と失敗した転送の整理を確認する"],
-  "test.settings.update-notes-acknowledgement": ["記録済み実行版とリリースノートの確認状態を検証する"]
+  "test.settings.update-notes-acknowledgement": ["記録済み実行版とリリースノートの確認状態を検証する"],
+  "test.distribution.publication": ["公開引数、リリースの一意性及びタグの同一性を検証する。"],
+  "test.distribution.workflow-signing": ["ワークフローの署名用秘密値を環境変数に残さず使用する。"]
 }

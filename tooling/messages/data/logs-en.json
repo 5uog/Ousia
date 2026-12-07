@@ -176,5 +176,7 @@
   "test.settings.update-selection": ["Select updates by numeric version precedence and distribution compatibility"],
   "test.settings.update-discovery": ["Follow release pagination and preserve rate-limit deadlines"],
   "test.settings.update-acquisition": ["Verify acquired bytes and remove rejected transfers"],
-  "test.settings.update-notes-acknowledgement": ["Follow the recorded installed version and release-note acknowledgement"]
+  "test.settings.update-notes-acknowledgement": ["Follow the recorded installed version and release-note acknowledgement"],
+  "test.distribution.publication": ["Validate publication arguments, release uniqueness and tag identity."],
+  "test.distribution.workflow-signing": ["Consume the workflow signing secret without retaining it in the environment."]
 }

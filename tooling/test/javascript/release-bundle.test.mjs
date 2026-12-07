@@ -13,7 +13,8 @@ import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { releaseTargets } from "../../build/src/distribution.mjs";
 import { artifactFingerprint } from "../../build/src/artifact-fingerprint.mjs";
 import { collectReleaseTarget, signReleaseBundle, verifyReleaseBundle } from "../../build/src/release-bundle.mjs";
-import { updateSigner } from "../../build/src/update-signature.mjs";
+import { publishRelease } from "../../build/src/release-publication.mjs";
+import { updateSigner, workflowUpdateSigner } from "../../build/src/update-signature.mjs";
 import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
@@ -99,4 +100,52 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test(messages.logText("test.distribution.publication"), () => {
+  const revision = "a".repeat(40);
+  const tag = `v${version}`;
+  const files = ["installer", "installer.update.json"];
+  const environment = { GITHUB_REPOSITORY: `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`, GITHUB_SHA: revision, PUBLISH_RELEASE: "true" };
+  const calls = [];
+  let releases = "";
+  let tags = "";
+  let notes = "";
+  const execute = /** @type {typeof import("../../repository/src/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
+    calls.push([command, ...args]);
+    if (args[0] === "api") return { stdout: releases };
+    if (args[0] === "ls-remote") return { stdout: tags };
+    notes = readFileSync(args[args.indexOf("--notes-file") + 1], "utf8");
+    return { stdout: "" };
+  }));
+  publishRelease(files, environment, execute);
+  const command = calls.at(-1);
+  assert.deepEqual(command.slice(0, 5), ["gh", "release", "create", tag, files[0]]);
+  assert.ok(command.includes(files[1]));
+  assert.ok(command.includes(revision));
+  assert.equal(command.includes("--prerelease"), version.includes("-rc."));
+  assert.ok(notes.trim());
+  assert.equal(existsSync(command[command.indexOf("--notes-file") + 1]), false);
+  assert.equal(command.includes("--draft"), false);
+
+  tags = `${revision}\trefs/tags/${tag}\n`;
+  publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
+  assert.ok(calls.at(-1).includes("--verify-tag"));
+  assert.ok(calls.at(-1).includes("--draft"));
+  tags = `${"b".repeat(40)}\trefs/tags/${tag}\n`;
+  assert.throws(() => publishRelease(files, environment, execute));
+  releases = `${tag}\n`;
+  assert.throws(() => publishRelease(files, environment, execute));
+  assert.throws(() => publishRelease(files, { ...environment, GITHUB_SHA: "invalid" }, execute));
+});
+
+test(messages.logText("test.distribution.workflow-signing"), () => {
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const environment = { OUSIA_UPDATE_SIGNING_KEY: privateKey.export({ format: "pem", type: "pkcs8" }).toString() };
+  const trust = publicKey.export({ format: "pem", type: "spki" }).toString();
+  const signer = workflowUpdateSigner(environment, trust);
+  assert.equal(Object.hasOwn(environment, "OUSIA_UPDATE_SIGNING_KEY"), false);
+  const { payload, signature } = JSON.parse(signer(version, "installer", { size: 1, sha256: "a".repeat(64) }));
+  assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, "base64")), true);
+  assert.throws(() => workflowUpdateSigner(environment, trust));
 });
