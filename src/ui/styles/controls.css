@@ -974,14 +974,7 @@ select:disabled {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--theme-text-secondary);
   cursor: help;
-}
-
-.contextual-help-trigger:hover,
-.contextual-help-trigger[aria-expanded="true"] {
-  color: var(--custom-text-primary, var(--mono-light-label));
-  background: var(--mono-nested-surface);
 }
 
 .contextual-help-trigger:focus-visible {
