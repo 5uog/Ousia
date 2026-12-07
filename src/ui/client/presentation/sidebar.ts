@@ -8,11 +8,27 @@ import { sameSidebarItems, visiblePages } from "../../../config/settings/interfa
 import type { SidebarObservation, SidebarValues } from "../../../config/settings/interface/sidebar";
 import { projectPixelLength, projectAttribute } from "./style-projection";
 
-export function projectSidebar(root: HTMLElement, values: SidebarValues): SidebarObservation | null {
-  projectPixelLength(root.style, SIDEBAR_PROJECTION.width, values.width);
+export type SidebarStructure = Readonly<{
+  sidebar: HTMLElement | null;
+  shell: HTMLElement | null;
+  visible: readonly string[];
+  pinned: readonly string[];
+  labels: readonly HTMLElement[]
+}>;
 
+function readSidebarStructure(root: HTMLElement): SidebarStructure {
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
+  const visible = Array.from(sidebar?.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.page) ?? [], (element) => element.dataset.sidebarPage ?? "");
+  const pinned = Array.from(sidebar?.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.favorite) ?? [], (element) => element.dataset.sidebarFavorite ?? "");
+  const labels = Array.from(sidebar?.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.label) ?? []);
+  return { sidebar, shell, visible, pinned, labels };
+}
+
+export function projectSidebar(root: HTMLElement, values: SidebarValues, structure: SidebarStructure): SidebarObservation | null {
+  projectPixelLength(root.style, SIDEBAR_PROJECTION.width, values.width);
+
+  const { sidebar, shell, visible, pinned, labels } = structure;
   if (!sidebar || !shell) return { width: false, placement: false, mode: false, autoCollapse: false, order: false, hidden: false, favorites: false };
 
   const engaged = sidebar.dataset.sidebarPointer === "true" || sidebar.matches(SIDEBAR_PROJECTION.engaged);
@@ -36,76 +52,109 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const search = sidebar.querySelector(SIDEBAR_PROJECTION.search);
   if (Boolean(search) !== (effective === "labels")) return null;
 
-  const labels = Array.from(sidebar.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.label));
   const rendered = rootStyle.getPropertyValue(SIDEBAR_PROJECTION.effectiveMode).trim() === effective && labels.length > 0 && labels.every((label) => (getComputedStyle(label).visibility === "hidden") === (effective === "icons"));
   const mode = shell.dataset.sidebarMode !== values.mode || !rendered ? false : effective !== values.mode ? null : true;
   const autoCollapse = shell.dataset.sidebarAuto === String(values.autoCollapse) && rendered;
 
-  const visible = Array.from(sidebar.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.page), (element) => element.dataset.sidebarPage ?? "");
   const order = sameSidebarItems(visible, visiblePages(values));
   const hidden = values.order.every((page) => visible.includes(page) !== values.hidden.includes(page));
 
-  const pinned = Array.from(sidebar.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.favorite), (element) => element.dataset.sidebarFavorite ?? "");
   const favorites = sameSidebarItems(pinned, values.favorites);
 
   return { width, placement, mode, autoCollapse, order, hidden, favorites };
 }
 
-export function observeSidebar(root: HTMLElement, observe: () => void): () => void {
-  const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
-  const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
+export function observeSidebar(root: HTMLElement, observe: (structure: SidebarStructure) => void): () => void {
+  let structure = readSidebarStructure(root);
   let frame: number | undefined;
+  let invalidated = false;
+  const resize = new ResizeObserver(schedule);
 
   function schedule() {
     if (frame !== undefined) return;
 
     frame = window.requestAnimationFrame(() => {
       frame = undefined;
-      observe();
+      if (invalidated) {
+        const next = readSidebarStructure(root);
+        if (structure.sidebar !== next.sidebar || structure.shell !== next.shell) {
+          unbind(structure);
+          bind(next);
+        }
+        structure = next;
+        invalidated = false;
+      }
+      observe(structure);
     });
   }
 
-  const observer = new ResizeObserver(schedule);
-  if (sidebar) observer.observe(sidebar);
-  if (shell) observer.observe(shell);
-  const attributes = new MutationObserver(schedule);
-  if (sidebar) attributes.observe(sidebar, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: [SIDEBAR_PROJECTION.expandedAttribute]
-  });
-
-  const logo = sidebar?.querySelector(SIDEBAR_PROJECTION.logo);
-  if (logo) attributes.observe(logo, { childList: true });
-
   function enter() {
-    if (sidebar) projectAttribute(sidebar, "data-sidebar-pointer", "true");
+    if (structure.sidebar) projectAttribute(structure.sidebar, "data-sidebar-pointer", "true");
     schedule();
   }
 
   function leave() {
-    if (sidebar) projectAttribute(sidebar, "data-sidebar-pointer", "false");
+    if (structure.sidebar) projectAttribute(structure.sidebar, "data-sidebar-pointer", "false");
     schedule();
   }
 
-  sidebar?.addEventListener("pointerenter", enter);
-  sidebar?.addEventListener("pointerleave", leave);
-  sidebar?.addEventListener("pointercancel", leave);
+  function bind({ sidebar, shell }: SidebarStructure) {
+    if (sidebar) resize.observe(sidebar);
+    if (shell) resize.observe(shell);
+    sidebar?.addEventListener("pointerenter", enter);
+    sidebar?.addEventListener("pointerleave", leave);
+    sidebar?.addEventListener("pointercancel", leave);
+  }
+
+  function unbind({ sidebar, shell }: SidebarStructure) {
+    if (sidebar) resize.unobserve(sidebar);
+    if (shell) resize.unobserve(shell);
+    sidebar?.removeEventListener("pointerenter", enter);
+    sidebar?.removeEventListener("pointerleave", leave);
+    sidebar?.removeEventListener("pointercancel", leave);
+  }
+
+  const selector = [SIDEBAR_PROJECTION.selector, SIDEBAR_PROJECTION.shell, SIDEBAR_PROJECTION.page, SIDEBAR_PROJECTION.favorite, SIDEBAR_PROJECTION.label].join(", ");
+  const mutations = new MutationObserver((records) => {
+    let relevant = false;
+    for (const record of records) {
+      if (record.type === "attributes") {
+        if (!structure.sidebar?.contains(record.target)) continue;
+        relevant = true;
+        if (record.attributeName !== SIDEBAR_PROJECTION.expandedAttribute) {
+          if (record.attributeName !== "class" || (record.target instanceof Element && record.target.matches(SIDEBAR_PROJECTION.label) !== (record.oldValue ?? "").split(/\s+/u).includes(SIDEBAR_PROJECTION.label.slice(1)))) invalidated = true;
+        }
+        continue;
+      }
+      const changed = [...record.addedNodes, ...record.removedNodes];
+      if (changed.some((node) => node instanceof Element && (node.matches(selector) || node.querySelector(selector)))) {
+        invalidated = true;
+        relevant = true;
+      } else if (structure.sidebar?.contains(record.target)) relevant = true;
+    }
+    if (relevant) schedule();
+  });
+  mutations.observe(root, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeOldValue: true,
+    attributeFilter: [SIDEBAR_PROJECTION.expandedAttribute, "data-sidebar-page", "data-sidebar-favorite", "class"]
+  });
+  bind(structure);
   window.addEventListener("blur", leave);
   window.addEventListener("focusin", schedule);
   window.addEventListener("focusout", schedule);
   window.addEventListener("resize", schedule);
   root.addEventListener("transitionend", schedule);
   root.addEventListener("transitioncancel", schedule);
-  observe();
+  observe(structure);
 
   return () => {
     if (frame !== undefined) window.cancelAnimationFrame(frame);
-    observer.disconnect();
-    attributes.disconnect();
-    sidebar?.removeEventListener("pointerenter", enter);
-    sidebar?.removeEventListener("pointerleave", leave);
-    sidebar?.removeEventListener("pointercancel", leave);
+    unbind(structure);
+    resize.disconnect();
+    mutations.disconnect();
     window.removeEventListener("blur", leave);
     window.removeEventListener("focusin", schedule);
     window.removeEventListener("focusout", schedule);

@@ -22,6 +22,7 @@ import { observeBackground, projectBackground, sendThemeBackground, useThemeBack
 import { useLocalFonts } from "../../client/presentation/local-fonts";
 import type { InterfaceObservation } from "../../../config/settings/interface/interface";
 import { DEFAULT_FONT, numericFontFamily, sameInterfaceObservation } from "../../../config/settings/interface/interface";
+import type { SidebarStructure } from "../../client/presentation/sidebar";
 import { observeSidebar, projectSidebar } from "../../client/presentation/sidebar";
 import { observeHeader } from "../../client/presentation/header";
 import { observeFieldFocus } from "../../client/presentation/focus";
@@ -162,9 +163,9 @@ export function App() {
       return;
     }
 
-    function observe() {
+    function observe(structure: SidebarStructure) {
       try {
-        const sidebar = projectSidebar(root, appearance.sidebar);
+        const sidebar = projectSidebar(root, appearance.sidebar, structure);
         if (!sidebar || (customFonts && localFonts.families === null)) return;
 
         const report = { revision, values, sidebar, presentation: observePresentation(root, appearance.presentation, active, reducedMotion) };
