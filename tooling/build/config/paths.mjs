@@ -22,6 +22,8 @@ export const RELEASE_WORKFLOW = Object.freeze({ input: `${buildDirectory}/releas
 export const BUILD_DOCUMENT = Object.freeze({ temporaryScope: "documents", output: "document.cjs" });
 export const ELECTRON_DEPENDENCY = Object.freeze({ directory: `${DEPENDENCY_DIRECTORY}/electron`, installer: "install-electron" });
 
+export const LINUX_ELECTRON_SANDBOX = Object.freeze({ filename: "chrome-sandbox", owner: 0, group: 0, mode: 0o4755, permissionMask: 0o7777, privilegeCommand: "sudo" });
+
 export const BUILD_DIRECTORY_REMOVAL = Object.freeze({ recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 
 export const BUILD_PROCESS_POLICY = Object.freeze({

@@ -20,6 +20,7 @@
     "build:preflight": "node tooling/repository/scripts/dispatch.mjs build:preflight",
     "build:compile": "node tooling/repository/scripts/dispatch.mjs build:compile",
     "build:native": "node tooling/repository/scripts/dispatch.mjs build:native",
+    "build:prepare-sandbox": "node tooling/repository/scripts/dispatch.mjs build:prepare-sandbox",
     "build:verify": "node tooling/quality/scripts/run.mjs build:verify",
     "format": "node tooling/quality/scripts/run.mjs format",
     "format:check": "node tooling/quality/scripts/run.mjs format:check",

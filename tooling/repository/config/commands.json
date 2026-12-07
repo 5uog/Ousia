@@ -25,6 +25,9 @@
   "build:native": [
     ["node", "tooling/build/scripts/prepare/rust.mjs"]
   ],
+  "build:prepare-sandbox": [
+    ["node", "tooling/build/scripts/prepare/linux-sandbox.mjs"]
+  ],
   "build:verify": [
     ["node", "tooling/build/scripts/verify.mjs"]
   ],
