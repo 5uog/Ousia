@@ -5,7 +5,7 @@
 
 import { projectAttribute } from "../../client/presentation/style-projection";
 import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { DEFAULT_ICON } from "../../../config/settings/image/application-icon";
 import type { IconCommand } from "../../../config/settings/image/application-icon";
 import { LOGO_URL } from "../../../config/ui/assets";
@@ -28,7 +28,7 @@ import { observeFieldFocus } from "../../client/presentation/focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
 import { readReducedMotion, subscribeReducedMotion } from "../../client/presentation/system-motion";
 import { useWindowActivity } from "../../client/presentation/window-activity";
-import { PresentationContext } from "../../client/presentation/presentation-context";
+import { MotionContext, PresentationContext } from "../../client/presentation/presentation-context";
 import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/presentation";
 import { projectPresentation, observePresentation } from "../../client/presentation/presentation";
 import { StatusBar } from "../../components/navigation/status-bar";
@@ -113,7 +113,12 @@ export function App() {
   const localFonts = useLocalFonts(ready && (customFonts || (page === "settings" && snapshot?.settingsCategory === "interface")));
   const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
   const activeThemePreview = !appearance.highContrast && page === "settings" && snapshot?.settingsCategory === "theme" ? themePreview : null;
-  const text = (message: Message) => translate(appearance.language, message.id === "ui.show_taskbar" && snapshot ? { id: snapshot.presenceLabel } : message);
+  const language = appearance.language;
+  const presenceLabel = snapshot?.presenceLabel;
+  const text = useCallback((message: Message) => translate(language, message.id === "ui.show_taskbar" && presenceLabel ? { id: presenceLabel } : message), [language, presenceLabel]);
+  const { contextHelp, tooltips, tooltipDelay } = appearance.presentation;
+  const presentationContext = useMemo(() => ({ contextHelp, tooltips, tooltipDelay }), [contextHelp, tooltips, tooltipDelay]);
+  const motionContext = useMemo(() => ({ motionEnabled, ambientMotionAllowed }), [motionEnabled, ambientMotionAllowed]);
 
   useLayoutEffect(() => observeFieldFocus(document.documentElement), []);
 
@@ -433,7 +438,8 @@ export function App() {
     }
   }
 
-  async function navigate(next: NavigationIntent, focusTarget?: string) {
+  const acceptSnapshot = state.accept;
+  const navigate = useCallback(async (next: NavigationIntent, focusTarget?: string) => {
     const request = ++navigationRequest.current;
     setTarget(null);
 
@@ -441,15 +447,15 @@ export function App() {
       const result = await desktop.navigate(next);
       if (!result.ok) return;
 
-      state.accept(result.value);
+      acceptSnapshot(result.value);
 
       if (request === navigationRequest.current && focusTarget) setTarget({ id: focusTarget, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
     } catch {
       reportClientFailure();
     }
-  }
+  }, [acceptSnapshot]);
 
-  async function exit(restart: boolean) {
+  const exit = useCallback(async (restart: boolean) => {
     if (busyRef.current) return;
 
     busyRef.current = true;
@@ -463,15 +469,22 @@ export function App() {
       busyRef.current = false;
       setBusy(false);
     }
-  }
+  }, []);
 
-  async function exportLogs() {
+  const quit = useCallback(() => void exit(false), [exit]);
+  const clearLogs = logView.clear;
+  const logRevision = snapshot?.logRevision;
+  const clear = useCallback(() => {
+    if (logRevision !== undefined) clearLogs(logRevision);
+  }, [logRevision, clearLogs]);
+
+  const exportLogs = useCallback(async () => {
     try {
       await desktop.exportLogs();
     } catch {
       reportClientFailure();
     }
-  }
+  }, []);
 
   if (!snapshot) return (<main className="initial-loading">
     <section className="settings-section">
@@ -480,22 +493,23 @@ export function App() {
     </section>
   </main>);
 
-  const sidebar = (<Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={(next, focusTarget) => void navigate(next, focusTarget)} quit={() => void exit(false)} quitting={busy} />);
+  const sidebar = (<Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={navigate} quit={quit} quitting={busy} />);
 
-  return (<PresentationContext.Provider value={{ ...appearance.presentation, motionEnabled, ambientMotionAllowed }}>
+  return (<PresentationContext.Provider value={presentationContext}>
+    <MotionContext.Provider value={motionContext}>
     <div className="titlebar-drag-region" aria-hidden="true" />
     <div className="app-shell" data-context-help={appearance.presentation.contextHelp} data-tooltips={appearance.presentation.tooltips} data-tooltip-delay={appearance.presentation.tooltipDelay} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
       {appearance.sidebar.placement === "left" && sidebar}
       <header className="topbar">
         <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>
-        {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={() => logView.clear(snapshot.logRevision)} exportLogs={() => void exportLogs()} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({
+        {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={clear} exportLogs={exportLogs} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({
           id: "ui.version.short",
           params: { version: snapshot.version }
         })}</span>)}
       </header>
 
       <main className="workspace">
-        {page === LOG_PAGE ? (<Logs snapshot={snapshot} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => void exit(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => void exit(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
       </main>
       {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
       {appearance.sidebar.placement === "right" && sidebar}
@@ -514,5 +528,6 @@ export function App() {
       setConfirmation(null);
       void desktop.respondToConfirmation({ id: confirmation.id, accepted }).catch(reportClientFailure);
     }} />}
+    </MotionContext.Provider>
   </PresentationContext.Provider>);
 }

@@ -4,7 +4,7 @@
  */
 
 import { TooltipTarget } from "../components/overlays/contextual-help";
-import { useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { UI_TARGETS } from "../../config/ui/navigation/navigation";
 import { LEVELS } from "../../config/event-stream/logging";
 import { LOG_LEVEL_CLASS, SCROLL_TAIL_TOLERANCE } from "../../config/ui/logs";
@@ -22,7 +22,7 @@ type ToolbarProps = {
   exportLogs: () => void;
 };
 
-export function LogToolbar({ view, text, clear, exportLogs }: ToolbarProps) {
+export const LogToolbar = memo(function LogToolbar({ view, text, clear, exportLogs }: ToolbarProps) {
   return (<div className="log-toolbar">
     <div className="log-level-filters">
       {LEVELS.map((level) => (<label key={level} className={`log-filter ${LOG_LEVEL_CLASS[level]}`}>
@@ -40,23 +40,25 @@ export function LogToolbar({ view, text, clear, exportLogs }: ToolbarProps) {
       </button></TooltipTarget>
     </div>
   </div>);
-}
+});
 
 type LogsProps = {
-  snapshot: Snapshot;
+  logs: Snapshot["logs"];
+  logRevision: Snapshot["logRevision"];
+  language: Snapshot["appearance"]["language"];
   view: LogView;
   text: (message: Message) => string
 };
 
-export function Logs({ snapshot, view, text }: LogsProps) {
+export const Logs = memo(function Logs({ logs, logRevision, language, view, text }: LogsProps) {
   const list = useRef<HTMLElement>(null);
   const follow = useRef(true);
-  const visible = view.visible(snapshot, text);
+  const visible = view.visible(logs, language, text);
 
   useLayoutEffect(() => {
     const element = list.current;
     if (follow.current && element) element.scrollTop = element.scrollHeight;
-  }, [snapshot.logRevision, snapshot.appearance.language, view.query, view.levels]);
+  }, [logRevision, language, view.query, view.levels]);
 
   return (<section id="logs" className="tab-panel log-view" data-panel="logs" role="log" aria-live="polite" aria-relevant="additions text" ref={list} onScroll={(event) => {
     const element = event.currentTarget;
@@ -67,7 +69,7 @@ export function Logs({ snapshot, view, text }: LogsProps) {
     </div>)}
     {visible.map((entry) => (<div key={entry.id} className={`log-entry log-${LOG_LEVEL_CLASS[entry.level]}`}>
       <time className="log-time" dateTime={new Date(entry.timestamp).toISOString()}>
-        {new Date(entry.timestamp).toLocaleTimeString(snapshot.appearance.language, { hour12: false })}
+        {new Date(entry.timestamp).toLocaleTimeString(language, { hour12: false })}
       </time>
       <span className="log-level">{text({ id: `ui.level.${entry.level}` })}</span>
       <span className="log-repeat">{entry.count > 1 ? `×${entry.count}` : ""}</span>
@@ -84,4 +86,4 @@ export function Logs({ snapshot, view, text }: LogsProps) {
       </div>
     </div>))}
   </section>);
-}
+});

@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useContext, useLayoutEffect, useRef, useState } from "react";
+import { memo, useContext, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes } from "react";
 import { ContextualHelp } from "../overlays/contextual-help";
-import { PresentationContext } from "../../client/presentation/presentation-context";
+import { MotionContext } from "../../client/presentation/presentation-context";
 import type { RegisteredGif } from "../../client/icons/preview";
 import { FAVORITE_DESTINATIONS, visiblePages } from "../../../config/settings/interface/sidebar";
 import type { SidebarValues } from "../../../config/settings/interface/sidebar";
@@ -47,8 +47,8 @@ function NavigationButton({ label, compact, children, ...props }: ButtonHTMLAttr
   </>);
 }
 
-export function Sidebar({ product, preferences, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
-  const { motionEnabled, ambientMotionAllowed } = useContext(PresentationContext);
+export const Sidebar = memo(function Sidebar({ product, preferences, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
+  const { motionEnabled, ambientMotionAllowed } = useContext(MotionContext);
   const nav = useRef<HTMLElement>(null);
   const logoRegion = useRef<HTMLDivElement>(null);
   const [projectedCompact, setProjectedCompact] = useState(preferences.mode === "icons" || preferences.autoCollapse);
@@ -188,4 +188,4 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
       </div>
     </nav>
   </aside>);
-}
+});

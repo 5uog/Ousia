@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { DEFAULT_LOG_LEVEL, highestLevel, LEVELS } from "../../../config/event-stream/logging";
 import type { DiagnosticPart } from "../../../config/event-stream/entry";
 import type { Level } from "../../../config/event-stream/logging";
@@ -15,16 +15,16 @@ export function useLogView() {
   const [levels, setLevels] = useState<readonly Level[]>(LEVELS);
   const [clearedRevision, setClearedRevision] = useState(0);
 
-  function toggle(level: Level, enabled: boolean) {
+  const toggle = useCallback((level: Level, enabled: boolean) => {
     setLevels((current) => (enabled ? [...new Set([...current, level])] : current.filter((item) => item !== level)));
-  }
+  }, []);
 
-  function visible(snapshot: Snapshot, text: (message: Message) => string) {
-    const normalized = query.trim().toLocaleLowerCase(snapshot.appearance.language);
-    return snapshot.logs.filter((entry) => entry.revision > clearedRevision && levels.includes(entry.level) && [text(entry.message), text({ id: `ui.log.source.${entry.source}` }), entry.diagnostic ?? ""].join(" ").toLocaleLowerCase(snapshot.appearance.language).includes(normalized));
-  }
+  const visible = useCallback((logs: Snapshot["logs"], language: Snapshot["appearance"]["language"], text: (message: Message) => string) => {
+    const normalized = query.trim().toLocaleLowerCase(language);
+    return logs.filter((entry) => entry.revision > clearedRevision && levels.includes(entry.level) && [text(entry.message), text({ id: `ui.log.source.${entry.source}` }), entry.diagnostic ?? ""].join(" ").toLocaleLowerCase(language).includes(normalized));
+  }, [query, clearedRevision, levels]);
 
-  return { query, setQuery, levels, toggle, visible, clear: setClearedRevision, filtered: query.trim().length > 0 || levels.length !== LEVELS.length };
+  return useMemo(() => ({ query, setQuery, levels, toggle, visible, clear: setClearedRevision, filtered: query.trim().length > 0 || levels.length !== LEVELS.length }), [query, levels, toggle, visible]);
 }
 
 export type LogView = ReturnType<typeof useLogView>;

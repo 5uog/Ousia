@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { JobRecord } from "../../config/jobs/contract";
 import type { CalculationInput, ProjectionInput } from "../../config/runtime/contract";
 import { isCalculationInput } from "../../config/runtime/validation";
@@ -15,7 +15,7 @@ import { EmptyProjectionResult } from "../components/jobs/projection-result";
 import { JobResult } from "../components/jobs/result";
 import { JobHistory } from "../components/jobs/history";
 
-export function JobsPage({ revision, language, text }: {
+export const JobsPage = memo(function JobsPage({ revision, language, text }: {
   revision: number;
   language: Language;
   text: (message: Message) => string
@@ -140,4 +140,4 @@ export function JobsPage({ revision, language, text }: {
       {!loading && <JobHistory jobs={jobs} selected={selection} language={language} text={text} select={selectHistory} removing={removing} removalError={removalError} remove={(id) => void remove(id)} />}
     </div>
   </section>);
-}
+});
