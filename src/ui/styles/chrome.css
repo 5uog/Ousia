@@ -193,7 +193,7 @@ label {
 }
 
 button:focus-visible,
-input:focus-visible,
+input:is([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
 a.quiet-button:focus-visible,
 a.log-icon-action:focus-visible {
   outline: var(--focus-outline-width) solid var(--theme-accent);
@@ -313,7 +313,7 @@ h3 {
 .global-search:focus-within .global-search-box,
 .global-search.is-open .global-search-box,
 .global-search-box:focus-within {
-  border-color: var(--theme-accent);
+  border-color: var(--custom-border, var(--search-glass-edge));
   background: var(--search-glass-active);
 }
 

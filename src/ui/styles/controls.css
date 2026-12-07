@@ -713,6 +713,10 @@ select:disabled {
   box-shadow: var(--mono-field-inset);
 }
 
+.field input:is([type="color"], [type="number"], [type="time"], [type="text"]):focus {
+  outline: none;
+}
+
 .field input[type="color"]:disabled,
 .field input[type="number"]:disabled,
 .field input[type="time"]:disabled,
