@@ -10,8 +10,8 @@ import type { KeyboardEvent } from "react";
 import { iconUrl } from "../../../config/ui/assets";
 import { SETTINGS_CATEGORIES } from "../../../config/ui/navigation/settings-categories";
 import type { SettingsCategory } from "../../../config/ui/navigation/settings-categories";
-import { SETTINGS_MENU_EDGE_TOLERANCE, settingsMenuPlacement } from "../../../config/ui/navigation/settings-menu";
-import { POPUP_LAYOUT } from "../../../config/ui/presentation/popup";
+import { SETTINGS_MENU_LAYOUT } from "../../../config/ui/navigation/settings-menu";
+import { projectSettingsMenu } from "../../client/presentation/settings-menu";
 import type { Message } from "../../../config/shared/messages/types";
 
 type Props = {
@@ -55,33 +55,10 @@ export function SettingsOverflow({ category, compact, label: pageLabel, selected
     function position() {
       if (!anchor || !element) return false;
 
-      const viewport = { width: window.innerWidth, height: window.innerHeight };
-      element.style.maxWidth = `${Math.max(0, viewport.width - POPUP_LAYOUT.margin * 2)}px`;
-      const item = element.firstElementChild;
-      if (item) {
-        const bounds = element.getBoundingClientRect();
-        const row = item.getBoundingClientRect();
-        const style = getComputedStyle(element);
-        const scale = bounds.width / Number.parseFloat(style.width);
-        const difference = (row.left - bounds.left) - (bounds.right - row.right);
-        if (Number.isFinite(scale) && scale > 0 && Math.abs(difference / scale) > SETTINGS_MENU_EDGE_TOLERANCE) {
-          const padding = Number.parseFloat(style.paddingInlineEnd);
-          element.style.paddingInlineEnd = `${Math.max(0, padding + difference / scale)}px`;
-        }
-      }
+      if (projectSettingsMenu(anchor, element)) return true;
 
-      const bounds = element.getBoundingClientRect();
-      const placement = settingsMenuPlacement(anchor.getBoundingClientRect(), viewport, { width: bounds.width, height: element.scrollHeight + element.offsetHeight - element.clientHeight });
-
-      if (!placement) {
-        close(false);
-        return false;
-      }
-
-      element.style.left = `${placement.left}px`;
-      element.style.top = `${placement.top}px`;
-      element.style.maxHeight = `${placement.maxHeight}px`;
-      return true;
+      close(false);
+      return false;
     }
 
     function outside(event: Event) {
@@ -94,7 +71,7 @@ export function SettingsOverflow({ category, compact, label: pageLabel, selected
 
     if (!position()) return;
 
-    focusItem(element.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? element.querySelector<HTMLButtonElement>("button") ?? undefined);
+    focusItem(element.querySelector<HTMLButtonElement>(SETTINGS_MENU_LAYOUT.checkedItem) ?? element.querySelector<HTMLButtonElement>(SETTINGS_MENU_LAYOUT.item) ?? undefined);
 
     const observer = new ResizeObserver(position);
     observer.observe(anchor);
@@ -126,7 +103,7 @@ export function SettingsOverflow({ category, compact, label: pageLabel, selected
       return;
     }
 
-    const items = Array.from(popup.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    const items = Array.from(popup.current?.querySelectorAll<HTMLButtonElement>(SETTINGS_MENU_LAYOUT.item) ?? []);
     if (!items.length) return;
 
     const current = items.findIndex((item) => item === document.activeElement);
