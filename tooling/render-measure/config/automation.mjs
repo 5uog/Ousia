@@ -4,9 +4,10 @@
  */
 
 export const AUTOMATION = Object.freeze({
-  version: 2,
+  version: 3,
   plan: "plan.json",
   preparation: "preparation.json",
+  backgroundPreflightDirectory: "background-preflight",
   readyTimeoutMs: 20000,
   settleMs: 700,
   windowFraction: 0.72,

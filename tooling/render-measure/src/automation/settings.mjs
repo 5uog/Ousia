@@ -13,6 +13,7 @@ import { CAPTURE, DOM } from "../../config/contract.mjs";
 import { absolute } from "../../../repository/src/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { rendererSnapshot } from "../renderer.mjs";
+import { verifyBackground } from "./background-verification.mjs";
 
 function invoke(bridge, operation, input) {
   return Reflect.apply(Reflect.get(Reflect.get(window, bridge), operation), Reflect.get(window, bridge), [input]);
@@ -139,7 +140,7 @@ export function createSettingsDriver(contents, signal) {
       ...before.appearance,
       language: settings.language,
       theme: settings.theme,
-      highContrast: settings.background === currentBackground ? settings.highContrast : false,
+      highContrast: false,
       backgroundMode: settings.layout,
       customTheme: settings.theme === "custom" ? {
         ...defaults.customTheme,
@@ -156,6 +157,16 @@ export function createSettingsDriver(contents, signal) {
     }, "theme projection before background", signal);
     if (currentBackground !== settings.background) await delay(AUTOMATION.settleMs, undefined, { signal });
     await applyBackground(settings.background, await snapshot());
+    const asset = await waitFor(async () => {
+      const current = await snapshot();
+      const observed = await rendererSnapshot(contents);
+      if (settings.background === "none") return current.appearance.backgroundImage === null && !observed.backgroundEnabled ? current : null;
+      const playback = (await state()).playback;
+      const gifPlayback = settings.background === "gif" ? playback === "true" : settings.background === "gif-still" ? playback === "false" : true;
+      return current.appearance.backgroundImage && observed.backgroundAsset?.type === AUTOMATION.fixtureMime[settings.background] && observed.backgroundAsset?.sha256 && gifPlayback ? current : null;
+    }, "background projection before verification", signal);
+    const backgroundVerification = await verifyBackground(contents, settings.background, asset.appearance.backgroundImage);
+    requireState(backgroundVerification.state === "verified", JSON.stringify(backgroundVerification));
     if (settings.highContrast && !(await snapshot()).appearance.highContrast) {
       const current = await snapshot();
       await call("setAppearance", {
@@ -180,6 +191,6 @@ export function createSettingsDriver(contents, signal) {
     currentBackground = settings.background;
     requireState(await evaluate(contents, scrollTop, DOM.workspace), "workspace reset");
     await delay(AUTOMATION.settleMs, undefined, { signal });
-    return effective;
+    return { ...effective, backgroundVerification };
   };
 }

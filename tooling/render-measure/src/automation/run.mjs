@@ -45,6 +45,30 @@ export async function runAutomation(electron, window, results, execution, manife
   const prepare = createSettingsDriver(window.webContents, signal);
   const broker = openBroker(execution);
   const counts = {};
+  const backgroundDirectory = join(results, AUTOMATION.backgroundPreflightDirectory);
+  const backgrounds = new Set();
+  report(messages.logText("tooling.render_measure.preflight_background"));
+  try {
+    for (const entry of plan) {
+      const variant = entry.settings.background;
+      if (backgrounds.has(variant)) continue;
+      await normalizeWindow(window, primary, signal);
+      const applied = await prepare(entry.settings);
+      writeJson(join(backgroundDirectory, variant), CAPTURE.status, { state: "verified", applied });
+      backgrounds.add(variant);
+    }
+    writeJson(backgroundDirectory, CAPTURE.status, {
+      state: "verified",
+      variants: [...backgrounds]
+    });
+  } catch (error) {
+    writeJson(backgroundDirectory, CAPTURE.status, {
+      state: "failed",
+      variants: [...backgrounds],
+      diagnostic: diagnostic(error)
+    });
+    throw error;
+  }
   if (process.platform === "win32") {
     const directory = join(results, NATIVE_DRAG.preflightDirectory);
     const executable = manifest.nativeDrag?.executable;
@@ -61,17 +85,12 @@ export async function runAutomation(electron, window, results, execution, manife
       throw error;
     }
   }
-  const failedSettings = new Set();
   for (const entry of plan) {
     signal.throwIfAborted();
     const directory = join(results, `${entry.index}-${entry.name}`);
     report(messages.logText("tooling.render_measure.auto_step", entry.index, plan.length, entry.condition, entry.mode));
     let status;
-    const settingsKey = JSON.stringify(entry.settings);
-    if (failedSettings.has(settingsKey)) {
-      status = { contract: CAPTURE.version, ...entry, state: "skipped-preparation-failed" };
-      writeJson(directory, CAPTURE.status, status);
-    } else if (!entry.supported) {
+    if (!entry.supported) {
       status = { contract: CAPTURE.version, ...entry, state: "unsupported-platform" };
       writeJson(directory, CAPTURE.status, status);
     } else {
@@ -90,17 +109,16 @@ export async function runAutomation(electron, window, results, execution, manife
       } catch (error) {
         status = { contract: CAPTURE.version, ...entry, state: signal.aborted ? "cancelled" : "preparation-failed", diagnostic: diagnostic(error) };
         writeJson(directory, CAPTURE.status, status);
-        failedSettings.add(settingsKey);
       } finally {
         if (!window.isDestroyed()) await clearInteraction(window.webContents).catch(() => {});
       }
     }
     counts[status.state] = (counts[status.state] ?? 0) + 1;
     report(messages.logText("tooling.render_measure.finished", status.state));
-    if (entry.index === 1 && status.state === "preparation-failed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostic)));
+    if (status.state === "preparation-failed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostic)));
     if (status.coverage?.nativeDrag && status.coverage.nativeDrag !== "completed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
     if (entry.name === AUTOMATION.nativeResize && status.activity?.state === "insufficient-activity") throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify(status.activity)));
-    if (status.coverage?.native === "startup-failed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
+    if (status.state === "invalid-native-coverage" || status.coverage?.native === "startup-failed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
   }
   return { planned: plan.length, counts };
 }
