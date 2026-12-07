@@ -170,6 +170,27 @@ export function App() {
   }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar, appearance.presentation, active, reducedMotion]);
 
   useLayoutEffect(() => {
+    if (!ready) return;
+
+    const root = document.documentElement;
+    const header = root.querySelector<HTMLElement>(PRESENTATION_PROJECTION.header);
+    if (!header) return;
+
+    function measure() {
+      if (header) root.style.setProperty(PRESENTATION_PROJECTION.headerHeight, `${header.getBoundingClientRect().height}px`);
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    measure();
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty(PRESENTATION_PROJECTION.headerHeight);
+    };
+  }, [ready]);
+
+  useLayoutEffect(() => {
     document.body.dataset.activeTab = page;
   }, [page]);
 
