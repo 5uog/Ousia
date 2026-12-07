@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { INITIAL_UPDATE_APPLY } from "../../../config/settings/updates/application";
 import { SETTING_KEYS } from "../../../config/storage/paths";
@@ -18,7 +17,9 @@ import type { Level } from "../../../config/event-stream/logging";
 import { UPDATE_BACKOFF_MS, UPDATE_INTERVAL_MS, UPDATE_PREFERENCES } from "../../../config/settings/updates/preferences";
 import type { UpdatePreferenceChange } from "../../../config/settings/updates/preferences";
 import type { Settings } from "../../../storage/entry";
-import { cachedAsset, pruneUpdateCache, removeLegacyDownloads, updateCacheDirectory, verifyDownloadedAsset } from "./download";
+import { pruneUpdateCache, removeLegacyDownloads } from "./cache";
+import { verifyDownloadedAsset } from "./download";
+import { acquireReleaseFiles } from "./acquisition";
 import type { ReleaseCandidate } from "../../../config/settings/updates/release";
 import type { ReleaseNotes } from "./notes";
 import { listReleases, ReleaseRequestFailure } from "./github";
@@ -241,7 +242,6 @@ export function createUpdateService(dependencies: Dependencies) {
     transfer = controller;
     const previous = downloaded;
     downloaded = [];
-    let received = 0;
     const valid = () => !stopped && requestedGeneration === generation && !signal.aborted;
     change({
       application: INITIAL_UPDATE_APPLY,
@@ -249,35 +249,30 @@ export function createUpdateService(dependencies: Dependencies) {
     });
     downloading = (async () => {
       try {
-        const directory = updateCacheDirectory(dependencies.downloadRoot(), candidate.version);
-        for (const asset of assets) {
-          signal.throwIfAborted();
-          try {
-            const path = await cachedAsset(dependencies.request, asset, directory, signal, (bytes) => {
-              if (valid()) change({
-                download: { status: "downloading", name: asset.name, received: received + bytes, total }
-              });
-            }, () => {
-              if (valid()) change({
-                download: { ...state.download, status: "verifying" }
-              });
+        const files = await acquireReleaseFiles({
+          request: dependencies.request,
+          root: dependencies.downloadRoot(),
+          version: candidate.version,
+          assets,
+          installer: dependencies.installer,
+          signal,
+          progress: (name, received) => {
+            if (valid()) change({
+              download: { status: "downloading", name, received, total }
             });
-            let signature: string | null = null;
-            if (asset.signature && dependencies.installer.hasTrustKey) {
-              const proof = await cachedAsset(dependencies.request, asset.signature, directory, signal, () => undefined, () => undefined);
-              signature = readFileSync(proof, "utf8");
-              dependencies.installer.verifySignature(candidate.version, asset, signature);
-            }
-            signal.throwIfAborted();
-            if (valid()) downloaded.push({ path, asset, version: candidate.version, signature });
-          } catch (error) {
-            if (signal.aborted) throw error;
-            // Retain hash-verified bytes; a bad proof must not trigger another artifact transfer.
+          },
+          verifying: () => {
+            if (valid()) change({
+              download: { ...state.download, status: "verifying" }
+            });
+          },
+          failed: (error) => {
             if (valid()) dependencies.log(error instanceof ApplicationFailure ? error.error : { id: "error.updates.download" }, "error", failureDetailOf(error));
           }
-          received += asset.size;
-        }
+        });
         if (!valid()) return;
+
+        downloaded = files;
         const selected = preferredUpdate();
         if (downloaded.length) {
           change({

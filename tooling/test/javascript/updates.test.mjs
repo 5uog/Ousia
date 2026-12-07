@@ -22,7 +22,8 @@ const { openStorage } = load(join(root, "src/storage/entry.js"));
 const { ApplicationFailure } = /** @type {typeof import("../../../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
 const { selectRelease, compareProductVersions, RELEASE_WEB, artifactNames } = load(join(root, "src/config/settings/updates/release.js"));
 const { listReleases, ReleaseRequestFailure } = /** @type {typeof import("../../../src/app/startup/updates/github.js")} */ (load(join(root, "src/app/startup/updates/github.js")));
-const { downloadAsset, cachedAsset, updateCacheDirectory, pruneUpdateCache, removeLegacyDownloads } = load(join(root, "src/app/startup/updates/download.js"));
+const { downloadAsset } = load(join(root, "src/app/startup/updates/download.js"));
+const { cachedAsset, updateCacheDirectory, pruneUpdateCache, removeLegacyDownloads } = load(join(root, "src/app/startup/updates/cache.js"));
 const { createReleaseNotes } = load(join(root, "src/app/startup/updates/notes.js"));
 const fixtureDigest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
