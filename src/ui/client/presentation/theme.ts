@@ -44,8 +44,7 @@ export function readThemeDefaults(root: HTMLElement): Readonly<Record<Theme, The
   }
 }
 
-export function projectTheme(root: HTMLElement, base: Theme, colors: ThemeColors = EMPTY_THEME_COLORS) {
-  projectAttribute(root, "data-theme", base);
+export function projectTheme(root: HTMLElement, colors: ThemeColors = EMPTY_THEME_COLORS) {
   for (const role of THEME_COLOR_ROLES) {
     const property = themeColorProperty(role, "custom");
     const color = colors[role];

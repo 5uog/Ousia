@@ -23,7 +23,7 @@ import { useLocalFonts } from "../../client/presentation/local-fonts";
 import type { InterfaceObservation } from "../../../config/settings/interface/interface";
 import { DEFAULT_FONT, numericFontFamily, sameInterfaceObservation } from "../../../config/settings/interface/interface";
 import type { SidebarStructure } from "../../client/presentation/sidebar";
-import { observeSidebar, projectSidebar } from "../../client/presentation/sidebar";
+import { observeSidebar, observeSidebarProjection, projectSidebar } from "../../client/presentation/sidebar";
 import { observeHeader } from "../../client/presentation/header";
 import { observeFieldFocus } from "../../client/presentation/focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
@@ -33,7 +33,7 @@ import { MotionContext, PresentationContext } from "../../client/presentation/pr
 import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/presentation";
 import { projectPresentation, observePresentation } from "../../client/presentation/presentation";
 import { StatusBar } from "../../components/navigation/status-bar";
-import { projectInterface } from "../../client/presentation/interface";
+import { observeInterface, projectInterface, projectInterfaceAttributes } from "../../client/presentation/interface";
 import { observeTheme, observeThemeVisuals, projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../../client/presentation/theme";
 import type { CustomTheme } from "../../../config/settings/theme/custom-theme";
 import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme, sameAppearanceProjection } from "../../../config/settings/theme/theme";
@@ -129,46 +129,51 @@ export function App() {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    projectAttribute(root, "lang", appearance.language);
-    projectAttribute(root, "data-high-contrast", String(appearance.highContrast));
-    projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance, resolvedTheme));
-
-    projectThemeVisuals(root, effectiveThemeVisuals(appearance));
-    projectBackground(root, background, appearance.backgroundMode);
-
-    if (projectionRevision !== undefined && !activeThemePreview && (backgroundId === null || background !== null)) {
-      const style = getComputedStyle(root);
-      const observation = observeTheme(style);
-      const visuals = observeThemeVisuals(style);
-      const backgroundProjection = observeBackground(root, background);
-      const projected: AppearanceProjection = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: readHighContrast(style), ...backgroundProjection };
-      if (lastAppearanceReport.current && sameAppearanceProjection(lastAppearanceReport.current, projected)) return;
-
-      lastAppearanceReport.current = projected;
-      void desktop.confirmAppearance(projected).catch(reportClientFailure);
-    }
-  }, [appearance.language, resolvedTheme, projectionRevision, activeThemePreview, appearance.visuals, appearance.highContrast, backgroundId, appearance.backgroundMode, background]);
-
-  useLayoutEffect(() => {
-    if (appearanceRevision === undefined) return;
-
-    const revision = appearanceRevision;
-    const root = document.documentElement;
-    let values: ReturnType<typeof projectInterface>;
-    try {
-      projectPresentation(root, appearance.presentation, active, reducedMotion);
-      values = projectInterface(root, { uiScale, fontFamily, fontSize, numericFont, density }, localFonts.families);
-    } catch {
-      reportClientFailure();
-      return;
-    }
-
-    function observe(structure: SidebarStructure) {
+    const typography = { uiScale, fontFamily, fontSize, numericFont, density };
+    let projectedTypography: ReturnType<typeof projectInterface> | null = null;
+    if (appearanceRevision !== undefined) {
       try {
-        const sidebar = projectSidebar(root, appearance.sidebar, structure);
-        if (!sidebar || (customFonts && localFonts.families === null)) return;
+        projectedTypography = projectInterface(root, typography, localFonts.families);
+      } catch {
+        reportClientFailure();
+      }
+    }
 
-        const report = { revision, values, sidebar, presentation: observePresentation(root, appearance.presentation, active, reducedMotion) };
+    projectTheme(root, activeThemePreview?.colors ?? activeThemeColors(appearance, resolvedTheme));
+    projectThemeVisuals(root, effectiveThemeVisuals(appearance));
+    projectAttribute(root, "lang", appearance.language);
+    projectAttribute(root, "data-theme", activeThemePreview?.base ?? resolvedTheme);
+    projectAttribute(root, "data-high-contrast", String(appearance.highContrast));
+    projectAttribute(document.body, "data-sidebar-placement", appearance.sidebar.placement);
+    projectAttribute(document.body, "data-active-tab", page);
+    if (appearanceRevision !== undefined) {
+      projectInterfaceAttributes(root, typography);
+      projectPresentation(root, appearance.presentation, active, reducedMotion);
+    }
+    projectBackground(root, background, appearance.backgroundMode);
+    let appearanceObserved = false;
+
+    function observe(structure?: SidebarStructure) {
+      try {
+        const effective = structure ? projectSidebar(root, appearance.sidebar, structure) : null;
+        const style = getComputedStyle(root);
+        if (!appearanceObserved && projectionRevision !== undefined && !activeThemePreview && (backgroundId === null || background !== null)) {
+          const observation = observeTheme(style);
+          const visuals = observeThemeVisuals(style);
+          const backgroundProjection = observeBackground(root, background);
+          const projected: AppearanceProjection = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: readHighContrast(style), ...backgroundProjection };
+          appearanceObserved = true;
+          if (!lastAppearanceReport.current || !sameAppearanceProjection(lastAppearanceReport.current, projected)) {
+            lastAppearanceReport.current = projected;
+            void desktop.confirmAppearance(projected).catch(reportClientFailure);
+          }
+        }
+
+        if (appearanceRevision === undefined || projectedTypography === null || !structure || (customFonts && localFonts.families === null)) return;
+        const sidebar = observeSidebarProjection(root, appearance.sidebar, structure, effective, style);
+        if (!sidebar) return;
+
+        const report = { revision: appearanceRevision, values: observeInterface(style, projectedTypography), sidebar, presentation: observePresentation(root, appearance.presentation, active, reducedMotion, style) };
         if (lastInterfaceReport.current && sameInterfaceObservation(lastInterfaceReport.current, report)) return;
 
         lastInterfaceReport.current = report;
@@ -183,22 +188,18 @@ export function App() {
       }
     }
 
+    if (appearanceRevision === undefined) {
+      observe();
+      return;
+    }
     return observeSidebar(root, observe);
-  }, [appearanceRevision, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, appearance.sidebar, appearance.presentation, active, reducedMotion]);
+  }, [appearanceRevision, projectionRevision, appearance, resolvedTheme, activeThemePreview, backgroundId, background, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, active, reducedMotion, page]);
 
   useLayoutEffect(() => {
     if (!ready) return;
 
     return observeHeader(document.documentElement);
   }, [ready]);
-
-  useLayoutEffect(() => {
-    projectAttribute(document.body, "data-sidebar-placement", appearance.sidebar.placement);
-  }, [appearance.sidebar.placement]);
-
-  useLayoutEffect(() => {
-    projectAttribute(document.body, "data-active-tab", page);
-  }, [page]);
 
   useLayoutEffect(() => {
     document.body.classList.toggle("debug-outline", debugOutline);

@@ -20,7 +20,7 @@ export function projectPresentation(root: HTMLElement, values: PresentationValue
   projectAttribute(root, "data-scrollbars", values.scrollbars);
 }
 
-export function observePresentation(root: HTMLElement, values: PresentationValues, active: boolean, reducedMotion: boolean): PresentationObservation {
+export function observePresentation(root: HTMLElement, values: PresentationValues, active: boolean, reducedMotion: boolean, style: CSSStyleDeclaration): PresentationObservation {
   const shell = root.querySelector<HTMLElement>(PRESENTATION_PROJECTION.shell);
   const contextHelp = shell?.dataset.contextHelp;
   const tooltips = shell?.dataset.tooltips;
@@ -28,7 +28,6 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
   const scrollbars = root.dataset.scrollbars;
   const regions = [...root.querySelectorAll<HTMLElement>(PRESENTATION_PROJECTION.scrollRegions)];
   const scrollbarsApplied = isScrollbarMode(scrollbars) && regions.length > 0 && regions.every((region) => getComputedStyle(region).overflowY === (scrollbars === "always" ? "scroll" : "auto"));
-  const style = getComputedStyle(root);
   const motion = Number(style.getPropertyValue(PRESENTATION_PROJECTION.motionScale));
   const uiAnimations = root.dataset.uiAnimations;
   const speed = Number(root.dataset.animationSpeed);

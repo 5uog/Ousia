@@ -44,7 +44,13 @@ function projectNumericFont(root: HTMLElement, requested: string, families: read
   return requested;
 }
 
-export function projectInterface(root: HTMLElement, values: InterfaceValues, families: readonly string[] | null): InterfaceObservation["values"] {
+type InterfaceProjection = Readonly<{
+  uiScale: number | null;
+  font: string | null;
+  numeric: string | null
+}>;
+
+export function projectInterface(root: HTMLElement, values: InterfaceValues, families: readonly string[] | null): InterfaceProjection {
   let uiScale: number | null = null;
   try {
     uiScale = desktop.projectUiScale(values.uiScale);
@@ -53,10 +59,16 @@ export function projectInterface(root: HTMLElement, values: InterfaceValues, fam
   }
 
   projectStyleProperty(root.style, INTERFACE_PROPERTIES.fontSize, `${values.fontSize}px`);
-  projectAttribute(root, "data-density", values.density);
   const font = projectFont(root, values.fontFamily, families);
   const numeric = projectNumericFont(root, values.numericFont, families);
-  const style = getComputedStyle(root);
+  return { uiScale, font, numeric };
+}
+
+export function projectInterfaceAttributes(root: HTMLElement, values: InterfaceValues): void {
+  projectAttribute(root, "data-density", values.density);
+}
+
+export function observeInterface(style: CSSStyleDeclaration, { uiScale, font, numeric }: InterfaceProjection): InterfaceObservation["values"] {
   const size = Number.parseFloat(style.fontSize);
   const density = style.getPropertyValue(INTERFACE_PROPERTIES.density).trim();
   const fontFamily = font === null || font === DEFAULT_FONT ? font : style.fontFamily.startsWith(quotedFamily(font)) || style.fontFamily.startsWith(`${font},`) ? font : null;
