@@ -11,7 +11,7 @@
 
 @property --sidebar-effective-width {
   syntax: "<length>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 
@@ -74,7 +74,6 @@
   --sidebar-fade: calc(var(--sidebar-transition) / 2);
   --nav-dot-size: calc(var(--nav-badge-size) / 3);
   --sidebar-effective-width: var(--sidebar-expanded-width);
-  --sidebar-effective-content-width: calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
   --sidebar-effective-mode: labels;
   --sidebar-nav-columns: var(--sidebar-icon-rail) minmax(0, 1fr);
   --sidebar-logo-rail: calc(var(--sidebar-icon-rail) + 2 * var(--nav-link-border-width));
@@ -114,6 +113,17 @@
   background: var(--theme-background);
   color-scheme: dark;
   transition: --sidebar-effective-width var(--sidebar-transition) var(--nav-selection-easing);
+}
+
+body,
+body::before,
+#root,
+.app-shell,
+.sidebar,
+.sidebar-container,
+.sidebar-main,
+.nav-list {
+  --sidebar-effective-width: inherit;
 }
 
 * {
@@ -549,6 +559,8 @@ body::before {
 }
 
 .nav-list {
+  --sidebar-effective-content-width: calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
+
   grid-template-columns: minmax(0, var(--sidebar-effective-content-width));
   min-width: 0;
   align-content: start;
