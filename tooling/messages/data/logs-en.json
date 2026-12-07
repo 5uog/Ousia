@@ -190,5 +190,6 @@
   "tooling.render_measure.condition": ["Enter a condition label (use the identical label when repeating a comparison)."],
   "tooling.render_measure.begin": ["Return focus to Ousia. Recording starts in ", " seconds and lasts ", " seconds. For manual-resize drag the actual window border; for interaction use the requested UI controls; for idle/pixels leave it untouched."],
   "tooling.render_measure.finished": ["Scenario saved: ", "."],
-  "tooling.render_measure.archive": ["Review the diagnostic data before sharing. Archive: ", "."]
+  "tooling.render_measure.archive": ["Review the diagnostic data before sharing. Archive: ", "."],
+  "tooling.render_measure.analysis": ["Analysis saved: ", "."]
 }

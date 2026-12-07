@@ -16,6 +16,7 @@ import { prepareDesktop } from "../../build/src/desktop.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { CAPTURE } from "../config/contract.mjs";
 import { diagnostic, sourceIdentity, writeJson } from "./files.mjs";
+import { analyzeSession } from "./analysis/session.mjs";
 
 export async function launch() {
   const archiveCommand = process.platform === "win32" ? "tar.exe" : "zip";
@@ -67,6 +68,11 @@ export async function launch() {
     process.stdin.unpipe(child.stdin);
     process.stdin.pause();
     writeJson(results, "process-exit.json", outcome ?? { interrupted: true });
+    try {
+      analyzeSession(results);
+    } catch (error) {
+      writeJson(results, CAPTURE.summary, { state: "failed", diagnostic: diagnostic(error) });
+    }
     const archive = `${directory}.zip`;
     if (process.platform === "win32") run(archiveCommand, ["-a", "-cf", archive, "-C", results, "."]);
     else run(archiveCommand, ["-r", archive, "."], { cwd: results });
