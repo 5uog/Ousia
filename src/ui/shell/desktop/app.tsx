@@ -153,6 +153,8 @@ export function App() {
     }
     projectBackground(root, background, appearance.backgroundMode);
     let appearanceObserved = false;
+    let scheduleObservation: (() => void) | undefined;
+    const presentation = appearanceRevision === undefined ? null : observePresentation(root, appearance.presentation, active, reducedMotion, () => scheduleObservation?.());
 
     function observe(sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements) {
       try {
@@ -169,9 +171,9 @@ export function App() {
           }
         }
 
-        if (appearanceRevision === undefined || projectedTypography === null || !sidebar || (customFonts && localFonts.families === null)) return;
+        if (appearanceRevision === undefined || projectedTypography === null || !sidebar || !presentation || !measurements || (customFonts && localFonts.families === null)) return;
 
-        const report = { revision: appearanceRevision, values: observeInterface(style, projectedTypography), sidebar, presentation: observePresentation(root, appearance.presentation, active, reducedMotion, style) };
+        const report = { revision: appearanceRevision, values: observeInterface(style, projectedTypography), sidebar, presentation: presentation.read(measurements) };
         if (lastInterfaceReport.current && sameInterfaceObservation(lastInterfaceReport.current, report)) return;
 
         lastInterfaceReport.current = report;
@@ -191,7 +193,11 @@ export function App() {
       return;
     }
     const observation = observeSidebar(root, appearance.sidebar, observe);
-    return observation.disconnect;
+    scheduleObservation = observation.schedule;
+    return () => {
+      observation.disconnect();
+      presentation?.disconnect();
+    };
   }, [appearanceRevision, projectionRevision, appearance, resolvedTheme, activeThemePreview, backgroundId, background, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, active, reducedMotion, page]);
 
   useLayoutEffect(() => {
