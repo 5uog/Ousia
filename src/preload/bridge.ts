@@ -20,6 +20,11 @@ async function invoke<K extends Operation>(operation: K, input: Input[K]): Promi
   return result as Result<Output[K]>;
 }
 
+let appliedZoom: {
+  requested: number;
+  effective: number
+} | null = null;
+
 const api: DesktopApi = {
   setUpdatePreferences: (value) => invoke("updatePreferences", value),
   cancelUpdateDownload: () => invoke("updateCancelDownload", null),
@@ -49,9 +54,15 @@ const api: DesktopApi = {
     if (!isUiScale(percent)) return null;
 
     const factor = percent / UI_SCALE.initial;
-    if (webFrame.getZoomFactor() !== factor) webFrame.setZoomFactor(factor);
+    let effective = webFrame.getZoomFactor();
+    if (appliedZoom?.requested !== factor || appliedZoom.effective !== effective) {
+      appliedZoom = null;
+      webFrame.setZoomFactor(factor);
+      effective = webFrame.getZoomFactor();
+      appliedZoom = { requested: factor, effective };
+    }
 
-    const observed = Math.round(webFrame.getZoomFactor() * UI_SCALE.initial);
+    const observed = Math.round(effective * UI_SCALE.initial);
     return isUiScale(observed) ? observed : null;
   },
   uploadSplashImage: (value) => invoke("splashImageUpload", value),
