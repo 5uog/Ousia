@@ -12,8 +12,8 @@ import { test } from "node:test";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { releaseTargets } from "../../../build/src/distribution/distribution.mjs";
 import { artifactFingerprint } from "../../../build/src/distribution/artifact-fingerprint.mjs";
-import { collectReleaseTarget, signReleaseBundle, verifyReleaseBundle } from "../../../build/src/distribution/release-bundle.mjs";
-import { publishRelease } from "../../../build/src/distribution/release-publication.mjs";
+import { collectReleaseTarget, releaseAssetNames, signReleaseBundle, verifyReleaseBundle } from "../../../build/src/distribution/release-bundle.mjs";
+import { publishRelease, validateReleaseTrigger } from "../../../build/src/distribution/release-publication.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../../build/src/distribution/update-signature.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
@@ -112,11 +112,14 @@ test(messages.logText("test.distribution.publication"), async () => {
   let assets = "";
   let tags = "";
   let notes = "";
+  let resolved = revision;
   const execute = /** @type {typeof import("../../../repository/src/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
     calls.push([command, ...args]);
-    if (args[0] === "api") return { stdout: args[2].includes("/assets?") ? assets : releases };
+    if (args[0] === "api") return { stdout: args.some((arg) => arg.includes("/assets?")) ? assets : releases };
     if (args[0] === "release" && args[1] === "upload") return { stdout: "" };
     if (args[0] === "ls-remote") return { stdout: tags };
+    if (args[0] === "rev-parse") return { stdout: resolved };
+    if (args[0] === "merge-base") return { stdout: "" };
     notes = readFileSync(args[args.indexOf("--notes-file") + 1], "utf8");
     return { stdout: "" };
   }));
@@ -147,6 +150,42 @@ test(messages.logText("test.distribution.publication"), async () => {
   assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, ...files, "--repo", environment.GITHUB_REPOSITORY]);
   await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
   assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, ...files, "--repo", environment.GITHUB_REPOSITORY]);
+
+  const published = { ...environment, GITHUB_EVENT_NAME: "release", GITHUB_REF: `refs/tags/${tag}`, RELEASE_ID: "1", RELEASE_DEFAULT_BRANCH: "main" };
+  assert.equal(validateReleaseTrigger(published, execute), true);
+  assert.ok(calls.some((call) => JSON.stringify(call) === JSON.stringify(["git", "merge-base", "--is-ancestor", revision, "refs/remotes/origin/main"])));
+  const complete = releaseAssetNames().map((name) => ({ name, state: "uploaded", size: 1, digest: `sha256:${"a".repeat(64)}` }));
+  assert.equal(complete.length, 12);
+  assets = complete.map((record) => JSON.stringify(record)).join("\n");
+  assert.equal(validateReleaseTrigger(published, execute), false);
+  assert.equal(validateReleaseTrigger(environment, execute), true);
+  assets = complete.slice(1).map((record) => JSON.stringify(record)).join("\n");
+  assert.equal(validateReleaseTrigger(published, execute), true);
+  assets = "";
+  assert.throws(() => validateReleaseTrigger({ ...published, RELEASE_ID: "2" }, execute));
+  assert.throws(() => validateReleaseTrigger({ ...published, GITHUB_REF: "refs/tags/v0.0.0" }, execute));
+  assert.throws(() => validateReleaseTrigger({ ...published, RELEASE_ID: "" }, execute));
+  assert.throws(() => validateReleaseTrigger({ ...published, RELEASE_DEFAULT_BRANCH: "" }, execute));
+  resolved = "b".repeat(40);
+  assert.throws(() => validateReleaseTrigger(published, execute));
+  resolved = revision;
+  assert.throws(() => validateReleaseTrigger(published, /** @type {typeof execute} */ (() => {
+    throw new Error();
+  })));
+  await publishRelease(files, published, execute);
+  assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, ...files, "--repo", environment.GITHUB_REPOSITORY]);
+  for (const invalid of [
+    { ...published, GITHUB_REF: "refs/tags/v0.0.0" },
+    { ...published, RELEASE_ID: "2" },
+    { ...published, RELEASE_ID: "" }
+  ]) {
+    const before = calls.length;
+    await assert.rejects(() => publishRelease(files, invalid, execute));
+    assert.equal(calls.slice(before).some((call) => call[1] === "release"), false);
+  }
+  releases = "";
+  await assert.rejects(() => publishRelease(files, published, execute));
+  releases = JSON.stringify({ id: 1, tag_name: tag });
 
   const directory = mkdtempSync(join(tmpdir(), "ousia-publication-"));
   try {

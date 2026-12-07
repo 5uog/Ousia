@@ -90,11 +90,18 @@ export async function signReleaseBundle(input, output, signer) {
   }
 }
 
+export function releaseAssetNames() {
+  return releaseTargets().flatMap(({ installers }) => installers.flatMap((file) => {
+    const name = basename(file);
+    return [name, `${name}${RELEASE_SOURCE.signatureSuffix}`];
+  }));
+}
+
 /** @param {string} input @param {string} publicKey */
 export async function verifyReleaseBundle(input, publicKey = RELEASE_SOURCE.signaturePublicKey) {
   const root = absolute(input);
   const names = releaseTargets().flatMap(({ installers }) => installers.map((file) => basename(file)));
-  const expected = names.flatMap((name) => [name, `${name}${RELEASE_SOURCE.signatureSuffix}`]);
+  const expected = releaseAssetNames();
   const entries = readdirSync(root, { withFileTypes: true });
   if (entries.length !== expected.length || entries.some((entry) => !entry.isFile() || !expected.includes(entry.name))) invalidReport();
 
