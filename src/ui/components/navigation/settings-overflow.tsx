@@ -171,7 +171,7 @@ export function SettingsOverflow({ category, compact, label: pageLabel, selected
       }
     }}><img className="nav-icon" src={iconUrl("settings")} alt="" aria-hidden="true" /><span className="nav-name">{pageLabel}</span></button>
     {compact && <ContextualHelp anchor={pageTrigger} label={pageLabel} description={text({ id: "ui.sidebar.settings.menu.help" })} />}
-    {!compact && <button ref={trigger} className="settings-overflow" type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={(event) => {
+    <button ref={trigger} className="settings-overflow" type="button" inert={compact} aria-label={label} aria-haspopup="menu" aria-expanded={compact ? undefined : open} aria-controls={!compact && open ? id : undefined} onClick={(event) => {
       if (open) close(false);
       else openMenu(event.currentTarget);
     }} onKeyDown={(event) => {
@@ -179,7 +179,7 @@ export function SettingsOverflow({ category, compact, label: pageLabel, selected
         event.preventDefault();
         openMenu(event.currentTarget);
       }
-    }}><img src={iconUrl("overflow")} alt="" aria-hidden="true" /></button>}
+    }}><img src={iconUrl("overflow")} alt="" aria-hidden="true" /></button>
     {!compact && <ContextualHelp anchor={trigger} label={label} description={label} />}
     {open && createPortal(<div ref={popup} id={id} className="settings-overflow-menu" role="menu" aria-label={label} onKeyDown={key}>
       {SETTINGS_CATEGORIES.map(({ id, label }) => (<button key={id} type="button" className="settings-overflow-item" role="menuitemradio" aria-checked={category === id} tabIndex={-1} onClick={() => {
