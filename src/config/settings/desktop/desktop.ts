@@ -7,7 +7,7 @@ import { DEFAULT_PAGE, isNavigationDestination } from "../../ui/navigation/navig
 import type { NavigationDestination } from "../../ui/navigation/navigation-pages";
 import { DEFAULT_CLOSE_BEHAVIOR, DEFAULT_STARTUP_WINDOW_STATE, DEFAULT_TITLE_BAR_STYLE, isCloseBehavior, isStartupWindowState, isTitleBarStyle } from "./window-behavior";
 import type { CloseBehavior, StartupWindowState, TitleBarStyle } from "./window-behavior";
-import { DEFAULT_DISPLAY, isDisplayPreference, DEFAULT_WINDOW_SIZE, isDefaultWindowSize } from "./window-geometry";
+import { DEFAULT_DISPLAY, isDisplayPreference, DEFAULT_WINDOW_SIZE, isDefaultWindowSize, isWindowSize } from "./window-geometry";
 import type { DisplayPreference, WindowSize } from "./window-geometry";
 import { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, isWindowOpacityPercent, isInactiveWindowOpacity } from "../../app/desktop/window";
 import type { InactiveWindowOpacity } from "../../app/desktop/window";
@@ -139,4 +139,15 @@ export function defaultDesktopSettings(): DesktopSettingsSnapshot {
       { record, application }
     ];
   })) as Record<DesktopSettingId, DesktopSettingState>;
+}
+
+export function sameDesktopValue(left: DesktopValue | null, right: DesktopValue | null) {
+  return isWindowSize(left) && isWindowSize(right) ? left.width === right.width && left.height === right.height : left === right;
+}
+
+export function sameDesktopApplication(left: DesktopSettingState["application"], right: DesktopSettingState["application"]): boolean {
+  if (left.status !== right.status || left.timing !== right.timing) return false;
+  if (!sameDesktopValue(left.stored, right.stored) || !sameDesktopValue(left.effective, right.effective)) return false;
+
+  return left.status !== "failed" || (right.status === "failed" && left.error.id === right.error.id);
 }

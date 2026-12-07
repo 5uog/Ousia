@@ -10,6 +10,7 @@ import { INITIAL_SETTING_REVISION } from "../definition";
 import type { StoredSetting } from "../definition";
 import type { UpdatePreferences } from "./preferences";
 import type { ReleaseCandidate } from "./release";
+import { sameReleaseCandidate } from "./release";
 
 export type DownloadState = Readonly<{
   status: "idle" | "downloading" | "verifying" | "ready" | "failed";
@@ -47,3 +48,14 @@ export const INITIAL_UPDATE_SNAPSHOT: UpdateSnapshot = Object.freeze({
   lastAttempt: null,
   lastSuccess: null
 });
+
+export function shareUpdateSnapshot(current: UpdateSnapshot, next: UpdateSnapshot): UpdateSnapshot {
+  const preferences = next.preferences.version === current.preferences.version && next.preferences.revision === current.preferences.revision ? current.preferences : next.preferences;
+  const notes = next.notes === current.notes || (next.notes !== null && current.notes !== null && next.notes.version === current.notes.version && next.notes.body === current.notes.body) ? current.notes : next.notes;
+  const download = next.download.status === current.download.status && next.download.name === current.download.name && next.download.received === current.download.received && next.download.total === current.download.total ? current.download : next.download;
+  const application = next.application.capability === current.application.capability && next.application.phase === current.application.phase ? current.application : next.application;
+  const candidate = sameReleaseCandidate(next.candidate, current.candidate) ? current.candidate : next.candidate;
+
+  if (preferences === current.preferences && notes === current.notes && download === current.download && application === current.application && candidate === current.candidate && next.supported === current.supported && next.status === current.status && next.lastAttempt === current.lastAttempt && next.lastSuccess === current.lastSuccess) return current;
+  return { ...next, preferences, notes, download, application, candidate };
+}

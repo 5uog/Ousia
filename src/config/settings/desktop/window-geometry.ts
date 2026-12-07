@@ -83,3 +83,10 @@ export function fitWindowGeometry(area: WindowRectangle, size: WindowSize, posit
   const y = position ? Math.max(area.y, Math.min(position.y, area.y + area.height - height)) : area.y + Math.floor((area.height - height) / 2);
   return { x, y, width, height, minWidth, minHeight };
 }
+
+export function sameDisplays(left: readonly DisplayOption[], right: readonly DisplayOption[]): boolean {
+  return left.length === right.length && left.every((display, index) => {
+    const other = right[index]!;
+    return display.id === other.id && display.label === other.label && display.scaleFactor === other.scaleFactor && display.workArea.x === other.workArea.x && display.workArea.y === other.workArea.y && display.workArea.width === other.workArea.width && display.workArea.height === other.workArea.height;
+  });
+}

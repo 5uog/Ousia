@@ -3,25 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, defaultDesktopSettings, isDesktopSettingChange } from "../../../config/settings/desktop/desktop";
+import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, defaultDesktopSettings, isDesktopSettingChange, sameDesktopValue, sameDesktopApplication } from "../../../config/settings/desktop/desktop";
 import type { DesktopSettingId, DesktopSettingChange, DesktopSettingState, DesktopSettingsSnapshot, DesktopValue, DesktopValues } from "../../../config/settings/desktop/desktop";
 import type { SettingDefinition, StoredSetting } from "../../../config/settings/definition";
 import type { Storage } from "../../../storage/entry";
 import { ApplicationFailure, failureDetailOf } from "../../../config/shared/messages/failure";
 import { desktopLogSubject, desktopLogValue } from "../../../config/settings/desktop/desktop-label";
-import { isWindowSize } from "../../../config/settings/desktop/window-geometry";
 import type { ErrorId, LogId, Message } from "../../../config/shared/messages/types";
-
-function sameDesktopValue(left: DesktopValue | null, right: DesktopValue | null) {
-  return isWindowSize(left) && isWindowSize(right) ? left.width === right.width && left.height === right.height : left === right;
-}
-
-function sameApplication(left: DesktopSettingState["application"], right: DesktopSettingState["application"]): boolean {
-  if (left.status !== right.status || left.timing !== right.timing) return false;
-  if (!sameDesktopValue(left.stored, right.stored) || !sameDesktopValue(left.effective, right.effective)) return false;
-
-  return left.status !== "failed" || (right.status === "failed" && left.error.id === right.error.id);
-}
 
 export function createDesktopSettings(settings: Storage["settings"]) {
   const states = { ...defaultDesktopSettings() };
@@ -43,7 +31,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
   function reportOutcome(key: DesktopSettingId, detail?: string) {
     const { record, application } = states[key];
     const previous = reported.get(key);
-    if (previous?.revision === record.revision && sameApplication(previous.application, application) && previous.detail === detail) return;
+    if (previous?.revision === record.revision && sameDesktopApplication(previous.application, application) && previous.detail === detail) return;
 
     reported.set(key, { revision: record.revision, application, detail });
 

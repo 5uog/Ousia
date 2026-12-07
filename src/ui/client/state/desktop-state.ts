@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { shareSnapshot } from "./snapshot";
 import type { Snapshot } from "../../../config/ipc/contract";
 import type { Message } from "../../../config/shared/messages/types";
 import { desktop } from "./transport";
@@ -12,12 +13,12 @@ export function useDesktop() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [error, setStartupError] = useState<Message | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const accept = (next: Snapshot) => setSnapshot((current) => {
+  const accept = useCallback((next: Snapshot) => setSnapshot((current) => {
     if (!current) return next;
     if (next.revision < current.revision) return current;
 
-    return next.appearanceRevision === current.appearanceRevision ? { ...next, appearance: current.appearance } : next;
-  });
+    return shareSnapshot(current, next);
+  }), []);
 
   useEffect(() => {
     let active = true;
@@ -46,7 +47,7 @@ export function useDesktop() {
       active = false;
       dispose();
     };
-  }, [attempt]);
+  }, [attempt, accept]);
 
   return {
     snapshot,

@@ -61,18 +61,33 @@ export interface Appearance extends SplashPreferences, ThemeDefinition {
 
 export const APPEARANCE_FIELDS = ["presentation", "typography", "sidebar", "language", "theme", "themeSchedule", "customTheme", "visuals", "backgroundImage", "backgroundMode", "themePresets", "highContrast", "showTaskbar", "splashSize", "splashImage", "splashBackgroundMode", "splashBackgroundColor", "splashBackgroundImage", "splashGifSpeed", "splashGifRepetition", "showSplash", "splashMinimumSeconds", "playSplashGif"] as const satisfies readonly (keyof Appearance)[];
 
+function sameAppearanceField(left: Appearance, right: Appearance, field: (typeof APPEARANCE_FIELDS)[number]): boolean {
+  if (field === "splashSize") return left.splashSize.width === right.splashSize.width && left.splashSize.height === right.splashSize.height;
+  if (field === "presentation") return samePresentation(left.presentation, right.presentation);
+  if (field === "sidebar") return sameSidebar(left.sidebar, right.sidebar);
+  if (field === "typography") return sameInterface(left.typography, right.typography);
+  if (field === "themeSchedule") return sameThemeSchedule(left.themeSchedule, right.themeSchedule);
+  if (field === "customTheme") return sameCustomTheme(left.customTheme, right.customTheme);
+  if (field === "visuals") return sameThemeVisuals(left.visuals, right.visuals);
+  if (field === "themePresets") return sameThemePresetLibrary(left.themePresets, right.themePresets);
+  return left[field] === right[field];
+}
+
 export function sameAppearance(left: Appearance, right: Appearance): boolean {
-  return APPEARANCE_FIELDS.every((field) => {
-    if (field === "splashSize") return left.splashSize.width === right.splashSize.width && left.splashSize.height === right.splashSize.height;
-    if (field === "presentation") return samePresentation(left.presentation, right.presentation);
-    if (field === "sidebar") return sameSidebar(left.sidebar, right.sidebar);
-    if (field === "typography") return sameInterface(left.typography, right.typography);
-    if (field === "themeSchedule") return sameThemeSchedule(left.themeSchedule, right.themeSchedule);
-    if (field === "customTheme") return sameCustomTheme(left.customTheme, right.customTheme);
-    if (field === "visuals") return sameThemeVisuals(left.visuals, right.visuals);
-    if (field === "themePresets") return sameThemePresetLibrary(left.themePresets, right.themePresets);
-    return left[field] === right[field];
-  });
+  return APPEARANCE_FIELDS.every((field) => sameAppearanceField(left, right, field));
+}
+
+export function shareAppearance(current: Appearance, next: Appearance): Appearance {
+  const shared = { ...next };
+  let changed = false;
+
+  function share<K extends keyof Appearance>(field: K) {
+    if (sameAppearanceField(current, next, field)) shared[field] = current[field];
+    else changed = true;
+  }
+
+  for (const field of APPEARANCE_FIELDS) share(field);
+  return changed ? shared : current;
 }
 
 export function normalizeSplashMinimumSeconds(value: number, fallback: number): number {

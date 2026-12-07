@@ -161,3 +161,14 @@ export function selectRelease(releases: readonly unknown[], current: string, cha
   }
   return selected;
 }
+
+function sameReleaseFile(left: ReleaseFile | undefined, right: ReleaseFile | undefined): boolean {
+  return left === right || (left !== undefined && right !== undefined && left.name === right.name && left.url === right.url && left.digest === right.digest && left.size === right.size);
+}
+
+export function sameReleaseCandidate(left: ReleaseCandidate | null, right: ReleaseCandidate | null): boolean {
+  return left === right || (left !== null && right !== null && left.version === right.version && left.url === right.url && left.assets.length === right.assets.length && left.assets.every((asset, index) => {
+    const other = right.assets[index]!;
+    return sameReleaseFile(asset, other) && sameReleaseFile(asset.signature, other.signature);
+  }));
+}
