@@ -110,14 +110,15 @@
   ],
   "verify:package": [
     ["node", "tooling/quality/scripts/verify/package.mjs"],
-    ["node", "tooling/test/javascript/quality-gate.test.mjs"]
+    ["node", "tooling/test/javascript/quality/quality-gate.test.mjs"]
   ],
   "verify:dependencies": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/quality/scripts/verify/dependencies.mjs"]
   ],
   "verify:repository": [
-    ["node", "tooling/quality/scripts/verify/repository.mjs"]
+    ["node", "tooling/quality/scripts/verify/repository.mjs"],
+    ["node", "tooling/test/javascript/quality/layout.test.mjs"]
   ],
   "verify:architecture": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],

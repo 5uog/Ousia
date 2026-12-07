@@ -6,6 +6,7 @@
 import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
+import { directoryLayoutError } from "../../src/layout.mjs";
 import { moduleSpecifiers } from "../../src/modules.mjs";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, relative, sep, dirname } from "node:path";
@@ -170,19 +171,20 @@ for (const [name, expected] of Object.entries(CANONICAL_DEFINITIONS)) {
 if (CURRENT_STAGE < STAGES.desktop) {
   pending(messages.logText("tooling.pending.architecture"));
 } else {
-  function verifyLayout(directory) {
+  /** @param {string} directory @param {boolean} enforceSingleton */
+  function verifyLayout(directory, enforceSingleton) {
     const entries = readdirSync(directory, { withFileTypes: true });
     const files = entries.filter((entry) => entry.isFile());
     const folders = entries.filter((entry) => entry.isDirectory() && !DEFAULT_EXCLUDED_DIRECTORY_NAMES.includes(entry.name));
-    assert.ok(files.length !== 1 || folders.length > 0, messages.errorText("tooling.architecture.singleton", relativeToProject(directory)));
-    assert.ok(!files.some((entry) => entry.name.endsWith(".json")) || files.every((entry) => entry.name.endsWith(".json")), messages.errorText("tooling.architecture.mixed_config", relativeToProject(directory)));
-    assert.ok(!files.some((entry) => entry.name.endsWith(".tsx")) || !files.some((entry) => entry.name.endsWith(".ts")), messages.errorText("tooling.architecture.mixed_tsx", relativeToProject(directory)));
+    const failure = directoryLayoutError(files.map(({ name }) => name), folders.length > 0, enforceSingleton);
+    if (failure) assert.fail(messages.errorText(failure, relativeToProject(directory)));
 
-    for (const folder of folders) verifyLayout(resolve(directory, folder.name));
+    for (const folder of folders) verifyLayout(resolve(directory, folder.name), enforceSingleton);
   }
 
   assert.ok(existsSync(root), messages.errorText("tooling.architecture.source_missing"));
-  verifyLayout(root);
+  verifyLayout(root, true);
+  for (const directory of SOURCE_ROOTS.filter((path) => path !== BUILD_PATHS.source && !SOURCE_PATTERN.test(path))) verifyLayout(absolute(directory), false);
 
   reachable.clear();
   for (const entry of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.splashPreload, BUILD_PATHS.renderer, BUILD_PATHS.splashRenderer, BUILD_PATHS.document]) {

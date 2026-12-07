@@ -11,13 +11,14 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, lstatSync, existsSync } from "node:fs";
 import { TextDecoder } from "node:util";
 import { containsSecret } from "../../../repository/src/secrets.mjs";
-import { PROJECT_ROOT, TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
+import { PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/manifest.mjs";
 import { absolute, requirePath } from "../../../repository/src/paths.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN } from "../../config/policy.mjs";
+import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS } from "../../config/policy.mjs";
+import { validTestPlacement } from "../../src/layout.mjs";
 import { isBinaryFile } from "../../../repository/src/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
@@ -42,10 +43,7 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
   assert.ok(lstatSync(absolutePath).isFile(), path);
   const language = SOURCE_LOCATIONS.find(({ pattern }) => pattern.test(path));
   if (language) {
-    const testName = TEST_SOURCE_PATTERN.test(path);
-    const fixtureName = TEST_FIXTURE_PATTERN.test(path);
-    assert.equal(testName || fixtureName, path.startsWith(`${TEST_ROOT}/`), path);
-    assert.equal(fixtureName, path.startsWith(`${JAVASCRIPT_FIXTURE_ROOT}/`), path);
+    assert.ok(validTestPlacement(path), messages.errorText("tooling.repository.misplaced", path));
     assert.ok(language.files.some((file) => file === path) || language.roots.some((root) => path.startsWith(`${root}/`)), messages.errorText("tooling.repository.misplaced", path));
 
     for (const other of SOURCE_LOCATIONS) {

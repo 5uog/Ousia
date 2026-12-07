@@ -9,13 +9,13 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
-import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
-import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../../quality/config/paths.mjs";
-import { STAGES, STAGE_NUMBER_WIDTH } from "../../repository/config/stage.mjs";
-import { GATES } from "../../quality/config/gates.mjs";
-import { COMMANDS_PATH } from "../../repository/config/commands.mjs";
-import languageConfig from "../../messages/config/language.cjs";
-import messages from "../../messages/src/catalog.cjs";
+import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
+import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../../../quality/config/paths.mjs";
+import { STAGES, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
+import { GATES } from "../../../quality/config/gates.mjs";
+import { COMMANDS_PATH } from "../../../repository/config/commands.mjs";
+import languageConfig from "../../../messages/config/language.cjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 const runner = "tooling/quality/scripts/run.mjs";
 const dependencyCheck = "tooling/repository/scripts/check-dependencies.mjs";
