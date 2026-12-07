@@ -15,12 +15,12 @@ import type { SplashApi } from "../../../config/ipc/contract";
 import { readReducedMotion, subscribeReducedMotion } from "../presentation/system-motion";
 import { SPLASH_PLAYBACK } from "../../../config/ipc/channels";
 
-export async function prepareSplashGif(chunks: ArrayBuffer[], speed: number, repetition: SplashGifRepetition, api: SplashApi, syncReducedMotion: boolean, editing?: Readonly<{
+export async function prepareSplashGif(buffer: ArrayBuffer, speed: number, repetition: SplashGifRepetition, api: SplashApi, syncReducedMotion: boolean, editing?: Readonly<{
   crop: Readonly<Crop>;
   target: ImageDimensions;
   output: ImageDimensions
 }>) {
-  const source = await openGif(new File(chunks, "", { type: GIF_MIME }));
+  const source = await openGif(new File([buffer], "", { type: GIF_MIME }));
   if (!source) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
   const canvas = document.createElement("canvas");

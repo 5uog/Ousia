@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { BinaryReference } from "../image/binary-transfer";
 import { ICON_CROP } from "../image/application-icon";
 import { DEFAULT_ANIMATION_SPEED } from "../interface/presentation";
 import { SPLASH } from "../../app/desktop/window";
@@ -72,7 +73,5 @@ export function isSplashBackgroundMode(value: unknown): value is SplashBackgroun
 export type SplashImageChange = Readonly<{
   field: SplashImageField;
   expectedRevision: number;
-  data: Readonly<{
-    byteLength: number
-  }> | null
+  data: BinaryReference | null
 }>;

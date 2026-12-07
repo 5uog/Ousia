@@ -5,6 +5,8 @@
 
 import { GIF_MIME, ICON_CROP, PNG_MIME, PNG_SIGNATURE, PNG_STRUCTURE } from "../image/application-icon";
 import { inspectGif } from "../image/gif";
+import { isBinaryReference } from "../image/binary-transfer";
+import type { BinaryReference } from "../image/binary-transfer";
 import type { GifMetadata } from "../image/application-icon";
 import { FILE_ID_PATTERN } from "../../storage/contract";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
@@ -47,9 +49,7 @@ export type ThemeBackgroundEdit = Readonly<{
 }>;
 export type ThemeBackgroundChange = Omit<ThemeBackgroundEdit, "data"> & Readonly<{
   expectedRevision: number;
-  data: Readonly<{
-    byteLength: number
-  }> | null | typeof KEEP_THEME_BACKGROUND
+  data: BinaryReference | null | typeof KEEP_THEME_BACKGROUND
 }>;
 export type ThemeBackgroundAsset = Readonly<{
   id: string;
@@ -68,7 +68,7 @@ export function isThemeBackgroundChange(value: unknown): value is ThemeBackgroun
   if (!exactRecord(value, ["expectedRevision", "data", "backgroundMode", "visuals"]) || !isNonnegativeInteger(value.expectedRevision) || !isBackgroundMode(value.backgroundMode)) return false;
   const { data, visuals } = value;
 
-  return (data === KEEP_THEME_BACKGROUND || data === null || (exactRecord(data, ["byteLength"]) && isNonnegativeInteger(data.byteLength) && data.byteLength > 0)) && exactRecord(visuals, BACKGROUND_VISUAL_KEYS) && BACKGROUND_VISUAL_KEYS.every((key) => isThemeVisualValue(key, visuals[key]));
+  return (data === KEEP_THEME_BACKGROUND || data === null || isBinaryReference(data)) && exactRecord(visuals, BACKGROUND_VISUAL_KEYS) && BACKGROUND_VISUAL_KEYS.every((key) => isThemeVisualValue(key, visuals[key]));
 }
 
 export function themeImageDimensions(data: ArrayBuffer): Readonly<{

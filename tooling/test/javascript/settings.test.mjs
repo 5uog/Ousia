@@ -38,7 +38,8 @@ const { resolveTheme } = load(join(root, "src/config/settings/theme/theme.js"));
 const { DEFAULT_APPEARANCE, restoreAppearance } = load(join(root, "src/config/settings/appearance/defaults.js"));
 const { APPEARANCE_STORAGE } = load(join(root, "src/config/settings/appearance/appearance-definition.js"));
 const { INITIAL_SETTING_REVISION } = load(join(root, "src/config/settings/definition.js"));
-const { DEFAULT_ICON, GIF_MIME, ICON_CROP, GIF_STRUCTURE, GIF_TRANSFER_CHUNK_BYTES } = load(join(root, "src/config/settings/image/application-icon.js"));
+const { DEFAULT_ICON, GIF_MIME, ICON_CROP, GIF_STRUCTURE } = load(join(root, "src/config/settings/image/application-icon.js"));
+const { IMAGE_TRANSFER_CHUNK_BYTES } = load(join(root, "src/config/settings/image/binary-transfer.js"));
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 const { ApplicationFailure, diagnosticOf } = /** @type {typeof import("../../../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
@@ -835,10 +836,10 @@ test(messages.logText("test.settings.splash-placement"), async () => {
         const logo = handlers.get(SPLASH_IPC.logo)({});
         assert.deepEqual(logo.animation, { byteLength: data.byteLength, metadata, crop: INITIAL_CROP });
         const read = async (offset) => handlers.get(SPLASH_IPC.read)({}, offset);
-        for (const offset of [-1, 1, data.byteLength, Math.ceil(data.byteLength / GIF_TRANSFER_CHUNK_BYTES) * GIF_TRANSFER_CHUNK_BYTES]) await assert.rejects(read(offset), errorId("error.invalid.request"));
+        for (const offset of [-1, 1, data.byteLength, Math.ceil(data.byteLength / IMAGE_TRANSFER_CHUNK_BYTES) * IMAGE_TRANSFER_CHUNK_BYTES]) await assert.rejects(read(offset), errorId("error.invalid.request"));
 
-        const chunks = await readBinaryChunks(logo.animation.byteLength, read);
-        assert.deepEqual(await new Blob(chunks).arrayBuffer(), data);
+        const buffer = await readBinaryChunks(logo.animation.byteLength, read);
+        assert.deepEqual(buffer, data);
         await assert.rejects(readBinaryChunks(data.byteLength, async () => new ArrayBuffer(0)), errorId("error.invalid.request"));
         assert.equal(await readBinaryChunks(data.byteLength, async () => null), null);
         assert.equal(await readBinaryChunks(data.byteLength, read, () => false), null);
@@ -1576,19 +1577,21 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const uploadCommand = {
       ...command,
       expectedRevision: updatedBackground.value.appearanceRevision,
-      data: { byteLength: asset.byteLength }
+      data: { byteLength: asset.byteLength, transferId: 1 }
     };
-    const incomplete = await invoke("themeBackgroundUpload", { action: "begin", byteLength: asset.byteLength });
+    const incomplete = await invoke("themeBackgroundUpload", { action: "begin", byteLength: asset.byteLength, transferId: 1, target: "themeBackground", revision: uploadCommand.expectedRevision });
     assert.equal(incomplete.ok, true);
     assert.equal((await invoke("themeBackgroundSave", uploadCommand)).ok, false);
     assert.equal(application.snapshot().appearance.backgroundImage, null);
-    assert.equal((await invoke("themeBackgroundUpload", { action: "begin", byteLength: asset.byteLength })).ok, true);
-    assert.equal((await invoke("themeBackgroundUpload", { action: "append", offset: GIF_TRANSFER_CHUNK_BYTES, data: asset.slice(0, GIF_TRANSFER_CHUNK_BYTES) })).ok, false);
-    assert.equal((await invoke("themeBackgroundUpload", { action: "cancel" })).ok, true);
+    assert.equal((await invoke("themeBackgroundUpload", { action: "begin", byteLength: asset.byteLength, transferId: 1, target: "themeBackground", revision: uploadCommand.expectedRevision })).ok, true);
+    assert.equal((await invoke("themeBackgroundUpload", { action: "append", transferId: 1, offset: IMAGE_TRANSFER_CHUNK_BYTES, data: asset.slice(0, IMAGE_TRANSFER_CHUNK_BYTES) })).ok, false);
+    assert.equal((await invoke("themeBackgroundUpload", { action: "cancel", transferId: 1 })).ok, true);
+    assert.equal((await invoke("themeBackgroundUpload", { action: "begin", byteLength: asset.byteLength, transferId: 1, target: "themeBackground", revision: uploadCommand.expectedRevision })).ok, true);
+    assert.equal((await invoke("themeBackgroundUpload", { action: "cancel", transferId: 0 })).ok, true);
+    assert.equal((await invoke("themeBackgroundUpload", { action: "append", transferId: 0, offset: 0, data: asset.slice(0, IMAGE_TRANSFER_CHUNK_BYTES) })).ok, false);
     const beforeUpload = application.snapshot();
-    assert.equal((await invoke("themeBackgroundUpload", { action: "begin", byteLength: asset.byteLength })).ok, true);
-    for (let offset = 0; offset < asset.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
-      assert.equal((await invoke("themeBackgroundUpload", { action: "append", offset, data: asset.slice(offset, offset + GIF_TRANSFER_CHUNK_BYTES) })).ok, true);
+    for (let offset = 0; offset < asset.byteLength; offset += IMAGE_TRANSFER_CHUNK_BYTES) {
+      assert.equal((await invoke("themeBackgroundUpload", { action: "append", transferId: 1, offset, data: asset.slice(offset, offset + IMAGE_TRANSFER_CHUNK_BYTES) })).ok, true);
     }
     assert.deepEqual(application.snapshot(), beforeUpload);
     const savedBackground = await invoke("themeBackgroundSave", uploadCommand);
@@ -1599,7 +1602,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const descriptor = await invoke("themeBackgroundRead", null);
     assert.deepEqual(descriptor.value, { id, byteLength: asset.byteLength });
     const received = new Uint8Array(asset.byteLength);
-    for (let offset = 0; offset < asset.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
+    for (let offset = 0; offset < asset.byteLength; offset += IMAGE_TRANSFER_CHUNK_BYTES) {
       const chunk = await invoke("themeBackgroundChunk", { id, offset });
       assert.equal(chunk.ok, true);
       received.set(new Uint8Array(chunk.value), offset);
@@ -1635,14 +1638,14 @@ test(messages.logText("test.settings.ipc-details"), async () => {
 
     async function uploadSplash(data, field) {
       const expectedRevision = application.snapshot().appearanceRevision;
-      assert.equal((await invoke("splashImageUpload", { action: "begin", byteLength: data.byteLength })).ok, true);
-      for (let offset = 0; offset < data.byteLength; offset += GIF_TRANSFER_CHUNK_BYTES) {
-        assert.equal((await invoke("splashImageUpload", { action: "append", offset, data: data.slice(offset, offset + GIF_TRANSFER_CHUNK_BYTES) })).ok, true);
+      assert.equal((await invoke("splashImageUpload", { action: "begin", byteLength: data.byteLength, transferId: 2, target: field, revision: expectedRevision })).ok, true);
+      for (let offset = 0; offset < data.byteLength; offset += IMAGE_TRANSFER_CHUNK_BYTES) {
+        assert.equal((await invoke("splashImageUpload", { action: "append", transferId: 2, offset, data: data.slice(offset, offset + IMAGE_TRANSFER_CHUNK_BYTES) })).ok, true);
       }
       return invoke("splashImageSave", {
         field,
         expectedRevision,
-        data: { byteLength: data.byteLength }
+        data: { byteLength: data.byteLength, transferId: 2 }
       });
     }
 
@@ -3518,7 +3521,7 @@ test(messages.logText("test.settings.splash-motion"), async () => {
     playback: (result) => events.push(result)
   }));
   const { SPLASH_PLAYBACK } = load(join(root, "src/config/ipc/channels.js"));
-  const player = await prepareSplashGif([], 1, "infinite", api, true);
+  const player = await prepareSplashGif(new ArrayBuffer(0), 1, "infinite", api, true);
   assert.ok(callbacks.started);
   callbacks.started();
   assert.deepEqual(drawn, [0]);

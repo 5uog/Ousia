@@ -6,7 +6,8 @@
 import type { UpdatePreferenceChange } from "../settings/updates/preferences";
 import type { UpdateSnapshot } from "../settings/updates/state";
 import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "./channels";
-import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconUpload, IconRead, Crop, GifMetadata } from "../settings/image/application-icon";
+import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconRead, Crop, GifMetadata } from "../settings/image/application-icon";
+import type { BinaryUpload } from "../settings/image/binary-transfer";
 import type { BuildInfo } from "../app/build-info";
 import type { AppearanceChange } from "../settings/appearance/appearance-definition";
 import type { DisplayOption } from "../settings/desktop/window-geometry";
@@ -84,7 +85,7 @@ export type Input = {
   appearanceApplied: AppearanceProjection;
   interfaceApplied: InterfaceObservation;
   fontDiscoveryFailed: FontDiscoveryError;
-  splashImageUpload: IconUpload;
+  splashImageUpload: BinaryUpload<SplashImageField>;
   splashImageSave: SplashImageChange;
   splashImageRead: SplashImageField;
   splashImageChunk: ThemeBackgroundRead & {
@@ -92,7 +93,7 @@ export type Input = {
   };
   themeBackgroundSave: ThemeBackgroundChange;
   themeBackgroundRead: null;
-  themeBackgroundUpload: IconUpload;
+  themeBackgroundUpload: BinaryUpload<"themeBackground">;
   themeBackgroundChunk: ThemeBackgroundRead;
   themePreset: ThemePresetCommand;
   themeImport: ThemeTransferCommand;
@@ -100,7 +101,7 @@ export type Input = {
   desktopSetting: DesktopSettingChange;
   titleBarObserved: boolean;
   applicationIcon: IconWireCommand;
-  iconUpload: IconUpload;
+  iconUpload: BinaryUpload<"icon">;
   iconRead: IconRead;
   iconPreview: null;
   navigate: NavigationIntent;
@@ -209,7 +210,7 @@ export interface DesktopApi {
   confirmInterface(value: InterfaceObservation): Promise<Result<Snapshot>>;
   projectUiScale(percent: number): number | null;
   reportFontDiscoveryFailure(error: FontDiscoveryError): Promise<Result<boolean>>;
-  uploadSplashImage(value: IconUpload): Promise<Result<boolean>>;
+  uploadSplashImage(value: BinaryUpload<SplashImageField>): Promise<Result<boolean>>;
   saveSplashImage(value: SplashImageChange): Promise<Result<Snapshot>>;
   readSplashImage(field: SplashImageField): Promise<Result<ThemeBackgroundAsset | null>>;
   readSplashImageChunk(value: ThemeBackgroundRead & {
@@ -217,7 +218,7 @@ export interface DesktopApi {
   }): Promise<Result<ArrayBuffer>>;
   saveThemeBackground(value: ThemeBackgroundChange): Promise<Result<Snapshot>>;
   readThemeBackground(): Promise<Result<ThemeBackgroundAsset | null>>;
-  uploadThemeBackground(value: IconUpload): Promise<Result<boolean>>;
+  uploadThemeBackground(value: BinaryUpload<"themeBackground">): Promise<Result<boolean>>;
   readThemeBackgroundChunk(value: ThemeBackgroundRead): Promise<Result<ArrayBuffer>>;
   changeThemePreset(command: ThemePresetCommand): Promise<Result<Snapshot>>;
   importTheme(command: ThemeTransferCommand): Promise<Result<Snapshot>>;
@@ -226,7 +227,7 @@ export interface DesktopApi {
   observeTitleBar(visible: boolean): Promise<Result<boolean>>;
   setApplicationIcon(command: IconWireCommand): Promise<Result<Snapshot>>;
   iconPreview(): Promise<Result<IconPreviewDescriptor | null>>;
-  iconUpload(value: IconUpload): Promise<Result<boolean>>;
+  iconUpload(value: BinaryUpload<"icon">): Promise<Result<boolean>>;
   iconRead(value: IconRead): Promise<Result<ArrayBuffer>>;
   navigate(page: NavigationIntent): Promise<Result<Snapshot>>;
   restart(): Promise<Result<boolean>>;

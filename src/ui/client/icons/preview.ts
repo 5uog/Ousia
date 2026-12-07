@@ -25,15 +25,15 @@ export type IconAsset = Readonly<{
   animation: RegisteredGif | null
 }>;
 
-export async function sendApplicationIcon(command: IconCommand) {
+export async function sendApplicationIcon(command: IconCommand, revision: number) {
   if (command.action === "select") return desktop.setApplicationIcon(command);
   if (!command.animation) return desktop.setApplicationIcon({ action: "save", pngDataUrl: command.pngDataUrl, animation: null });
 
   const { data, ...descriptor } = command.animation;
-  return sendBinary(data, desktop.iconUpload, (byteLength) => desktop.setApplicationIcon({
+  return sendBinary(data, "icon", revision, desktop.iconUpload, (reference) => desktop.setApplicationIcon({
     action: "save",
     pngDataUrl: command.pngDataUrl,
-    animation: { ...descriptor, byteLength }
+    animation: { ...descriptor, ...reference }
   }));
 }
 
@@ -68,13 +68,13 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
       let gif: RegisteredGif | null = null;
       if (animation) {
         const { byteLength, name, metadata, frame, crop, playSidebar } = animation;
-        const chunks = await readBinaryChunks(byteLength, async (offset) => {
+        const buffer = await readBinaryChunks(byteLength, async (offset) => {
           const result = await desktop.iconRead({ revision, offset });
           return result.ok ? result.value : null;
         }, () => active);
-        if (!chunks) return;
+        if (!buffer) return;
 
-        const file = new File(chunks, name, { type: GIF_MIME });
+        const file = new File([buffer], name, { type: GIF_MIME });
         gif = { file, url: objectUrl(file), metadata, frame, crop, playSidebar };
       }
 

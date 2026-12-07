@@ -10,6 +10,7 @@ import type { ThemeTransfer } from "../../config/settings/theme/theme-transfer";
 import { themeDefinition } from "../../config/settings/theme/theme-presets";
 import { themeTransferDifferences } from "./services/theme-transfer-detail";
 import { dialog, ipcMain, nativeImage, shell } from "electron";
+import type { SplashImageField } from "../../config/settings/splash/splash";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { decodeSplashImage } from "../../config/settings/splash/splash-image";
 import { decodeBackgroundAsset, KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme/theme-background";
@@ -23,7 +24,7 @@ import { confirmationContent, createConfirmationBroker, showNativeConfirmation, 
 import { SETTING_OPERATION_LABELS } from "../../config/ipc/operations/operation-labels";
 import { RENDERER_OPERATIONS } from "../../config/ipc/operations/renderer-operation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
-import { exactRecord } from "../../config/shared/validation";
+import { exactRecord, isNonnegativeInteger, isRecord } from "../../config/shared/validation";
 import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../config/shared/messages/failure";
 import type { Message, ErrorId } from "../../config/shared/messages/types";
 import { desktopLogSubject } from "../../config/settings/desktop/desktop-label";
@@ -35,7 +36,8 @@ import { trustedSender } from "./sender";
 import { exportLogs } from "./services/log-export";
 import { createBuildInfo } from "./services/build-info";
 import type { Runtime } from "../../runtime/entry";
-import { createBinaryUpload, createIconTransfer, readBinaryChunk } from "./services/icon-transfer";
+import { createIconTransfer } from "./services/icon-transfer";
+import { createBinaryUpload, readBinaryChunk } from "./services/binary-transfer";
 
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
@@ -67,17 +69,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return confirmation.request(confirmationContent(application.snapshot().appearance.language, action, detail));
   }
 
-  function rendererUnavailable() {
-    rendererReady = false;
-    confirmation.invalidate();
-  }
-
-  contents.on("render-process-gone", rendererUnavailable);
-  contents.on("destroyed", rendererUnavailable);
-
-  const iconTransfer = createIconTransfer(application.iconPreview);
-  const splashImageUpload = createBinaryUpload();
-  const backgroundUpload = createBinaryUpload();
+  const initial = application.snapshot();
+  let appearanceRevision = initial.appearanceRevision;
+  let iconRevision = initial.applicationIcon.customRevision;
+  const iconTransfer = createIconTransfer(application.iconPreview, () => iconRevision);
+  const splashImageUpload = createBinaryUpload<SplashImageField>(() => appearanceRevision);
+  const backgroundUpload = createBinaryUpload<"themeBackground">(() => appearanceRevision);
   const splashDownloads = new Map<import("../../config/settings/splash/splash").SplashImageField, {
     id: string;
     data: ArrayBuffer
@@ -87,6 +84,36 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     data: ArrayBuffer
   } | null = null;
   const buildInfo = createBuildInfo(runtime.identity);
+
+  function clearTransfers() {
+    iconTransfer.cancel();
+    splashImageUpload.cancel();
+    splashDownloads.clear();
+    backgroundUpload.cancel();
+    backgroundDownload = null;
+  }
+
+  function rendererUnavailable() {
+    rendererReady = false;
+    confirmation.invalidate();
+    clearTransfers();
+  }
+
+  contents.on("render-process-gone", rendererUnavailable);
+  contents.on("destroyed", rendererUnavailable);
+  contents.on("did-navigate", rendererUnavailable);
+
+  function rejectTransfer(operation: Operation, request: unknown) {
+    if (!isRecord(request) || !isRecord(request.input)) return;
+
+    const input = request.input;
+    const reference = operation === "applicationIcon" ? input.animation : operation === "splashImageSave" || operation === "themeBackgroundSave" ? input.data : input;
+    if (!isRecord(reference) || !isNonnegativeInteger(reference.transferId)) return;
+
+    if (operation === "applicationIcon" || operation === "iconUpload") iconTransfer.cancel(reference.transferId);
+    else if (operation === "splashImageSave" || operation === "splashImageUpload") splashImageUpload.cancel(reference.transferId);
+    else if (operation === "themeBackgroundSave" || operation === "themeBackgroundUpload") backgroundUpload.cancel(reference.transferId);
+  }
 
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
     const channel = IPC[operation];
@@ -98,11 +125,13 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
 
       const request = args[0];
       if (args.length === 1 && exactRecord(request, ["version", "input"]) && request.version !== CONTRACT_VERSION) {
+        rejectTransfer(operation, request);
         application.log({ id: "log.ipc.invalid" }, "warning", translate(application.snapshot().appearance.language, { id: "error.ipc.version" }), "ipc");
         return failure({ id: "error.ipc.version" });
       }
 
       if (args.length !== 1 || !isRequest(operation, request)) {
+        rejectTransfer(operation, request);
         application.log({ id: "log.ipc.invalid" }, "warning", translate(application.snapshot().appearance.language, { id: "error.invalid.request" }), "ipc");
         return failure({ id: "error.invalid.request" });
       }
@@ -115,6 +144,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       try {
         return { version: CONTRACT_VERSION, ok: true, value: await handler(request.input) };
       } catch (error) {
+        rejectTransfer(operation, request);
         const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
         const label = SETTING_OPERATION_LABELS[operation];
         const diagnostic = failureDiagnostic(application.snapshot().appearance.language, message, failureDetailOf(error));
@@ -227,6 +257,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   });
   bind("resetLocalData", async () => {
     resetPending = true;
+    clearTransfers();
     let committed = false;
 
     try {
@@ -292,12 +323,15 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("splashImageUpload", splashImageUpload.upload);
   bind("splashImageSave", ({ expectedRevision, data, field }) => {
     const current = application.snapshot();
-    if (expectedRevision !== current.appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
+    if (expectedRevision !== current.appearanceRevision) {
+      if (data) splashImageUpload.cancel(data.transferId);
+      throw new ApplicationFailure({ id: "error.settings.conflict" });
+    }
 
     let splashImage: string | null = null;
     let fixedFrame: number | undefined;
     if (data !== null) {
-      const bytes = splashImageUpload.resolve(data.byteLength);
+      const bytes = splashImageUpload.resolve(data, field);
       const dedicated = field === "splashImage";
       const source = validateBackground(bytes, dedicated);
       splashImage = storage.appearance.commit(bytes, dedicated);
@@ -331,11 +365,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   });
   bind("themeBackgroundSave", ({ expectedRevision, data, backgroundMode, visuals }) => {
     const current = application.snapshot();
-    if (expectedRevision !== current.appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
+    if (expectedRevision !== current.appearanceRevision) {
+      if (data !== null && data !== KEEP_THEME_BACKGROUND) backgroundUpload.cancel(data.transferId);
+      throw new ApplicationFailure({ id: "error.settings.conflict" });
+    }
 
     let backgroundImage = data === KEEP_THEME_BACKGROUND ? current.appearance.backgroundImage : null;
     if (data !== null && data !== KEEP_THEME_BACKGROUND) {
-      const bytes = backgroundUpload.resolve(data.byteLength);
+      const bytes = backgroundUpload.resolve(data, "themeBackground");
       validateBackground(bytes);
       backgroundImage = storage.appearance.commit(bytes);
     } else backgroundUpload.cancel();
@@ -526,6 +563,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   });
 
   const unsubscribe = application.subscribe((value) => {
+    appearanceRevision = value.appearanceRevision;
+    iconRevision = value.applicationIcon.customRevision;
+    iconTransfer.invalidate();
+    splashImageUpload.invalidate();
+    backgroundUpload.invalidate();
+    for (const [field, download] of splashDownloads) if (value.appearance[field] !== download.id) splashDownloads.delete(field);
+    if (backgroundDownload && value.appearance.backgroundImage !== backgroundDownload.id) backgroundDownload = null;
+
     if (window.isDestroyed() || window.webContents.isDestroyed() || window.webContents.isCrashed() || window.webContents.getURL() !== url) return;
 
     const event: ChangeEvent = { version: CONTRACT_VERSION, value };
@@ -538,13 +583,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (!contents.isDestroyed()) {
       contents.removeListener("render-process-gone", rendererUnavailable);
       contents.removeListener("destroyed", rendererUnavailable);
+      contents.removeListener("did-navigate", rendererUnavailable);
     }
     unsubscribe();
-    iconTransfer.cancel();
-    splashImageUpload.cancel();
-    splashDownloads.clear();
-    backgroundUpload.cancel();
-    backgroundDownload = null;
+    clearTransfers();
 
     for (const channel of registered) ipcMain.removeHandler(channel);
   }

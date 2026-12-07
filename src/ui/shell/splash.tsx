@@ -63,9 +63,9 @@ async function renderBackground(background: SplashLogo["background"]) {
 
   let url: string | undefined;
   try {
-    const chunks = await readBinaryChunks(background.byteLength, (offset) => splash.readBackground(offset));
-    if (!chunks) throw new ApplicationFailure({ id: "error.splash.background.invalid" });
-    const blob = new Blob(chunks, { type: background.mime });
+    const buffer = await readBinaryChunks(background.byteLength, (offset) => splash.readBackground(offset));
+    if (!buffer) throw new ApplicationFailure({ id: "error.splash.background.invalid" });
+    const blob = new Blob([buffer], { type: background.mime });
     url = URL.createObjectURL(background.mime === GIF_MIME ? await stillGif(blob) : blob);
     const image = new Image();
     image.src = url;
@@ -98,16 +98,16 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
   if (dedicated) {
     let url: string | undefined;
     try {
-      const chunks = await readBinaryChunks(dedicated.byteLength, (offset) => splash.read(offset));
-      if (!chunks) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+      const buffer = await readBinaryChunks(dedicated.byteLength, (offset) => splash.read(offset));
+      if (!buffer) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
       if (dedicated.animated) {
-        const playback = await prepareSplashGif(chunks, speed, repetition, splash, syncReducedMotion, dedicated.crop ? { crop: dedicated.crop, target: dedicated.target, output: splashRasterSize() } : undefined);
+        const playback = await prepareSplashGif(buffer, speed, repetition, splash, syncReducedMotion, dedicated.crop ? { crop: dedicated.crop, target: dedicated.target, output: splashRasterSize() } : undefined);
         playback.canvas.className = dedicated.crop ? "splash-dedicated splash-dedicated--cropped" : "splash-dedicated";
         root?.replaceChildren(playback.canvas);
         ready(SPLASH_PRESENTATION.animated);
         return;
       }
-      let blob = new Blob(chunks, { type: dedicated.mime });
+      let blob = new Blob([buffer], { type: dedicated.mime });
       if (dedicated.mime === GIF_MIME && !dedicated.animated) {
         blob = await stillGif(blob, dedicated.frame);
       }
@@ -150,10 +150,10 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
   }
 
   try {
-    const chunks = await readBinaryChunks(animation.byteLength, (offset) => splash.read(offset));
-    if (!chunks) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
+    const buffer = await readBinaryChunks(animation.byteLength, (offset) => splash.read(offset));
+    if (!buffer) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
-    const playback = await prepareSplashGif(chunks, speed, repetition, splash, syncReducedMotion);
+    const playback = await prepareSplashGif(buffer, speed, repetition, splash, syncReducedMotion);
     const { width, height } = cropGeometry(animation.metadata, animation.crop);
     const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
     const stage = document.createElement("div");

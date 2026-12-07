@@ -18,18 +18,13 @@ import { isThemeBackground, isThemeBackgroundChange } from "../settings/theme/th
 import { FONT_DISCOVERY_ERRORS, isInterfaceObservation } from "../settings/interface/interface";
 import { isAppearanceProjection } from "../settings/theme/theme";
 import { isAppearance } from "../settings/appearance/appearance";
-import { DEFAULT_ICON, GIF_TRANSFER_CHUNK_BYTES } from "../settings/image/application-icon";
+import { isBinaryReference, isBinaryUpload } from "../settings/image/binary-transfer";
+import { DEFAULT_ICON } from "../settings/image/application-icon";
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/image/icon-validation";
 import { isJobId } from "../jobs/validation";
 import { isCalculationInput } from "../runtime/validation";
 import { isNavigationState } from "../ui/navigation/navigation-pages";
 import { isNavigationIntent } from "../ui/navigation/navigation";
-
-function isBinaryUpload(input: unknown): boolean {
-  if (exactRecord(input, ["action"])) return input.action === "cancel";
-  if (exactRecord(input, ["action", "byteLength"])) return input.action === "begin" && isNonnegativeInteger(input.byteLength) && input.byteLength > 0;
-  return exactRecord(input, ["action", "offset", "data"]) && input.action === "append" && isNonnegativeInteger(input.offset) && input.data instanceof ArrayBuffer && input.data.byteLength > 0 && input.data.byteLength <= GIF_TRANSFER_CHUNK_BYTES;
-}
 
 function isIconRead(input: unknown): boolean {
   return exactRecord(input, ["revision", "offset"]) && isNonnegativeInteger(input.revision) && input.revision > DEFAULT_ICON.customRevision && isNonnegativeInteger(input.offset);
@@ -41,7 +36,9 @@ function isIconCommand(input: unknown): boolean {
 
   const animation = input.animation;
   if (animation === null) return true;
-  return isAnimationDescriptor(animation);
+  if (!exactRecord(animation, ["transferId", "byteLength", "name", "frame", "crop", "playSidebar"])) return false;
+  const { transferId, ...descriptor } = animation;
+  return isNonnegativeInteger(transferId) && isAnimationDescriptor(descriptor);
 }
 
 export function isRequest<K extends Operation>(operation: K, value: unknown): value is Request<K> {
@@ -60,7 +57,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "themeImport":
     case "themeExport": return isThemeTransferCommand(value.input);
     case "themePreset": return isThemePresetCommand(value.input);
-    case "splashImageSave": return exactRecord(value.input, ["expectedRevision", "data", "field"]) && isSplashImageField(value.input.field) && isNonnegativeInteger(value.input.expectedRevision) && (value.input.data === null || (exactRecord(value.input.data, ["byteLength"]) && isNonnegativeInteger(value.input.data.byteLength) && value.input.data.byteLength > 0));
+    case "splashImageSave": return exactRecord(value.input, ["expectedRevision", "data", "field"]) && isSplashImageField(value.input.field) && isNonnegativeInteger(value.input.expectedRevision) && (value.input.data === null || isBinaryReference(value.input.data));
     case "splashImageRead": return isSplashImageField(value.input);
     case "splashImageChunk": return exactRecord(value.input, ["id", "offset", "field"]) && isSplashImageField(value.input.field) && value.input.id !== null && isThemeBackground(value.input.id) && isNonnegativeInteger(value.input.offset);
     case "themeBackgroundSave": return isThemeBackgroundChange(value.input);
@@ -69,9 +66,9 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "appearanceApplied": return isAppearanceProjection(value.input);
     case "appearance": return exactRecord(value.input, ["expectedRevision", "value"]) && isNonnegativeInteger(value.input.expectedRevision) && isAppearance(value.input.value);
     case "applicationIcon": return isIconCommand(value.input);
-    case "splashImageUpload":
-    case "themeBackgroundUpload":
-    case "iconUpload": return isBinaryUpload(value.input);
+    case "splashImageUpload": return isBinaryUpload(value.input, isSplashImageField);
+    case "themeBackgroundUpload": return isBinaryUpload(value.input, (target) => target === "themeBackground");
+    case "iconUpload": return isBinaryUpload(value.input, (target) => target === "icon");
     case "themeBackgroundChunk": return exactRecord(value.input, ["id", "offset"]) && value.input.id !== null && isThemeBackground(value.input.id) && isNonnegativeInteger(value.input.offset);
     case "iconRead": return isIconRead(value.input);
     case "jobSubmit": return isCalculationInput(value.input);

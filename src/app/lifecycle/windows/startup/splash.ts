@@ -19,7 +19,7 @@ import { SPLASH, SPLASH_WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../..
 import { SPLASH_DURATION } from "../../../../config/settings/appearance/appearance";
 import { SPLASH_IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "../../../../config/ipc/channels";
 import type { SplashLogo, SplashPresentation } from "../../../../config/ipc/contract";
-import { GIF_TRANSFER_CHUNK_BYTES } from "../../../../config/settings/image/application-icon";
+import { IMAGE_TRANSFER_CHUNK_BYTES } from "../../../../config/settings/image/binary-transfer";
 import { fitSplashSize, splashLogoSize, splashCropTarget, DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_GIF_SPEED, DEFAULT_SPLASH_GIF_REPETITION } from "../../../../config/settings/splash/splash";
 import type { SplashBackgroundMode, SplashGifRepetition } from "../../../../config/settings/splash/splash";
 import type { WindowSize } from "../../../../config/settings/desktop/window-geometry";
@@ -27,7 +27,7 @@ import type { WindowRectangle } from "../../../../config/settings/desktop/window
 import type { IconAnimation } from "../../../../config/settings/image/application-icon";
 import { constrainCrop } from "../../../../config/settings/image/icon-crop";
 import { isNonnegativeInteger } from "../../../../config/shared/validation";
-import { readBinaryChunk } from "../../../ipc/services/icon-transfer";
+import { readBinaryChunk } from "../../../ipc/services/binary-transfer";
 import { trustedSender } from "../../../ipc/sender";
 import { protectWindow } from "../security";
 import { delay, fade } from "../presentation/animation";
@@ -154,7 +154,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
 
   ipcMain.handle(SPLASH_IPC.read, (event, ...args: unknown[]) => {
     const offset = args[0];
-    if (!trustedSender(window, url, event) || args.length !== 1 || !data || !isNonnegativeInteger(offset) || offset % GIF_TRANSFER_CHUNK_BYTES !== 0)
+    if (!trustedSender(window, url, event) || args.length !== 1 || !data || !isNonnegativeInteger(offset) || offset % IMAGE_TRANSFER_CHUNK_BYTES !== 0)
       throw new ApplicationFailure({ id: "error.invalid.request" });
 
     return readBinaryChunk(data, offset);
@@ -162,7 +162,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
 
   ipcMain.handle(SPLASH_IPC.background, (event, ...args: unknown[]) => {
     const offset = args[0];
-    if (!trustedSender(window, url, event) || args.length !== 1 || !background || !isNonnegativeInteger(offset) || offset % GIF_TRANSFER_CHUNK_BYTES !== 0) throw new ApplicationFailure({ id: "error.invalid.request" });
+    if (!trustedSender(window, url, event) || args.length !== 1 || !background || !isNonnegativeInteger(offset) || offset % IMAGE_TRANSFER_CHUNK_BYTES !== 0) throw new ApplicationFailure({ id: "error.invalid.request" });
 
     return readBinaryChunk(background.data, offset);
   });

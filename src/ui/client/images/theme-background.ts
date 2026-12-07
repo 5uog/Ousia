@@ -138,11 +138,7 @@ export function sendThemeBackground(expectedRevision: number, edit: ThemeBackgro
   const { data, ...settings } = edit;
   if (!(data instanceof ArrayBuffer)) return desktop.saveThemeBackground({ expectedRevision, data, ...settings });
 
-  return sendBinary(data, desktop.uploadThemeBackground, (byteLength) => desktop.saveThemeBackground({
-    expectedRevision,
-    data: { byteLength },
-    ...settings
-  }));
+  return sendBinary(data, "themeBackground", expectedRevision, desktop.uploadThemeBackground, (reference) => desktop.saveThemeBackground({ expectedRevision, data: reference, ...settings }));
 }
 
 export function useThemeBackground(id: ThemeBackground, field?: SplashImageField, target?: ImageDimensions): BackgroundProjection | null {
@@ -162,14 +158,12 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
     void (field ? desktop.readSplashImage(field) : desktop.readThemeBackground()).then(async (result) => {
       if (!active || !result.ok || result.value?.id !== id) return;
 
-      const chunks = await readBinaryChunks(result.value.byteLength, async (offset) => {
+      const bytes = await readBinaryChunks(result.value.byteLength, async (offset) => {
         const chunk = await (field ? desktop.readSplashImageChunk({ field, id, offset }) : desktop.readThemeBackgroundChunk({ id, offset }));
         return chunk.ok ? chunk.value : null;
       }, () => active);
-      if (!chunks || !active) return;
+      if (!bytes || !active) return;
 
-      const bytes = await new Blob(chunks).arrayBuffer();
-      if (!active) return;
       preview = await createBackgroundPreview(bytes, field, target);
       if (!active) {
         if (preview) URL.revokeObjectURL(preview.url);

@@ -4,6 +4,7 @@
  */
 
 import png from "../../app/data/png.json";
+import type { BinaryReference } from "./binary-transfer";
 
 export const ICON_CHOICES = ["default", "custom"] as const;
 export type IconChoice = (typeof ICON_CHOICES)[number];
@@ -72,18 +73,7 @@ export type IconWireCommand = Extract<IconCommand, {
 }> | {
   action: "save";
   pngDataUrl: string;
-  animation: IconAnimationDescriptor | null
-};
-
-export type IconUpload = {
-  action: "begin";
-  byteLength: number
-} | {
-  action: "append";
-  offset: number;
-  data: ArrayBuffer
-} | {
-  action: "cancel"
+  animation: (IconAnimationDescriptor & BinaryReference) | null
 };
 
 export type IconRead = Readonly<{
@@ -104,7 +94,6 @@ export const PNG_STRUCTURE = Object.freeze({ ...png, chunkHeaderBytes: pngChunkH
 
 export const GIF_MIME = "image/gif";
 export const GIF_LIMITS = Object.freeze({ maxNameLength: 1024 });
-export const GIF_TRANSFER_CHUNK_BYTES = 4 * 1024 * 1024;
 
 export const GIF_SIGNATURES = Object.freeze(["GIF87a", "GIF89a"] as const);
 export const GIF_SIGNATURE_LENGTH = GIF_SIGNATURES[0].length;

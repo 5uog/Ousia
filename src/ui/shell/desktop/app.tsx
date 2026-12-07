@@ -286,11 +286,7 @@ export function App() {
 
     try {
       const expectedRevision = snapshot.appearanceRevision;
-      const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, desktop.uploadSplashImage, (byteLength) => desktop.saveSplashImage({
-        field,
-        expectedRevision,
-        data: { byteLength }
-      }));
+      const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, field, expectedRevision, desktop.uploadSplashImage, (reference) => desktop.saveSplashImage({ field, expectedRevision, data: reference }));
       if (result.ok) state.accept(result.value);
       return result.ok;
     } catch {
@@ -422,7 +418,7 @@ export function App() {
     setBusy(true);
 
     try {
-      const result = await sendApplicationIcon(command);
+      const result = await sendApplicationIcon(command, icon.customRevision);
       if (result.ok) state.accept(result.value);
     } catch {
       reportClientFailure();
