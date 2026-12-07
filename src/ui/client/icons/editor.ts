@@ -13,8 +13,8 @@ import { constrainCrop, INITIAL_CROP, ICON_CROP_TARGET } from "../../../config/s
 import { drawIconCrop } from "./crop";
 import type { IconAsset, RegisteredGif } from "./preview";
 import { closeImageSource, loadImageSource } from "../images/image-source";
-import { decodeGifFrame } from "./gif";
-import type { GifSource } from "./gif";
+import { decodeGifFrame } from "../images/gif";
+import type { GifSource } from "../images/gif";
 
 export type EditorSource = {
   file: File;
@@ -57,7 +57,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
   const canSelectFrame = Boolean(source?.gif && frameCount > 1);
   const sidebarAnimated = source ? canSelectFrame && playSidebar : registered?.playSidebar ?? false;
 
-  useEffect(() => () => {
+  useLayoutEffect(() => () => {
     loading.current += 1;
   }, []);
 

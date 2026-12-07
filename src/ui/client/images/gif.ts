@@ -7,33 +7,46 @@ import { GIF_MIME } from "../../../config/settings/image/application-icon";
 import { inspectGif } from "../../../config/settings/image/gif";
 import type { GifMetadata } from "../../../config/settings/image/application-icon";
 
-export type GifSource = Readonly<{
-  file: File;
+export type GifDecoder = Readonly<{
   metadata: GifMetadata;
   decoder: ImageDecoder
 }>;
 
-export async function openGif(file: File): Promise<GifSource | null> {
-  const data = new Uint8Array(await file.arrayBuffer());
-  const metadata = inspectGif(data);
+export type GifSource = GifDecoder & Readonly<{
+  file: File
+}>;
+
+export async function openGifBuffer(data: ArrayBuffer): Promise<GifDecoder | null> {
+  const metadata = inspectGif(new Uint8Array(data));
   if (!metadata || typeof ImageDecoder === "undefined" || !await ImageDecoder.isTypeSupported(GIF_MIME)) return null;
 
-  const decoder = new ImageDecoder({ data, type: GIF_MIME, preferAnimation: true });
+  let decoder: ImageDecoder | undefined;
   try {
+    decoder = new ImageDecoder({
+      data,
+      transfer: [data],
+      type: GIF_MIME,
+      preferAnimation: true
+    });
     await decoder.tracks.ready;
     await decoder.completed;
     if (decoder.tracks.selectedTrack?.frameCount !== metadata.frameCount) {
       decoder.close();
       return null;
     }
-    return { file, metadata, decoder };
+    return { metadata, decoder };
   } catch {
-    decoder.close();
+    decoder?.close();
     return null;
   }
 }
 
-export async function decodeTimedGifFrame(source: GifSource, frameIndex: number): Promise<{
+export async function openGif(file: File): Promise<GifSource | null> {
+  const source = await openGifBuffer(await file.arrayBuffer());
+  return source ? { ...source, file } : null;
+}
+
+export async function decodeTimedGifFrame(source: GifDecoder, frameIndex: number): Promise<{
   bitmap: ImageBitmap;
   duration: number | null
 } | null> {
@@ -48,7 +61,7 @@ export async function decodeTimedGifFrame(source: GifSource, frameIndex: number)
   }
 }
 
-export async function decodeGifFrame(source: GifSource, frameIndex: number): Promise<ImageBitmap | null> {
+export async function decodeGifFrame(source: GifDecoder, frameIndex: number): Promise<ImageBitmap | null> {
   const frame = await decodeTimedGifFrame(source, frameIndex);
   return frame?.bitmap ?? null;
 }

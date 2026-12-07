@@ -3468,8 +3468,8 @@ test(messages.logText("test.settings.splash-motion"), async () => {
     "../icons/crop": {
       drawIconCrop: () => true
     },
-    "../icons/gif": {
-      openGif: async () => ({
+    "./gif": {
+      openGifBuffer: async () => ({
         metadata: { width: 1, height: 1, frameCount: 2 },
         decoder: {
           tracks: {

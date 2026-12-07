@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { GIF_MIME, PNG_MIME } from "../../../config/settings/image/application-icon";
 import { BACKGROUND_MODE_LAYOUTS, BACKGROUND_MODE_PROPERTIES, BACKGROUND_MODES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, DEFAULT_BACKGROUND_GIF_PLAYBACK, encodeBackgroundGif, THEME_BACKGROUND_PROPERTY } from "../../../config/settings/theme/theme-background";
 import type { ThemeBackground, ThemeBackgroundEdit, BackgroundMode, BackgroundImageSource } from "../../../config/settings/theme/theme-background";
-import { decodeGifFrame, openGif } from "../icons/gif";
+import { decodeGifFrame, openGifBuffer } from "./gif";
 import { closeImageSource, loadImageSource } from "./image-source";
 import type { ImageSourceFailure } from "./image-source";
 import { readBinaryChunks } from "./binary-read";
@@ -48,7 +48,7 @@ async function backgroundPreviewBlob(source: BackgroundImageSource): Promise<Blo
   if (source.mime === PNG_MIME) return new Blob([source.data], { type: PNG_MIME });
   if (source.animated) return new Blob([source.data], { type: GIF_MIME });
 
-  const gif = await openGif(new File([source.data], "", { type: GIF_MIME }));
+  const gif = await openGifBuffer(source.data.slice(0));
   if (!gif) return null;
 
   try {

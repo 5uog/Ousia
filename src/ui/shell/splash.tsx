@@ -10,7 +10,7 @@ import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channel
 import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contract";
 import { drawIconCrop } from "../client/icons/crop";
 import { prepareSplashGif } from "../client/images/splash-gif";
-import { openGif, decodeGifFrame } from "../client/icons/gif";
+import { openGifBuffer, decodeGifFrame } from "../client/images/gif";
 import { GIF_MIME, PNG_MIME, ICON_CROP } from "../../config/settings/image/application-icon";
 import { cropGeometry } from "../../config/settings/image/icon-crop";
 import { readBinaryChunks } from "../client/images/binary-read";
@@ -32,8 +32,8 @@ function ready(result: SplashResult) {
   splash.ready(result, backgroundFailed);
 }
 
-async function stillGif(blob: Blob, index = 0): Promise<Blob> {
-  const gif = await openGif(new File([blob], "", { type: GIF_MIME }));
+async function stillGif(buffer: ArrayBuffer, index = 0): Promise<Blob> {
+  const gif = await openGifBuffer(buffer);
   if (!gif) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
 
   try {
@@ -65,8 +65,8 @@ async function renderBackground(background: SplashLogo["background"]) {
   try {
     const buffer = await readBinaryChunks(background.byteLength, (offset) => splash.readBackground(offset));
     if (!buffer) throw new ApplicationFailure({ id: "error.splash.background.invalid" });
-    const blob = new Blob([buffer], { type: background.mime });
-    url = URL.createObjectURL(background.mime === GIF_MIME ? await stillGif(blob) : blob);
+    const blob = background.mime === GIF_MIME ? await stillGif(buffer) : new Blob([buffer], { type: background.mime });
+    url = URL.createObjectURL(blob);
     const image = new Image();
     image.src = url;
     await image.decode();
@@ -107,10 +107,7 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
         ready(SPLASH_PRESENTATION.animated);
         return;
       }
-      let blob = new Blob([buffer], { type: dedicated.mime });
-      if (dedicated.mime === GIF_MIME && !dedicated.animated) {
-        blob = await stillGif(blob, dedicated.frame);
-      }
+      const blob = dedicated.mime === GIF_MIME ? await stillGif(buffer, dedicated.frame) : new Blob([buffer], { type: dedicated.mime });
       if (dedicated.crop) {
         const bitmap = await createImageBitmap(blob);
         try {

@@ -6,11 +6,10 @@
 import { drawIconCrop } from "../icons/crop";
 import type { Crop } from "../../../config/settings/image/application-icon";
 import type { ImageDimensions } from "../../../config/settings/image/icon-crop";
-import { GIF_MIME } from "../../../config/settings/image/application-icon";
 import { GIF_FRAME_TIMING, splashFrameDelay, splashGifPasses } from "../../../config/settings/splash/splash";
 import type { SplashGifRepetition } from "../../../config/settings/splash/splash";
 import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
-import { decodeTimedGifFrame, openGif } from "../icons/gif";
+import { decodeTimedGifFrame, openGifBuffer } from "./gif";
 import type { SplashApi } from "../../../config/ipc/contract";
 import { readReducedMotion, subscribeReducedMotion } from "../presentation/system-motion";
 import { SPLASH_PLAYBACK } from "../../../config/ipc/channels";
@@ -20,7 +19,7 @@ export async function prepareSplashGif(buffer: ArrayBuffer, speed: number, repet
   target: ImageDimensions;
   output: ImageDimensions
 }>) {
-  const source = await openGif(new File([buffer], "", { type: GIF_MIME }));
+  const source = await openGifBuffer(buffer);
   if (!source) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
   const canvas = document.createElement("canvas");
@@ -128,12 +127,12 @@ export async function prepareSplashGif(buffer: ArrayBuffer, speed: number, repet
     }
   }
 
+  window.addEventListener("pagehide", close, { once: true });
   try {
     const firstDelay = await draw(index, true);
     if (firstDelay === null) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
     pendingDelay = firstDelay;
-    window.addEventListener("pagehide", close, { once: true });
     if (syncReducedMotion) unsubscribeMotion = subscribeReducedMotion(() => {
       if (paused()) cancelTimer();
       else schedule(pendingDelay);
