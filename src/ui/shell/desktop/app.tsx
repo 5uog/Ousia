@@ -153,8 +153,7 @@ export function App() {
     }
     projectBackground(root, background, appearance.backgroundMode);
     let appearanceObserved = false;
-    let scheduleObservation: (() => void) | undefined;
-    const presentation = appearanceRevision === undefined ? null : observePresentation(root, appearance.presentation, active, reducedMotion, () => scheduleObservation?.());
+    const presentation = appearanceRevision === undefined ? null : observePresentation(root, appearance.presentation, active, reducedMotion, (): void => observation.schedule());
 
     function observe(sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements) {
       try {
@@ -193,7 +192,6 @@ export function App() {
       return;
     }
     const observation = observeSidebar(root, appearance.sidebar, observe);
-    scheduleObservation = observation.schedule;
     return () => {
       observation.disconnect();
       presentation?.disconnect();
@@ -508,37 +506,37 @@ export function App() {
 
   return (<PresentationContext.Provider value={presentationContext}>
     <MotionContext.Provider value={motionContext}>
-    <div className="titlebar-drag-region" aria-hidden="true" />
-    <div className="app-shell" data-context-help={appearance.presentation.contextHelp} data-tooltips={appearance.presentation.tooltips} data-tooltip-delay={appearance.presentation.tooltipDelay} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
-      {appearance.sidebar.placement === "left" && sidebar}
-      <header className="topbar">
-        <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>
-        {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={clear} exportLogs={exportLogs} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({
-          id: "ui.version.short",
-          params: { version: snapshot.version }
-        })}</span>)}
-      </header>
+      <div className="titlebar-drag-region" aria-hidden="true" />
+      <div className="app-shell" data-context-help={appearance.presentation.contextHelp} data-tooltips={appearance.presentation.tooltips} data-tooltip-delay={appearance.presentation.tooltipDelay} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
+        {appearance.sidebar.placement === "left" && sidebar}
+        <header className="topbar">
+          <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>
+          {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={clear} exportLogs={exportLogs} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({
+            id: "ui.version.short",
+            params: { version: snapshot.version }
+          })}</span>)}
+        </header>
 
-      <main className="workspace">
-        {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => void exit(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
-      </main>
-      {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
-      {appearance.sidebar.placement === "right" && sidebar}
-    </div>
-    {debugGrid && (<LayoutGridOverlay applied={() => {
-      appliedDebugGrid.current = true;
-    }} failed={() => setDebugGrid(false)} />)}
-    {!confirmation && snapshot.updates.notes && <ReleaseNotesDialog key={snapshot.updates.notes.version} notes={snapshot.updates.notes} text={text} acknowledge={() => {
-      const version = snapshot.updates.notes?.version;
-      if (version) void desktop.acknowledgeReleaseNotes(version).catch(reportClientFailure);
-    }} />}
-    {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted) => {
-      if (confirmationRef.current !== confirmation.id) return;
+        <main className="workspace">
+          {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => void exit(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+        </main>
+        {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
+        {appearance.sidebar.placement === "right" && sidebar}
+      </div>
+      {debugGrid && (<LayoutGridOverlay applied={() => {
+        appliedDebugGrid.current = true;
+      }} failed={() => setDebugGrid(false)} />)}
+      {!confirmation && snapshot.updates.notes && <ReleaseNotesDialog key={snapshot.updates.notes.version} notes={snapshot.updates.notes} text={text} acknowledge={() => {
+        const version = snapshot.updates.notes?.version;
+        if (version) void desktop.acknowledgeReleaseNotes(version).catch(reportClientFailure);
+      }} />}
+      {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted) => {
+        if (confirmationRef.current !== confirmation.id) return;
 
-      confirmationRef.current = null;
-      setConfirmation(null);
-      void desktop.respondToConfirmation({ id: confirmation.id, accepted }).catch(reportClientFailure);
-    }} />}
+        confirmationRef.current = null;
+        setConfirmation(null);
+        void desktop.respondToConfirmation({ id: confirmation.id, accepted }).catch(reportClientFailure);
+      }} />}
     </MotionContext.Provider>
   </PresentationContext.Provider>);
 }
