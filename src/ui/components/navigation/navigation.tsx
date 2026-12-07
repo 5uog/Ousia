@@ -10,9 +10,9 @@ import { MotionContext } from "../../client/presentation/presentation-context";
 import type { RegisteredGif } from "../../client/icons/preview";
 import { FAVORITE_DESTINATIONS, visiblePages } from "../../../config/settings/interface/sidebar";
 import type { SidebarValues } from "../../../config/settings/interface/sidebar";
-import { PAGES, LOG_PAGE, NAVIGATION_SELECTION } from "../../../config/ui/navigation/navigation";
+import { PAGES, LOG_PAGE } from "../../../config/ui/navigation/navigation";
 import { SIDEBAR_PROJECTION } from "../../../config/ui/navigation/sidebar";
-import { projectPixelLength } from "../../client/presentation/style-projection";
+import { observeNavigationSelection } from "../../client/presentation/navigation-selection";
 import type { NavigationIntent, Page } from "../../../config/ui/navigation/navigation";
 import { iconUrl } from "../../../config/ui/assets";
 import { BADGE_LIMIT } from "../../../config/ui/logs";
@@ -98,30 +98,8 @@ export const Sidebar = memo(function Sidebar({ product, preferences, logo, anima
     const section = nav.current;
     if (!section) return;
 
-    function update() {
-      if (!section) return;
-
-      const selected = section.querySelector(NAVIGATION_SELECTION.selector);
-      if (!selected) {
-        section.removeAttribute(NAVIGATION_SELECTION.attribute);
-        return;
-      }
-
-      const bounds = selected.getBoundingClientRect();
-      projectPixelLength(section.style, NAVIGATION_SELECTION.offset, bounds.top - section.getBoundingClientRect().top);
-      projectPixelLength(section.style, NAVIGATION_SELECTION.height, bounds.height);
-      if (!section.hasAttribute(NAVIGATION_SELECTION.attribute)) section.setAttribute(NAVIGATION_SELECTION.attribute, "");
-    }
-
-    const observer = new ResizeObserver(update);
-    observer.observe(section);
-
-    for (const child of section.children) observer.observe(child);
-
-    update();
-
-    return () => observer.disconnect();
-  }, [page, preferences]);
+    return observeNavigationSelection(section);
+  }, []);
 
   return (<aside id="sidebar" className="sidebar">
     <nav className="sidebar-container" aria-label={text({ id: "ui.workspace" })}>
