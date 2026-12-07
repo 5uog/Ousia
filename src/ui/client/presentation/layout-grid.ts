@@ -77,26 +77,58 @@ function clientBounds(element: HTMLElement): Bounds {
   return { left, top, right: left + element.clientWidth, bottom: top + element.clientHeight };
 }
 
-function clippingBounds(element: HTMLElement, viewport: Bounds): Bounds {
-  let { left, top, right, bottom } = viewport;
+function createGridGeometry(viewport: Bounds) {
+  const bounds = new Map<HTMLElement, Bounds>();
+  const clips = new Map<HTMLElement, Bounds>();
+  const styles = new Map<HTMLElement, CSSStyleDeclaration>();
 
-  for (let parent: HTMLElement | null = element; parent; parent = parent.parentElement) {
-    const style = getComputedStyle(parent);
-    const bounds = clientBounds(parent);
-    if (style.overflowX !== "visible") {
-      left = Math.max(left, bounds.left);
-      right = Math.min(right, bounds.right);
+  function style(element: HTMLElement): CSSStyleDeclaration {
+    let cached = styles.get(element);
+    if (!cached) {
+      cached = getComputedStyle(element);
+      styles.set(element, cached);
     }
-    if (style.overflowY !== "visible") {
-      top = Math.max(top, bounds.top);
-      bottom = Math.min(bottom, bounds.bottom);
-    }
+    return cached;
   }
-  return { left, top, right, bottom };
+
+  function client(element: HTMLElement): Bounds {
+    const cached = bounds.get(element);
+    if (cached) return cached;
+
+    const measured = clientBounds(element);
+    bounds.set(element, measured);
+    return measured;
+  }
+
+  function clipping(element: HTMLElement): Bounds {
+    const cached = clips.get(element);
+    if (cached) return cached;
+
+    const parent = element.parentElement;
+    const inherited = parent ? clipping(parent) : viewport;
+    const computed = style(element);
+    const own = client(element);
+    const clip = { left: computed.overflowX === "visible" ? inherited.left : Math.max(inherited.left, own.left), right: computed.overflowX === "visible" ? inherited.right : Math.min(inherited.right, own.right), top: computed.overflowY === "visible" ? inherited.top : Math.max(inherited.top, own.top), bottom: computed.overflowY === "visible" ? inherited.bottom : Math.min(inherited.bottom, own.bottom) };
+    clips.set(element, clip);
+    return clip;
+  }
+
+  return { client, clipping, style };
 }
 
-function drawGrid(context: CanvasRenderingContext2D, element: HTMLElement, style: CSSStyleDeclaration, viewport: Bounds) {
-  const bounds = clientBounds(element);
+type GridLine = Readonly<{
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number
+}>;
+type GridDrawing = Readonly<{
+  clip: Bounds;
+  lines: readonly GridLine[]
+}>;
+
+function measureGrid(element: HTMLElement, style: CSSStyleDeclaration, geometry: ReturnType<typeof createGridGeometry>): GridDrawing | undefined {
+  const bounds = geometry.client(element);
   const left = bounds.left + pixels(style.paddingLeft) - element.scrollLeft;
   const top = bounds.top + pixels(style.paddingTop) - element.scrollTop;
   const width = element.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
@@ -110,23 +142,25 @@ function drawGrid(context: CanvasRenderingContext2D, element: HTMLElement, style
 
   if (!hasColumns && !hasRows) return;
 
-  const clip = clippingBounds(element, viewport);
+  const clip = geometry.clipping(element);
   if (clip.right <= clip.left || clip.bottom <= clip.top) return;
 
+  const lines: GridLine[] = [];
+  for (const x of new Set(hasColumns ? columns.edges : [])) lines.push({ x1: x, y1: rows?.start ?? top, x2: x, y2: rows?.end ?? top + height });
+  for (const y of new Set(hasRows ? rows.edges : [])) lines.push({ x1: columns?.start ?? left, y1: y, x2: columns?.end ?? left + width, y2: y });
+  return { clip, lines };
+}
+
+function drawGrid(context: CanvasRenderingContext2D, { clip, lines }: GridDrawing) {
   context.save();
   context.beginPath();
   context.rect(clip.left, clip.top, clip.right - clip.left, clip.bottom - clip.top);
   context.clip();
   context.beginPath();
 
-  for (const x of new Set(hasColumns ? columns.edges : [])) {
-    context.moveTo(x, rows?.start ?? top);
-    context.lineTo(x, rows?.end ?? top + height);
-  }
-
-  for (const y of new Set(hasRows ? rows.edges : [])) {
-    context.moveTo(columns?.start ?? left, y);
-    context.lineTo(columns?.end ?? left + width, y);
+  for (const line of lines) {
+    context.moveTo(line.x1, line.y1);
+    context.lineTo(line.x2, line.y2);
   }
 
   context.stroke();
@@ -138,9 +172,41 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): (() => void) | unde
   if (!context) return undefined;
 
   let frame: number | undefined;
+  const candidates = new Set<HTMLElement>();
   const observed = new Set<HTMLElement>();
   const resize = new ResizeObserver(schedule);
-  const mutations = new MutationObserver(schedule);
+
+  function register(node: Node) {
+    if (!(node instanceof Element) || !document.body.contains(node)) return;
+
+    if (node instanceof HTMLElement && node !== canvas) candidates.add(node);
+    for (const element of node.querySelectorAll("*")) {
+      if (element instanceof HTMLElement && element !== canvas) candidates.add(element);
+    }
+  }
+
+  function unregister(node: Node) {
+    if (!(node instanceof Element)) return;
+
+    const removed = [node, ...node.querySelectorAll("*")];
+    for (const element of removed) {
+      if (!(element instanceof HTMLElement) || document.body.contains(element)) continue;
+
+      candidates.delete(element);
+      if (observed.delete(element)) resize.unobserve(element);
+    }
+  }
+
+  const mutations = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type !== "childList") continue;
+
+      for (const node of record.removedNodes) unregister(node);
+      for (const node of record.addedNodes) register(node);
+    }
+    schedule();
+  });
+  for (const child of document.body.children) register(child);
 
   function draw() {
     frame = undefined;
@@ -152,30 +218,41 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): (() => void) | unde
     const pixelWidth = Math.round(width * ratio);
     const pixelHeight = Math.round(height * ratio);
 
-    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
-    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
-
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
     const overlayStyle = getComputedStyle(canvas);
-    context.strokeStyle = overlayStyle.color;
-    context.lineWidth = pixels(overlayStyle.getPropertyValue(DEBUG_GRID.lineWidth));
-    const viewport = { left: 0, top: 0, right: width, bottom: height };
+    const strokeStyle = overlayStyle.color;
+    const lineWidth = pixels(overlayStyle.getPropertyValue(DEBUG_GRID.lineWidth));
+    const geometry = createGridGeometry({ left: 0, top: 0, right: width, bottom: height });
     const current = new Set<HTMLElement>();
+    const drawings: GridDrawing[] = [];
 
-    for (const element of document.body.querySelectorAll<HTMLElement>("*")) {
-      if (!(element instanceof HTMLElement) || element === canvas || !element.getClientRects().length) continue;
-      const style = getComputedStyle(element);
+    for (const element of candidates) {
+      if (!document.body.contains(element) || !element.getClientRects().length) continue;
+      const style = geometry.style(element);
       if ((style.display !== "grid" && style.display !== "inline-grid") || style.visibility !== "visible") continue;
 
       current.add(element);
-      if (!observed.has(element)) resize.observe(element);
-      drawGrid(context, element, style, viewport);
+      if (!observed.has(element)) {
+        resize.observe(element);
+        observed.add(element);
+      }
+      const drawing = measureGrid(element, style, geometry);
+      if (drawing) drawings.push(drawing);
     }
 
-    for (const element of observed) if (!current.has(element)) resize.unobserve(element);
-    observed.clear();
-    for (const element of current) observed.add(element);
+    for (const element of observed) {
+      if (current.has(element)) continue;
+
+      resize.unobserve(element);
+      observed.delete(element);
+    }
+
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.strokeStyle = strokeStyle;
+    context.lineWidth = lineWidth;
+    for (const drawing of drawings) drawGrid(context, drawing);
   }
 
   function schedule() {
@@ -199,6 +276,8 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): (() => void) | unde
 
     resize.disconnect();
     mutations.disconnect();
+    candidates.clear();
+    observed.clear();
     window.removeEventListener("resize", schedule);
     window.removeEventListener("scroll", schedule, true);
     document.fonts.removeEventListener("loadingdone", schedule);
