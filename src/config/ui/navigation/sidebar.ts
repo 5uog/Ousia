@@ -3,7 +3,30 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const SIDEBAR_PROJECTION = Object.freeze({ width: "--sidebar-width", selector: ".sidebar", search: ".global-search", logo: ".nav-logo", effectiveWidth: "--sidebar-effective-width", effectiveMode: "--sidebar-effective-mode", shell: ".app-shell", tolerance: 1 });
+import { PRESENTATION_PROJECTION } from "../presentation/presentation";
+
+const SEARCH_SELECTOR = ".global-search";
+const EXPANDED_ATTRIBUTE = "aria-expanded";
+
+export const SIDEBAR_PROJECTION = Object.freeze({
+  selector: ".sidebar",
+  shell: PRESENTATION_PROJECTION.shell,
+  search: SEARCH_SELECTOR,
+  logo: ".nav-logo",
+  label: ".nav-name",
+
+  page: "[data-sidebar-page]",
+  favorite: "[data-sidebar-favorite]",
+  engaged: `:has(:focus-visible), :has(${SEARCH_SELECTOR}:focus-within), :has([${EXPANDED_ATTRIBUTE}="true"])`,
+  expandedAttribute: EXPANDED_ATTRIBUTE,
+  collapsedAttribute: "data-sidebar-collapsed",
+
+  width: "--sidebar-width",
+  effectiveWidth: "--sidebar-effective-width",
+  effectiveMode: "--sidebar-effective-mode",
+  visibilityTransitions: ["visibility", "opacity"] as readonly string[],
+  tolerance: 1
+});
 
 export function sidebarTarget(field: string): string {
   return `sidebar-${field}`;

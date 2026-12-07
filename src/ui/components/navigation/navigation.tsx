@@ -61,7 +61,7 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
     const observer = new MutationObserver(update);
     observer.observe(root, {
       attributes: true,
-      attributeFilter: ["data-sidebar-collapsed"]
+      attributeFilter: [SIDEBAR_PROJECTION.collapsedAttribute]
     });
     update();
 

@@ -15,14 +15,14 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
   if (!sidebar || !shell) return { width: false, placement: false, mode: false, autoCollapse: false, order: false, hidden: false, favorites: false };
 
-  const engaged = sidebar.dataset.sidebarPointer === "true" || sidebar.matches(':has(:focus-visible), :has(.global-search:focus-within), :has([aria-expanded="true"])');
+  const engaged = sidebar.dataset.sidebarPointer === "true" || sidebar.matches(SIDEBAR_PROJECTION.engaged);
   const effective = values.mode === "icons" || (values.autoCollapse && !engaged) ? "icons" : "labels";
   const collapsed = String(effective === "icons");
   if (root.dataset.sidebarCollapsed !== collapsed) root.dataset.sidebarCollapsed = collapsed;
 
   const bounds = sidebar.getBoundingClientRect();
   if (root.getAnimations().some((animation) => animation instanceof CSSTransition && animation.transitionProperty === SIDEBAR_PROJECTION.effectiveWidth && animation.playState === "running")) return null;
-  if (sidebar.getAnimations({ subtree: true }).some((animation) => animation instanceof CSSTransition && ["visibility", "opacity"].includes(animation.transitionProperty) && animation.playState === "running")) return null;
+  if (sidebar.getAnimations({ subtree: true }).some((animation) => animation instanceof CSSTransition && SIDEBAR_PROJECTION.visibilityTransitions.includes(animation.transitionProperty) && animation.playState === "running")) return null;
   const columns = getComputedStyle(shell).gridTemplateColumns.split(/\s+/u).map(Number.parseFloat);
   const shellBounds = shell.getBoundingClientRect();
   const rootStyle = getComputedStyle(root);
@@ -36,16 +36,16 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const search = sidebar.querySelector(SIDEBAR_PROJECTION.search);
   if (Boolean(search) !== (effective === "labels")) return null;
 
-  const labels = Array.from(sidebar.querySelectorAll<HTMLElement>(".nav-name"));
+  const labels = Array.from(sidebar.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.label));
   const rendered = rootStyle.getPropertyValue(SIDEBAR_PROJECTION.effectiveMode).trim() === effective && labels.length > 0 && labels.every((label) => (getComputedStyle(label).visibility === "hidden") === (effective === "icons"));
   const mode = shell.dataset.sidebarMode !== values.mode || !rendered ? false : effective !== values.mode ? null : true;
   const autoCollapse = shell.dataset.sidebarAuto === String(values.autoCollapse) && rendered;
 
-  const visible = Array.from(sidebar.querySelectorAll<HTMLElement>("[data-sidebar-page]"), (element) => element.dataset.sidebarPage ?? "");
+  const visible = Array.from(sidebar.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.page), (element) => element.dataset.sidebarPage ?? "");
   const order = sameSidebarItems(visible, visiblePages(values));
   const hidden = values.order.every((page) => visible.includes(page) !== values.hidden.includes(page));
 
-  const pinned = Array.from(sidebar.querySelectorAll<HTMLElement>("[data-sidebar-favorite]"), (element) => element.dataset.sidebarFavorite ?? "");
+  const pinned = Array.from(sidebar.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.favorite), (element) => element.dataset.sidebarFavorite ?? "");
   const favorites = sameSidebarItems(pinned, values.favorites);
 
   return { width, placement, mode, autoCollapse, order, hidden, favorites };
@@ -72,7 +72,7 @@ export function observeSidebar(root: HTMLElement, observe: () => void): () => vo
   if (sidebar) attributes.observe(sidebar, {
     subtree: true,
     attributes: true,
-    attributeFilter: ["aria-expanded"]
+    attributeFilter: [SIDEBAR_PROJECTION.expandedAttribute]
   });
 
   const logo = sidebar?.querySelector(SIDEBAR_PROJECTION.logo);
