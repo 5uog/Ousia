@@ -9,7 +9,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { openTerminalControl } from "../../../render-measure/src/control/terminal.mjs";
+
+const require = createRequire(import.meta.url);
 
 if (process.argv[2] === "dispatch") {
   const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { stdio: "inherit", windowsHide: true });
@@ -18,7 +21,7 @@ if (process.argv[2] === "dispatch") {
   const directory = mkdtempSync(join(tmpdir(), "ousia-control-"));
   const terminal = await openTerminalControl(directory, process.stdin, console.log);
   try {
-    const fixture = fileURLToPath(new URL("render-control.fixture.mjs", import.meta.url));
+    const fixture = require.resolve("./render-control.fixture.mjs");
     const child = spawn(process.execPath, [fixture], {
       env: { ...process.env, ...terminal.environment },
       stdio: ["ignore", "ignore", "inherit"]

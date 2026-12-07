@@ -11,13 +11,14 @@ import { createConnection } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { test } from "node:test";
 import { CONTROL } from "../../render-measure/config/control.mjs";
 import { openTerminalControl } from "../../render-measure/src/control/terminal.mjs";
 import { openCollectorControl } from "../../render-measure/src/control/receiver.mjs";
 
-const fixture = fileURLToPath(new URL("fixtures/render-control.fixture.mjs", import.meta.url));
+const require = createRequire(import.meta.url);
+const fixture = require.resolve("./fixtures/render-control.fixture.mjs");
 const testOptions = Object.freeze({ timeout: 10000 });
 
 for (const input of [
@@ -96,7 +97,7 @@ test("an unauthenticated connection is rejected and an authenticated transport f
 
 
 test("the dispatcher inherits the real terminal stream while the collector has no stdin", testOptions, async () => {
-  const terminalFixture = fileURLToPath(new URL("fixtures/render-terminal.fixture.mjs", import.meta.url));
+  const terminalFixture = require.resolve("./fixtures/render-terminal.fixture.mjs");
   const child = spawn(process.execPath, [terminalFixture, "dispatch"], {
     stdio: ["pipe", "pipe", "pipe"]
   });
