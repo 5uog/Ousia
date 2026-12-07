@@ -20,9 +20,9 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const collapsed = String(effective === "icons");
   projectAttribute(root, "data-sidebar-collapsed", collapsed);
 
-  const bounds = sidebar.getBoundingClientRect();
   if (root.getAnimations().some((animation) => animation instanceof CSSTransition && animation.transitionProperty === SIDEBAR_PROJECTION.effectiveWidth && animation.playState === "running")) return null;
   if (sidebar.getAnimations({ subtree: true }).some((animation) => animation instanceof CSSTransition && SIDEBAR_PROJECTION.visibilityTransitions.includes(animation.transitionProperty) && animation.playState === "running")) return null;
+  const bounds = sidebar.getBoundingClientRect();
   const columns = getComputedStyle(shell).gridTemplateColumns.split(/\s+/u).map(Number.parseFloat);
   const shellBounds = shell.getBoundingClientRect();
   const rootStyle = getComputedStyle(root);
