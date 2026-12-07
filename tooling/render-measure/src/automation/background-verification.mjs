@@ -90,7 +90,7 @@ export function backgroundUrl(css) {
   return /^url\(["']?(blob:[^"')]+)["']?\)$/u.exec(css)?.[1] ?? null;
 }
 
-/** @param {Electron.WebContents} contents @param {string} css */
+/** @param {WeakKey} contents @param {string} css */
 export function projectedBackgroundAsset(contents, css) {
   const verified = verifiedAssets.get(contents);
   if (css === "none") return null;
@@ -99,7 +99,7 @@ export function projectedBackgroundAsset(contents, css) {
   return { sha256: renderedSha256, type, bytes: renderedBytes };
 }
 
-/** @param {Electron.WebContents} contents @param {string} variant @param {string | null} id @param {string} css @param {Awaited<ReturnType<typeof import("./background-response.mjs").observeBackgroundResponses>>} observer */
+/** @param {{ executeJavaScript: (expression: string) => Promise<Awaited<ReturnType<typeof inspectBackground>>> }} contents @param {string} variant @param {string | null} id @param {string} css @param {Awaited<ReturnType<typeof import("./background-response.mjs").observeBackgroundResponses>>} observer */
 export async function verifyBackground(contents, variant, id, css, observer) {
   let projection = null;
   if (variant !== "none") {

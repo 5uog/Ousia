@@ -7,12 +7,25 @@ import { CDP } from "../../config/contract.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { diagnostic } from "../files.mjs";
 
-/** @param {Electron.WebContents} contents */
+/**
+ * @typedef {{ requestId: string, type?: string, request?: { url: string }, response?: { url: string, mimeType: string, status: number }, errorText?: string }} BackgroundNetworkMessage
+ * @typedef {(event: unknown, method: string, params: BackgroundNetworkMessage) => void} BackgroundMessageListener
+ * @typedef {object} BackgroundResponseDebugger
+ * @property {() => boolean} isAttached
+ * @property {() => void} attach
+ * @property {() => void} detach
+ * @property {(method: string, params?: { requestId: string }) => Promise<{ base64Encoded?: boolean, body?: string }>} sendCommand
+ * @property {(event: "message", listener: BackgroundMessageListener) => void} on
+ * @property {(event: "message", listener: BackgroundMessageListener) => void} removeListener
+ */
+
+/** @param {{ debugger: BackgroundResponseDebugger, isDestroyed: () => boolean }} contents */
 export async function observeBackgroundResponses(contents) {
   const client = contents.debugger;
   const responses = new Map();
   let enabled = false, attached = false, closed = false;
 
+  /** @type {BackgroundMessageListener} */
   const onMessage = (_event, method, params) => {
     if (method === CDP.networkRequest && params.type === CDP.imageResource && params.request.url.startsWith("blob:")) {
       responses.set(params.requestId, { url: params.request.url, state: "requested" });
