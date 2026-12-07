@@ -29,7 +29,7 @@ export const BUILD_DIRECTORY_REMOVAL = Object.freeze({ recursive: true, force: t
 export const BUILD_PROCESS_POLICY = Object.freeze({
   command: "powershell.exe",
   args: ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"],
-  queryScript: "tooling/build/scripts/windows-process-inventory.ps1",
+  queryScript: "tooling/build/scripts/powershell/windows-process-inventory.ps1",
   timeoutMs: 10000,
   restartWaitMs: 15000,
   restartPollMs: 250,
