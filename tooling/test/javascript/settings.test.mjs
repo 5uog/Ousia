@@ -4264,6 +4264,7 @@ test(messages.logText("test.settings.update-application"), async () => {
     });
     await service.check();
     assert.equal(service.snapshot().application.phase, "reserved");
+    assert.ok(!logs.includes("log.updates.apply.reserved"));
     assert.deepEqual(calls, []);
     assert.equal(service.cancelApplication(), true);
     assert.equal(service.snapshot().application.phase, "idle");

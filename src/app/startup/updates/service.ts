@@ -12,7 +12,7 @@ import type { InstallableUpdate, UpdateInstaller, UpdateReservation } from "./in
 import { INITIAL_DOWNLOAD_STATE, INITIAL_UPDATE_SNAPSHOT } from "../../../config/settings/updates/state";
 import type { UpdateSnapshot } from "../../../config/settings/updates/state";
 import { RELEASE_SOURCE, isReleaseVersion, acceptsReleaseChannel, compareProductVersions, releaseTagUrl, selectRelease } from "../../../config/settings/updates/release";
-import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
+import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../../config/shared/messages/failure";
 import type { ErrorId, LogId, Message } from "../../../config/shared/messages/types";
 import type { Level } from "../../../config/event-stream/logging";
 import { UPDATE_BACKOFF_MS, UPDATE_INTERVAL_MS, UPDATE_PREFERENCES } from "../../../config/settings/updates/preferences";
@@ -109,10 +109,9 @@ export function createUpdateService(dependencies: Dependencies) {
           await acquire(candidate);
         }
       } catch (error) {
-        if (stopped) return;
+        if (stopped || requestedGeneration !== generation) return;
 
         retryAt = performance.now() + Math.max(UPDATE_BACKOFF_MS, error instanceof ReleaseRequestFailure && error.retryAt !== null ? error.retryAt - Date.now() : 0);
-        if (requestedGeneration !== generation) return;
 
         change({ status: "failed", candidate: null, download: INITIAL_DOWNLOAD_STATE, application: INITIAL_UPDATE_APPLY });
         downloaded = [];
@@ -233,6 +232,8 @@ export function createUpdateService(dependencies: Dependencies) {
     if (downloading) return downloading;
     if (stopped || reservation) return Promise.resolve();
     const assets = candidate.assets.filter((asset) => asset.digest !== null);
+    if (assets.length !== candidate.assets.length) dependencies.log({ id: "error.updates.download.digest" }, "warning");
+
     const total = assets.reduce((sum, asset) => sum + asset.size, 0);
     const requestedGeneration = generation;
     const controller = new AbortController();
@@ -272,7 +273,7 @@ export function createUpdateService(dependencies: Dependencies) {
           } catch (error) {
             if (signal.aborted) throw error;
             // Retain hash-verified bytes; a bad proof must not trigger another artifact transfer.
-            dependencies.log({ id: "error.updates.download" }, "error", diagnosticOf(error));
+            if (valid()) dependencies.log(error instanceof ApplicationFailure ? error.error : { id: "error.updates.download" }, "error", failureDetailOf(error));
           }
           received += asset.size;
         }
@@ -404,7 +405,6 @@ export function createUpdateService(dependencies: Dependencies) {
     change({
       application: { phase: "reserved", capability: "restart" }
     });
-    dependencies.log({ id: "log.updates.apply.reserved" });
   }
 
   function autoReserve() {
@@ -415,7 +415,7 @@ export function createUpdateService(dependencies: Dependencies) {
     reservationAttempt = attempt;
     if (!update) {
       change({ application: INITIAL_UPDATE_APPLY });
-      dependencies.log({ id: "error.updates.apply" }, "warning", downloaded.some((item) => item.signature) ? undefined : "Missing authenticated release manifest (.update.json).");
+      if (!downloaded.some((item) => item.signature)) dependencies.log({ id: "error.updates.signature.missing" }, "warning");
       return;
     }
     try {

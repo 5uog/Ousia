@@ -508,7 +508,7 @@
   "ui.updates.applyTiming.help": "署名検証済みの更新を、アプリ内の再起動操作時または通常終了時に自動適用します。OS上の適用権限が必要です。",
   "ui.updates.applyTiming.manual": "アプリ内の再起動時",
   "ui.updates.applyTiming.restart": "次回起動まで（通常終了時）",
-  "ui.updates.apply.unavailable": "自動適用できる検証済み成果物がありません。ログを確認してください。",
+  "ui.updates.apply.unavailable": "自動適用できる検証済み成果物がありません。",
   "ui.updates.apply.reserved": "次回起動に向けて更新を予約済み",
   "ui.updates.apply.cancel": "更新予約を取り消す",
   "ui.updates.restore": "バックアップの復元コピー",

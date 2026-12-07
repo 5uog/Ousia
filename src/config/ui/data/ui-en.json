@@ -508,7 +508,7 @@
   "ui.updates.applyTiming.help": "Apply authenticated updates on an explicit in-app restart or during normal shutdown. Operating-system installation permissions are required.",
   "ui.updates.applyTiming.manual": "In-app restart",
   "ui.updates.applyTiming.restart": "Before next launch (normal shutdown)",
-  "ui.updates.apply.unavailable": "No verified artifact is eligible for automatic installation. See the log.",
+  "ui.updates.apply.unavailable": "No verified artifact is eligible for automatic installation.",
   "ui.updates.apply.reserved": "Update reserved for next launch",
   "ui.updates.apply.cancel": "Cancel reserved update",
   "ui.updates.restore": "Restore backup copy",
