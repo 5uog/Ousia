@@ -8,6 +8,7 @@ import { PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/im
 import type { Crop, IconCommand } from "../../../config/settings/image/application-icon";
 import { reportIconFailure } from "../state/transport";
 import { ICON_EDITOR_PREVIEW_SIZE_PROPERTY } from "../../../config/ui/assets";
+import { projectPixelLength } from "../presentation/style-projection";
 import { constrainCrop, INITIAL_CROP, ICON_CROP_TARGET } from "../../../config/settings/image/icon-crop";
 import { drawIconCrop } from "./crop";
 import type { IconAsset, RegisteredGif } from "./preview";
@@ -75,8 +76,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
     if (!layout || !column) return;
 
     const synchronize = () => {
-      const size = `${column.getBoundingClientRect().height}px`;
-      if (layout.style.getPropertyValue(ICON_EDITOR_PREVIEW_SIZE_PROPERTY) !== size) layout.style.setProperty(ICON_EDITOR_PREVIEW_SIZE_PROPERTY, size);
+      projectPixelLength(layout.style, ICON_EDITOR_PREVIEW_SIZE_PROPERTY, column.getBoundingClientRect().height);
     };
     synchronize();
 

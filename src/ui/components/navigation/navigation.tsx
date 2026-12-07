@@ -12,6 +12,7 @@ import { FAVORITE_DESTINATIONS, visiblePages } from "../../../config/settings/in
 import type { SidebarValues } from "../../../config/settings/interface/sidebar";
 import { PAGES, LOG_PAGE, NAVIGATION_SELECTION } from "../../../config/ui/navigation/navigation";
 import { SIDEBAR_PROJECTION } from "../../../config/ui/navigation/sidebar";
+import { projectPixelLength } from "../../client/presentation/style-projection";
 import type { NavigationIntent, Page } from "../../../config/ui/navigation/navigation";
 import { iconUrl } from "../../../config/ui/assets";
 import { BADGE_LIMIT } from "../../../config/ui/logs";
@@ -107,10 +108,8 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
       }
 
       const bounds = selected.getBoundingClientRect();
-      const offset = `${bounds.top - section.getBoundingClientRect().top}px`;
-      const height = `${bounds.height}px`;
-      if (section.style.getPropertyValue(NAVIGATION_SELECTION.offset) !== offset) section.style.setProperty(NAVIGATION_SELECTION.offset, offset);
-      if (section.style.getPropertyValue(NAVIGATION_SELECTION.height) !== height) section.style.setProperty(NAVIGATION_SELECTION.height, height);
+      projectPixelLength(section.style, NAVIGATION_SELECTION.offset, bounds.top - section.getBoundingClientRect().top);
+      projectPixelLength(section.style, NAVIGATION_SELECTION.height, bounds.height);
       if (!section.hasAttribute(NAVIGATION_SELECTION.attribute)) section.setAttribute(NAVIGATION_SELECTION.attribute, "");
     }
 

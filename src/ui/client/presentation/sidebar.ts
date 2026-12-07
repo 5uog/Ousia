@@ -6,10 +6,10 @@
 import { SIDEBAR_PROJECTION } from "../../../config/ui/navigation/sidebar";
 import { sameSidebarItems, visiblePages } from "../../../config/settings/interface/sidebar";
 import type { SidebarObservation, SidebarValues } from "../../../config/settings/interface/sidebar";
+import { projectPixelLength } from "./style-projection";
 
 export function projectSidebar(root: HTMLElement, values: SidebarValues): SidebarObservation | null {
-  const requestedWidth = `${values.width}px`;
-  if (root.style.getPropertyValue(SIDEBAR_PROJECTION.width) !== requestedWidth) root.style.setProperty(SIDEBAR_PROJECTION.width, requestedWidth);
+  projectPixelLength(root.style, SIDEBAR_PROJECTION.width, values.width);
 
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);

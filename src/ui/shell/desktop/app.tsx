@@ -21,6 +21,7 @@ import { projectBackground, sendThemeBackground, useThemeBackground } from "../.
 import { useLocalFonts } from "../../client/presentation/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../../config/settings/interface/interface";
 import { observeSidebar, projectSidebar } from "../../client/presentation/sidebar";
+import { observeHeader } from "../../client/presentation/header";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
 import { readReducedMotion, subscribeReducedMotion } from "../../client/presentation/system-motion";
 import { useWindowActivity } from "../../client/presentation/window-activity";
@@ -172,25 +173,7 @@ export function App() {
   useLayoutEffect(() => {
     if (!ready) return;
 
-    const root = document.documentElement;
-    const header = root.querySelector<HTMLElement>(PRESENTATION_PROJECTION.header);
-    if (!header) return;
-
-    function projectHeight(height: number) {
-      const value = `${height}px`;
-      if (root.style.getPropertyValue(PRESENTATION_PROJECTION.headerHeight) !== value) root.style.setProperty(PRESENTATION_PROJECTION.headerHeight, value);
-    }
-
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) projectHeight(entry.borderBoxSize[0]?.blockSize ?? entry.target.getBoundingClientRect().height);
-    });
-    observer.observe(header, { box: "border-box" });
-    projectHeight(header.getBoundingClientRect().height);
-
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty(PRESENTATION_PROJECTION.headerHeight);
-    };
+    return observeHeader(document.documentElement);
   }, [ready]);
 
   useLayoutEffect(() => {
