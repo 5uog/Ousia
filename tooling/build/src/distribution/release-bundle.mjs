@@ -6,15 +6,15 @@
 import { createPublicKey, verify } from "node:crypto";
 import { copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
-import { BUILD_PATHS, RELEASE_WORKFLOW } from "../config/paths.mjs";
+import { BUILD_PATHS, RELEASE_WORKFLOW } from "../../config/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { distribution, releaseTargets } from "./distribution.mjs";
 import { signArtifacts } from "./update-signature.mjs";
-import { readJson } from "../../repository/src/manifest.mjs";
-import { absolute } from "../../repository/src/paths.mjs";
-import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import { readJson } from "../../../repository/src/manifest.mjs";
+import { absolute } from "../../../repository/src/paths.mjs";
+import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 const reportName = basename(BUILD_PATHS.distributionReport);
 const { version } = readJson(MANIFEST_PATH);

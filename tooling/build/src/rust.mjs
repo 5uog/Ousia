@@ -8,7 +8,7 @@ import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
 import { join } from "node:path";
-import { distribution } from "./distribution.mjs";
+import { distribution } from "./distribution/distribution.mjs";
 
 export function cargoCommand() {
   return process.env[WORKER_LAYOUT.cargoEnvironment] || WORKER_LAYOUT.cargoCommand;

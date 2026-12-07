@@ -9,10 +9,10 @@
     ["node", "tooling/build/scripts/package.mjs"]
   ],
   "release:sign": [
-    ["node", "tooling/build/scripts/sign-release.mjs"]
+    ["node", "tooling/build/scripts/release/sign-release.mjs"]
   ],
   "release:bundle": [
-    ["node", "tooling/build/scripts/release-bundle.mjs"]
+    ["node", "tooling/build/scripts/release/release-bundle.mjs"]
   ],
   "build:preflight": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
@@ -139,7 +139,7 @@
   "test:settings": [
     ["node", "tooling/test/javascript/settings.test.mjs"],
     ["node", "tooling/test/javascript/updates.test.mjs"],
-    ["node", "tooling/test/javascript/update-signature.test.mjs"]
+    ["node", "tooling/test/javascript/distribution/update-signature.test.mjs"]
   ],
   "test:build-info": [
     ["node", "tooling/test/javascript/build-info.test.mjs"]

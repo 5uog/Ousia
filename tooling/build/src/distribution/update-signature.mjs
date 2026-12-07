@@ -7,11 +7,11 @@ import { createPrivateKey, createPublicKey, sign } from "node:crypto";
 import { readFileSync, writeFileSync, rmSync, existsSync, openSync, closeSync } from "node:fs";
 import { basename, join } from "node:path";
 import { homedir } from "node:os";
-import { RELEASE_WORKFLOW } from "../config/paths.mjs";
-import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
-import { absolute } from "../../repository/src/paths.mjs";
+import { RELEASE_WORKFLOW } from "../../config/paths.mjs";
+import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { absolute } from "../../../repository/src/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 export function signingKeyPath(environment = process.env, home = homedir()) {
   const configured = environment[RELEASE_SOURCE.signingKeyEnvironment];

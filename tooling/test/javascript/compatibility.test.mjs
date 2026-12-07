@@ -4,7 +4,7 @@
  */
 
 import { readFileSync, rmSync } from "node:fs";
-import { distribution } from "../../build/src/distribution.mjs";
+import { distribution } from "../../build/src/distribution/distribution.mjs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { MSI_SCRIPT_PATHS } from "../../build/config/packaging.mjs";

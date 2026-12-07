@@ -7,7 +7,7 @@ import { join, posix, win32 } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { readFileSync, readdirSync, readlinkSync, realpathSync } from "node:fs";
 import { BUILD_PROCESS_POLICY } from "../config/paths.mjs";
-import { distribution } from "./distribution.mjs";
+import { distribution } from "./distribution/distribution.mjs";
 import { DEPENDENCY_DIRECTORY } from "../../repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";

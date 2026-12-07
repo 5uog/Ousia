@@ -9,13 +9,13 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
-import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
-import { readJson } from "../../repository/src/manifest.mjs";
-import { distribution } from "../../build/src/distribution.mjs";
-import { artifactFingerprint } from "../../build/src/artifact-fingerprint.mjs";
-import { signArtifacts, signDistribution, signingKeyPath, updateSigner } from "../../build/src/update-signature.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
+import { readJson } from "../../../repository/src/manifest.mjs";
+import { distribution } from "../../../build/src/distribution/distribution.mjs";
+import { artifactFingerprint } from "../../../build/src/distribution/artifact-fingerprint.mjs";
+import { signArtifacts, signDistribution, signingKeyPath, updateSigner } from "../../../build/src/distribution/update-signature.mjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 const { version } = readJson(MANIFEST_PATH);
 

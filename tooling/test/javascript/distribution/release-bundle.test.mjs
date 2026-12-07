@@ -9,16 +9,16 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
-import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { releaseTargets } from "../../build/src/distribution.mjs";
-import { artifactFingerprint } from "../../build/src/artifact-fingerprint.mjs";
-import { collectReleaseTarget, signReleaseBundle, verifyReleaseBundle } from "../../build/src/release-bundle.mjs";
-import { publishRelease } from "../../build/src/release-publication.mjs";
-import { updateSigner, workflowUpdateSigner } from "../../build/src/update-signature.mjs";
-import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
-import { readJson } from "../../repository/src/manifest.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import { BUILD_PATHS } from "../../../build/config/paths.mjs";
+import { releaseTargets } from "../../../build/src/distribution/distribution.mjs";
+import { artifactFingerprint } from "../../../build/src/distribution/artifact-fingerprint.mjs";
+import { collectReleaseTarget, signReleaseBundle, verifyReleaseBundle } from "../../../build/src/distribution/release-bundle.mjs";
+import { publishRelease } from "../../../build/src/distribution/release-publication.mjs";
+import { updateSigner, workflowUpdateSigner } from "../../../build/src/distribution/update-signature.mjs";
+import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
+import { readJson } from "../../../repository/src/manifest.mjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 const { version } = readJson(MANIFEST_PATH);
 const reportName = basename(BUILD_PATHS.distributionReport);
@@ -111,7 +111,7 @@ test(messages.logText("test.distribution.publication"), () => {
   let releases = "";
   let tags = "";
   let notes = "";
-  const execute = /** @type {typeof import("../../repository/src/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
+  const execute = /** @type {typeof import("../../../repository/src/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
     calls.push([command, ...args]);
     if (args[0] === "api") return { stdout: releases };
     if (args[0] === "ls-remote") return { stdout: tags };

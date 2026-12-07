@@ -5,19 +5,19 @@
 
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { RELEASE_WORKFLOW } from "../config/paths.mjs";
-import { RELEASE_NOTES_PATH } from "../config/packaging.mjs";
-import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
-import { readJson } from "../../repository/src/manifest.mjs";
-import { requirePath } from "../../repository/src/paths.mjs";
-import { run } from "../../repository/src/process.mjs";
-import { temporaryDirectory } from "../../repository/src/temporary.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import { RELEASE_WORKFLOW } from "../../config/paths.mjs";
+import { RELEASE_NOTES_PATH } from "../../config/packaging.mjs";
+import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
+import { readJson } from "../../../repository/src/manifest.mjs";
+import { requirePath } from "../../../repository/src/paths.mjs";
+import { run } from "../../../repository/src/process.mjs";
+import { temporaryDirectory } from "../../../repository/src/temporary.mjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
 
-/** @param {string[]} files @param {NodeJS.ProcessEnv} environment @param {typeof import("../../repository/src/process.mjs").run} execute */
+/** @param {string[]} files @param {NodeJS.ProcessEnv} environment @param {typeof import("../../../repository/src/process.mjs").run} execute */
 export function publishRelease(files, environment = process.env, execute = run) {
   const { version } = readJson(MANIFEST_PATH);
   const revision = environment[RELEASE_WORKFLOW.revisionVariable];

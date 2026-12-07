@@ -6,14 +6,14 @@
 import "../../messages/src/cli-language.mjs";
 
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
-import { artifactFingerprint } from "../src/artifact-fingerprint.mjs";
-import { signDistribution, signingKeyPath, updateSigner } from "../src/update-signature.mjs";
+import { artifactFingerprint } from "../src/distribution/artifact-fingerprint.mjs";
+import { signDistribution, signingKeyPath, updateSigner } from "../src/distribution/update-signature.mjs";
 import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { dirname, join } from "node:path";
 import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
-import { distribution } from "../src/distribution.mjs";
+import { distribution } from "../src/distribution/distribution.mjs";
 import { builderArguments } from "../src/nsis.mjs";
 import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";

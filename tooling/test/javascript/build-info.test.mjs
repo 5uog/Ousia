@@ -18,7 +18,7 @@ import ts from "typescript";
 import { requirePath } from "../../repository/src/paths.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { buildMetadata } from "../../build/src/build-info.mjs";
-import { distribution } from "../../build/src/distribution.mjs";
+import { distribution } from "../../build/src/distribution/distribution.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-build-info-"));
 after(() => rmSync(root, { recursive: true, force: true }));
