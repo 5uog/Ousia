@@ -11,7 +11,7 @@ import { CAPTURE } from "../../config/contract.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { captureScenario } from "../scenario.mjs";
-import { verifyNativeResize } from "./preflight.mjs";
+import { runResizePreflights, verifyNativeResize } from "./preflight.mjs";
 import { createSettingsDriver } from "./settings.mjs";
 import { clearInteraction, openSearch } from "./interaction.mjs";
 import { createPlan } from "./plan.mjs";
@@ -46,48 +46,39 @@ export async function runAutomation(electron, window, results, execution, manife
   const broker = openBroker(execution);
   const counts = {};
   const backgroundDirectory = join(results, AUTOMATION.backgroundPreflightDirectory);
-  const backgrounds = new Set();
-  let activeBackground = null;
+  const backgrounds = new Map();
   report(messages.logText("tooling.render_measure.preflight_background"));
-  try {
-    for (const entry of plan) {
-      const variant = entry.settings.background;
-      if (backgrounds.has(variant)) continue;
-      activeBackground = variant;
-      report(messages.logText("tooling.render_measure.preflight_background_variant", variant));
+  for (const entry of plan) {
+    signal.throwIfAborted();
+    const variant = entry.settings.background;
+    if (backgrounds.has(variant)) continue;
+    const target = join(backgroundDirectory, variant);
+    report(messages.logText("tooling.render_measure.preflight_background_variant", variant));
+    try {
       await normalizeWindow(window, primary, signal);
       const applied = await prepare(entry.settings);
-      writeJson(join(backgroundDirectory, variant), CAPTURE.status, { state: "verified", applied });
-      backgrounds.add(variant);
+      writeJson(target, CAPTURE.status, { state: "verified", applied });
+      backgrounds.set(variant, { state: "verified" });
+    } catch (error) {
+      const failure = { state: "failed", variant, diagnostic: diagnostic(error) };
+      writeJson(target, CAPTURE.status, failure);
+      backgrounds.set(variant, failure);
+      report(messages.logText("tooling.render_measure.scenario_incomplete", variant, failure.diagnostic.message, target));
+      if (signal.aborted || window.isDestroyed()) throw error;
     }
-    writeJson(backgroundDirectory, CAPTURE.status, {
-      state: "verified",
-      variants: [...backgrounds]
-    });
-  } catch (error) {
-    const failure = { state: "failed", variant: activeBackground, diagnostic: diagnostic(error) };
-    if (activeBackground !== null) writeJson(join(backgroundDirectory, activeBackground), CAPTURE.status, failure);
-    writeJson(backgroundDirectory, CAPTURE.status, {
-      ...failure,
-      variants: [...backgrounds]
-    });
-    throw error;
   }
+  const backgroundPreflight = { state: [...backgrounds.values()].every(({ state }) => state === "verified") ? "verified" : "incomplete", variants: Object.fromEntries(backgrounds) };
+  writeJson(backgroundDirectory, CAPTURE.status, backgroundPreflight);
+  let resizePreflight = null;
   if (process.platform === "win32") {
     const directory = join(results, NATIVE_DRAG.preflightDirectory);
     const executable = manifest.nativeDrag?.executable;
-    if (!executable) throw new Error(messages.errorText("tooling.render_measure.unavailable", NATIVE_DRAG.executableName));
     report(messages.logText("tooling.render_measure.preflight_resize"));
-    try {
-      for (const edge of AUTOMATION.edgeNames) {
-        await normalizeWindow(window, primary, signal);
-        await verifyNativeResize(window, screen, join(directory, edge), executable, edge, signal);
-      }
-      writeJson(directory, CAPTURE.status, { state: "observed", edges: AUTOMATION.edgeNames });
-    } catch (error) {
-      writeJson(directory, CAPTURE.status, { state: "failed", diagnostic: diagnostic(error) });
-      throw error;
-    }
+    resizePreflight = await runResizePreflights(directory, signal, async (edge, target) => {
+      if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "desktop"));
+      await normalizeWindow(window, primary, signal);
+      return verifyNativeResize(window, screen, target, executable, edge, signal);
+    }, report);
   }
   for (const entry of plan) {
     signal.throwIfAborted();
@@ -119,10 +110,11 @@ export async function runAutomation(electron, window, results, execution, manife
     }
     counts[status.state] = (counts[status.state] ?? 0) + 1;
     report(messages.logText("tooling.render_measure.finished", status.state));
-    if (status.state === "preparation-failed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostic)));
-    if (status.coverage?.nativeDrag && status.coverage.nativeDrag !== "completed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
-    if (entry.name === AUTOMATION.nativeResize && status.activity?.state === "insufficient-activity") throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify(status.activity)));
+    signal.throwIfAborted();
+    if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "desktop"));
+    if (status.coverage?.nativeDrag === "cleanup-unconfirmed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
+    if (status.state !== "captured-unverified") report(messages.logText("tooling.render_measure.scenario_incomplete", entry.condition, status.state, join(directory, CAPTURE.status)));
     if (status.state === "invalid-native-coverage" || status.native?.final?.complete === false) report(messages.logText("tooling.render_measure.native_incomplete", status.coverage.native, status.coverage.rawNative, join(directory, CAPTURE.status)));
   }
-  return { planned: plan.length, counts };
+  return { planned: plan.length, counts, backgroundPreflight, resizePreflight };
 }

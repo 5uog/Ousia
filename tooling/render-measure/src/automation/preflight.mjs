@@ -4,6 +4,7 @@
  */
 
 import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { NATIVE_DRAG } from "../../config/native-drag.mjs";
 import { AUTOMATION } from "../../config/automation.mjs";
 import { CAPTURE } from "../../config/contract.mjs";
@@ -54,4 +55,34 @@ export async function verifyNativeResize(window, screen, directory, executable, 
   if (cleanupUnconfirmed) throw new NativeDragCleanupError(messages.errorText("tooling.render_measure.invalid", JSON.stringify(evidence)), { cause: cleanupFailure ?? failure });
   if (!success) throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify(evidence)), { cause: failure });
   return activity;
+}
+
+/** @param {string} directory @param {AbortSignal} signal @param {(edge: string, directory: string) => Promise<any>} check @param {(text: string) => void} report */
+export async function runResizePreflights(directory, signal, check, report) {
+  const edges = [];
+  const save = (state) => {
+    const result = { state, edges };
+    writeJson(directory, CAPTURE.status, result);
+    return result;
+  };
+  try {
+    for (const edge of AUTOMATION.edgeNames) {
+      signal.throwIfAborted();
+      const target = join(directory, edge);
+      try {
+        const activity = await check(edge, target);
+        edges.push({ edge, state: "observed", activity });
+      } catch (error) {
+        const failure = { edge, state: "failed", diagnostic: diagnostic(error) };
+        edges.push(failure);
+        report(messages.logText("tooling.render_measure.scenario_incomplete", edge, failure.diagnostic.message, target));
+        if (error instanceof NativeDragCleanupError || signal.aborted) throw error;
+      }
+      save("running");
+    }
+    return save(edges.every(({ state }) => state === "observed") ? "observed" : "incomplete");
+  } catch (error) {
+    save(signal.aborted ? "cancelled" : "failed");
+    throw error;
+  }
 }
