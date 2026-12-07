@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, lstatSync, existsSync } from "node:fs";
 import { TextDecoder } from "node:util";
 import { containsSecret } from "../../../repository/src/secrets.mjs";
-import { PROJECT_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
+import { PROJECT_ROOT, TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/manifest.mjs";
 import { absolute, requirePath } from "../../../repository/src/paths.mjs";
 import { verified } from "../../../messages/src/report.mjs";
@@ -45,7 +45,7 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
     const testName = TEST_SOURCE_PATTERN.test(path);
     const fixtureName = TEST_FIXTURE_PATTERN.test(path);
     assert.equal(testName || fixtureName, path.startsWith(`${TEST_ROOT}/`), path);
-    if (fixtureName) assert.ok(path.startsWith(`${TEST_ROOT}/javascript/`), path);
+    assert.equal(fixtureName, path.startsWith(`${JAVASCRIPT_FIXTURE_ROOT}/`), path);
     assert.ok(language.files.some((file) => file === path) || language.roots.some((root) => path.startsWith(`${root}/`)), messages.errorText("tooling.repository.misplaced", path));
 
     for (const other of SOURCE_LOCATIONS) {

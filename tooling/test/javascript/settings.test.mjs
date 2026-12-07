@@ -16,7 +16,7 @@ import ts from "typescript";
 import messages from "../../messages/src/catalog.cjs";
 import { requirePath } from "../../repository/src/paths.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
-import { compiledSettingsSources, compilerOptions } from "./settings.fixture.mjs";
+import { compiledSettingsSources, compilerOptions } from "./fixtures/settings.fixture.mjs";
 
 const root = compiledSettingsSources(["config", "event-stream", "storage", "app/startup", "app/lifecycle", "app/ipc", "jobs"]);
 const load = createRequire(import.meta.url);
