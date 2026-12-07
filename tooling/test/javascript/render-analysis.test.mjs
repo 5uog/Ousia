@@ -14,6 +14,8 @@ import { parseCsv } from "../../render-measure/src/analysis/native.mjs";
 import { comparePixels } from "../../render-measure/src/analysis/pixels.mjs";
 import { CAPTURE, DOM } from "../../render-measure/config/contract.mjs";
 import { ANALYSIS } from "../../render-measure/config/analysis.mjs";
+import { AUTOMATION } from "../../render-measure/config/automation.mjs";
+import { analyzeSession } from "../../render-measure/src/analysis/session.mjs";
 import { decodePng } from "../../png-to-svg/src/png-decoder.mjs";
 
 test("type 7 quantiles and missing values", () => {
@@ -95,6 +97,40 @@ test("exact RGBA differences with independent pixel fixtures", () => {
     assert.deepEqual(result.boundingRectanglePx, { x: 1, y: 0, width: 1, height: 1 });
     assert.deepEqual([...decodePng(readFileSync(join(candidate, ANALYSIS.difference))).pixels], [0, 0, 0, 255, 2, 2, 1, 255]);
     assert.equal(result.verifiedSameFrame, false);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("session analysis identifies missing execution and preserves trace data separately", () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-session-test-"));
+  try {
+    const run = join(directory, "1-manual-resize");
+    mkdirSync(run);
+    writeFileSync(join(directory, CAPTURE.manifest), JSON.stringify({ contract: 1, product: "0.1.1-rc.6.1" }));
+    writeFileSync(join(directory, AUTOMATION.plan), JSON.stringify({
+      entries: [
+      { index: 1, name: "manual-resize" },
+      { index: 2, name: "scroll" }
+    ]
+    }));
+    writeFileSync(join(run, CAPTURE.status), JSON.stringify({ name: "manual-resize", condition: "theme-right", state: "captured-unverified" }));
+    writeFileSync(join(run, CAPTURE.observations), JSON.stringify({
+      measurementStartNs: "100",
+      measurementEndNs: "200",
+      main: []
+    }));
+    writeFileSync(join(run, CAPTURE.trace), JSON.stringify({
+      traceEvents: []
+    }));
+    const result = analyzeSession(directory);
+    assert.equal(result.scenarios[0].activity.state, "insufficient-activity");
+    assert.equal(result.scenarios[0].trace.analysisFile, ANALYSIS.traceAnalysis);
+    assert.deepEqual(JSON.parse(readFileSync(join(run, ANALYSIS.traceAnalysis), "utf8")).inventory, []);
+    assert.deepEqual(result.unexecuted, [
+      { index: 2, name: "scroll" }
+    ]);
+    assert.equal(result.captureContract, 1);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

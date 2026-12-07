@@ -7,11 +7,13 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { CAPTURE } from "../../config/contract.mjs";
 import { RAW_NATIVE } from "../../config/native-raw.mjs";
+import { AUTOMATION } from "../../config/automation.mjs";
 import { ANALYSIS } from "../../config/analysis.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { analyzeTrace } from "./trace.mjs";
 import { nativeSummary } from "./native.mjs";
 import { comparePixels } from "./pixels.mjs";
+import { scenarioActivity } from "../automation/activity.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 function read(directory, name) {
@@ -42,28 +44,37 @@ function processMemory(observations) {
 /** @param {string} directory */
 export function analyzeSession(directory) {
   const manifest = read(directory, CAPTURE.manifest);
-  if (!manifest || manifest.contract !== CAPTURE.version) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
+  if (!manifest || ![...ANALYSIS.legacyCaptureContracts, CAPTURE.version].includes(manifest.contract)) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
   const scenarios = [];
   for (const entry of readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isDirectory() && /^\d+-/u.test(entry.name)).sort((left, right) => left.name.localeCompare(right.name, undefined, { numeric: true }))) {
     const path = join(directory, entry.name);
     const status = attempt(() => read(path, CAPTURE.status));
     const observations = attempt(() => read(path, CAPTURE.observations));
-    const trace = existsSync(join(path, CAPTURE.trace)) ? attempt(() => analyzeTrace(read(path, CAPTURE.trace), observations?.clocks, join(path, ANALYSIS.traceHistory))) : null;
+    const trace = existsSync(join(path, CAPTURE.trace)) ? attempt(() => {
+      const result = analyzeTrace(read(path, CAPTURE.trace), observations?.clocks, join(path, ANALYSIS.traceHistory));
+      writeJson(path, ANALYSIS.traceAnalysis, result);
+      const { clock, integrity, coverage, totalEvents, selectedEvents, durationScope } = result;
+      return { analysisFile: ANALYSIS.traceAnalysis, clock, integrity, coverage, totalEvents, selectedEvents, durationScope };
+    }) : null;
     const native = attempt(() => nativeSummary(path, observations));
-    scenarios.push({ directory: entry.name, status, trace, native, memory: processMemory(observations), dimensions: observations ? { initial: observations.initial, final: observations.final, mainEvents: observations.main?.length ?? null, rendererEvents: observations.renderer?.samples?.length ?? null } : null, pixel: observations?.pixelCapture ?? null });
+    const activity = status?.name ? attempt(() => scenarioActivity(status.name, observations, status.automation?.edge ?? (status.name === "manual-resize" ? AUTOMATION.edgeNames.slice().sort((left, right) => right.length - left.length).find((edge) => status.condition?.endsWith(`-${edge}`)) ?? null : null))) : null;
+    scenarios.push({ directory: entry.name, status, activity, trace, native, memory: processMemory(observations), dimensions: observations ? { initial: observations.initial, final: observations.final, mainEvents: observations.main?.length ?? null, rendererEvents: observations.renderer?.samples?.length ?? null } : null, pixel: observations?.pixelCapture ?? null });
   }
   const rawDirectory = join(directory, RAW_NATIVE.directory);
   const rawNative = existsSync(rawDirectory) ? readdirSync(rawDirectory, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => ({ directory: entry.name, status: attempt(() => read(join(rawDirectory, entry.name), CAPTURE.status)) })) : [];
-  const summary = { rawNative, analysisVersion: ANALYSIS.version, captureContract: manifest.contract, source: manifest.source, product: manifest.product, environment: attempt(() => read(directory, "environment.json")), sessionState: attempt(() => read(directory, CAPTURE.status)), processExit: attempt(() => read(directory, CAPTURE.processExit)), scenarios, acceptance: "unverified; absence of a metric is not zero" };
+  const plan = attempt(() => read(directory, AUTOMATION.plan));
+  const recorded = new Set(scenarios.map((scenario) => scenario.directory));
+  const unexecuted = (plan?.entries ?? []).filter((entry) => !recorded.has(`${entry.index}-${entry.name}`));
+  const summary = { plan, unexecuted, rawNative, analysisVersion: ANALYSIS.version, captureContract: manifest.contract, source: manifest.source, product: manifest.product, environment: attempt(() => read(directory, "environment.json")), sessionState: attempt(() => read(directory, CAPTURE.status)), processExit: attempt(() => read(directory, CAPTURE.processExit)), scenarios, acceptance: "unverified; absence of a metric is not zero" };
   writeJson(directory, CAPTURE.summary, summary);
   return summary;
 }
 
 function condition(snapshot) {
   if (!snapshot?.renderer || !snapshot.window) return null;
-  const { viewport, language, dataset, font, fontFamily, fontSize, themeVariables, fontStatus, backgroundEnabled, backgroundAsset, layers, workspace } = snapshot.renderer;
+  const { viewport, language, dataset, font, fontFamily, fontSize, themeVariables, fontStatus, backgroundEnabled, backgroundAsset, layers, workspace, popupOpen } = snapshot.renderer;
   const { boundsDip, contentBoundsDip, displayScale, zoomFactor, maximized, fullScreen } = snapshot.window;
-  return { viewport, language, dataset, font, fontFamily, fontSize, themeVariables, fontStatus, backgroundEnabled, backgroundAsset, layers, scrollTop: workspace?.scrollTop, boundsDip, contentBoundsDip, displayScale, zoomFactor, maximized, fullScreen };
+  return { viewport, language, dataset, font, fontFamily, fontSize, themeVariables, fontStatus, backgroundEnabled, backgroundAsset, layers, popupOpen, scrollTop: workspace?.scrollTop, boundsDip, contentBoundsDip, displayScale, zoomFactor, maximized, fullScreen };
 }
 
 function hardware(environment) {
@@ -110,7 +121,7 @@ export function compareSessions(baselineDirectory, candidateDirectory) {
   const unused = new Set(baseline.scenarios);
   const comparisons = [];
   for (const current of candidate.scenarios) {
-    const matching = [...unused].find((previous) => previous.status?.name && previous.status.name === current.status?.name && previous.status.mode === current.status.mode && previous.status.condition === current.status.condition);
+    const matching = [...unused].find((previous) => previous.status?.name && previous.status.name === current.status?.name && previous.status.mode === current.status.mode && previous.status.condition === current.status.condition && previous.status.automation?.repetition === current.status.automation?.repetition);
     if (!matching) {
       comparisons.push({ candidate: current.directory, state: "unmatched" });
       continue;
@@ -119,17 +130,18 @@ export function compareSessions(baselineDirectory, candidateDirectory) {
     const before = condition(matching.dimensions?.initial), after = condition(current.dimensions?.initial);
     const settingsMatch = same(before, after) && (!before.backgroundEnabled || Boolean(before.backgroundAsset?.sha256));
     const capturesValid = [matching, current].every((run) => run.status?.state === "captured-unverified" && run.status.coverage?.chromium === "captured-unverified" && run.trace?.clock?.constantOffsetIntersectionUs && run.trace.integrity?.dataLoss !== true && run.trace.integrity?.invalidDurations === 0);
-    const categoriesMatch = same(matching.status?.categories?.included, current.status?.categories?.included);
-    const comparable = hardwareMatches && settingsMatch && capturesValid && categoriesMatch;
+    const categoriesMatch = same(matching.status?.categories?.included, current.status?.categories?.included) && matching.status?.traceBufferKb === current.status?.traceBufferKb;
+    const activityValid = [matching, current].every((run) => ["observed", "not-applicable"].includes(run.activity?.state));
+    const comparable = baseline.captureContract === candidate.captureContract && hardwareMatches && settingsMatch && capturesValid && categoriesMatch && activityValid;
     const metrics = [];
     if (comparable) {
-      const previous = uniqueMetrics(matching.trace);
-      for (const [key, metric] of uniqueMetrics(current.trace)) if (metric && previous.get(key)) metrics.push({ identity: JSON.parse(key), unit: "ms except n", changes: changes(previous.get(key), metric) });
+      const previous = uniqueMetrics(read(join(baselineDirectory, matching.directory), ANALYSIS.traceAnalysis));
+      for (const [key, metric] of uniqueMetrics(read(join(candidateDirectory, current.directory), ANALYSIS.traceAnalysis))) if (metric && previous.get(key)) metrics.push({ identity: JSON.parse(key), unit: "ms except n", changes: changes(previous.get(key), metric) });
     }
-    const pixels = current.status?.name === "pixels" ? attempt(() => comparePixels(join(baselineDirectory, matching.directory), join(candidateDirectory, current.directory))) : null;
-    comparisons.push({ baseline: matching.directory, candidate: current.directory, condition: current.status?.condition, hardwareMatches, settingsMatch, categoriesMatch, capturesValid, state: comparable ? "diagnostic-comparison" : "conditions-or-coverage-unverified", metrics, pixels, acceptance: "unverified" });
+    const pixels = current.status?.name === "pixels" && baseline.captureContract === candidate.captureContract && hardwareMatches && settingsMatch ? attempt(() => comparePixels(join(baselineDirectory, matching.directory), join(candidateDirectory, current.directory))) : null;
+    comparisons.push({ baseline: matching.directory, candidate: current.directory, condition: current.status?.condition, hardwareMatches, settingsMatch, categoriesMatch, capturesValid, activityValid, state: comparable ? "diagnostic-comparison" : "conditions-or-coverage-unverified", metrics, pixels, acceptance: "unverified" });
   }
-  const result = { analysisVersion: ANALYSIS.version, baseline: baseline.source?.sha256, candidate: candidate.source?.sha256, hardwareMatches, unmatchedBaseline: [...unused].map(({ directory }) => directory), comparisons, acceptance: "unverified; no cross-scenario aggregation" };
+  const result = { analysisVersion: ANALYSIS.version, captureContractsMatch: baseline.captureContract === candidate.captureContract, baseline: baseline.source?.sha256, candidate: candidate.source?.sha256, hardwareMatches, unmatchedBaseline: [...unused].map(({ directory }) => directory), comparisons, acceptance: "unverified; no cross-scenario aggregation" };
   writeJson(candidateDirectory, ANALYSIS.comparison, result);
   return result;
 }
