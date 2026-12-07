@@ -176,13 +176,16 @@ export function App() {
     const header = root.querySelector<HTMLElement>(PRESENTATION_PROJECTION.header);
     if (!header) return;
 
-    function measure() {
-      if (header) root.style.setProperty(PRESENTATION_PROJECTION.headerHeight, `${header.getBoundingClientRect().height}px`);
+    function projectHeight(height: number) {
+      const value = `${height}px`;
+      if (root.style.getPropertyValue(PRESENTATION_PROJECTION.headerHeight) !== value) root.style.setProperty(PRESENTATION_PROJECTION.headerHeight, value);
     }
 
-    const observer = new ResizeObserver(measure);
-    observer.observe(header);
-    measure();
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) projectHeight(entry.borderBoxSize[0]?.blockSize ?? entry.target.getBoundingClientRect().height);
+    });
+    observer.observe(header, { box: "border-box" });
+    projectHeight(header.getBoundingClientRect().height);
 
     return () => {
       observer.disconnect();

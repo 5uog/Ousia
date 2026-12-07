@@ -8,7 +8,9 @@ import { sameSidebarItems, visiblePages } from "../../../config/settings/interfa
 import type { SidebarObservation, SidebarValues } from "../../../config/settings/interface/sidebar";
 
 export function projectSidebar(root: HTMLElement, values: SidebarValues): SidebarObservation | null {
-  root.style.setProperty(SIDEBAR_PROJECTION.width, `${values.width}px`);
+  const requestedWidth = `${values.width}px`;
+  if (root.style.getPropertyValue(SIDEBAR_PROJECTION.width) !== requestedWidth) root.style.setProperty(SIDEBAR_PROJECTION.width, requestedWidth);
+
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
   const shell = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.shell);
   if (!sidebar || !shell) return { width: false, placement: false, mode: false, autoCollapse: false, order: false, hidden: false, favorites: false };
@@ -22,18 +24,19 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   if (root.getAnimations().some((animation) => animation instanceof CSSTransition && animation.transitionProperty === SIDEBAR_PROJECTION.effectiveWidth && animation.playState === "running")) return null;
   if (sidebar.getAnimations({ subtree: true }).some((animation) => animation instanceof CSSTransition && ["visibility", "opacity"].includes(animation.transitionProperty) && animation.playState === "running")) return null;
   const columns = getComputedStyle(shell).gridTemplateColumns.split(/\s+/u).map(Number.parseFloat);
-  const requested = Number.parseFloat(getComputedStyle(root).getPropertyValue(SIDEBAR_PROJECTION.width));
+  const shellBounds = shell.getBoundingClientRect();
+  const rootStyle = getComputedStyle(root);
+  const requested = Number.parseFloat(rootStyle.getPropertyValue(SIDEBAR_PROJECTION.width));
   const right = values.placement === "right";
-  const placement = shell.dataset.sidebarPlacement === values.placement && (right ? Math.abs(bounds.right - shell.getBoundingClientRect().right) : Math.abs(bounds.left - shell.getBoundingClientRect().left)) <= SIDEBAR_PROJECTION.tolerance;
+  const placement = shell.dataset.sidebarPlacement === values.placement && (right ? Math.abs(bounds.right - shellBounds.right) : Math.abs(bounds.left - shellBounds.left)) <= SIDEBAR_PROJECTION.tolerance;
   const column = columns[right ? columns.length - 1 : 0];
-  const widthMatches = column !== undefined && requested === values.width && bounds.width > 0 && Math.abs(bounds.width - column) <= SIDEBAR_PROJECTION.tolerance && bounds.width < shell.getBoundingClientRect().width;
+  const widthMatches = column !== undefined && requested === values.width && bounds.width > 0 && Math.abs(bounds.width - column) <= SIDEBAR_PROJECTION.tolerance && bounds.width < shellBounds.width;
   const width = !widthMatches ? false : effective === "icons" ? null : Math.round(bounds.width);
 
   const search = sidebar.querySelector(SIDEBAR_PROJECTION.search);
   if (Boolean(search) !== (effective === "labels")) return null;
 
   const labels = Array.from(sidebar.querySelectorAll<HTMLElement>(".nav-name"));
-  const rootStyle = getComputedStyle(root);
   const rendered = rootStyle.getPropertyValue(SIDEBAR_PROJECTION.effectiveMode).trim() === effective && labels.length > 0 && labels.every((label) => (getComputedStyle(label).visibility === "hidden") === (effective === "icons"));
   const mode = shell.dataset.sidebarMode !== values.mode || !rendered ? false : effective !== values.mode ? null : true;
   const autoCollapse = shell.dataset.sidebarAuto === String(values.autoCollapse) && rendered;

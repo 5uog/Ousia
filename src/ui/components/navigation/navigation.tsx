@@ -107,9 +107,11 @@ export function Sidebar({ product, preferences, logo, animation, page, category,
       }
 
       const bounds = selected.getBoundingClientRect();
-      section.style.setProperty(NAVIGATION_SELECTION.offset, `${bounds.top - section.getBoundingClientRect().top}px`);
-      section.style.setProperty(NAVIGATION_SELECTION.height, `${bounds.height}px`);
-      section.setAttribute(NAVIGATION_SELECTION.attribute, "");
+      const offset = `${bounds.top - section.getBoundingClientRect().top}px`;
+      const height = `${bounds.height}px`;
+      if (section.style.getPropertyValue(NAVIGATION_SELECTION.offset) !== offset) section.style.setProperty(NAVIGATION_SELECTION.offset, offset);
+      if (section.style.getPropertyValue(NAVIGATION_SELECTION.height) !== height) section.style.setProperty(NAVIGATION_SELECTION.height, height);
+      if (!section.hasAttribute(NAVIGATION_SELECTION.attribute)) section.setAttribute(NAVIGATION_SELECTION.attribute, "");
     }
 
     const observer = new ResizeObserver(update);
