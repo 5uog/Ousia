@@ -69,11 +69,12 @@
   --sidebar-icon-width: calc(2 * var(--sidebar-inline-padding) + var(--sidebar-icon-rail) + 2 * var(--nav-link-border-width) + var(--chrome-divider-width));
   --sidebar-icon-rail: max(var(--nav-logo-size), var(--nav-link-icon-column), var(--control-height));
   --sidebar-content-width: calc(var(--sidebar-expanded-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
-  --sidebar-label-width: max(0px, calc(var(--sidebar-content-width) - var(--sidebar-icon-rail) - var(--nav-link-gap) - 2 * var(--nav-link-border-width) - var(--scrollbar-size)));
+  --sidebar-label-width: max(0px, calc(var(--sidebar-content-width) - var(--sidebar-icon-rail) - var(--nav-link-gap) - 2 * var(--nav-link-border-width)));
   --sidebar-transition: var(--nav-selection-duration);
   --sidebar-fade: calc(var(--sidebar-transition) / 2);
   --nav-dot-size: calc(var(--nav-badge-size) / 3);
   --sidebar-effective-width: var(--sidebar-expanded-width);
+  --sidebar-effective-content-width: calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
   --sidebar-effective-mode: labels;
   --sidebar-nav-columns: var(--sidebar-icon-rail) minmax(0, 1fr);
   --sidebar-logo-rail: calc(var(--sidebar-icon-rail) + 2 * var(--nav-link-border-width));
@@ -549,11 +550,13 @@ body::before {
 }
 
 .nav-list {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--sidebar-effective-content-width));
   min-width: 0;
   align-content: start;
   min-height: 0;
   overflow: hidden auto;
+  scrollbar-gutter: stable;
+  margin-inline-end: calc(-1 * var(--sidebar-inline-padding));
   overscroll-behavior: contain;
   gap: var(--nav-section-gap);
 }
@@ -1102,16 +1105,6 @@ body:has(.app-shell[data-sidebar-placement="right"])::before {
   grid-column: 1;
   margin-inline-start: 0;
   margin-inline-end: var(--nav-link-gap);
-}
-
-:root[data-sidebar-collapsed="true"] .sidebar .nav-list {
-  margin-inline: calc(-1 * var(--sidebar-inline-padding));
-  scrollbar-gutter: stable both-edges;
-}
-
-:root[data-sidebar-collapsed="true"] .sidebar .nav-items {
-  width: min(100%, calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width)));
-  justify-self: center;
 }
 
 :root[data-sidebar-collapsed="true"] .sidebar .nav-link {
