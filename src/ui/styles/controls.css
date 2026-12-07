@@ -404,8 +404,9 @@ select:disabled {
 
 .setting-switch-track::before {
   position: absolute;
-  inset-block-start: var(--switch-thumb-inset);
+  inset-block: 0;
   inset-inline-start: var(--switch-thumb-inset);
+  margin-block: auto;
   width: var(--switch-thumb-size);
   height: var(--switch-thumb-size);
   border-radius: 50%;
