@@ -307,9 +307,9 @@ test(messages.logText("test.settings.appearance-projection"), () => {
   const changedDownload = {
     ...shared,
     updates: {
-    ...shared.updates,
-    download: { ...shared.updates.download, received: 1 }
-  }
+      ...shared.updates,
+      download: { ...shared.updates.download, received: 1 }
+    }
   };
   assert.notEqual(shareSnapshot(shared, changedDownload).updates, shared.updates);
   assert.equal(shareSnapshot(shared, changedDownload).updates.preferences, shared.updates.preferences);
@@ -2862,13 +2862,13 @@ test(messages.logText("test.settings.theme-background-gif"), async () => {
       return {
         complete: true,
         image: {
-        displayWidth: 32,
-        displayHeight: 24,
-        duration: 100000,
-        close: () => {
-        imageClosed += 1;
-      }
-      }
+          displayWidth: 32,
+          displayHeight: 24,
+          duration: 100000,
+          close: () => {
+            imageClosed += 1;
+          }
+        }
       };
     }
     close() {
@@ -3630,11 +3630,11 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   assert.equal(notifications.length, 1);
   notifications[0]([
     {
-    target: element,
-    borderBoxSize: [
-    { inlineSize: 100, blockSize: 40 }
-  ]
-  }
+      target: element,
+      borderBoxSize: [
+        { inlineSize: 100, blockSize: 40 }
+      ]
+    }
   ]);
   assert.deepEqual(events, []);
   border.disconnect();
