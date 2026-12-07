@@ -388,10 +388,6 @@ select:disabled {
   cursor: pointer;
 }
 
-.setting-switch:hover:not(:disabled) {
-  background: var(--field-hover);
-}
-
 .setting-switch:disabled {
   opacity: var(--disabled-action-opacity);
   cursor: default;
@@ -1187,8 +1183,4 @@ select:disabled {
   border: 0;
   background: transparent;
   box-shadow: none;
-}
-
-.sidebar-row-switch:hover:not(:disabled) {
-  background: transparent;
 }
