@@ -45,6 +45,8 @@
   --search-result-radius: calc(6px * var(--corner-ratio));
   --search-result-path-size: 0.625rem;
 
+  --settings-menu-scrollbar-width: round(down, var(--settings-menu-padding), 1px);
+
   --sidebar-block-padding: calc(14px * var(--ui-density-ratio));
   --sidebar-inline-padding: calc(12px * var(--ui-density-ratio));
   --chrome-divider-width: 1px;
@@ -828,14 +830,24 @@ h3 {
   width: max-content;
   box-sizing: border-box;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   padding: var(--settings-menu-padding);
+  padding-inline-end: calc(var(--settings-menu-padding) - var(--settings-menu-scrollbar-width));
 
   border: var(--settings-group-border-width) solid var(--custom-border, var(--popup-edge));
   border-radius: var(--control-radius);
   background: var(--mono-popup-glass);
   box-shadow: var(--popup-shadow);
   backdrop-filter: var(--popup-blur);
+}
+
+.settings-overflow-menu::-webkit-scrollbar {
+  width: var(--settings-menu-scrollbar-width);
+}
+
+.settings-overflow-menu::-webkit-scrollbar-thumb {
+  border-width: 0;
 }
 
 .settings-overflow-item {

@@ -5,6 +5,9 @@
 
 import { POPUP_LAYOUT } from "../presentation/popup";
 
+// Chromium layout units resolve to sixty-fourths of a CSS pixel.
+export const SETTINGS_MENU_EDGE_TOLERANCE = 1 / 64;
+
 type MenuAnchor = Readonly<{
   left: number;
   right: number;

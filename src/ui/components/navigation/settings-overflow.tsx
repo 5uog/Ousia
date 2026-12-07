@@ -10,7 +10,7 @@ import type { KeyboardEvent } from "react";
 import { iconUrl } from "../../../config/ui/assets";
 import { SETTINGS_CATEGORIES } from "../../../config/ui/navigation/settings-categories";
 import type { SettingsCategory } from "../../../config/ui/navigation/settings-categories";
-import { settingsMenuPlacement } from "../../../config/ui/navigation/settings-menu";
+import { SETTINGS_MENU_EDGE_TOLERANCE, settingsMenuPlacement } from "../../../config/ui/navigation/settings-menu";
 import { POPUP_LAYOUT } from "../../../config/ui/presentation/popup";
 import type { Message } from "../../../config/shared/messages/types";
 
@@ -57,6 +57,19 @@ export function SettingsOverflow({ category, compact, label: pageLabel, selected
 
       const viewport = { width: window.innerWidth, height: window.innerHeight };
       element.style.maxWidth = `${Math.max(0, viewport.width - POPUP_LAYOUT.margin * 2)}px`;
+      const item = element.firstElementChild;
+      if (item) {
+        const bounds = element.getBoundingClientRect();
+        const row = item.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        const scale = bounds.width / Number.parseFloat(style.width);
+        const difference = (row.left - bounds.left) - (bounds.right - row.right);
+        if (Number.isFinite(scale) && scale > 0 && Math.abs(difference / scale) > SETTINGS_MENU_EDGE_TOLERANCE) {
+          const padding = Number.parseFloat(style.paddingInlineEnd);
+          element.style.paddingInlineEnd = `${Math.max(0, padding + difference / scale)}px`;
+        }
+      }
+
       const bounds = element.getBoundingClientRect();
       const placement = settingsMenuPlacement(anchor.getBoundingClientRect(), viewport, { width: bounds.width, height: element.scrollHeight + element.offsetHeight - element.clientHeight });
 
