@@ -19,7 +19,8 @@ type GeometryWrite = () => GeometryRead | void;
 type GeometryOptions = Readonly<{
   resize?: boolean;
   scroll?: boolean;
-  frame?: boolean
+  frame?: boolean;
+  invalidate?: () => void
 }>;
 
 type Registration = {
@@ -142,14 +143,22 @@ class GeometryCoordinator {
   }
 
   private notify(event: "resize" | "scroll") {
-    for (const owner of this.registrations) if (owner.options[event]) this.enqueue(owner);
+    for (const owner of this.registrations) {
+      if (!owner.options[event]) continue;
+
+      owner.options.invalidate?.();
+      this.enqueue(owner);
+    }
     this.flush();
   }
 
   private onObserved(box: ResizeObserverBoxOptions, entries: ResizeObserverEntry[]) {
     const targets = this.targets.get(box);
     for (const entry of entries) {
-      for (const owner of targets?.get(entry.target) ?? []) this.enqueue(owner);
+      for (const owner of targets?.get(entry.target) ?? []) {
+        owner.options.invalidate?.();
+        this.enqueue(owner);
+      }
     }
     this.flush(entries);
   }

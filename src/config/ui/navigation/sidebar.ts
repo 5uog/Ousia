@@ -24,6 +24,7 @@ export const SIDEBAR_PROJECTION = Object.freeze({
   width: "--sidebar-width",
   effectiveWidth: "--sidebar-effective-width",
   effectiveMode: "--sidebar-effective-mode",
+  visibilityTargets: ".nav-name, .nav-subtitle, .settings-overflow, .nav-log-badge, .nav-log-dot, .global-search, .global-search-results",
   visibilityTransitions: ["visibility", "opacity"] as readonly string[],
   tolerance: 1
 });

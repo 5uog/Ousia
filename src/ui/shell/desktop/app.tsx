@@ -22,8 +22,9 @@ import { observeBackground, projectBackground, sendThemeBackground, useThemeBack
 import { useLocalFonts } from "../../client/presentation/local-fonts";
 import type { InterfaceObservation } from "../../../config/settings/interface/interface";
 import { DEFAULT_FONT, numericFontFamily, sameInterfaceObservation } from "../../../config/settings/interface/interface";
-import type { SidebarStructure } from "../../client/presentation/sidebar";
-import { observeSidebar, observeSidebarProjection, projectSidebar } from "../../client/presentation/sidebar";
+import type { SidebarObservation } from "../../../config/settings/interface/sidebar";
+import type { GeometryMeasurements } from "../../client/presentation/geometry";
+import { observeSidebar } from "../../client/presentation/sidebar";
 import { observeHeader } from "../../client/presentation/header";
 import { observeFieldFocus } from "../../client/presentation/focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
@@ -153,10 +154,9 @@ export function App() {
     projectBackground(root, background, appearance.backgroundMode);
     let appearanceObserved = false;
 
-    function observe(structure?: SidebarStructure) {
+    function observe(sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements) {
       try {
-        const effective = structure ? projectSidebar(root, appearance.sidebar, structure) : null;
-        const style = getComputedStyle(root);
+        const style = measurements?.style(root) ?? getComputedStyle(root);
         if (!appearanceObserved && projectionRevision !== undefined && !activeThemePreview && (backgroundId === null || background !== null)) {
           const observation = observeTheme(style);
           const visuals = observeThemeVisuals(style);
@@ -169,9 +169,7 @@ export function App() {
           }
         }
 
-        if (appearanceRevision === undefined || projectedTypography === null || !structure || (customFonts && localFonts.families === null)) return;
-        const sidebar = observeSidebarProjection(root, appearance.sidebar, structure, effective, style);
-        if (!sidebar) return;
+        if (appearanceRevision === undefined || projectedTypography === null || !sidebar || (customFonts && localFonts.families === null)) return;
 
         const report = { revision: appearanceRevision, values: observeInterface(style, projectedTypography), sidebar, presentation: observePresentation(root, appearance.presentation, active, reducedMotion, style) };
         if (lastInterfaceReport.current && sameInterfaceObservation(lastInterfaceReport.current, report)) return;
@@ -192,7 +190,8 @@ export function App() {
       observe();
       return;
     }
-    return observeSidebar(root, observe);
+    const observation = observeSidebar(root, appearance.sidebar, observe);
+    return observation.disconnect;
   }, [appearanceRevision, projectionRevision, appearance, resolvedTheme, activeThemePreview, backgroundId, background, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, active, reducedMotion, page]);
 
   useLayoutEffect(() => {
