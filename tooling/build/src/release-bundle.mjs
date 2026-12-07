@@ -6,10 +6,9 @@
 import { createPublicKey, verify } from "node:crypto";
 import { copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
-import { BUILD_PATHS } from "../config/paths.mjs";
-import { DISTRIBUTION_PLATFORMS } from "../config/packaging.mjs";
+import { BUILD_PATHS, RELEASE_WORKFLOW } from "../config/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
-import { distribution } from "./distribution.mjs";
+import { distribution, releaseTargets } from "./distribution.mjs";
 import { signArtifacts } from "./update-signature.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
@@ -19,10 +18,6 @@ import messages from "../../messages/src/catalog.cjs";
 
 const reportName = basename(BUILD_PATHS.distributionReport);
 const { version } = readJson(MANIFEST_PATH);
-
-export function releaseTargets() {
-  return Object.entries(DISTRIBUTION_PLATFORMS).flatMap(([platform, spec]) => Object.keys(spec.rustTargets).map((arch) => distribution(/** @type {NodeJS.Platform} */ (platform), /** @type {NodeJS.Architecture} */ (arch))));
-}
 
 function invalidReport() {
   throw new Error(messages.errorText("tooling.build.update_signing_report"));
@@ -63,13 +58,13 @@ export async function collectReleaseTarget(output, target = distribution(), repo
 export async function signReleaseBundle(input, output, signer) {
   const root = absolute(input);
   const targets = releaseTargets();
-  const expected = targets.map(({ platform, arch }) => `release-input-${platform}-${arch}`);
+  const expected = targets.map(({ platform, arch }) => `${RELEASE_WORKFLOW.inputPrefix}${platform}-${arch}`);
   const folders = readdirSync(root, { withFileTypes: true });
   if (folders.length !== expected.length || folders.some((folder) => !folder.isDirectory() || !expected.includes(folder.name))) invalidReport();
 
   const verified = [];
   for (const target of targets) {
-    const directory = join(root, `release-input-${target.platform}-${target.arch}`);
+    const directory = join(root, `${RELEASE_WORKFLOW.inputPrefix}${target.platform}-${target.arch}`);
     const names = [reportName, ...target.installers.map((file) => basename(file))];
     const entries = readdirSync(directory, { withFileTypes: true });
     if (entries.length !== names.length || entries.some((entry) => !entry.isFile() || !names.includes(entry.name))) invalidReport();
@@ -111,4 +106,5 @@ export async function verifyReleaseBundle(input, publicKey = RELEASE_SOURCE.sign
     const { payload, signature } = readJson(path);
     if (payload !== JSON.stringify({ version, name, size, sha256 }) || typeof signature !== "string" || !verify(null, Buffer.from(payload), key, Buffer.from(signature, "base64"))) invalidReport();
   }
+  return expected.map((name) => join(root, name));
 }

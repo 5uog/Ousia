@@ -129,5 +129,10 @@
   "tooling.build.update_signing_required": ["署名鍵ファイルのパスを環境変数", "に設定してください。"],
   "tooling.build.update_signing_report": ["配布成果物の記録が現在のビルドと一致しません。"],
   "tooling.build.update_artifact": ["配布成果物が無効であるか、記録されたハッシュと一致しません。", ""],
-  "tooling.build.update_signature_exists": ["更新署名ファイルが既に存在します。", ""]
+  "tooling.build.update_signature_exists": ["更新署名ファイルが既に存在します。", ""],
+  "tooling.build.update_signing_secret": ["公式配布用の署名シークレット ", " を設定してください。"],
+  "tooling.build.release_context": ["リリースの公開コンテキストが不正です。"],
+  "tooling.build.release_heading": ["リリース文書の表題が ", " と一致しません。"],
+  "tooling.build.release_exists": ["リリース ", " は既に存在します。既存の配布物は上書きしません。"],
+  "tooling.build.release_tag": ["タグ ", " は異なるコミットを参照しています。"]
 }

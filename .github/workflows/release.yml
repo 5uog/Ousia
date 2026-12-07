@@ -43,22 +43,9 @@ jobs:
           digest-mismatch: error
 
       - name: Authenticate the complete release bundle
-        shell: bash
         env:
           OUSIA_UPDATE_SIGNING_KEY: ${{ secrets.OUSIA_UPDATE_SIGNING_KEY }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$OUSIA_UPDATE_SIGNING_KEY" ]]; then
-            echo "::error::The release-signing environment requires OUSIA_UPDATE_SIGNING_KEY."
-            exit 1
-          fi
-          umask 077
-          key=$(mktemp "$RUNNER_TEMP/ousia-signing.XXXXXXXX")
-          trap 'rm -f -- "$key"' EXIT
-          printf '%s\n' "$OUSIA_UPDATE_SIGNING_KEY" > "$key"
-          unset OUSIA_UPDATE_SIGNING_KEY
-          export OUSIA_UPDATE_SIGNING_KEY_FILE="$key"
-          node tooling/build/scripts/release-bundle.mjs sign build-artifacts/release-input build-artifacts/release-signed
+        run: node tooling/build/scripts/release-bundle.mjs workflow-sign
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -89,52 +76,8 @@ jobs:
           path: build-artifacts/release-signed
           digest-mismatch: error
 
-      - name: Verify signed assets
-        run: node tooling/build/scripts/release-bundle.mjs verify build-artifacts/release-signed
-
       - name: Publish the signed release and its notes
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH_RELEASE: ${{ inputs.publish }}
-        run: |
-          set -euo pipefail
-          version=$(node -p 'require("./package.json").version')
-          tag="v$version"
-          notes="docs/releases/$tag.md"
-          IFS= read -r heading < "$notes"
-          if [[ "$heading" != "# [$tag] "* ]]; then
-            echo "::error::The release document heading does not match $tag."
-            exit 1
-          fi
-          title=${heading#\# }
-          body=$(mktemp "$RUNNER_TEMP/ousia-release-notes.XXXXXXXX")
-          trap 'rm -f -- "$body"' EXIT
-          tail -n +2 "$notes" > "$body"
-
-          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
-          if grep -Fxq -- "$tag" <<< "$releases"; then
-            echo "::error::Release $tag already exists. Existing release assets will not be overwritten."
-            exit 1
-          fi
-          refs=$(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")
-          args=(--target "$GITHUB_SHA")
-          if [[ -n "$refs" ]]; then
-            target=$(awk -v ref="refs/tags/$tag^{}" '$2 == ref {print $1}' <<< "$refs")
-            if [[ -z "$target" ]]; then
-              target=$(awk -v ref="refs/tags/$tag" '$2 == ref {print $1}' <<< "$refs")
-            fi
-            if [[ "$target" != "$GITHUB_SHA" ]]; then
-              echo "::error::Tag $tag refers to a different commit."
-              exit 1
-            fi
-            args+=(--verify-tag)
-          fi
-          if [[ "$version" == *-rc.* ]]; then
-            args+=(--prerelease --latest=false)
-          fi
-          if [[ "$PUBLISH_RELEASE" != true ]]; then
-            args+=(--draft)
-          fi
-          gh release create "$tag" build-artifacts/release-signed/* \
-            --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file "$body" "${args[@]}"
+        run: node tooling/build/scripts/release-bundle.mjs workflow-publish

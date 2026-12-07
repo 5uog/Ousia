@@ -47,3 +47,7 @@ export function distribution(platform = process.platform, arch = process.arch) {
     args: [`--${spec.key}`, `--${arch}`, "--publish", "never"]
   };
 }
+
+export function releaseTargets() {
+  return Object.entries(DISTRIBUTION_PLATFORMS).flatMap(([platform, spec]) => Object.keys(spec.rustTargets).map((arch) => distribution(/** @type {NodeJS.Platform} */ (platform), /** @type {NodeJS.Architecture} */ (arch))));
+}

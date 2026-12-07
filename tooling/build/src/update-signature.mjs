@@ -7,6 +7,7 @@ import { createPrivateKey, createPublicKey, sign } from "node:crypto";
 import { readFileSync, writeFileSync, rmSync, existsSync, openSync, closeSync } from "node:fs";
 import { basename, join } from "node:path";
 import { homedir } from "node:os";
+import { RELEASE_WORKFLOW } from "../config/paths.mjs";
 import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
@@ -23,7 +24,20 @@ export function signingKeyPath(environment = process.env, home = homedir()) {
 export function updateSigner(path = signingKeyPath(), publicKey = RELEASE_SOURCE.signaturePublicKey) {
   if (!path) throw new Error(messages.errorText("tooling.build.update_signing_required", RELEASE_SOURCE.signingKeyEnvironment));
 
-  const key = createPrivateKey(readFileSync(path));
+  return signerFromKey(readFileSync(path), publicKey);
+}
+
+export function workflowUpdateSigner(environment = process.env, publicKey = RELEASE_SOURCE.signaturePublicKey) {
+  const pem = environment[RELEASE_WORKFLOW.signingKeyVariable];
+  if (!pem) throw new Error(messages.errorText("tooling.build.update_signing_secret", RELEASE_WORKFLOW.signingKeyVariable));
+
+  delete environment[RELEASE_WORKFLOW.signingKeyVariable];
+  return signerFromKey(pem, publicKey);
+}
+
+/** @param {string | Buffer} pem @param {string} publicKey */
+function signerFromKey(pem, publicKey) {
+  const key = createPrivateKey(pem);
   const expected = createPublicKey(publicKey);
   if (key.asymmetricKeyType !== "ed25519" || !createPublicKey(key).equals(expected)) throw new Error(messages.errorText("tooling.build.update_signing_key"));
 

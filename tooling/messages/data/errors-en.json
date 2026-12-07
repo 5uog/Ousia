@@ -129,5 +129,10 @@
   "tooling.build.update_signing_required": ["Set the signing key file path in ", "."],
   "tooling.build.update_signing_report": ["The distribution report does not match the current build."],
   "tooling.build.update_artifact": ["The distribution artifact is invalid or differs from its recorded fingerprint: ", "."],
-  "tooling.build.update_signature_exists": ["The release signature already exists: ", "."]
+  "tooling.build.update_signature_exists": ["The release signature already exists: ", "."],
+  "tooling.build.update_signing_secret": ["Set the release signing secret ", "."],
+  "tooling.build.release_context": ["The release publication context is invalid."],
+  "tooling.build.release_heading": ["The release document heading does not match ", "."],
+  "tooling.build.release_exists": ["Release ", " already exists. Its assets will not be overwritten."],
+  "tooling.build.release_tag": ["Tag ", " refers to a different commit."]
 }
