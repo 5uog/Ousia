@@ -15,6 +15,30 @@
   initial-value: 0;
 }
 
+@property --topbar-rendered-height {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --titlebar-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sidebar-header-inset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sidebar-effective-content-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 :root {
   --ui-motion-scale: 1;
   --page-transition-distance: 8px;
@@ -27,7 +51,6 @@
   --topbar-gap: 1.75rem;
   --titlebar-inset: env(titlebar-area-height, 0px);
   --topbar-rendered-height: var(--topbar-height);
-  --titlebar-bottom: calc(var(--topbar-rendered-height) + var(--titlebar-inset));
   --workspace-inline-padding: clamp(24px, 3vw, 48px);
   --topbar-heading-size: clamp(1.4375rem, 2.3vw, 1.9375rem);
 
@@ -57,7 +80,6 @@
 
   --sidebar-block-padding: calc(14px * var(--ui-density-ratio));
   --sidebar-header-row-height: max(var(--nav-logo-size), var(--control-height));
-  --sidebar-header-inset: max(0px, calc((var(--topbar-rendered-height) - var(--chrome-divider-width) - var(--sidebar-header-row-height)) / 2));
   --sidebar-inline-padding: calc(12px * var(--ui-density-ratio));
   --chrome-divider-width: 1px;
   --chrome-glass-layer: 79;
@@ -124,11 +146,25 @@ body,
 body::before,
 #root,
 .app-shell,
+.sidebar {
+  --sidebar-effective-width: inherit;
+}
+
+body,
+body::before,
+#root,
+.app-shell,
 .sidebar,
+.sidebar::after,
+.workspace,
+.workspace > .log-view {
+  --topbar-rendered-height: inherit;
+}
+
 .sidebar-container,
 .sidebar-main,
 .nav-list {
-  --sidebar-effective-width: inherit;
+  --sidebar-effective-content-width: inherit;
 }
 
 * {
@@ -473,6 +509,9 @@ h3 {
 }
 
 .sidebar {
+  --sidebar-header-inset: max(0px, calc((var(--topbar-rendered-height) - var(--chrome-divider-width) - var(--sidebar-header-row-height)) / 2));
+  --sidebar-effective-content-width: calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
+
   position: relative;
   grid-column: 1;
   grid-row: 1 / -1;
@@ -488,6 +527,8 @@ h3 {
 }
 
 body::before {
+  --titlebar-bottom: calc(var(--topbar-rendered-height) + var(--titlebar-inset));
+
   position: fixed;
   inset: 0;
   z-index: var(--chrome-glass-layer);
@@ -569,8 +610,6 @@ body::before {
 }
 
 .nav-list {
-  --sidebar-effective-content-width: calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
-
   grid-template-columns: minmax(0, var(--sidebar-effective-content-width));
   min-width: 0;
   align-content: start;
