@@ -6,7 +6,7 @@
 import { SIDEBAR_PROJECTION } from "../../../config/ui/navigation/sidebar";
 import { sameSidebarItems, visiblePages } from "../../../config/settings/interface/sidebar";
 import type { SidebarObservation, SidebarValues } from "../../../config/settings/interface/sidebar";
-import { projectPixelLength } from "./style-projection";
+import { projectPixelLength, projectAttribute } from "./style-projection";
 
 export function projectSidebar(root: HTMLElement, values: SidebarValues): SidebarObservation | null {
   projectPixelLength(root.style, SIDEBAR_PROJECTION.width, values.width);
@@ -18,7 +18,7 @@ export function projectSidebar(root: HTMLElement, values: SidebarValues): Sideba
   const engaged = sidebar.dataset.sidebarPointer === "true" || sidebar.matches(SIDEBAR_PROJECTION.engaged);
   const effective = values.mode === "icons" || (values.autoCollapse && !engaged) ? "icons" : "labels";
   const collapsed = String(effective === "icons");
-  if (root.dataset.sidebarCollapsed !== collapsed) root.dataset.sidebarCollapsed = collapsed;
+  projectAttribute(root, "data-sidebar-collapsed", collapsed);
 
   const bounds = sidebar.getBoundingClientRect();
   if (root.getAnimations().some((animation) => animation instanceof CSSTransition && animation.transitionProperty === SIDEBAR_PROJECTION.effectiveWidth && animation.playState === "running")) return null;
@@ -79,12 +79,12 @@ export function observeSidebar(root: HTMLElement, observe: () => void): () => vo
   if (logo) attributes.observe(logo, { childList: true });
 
   function enter() {
-    if (sidebar) sidebar.dataset.sidebarPointer = "true";
+    if (sidebar) projectAttribute(sidebar, "data-sidebar-pointer", "true");
     schedule();
   }
 
   function leave() {
-    if (sidebar) sidebar.dataset.sidebarPointer = "false";
+    if (sidebar) projectAttribute(sidebar, "data-sidebar-pointer", "false");
     schedule();
   }
 

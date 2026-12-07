@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { projectAttribute } from "./style-projection";
 import { FIELD_FOCUS } from "../../../config/ui/presentation/focus";
 
 export function observeFieldFocus(root: HTMLElement): () => void {
   function setMode(mode: typeof FIELD_FOCUS.keyboard | typeof FIELD_FOCUS.pointer) {
-    if (root.getAttribute(FIELD_FOCUS.attribute) !== mode) root.setAttribute(FIELD_FOCUS.attribute, mode);
+    projectAttribute(root, FIELD_FOCUS.attribute, mode);
   }
 
   function pointer() {
@@ -25,6 +26,6 @@ export function observeFieldFocus(root: HTMLElement): () => void {
   return () => {
     window.removeEventListener("pointerdown", pointer, true);
     window.removeEventListener("keydown", keyboard, true);
-    root.removeAttribute(FIELD_FOCUS.attribute);
+    projectAttribute(root, FIELD_FOCUS.attribute, null);
   };
 }

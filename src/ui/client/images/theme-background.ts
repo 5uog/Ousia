@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { projectStyleProperty } from "../presentation/style-projection";
 import { decodeSplashImage } from "../../../config/settings/splash/splash-image";
 import { drawIconCrop } from "../icons/crop";
 import type { ImageDimensions } from "../../../config/settings/image/icon-crop";
@@ -186,13 +187,15 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
 }
 
 export function projectBackground(root: HTMLElement, asset: BackgroundProjection | null, mode: BackgroundMode) {
-  if (asset === null) root.style.removeProperty(THEME_BACKGROUND_PROPERTY);
-  else root.style.setProperty(THEME_BACKGROUND_PROPERTY, `url("${asset.url}")`);
+  if (asset === null) projectStyleProperty(root.style, THEME_BACKGROUND_PROPERTY, null);
+  else projectStyleProperty(root.style, THEME_BACKGROUND_PROPERTY, `url("${asset.url}")`);
 
   const layout = BACKGROUND_MODE_LAYOUTS[mode];
-  root.style.setProperty(BACKGROUND_MODE_PROPERTIES.size, layout.size);
-  root.style.setProperty(BACKGROUND_MODE_PROPERTIES.repeat, layout.repeat);
+  projectStyleProperty(root.style, BACKGROUND_MODE_PROPERTIES.size, layout.size);
+  projectStyleProperty(root.style, BACKGROUND_MODE_PROPERTIES.repeat, layout.repeat);
+}
 
+export function observeBackground(root: HTMLElement, asset: BackgroundProjection | null) {
   const projected = getComputedStyle(root.ownerDocument.body, BACKGROUND_PSEUDO_ELEMENT);
   const backgroundMode = BACKGROUND_MODES.find((candidate) => {
     const { size, repeat } = BACKGROUND_MODE_LAYOUTS[candidate];

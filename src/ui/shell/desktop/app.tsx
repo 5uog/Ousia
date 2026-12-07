@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { projectAttribute } from "../../client/presentation/style-projection";
 import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEFAULT_ICON } from "../../../config/settings/image/application-icon";
@@ -17,7 +18,7 @@ import type { ThemeColors } from "../../../config/settings/theme/theme-colors";
 import type { ThemeBackgroundEdit } from "../../../config/settings/theme/theme-background";
 import type { SplashImageField } from "../../../config/settings/splash/splash";
 import { sendBinary } from "../../client/images/binary-transfer";
-import { projectBackground, sendThemeBackground, useThemeBackground } from "../../client/images/theme-background";
+import { observeBackground, projectBackground, sendThemeBackground, useThemeBackground } from "../../client/images/theme-background";
 import { useLocalFonts } from "../../client/presentation/local-fonts";
 import type { InterfaceObservation } from "../../../config/settings/interface/interface";
 import { DEFAULT_FONT, numericFontFamily, sameInterfaceObservation } from "../../../config/settings/interface/interface";
@@ -32,7 +33,7 @@ import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/present
 import { projectPresentation, observePresentation } from "../../client/presentation/presentation";
 import { StatusBar } from "../../components/navigation/status-bar";
 import { projectInterface } from "../../client/presentation/interface";
-import { projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../../client/presentation/theme";
+import { observeTheme, observeThemeVisuals, projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../../client/presentation/theme";
 import type { CustomTheme } from "../../../config/settings/theme/custom-theme";
 import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme, sameAppearanceProjection } from "../../../config/settings/theme/theme";
 import type { AppearanceProjection } from "../../../config/settings/theme/theme";
@@ -122,15 +123,19 @@ export function App() {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    root.lang = appearance.language;
-    root.dataset.highContrast = String(appearance.highContrast);
-    const observation = projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance, resolvedTheme));
+    projectAttribute(root, "lang", appearance.language);
+    projectAttribute(root, "data-high-contrast", String(appearance.highContrast));
+    projectTheme(root, activeThemePreview?.base ?? resolvedTheme, activeThemePreview?.colors ?? activeThemeColors(appearance, resolvedTheme));
 
-    const visuals = projectThemeVisuals(root, effectiveThemeVisuals(appearance));
-    const backgroundProjection = projectBackground(root, background, appearance.backgroundMode);
+    projectThemeVisuals(root, effectiveThemeVisuals(appearance));
+    projectBackground(root, background, appearance.backgroundMode);
 
     if (projectionRevision !== undefined && !activeThemePreview && (backgroundId === null || background !== null)) {
-      const projected: AppearanceProjection = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: readHighContrast(root), ...backgroundProjection };
+      const style = getComputedStyle(root);
+      const observation = observeTheme(style);
+      const visuals = observeThemeVisuals(style);
+      const backgroundProjection = observeBackground(root, background);
+      const projected: AppearanceProjection = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: readHighContrast(style), ...backgroundProjection };
       if (lastAppearanceReport.current && sameAppearanceProjection(lastAppearanceReport.current, projected)) return;
 
       lastAppearanceReport.current = projected;
@@ -182,7 +187,7 @@ export function App() {
   }, [ready]);
 
   useLayoutEffect(() => {
-    document.body.dataset.activeTab = page;
+    projectAttribute(document.body, "data-active-tab", page);
   }, [page]);
 
   useLayoutEffect(() => {

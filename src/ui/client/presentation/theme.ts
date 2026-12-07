@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { projectStyleProperty, projectAttribute } from "./style-projection";
 import { HIGH_CONTRAST_PROJECTION, THEME_VISUAL_KEYS, THEME_VISUALS } from "../../../config/settings/theme/theme-visuals";
 import type { ThemeVisuals } from "../../../config/settings/theme/theme-visuals";
 import { EMPTY_THEME_COLORS, isThemeColor, RGB_FORMAT, THEME_COLOR_ROLES, themeColorProperty } from "../../../config/settings/theme/theme-colors";
@@ -27,7 +28,7 @@ export function readThemeDefaults(root: HTMLElement): Readonly<Record<Theme, The
 
   try {
     function read(base: Theme): ThemeColors {
-      sample.dataset.theme = base;
+      projectAttribute(sample, "data-theme", base);
       const style = getComputedStyle(sample);
       const defaults: Partial<Record<ThemeColorRole, string>> = {};
       for (const role of THEME_COLOR_ROLES) {
@@ -44,15 +45,16 @@ export function readThemeDefaults(root: HTMLElement): Readonly<Record<Theme, The
 }
 
 export function projectTheme(root: HTMLElement, base: Theme, colors: ThemeColors = EMPTY_THEME_COLORS) {
-  root.dataset.theme = base;
+  projectAttribute(root, "data-theme", base);
   for (const role of THEME_COLOR_ROLES) {
     const property = themeColorProperty(role, "custom");
     const color = colors[role];
-    if (isThemeColor(color)) root.style.setProperty(property, color);
-    else root.style.removeProperty(property);
+    if (isThemeColor(color)) projectStyleProperty(root.style, property, color);
+    else projectStyleProperty(root.style, property, null);
   }
+}
 
-  const style = getComputedStyle(root);
+export function observeTheme(style: CSSStyleDeclaration) {
   const observed: Partial<Record<ThemeColorRole, string>> = {};
   for (const role of THEME_COLOR_ROLES) {
     const custom = style.getPropertyValue(themeColorProperty(role, "custom")).trim();
@@ -62,13 +64,14 @@ export function projectTheme(root: HTMLElement, base: Theme, colors: ThemeColors
   return { theme: style.colorScheme as Theme, colors: observed };
 }
 
-export function projectThemeVisuals(root: HTMLElement, values: ThemeVisuals): ThemeVisuals {
-  for (const key of THEME_VISUAL_KEYS) root.style.setProperty(THEME_VISUALS[key].property, String(values[key]));
+export function projectThemeVisuals(root: HTMLElement, values: ThemeVisuals): void {
+  for (const key of THEME_VISUAL_KEYS) projectStyleProperty(root.style, THEME_VISUALS[key].property, String(values[key]));
+}
 
-  const style = getComputedStyle(root);
+export function observeThemeVisuals(style: CSSStyleDeclaration): ThemeVisuals {
   return Object.fromEntries(THEME_VISUAL_KEYS.map((key) => [key, Number(style.getPropertyValue(THEME_VISUALS[key].property).trim())])) as ThemeVisuals;
 }
 
-export function readHighContrast(root: HTMLElement): boolean {
-  return Number(getComputedStyle(root).getPropertyValue(HIGH_CONTRAST_PROJECTION.property).trim()) === HIGH_CONTRAST_PROJECTION.enabled;
+export function readHighContrast(style: CSSStyleDeclaration): boolean {
+  return Number(style.getPropertyValue(HIGH_CONTRAST_PROJECTION.property).trim()) === HIGH_CONTRAST_PROJECTION.enabled;
 }

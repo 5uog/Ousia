@@ -4,7 +4,7 @@
  */
 
 import { HEADER_PROJECTION } from "../../../config/ui/presentation/header";
-import { projectPixelLength } from "./style-projection";
+import { projectPixelLength, projectStyleProperty } from "./style-projection";
 
 export function observeHeader(root: HTMLElement): (() => void) | undefined {
   const header = root.querySelector<HTMLElement>(HEADER_PROJECTION.selector);
@@ -18,6 +18,6 @@ export function observeHeader(root: HTMLElement): (() => void) | undefined {
 
   return () => {
     observer.disconnect();
-    root.style.removeProperty(HEADER_PROJECTION.height);
+    projectStyleProperty(root.style, HEADER_PROJECTION.height, null);
   };
 }
