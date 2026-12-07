@@ -8,32 +8,7 @@ import { join } from "node:path";
 import { CAPTURE } from "../../config/contract.mjs";
 import { ANALYSIS } from "../../config/analysis.mjs";
 import { statistics } from "./statistics.mjs";
-
-/** @param {string} text */
-export function parseCsv(text) {
-  const rows = [];
-  let row = [], field = "", quoted = false;
-  for (let index = 0; index < text.length; index += 1) {
-    const character = text[index];
-    if (character === '"') {
-      if (quoted && text[index + 1] === '"') {
-        field += character;
-        index += 1;
-      } else quoted = !quoted;
-    } else if (!quoted && character === ",") {
-      row.push(field);
-      field = "";
-    } else if (!quoted && (character === "\n" || character === "\r")) {
-      if (character === "\r" && text[index + 1] === "\n") index += 1;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = "";
-    } else field += character;
-  }
-  if (field.length || row.length) rows.push([...row, field]);
-  return { rows, unterminatedQuote: quoted };
-}
+import { parseCsv, inspectPresentMonCsv } from "../native/csv.mjs";
 
 function qpcRange(status, observations) {
   const anchors = [status?.before, status?.after];
@@ -69,9 +44,14 @@ export function nativeSummary(directory, observations) {
   if (!existsSync(native)) return { state: "missing" };
   const captures = [];
   const statusPath = join(native, CAPTURE.status);
-  const range = qpcRange(existsSync(statusPath) ? JSON.parse(readFileSync(statusPath, "utf8")) : null, observations);
+  const captureStatus = existsSync(statusPath) ? JSON.parse(readFileSync(statusPath, "utf8")) : null;
+  const range = qpcRange(captureStatus, observations);
   for (const file of readdirSync(native).filter((name) => name.endsWith(".csv"))) {
-    const { rows, unterminatedQuote } = parseCsv(readFileSync(join(native, file), "utf8").replace(/^\uFEFF/u, ""));
+    const text = readFileSync(join(native, file), "utf8");
+    const pid = Number(file.slice(0, -".csv".length));
+    const record = captureStatus?.records?.find((item) => item.pid === pid);
+    const validation = inspectPresentMonCsv(text, pid);
+    const { rows, unterminatedQuote } = parseCsv(text.replace(/^\uFEFF/u, ""));
     const [
       header = [],
       ...data
@@ -88,7 +68,10 @@ export function nativeSummary(directory, observations) {
       if (!chains.has(key)) chains.set(key, []);
       chains.get(key).push(entry);
     }
-    captures.push({ file, header, rowCount: data.length, malformed, unterminatedQuote, groups: [...chains].map(([key, entries]) => ({ identity: JSON.parse(key), rowCount: entries.length, metricsMs: metrics(entries, header), aligned: alignedMetrics(entries, header, range) })) });
+    captures.push({ file, header, rowCount: data.length, malformed, unterminatedQuote, validation, recordStatus: record?.status ?? null, groups: [...chains].map(([key, entries]) => ({ identity: JSON.parse(key), rowCount: entries.length, metricsMs: metrics(entries, header), aligned: alignedMetrics(entries, header, range) })) });
   }
-  return { state: captures.length ? "captured-unverified" : "missing", scope: "whole native capture plus conservative CPUStartQPC-aligned subset when available", clockOffsetNs: range ? [range.lower.toString(), range.upper.toString()] : null, captures, frameCorrespondence: null };
+  const valid = captures.some((capture) => capture.recordStatus === "captured-unverified" && capture.validation.state === "samples");
+  const allValid = captureStatus?.records?.every((record) => record.status === "no-samples" || captures.some((capture) => capture.file === `${record.pid}.csv` && capture.recordStatus === "captured-unverified" && capture.validation.state === "samples"));
+  const state = valid ? allValid ? "captured-unverified" : "partial-capture" : captureStatus?.records?.length ? captureStatus.records.every(({ status }) => status === "no-samples") ? "no-samples" : "failed-or-incomplete" : captures.length ? "unverified-csv" : "missing";
+  return { state, captureStatus, scope: "whole native capture plus conservative CPUStartQPC-aligned subset when available", clockOffsetNs: range ? [range.lower.toString(), range.upper.toString()] : null, captures, frameCorrespondence: null };
 }

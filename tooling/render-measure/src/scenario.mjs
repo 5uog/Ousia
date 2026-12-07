@@ -14,6 +14,7 @@ import { searchAndFocus } from "./automation/interaction.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
 import { clockMarker, installRendererObserver, removeRendererObserver, rendererSnapshot, scrollWorkspace } from "./renderer.mjs";
 import { startNative } from "./native.mjs";
+import { resolveNativeCoverage } from "./native/coverage.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 /** @param {Electron.BrowserWindow} window @param {typeof import("electron").screen} screen */
@@ -177,13 +178,16 @@ export async function captureScenario(electron, window, directory, name, mode, c
         stopNative = native.stop;
         status.coverage.native = native.initial.presentMon;
         status.coverage.rawNative = native.initial.raw;
+        status.native = { initial: native.initial };
+        if (native.initial.presentMonError) status.diagnostics.push({ stage: "native-start", ...native.initial.presentMonError });
+        if (native.initial.rawError) status.diagnostics.push({ stage: "raw-native-start", ...native.initial.rawError });
       } else {
         stopNative = await startNative(directory, [process.pid, ...gpuPids], presentMonPath);
         status.coverage.native = stopNative ? "started" : "unavailable";
       }
     } catch (error) {
       status.coverage.native = "startup-failed";
-      throw error;
+      issue("native-start", error);
     }
     stopWindow = windowObserver(window, screen);
     await installRendererObserver(contents);
@@ -260,22 +264,22 @@ export async function captureScenario(electron, window, directory, name, mode, c
       contents.debugger.removeListener("message", layerMessage);
       await attempt("cdp-detach", () => contents.debugger.detach());
     }
-    if (stopNative) {
-      const native = await attempt("native-stop", stopNative);
-      const records = broker ? native?.records : native;
-      if (broker) status.coverage.rawNative = native?.raw?.state ?? (native ? "not-requested" : "failed-or-missing");
-      if (status.coverage.native !== "not-requested") status.coverage.native = records?.some((record) => record.status === "captured-unverified") ? "captured-unverified" : "failed-or-missing";
-      if (broker && native?.reason !== "scenario-finished") status.coverage.native = "failed-or-missing";
+    if (stopNative || (broker && name !== "pixels")) {
+      const result = stopNative ? await attempt("native-stop", stopNative) : null;
+      const native = resolveNativeCoverage(status.coverage, result, Boolean(broker));
+      status.coverage.native = native.native;
+      if (broker) status.coverage.rawNative = native.rawNative;
+      status.native = { ...status.native, final: native };
     }
     if (!window.isDestroyed()) observations.final = await attempt("final-snapshot", async () => ({ window: dimensions(window, screen), renderer: await rendererSnapshot(contents), metrics: app.getAppMetrics() }));
     status.activity = scenarioActivity(name, observations, automation?.edge);
     if (status.state === "captured-unverified" && name !== "pixels" && status.coverage.chromium !== "captured-unverified") status.state = "invalid-trace";
-    if (status.state === "captured-unverified" && automation && name !== "pixels" && ((broker && !["captured-unverified", "not-requested"].includes(status.coverage.native)) || (status.coverage.rawNative && !["captured-unverified", "not-requested"].includes(status.coverage.rawNative)))) status.state = "invalid-native-coverage";
     if (status.state === "captured-unverified" && status.activity.state === "insufficient-activity") status.state = "invalid-activity";
     if (automation?.popup && (!observations.initial?.renderer?.popupOpen || !observations.final?.renderer?.popupOpen)) {
       status.activity = { ...status.activity, popup: "not-maintained" };
       if (status.state === "captured-unverified") status.state = "invalid-activity";
     }
+    if (status.state === "captured-unverified" && automation && name !== "pixels" && status.native?.final?.complete === false) status.state = "invalid-native-coverage";
     writeJson(directory, CAPTURE.observations, observations);
     writeJson(directory, CAPTURE.status, status);
   }

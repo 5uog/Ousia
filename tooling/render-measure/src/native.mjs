@@ -12,6 +12,8 @@ import { CAPTURE, NATIVE } from "../config/contract.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
 import { PRESENTMON } from "../config/presentmon.mjs";
 import { probe } from "./native/probe.mjs";
+import { classifyPresentMonRecord } from "./native/coverage.mjs";
+import { inspectPresentMonCsv } from "./native/csv.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 export function nativeCapabilities(presentMon = null) {
@@ -58,7 +60,7 @@ export async function startNative(directory, pids, path = null) {
         resolve(outcome);
       });
       child.once("close", (code, signal) => {
-        outcome = { code, signal };
+        outcome ??= { code, signal };
         resolve(outcome);
       });
     });
@@ -76,15 +78,28 @@ export async function startNative(directory, pids, path = null) {
   });
 
   const stopCapture = async () => {
+    // Request termination for every owned trace before waiting for individual consumers.
+    const stops = captures.map((capture) => ({ capture, early: capture.outcome() !== null, stop: capture.outcome() ? null : probe(path, [flags.sessionName, capture.session, flags.terminateExistingSession]) }));
     const records = [];
-    for (const capture of captures) {
-      const stop = capture.outcome() ? null : probe(path, [flags.sessionName, capture.session, flags.terminateExistingSession]);
-      const outcome = await Promise.race([capture.finished, delay(NATIVE.stopTimeoutMs, null, { ref: false })]);
-      if (!outcome) capture.child.kill();
-      writeFileSync(join(output, `${capture.pid}.stdout.txt`), Buffer.concat(capture.stdout));
-      writeFileSync(join(output, `${capture.pid}.stderr.txt`), Buffer.concat(capture.stderr));
-      const hasRows = existsSync(capture.csv) && readFileSync(capture.csv, "utf8").trim().split(/\r?\n/u).length > 1;
-      records.push({ pid: capture.pid, args: capture.args, outcome, stop, hasRows, status: outcome?.code === 0 && hasRows ? "captured-unverified" : "missing-or-failed" });
+    for (const { capture, early, stop } of stops) {
+      let outcome = await Promise.race([capture.finished, delay(NATIVE.stopTimeoutMs, null, { ref: false })]);
+      const timedOut = !outcome;
+      if (timedOut) {
+        capture.child.kill();
+        outcome = await Promise.race([capture.finished, delay(NATIVE.stopTimeoutMs, null, { ref: false })]);
+      }
+      const stdout = Buffer.concat(capture.stdout), stderr = Buffer.concat(capture.stderr);
+      writeFileSync(join(output, `${capture.pid}.stdout.txt`), stdout);
+      writeFileSync(join(output, `${capture.pid}.stderr.txt`), stderr);
+      const csvExists = existsSync(capture.csv);
+      let csv, csvError;
+      try {
+        csv = inspectPresentMonCsv(csvExists ? readFileSync(capture.csv, "utf8") : null, capture.pid);
+      } catch (error) {
+        csvError = diagnostic(error);
+      }
+      const record = { pid: capture.pid, args: capture.args, outcome, stop, early, timedOut, csvExists, csv, csvError, hasRows: csv?.state === "samples", stdout: stdout.toString("utf8"), stderr: stderr.toString("utf8") };
+      records.push({ ...record, status: classifyPresentMonRecord(record) });
     }
     const after = qpcAnchor();
     writeJson(output, CAPTURE.status, { provider: "PresentMon ETW-derived CSV", rawEtl: "not-collected", before, after, records, correspondence: "QPC anchors only; no Chromium frame identity asserted" });

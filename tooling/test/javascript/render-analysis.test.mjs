@@ -10,7 +10,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { statistics } from "../../render-measure/src/analysis/statistics.mjs";
 import { analyzeTrace } from "../../render-measure/src/analysis/trace.mjs";
-import { parseCsv } from "../../render-measure/src/analysis/native.mjs";
+import { nativeSummary } from "../../render-measure/src/analysis/native.mjs";
+import { parseCsv } from "../../render-measure/src/native/csv.mjs";
 import { comparePixels } from "../../render-measure/src/analysis/pixels.mjs";
 import { CAPTURE, DOM } from "../../render-measure/config/contract.mjs";
 import { ANALYSIS } from "../../render-measure/config/analysis.mjs";
@@ -131,6 +132,38 @@ test("session analysis identifies missing execution and preserves trace data sep
       { index: 2, name: "scroll" }
     ]);
     assert.equal(result.captureContract, 1);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("native analysis retains empty and failed capture status", () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-native-summary-test-"));
+  try {
+    const output = join(directory, CAPTURE.native);
+    mkdirSync(output);
+    const header = "Application,ProcessID,SwapChainAddress,CPUStartQPC,DisplayLatency";
+    const path = join(output, "42.csv");
+    writeFileSync(path, header);
+    const save = (status) => writeFileSync(join(output, CAPTURE.status), JSON.stringify({
+      records: [
+      { pid: 42, status }
+    ]
+    }));
+    save("no-samples");
+    assert.equal(nativeSummary(directory, null).state, "no-samples");
+    writeFileSync(path, `${header}\r\nelectron.exe,42,0x12,1234,8.5`);
+    save("failed-or-incomplete");
+    assert.equal(nativeSummary(directory, null).state, "failed-or-incomplete");
+    save("captured-unverified");
+    assert.equal(nativeSummary(directory, null).state, "captured-unverified");
+    writeFileSync(join(output, CAPTURE.status), JSON.stringify({
+      records: [
+      { pid: 42, status: "captured-unverified" },
+      { pid: 43, status: "failed-or-incomplete" }
+    ]
+    }));
+    assert.equal(nativeSummary(directory, null).state, "partial-capture");
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

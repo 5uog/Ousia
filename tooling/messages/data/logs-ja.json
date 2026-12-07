@@ -189,6 +189,7 @@
   "tooling.render_measure.mode": ["low又はdetailedを入力してください。"],
   "tooling.render_measure.condition": ["計測条件の識別名を入力してください。比較時には同じ識別名を使用してください。"],
   "tooling.render_measure.begin": ["Ousiaにフォーカスを戻してください。", "秒後に計測を開始し、", "秒間記録します。manual-resizeでは実際のウィンドウ境界をドラッグし、interactionでは対象UIを操作してください。idle及びpixelsでは操作を控えてください。"],
+  "tooling.render_measure.native_incomplete": ["ネイティブ計測に欠損があります（PresentMon：", "、WPR：", "）。取得済みのデータを保持して残りの計測を続行します。診断情報：", "。"],
   "tooling.render_measure.finished": ["シナリオを保存しました：", "。"],
   "tooling.render_measure.archive": ["共有前に診断データの内容を確認してください。ZIP：", "。"],
   "tooling.render_measure.analysis": ["解析結果を保存しました。保存先：", "。"],

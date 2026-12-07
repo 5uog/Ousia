@@ -47,21 +47,24 @@ function verifiedPresentMon(path, hash) {
 /** @param {string} directory @param {string} results @param {number} parentPid @param {string} path @param {string} hash */
 export async function runBroker(directory, results, parentPid, path, hash) {
   let sequence = 1, priorStop, failure;
-  /** @type {{scenario: string, deadline: number, raw: ReturnType<typeof startWpr> | null, presentMon: Awaited<ReturnType<typeof startNative>>} | undefined} */
+  /** @type {{scenario: string, deadline: number, raw: ReturnType<typeof startWpr> | null, presentMon: Awaited<ReturnType<typeof startNative>>, presentMonError?: ReturnType<typeof diagnostic>, rawError?: ReturnType<typeof diagnostic>} | undefined} */
   let active;
   const stopActive = async (reason) => {
     if (!active) return null;
     const current = active;
     active = undefined;
-    let records, raw, presentMonError;
+    let records, raw, presentMonError = current.presentMonError, rawError = current.rawError;
     try {
       records = current.presentMon ? await current.presentMon() : null;
     } catch (error) {
       presentMonError = diagnostic(error);
-    } finally {
-      raw = current.raw ? current.raw.stop(reason) : null;
     }
-    return { scenario: current.scenario, records, raw, presentMonError, reason };
+    try {
+      raw = current.raw ? current.raw.stop(reason) : null;
+    } catch (error) {
+      rawError = diagnostic(error);
+    }
+    return { scenario: current.scenario, records, raw, presentMonError, rawError, reason };
   };
   try {
     const root = realpathSync(absolute(CAPTURE.directory));
@@ -89,15 +92,23 @@ export async function runBroker(directory, results, parentPid, path, hash) {
           if (existsSync(join(scenario, CAPTURE.native))) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
           active = { scenario: request.scenario, deadline: Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond, raw: null, presentMon: null };
           if (entry.mode === "detailed" && BROKER.rawConditions.includes(entry.condition)) {
-            const rawRoot = join(results, RAW_NATIVE.directory);
-            mkdirSync(rawRoot, { recursive: true });
-            const safeRoot = safeChildDirectory(results, RAW_NATIVE.directory);
-            mkdirSync(join(safeRoot, request.scenario));
-            active.raw = startWpr(safeChildDirectory(safeRoot, request.scenario));
+            try {
+              const rawRoot = join(results, RAW_NATIVE.directory);
+              mkdirSync(rawRoot, { recursive: true });
+              const safeRoot = safeChildDirectory(results, RAW_NATIVE.directory);
+              mkdirSync(join(safeRoot, request.scenario));
+              active.raw = startWpr(safeChildDirectory(safeRoot, request.scenario));
+            } catch (error) {
+              active.rawError = diagnostic(error);
+            }
           }
-          active.presentMon = await startNative(scenario, request.pids, presentMon);
+          try {
+            active.presentMon = await startNative(scenario, request.pids, presentMon);
+          } catch (error) {
+            active.presentMonError = diagnostic(error);
+          }
           active.deadline = Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond;
-          value = { presentMon: active.presentMon ? "started" : "not-requested", raw: active.raw?.initial.state ?? "not-requested" };
+          value = { presentMon: active.presentMonError ? "startup-failed" : active.presentMon ? "started" : "not-requested", presentMonError: active.presentMonError ?? null, raw: active.rawError ? "startup-failed" : active.raw?.initial.state ?? "not-requested", rawError: active.rawError ?? null };
           priorStop = null;
         } else {
           if (active?.scenario === request.scenario) priorStop = await stopActive("scenario-finished");

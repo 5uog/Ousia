@@ -122,7 +122,7 @@ export async function runAutomation(electron, window, results, execution, manife
     if (status.state === "preparation-failed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostic)));
     if (status.coverage?.nativeDrag && status.coverage.nativeDrag !== "completed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
     if (entry.name === AUTOMATION.nativeResize && status.activity?.state === "insufficient-activity") throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify(status.activity)));
-    if (status.state === "invalid-native-coverage" || status.coverage?.native === "startup-failed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
+    if (status.state === "invalid-native-coverage" || status.native?.final?.complete === false) report(messages.logText("tooling.render_measure.native_incomplete", status.coverage.native, status.coverage.rawNative, join(directory, CAPTURE.status)));
   }
   return { planned: plan.length, counts };
 }
