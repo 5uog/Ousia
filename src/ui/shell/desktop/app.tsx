@@ -22,6 +22,7 @@ import { useLocalFonts } from "../../client/presentation/local-fonts";
 import { DEFAULT_FONT, numericFontFamily } from "../../../config/settings/interface/interface";
 import { observeSidebar, projectSidebar } from "../../client/presentation/sidebar";
 import { observeHeader } from "../../client/presentation/header";
+import { observeFieldFocus } from "../../client/presentation/focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
 import { readReducedMotion, subscribeReducedMotion } from "../../client/presentation/system-motion";
 import { useWindowActivity } from "../../client/presentation/window-activity";
@@ -111,6 +112,8 @@ export function App() {
   const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
   const activeThemePreview = !appearance.highContrast && page === "settings" && snapshot?.settingsCategory === "theme" ? themePreview : null;
   const text = (message: Message) => translate(appearance.language, message.id === "ui.show_taskbar" && snapshot ? { id: snapshot.presenceLabel } : message);
+
+  useLayoutEffect(() => observeFieldFocus(document.documentElement), []);
 
   useLayoutEffect(() => {
     setThemeDefaults(readThemeDefaults(document.documentElement));

@@ -327,6 +327,11 @@ select:open:not(:disabled) {
   border-color: transparent;
 }
 
+:root[data-field-focus="keyboard"] select:focus-visible:not(:disabled, :open) {
+  outline: var(--focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
 select option,
 select optgroup {
   background: var(--theme-background);
@@ -713,6 +718,11 @@ select:disabled {
 
 .field input:is([type="color"], [type="number"], [type="time"], [type="text"]):focus {
   outline: none;
+}
+
+:root[data-field-focus="keyboard"] .field input:is([type="color"], [type="number"], [type="time"], [type="text"]):focus-visible {
+  outline: var(--focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
 }
 
 .field input[type="color"]:disabled,

@@ -349,6 +349,11 @@ h3 {
   font-size: var(--search-font-size);
 }
 
+:root[data-field-focus="keyboard"] .global-search-box:has(input:focus-visible) {
+  outline: var(--focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
 .global-search-box input::placeholder {
   color: var(--theme-text-secondary);
 }
