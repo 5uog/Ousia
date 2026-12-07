@@ -9,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { CAPTURE, CDP, DOM, TRACE_CATEGORIES } from "../config/contract.mjs";
 import { AUTOMATION } from "../config/automation.mjs";
 import { scenarioActivity } from "./automation/activity.mjs";
-import { prepareNativeDrag } from "./automation/native-drag.mjs";
+import { focusNativeWindow, NativeDragCleanupError, prepareNativeDrag } from "./automation/native-drag.mjs";
 import { searchAndFocus } from "./automation/interaction.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
 import { clockMarker, installRendererObserver, removeRendererObserver, rendererSnapshot, scrollWorkspace } from "./renderer.mjs";
@@ -209,6 +209,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
     status.coverage.chromium = "started";
     report(automation ? messages.logText("tooling.render_measure.auto_capture", CAPTURE.durationMs / CAPTURE.millisecondsPerSecond) : messages.logText("tooling.render_measure.begin", CAPTURE.focusDelayMs / CAPTURE.millisecondsPerSecond, CAPTURE.durationMs / CAPTURE.millisecondsPerSecond));
     if (!automation) await delay(CAPTURE.focusDelayMs, undefined, { signal });
+    if (drag) await focusNativeWindow(window, signal);
     observations.clocks.push(await clockMarker(contents, `${DOM.clockPrefix}-start`));
     observations.measurementStartNs = process.hrtime.bigint().toString();
 
@@ -238,6 +239,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
     status.state = "captured-unverified";
   } catch (error) {
     issue("scenario", error);
+    if (error instanceof NativeDragCleanupError) status.coverage.nativeDrag = "cleanup-unconfirmed";
     status.state = signal.aborted ? "cancelled" : "failed";
   } finally {
     if (drag) {

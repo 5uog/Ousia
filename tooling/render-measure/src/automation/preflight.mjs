@@ -10,7 +10,7 @@ import { CAPTURE } from "../../config/contract.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { windowObserver } from "../scenario.mjs";
-import { prepareNativeDrag } from "./native-drag.mjs";
+import { NativeDragCleanupError, prepareNativeDrag } from "./native-drag.mjs";
 import { scenarioActivity } from "./activity.mjs";
 
 /** @param {Electron.BrowserWindow} window @param {typeof import("electron").screen} screen @param {string} directory @param {string} executable @param {string} edge @param {AbortSignal} signal */
@@ -22,11 +22,14 @@ export async function verifyNativeResize(window, screen, directory, executable, 
     main: [],
     nativeDrag: null
   };
-  let drag, stopObserver, outcome, failure;
+  let drag, stopObserver, outcome, failure, cleanupFailure;
+  let stage = "prepare";
   try {
     drag = await prepare(window, directory, edge, signal, executable, NATIVE_DRAG.preflightDurationMs);
+    stage = "observe";
     stopObserver = windowObserver(window, screen);
     observation.measurementStartNs = process.hrtime.bigint().toString();
+    stage = "run";
     observation.nativeDrag = await drag.run();
   } catch (error) {
     failure = error;
@@ -36,15 +39,19 @@ export async function verifyNativeResize(window, screen, directory, executable, 
     if (drag) {
       try {
         outcome = await drag.stop();
+        observation.nativeDrag ??= outcome?.data ?? null;
       } catch (error) {
-        failure ??= error;
+        cleanupFailure = error;
       }
     }
   }
   const activity = scenarioActivity(AUTOMATION.nativeResize, observation, edge);
-  const success = !failure && Boolean(outcome?.outcome) && activity.state === "observed";
+  const cleanupUnconfirmed = failure instanceof NativeDragCleanupError || Boolean(drag && (!outcome?.outcome || cleanupFailure));
+  const success = !failure && !cleanupUnconfirmed && outcome?.outcome?.code === 0 && activity.state === "observed";
+  const evidence = { edge, stage, activity, outcome: outcome ?? null, diagnostic: failure ? diagnostic(failure) : null, cleanupDiagnostic: cleanupFailure ? diagnostic(cleanupFailure) : null, cleanupUnconfirmed };
   writeJson(directory, CAPTURE.observations, observation);
-  writeJson(directory, CAPTURE.status, { state: success ? "observed" : "failed", activity, outcome, diagnostic: failure ? diagnostic(failure) : null });
-  if (!success) throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify({ edge, activity, outcome })), { cause: failure });
+  writeJson(directory, CAPTURE.status, { state: success ? "observed" : "failed", ...evidence });
+  if (cleanupUnconfirmed) throw new NativeDragCleanupError(messages.errorText("tooling.render_measure.invalid", JSON.stringify(evidence)), { cause: cleanupFailure ?? failure });
+  if (!success) throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify(evidence)), { cause: failure });
   return activity;
 }

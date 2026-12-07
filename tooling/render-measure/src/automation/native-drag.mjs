@@ -13,10 +13,26 @@ import { NATIVE_DRAG } from "../../config/native-drag.mjs";
 import { CAPTURE } from "../../config/contract.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
 
+export class NativeDragCleanupError extends Error {}
+
+/** @param {{isDestroyed(): boolean, isFocused(): boolean, focus(): void}} window @param {AbortSignal} signal */
+export async function focusNativeWindow(window, signal) {
+  signal.throwIfAborted();
+  if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "native-resize-window-destroyed"));
+  if (!window.isFocused()) window.focus();
+  const deadline = Date.now() + NATIVE_DRAG.focusTimeoutMs;
+  while (!window.isDestroyed() && !window.isFocused() && Date.now() < deadline) {
+    await delay(CAPTURE.startupPollMs, undefined, { signal });
+  }
+  signal.throwIfAborted();
+  if (window.isDestroyed() || !window.isFocused()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "native-resize-window-focus"));
+}
+
 /** @param {Electron.BrowserWindow} window @param {string} directory @param {string} edge @param {AbortSignal} signal @param {string} executable @param {number} [durationMs] */
 export async function prepareNativeDrag(window, directory, edge, signal, executable, durationMs = CAPTURE.durationMs) {
   if (process.platform !== "win32" || !AUTOMATION.edgeNames.includes(edge)) throw new Error(messages.errorText("tooling.render_measure.unavailable", edge));
   if (!executable || !isAbsolute(executable) || !existsSync(executable)) throw new Error(messages.errorText("tooling.render_measure.unavailable", executable));
+  await focusNativeWindow(window, signal);
   const handle = window.getNativeWindowHandle();
   const hwnd = (handle.length === BigUint64Array.BYTES_PER_ELEMENT ? handle.readBigUInt64LE() : BigInt(handle.readUInt32LE())).toString();
   const ready = join(directory, NATIVE_DRAG.nativeReady), go = join(directory, NATIVE_DRAG.nativeGo), stop = join(directory, NATIVE_DRAG.nativeStop), output = join(directory, NATIVE_DRAG.nativeOutput);
@@ -60,8 +76,15 @@ export async function prepareNativeDrag(window, directory, edge, signal, executa
     const readiness = JSON.parse(readFileSync(ready, "utf8"));
     if (readiness.state !== "ready" || readiness.edge !== edge || outcome) throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify({ edge, readiness, outcome })));
   } catch (error) {
-    await stopDrag();
-    throw error;
+    let cleanup;
+    try {
+      cleanup = await stopDrag();
+    } catch (cleanupError) {
+      throw new NativeDragCleanupError(messages.errorText("tooling.render_measure.unavailable", JSON.stringify({ edge, failure: diagnostic(error), cleanup: diagnostic(cleanupError) })), { cause: error });
+    }
+    const details = JSON.stringify({ edge, failure: diagnostic(error), cleanup });
+    if (!cleanup.outcome) throw new NativeDragCleanupError(messages.errorText("tooling.render_measure.unavailable", details), { cause: error });
+    throw new Error(messages.errorText("tooling.render_measure.unavailable", details), { cause: error });
   }
   return {
     async run() {

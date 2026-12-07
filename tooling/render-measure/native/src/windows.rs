@@ -15,6 +15,7 @@ const DPI_PER_MONITOR_V2: isize = -4;
 const GA_ROOT: u32 = 2;
 const WM_NCHITTEST: u32 = 0x0084;
 const SMTO_ABORTIFHUNG: u32 = 2;
+const HIT_TEST_TIMEOUT_MS: u32 = 250;
 const VK_LBUTTON: i32 = 1;
 const KEY_DOWN: u16 = 0x8000;
 const INPUT_MOUSE: u32 = 0;
@@ -201,7 +202,7 @@ impl Contract {
           0,
           packed,
           SMTO_ABORTIFHUNG,
-          self.interval.as_millis() as u32,
+          HIT_TEST_TIMEOUT_MS,
           &mut hit,
         ) != 0
         && hit == self.edge.hit
@@ -376,8 +377,14 @@ fn drag(
   samples: &mut String,
 ) -> Result<&'static str, Failure> {
   move_cursor(anchor)?;
-  if !contract.foreground() || !contract.hit(anchor) || button_held() {
-    return Err(Failure::state("native-resize-anchor-changed"));
+  if !contract.foreground() {
+    return Err(Failure::state("native-resize-anchor-foreground"));
+  }
+  if !contract.hit(anchor) {
+    return Err(Failure::state("native-resize-anchor-hit-test"));
+  }
+  if button_held() {
+    return Err(Failure::state("native-resize-anchor-button-held"));
   }
   button(true)?;
   guard.held = true;
@@ -387,8 +394,11 @@ fn drag(
   let mut offset = 0;
   let mut direction = 1;
   while started.elapsed() < contract.duration && !contract.stop.exists() {
-    if !contract.foreground() || !button_held() {
-      return Err(Failure::state("native-resize-interrupted"));
+    if !contract.foreground() {
+      return Err(Failure::state("native-resize-foreground-lost"));
+    }
+    if !button_held() {
+      return Err(Failure::state("native-resize-button-released"));
     }
     offset = (offset + direction * contract.step).clamp(-contract.amplitude, contract.amplitude);
     if offset.abs() == contract.amplitude {
@@ -461,9 +471,16 @@ fn perform(
   if contract.stop.exists() {
     return Ok("cancelled");
   }
-  if !contract.foreground() || !contract.hit(anchor) || button_held() {
-    return Err(Failure::state("native-resize-foreground-or-button"));
+  if !contract.foreground() {
+    return Err(Failure::state("native-resize-start-foreground"));
   }
+  if button_held() {
+    return Err(Failure::state("native-resize-start-button-held"));
+  }
+  let anchor = contract
+    .anchor(contract.bounds()?)
+    .ok_or_else(|| Failure::state("native-resize-start-hit-test"))?;
+  *anchor_record = Some(anchor);
   let mut guard = DragGuard::new()?;
   let outcome = drag(contract, anchor, &mut guard, samples);
   guard.finish()?;
