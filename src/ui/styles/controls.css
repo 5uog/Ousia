@@ -34,6 +34,7 @@
   --icon-empty-padding: 20px;
   --icon-empty-focus-offset: -3px;
   --help-icon-opacity: 0.76;
+  --help-overlay-layer: 2147483000;
 }
 
 .settings-form {
@@ -999,7 +1000,7 @@ select:disabled {
 .contextual-help-overlay {
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  z-index: var(--help-overlay-layer);
   pointer-events: none;
 }
 
