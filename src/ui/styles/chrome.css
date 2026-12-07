@@ -1122,8 +1122,7 @@ body:has(.app-shell[data-sidebar-placement="right"])::before {
 
 .app-shell[data-sidebar-placement="right"] .sidebar .global-search {
   grid-column: 1;
-  margin-inline-start: 0;
-  margin-inline-end: var(--nav-link-gap);
+  margin-inline: 0 var(--nav-link-gap);
 }
 
 :root[data-sidebar-collapsed="true"] .sidebar .nav-link {
@@ -1181,7 +1180,7 @@ body:has(.app-shell[data-sidebar-placement="right"])::before {
   animation: workspace-slide var(--nav-selection-duration) ease;
 }
 
-:where(.workspace :is(.settings-section, .settings-section :has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip), .sidebar-reorder-row, .calculation-chart-tooltip) > :not(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip):not(:has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip)), .workspace > .log-view > *) {
+:where(.workspace :is(.settings-section, .settings-section :has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip), .sidebar-reorder-row, .calculation-chart-tooltip) > :not(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip, :has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip)), .workspace > .log-view > *) {
   opacity: var(--workspace-transition-opacity);
 }
 
