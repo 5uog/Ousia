@@ -1,0 +1,23 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import "../../../messages/src/cli-language.mjs";
+
+import { collectReleaseTarget, signReleaseBundle, verifyReleaseBundle } from "../../src/distribution/release-bundle.mjs";
+import { publishRelease } from "../../src/distribution/release-publication.mjs";
+import { RELEASE_WORKFLOW } from "../../config/release.mjs";
+import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { updateSigner, workflowUpdateSigner } from "../../src/distribution/update-signature.mjs";
+import messages from "../../../messages/src/catalog.cjs";
+
+const [command, input, output, ...extra] = process.argv.slice(2);
+if (command === "collect" && input && !output && extra.length === 0) await collectReleaseTarget(input);
+else if (command === "sign" && input && output && extra.length === 0) {
+  for (const file of await signReleaseBundle(input, output, updateSigner())) if (file.endsWith(RELEASE_SOURCE.signatureSuffix)) console.log(messages.logText("tooling.build.update_signed", file));
+} else if (command === "verify" && input && !output && extra.length === 0) await verifyReleaseBundle(input);
+else if (command === "workflow-sign" && !input) {
+  for (const file of await signReleaseBundle(RELEASE_WORKFLOW.input, RELEASE_WORKFLOW.signed, workflowUpdateSigner())) if (file.endsWith(RELEASE_SOURCE.signatureSuffix)) console.log(messages.logText("tooling.build.update_signed", file));
+} else if (command === "workflow-publish" && !input) publishRelease(await verifyReleaseBundle(RELEASE_WORKFLOW.signed));
+else throw new Error(messages.errorText("tooling.invalid", process.argv.slice(2).join(" ")));

@@ -3,7 +3,7 @@ dist/
 build-artifacts/
 quality-gate-logs/
 runtime-data/
-release/
+/release/
 tooling/exporter/output/
 
 **/target/
