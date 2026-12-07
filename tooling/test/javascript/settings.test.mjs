@@ -18,7 +18,7 @@ import { requirePath } from "../../repository/src/paths.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { compiledSettingsSources, compilerOptions } from "./fixtures/settings.fixture.mjs";
 
-const root = compiledSettingsSources(["config", "event-stream", "storage", "app/startup", "app/lifecycle", "app/ipc", "jobs", "ui/client/presentation"]);
+const root = compiledSettingsSources(["config", "event-stream", "storage", "app/startup", "app/lifecycle", "app/ipc", "jobs", "ui/client/presentation", "ui/client/images", "ui/client/state", "preload"]);
 const load = createRequire(import.meta.url);
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/navigation/settings-categories.js"));
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop/desktop.js"));
@@ -26,7 +26,7 @@ const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/na
 const { RENDERER_OPERATION } = load(join(root, "src/config/ipc/operations/renderer-operation.js"));
 const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(root, "src/config/ipc/channels.js"));
 const { settingsMenuPlacement, settingsMenuEndPadding } = load(join(root, "src/config/ui/navigation/settings-menu.js"));
-const { projectStyleProperty, projectPixelLength } = load(join(root, "src/ui/client/presentation/style-projection.js"));
+const { projectStyleProperty, projectPixelLength, projectAttribute } = load(join(root, "src/ui/client/presentation/style-projection.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/presentation/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { isErrorId } = load(join(root, "src/config/jobs/validation.js"));
@@ -185,6 +185,11 @@ test(messages.logText("test.settings.style-projection"), () => {
     setProperty(property, value) {
       writes.push([property, value]);
       properties.set(property, value);
+    },
+    removeProperty(property) {
+      writes.push([property, null]);
+      properties.delete(property);
+      return "";
     }
   };
   const property = "--test-length";
@@ -192,9 +197,35 @@ test(messages.logText("test.settings.style-projection"), () => {
   projectPixelLength(style, property, 20);
   projectPixelLength(style, property, 21.5);
   projectStyleProperty(style, property, "21.5px");
+  projectStyleProperty(style, property, null);
+  projectStyleProperty(style, property, null);
   assert.deepEqual(writes, [
     [property, "20px"],
-    [property, "21.5px"]
+    [property, "21.5px"],
+    [property, null]
+  ]);
+
+  const attributes = new Map();
+  const mutations = [];
+  const element = {
+    getAttribute: (name) => attributes.get(name) ?? null,
+    setAttribute(name, value) {
+      attributes.set(name, value);
+      mutations.push([name, value]);
+    },
+    removeAttribute(name) {
+      attributes.delete(name);
+      mutations.push([name, null]);
+    }
+  };
+  const attribute = "data-density";
+  projectAttribute(element, attribute, "compact");
+  projectAttribute(element, attribute, "compact");
+  projectAttribute(element, attribute, null);
+  projectAttribute(element, attribute, null);
+  assert.deepEqual(mutations, [
+    [attribute, "compact"],
+    [attribute, null]
   ]);
 });
 
@@ -260,6 +291,28 @@ test(messages.logText("test.settings.appearance-projection"), () => {
     expectedRevision: initial.appearanceRevision,
     value: { ...DEFAULT_APPEARANCE, theme: "light" }
   });
+  const { shareSnapshot } = load(join(root, "src/ui/client/state/snapshot.js"));
+  const shared = shareSnapshot(initial, structuredClone(changed));
+  assert.notEqual(shared.appearance, initial.appearance);
+  assert.equal(shared.appearance.theme, "light");
+  assert.equal(shared.appearance.sidebar, initial.appearance.sidebar);
+  assert.equal(shared.appearance.typography, initial.appearance.typography);
+  assert.equal(shared.appearance.presentation, initial.appearance.presentation);
+  assert.equal(shared.desktopSettings, initial.desktopSettings);
+  assert.equal(shared.displays, initial.displays);
+  assert.equal(shared.updates, initial.updates);
+  assert.equal(shared.applicationIcon, initial.applicationIcon);
+  assert.equal(shareSnapshot(shared, structuredClone(changed)).logs, shared.logs);
+  assert.notEqual(shared.logs, initial.logs);
+  const changedDownload = {
+    ...shared,
+    updates: {
+    ...shared.updates,
+    download: { ...shared.updates.download, received: 1 }
+  }
+  };
+  assert.notEqual(shareSnapshot(shared, changedDownload).updates, shared.updates);
+  assert.equal(shareSnapshot(shared, changedDownload).updates.preferences, shared.updates.preferences);
   assert.deepEqual(application.confirmAppearance(observe(initial)), changed);
   const confirmed = application.confirmAppearance(observe(changed));
   assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.applied.light");
@@ -2784,7 +2837,72 @@ function largeBackgroundGif() {
   return Uint8Array.from(Buffer.concat([original.subarray(0, -1), extensionHeader, blocks, extensionEnd])).buffer;
 }
 
-test(messages.logText("test.settings.theme-background-gif"), () => {
+test(messages.logText("test.settings.theme-background-gif"), async () => {
+  const filename = join(root, "src/ui/client/images/gif.js");
+  const require = createRequire(filename);
+  const moduleExports = {};
+  let decoderClosed = 0;
+  let imageClosed = 0;
+  let failFrame = false;
+
+  class Decoder {
+    static async isTypeSupported() {
+      return true;
+    }
+    constructor({ data, transfer }) {
+      assert.deepEqual(transfer, [data]);
+      structuredClone(data, { transfer });
+      this.tracks = {
+        ready: Promise.resolve(),
+        selectedTrack: { frameCount: 2 }
+      };
+      this.completed = Promise.resolve();
+    }
+    async decode() {
+      return {
+        complete: true,
+        image: {
+        displayWidth: 32,
+        displayHeight: 24,
+        duration: 100000,
+        close: () => {
+        imageClosed += 1;
+      }
+      }
+      };
+    }
+    close() {
+      decoderClosed += 1;
+    }
+  }
+
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "require", "ImageDecoder", "createImageBitmap"])(moduleExports, require, Decoder, async () => {
+    if (failFrame) throw new ApplicationFailure({ id: "error.app.icon.decode_failed" });
+    return {
+      close() {}
+    };
+  });
+  const { openGifBuffer, openGif, decodeTimedGifFrame } = /** @type {typeof import("../../../src/ui/client/images/gif.js")} */ (moduleExports);
+  const decoderBuffer = backgroundGifBytes();
+  const source = await openGifBuffer(decoderBuffer);
+  assert.ok(source);
+  assert.equal(decoderBuffer.byteLength, 0);
+  const frame = await decodeTimedGifFrame(source, 0);
+  assert.equal(frame.duration, 100000);
+  frame.bitmap.close();
+  assert.equal(imageClosed, 1);
+  failFrame = true;
+  await assert.rejects(decodeTimedGifFrame(source, 1), errorId("error.app.icon.decode_failed"));
+  assert.equal(imageClosed, 2);
+  source.decoder.close();
+  assert.equal(decoderClosed, 1);
+  const file = new File([backgroundGifBytes()], "", { type: GIF_MIME });
+  const editable = await openGif(file);
+  assert.ok(editable);
+  assert.deepEqual(await editable.file.arrayBuffer(), backgroundGifBytes());
+  editable.decoder.close();
+  assert.equal(decoderClosed, 2);
+
   const gif = backgroundGifBytes();
   const animated = encodeBackgroundGif(gif, 0, true);
   const still = encodeBackgroundGif(gif, 1, false);
@@ -2933,6 +3051,40 @@ const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: t
 const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface/interface.js"));
 
 test(messages.logText("test.settings.interface-scaling"), () => {
+  let bridge;
+  let effective = 1;
+  const zoomWrites = [];
+  injected("src/preload/bridge.js", {
+    electron: {
+      contextBridge: {
+        exposeInMainWorld: (_key, api) => {
+        bridge = api;
+      }
+      },
+      ipcRenderer: {},
+      webFrame: {
+        getZoomFactor: () => effective,
+        setZoomFactor: (factor) => {
+          zoomWrites.push(factor);
+          effective = factor + Number.EPSILON;
+        }
+      }
+    },
+    "./subscription": {
+      subscribe() {},
+      subscribeConfirmation() {}
+    }
+  });
+  assert.equal(bridge.projectUiScale(125), 125);
+  assert.equal(bridge.projectUiScale(125), 125);
+  assert.deepEqual(zoomWrites, [1.25]);
+  effective = 1.25;
+  assert.equal(bridge.projectUiScale(125), 125);
+  assert.deepEqual(zoomWrites, [1.25, 1.25]);
+  assert.equal(bridge.projectUiScale(133), 133);
+  assert.equal(bridge.projectUiScale(124), null);
+  assert.deepEqual(zoomWrites, [1.25, 1.25, 1.33]);
+
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
   const values = { ...DEFAULT_INTERFACE, uiScale: UI_SCALE.choices.at(-1) };
