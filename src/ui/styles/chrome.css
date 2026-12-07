@@ -3,6 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+@property --workspace-transition-opacity {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 @property --sidebar-effective-width {
   syntax: "<length>";
   inherits: true;
@@ -1176,24 +1182,28 @@ input[inputmode="decimal"],
   animation: workspace-slide var(--nav-selection-duration) ease;
 }
 
+:where(.workspace :is(.settings-section, .settings-section :has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip), .sidebar-reorder-row, .calculation-chart-tooltip) > :not(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip):not(:has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip)), .workspace > .log-view > *) {
+  opacity: var(--workspace-transition-opacity);
+}
+
 @keyframes workspace-fade {
   from {
-    opacity: 0;
+    --workspace-transition-opacity: 0;
   }
 
   to {
-    opacity: 1;
+    --workspace-transition-opacity: 1;
   }
 }
 
 @keyframes workspace-slide {
   from {
-    opacity: 0;
+    --workspace-transition-opacity: 0;
     transform: translateX(var(--page-transition-distance));
   }
 
   to {
-    opacity: 1;
+    --workspace-transition-opacity: 1;
     transform: translateX(0);
   }
 }
