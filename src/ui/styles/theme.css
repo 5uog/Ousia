@@ -264,7 +264,7 @@
   --mono-translucent-glass: rgb(255 255 255 / var(--log-glass-alpha));
   --mono-popup-glass: rgb(244 244 244 / calc(100% - (100% - 72%) * var(--glass-transparency-ratio)));
 
-  --relief-highlight: rgb(255 255 255 / calc(80% * var(--shadow-ratio)));
+  --relief-highlight: rgb(255 255 255 / calc(24% * var(--shadow-ratio)));
   --relief-shadow: rgb(0 0 0 / calc(18% * var(--shadow-ratio)));
   --popup-edge: rgb(0 0 0 / 15%);
 
