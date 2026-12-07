@@ -3051,15 +3051,16 @@ const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: t
 const { UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } = load(join(root, "src/config/settings/interface/interface.js"));
 
 test(messages.logText("test.settings.interface-scaling"), () => {
-  let bridge;
+  /** @type {{ bridge?: import("../../../src/config/ipc/contract.js").DesktopApi }} */
+  const exposed = {};
   let effective = 1;
   const zoomWrites = [];
   injected("src/preload/bridge.js", {
     electron: {
       contextBridge: {
         exposeInMainWorld: (_key, api) => {
-        bridge = api;
-      }
+          exposed.bridge = api;
+        }
       },
       ipcRenderer: {},
       webFrame: {
@@ -3075,6 +3076,8 @@ test(messages.logText("test.settings.interface-scaling"), () => {
       subscribeConfirmation() {}
     }
   });
+  const bridge = exposed.bridge;
+  assert.ok(bridge);
   assert.equal(bridge.projectUiScale(125), 125);
   assert.equal(bridge.projectUiScale(125), 125);
   assert.deepEqual(zoomWrites, [1.25]);
