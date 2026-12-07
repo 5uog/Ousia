@@ -194,7 +194,6 @@ label {
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible,
 a.quiet-button:focus-visible,
 a.log-icon-action:focus-visible {
   outline: var(--focus-outline-width) solid var(--theme-accent);

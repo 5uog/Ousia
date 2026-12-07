@@ -315,9 +315,14 @@ select {
   background-size: var(--select-arrow-size) var(--select-arrow-size);
 }
 
-select:hover:not(:disabled) {
-  border-color: var(--gray-5b);
+select:hover:not(:disabled, :focus, :open) {
   background-color: var(--field-hover);
+}
+
+select:focus:not(:disabled),
+select:open:not(:disabled) {
+  outline: none;
+  border-color: transparent;
 }
 
 select option,

@@ -360,7 +360,7 @@
   --search-glass-edge-hover: var(--theme-accent);
 }
 
-:root[data-high-contrast="true"] :focus-visible {
+:root[data-high-contrast="true"] :focus-visible:not(select) {
   outline: var(--focus-outline-width) solid var(--theme-accent);
   outline-offset: var(--focus-outline-offset);
 }
