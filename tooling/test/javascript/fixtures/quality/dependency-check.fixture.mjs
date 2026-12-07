@@ -4,8 +4,9 @@
  */
 
 import { writeSync } from "node:fs";
+import { exit } from "node:process";
 import { fixtureContext } from "./context.fixture.mjs";
 
 const { errorMarker, dependencyFailure } = fixtureContext();
 if (dependencyFailure) writeSync(2, errorMarker);
-process.exitCode = dependencyFailure;
+exit(dependencyFailure);

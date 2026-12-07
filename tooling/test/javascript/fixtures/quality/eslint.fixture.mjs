@@ -4,9 +4,10 @@
  */
 
 import { writeSync } from "node:fs";
+import { exit } from "node:process";
 import { fixtureContext } from "./context.fixture.mjs";
 
 const { outputMarker, errorMarker, payloadBytes, eslintFailure } = fixtureContext();
 writeSync(1, outputMarker + "x".repeat(payloadBytes));
 writeSync(2, errorMarker);
-process.exitCode = eslintFailure;
+exit(eslintFailure);
