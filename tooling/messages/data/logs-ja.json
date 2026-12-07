@@ -183,5 +183,12 @@
   "test.distribution.publication": ["新規リリースの作成と既存リリースへの配布物登録及びタグの同一性を検証する。"],
   "test.distribution.workflow-signing": ["ワークフローの署名用秘密値を環境変数に残さず使用する。"],
   "test.repository.layout": ["実装及び設定データの階層分離を検証する。"],
-  "test.repository.fixture-layout": ["テスト本体と補助ファイルの所属階層を検証する。"]
+  "test.repository.fixture-layout": ["テスト本体と補助ファイルの所属階層を検証する。"],
+  "tooling.render_measure.ready": ["隔離されたOusiaで合成データのみを用いて設定してください。出力先：", "。"],
+  "tooling.render_measure.select": ["シナリオを入力してください（idle、scroll、programmatic-resize、manual-resize、interaction、pixels）。終了はquitです。"],
+  "tooling.render_measure.mode": ["low又はdetailedを入力してください。"],
+  "tooling.render_measure.condition": ["計測条件の識別名を入力してください。比較時には同じ識別名を使用してください。"],
+  "tooling.render_measure.begin": ["Ousiaにフォーカスを戻してください。", "秒後に計測を開始し、", "秒間記録します。manual-resizeでは実際のウィンドウ境界をドラッグし、interactionでは対象UIを操作してください。idle及びpixelsでは操作を控えてください。"],
+  "tooling.render_measure.finished": ["シナリオを保存しました：", "。"],
+  "tooling.render_measure.archive": ["共有前に診断データの内容を確認してください。ZIP：", "。"]
 }

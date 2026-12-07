@@ -5,6 +5,7 @@
 
 export const TOOLING_OWNERS = Object.freeze({
   build: ["build", "repository", "messages"],
+  "render-measure": ["render-measure", "build", "repository", "messages"],
   exporter: ["exporter", "repository", "messages"],
   "png-to-svg": ["png-to-svg", "repository", "messages"],
   quality: ["quality", "repository", "build", "messages"],

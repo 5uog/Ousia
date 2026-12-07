@@ -1,4 +1,11 @@
 {
+  "measure:render": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/render-measure/scripts/record.mjs"]
+  ],
+  "test:render-measure": [
+    ["node", "tooling/test/javascript/render-measure.test.mjs"]
+  ],
   "dev": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/build/scripts/dev.mjs"]
