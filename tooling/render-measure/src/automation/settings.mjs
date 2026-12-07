@@ -13,7 +13,8 @@ import { CAPTURE, DOM } from "../../config/contract.mjs";
 import { absolute } from "../../../repository/src/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { rendererSnapshot } from "../renderer.mjs";
-import { verifyBackground } from "./background-verification.mjs";
+import { backgroundUrl, verifyBackground } from "./background-verification.mjs";
+import { observeBackgroundResponses } from "./background-response.mjs";
 
 function invoke(bridge, operation, input) {
   return Reflect.apply(Reflect.get(Reflect.get(window, bridge), operation), Reflect.get(window, bridge), [input]);
@@ -67,7 +68,7 @@ function requireState(condition, stage) {
   if (!condition) throw new Error(messages.errorText("tooling.render_measure.invalid", stage));
 }
 
-async function waitFor(predicate, stage, signal) {
+async function waitFor(predicate, stage, signal, evidence = () => null) {
   const deadline = Date.now() + AUTOMATION.readyTimeoutMs;
   while (Date.now() < deadline) {
     signal.throwIfAborted();
@@ -75,7 +76,7 @@ async function waitFor(predicate, stage, signal) {
     if (value) return value;
     await delay(CAPTURE.startupPollMs, undefined, { signal });
   }
-  throw new Error(messages.errorText("tooling.render_measure.unavailable", stage));
+  throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify({ stage, lastObservation: evidence() })));
 }
 
 /** @param {Electron.WebContents} contents @param {AbortSignal} signal */
@@ -124,7 +125,7 @@ export function createSettingsDriver(contents, signal) {
     }
   };
 
-  return async (settings) => {
+  const prepare = async (settings, observer) => {
     signal.throwIfAborted();
     if (grid !== settings.grid) {
       await navigate(AUTOMATION.debugNavigation);
@@ -157,16 +158,22 @@ export function createSettingsDriver(contents, signal) {
     }, "theme projection before background", signal);
     if (currentBackground !== settings.background) await delay(AUTOMATION.settleMs, undefined, { signal });
     await applyBackground(settings.background, await snapshot());
-    const asset = await waitFor(async () => {
+    let backgroundObservation;
+    const backgroundVerification = await waitFor(async () => {
       const current = await snapshot();
-      const observed = await rendererSnapshot(contents);
-      if (settings.background === "none") return current.appearance.backgroundImage === null && !observed.backgroundEnabled ? current : null;
-      const playback = (await state()).playback;
-      const gifPlayback = settings.background === "gif" ? playback === "true" : settings.background === "gif-still" ? playback === "false" : true;
-      return current.appearance.backgroundImage && observed.backgroundAsset?.type === AUTOMATION.fixtureMime[settings.background] && observed.backgroundAsset?.sha256 && gifPlayback ? current : null;
-    }, "background projection before verification", signal);
-    const backgroundVerification = await verifyBackground(contents, settings.background, asset.appearance.backgroundImage);
-    requireState(backgroundVerification.state === "verified", JSON.stringify(backgroundVerification));
+      const shell = await state();
+      const id = current.appearance.backgroundImage;
+      const playback = settings.background === "gif" ? shell.playback === "true" : settings.background === "gif-still" ? shell.playback === "false" : true;
+      backgroundObservation = { variant: settings.background, id, css: shell.background, playback: shell.playback, verification: null };
+      const projected = settings.background === "none" ? id === null && shell.background === "none" : id !== null && backgroundUrl(shell.background) && playback;
+      if (!projected) return null;
+
+      const verified = await verifyBackground(contents, settings.background, id, shell.background, observer);
+      backgroundObservation.verification = verified;
+      if (verified.state === "awaiting-image-response" || verified.state === "missing-projection") return null;
+      requireState(verified.state === "verified", JSON.stringify(backgroundObservation));
+      return verified;
+    }, "background projection before verification", signal, () => backgroundObservation);
     if (settings.highContrast && !(await snapshot()).appearance.highContrast) {
       const current = await snapshot();
       await call("setAppearance", {
@@ -174,6 +181,7 @@ export function createSettingsDriver(contents, signal) {
         value: { ...current.appearance, highContrast: true }
       });
     }
+    let appearanceObservation;
     const effective = await waitFor(async () => {
       const current = await snapshot();
       const observed = await rendererSnapshot(contents);
@@ -182,15 +190,26 @@ export function createSettingsDriver(contents, signal) {
       const layer = observed.layers?.find(({ pseudo }) => pseudo === "::after");
       const applied = current.appearance;
       const shell = await state();
+      appearanceObservation = { requested: settings, applied, renderer: observed, shell, zoomFactor: contents.getZoomFactor() };
       if (applied.theme !== settings.theme || applied.language !== settings.language || applied.highContrast !== settings.highContrast || applied.backgroundMode !== settings.layout || applied.sidebar.placement !== settings.placement || applied.sidebar.mode !== settings.sidebarMode || applied.sidebar.autoCollapse !== settings.autoCollapse || applied.typography.uiScale !== appearance.typography.uiScale || applied.visuals.glassBlur !== appearance.visuals.glassBlur || applied.visuals.backgroundBlur !== appearance.visuals.backgroundBlur) return null;
       if (observed.language !== settings.language || observed.dataset?.highContrast !== String(settings.highContrast) || observed.dataset?.theme !== current.resolvedTheme || observed.backgroundEnabled !== expectedBackground || shell.grid !== settings.grid || shell.sidebar?.sidebarPlacement !== settings.placement || shell.sidebar?.sidebarMode !== settings.sidebarMode || shell.sidebar?.sidebarAuto !== String(settings.autoCollapse)) return null;
       if (expectedBackground && (observed.backgroundAsset?.type !== AUTOMATION.fixtureMime[settings.background] || !observed.backgroundAsset?.sha256 || layer?.backgroundSize !== size || layer?.backgroundRepeat !== repeat)) return null;
       if (!observed.sections?.length || !observed.workspace || observed.fontStatus !== "loaded" || Math.abs(contents.getZoomFactor() - appearance.typography.uiScale / AUTOMATION.percentUnit) > AUTOMATION.zoomTolerance) return null;
       return { appearance: applied, appearanceRevision: current.appearanceRevision, renderer: observed };
-    }, "appearance projection", signal);
+    }, "appearance projection", signal, () => appearanceObservation);
     currentBackground = settings.background;
     requireState(await evaluate(contents, scrollTop, DOM.workspace), "workspace reset");
     await delay(AUTOMATION.settleMs, undefined, { signal });
     return { ...effective, backgroundVerification };
+  };
+
+  return async (settings) => {
+    signal.throwIfAborted();
+    const observer = await observeBackgroundResponses(contents);
+    try {
+      return await prepare(settings, observer);
+    } finally {
+      await observer.close();
+    }
   };
 }

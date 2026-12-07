@@ -7,8 +7,9 @@
 
 import { DOM } from "../config/contract.mjs";
 import { AUTOMATION } from "../config/automation.mjs";
+import { projectedBackgroundAsset } from "./automation/background-verification.mjs";
 
-async function snapshot(selectors, automation) {
+function snapshot(selectors, automation) {
   const workspace = document.querySelector(selectors.workspace);
   const root = document.documentElement;
   const rectangle = (element) => element.getBoundingClientRect().toJSON();
@@ -18,20 +19,9 @@ async function snapshot(selectors, automation) {
     return { pseudo, content: value.content, clipPath: value.clipPath, filter: value.filter, backdropFilter: value.backdropFilter, zIndex: value.zIndex, backgroundSize: value.backgroundSize, backgroundPosition: value.backgroundPosition, backgroundRepeat: value.backgroundRepeat };
   });
   const background = getComputedStyle(document.body, "::after").backgroundImage;
-  const localUrl = /^url\(["']?(blob:[^"')]+)["']?\)$/u.exec(background)?.[1];
-  let backgroundAsset = null;
-  if (localUrl) {
-    try {
-      const blob = await (await fetch(localUrl)).blob();
-      const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
-      backgroundAsset = { sha256: Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(""), type: blob.type, bytes: blob.size };
-    } catch (error) {
-      backgroundAsset = { error: String(error) };
-    }
-  }
   return {
     popupOpen: Boolean(document.querySelector(automation.searchOpen)),
-    backgroundAsset,
+    backgroundCss: background,
     backgroundEnabled: background !== "none",
     timeOriginMs: performance.timeOrigin,
     nowMs: performance.now(),
@@ -76,8 +66,9 @@ function install(selectors) {
 }
 
 /** @param {Electron.WebContents} contents */
-export function rendererSnapshot(contents) {
-  return contents.executeJavaScript(`(${snapshot.toString()})(${JSON.stringify(DOM)}, ${JSON.stringify(AUTOMATION)})`);
+export async function rendererSnapshot(contents) {
+  const observed = await contents.executeJavaScript(`(${snapshot.toString()})(${JSON.stringify(DOM)}, ${JSON.stringify(AUTOMATION)})`);
+  return { ...observed, backgroundAsset: projectedBackgroundAsset(contents, observed.backgroundCss) };
 }
 
 /** @param {Electron.WebContents} contents */

@@ -199,6 +199,7 @@
   "tooling.render_measure.presentmon_prompt": ["PresentMonのコンソール実行ファイルを検出できませんでした。", " から取得し、実行ファイルの絶対パスを入力してください："],
   "tooling.render_measure.preflight_resize": ["トレース取得前にウィンドウの全辺・全角でネイティブリサイズの成立を確認します。"],
   "tooling.render_measure.preflight_background": ["背景画像の自動適用を事前検証しています。"],
+  "tooling.render_measure.preflight_background_variant": ["背景画像の適用を検証しています（条件識別子：", "）。"],
   "tooling.render_measure.auto_plan": ["自動計測を開始します。予定シナリオ数：", "。マウスやキーボードを操作せず、画面を表示したままにしてください。"],
   "tooling.render_measure.auto_step": ["計測 ", "/", "：", "（", "）。"],
   "tooling.render_measure.native_elevation": ["Windows描画トレースの専用補助プロセスを起動します。Windowsの権限確認が表示された場合は、この計測に限って承認してください。Ousia本体は通常権限のままです。"],

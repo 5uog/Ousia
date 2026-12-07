@@ -47,11 +47,14 @@ export async function runAutomation(electron, window, results, execution, manife
   const counts = {};
   const backgroundDirectory = join(results, AUTOMATION.backgroundPreflightDirectory);
   const backgrounds = new Set();
+  let activeBackground = null;
   report(messages.logText("tooling.render_measure.preflight_background"));
   try {
     for (const entry of plan) {
       const variant = entry.settings.background;
       if (backgrounds.has(variant)) continue;
+      activeBackground = variant;
+      report(messages.logText("tooling.render_measure.preflight_background_variant", variant));
       await normalizeWindow(window, primary, signal);
       const applied = await prepare(entry.settings);
       writeJson(join(backgroundDirectory, variant), CAPTURE.status, { state: "verified", applied });
@@ -62,10 +65,11 @@ export async function runAutomation(electron, window, results, execution, manife
       variants: [...backgrounds]
     });
   } catch (error) {
+    const failure = { state: "failed", variant: activeBackground, diagnostic: diagnostic(error) };
+    if (activeBackground !== null) writeJson(join(backgroundDirectory, activeBackground), CAPTURE.status, failure);
     writeJson(backgroundDirectory, CAPTURE.status, {
-      state: "failed",
-      variants: [...backgrounds],
-      diagnostic: diagnostic(error)
+      ...failure,
+      variants: [...backgrounds]
     });
     throw error;
   }
