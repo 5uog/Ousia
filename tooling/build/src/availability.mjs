@@ -5,12 +5,12 @@
 
 import { join, posix, win32 } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { readdirSync, readlinkSync, realpathSync } from "node:fs";
+import { readFileSync, readdirSync, readlinkSync, realpathSync } from "node:fs";
 import { BUILD_PROCESS_POLICY } from "../config/paths.mjs";
 import { distribution } from "./distribution.mjs";
 import { DEPENDENCY_DIRECTORY } from "../../repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
-import { absolute } from "../../repository/src/paths.mjs";
+import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
@@ -44,7 +44,8 @@ function executablePaths() {
 
 function windowsProcesses() {
   const policy = BUILD_PROCESS_POLICY;
-  const result = run(policy.command, [...policy.args, policy.query], { encoding: "utf8", stdio: "pipe", timeout: policy.timeoutMs });
+  const query = readFileSync(requirePath(policy.queryScript), "utf8");
+  const result = run(policy.command, [...policy.args, query], { encoding: "utf8", stdio: "pipe", timeout: policy.timeoutMs });
   let processes;
 
   try {
