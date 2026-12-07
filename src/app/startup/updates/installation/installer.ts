@@ -21,8 +21,8 @@ import { verifyReleaseSignature } from "./authenticity";
 import { installedAppImage, installAppImageUpdate } from "./platforms/appimage";
 import { installedNsis, nsisLaunchArguments } from "./platforms/nsis";
 import { installedMacBundle, installMacUpdate } from "./platforms/macos";
-import { installedMsi, msiLaunchArguments } from "./platforms/msi/msi";
-import type { MsiInstallation } from "./platforms/msi/msi";
+import { installedMsi, msiLaunchArguments } from "./platforms/msi";
+import type { MsiInstallation } from "./platforms/msi";
 import type { InstallableUpdate, UpdateSystemTool } from "./system";
 
 export type { InstallableUpdate } from "./system";
