@@ -974,7 +974,7 @@ input[inputmode="decimal"],
   inset-inline: 0 auto;
 }
 
-body:has(.app-shell[data-sidebar-placement="right"])::before {
+body[data-sidebar-placement="right"]::before {
   clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--sidebar-effective-width)) 100%, calc(100% - var(--sidebar-effective-width)) var(--titlebar-bottom), 0 var(--titlebar-bottom));
   background: linear-gradient(to left, var(--sidebar-glass-surface) 0 var(--sidebar-effective-width), var(--mono-chrome-glass) var(--sidebar-effective-width));
 }

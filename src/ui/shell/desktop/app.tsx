@@ -193,6 +193,10 @@ export function App() {
   }, [ready]);
 
   useLayoutEffect(() => {
+    projectAttribute(document.body, "data-sidebar-placement", appearance.sidebar.placement);
+  }, [appearance.sidebar.placement]);
+
+  useLayoutEffect(() => {
     projectAttribute(document.body, "data-active-tab", page);
   }, [page]);
 
