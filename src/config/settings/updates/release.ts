@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import distribution from "../../app/data/distribution.json";
-import source from "../../app/data/release-source.json";
-import trust from "../../app/data/update-public-key.json";
+import distribution from "../../app/data/distribution/distribution.json";
+import source from "../../app/data/distribution/release-source.json";
+import trust from "../../app/data/distribution/update-public-key.json";
 import manifest from "../../../../package.json";
 import { SHA256_PATTERN, STORAGE_DIGEST } from "../../storage/contract";
 import { isNonnegativeInteger, isRecord } from "../../shared/validation";

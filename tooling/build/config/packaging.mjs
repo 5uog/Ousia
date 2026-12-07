@@ -11,7 +11,7 @@ import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 export const ICON = `${ASSET_PATHS.applicationIcons}/${PRODUCT_NAME}.png`;
 export const MIN_ICON_SIZE = 256;
 
-export const DISTRIBUTION_PLATFORMS = Object.freeze(readJson("src/config/app/data/distribution.json"));
+export const DISTRIBUTION_PLATFORMS = Object.freeze(readJson("src/config/app/data/distribution/distribution.json"));
 
 function platformConfiguration(platform) {
   const { rustTargets, targets, label } = platform;
