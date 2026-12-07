@@ -18,14 +18,15 @@ import { requirePath } from "../../repository/src/paths.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { compiledSettingsSources, compilerOptions } from "./fixtures/settings.fixture.mjs";
 
-const root = compiledSettingsSources(["config", "event-stream", "storage", "app/startup", "app/lifecycle", "app/ipc", "jobs"]);
+const root = compiledSettingsSources(["config", "event-stream", "storage", "app/startup", "app/lifecycle", "app/ipc", "jobs", "ui/client/presentation"]);
 const load = createRequire(import.meta.url);
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/navigation/settings-categories.js"));
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop/desktop.js"));
 const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation/navigation.js"));
 const { RENDERER_OPERATION } = load(join(root, "src/config/ipc/operations/renderer-operation.js"));
 const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(root, "src/config/ipc/channels.js"));
-const { settingsMenuPlacement } = load(join(root, "src/config/ui/navigation/settings-menu.js"));
+const { settingsMenuPlacement, settingsMenuEndPadding } = load(join(root, "src/config/ui/navigation/settings-menu.js"));
+const { projectStyleProperty, projectPixelLength } = load(join(root, "src/ui/client/presentation/style-projection.js"));
 const { POPUP_LAYOUT } = load(join(root, "src/config/ui/presentation/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { isErrorId } = load(join(root, "src/config/jobs/validation.js"));
@@ -164,6 +165,36 @@ test(messages.logText("test.settings.menu-placement"), () => {
   assert.ok(clipped);
   assert.equal(clipped.top + clipped.maxHeight, short.height - margin);
   assert.equal(settingsMenuPlacement({ ...anchor, top: 600, bottom: 638 }, viewport, menu), null);
+});
+
+test(messages.logText("test.settings.menu-insets"), () => {
+  assert.equal(settingsMenuEndPadding(1, 1, 5, 7), 0);
+  assert.equal(settingsMenuEndPadding(2, 2, 12, 8), 4);
+  assert.equal(settingsMenuEndPadding(2, 1, 5, 5), null);
+  assert.equal(settingsMenuEndPadding(2, 1, 5, 5.001), null);
+  assert.equal(settingsMenuEndPadding(2, 0, 5, 4), null);
+  assert.equal(settingsMenuEndPadding(Number.NaN, 1, 5, 4), null);
+});
+
+test(messages.logText("test.settings.style-projection"), () => {
+  const properties = new Map();
+  const writes = [];
+  const style = {
+    getPropertyValue: (property) => properties.get(property) ?? "",
+    setProperty(property, value) {
+      writes.push([property, value]);
+      properties.set(property, value);
+    }
+  };
+  const property = "--test-length";
+  projectPixelLength(style, property, 20);
+  projectPixelLength(style, property, 20);
+  projectPixelLength(style, property, 21.5);
+  projectStyleProperty(style, property, "21.5px");
+  assert.deepEqual(writes, [
+    [property, "20px"],
+    [property, "21.5px"]
+  ]);
 });
 
 test(messages.logText("test.settings.navigation"), () => {

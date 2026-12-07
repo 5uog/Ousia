@@ -54,6 +54,8 @@
   "tooling.dev.launch": ["Launching ", "; the development command remains attached until the application exits."],
   "tooling.dev.rebuild": ["Rebuilding ", " from the current working tree before restarting."],
   "test.settings.hierarchy": ["canonical hierarchy and navigation validation"],
+  "test.settings.menu-insets": ["Settings menu inset correction preserves the reference edge."],
+  "test.settings.style-projection": ["Style projection writes changed values only."],
   "test.settings.menu-placement": ["settings menu placement stays within the renderer viewport"],
   "test.settings.navigation": ["atomic category navigation preserves session selection and log read semantics"],
   "test.settings.appearance-projection": ["appearance projection acknowledges only the current committed revision"],
