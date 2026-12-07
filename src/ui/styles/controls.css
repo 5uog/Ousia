@@ -52,6 +52,12 @@
   box-shadow: var(--settings-glass-reflection);
 }
 
+@supports (backdrop-filter: blur(1px)) {
+  .settings-form > .settings-section {
+    contain: layout;
+  }
+}
+
 .settings-section-title {
   margin-bottom: var(--settings-title-spacing);
 }
