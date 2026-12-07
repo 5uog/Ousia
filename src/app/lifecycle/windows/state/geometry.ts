@@ -10,7 +10,7 @@ import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import { delay } from "../presentation/animation";
 import { applyStartupWindowState, windowState } from "./startup-state";
 import { canPositionWindow } from "./platform";
-import { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } from "../../../../config/settings/desktop/window-geometry";
+import { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay, sameWindowGeometry } from "../../../../config/settings/desktop/window-geometry";
 import type { DisplayOption, WindowSize } from "../../../../config/settings/desktop/window-geometry";
 import { SETTING_KEYS } from "../../../../config/storage/paths";
 import type { Storage } from "../../../../storage/entry";
@@ -63,9 +63,15 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
     const display = screen.getDisplayMatching(bounds);
     const { x, y, width, height, minWidth, minHeight } = fitWindowGeometry(display.workArea, size, bounds);
 
-    window.setMinimumSize(minWidth, minHeight);
-    if (positionAvailable) window.setBounds({ x, y, width, height });
-    else window.setSize(width, height);
+    const [currentMinWidth, currentMinHeight] = window.getMinimumSize();
+    const minimumChanged = currentMinWidth !== minWidth || currentMinHeight !== minHeight;
+    if (minimumChanged) window.setMinimumSize(minWidth, minHeight);
+
+    const current = minimumChanged ? window.getNormalBounds() : bounds;
+    const sizeChanged = current.width !== width || current.height !== height;
+    if (positionAvailable) {
+      if (sizeChanged || current.x !== x || current.y !== y) window.setBounds({ x, y, width, height });
+    } else if (sizeChanged) window.setSize(width, height);
   }
 
   function recover(window: BrowserWindow) {
@@ -108,7 +114,7 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
     const displayId = positionAvailable ? screen.getDisplayMatching(window.getBounds()).id : remembered.displayId;
 
     const next = { position, size, displayId };
-    settings.writeTyped(WINDOW_GEOMETRY, next);
+    if (!sameWindowGeometry(settings.readTyped(WINDOW_GEOMETRY), next)) settings.writeTyped(WINDOW_GEOMETRY, next);
     remembered = next;
   }
 

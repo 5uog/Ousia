@@ -1013,6 +1013,9 @@ test(messages.logText("test.settings.default-size"), async () => {
     const geometry = createWindowGeometry(settings, preferences);
     let bounds = { x: 0, y: 0, ...geometry.initialOptions().options };
     let maximized = true;
+    let minimum = [WINDOW.minWidth, WINDOW.minHeight];
+    let minimumWrites = 0;
+    let boundsWrites = 0;
     const events = new EventEmitter();
     const window = Object.assign(events, {
       isDestroyed: () => false,
@@ -1025,8 +1028,14 @@ test(messages.logText("test.settings.default-size"), async () => {
       },
       getNormalBounds: () => bounds,
       getBounds: () => bounds,
-      setMinimumSize() {},
+      getMinimumSize: () => minimum,
+      setMinimumSize(width, height) {
+        minimumWrites += 1;
+        minimum = [width, height];
+        bounds = { ...bounds, width: Math.max(bounds.width, width), height: Math.max(bounds.height, height) };
+      },
       setBounds(next) {
+        boundsWrites += 1;
         bounds = next;
       }
     });
@@ -1043,6 +1052,16 @@ test(messages.logText("test.settings.default-size"), async () => {
     assert.deepEqual(settings.readTyped(WINDOW_GEOMETRY).size, requested);
     assert.equal(bounds.width, requested.width);
     assert.equal(bounds.height, requested.height);
+    assert.equal(minimumWrites, 0);
+    assert.equal(boundsWrites, 1);
+    geometry.recover(window);
+    assert.equal(boundsWrites, 1);
+    minimum = [0, 0];
+    bounds = { ...bounds, width: WINDOW.minWidth - 1, height: WINDOW.minHeight - 1 };
+    geometry.recover(window);
+    assert.equal(minimumWrites, 1);
+    assert.equal(boundsWrites, 1);
+    bounds = { ...bounds, ...requested };
     assert.deepEqual(createWindowGeometry(settings, preferences).initialOptions().options.width, requested.width);
 
     const manual = { width: 1700, height: 1100 };

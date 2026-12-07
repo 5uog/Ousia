@@ -48,6 +48,10 @@ export type WindowGeometry = Readonly<{
   displayId: number | null
 }>;
 
+export function sameWindowGeometry(left: WindowGeometry, right: WindowGeometry): boolean {
+  return left.displayId === right.displayId && (left.position === right.position || (left.position !== null && right.position !== null && left.position.x === right.position.x && left.position.y === right.position.y)) && (left.size === right.size || (left.size !== null && right.size !== null && left.size.width === right.size.width && left.size.height === right.size.height));
+}
+
 export function isWindowPosition(value: unknown): value is WindowPosition {
   return exactRecord(value, ["x", "y"]) && typeof value.x === "number" && Number.isSafeInteger(value.x) && typeof value.y === "number" && Number.isSafeInteger(value.y);
 }
