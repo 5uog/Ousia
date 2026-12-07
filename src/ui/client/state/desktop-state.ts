@@ -12,7 +12,12 @@ export function useDesktop() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [error, setStartupError] = useState<Message | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const accept = (next: Snapshot) => setSnapshot((current) => (!current || next.revision >= current.revision ? next : current));
+  const accept = (next: Snapshot) => setSnapshot((current) => {
+    if (!current) return next;
+    if (next.revision < current.revision) return current;
+
+    return next.appearanceRevision === current.appearanceRevision ? { ...next, appearance: current.appearance } : next;
+  });
 
   useEffect(() => {
     let active = true;

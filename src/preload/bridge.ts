@@ -48,7 +48,9 @@ const api: DesktopApi = {
   projectUiScale: (percent) => {
     if (!isUiScale(percent)) return null;
 
-    webFrame.setZoomFactor(percent / UI_SCALE.initial);
+    const factor = percent / UI_SCALE.initial;
+    if (webFrame.getZoomFactor() !== factor) webFrame.setZoomFactor(factor);
+
     const observed = Math.round(webFrame.getZoomFactor() * UI_SCALE.initial);
     return isUiScale(observed) ? observed : null;
   },
