@@ -17,7 +17,7 @@ import { absolute, requirePath } from "../../../repository/src/paths.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS } from "../../config/policy.mjs";
+import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN } from "../../config/policy.mjs";
 import { isBinaryFile } from "../../../repository/src/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
@@ -42,8 +42,10 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
   assert.ok(lstatSync(absolutePath).isFile(), path);
   const language = SOURCE_LOCATIONS.find(({ pattern }) => pattern.test(path));
   if (language) {
-    const testName = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs)$/u.test(path);
-    assert.equal(testName, path.startsWith(`${TEST_ROOT}/`), path);
+    const testName = TEST_SOURCE_PATTERN.test(path);
+    const fixtureName = TEST_FIXTURE_PATTERN.test(path);
+    assert.equal(testName || fixtureName, path.startsWith(`${TEST_ROOT}/`), path);
+    if (fixtureName) assert.ok(path.startsWith(`${TEST_ROOT}/javascript/`), path);
     assert.ok(language.files.some((file) => file === path) || language.roots.some((root) => path.startsWith(`${root}/`)), messages.errorText("tooling.repository.misplaced", path));
 
     for (const other of SOURCE_LOCATIONS) {

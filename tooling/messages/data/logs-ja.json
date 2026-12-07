@@ -172,5 +172,9 @@
   "tooling.build.update_unsigned": ["更新署名鍵が見つかりません。生成物は利用できますが、今回のインストーラーを署名検証付き自動更新に使用することはできません。"],
   "test.distribution.update-public-key": ["更新検証用の公開鍵はEd25519公開鍵です。"],
   "test.distribution.update-signatures": ["配布記録の照合及び配布成果物の署名検証。"],
-  "test.distribution.release-bundle": ["全ネイティブ配布成果物の収集及び署名を検証する。"]
+  "test.distribution.release-bundle": ["全ネイティブ配布成果物の収集及び署名を検証する。"],
+  "test.settings.update-selection": ["版の数値順序及び配布互換性に従って更新を選定する"],
+  "test.settings.update-discovery": ["リリースのページ分割と要求制限の期限を検証する"],
+  "test.settings.update-acquisition": ["取得内容の検証と失敗した転送の整理を確認する"],
+  "test.settings.update-notes-acknowledgement": ["記録済み実行版とリリースノートの確認状態を検証する"]
 }

@@ -135,6 +135,7 @@
   ],
   "test:settings": [
     ["node", "tooling/test/javascript/settings.test.mjs"],
+    ["node", "tooling/test/javascript/updates.test.mjs"],
     ["node", "tooling/test/javascript/update-signature.test.mjs"]
   ],
   "test:build-info": [
