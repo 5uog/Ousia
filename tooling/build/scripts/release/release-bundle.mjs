@@ -19,5 +19,5 @@ else if (command === "sign" && input && output && extra.length === 0) {
 } else if (command === "verify" && input && !output && extra.length === 0) await verifyReleaseBundle(input);
 else if (command === "workflow-sign" && !input) {
   for (const file of await signReleaseBundle(RELEASE_WORKFLOW.input, RELEASE_WORKFLOW.signed, workflowUpdateSigner())) if (file.endsWith(RELEASE_SOURCE.signatureSuffix)) console.log(messages.logText("tooling.build.update_signed", file));
-} else if (command === "workflow-publish" && !input) publishRelease(await verifyReleaseBundle(RELEASE_WORKFLOW.signed));
+} else if (command === "workflow-publish" && !input) await publishRelease(await verifyReleaseBundle(RELEASE_WORKFLOW.signed));
 else throw new Error(messages.errorText("tooling.invalid", process.argv.slice(2).join(" ")));

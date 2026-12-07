@@ -133,7 +133,7 @@
   "tooling.build.update_signing_secret": ["公式配布用の署名シークレット ", " を設定してください。"],
   "tooling.build.release_context": ["リリースの公開コンテキストが不正です。"],
   "tooling.build.release_heading": ["リリース文書の表題が ", " と一致しません。"],
-  "tooling.build.release_exists": ["リリース ", " は既に存在します。既存の配布物は上書きしません。"],
+  "tooling.build.release_asset_conflict": ["既存の配布物 ", " を署名済み成果物と照合できませんでした。上書きは行いません。"],
   "tooling.build.release_tag": ["タグ ", " は異なるコミットを参照しています。"],
   "tooling.build.sandbox_platform": ["Electronのサンドボックス準備にはLinuxが必要です。"],
   "tooling.build.sandbox_permissions": ["Electronのサンドボックスの所有者又は権限が正しくありません。"]

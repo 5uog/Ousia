@@ -102,23 +102,25 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
   }
 });
 
-test(messages.logText("test.distribution.publication"), () => {
+test(messages.logText("test.distribution.publication"), async () => {
   const revision = "a".repeat(40);
   const tag = `v${version}`;
   const files = ["installer", "installer.update.json"];
   const environment = { GITHUB_REPOSITORY: `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`, GITHUB_SHA: revision, PUBLISH_RELEASE: "true" };
   const calls = [];
   let releases = "";
+  let assets = "";
   let tags = "";
   let notes = "";
   const execute = /** @type {typeof import("../../../repository/src/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
     calls.push([command, ...args]);
-    if (args[0] === "api") return { stdout: releases };
+    if (args[0] === "api") return { stdout: args[2].includes("/assets?") ? assets : releases };
+    if (args[0] === "release" && args[1] === "upload") return { stdout: "" };
     if (args[0] === "ls-remote") return { stdout: tags };
     notes = readFileSync(args[args.indexOf("--notes-file") + 1], "utf8");
     return { stdout: "" };
   }));
-  publishRelease(files, environment, execute);
+  await publishRelease(files, environment, execute);
   const command = calls.at(-1);
   assert.deepEqual(command.slice(0, 5), ["gh", "release", "create", tag, files[0]]);
   assert.ok(command.includes(files[1]));
@@ -129,14 +131,55 @@ test(messages.logText("test.distribution.publication"), () => {
   assert.equal(command.includes("--draft"), false);
 
   tags = `${revision}\trefs/tags/${tag}\n`;
-  publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
+  await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
   assert.ok(calls.at(-1).includes("--verify-tag"));
   assert.ok(calls.at(-1).includes("--draft"));
   tags = `${"b".repeat(40)}\trefs/tags/${tag}\n`;
-  assert.throws(() => publishRelease(files, environment, execute));
-  releases = `${tag}\n`;
-  assert.throws(() => publishRelease(files, environment, execute));
-  assert.throws(() => publishRelease(files, { ...environment, GITHUB_SHA: "invalid" }, execute));
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  releases = JSON.stringify({ id: 1, tag_name: tag });
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  tags = "";
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  await assert.rejects(() => publishRelease(files, { ...environment, GITHUB_SHA: "invalid" }, execute));
+
+  tags = `${revision}\trefs/tags/${tag}\n`;
+  await publishRelease(files, environment, execute);
+  assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, ...files, "--repo", environment.GITHUB_REPOSITORY]);
+  await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
+  assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, ...files, "--repo", environment.GITHUB_REPOSITORY]);
+
+  const directory = mkdtempSync(join(tmpdir(), "ousia-publication-"));
+  try {
+    const local = files.map((name) => join(directory, name));
+    for (const file of local) writeFileSync(file, basename(file));
+    const records = await Promise.all(local.map(async (file) => {
+      const { size, sha256 } = await artifactFingerprint(file);
+      return { name: basename(file), state: "uploaded", size, digest: `sha256:${sha256}` };
+    }));
+    tags = `${"b".repeat(40)}\trefs/tags/${tag}\n${revision}\trefs/tags/${tag}^{}\n`;
+    assets = JSON.stringify(records[0]);
+    await publishRelease(local, environment, execute);
+    assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, local[1], "--repo", environment.GITHUB_REPOSITORY]);
+
+    assets = records.map((record) => JSON.stringify(record)).join("\n");
+    const before = calls.length;
+    await publishRelease(local, environment, execute);
+    assert.equal(calls.slice(before).some((call) => call[1] === "release"), false);
+
+    for (const invalid of [
+      { ...records[0], digest: null },
+      { ...records[0], digest: `sha256:${"b".repeat(64)}` },
+      { ...records[0], size: records[0].size + 1 },
+      { ...records[0], state: "starter" }
+    ]) {
+      assets = JSON.stringify(invalid);
+      const before = calls.length;
+      await assert.rejects(() => publishRelease(local, environment, execute));
+      assert.equal(calls.slice(before).some((call) => call[1] === "release"), false);
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test(messages.logText("test.distribution.workflow-signing"), () => {

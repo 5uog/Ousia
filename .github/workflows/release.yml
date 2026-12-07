@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the complete signed release immediately (disable to keep a draft)
+        description: Publish a new release immediately (existing release metadata and status are preserved)
         type: boolean
         default: true
 
