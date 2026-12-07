@@ -14,6 +14,8 @@ export const RELEASE_SOURCE = Object.freeze({ ...source, signaturePublicKey: tru
 export const RELEASE_API = `${source.apiOrigin}/repos/${source.owner}/${source.repo}/releases`;
 export const RELEASE_WEB = `${source.webOrigin}/${source.owner}/${source.repo}/releases`;
 export const RELEASE_TAG_PREFIX = source.tagPrefix;
+export const UPDATE_DOWNLOAD_PREFIX = `${manifest.productName}${source.downloadDirectorySuffix}`;
+export const UPDATE_DOWNLOAD_DIRECTORY_PATTERN = new RegExp(`^${escapeRegExp(UPDATE_DOWNLOAD_PREFIX)}[A-Za-z0-9]{${source.temporaryNameLength}}$`, "u");
 const VERSION_PATTERN = new RegExp(source.versionPattern, "u");
 const DIGEST_PREFIX = `${STORAGE_DIGEST.algorithm}:`;
 export const UPDATE_CHANNELS = ["stable", "rc", "all"] as const;
@@ -32,6 +34,20 @@ export type ReleaseCandidate = Readonly<{
   url: string;
   assets: readonly ReleaseAsset[]
 }>;
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
+
+export function legacyArtifact(filename: string): {
+  name: string;
+  version: string
+} | null {
+  const complete = filename.endsWith(source.partialSuffix) ? filename.slice(0, -source.partialSuffix.length) : filename;
+  const name = complete.endsWith(source.signatureSuffix) ? complete.slice(0, -source.signatureSuffix.length) : complete;
+  const version = new RegExp(`^${escapeRegExp(manifest.productName)}-(${source.versionPattern.slice(1, -1)})-`, "u").exec(name)?.[1];
+  return version && isReleaseVersion(version) ? { name, version } : null;
+}
 
 type Version = {
   core: readonly bigint[];

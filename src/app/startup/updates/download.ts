@@ -7,9 +7,8 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, open, rename, rm } from "node:fs/promises";
 import { lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { RELEASE_SOURCE, artifactNames, compareProductVersions, isReleaseVersion } from "../../../config/settings/updates/release";
+import { RELEASE_SOURCE, UPDATE_DOWNLOAD_PREFIX, UPDATE_DOWNLOAD_DIRECTORY_PATTERN, artifactNames, compareProductVersions, isReleaseVersion, legacyArtifact } from "../../../config/settings/updates/release";
 import type { ReleaseFile } from "../../../config/settings/updates/release";
-import { PRODUCT } from "../../../config/app/paths";
 import { STORAGE_DIGEST } from "../../../config/storage/contract";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import { checkCapacity, hashFile } from "../../../storage/entry";
@@ -44,7 +43,7 @@ export async function downloadAsset(request: typeof fetch, asset: ReleaseFile, r
   await mkdir(root, { recursive: true });
   checkCapacity(root, BigInt(asset.size));
 
-  const directory = await mkdtemp(join(root, `${PRODUCT.name}-update-`));
+  const directory = await mkdtemp(join(root, UPDATE_DOWNLOAD_PREFIX));
   const destination = join(directory, asset.name);
   const partial = `${destination}${RELEASE_SOURCE.partialSuffix}`;
   const inactivity = new AbortController();
@@ -150,7 +149,7 @@ export function pruneUpdateCache(root: string, current: string, keep?: string | 
     const directory = join(root, entry.name);
     if ((compareProductVersions(entry.name, current) ?? 0) <= 0 || (keep !== undefined && entry.name !== keep)) rmSync(directory, { recursive: true, force: true });
     else for (const child of readdirSync(directory, { withFileTypes: true })) {
-      if (child.isDirectory() && child.name.startsWith(`${PRODUCT.name}-update-`)) rmSync(join(directory, child.name), { recursive: true, force: true });
+      if (child.isDirectory() && child.name.startsWith(UPDATE_DOWNLOAD_PREFIX)) rmSync(join(directory, child.name), { recursive: true, force: true });
     }
   }
 }
@@ -158,12 +157,11 @@ export function pruneUpdateCache(root: string, current: string, keep?: string | 
 // Migrate only the exact single-file directories created by the former downloader.
 export function removeLegacyDownloads(root: string, platform: string, arch: string) {
   for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !/^Ousia-update-[A-Za-z0-9]{6}$/u.test(entry.name)) continue;
+    if (!entry.isDirectory() || !UPDATE_DOWNLOAD_DIRECTORY_PATTERN.test(entry.name)) continue;
     const directory = join(root, entry.name);
     const files = readdirSync(directory, { withFileTypes: true });
     if (files.length !== 1 || !files[0]?.isFile()) continue;
-    const name = files[0].name.replace(/\.partial$/u, "").replace(/\.update\.json$/u, "");
-    const version = /^Ousia-([0-9.]+(?:-rc\.[0-9.]+)?)-/u.exec(name)?.[1];
-    if (version && isReleaseVersion(version) && artifactNames(platform, arch, version).includes(name)) rmSync(directory, { recursive: true, force: true });
+    const artifact = legacyArtifact(files[0].name);
+    if (artifact && artifactNames(platform, arch, artifact.version).includes(artifact.name)) rmSync(directory, { recursive: true, force: true });
   }
 }

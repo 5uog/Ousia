@@ -179,7 +179,7 @@ async function bootstrap() {
       settings: storage.settings,
       request: fetch,
       openRelease: (url) => shell.openExternal(url),
-      downloadRoot: () => join(userData, RELEASE_SOURCE.updateDirectory, "cache"),
+      downloadRoot: () => join(userData, RELEASE_SOURCE.updateDirectory, RELEASE_SOURCE.updateCacheDirectory),
       legacyDownloadRoot: () => app.getPath("downloads"),
       backup: storage.backup,
       installer: createUpdateInstaller({
