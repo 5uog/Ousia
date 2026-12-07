@@ -70,8 +70,8 @@ async function pixelCapture(contents, directory, observations) {
   observations.pixelCapture = metadata;
 }
 
-/** @param {typeof import("electron")} electron @param {Electron.BrowserWindow} window @param {string} directory @param {string} name @param {string} mode @param {string} condition @param {AbortSignal} signal @param {string | null} [presentMonPath] */
-export async function captureScenario(electron, window, directory, name, mode, condition, signal, presentMonPath = null) {
+/** @param {typeof import("electron")} electron @param {Electron.BrowserWindow} window @param {string} directory @param {string} name @param {string} mode @param {string} condition @param {AbortSignal} signal @param {string | null} [presentMonPath] @param {(text: string) => void} [report] */
+export async function captureScenario(electron, window, directory, name, mode, condition, signal, presentMonPath = null, report = console.log) {
   const { app, screen, contentTracing } = electron;
   const contents = window.webContents;
   const status = {
@@ -118,7 +118,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
   try {
     observations.initial = { window: dimensions(window, screen), renderer: await rendererSnapshot(contents), metrics: app.getAppMetrics() };
     if (name === "pixels") {
-      console.log(messages.logText("tooling.render_measure.begin", CAPTURE.focusDelayMs / CAPTURE.millisecondsPerSecond, 0));
+      report(messages.logText("tooling.render_measure.begin", CAPTURE.focusDelayMs / CAPTURE.millisecondsPerSecond, 0));
       await delay(CAPTURE.focusDelayMs, undefined, { signal });
       await pixelCapture(contents, directory, observations);
       status.state = "captured-unverified";
@@ -174,7 +174,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
     });
     tracing = true;
     status.coverage.chromium = "started";
-    console.log(messages.logText("tooling.render_measure.begin", CAPTURE.focusDelayMs / CAPTURE.millisecondsPerSecond, CAPTURE.durationMs / CAPTURE.millisecondsPerSecond));
+    report(messages.logText("tooling.render_measure.begin", CAPTURE.focusDelayMs / CAPTURE.millisecondsPerSecond, CAPTURE.durationMs / CAPTURE.millisecondsPerSecond));
     await delay(CAPTURE.focusDelayMs, undefined, { signal });
     observations.clocks.push(await clockMarker(contents, `${DOM.clockPrefix}-start`));
     observations.measurementStartNs = process.hrtime.bigint().toString();

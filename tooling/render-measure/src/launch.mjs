@@ -19,6 +19,8 @@ import { diagnostic, sourceIdentity, writeJson } from "./files.mjs";
 import { analyzeSession } from "./analysis/session.mjs";
 import { stageApplication } from "./staging.mjs";
 import { configurePresentMon } from "./native/presentmon.mjs";
+import { CONTROL } from "../config/control.mjs";
+import { openTerminalControl } from "./control/terminal.mjs";
 
 /** @param {string[]} args */
 export async function launch(args) {
@@ -70,38 +72,42 @@ export async function launch(args) {
     console.log(messages.logText("tooling.render_measure.archive", archive));
   }
   const status = JSON.parse(readFileSync(join(results, CAPTURE.status), "utf8"));
-  return outcome?.code === 0 && status.state !== "failed" ? 0 : 1;
+  return outcome?.code === 0 && status.state === "completed-unverified" ? 0 : 1;
 }
 
 /** @param {string} application @param {string} directory @param {string} execution @param {string} results @returns {Promise<{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }>} */
 async function runApplication(application, directory, execution, results) {
+  const executable = electronExecutable();
+  const control = await openTerminalControl(execution, process.stdin, (text) => {
+    appendFileSync(join(results, CONTROL.output), `${text}\n`);
+    console.log(text);
+  });
   /** @type {NodeJS.ProcessEnv} */
-  const env = { ...process.env, [CAPTURE.environment]: directory, [CAPTURE.executionEnvironment]: execution };
+  const env = { ...process.env, ...control.environment, [CAPTURE.environment]: directory, [CAPTURE.executionEnvironment]: execution };
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.NODE_OPTIONS;
-  const executable = electronExecutable();
-  const child = spawn(executable, [application, DEVELOPMENT_RESTART.launchArgument], {
-    cwd: application,
-    env,
-    stdio: ["pipe", "pipe", "pipe"],
-    windowsHide: false
-  });
-  child.stdout.on("data", (chunk) => appendFileSync(join(results, CAPTURE.childStdout), chunk));
-  child.stderr.on("data", (chunk) => appendFileSync(join(results, CAPTURE.childStderr), chunk));
-  child.stdout.pipe(process.stdout);
-  child.stderr.pipe(process.stderr);
-  child.stdin.on("error", () => {});
-  process.stdin.pipe(child.stdin);
-  const cancel = () => child.stdin.end();
-  process.on("SIGINT", cancel);
+
+  process.on("SIGINT", control.cancel);
+  process.on("SIGTERM", control.cancel);
   try {
+    const child = spawn(executable, [application, DEVELOPMENT_RESTART.launchArgument], {
+      cwd: application,
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: false
+    });
+    child.stdout.on("data", (chunk) => appendFileSync(join(results, CAPTURE.childStdout), chunk));
+    child.stderr.on("data", (chunk) => appendFileSync(join(results, CAPTURE.childStderr), chunk));
+    child.stdout.pipe(process.stdout, { end: false });
+    child.stderr.pipe(process.stderr, { end: false });
     return await new Promise((resolve) => {
       child.once("error", (error) => resolve({ error: diagnostic(error) }));
       child.once("close", (code, signal) => resolve({ code, signal }));
     });
   } finally {
-    process.removeListener("SIGINT", cancel);
-    process.stdin.unpipe(child.stdin);
-    process.stdin.pause();
+    process.removeListener("SIGINT", control.cancel);
+    process.removeListener("SIGTERM", control.cancel);
+    await control.close();
+    writeJson(results, CONTROL.diagnostics, { events: control.events });
   }
 }
