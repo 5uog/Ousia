@@ -12,8 +12,10 @@ export function observePopup(anchor: HTMLElement, element: HTMLElement, read: (m
   let invalidated = true;
   let visible = true;
   let dependencies = layoutDependencies();
+  let pixelRatio = window.devicePixelRatio;
   const observation = geometry.register((measurements) => {
-    const dirty = invalidated || measurements.borderBox(element) !== undefined;
+    const dirty = invalidated || pixelRatio !== window.devicePixelRatio || measurements.borderBox(element) !== undefined;
+    pixelRatio = window.devicePixelRatio;
     invalidated = false;
     if (!anchor.isConnected || !element.isConnected) return dismiss;
 

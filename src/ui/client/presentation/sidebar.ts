@@ -10,6 +10,7 @@ import { geometry } from "./geometry";
 import type { GeometryMeasurements } from "./geometry";
 import { observeCssEffects } from "./css-effects";
 import { projectPixelLength, projectAttribute } from "./style-projection";
+import { reportClientFailure } from "../state/transport";
 
 type SidebarStructure = Readonly<{
   sidebar: HTMLElement | null;
@@ -81,6 +82,19 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
   let motionInvalidated = true;
   const changedMotionTargets = new Set<Element>();
 
+  const inlineSizes = new WeakMap<Element, number>();
+
+  function resizeGeometry(entry?: ResizeObserverEntry) {
+    if (!entry) return;
+
+    const size = entry.borderBoxSize.length === 1 ? entry.borderBoxSize[0]?.inlineSize : undefined;
+    if (size !== undefined) {
+      if (inlineSizes.get(entry.target) === size) return;
+      inlineSizes.set(entry.target, size);
+    }
+    invalidateGeometry();
+  }
+
   function invalidateGeometry() {
     geometryResult = undefined;
   }
@@ -140,7 +154,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
         observe(readProjection(stage), stage);
       };
     };
-  }, { resize: true, frame: true, invalidate: invalidateGeometry });
+  }, { resize: true, frame: true, invalidate: resizeGeometry, failure: reportClientFailure });
 
   function readProjection(measurements: GeometryMeasurements): SidebarObservation | null {
     const { sidebar, shell, labels, search } = structure;
@@ -186,16 +200,22 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
   }
 
   function bind({ sidebar, shell }: SidebarStructure) {
-    if (sidebar) observation.observe(sidebar);
-    if (shell) observation.observe(shell);
+    if (sidebar) observation.observe(sidebar, "border-box");
+    if (shell) observation.observe(shell, "border-box");
     sidebar?.addEventListener("pointerenter", enter);
     sidebar?.addEventListener("pointerleave", leave);
     sidebar?.addEventListener("pointercancel", leave);
   }
 
   function unbind({ sidebar, shell }: SidebarStructure) {
-    if (sidebar) observation.unobserve(sidebar);
-    if (shell) observation.unobserve(shell);
+    if (sidebar) {
+      inlineSizes.delete(sidebar);
+      observation.unobserve(sidebar);
+    }
+    if (shell) {
+      inlineSizes.delete(shell);
+      observation.unobserve(shell);
+    }
     sidebar?.removeEventListener("pointerenter", enter);
     sidebar?.removeEventListener("pointerleave", leave);
     sidebar?.removeEventListener("pointercancel", leave);
@@ -232,6 +252,10 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
           // Search result transitions depend on the search container's class.
           for (const element of structure.motionTargets) if (target === element || target.contains(element)) changedMotionTargets.add(element);
         }
+        if (record.attributeName === "data-search-exiting") {
+          if (structure.search) changedMotionTargets.add(structure.search);
+          labelsRendered = undefined;
+        }
         if (record.attributeName === "style" || record.attributeName === "hidden" || record.attributeName === "class") {
           labelsRendered = undefined;
           invalidateGeometry();
@@ -260,7 +284,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
     childList: true,
     attributes: true,
     attributeOldValue: true,
-    attributeFilter: [SIDEBAR_PROJECTION.expandedAttribute, "data-sidebar-page", "data-sidebar-favorite", "data-sidebar-placement", "data-sidebar-mode", "data-sidebar-auto", SIDEBAR_PROJECTION.collapsedAttribute, "data-motion-enabled", "class", "style", "hidden"]
+    attributeFilter: [SIDEBAR_PROJECTION.expandedAttribute, "data-sidebar-page", "data-sidebar-favorite", "data-sidebar-placement", "data-sidebar-mode", "data-sidebar-auto", SIDEBAR_PROJECTION.collapsedAttribute, "data-motion-enabled", "data-density", "data-search-exiting", "class", "style", "hidden"]
   });
   bind(structure);
   window.addEventListener("blur", leave);

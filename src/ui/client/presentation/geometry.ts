@@ -20,7 +20,8 @@ type GeometryOptions = Readonly<{
   resize?: boolean;
   scroll?: boolean;
   frame?: boolean;
-  invalidate?: () => void
+  invalidate?: (entry?: ResizeObserverEntry) => void;
+  failure?: () => void
 }>;
 
 type Registration = {
@@ -156,7 +157,7 @@ class GeometryCoordinator {
     const targets = this.targets.get(box);
     for (const entry of entries) {
       for (const owner of targets?.get(entry.target) ?? []) {
-        owner.options.invalidate?.();
+        owner.options.invalidate?.(entry);
         this.enqueue(owner);
       }
     }
@@ -204,15 +205,25 @@ class GeometryCoordinator {
           for (const [owner, read] of reads) {
             if (!owner.active) continue;
 
-            const write = read(measurements);
-            if (write) writes.set(owner, write);
+            try {
+              const write = read(measurements);
+              if (write) writes.set(owner, write);
+            } catch (error) {
+              if (!owner.options.failure) throw error;
+              owner.options.failure();
+            }
           }
           reads = new Map();
           for (const [owner, write] of writes) {
             if (!owner.active) continue;
 
-            const read = write();
-            if (read) reads.set(owner, read);
+            try {
+              const read = write();
+              if (read) reads.set(owner, read);
+            } catch (error) {
+              if (!owner.options.failure) throw error;
+              owner.options.failure();
+            }
           }
           // Observer entries and live computed styles precede the writes above.
           borderBoxes.clear();
