@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { PresentationContext } from "../../client/presentation/presentation-context";
 import { iconUrl } from "../../../config/ui/assets";
 import { HELP_LAYOUT } from "../../../config/ui/presentation/help";
+import { projectHelp } from "../../client/presentation/help";
 import { TOOLTIP_DELAY } from "../../../config/settings/interface/presentation";
 
 type HelpProps = {
@@ -143,23 +144,7 @@ function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps &
 
       if (!anchor || !element) return;
 
-      const rect = anchor.getBoundingClientRect();
-
-      if (rect.bottom <= 0 || rect.top >= window.innerHeight || rect.right <= 0 || rect.left >= window.innerWidth) {
-        close();
-        return;
-      }
-
-      const { margin, gap, maxWidth } = HELP_LAYOUT;
-      const above = rect.top - margin - gap;
-      const below = window.innerHeight - rect.bottom - margin - gap;
-      element.style.maxWidth = `${Math.max(1, Math.min(maxWidth, window.innerWidth - margin * 2))}px`;
-      const top = below < element.scrollHeight && above > below;
-
-      element.style.maxHeight = `${Math.max(1, top ? above : below)}px`;
-      const size = element.getBoundingClientRect();
-      element.style.left = `${Math.max(margin, Math.min(rect.left + (rect.width - size.width) / 2, window.innerWidth - margin - size.width))}px`;
-      element.style.top = `${Math.max(margin, top ? rect.top - size.height - gap : rect.bottom + gap)}px`;
+      if (!projectHelp(anchor, element)) close();
     }
 
     function key(event: KeyboardEvent) {
@@ -176,8 +161,7 @@ function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps &
     }
 
     function outside(event: PointerEvent) {
-      if (event.target instanceof Node && !trigger.current?.contains(event.target) && !popup.current?.contains(event.target))
-        close();
+      if (event.target instanceof Node && !trigger.current?.contains(event.target) && !popup.current?.contains(event.target)) close();
     }
 
     position();

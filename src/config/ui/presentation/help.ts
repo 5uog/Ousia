@@ -5,4 +5,4 @@
 
 import { POPUP_LAYOUT } from "./popup";
 
-export const HELP_LAYOUT = Object.freeze({ event: "ousia:contextual-help", ...POPUP_LAYOUT, maxWidth: 320, dismissMs: 180, scrollStep: 24 });
+export const HELP_LAYOUT = Object.freeze({ event: "ousia:contextual-help", ...POPUP_LAYOUT, maxWidth: 320, minimumDimension: 1, dismissMs: 180, scrollStep: 24 });

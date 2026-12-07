@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { POPUP_LAYOUT } from "../presentation/popup";
+import { POPUP_LAYOUT, popupAnchorVisible } from "../presentation/popup";
+import type { PopupAnchor, PopupDimensions } from "../presentation/popup";
 
 export const SETTINGS_MENU_LAYOUT = Object.freeze({
   // Chromium layout units resolve to sixty-fourths of a CSS pixel.
@@ -22,20 +23,9 @@ export function settingsMenuEndPadding(padding: number, scale: number, startInse
   return Math.max(0, padding + correction);
 }
 
-type MenuAnchor = Readonly<{
-  left: number;
-  right: number;
-  top: number;
-  bottom: number
-}>;
-type Dimensions = Readonly<{
-  width: number;
-  height: number
-}>;
-
-export function settingsMenuPlacement(anchor: MenuAnchor, viewport: Dimensions, menu: Dimensions) {
+export function settingsMenuPlacement(anchor: PopupAnchor, viewport: PopupDimensions, menu: PopupDimensions) {
   const { margin, gap } = POPUP_LAYOUT;
-  if (anchor.bottom <= 0 || anchor.top >= viewport.height || anchor.right <= 0 || anchor.left >= viewport.width) return null;
+  if (!popupAnchorVisible(anchor, viewport)) return null;
 
   const below = Math.max(0, viewport.height - anchor.bottom - margin - gap);
   const above = Math.max(0, anchor.top - margin - gap);
