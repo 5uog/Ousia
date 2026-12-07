@@ -4,34 +4,70 @@
  */
 
 import { settingsMenuEndPadding, settingsMenuPlacement } from "../../../config/ui/navigation/settings-menu";
-import { POPUP_LAYOUT } from "../../../config/ui/presentation/popup";
+import { POPUP_LAYOUT, popupAnchorVisible } from "../../../config/ui/presentation/popup";
+import type { PopupDimensions } from "../../../config/ui/presentation/popup";
+import { observePopup } from "./popup-observation";
 import { projectPixelLength } from "./style-projection";
+import type { GeometryMeasurements, GeometryRead } from "./geometry";
 
-function alignMenuInsets(element: HTMLElement, bounds: DOMRect): DOMRect {
+function menuEndPadding(element: HTMLElement, bounds: DOMRect, measurements: GeometryMeasurements): number | null {
   const item = element.firstElementChild;
-  if (!item) return bounds;
+  if (!item) return null;
 
-  const row = item.getBoundingClientRect();
-  const style = getComputedStyle(element);
+  const row = measurements.rect(item);
+  const style = measurements.style(element);
   const scale = bounds.width / Number.parseFloat(style.width);
   const padding = settingsMenuEndPadding(Number.parseFloat(style.paddingInlineEnd), scale, row.left - bounds.left, bounds.right - row.right);
-  if (padding === null || element.style.getPropertyValue("padding-inline-end") === `${padding}px`) return bounds;
-
-  projectPixelLength(element.style, "padding-inline-end", padding);
-  return element.getBoundingClientRect();
+  return padding === null || element.style.getPropertyValue("padding-inline-end") === `${padding}px` ? null : padding;
 }
 
-export function projectSettingsMenu(anchor: HTMLElement, element: HTMLElement): boolean {
-  const viewport = { width: window.innerWidth, height: window.innerHeight };
-  projectPixelLength(element.style, "max-width", Math.max(0, viewport.width - POPUP_LAYOUT.margin * 2));
-  const anchorBounds = anchor.getBoundingClientRect();
-  const bounds = alignMenuInsets(element, element.getBoundingClientRect());
-  const placement = settingsMenuPlacement(anchorBounds, viewport, { width: bounds.width, height: element.scrollHeight + element.offsetHeight - element.clientHeight });
-  if (!placement) return false;
+export function observeSettingsMenu(anchor: HTMLElement, element: HTMLElement, close: () => void) {
+  let measured: PopupDimensions | undefined;
+  let widthConstraint: number | undefined;
+  let heightConstraint: number | undefined;
 
-  projectPixelLength(element.style, "left", placement.left);
-  projectPixelLength(element.style, "top", placement.top);
-  projectPixelLength(element.style, "max-height", placement.maxHeight);
+  return observePopup(anchor, element, (measurements, invalidate, dismiss) => {
+    if (invalidate) measured = undefined;
+    const viewport = measurements.viewport;
+    const anchorBounds = measurements.rect(anchor);
+    if (!popupAnchorVisible(anchorBounds, viewport)) return dismiss;
 
-  return true;
+    const width = Math.max(0, viewport.width - POPUP_LAYOUT.margin * 2);
+    const place: GeometryRead = (stage) => {
+      measured ??= { width: stage.rect(element).width, height: element.scrollHeight + element.offsetHeight - element.clientHeight };
+      const placement = settingsMenuPlacement(anchorBounds, viewport, measured);
+      if (!placement) return dismiss;
+
+      return () => {
+        projectPixelLength(element.style, "left", placement.left);
+        projectPixelLength(element.style, "top", placement.top);
+        if (heightConstraint !== placement.maxHeight) {
+          heightConstraint = placement.maxHeight;
+          measured = undefined;
+          projectPixelLength(element.style, "max-height", placement.maxHeight);
+        }
+      };
+    };
+    const measure: GeometryRead = (stage) => {
+      if (measured) return place(stage);
+
+      const bounds = stage.rect(element);
+      const padding = menuEndPadding(element, bounds, stage);
+      if (padding === null) return place(stage);
+
+      return () => {
+        projectPixelLength(element.style, "padding-inline-end", padding);
+        return place;
+      };
+    };
+
+    if (widthConstraint === width) return measure(measurements);
+
+    return () => {
+      widthConstraint = width;
+      measured = undefined;
+      projectPixelLength(element.style, "max-width", width);
+      return measure;
+    };
+  }, close);
 }

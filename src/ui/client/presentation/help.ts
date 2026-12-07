@@ -5,23 +5,67 @@
 
 import { HELP_LAYOUT } from "../../../config/ui/presentation/help";
 import { popupAnchorVisible } from "../../../config/ui/presentation/popup";
+import { observePopup } from "./popup-observation";
 import { projectPixelLength } from "./style-projection";
+import type { GeometryRead } from "./geometry";
 
-export function projectHelp(anchor: HTMLElement, element: HTMLElement): boolean {
-  const rect = anchor.getBoundingClientRect();
-  const viewport = { width: window.innerWidth, height: window.innerHeight };
-  if (!popupAnchorVisible(rect, viewport)) return false;
+type HelpMeasurement = Readonly<{
+  scrollHeight: number;
+  width: number;
+  height: number
+}>;
 
-  const { margin, gap, maxWidth, minimumDimension } = HELP_LAYOUT;
-  const above = rect.top - margin - gap;
-  const below = viewport.height - rect.bottom - margin - gap;
-  projectPixelLength(element.style, "max-width", Math.max(minimumDimension, Math.min(maxWidth, viewport.width - margin * 2)));
-  const upwards = below < element.scrollHeight && above > below;
+export function observeHelp(anchor: HTMLElement, element: HTMLElement, close: () => void) {
+  let measured: HelpMeasurement | undefined;
+  let widthConstraint: number | undefined;
+  let heightConstraint: number | undefined;
 
-  projectPixelLength(element.style, "max-height", Math.max(minimumDimension, upwards ? above : below));
-  const size = element.getBoundingClientRect();
-  projectPixelLength(element.style, "left", Math.max(margin, Math.min(rect.left + (rect.width - size.width) / 2, viewport.width - margin - size.width)));
-  projectPixelLength(element.style, "top", Math.max(margin, upwards ? rect.top - size.height - gap : rect.bottom + gap));
+  return observePopup(anchor, element, (measurements, invalidate, dismiss) => {
+    if (invalidate) measured = undefined;
+    const rect = measurements.rect(anchor);
+    const viewport = measurements.viewport;
+    if (!popupAnchorVisible(rect, viewport)) return dismiss;
 
-  return true;
+    const { margin, gap, maxWidth, minimumDimension } = HELP_LAYOUT;
+    const above = rect.top - margin - gap;
+    const below = viewport.height - rect.bottom - margin - gap;
+    const width = Math.max(minimumDimension, Math.min(maxWidth, viewport.width - margin * 2));
+
+    const measureHeight: GeometryRead = (stage) => {
+      const scrollHeight = measured?.scrollHeight ?? element.scrollHeight;
+      const upwards = below < scrollHeight && above > below;
+      const height = Math.max(minimumDimension, upwards ? above : below);
+
+      const place: GeometryRead = (finalStage) => {
+        if (!measured) {
+          const size = finalStage.rect(element);
+          measured = { width: size.width, height: size.height, scrollHeight: element.scrollHeight };
+        }
+        const left = Math.max(margin, Math.min(rect.left + (rect.width - measured.width) / 2, viewport.width - margin - measured.width));
+        const top = Math.max(margin, upwards ? rect.top - measured.height - gap : rect.bottom + gap);
+        return () => {
+          projectPixelLength(element.style, "left", left);
+          projectPixelLength(element.style, "top", top);
+        };
+      };
+
+      if (heightConstraint === height) return place(stage);
+
+      return () => {
+        heightConstraint = height;
+        measured = undefined;
+        projectPixelLength(element.style, "max-height", height);
+        return place;
+      };
+    };
+
+    if (widthConstraint === width) return measureHeight(measurements);
+
+    return () => {
+      widthConstraint = width;
+      measured = undefined;
+      projectPixelLength(element.style, "max-width", width);
+      return measureHeight;
+    };
+  }, close);
 }

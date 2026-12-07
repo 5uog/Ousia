@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { PresentationContext } from "../../client/presentation/presentation-context";
 import { iconUrl } from "../../../config/ui/assets";
 import { HELP_LAYOUT } from "../../../config/ui/presentation/help";
-import { projectHelp } from "../../client/presentation/help";
+import { observeHelp } from "../../client/presentation/help";
 import { TOOLTIP_DELAY } from "../../../config/settings/interface/presentation";
 
 type HelpProps = {
@@ -138,14 +138,9 @@ function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps &
   useLayoutEffect(() => {
     if (!open) return;
 
-    function position() {
-      const anchor = trigger.current;
-      const element = popup.current;
-
-      if (!anchor || !element) return;
-
-      if (!projectHelp(anchor, element)) close();
-    }
+    const anchor = trigger.current;
+    const element = popup.current;
+    if (!anchor || !element) return;
 
     function key(event: KeyboardEvent) {
       if (event.key === "Escape") close();
@@ -164,15 +159,16 @@ function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps &
       if (event.target instanceof Node && !trigger.current?.contains(event.target) && !popup.current?.contains(event.target)) close();
     }
 
-    position();
-    window.addEventListener("resize", position);
-    window.addEventListener("scroll", position, true);
+    const observation = observeHelp(anchor, element, close);
+    if (!observation.visible) {
+      observation.disconnect();
+      return;
+    }
     window.addEventListener("keydown", key);
     window.addEventListener("pointerdown", outside);
 
     return () => {
-      window.removeEventListener("resize", position);
-      window.removeEventListener("scroll", position, true);
+      observation.disconnect();
       window.removeEventListener("keydown", key);
       window.removeEventListener("pointerdown", outside);
     };

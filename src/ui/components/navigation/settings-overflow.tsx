@@ -11,7 +11,7 @@ import { iconUrl } from "../../../config/ui/assets";
 import { SETTINGS_CATEGORIES } from "../../../config/ui/navigation/settings-categories";
 import type { SettingsCategory } from "../../../config/ui/navigation/settings-categories";
 import { SETTINGS_MENU_LAYOUT } from "../../../config/ui/navigation/settings-menu";
-import { projectSettingsMenu } from "../../client/presentation/settings-menu";
+import { observeSettingsMenu } from "../../client/presentation/settings-menu";
 import type { Message } from "../../../config/shared/messages/types";
 
 type Props = {
@@ -52,15 +52,6 @@ export function SettingsOverflow({ category, compact, label: pageLabel, selected
     const element = popup.current;
     if (!anchor || !element) return;
 
-    function position() {
-      if (!anchor || !element) return false;
-
-      if (projectSettingsMenu(anchor, element)) return true;
-
-      close(false);
-      return false;
-    }
-
     function outside(event: Event) {
       if (event.target instanceof Node && !anchor?.contains(event.target) && !element?.contains(event.target)) close(false);
     }
@@ -69,23 +60,20 @@ export function SettingsOverflow({ category, compact, label: pageLabel, selected
       close(false);
     }
 
-    if (!position()) return;
+    const observation = observeSettingsMenu(anchor, element, () => close(false));
+    if (!observation.visible) {
+      observation.disconnect();
+      return;
+    }
 
     focusItem(element.querySelector<HTMLButtonElement>(SETTINGS_MENU_LAYOUT.checkedItem) ?? element.querySelector<HTMLButtonElement>(SETTINGS_MENU_LAYOUT.item) ?? undefined);
 
-    const observer = new ResizeObserver(position);
-    observer.observe(anchor);
-    observer.observe(element);
-    window.addEventListener("resize", position);
-    window.addEventListener("scroll", position, true);
     window.addEventListener("pointerdown", outside);
     window.addEventListener("focusin", outside);
     window.addEventListener("blur", blur);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", position);
-      window.removeEventListener("scroll", position, true);
+      observation.disconnect();
       window.removeEventListener("pointerdown", outside);
       window.removeEventListener("focusin", outside);
       window.removeEventListener("blur", blur);
