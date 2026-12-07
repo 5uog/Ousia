@@ -10,7 +10,8 @@ import { absolute } from "../../../../repository/src/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 import { BROKER } from "../../../config/native-broker.mjs";
 import { diagnostic, writeJson } from "../../files.mjs";
-import { encodedPowerShell } from "../../platform/powershell.mjs";
+import { elevatedProcessCommand } from "../../platform/powershell.mjs";
+import { BUILD_PROCESS_POLICY } from "../../../../build/config/process.mjs";
 import { awaitMessage } from "./protocol.mjs";
 
 // Start-Process joins ArgumentList into a Windows command line. These arguments are
@@ -26,12 +27,12 @@ export async function launchBroker(execution, results, presentMon) {
   const directory = join(execution, BROKER.directory);
   mkdirSync(directory);
   const args = [absolute(BROKER.script), BROKER.argument, directory, results, String(process.pid), presentMon?.state === "available" ? presentMon.path : "disabled", presentMon?.state === "available" ? presentMon.sha256 : "disabled"];
-  const script = `param([string]$Executable,[string]$Arguments)\n$ErrorActionPreference='Stop'\n$process = Start-Process -FilePath $Executable -ArgumentList $Arguments -Verb RunAs -WindowStyle Hidden -PassThru\n$process.Id`;
+  const script = elevatedProcessCommand(process.execPath, commandLine(args));
   const env = { ...process.env };
   delete env.NODE_OPTIONS;
   delete env.ELECTRON_RUN_AS_NODE;
   console.log(messages.logText("tooling.render_measure.native_elevation"));
-  const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", encodedPowerShell(script, [process.execPath, commandLine(args)])], {
+  const child = spawn(BUILD_PROCESS_POLICY.command, [...BUILD_PROCESS_POLICY.args, script], {
     env,
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"]

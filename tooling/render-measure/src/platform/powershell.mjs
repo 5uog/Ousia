@@ -8,7 +8,7 @@ export function quotePowerShell(value) {
   return `'${String(value).replaceAll("'", "''")}'`;
 }
 
-/** @param {string} script @param {string[]} args */
-export function encodedPowerShell(script, args) {
-  return Buffer.from(`& {\n${script}\n} ${args.map(quotePowerShell).join(" ")}`, "utf16le").toString("base64");
+/** @param {string} executable @param {string} argumentLine */
+export function elevatedProcessCommand(executable, argumentLine) {
+  return `$ErrorActionPreference = 'Stop'; $process = Start-Process -FilePath ${quotePowerShell(executable)} -ArgumentList ${quotePowerShell(argumentLine)} -Verb RunAs -WindowStyle Hidden -PassThru; $process.Id`;
 }

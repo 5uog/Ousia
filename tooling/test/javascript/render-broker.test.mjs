@@ -11,7 +11,7 @@ import { test } from "node:test";
 import { createPlan } from "../../render-measure/src/automation/plan.mjs";
 import { validateBrokerRequest } from "../../render-measure/src/native/broker/worker.mjs";
 import { safeChildDirectory, writeAtomic, readMessage } from "../../render-measure/src/native/broker/protocol.mjs";
-import { encodedPowerShell } from "../../render-measure/src/platform/powershell.mjs";
+import { elevatedProcessCommand } from "../../render-measure/src/platform/powershell.mjs";
 
 test("broker accepts only planned scenario operations and identified browser PID", () => {
   const plan = createPlan("win32");
@@ -51,6 +51,6 @@ test("broker result directory rejects traversal and linked child directories", (
 });
 
 test("PowerShell arguments preserve spaces and literal apostrophes", () => {
-  const value = Buffer.from(encodedPowerShell("param($File)", ["C:\\Ousia's directory\\file.txt"]), "base64").toString("utf16le");
-  assert.equal(value, "& {\nparam($File)\n} 'C:\\Ousia''s directory\\file.txt'");
+  const value = elevatedProcessCommand("C:\\Program Files\\node.exe", '"C:\\Ousia\'s directory\\file.txt"');
+  assert.equal(value, `$ErrorActionPreference = 'Stop'; $process = Start-Process -FilePath 'C:\\Program Files\\node.exe' -ArgumentList '"C:\\Ousia''s directory\\file.txt"' -Verb RunAs -WindowStyle Hidden -PassThru; $process.Id`);
 });
