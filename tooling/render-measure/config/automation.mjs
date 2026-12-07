@@ -4,7 +4,7 @@
  */
 
 export const AUTOMATION = Object.freeze({
-  version: 1,
+  version: 2,
   plan: "plan.json",
   preparation: "preparation.json",
   readyTimeoutMs: 20000,
@@ -35,19 +35,6 @@ export const AUTOMATION = Object.freeze({
   alternateBackgroundBlur: 50,
   customAccent: "#4060a0",
   nativeResize: "native-resize",
-  nativeScript: "tooling/render-measure/src/platform/windows/drag.ps1",
-  nativeReady: "drag-ready.json",
-  nativeGo: "drag-go",
-  nativeStop: "drag-stop",
-  nativeOutput: "drag.json",
-  nativeStderr: "drag.stderr.txt",
-  dragAmplitudePx: 84,
-  dragStepPx: 4,
-  dragIntervalMs: 16,
-  dragStartTimeoutMs: 180000,
-  dragHitScanPx: 24,
-  dragSettleMs: 120,
-  dragTimeoutMs: 10000,
   debugNavigation: { page: "settings", category: "debug" },
   debugGridCheckbox: ".debug-settings-options input[type=checkbox]",
   debugGridIndex: 1,

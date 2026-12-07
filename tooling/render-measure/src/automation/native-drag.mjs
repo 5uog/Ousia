@@ -5,30 +5,29 @@
 
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { absolute } from "../../../repository/src/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { AUTOMATION } from "../../config/automation.mjs";
+import { NATIVE_DRAG } from "../../config/native-drag.mjs";
 import { CAPTURE } from "../../config/contract.mjs";
-import { diagnostic } from "../files.mjs";
+import { diagnostic, writeJson } from "../files.mjs";
 
-import { encodedPowerShell } from "../platform/powershell.mjs";
-
-/** @param {Electron.BrowserWindow} window @param {string} directory @param {string} edge @param {AbortSignal} signal */
-export async function prepareNativeDrag(window, directory, edge, signal) {
+/** @param {Electron.BrowserWindow} window @param {string} directory @param {string} edge @param {AbortSignal} signal @param {string} executable @param {number} [durationMs] */
+export async function prepareNativeDrag(window, directory, edge, signal, executable, durationMs = CAPTURE.durationMs) {
   if (process.platform !== "win32" || !AUTOMATION.edgeNames.includes(edge)) throw new Error(messages.errorText("tooling.render_measure.unavailable", edge));
+  if (!executable || !isAbsolute(executable) || !existsSync(executable)) throw new Error(messages.errorText("tooling.render_measure.unavailable", executable));
   const handle = window.getNativeWindowHandle();
   const hwnd = (handle.length === BigUint64Array.BYTES_PER_ELEMENT ? handle.readBigUInt64LE() : BigInt(handle.readUInt32LE())).toString();
-  const ready = join(directory, AUTOMATION.nativeReady), go = join(directory, AUTOMATION.nativeGo), stop = join(directory, AUTOMATION.nativeStop), output = join(directory, AUTOMATION.nativeOutput);
-  const script = readFileSync(absolute(AUTOMATION.nativeScript), "utf8");
-  const args = [hwnd, edge, ready, go, stop, output, CAPTURE.durationMs, AUTOMATION.dragIntervalMs, AUTOMATION.dragAmplitudePx, AUTOMATION.dragStepPx, AUTOMATION.dragHitScanPx, AUTOMATION.dragSettleMs, AUTOMATION.dragStartTimeoutMs].map(String);
-  const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", encodedPowerShell(script, args)], {
+  const ready = join(directory, NATIVE_DRAG.nativeReady), go = join(directory, NATIVE_DRAG.nativeGo), stop = join(directory, NATIVE_DRAG.nativeStop), output = join(directory, NATIVE_DRAG.nativeOutput);
+  const args = [hwnd, process.pid, edge, ready, go, stop, output, durationMs, NATIVE_DRAG.dragIntervalMs, NATIVE_DRAG.dragAmplitudePx, NATIVE_DRAG.dragStepPx, NATIVE_DRAG.dragHitScanPx, NATIVE_DRAG.dragSettleMs, NATIVE_DRAG.dragStartTimeoutMs].map(String);
+  writeJson(directory, NATIVE_DRAG.nativeProcess, { executable, args, state: "launching" });
+  const child = spawn(executable, args, {
     windowsHide: true,
     stdio: ["ignore", "ignore", "pipe"]
   });
   const errors = [];
-  child.stderr.on("data", (chunk) => errors.push(chunk));
+  child.stderr?.on("data", (chunk) => errors.push(chunk));
   let outcome;
   const finished = new Promise((resolve) => {
     child.once("error", (error) => {
@@ -36,18 +35,20 @@ export async function prepareNativeDrag(window, directory, edge, signal) {
       resolve(outcome);
     });
     child.once("close", (code, signal) => {
-      outcome = { code, signal };
+      outcome ??= { code, signal };
       resolve(outcome);
     });
   });
   const read = () => existsSync(output) ? JSON.parse(readFileSync(output, "utf8")) : null;
   const stopDrag = async () => {
     writeFileSync(stop, "");
-    const result = await Promise.race([finished, delay(AUTOMATION.dragTimeoutMs, null, { ref: false })]);
+    const result = await Promise.race([finished, delay(NATIVE_DRAG.dragTimeoutMs, null, { ref: false })]);
     // Never force-kill a helper that may own a pressed mouse button; its bounded loop releases it in finally.
     if (!result && !existsSync(go)) child.kill();
-    writeFileSync(join(directory, AUTOMATION.nativeStderr), Buffer.concat(errors));
-    return { outcome: result, data: read() };
+    writeFileSync(join(directory, NATIVE_DRAG.nativeStderr), Buffer.concat(errors));
+    const data = read();
+    writeJson(directory, NATIVE_DRAG.nativeProcess, { executable, args, outcome: result, dataState: data?.state ?? null });
+    return { outcome: result, data };
   };
   try {
     const deadline = Date.now() + AUTOMATION.readyTimeoutMs;
@@ -56,6 +57,8 @@ export async function prepareNativeDrag(window, directory, edge, signal) {
       if (outcome || Date.now() >= deadline) throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify({ edge, outcome, result: read() })));
       await delay(CAPTURE.startupPollMs, undefined, { signal });
     }
+    const readiness = JSON.parse(readFileSync(ready, "utf8"));
+    if (readiness.state !== "ready" || readiness.edge !== edge || outcome) throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify({ edge, readiness, outcome })));
   } catch (error) {
     await stopDrag();
     throw error;
@@ -67,7 +70,7 @@ export async function prepareNativeDrag(window, directory, edge, signal) {
       const cancel = () => writeFileSync(stop, "");
       signal.addEventListener("abort", cancel, { once: true });
       try {
-        const result = await Promise.race([finished, delay(CAPTURE.durationMs + AUTOMATION.dragTimeoutMs, null, { ref: false })]);
+        const result = await Promise.race([finished, delay(durationMs + NATIVE_DRAG.dragTimeoutMs, null, { ref: false })]);
         const data = read();
         if (!result || outcome?.code !== 0 || data?.state !== "completed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify({ edge, outcome, data })));
         return data;

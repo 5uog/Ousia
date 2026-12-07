@@ -23,7 +23,7 @@ function dimensions(window, screen) {
 }
 
 /** @param {Electron.BrowserWindow} window @param {typeof import("electron").screen} screen */
-function windowObserver(window, screen) {
+export function windowObserver(window, screen) {
   const samples = [];
   const resize = () => samples.push({ type: "resize", ...dimensions(window, screen) });
   const willResize = (_event, bounds, details) => samples.push({ type: "will-resize", requestedBoundsDip: bounds, details, ...dimensions(window, screen) });
@@ -78,7 +78,7 @@ async function pixelCapture(contents, directory, observations) {
 }
 
 /** @param {typeof import("electron")} electron @param {Electron.BrowserWindow} window @param {string} directory @param {string} name @param {string} mode @param {string} condition @param {AbortSignal} signal @param {string | null} [presentMonPath] @param {(text: string) => void} [report] */
-export async function captureScenario(electron, window, directory, name, mode, condition, signal, presentMonPath = null, report = console.log, automation = null, broker = null) {
+export async function captureScenario(electron, window, directory, name, mode, condition, signal, presentMonPath = null, report = console.log, automation = null, broker = null, nativeDragExecutable = null) {
   const { app, screen, contentTracing } = electron;
   const contents = window.webContents;
   /** @type {any} */
@@ -139,7 +139,11 @@ export async function captureScenario(electron, window, directory, name, mode, c
       return status;
     }
 
-    if (name === AUTOMATION.nativeResize) drag = await prepareNativeDrag(window, directory, automation?.edge, signal);
+    if (name === AUTOMATION.nativeResize) {
+      status.coverage.nativeDrag = "startup-failed";
+      drag = await prepareNativeDrag(window, directory, automation?.edge, signal, nativeDragExecutable);
+      status.coverage.nativeDrag = "ready";
+    }
     const available = await contentTracing.getCategories();
     const advertised = new Set(available.flatMap((group) => group.split(",")));
     const requested = [...TRACE_CATEGORIES.low, ...(mode === "detailed" ? TRACE_CATEGORIES.detailed : [])];
@@ -215,7 +219,11 @@ export async function captureScenario(electron, window, directory, name, mode, c
     };
     const pending = sample();
     try {
-      if (drag) observations.nativeDrag = await drag.run();
+      if (drag) {
+        status.coverage.nativeDrag = "execution-failed";
+        observations.nativeDrag = await drag.run();
+        status.coverage.nativeDrag = "completed";
+      }
       else await actionLoop(window, screen, name, signal, observations.actions);
     } finally {
       observations.measurementEndNs = process.hrtime.bigint().toString();

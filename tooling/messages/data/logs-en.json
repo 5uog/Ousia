@@ -197,6 +197,7 @@
   "tooling.render_measure.raw_path": ["System-wide trace may contain other processes and paths. Review before sharing. Output: ", "."],
   "tooling.render_measure.presentmon_ready": ["PresentMon console configured: ", " (version ", ")."],
   "tooling.render_measure.presentmon_prompt": ["PresentMon console was not detected. Obtain it from ", " and enter its absolute executable path: "],
+  "tooling.render_measure.preflight_resize": ["Checking native resizing on every window edge before recording traces."],
   "tooling.render_measure.auto_plan": ["Starting automatic measurement (", " scenarios). Leave the desktop visible and do not operate the mouse or keyboard."],
   "tooling.render_measure.auto_step": ["Scenario ", "/", ": ", " (", ")."],
   "tooling.render_measure.native_elevation": ["Starting the Windows graphics-trace helper. Approve the Windows elevation prompt for this measurement only. Ousia itself remains unelevated."],

@@ -24,6 +24,7 @@ import { CONTROL } from "../config/control.mjs";
 import { AUTOMATION } from "../config/automation.mjs";
 import { automationOptions } from "./automation/plan.mjs";
 import { openTerminalControl } from "./control/terminal.mjs";
+import { buildDragHelper } from "./automation/native-build.mjs";
 import { launchBroker } from "./native/broker/launch.mjs";
 
 /** @param {string[]} args */
@@ -42,7 +43,7 @@ export async function launch(args) {
   mkdirSync(results);
 
   const manifest = JSON.parse(readFileSync(absolute(MANIFEST_PATH), "utf8"));
-  writeJson(results, CAPTURE.manifest, {
+  const measurementManifest = {
     contract: CAPTURE.version,
     product: manifest.version,
     expectedElectron: manifest.devDependencies.electron,
@@ -51,11 +52,14 @@ export async function launch(args) {
     launch: "local-unpackaged-build-copy",
     automation: { version: AUTOMATION.version, repetitions: automation.repetitions },
     presentMon
-  });
+  };
+  writeJson(results, CAPTURE.manifest, measurementManifest);
 
   /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic>, brokerError?: ReturnType<typeof diagnostic> }} */
   let outcome, broker, brokerStopped = true;
   try {
+    const nativeDrag = buildDragHelper(results);
+    writeJson(results, CAPTURE.manifest, { ...measurementManifest, nativeDrag });
     prepareDesktop();
     const { application, verified } = stageApplication(PROJECT_ROOT, execution, results);
     writeJson(results, CAPTURE.startupDiagnostics, { state: "staged", application, execution, verified });

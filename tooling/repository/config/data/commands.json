@@ -17,7 +17,8 @@
     ["node", "tooling/test/javascript/render-analysis.test.mjs"],
     ["node", "tooling/test/javascript/render-native.test.mjs"],
     ["node", "tooling/test/javascript/render-automation.test.mjs"],
-    ["node", "tooling/test/javascript/render-broker.test.mjs"]
+    ["node", "tooling/test/javascript/render-broker.test.mjs"],
+    ["node", "tooling/test/javascript/render-resize-preflight.test.mjs"]
   ],
   "dev": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],

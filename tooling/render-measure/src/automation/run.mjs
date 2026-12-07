@@ -6,10 +6,12 @@
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { AUTOMATION } from "../../config/automation.mjs";
+import { NATIVE_DRAG } from "../../config/native-drag.mjs";
 import { CAPTURE } from "../../config/contract.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { captureScenario } from "../scenario.mjs";
+import { verifyNativeResize } from "./preflight.mjs";
 import { createSettingsDriver } from "./settings.mjs";
 import { clearInteraction, openSearch } from "./interaction.mjs";
 import { createPlan } from "./plan.mjs";
@@ -43,6 +45,22 @@ export async function runAutomation(electron, window, results, execution, manife
   const prepare = createSettingsDriver(window.webContents, signal);
   const broker = openBroker(execution);
   const counts = {};
+  if (process.platform === "win32") {
+    const directory = join(results, NATIVE_DRAG.preflightDirectory);
+    const executable = manifest.nativeDrag?.executable;
+    if (!executable) throw new Error(messages.errorText("tooling.render_measure.unavailable", NATIVE_DRAG.executableName));
+    report(messages.logText("tooling.render_measure.preflight_resize"));
+    try {
+      for (const edge of AUTOMATION.edgeNames) {
+        await normalizeWindow(window, primary, signal);
+        await verifyNativeResize(window, screen, join(directory, edge), executable, edge, signal);
+      }
+      writeJson(directory, CAPTURE.status, { state: "observed", edges: AUTOMATION.edgeNames });
+    } catch (error) {
+      writeJson(directory, CAPTURE.status, { state: "failed", diagnostic: diagnostic(error) });
+      throw error;
+    }
+  }
   const failedSettings = new Set();
   for (const entry of plan) {
     signal.throwIfAborted();
@@ -68,7 +86,7 @@ export async function runAutomation(electron, window, results, execution, manife
         if (screen.getDisplayMatching(window.getBounds()).id !== display.id) throw new Error(messages.errorText("tooling.render_measure.invalid", "display projection"));
         if (entry.popup) await openSearch(window.webContents, signal);
         writeJson(directory, AUTOMATION.preparation, { entry, geometry, applied });
-        status = await captureScenario(electron, window, directory, entry.name, entry.mode, entry.condition, signal, manifest.presentMon?.state === "available" ? manifest.presentMon.path : null, report, entry, broker);
+        status = await captureScenario(electron, window, directory, entry.name, entry.mode, entry.condition, signal, manifest.presentMon?.state === "available" ? manifest.presentMon.path : null, report, entry, broker, manifest.nativeDrag?.executable ?? null);
       } catch (error) {
         status = { contract: CAPTURE.version, ...entry, state: signal.aborted ? "cancelled" : "preparation-failed", diagnostic: diagnostic(error) };
         writeJson(directory, CAPTURE.status, status);
@@ -80,7 +98,8 @@ export async function runAutomation(electron, window, results, execution, manife
     counts[status.state] = (counts[status.state] ?? 0) + 1;
     report(messages.logText("tooling.render_measure.finished", status.state));
     if (entry.index === 1 && status.state === "preparation-failed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostic)));
-    if (status.coverage?.nativeDrag === "cleanup-unconfirmed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
+    if (status.coverage?.nativeDrag && status.coverage.nativeDrag !== "completed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
+    if (entry.name === AUTOMATION.nativeResize && status.activity?.state === "insufficient-activity") throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify(status.activity)));
     if (status.coverage?.native === "startup-failed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
   }
   return { planned: plan.length, counts };
