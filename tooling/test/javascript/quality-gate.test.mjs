@@ -13,11 +13,11 @@ import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../../quality/config/paths.mjs";
 import { STAGES, STAGE_NUMBER_WIDTH } from "../../repository/config/stage.mjs";
 import { GATES } from "../../quality/config/gates.mjs";
+import { COMMANDS_PATH } from "../../repository/config/commands.mjs";
 import languageConfig from "../../messages/config/language.cjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const runner = "tooling/quality/scripts/run.mjs";
-const commandFile = "tooling/repository/config/commands.json";
 const dependencyCheck = "tooling/repository/scripts/check-dependencies.mjs";
 
 const outputMarker = "quality-fixture-stdout";
@@ -89,7 +89,7 @@ function fixture(t) {
     ["node", dependencyCheck]
   ];
 
-  write(commandFile, JSON.stringify(commands));
+  write(COMMANDS_PATH, JSON.stringify(commands));
 
   const environment = { ...process.env, npm_execpath: join(directory, "fixture.mjs"), [languageConfig.LANGUAGE_ENVIRONMENT]: "en" };
 
@@ -139,7 +139,7 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   commands[failedStep] = [
     ["node", "fixture.mjs"]
   ];
-  write(commandFile, JSON.stringify(commands));
+  write(COMMANDS_PATH, JSON.stringify(commands));
   assert.equal(run(["ci"]).result.status, 0);
 
   rmSync(join(directory, calculationTest));
@@ -169,7 +169,7 @@ test(messages.logText("test.quality-gate.diagnostics"), (t) => {
   assert.equal(invalid.result.status, 1);
   assert.match(readFileSync(join(invalid.latest, QUALITY_REPORT.initializationLog), "utf8"), /invalid/u);
 
-  write(commandFile, "{");
+  write(COMMANDS_PATH, "{");
   const broken = run(["ci"]);
   assert.equal(broken.result.status, 1);
   assert.match(readFileSync(join(broken.latest, QUALITY_REPORT.initializationLog), "utf8"), /SyntaxError/u);
@@ -199,7 +199,7 @@ test(messages.logText("test.quality-gate.format"), (t) => {
   commands["format:json"] = [
     ["cli", "eslint"]
   ];
-  write(commandFile, JSON.stringify(commands));
+  write(COMMANDS_PATH, JSON.stringify(commands));
 
   const failure = run(["format"]);
   const incomplete = JSON.parse(readFileSync(join(failure.latest, QUALITY_REPORT.summary), "utf8"));

@@ -5,7 +5,8 @@
 
 import { readJson } from "../src/manifest.mjs";
 
-export const COMMANDS = readJson("tooling/repository/config/commands.json");
+export const COMMANDS_PATH = "tooling/repository/config/data/commands.json";
+export const COMMANDS = readJson(COMMANDS_PATH);
 export const DISPATCHER = "tooling/repository/scripts/dispatch.mjs";
 export const DEPENDENCY_CHECK = "tooling/repository/scripts/check-dependencies.mjs";
 export const GATE_RUNNER = "tooling/quality/scripts/run.mjs";
