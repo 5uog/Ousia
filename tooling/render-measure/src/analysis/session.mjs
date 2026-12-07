@@ -132,14 +132,16 @@ export function compareSessions(baselineDirectory, candidateDirectory) {
     const capturesValid = [matching, current].every((run) => run.status?.state === "captured-unverified" && run.status.coverage?.chromium === "captured-unverified" && run.trace?.clock?.constantOffsetIntersectionUs && run.trace.integrity?.dataLoss !== true && run.trace.integrity?.invalidDurations === 0);
     const categoriesMatch = same(matching.status?.categories?.included, current.status?.categories?.included) && matching.status?.traceBufferKb === current.status?.traceBufferKb;
     const activityValid = [matching, current].every((run) => ["observed", "not-applicable"].includes(run.activity?.state));
-    const comparable = baseline.captureContract === candidate.captureContract && hardwareMatches && settingsMatch && capturesValid && categoriesMatch && activityValid;
+    const nativePolicy = (run) => ({ native: run.status?.coverage?.native, rawNative: run.status?.coverage?.rawNative, rawPolicy: run.status?.native?.initial?.rawPolicy });
+    const nativePolicyMatch = same(nativePolicy(matching), nativePolicy(current));
+    const comparable = baseline.captureContract === candidate.captureContract && hardwareMatches && settingsMatch && capturesValid && categoriesMatch && activityValid && nativePolicyMatch;
     const metrics = [];
     if (comparable) {
       const previous = uniqueMetrics(read(join(baselineDirectory, matching.directory), ANALYSIS.traceAnalysis));
       for (const [key, metric] of uniqueMetrics(read(join(candidateDirectory, current.directory), ANALYSIS.traceAnalysis))) if (metric && previous.get(key)) metrics.push({ identity: JSON.parse(key), unit: "ms except n", changes: changes(previous.get(key), metric) });
     }
     const pixels = current.status?.name === "pixels" && baseline.captureContract === candidate.captureContract && hardwareMatches && settingsMatch ? attempt(() => comparePixels(join(baselineDirectory, matching.directory), join(candidateDirectory, current.directory))) : null;
-    comparisons.push({ baseline: matching.directory, candidate: current.directory, condition: current.status?.condition, hardwareMatches, settingsMatch, categoriesMatch, capturesValid, activityValid, state: comparable ? "diagnostic-comparison" : "conditions-or-coverage-unverified", metrics, pixels, acceptance: "unverified" });
+    comparisons.push({ baseline: matching.directory, candidate: current.directory, condition: current.status?.condition, hardwareMatches, settingsMatch, categoriesMatch, capturesValid, activityValid, nativePolicyMatch, state: comparable ? "diagnostic-comparison" : "conditions-or-coverage-unverified", metrics, pixels, acceptance: "unverified" });
   }
   const result = { analysisVersion: ANALYSIS.version, captureContractsMatch: baseline.captureContract === candidate.captureContract, baseline: baseline.source?.sha256, candidate: candidate.source?.sha256, hardwareMatches, unmatchedBaseline: [...unused].map(({ directory }) => directory), comparisons, acceptance: "unverified; no cross-scenario aggregation" };
   writeJson(candidateDirectory, ANALYSIS.comparison, result);

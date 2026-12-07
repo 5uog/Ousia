@@ -21,5 +21,5 @@ export function resolveNativeCoverage(initial, result, broker) {
     else native = "failed-or-missing";
   }
   const complete = (!broker || (result?.reason === "scenario-finished" && ["captured-unverified", "not-requested"].includes(native))) && (!raw || ["captured-unverified", "not-requested"].includes(raw));
-  return { native, rawNative: raw, complete, records: records ?? null, raw: broker ? result?.raw ?? null : null, presentMonError: broker ? result?.presentMonError ?? null : null, rawError: broker ? result?.rawError ?? null : null, reason: broker ? result?.reason ?? null : null };
+  return { native, rawNative: raw, complete, records: records ?? null, raw: broker ? result?.raw ?? null : null, presentMonError: broker ? result?.presentMonError ?? null : null, rawError: broker ? result?.rawError ?? null : null, reason: broker ? result?.reason ?? null : null, rawPolicy: broker ? result?.rawPolicy ?? null : null, rawFallback: broker ? result?.rawFallback ?? null : null };
 }

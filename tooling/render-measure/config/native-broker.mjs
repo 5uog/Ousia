@@ -18,5 +18,5 @@ export const BROKER = Object.freeze({
   startupTimeoutMs: 30000,
   commandTimeoutMs: 240000,
   requests: { start: "start", stop: "stop" },
-  rawConditions: ["dark-ja-none-native-resize-right", "dark-ja-png-native-resize-right", "dark-ja-png-native-resize-bottom", "dark-ja-png-native-resize-bottom-right", "dark-ja-gif-native-resize-right", "dark-ja-gif-native-resize-bottom-right", "dark-ja-png-scroll"]
+  rawConditions: ["dark-ja-none-programmatic-resize", "dark-ja-none-native-resize-right", "dark-ja-png-native-resize-right", "dark-ja-png-native-resize-bottom", "dark-ja-png-native-resize-bottom-right", "dark-ja-gif-native-resize-right", "dark-ja-gif-native-resize-bottom-right", "dark-ja-png-scroll"]
 });

@@ -19,7 +19,7 @@ export function createPlan(platform, displays = [], repetitions = AUTOMATION.def
   const both = (name, edge = null) => MODES.map((mode) => ({ name, mode, edge }));
   for (const background of AUTOMATION.backgroundVariants) {
     const edges = background === "png" ? AUTOMATION.edgeNames : AUTOMATION.coreEdges;
-    add(`dark-ja-${background}`, { background }, [...both("idle"), ...both("scroll"), ...both("programmatic-resize"), ...edges.flatMap((edge) => both(AUTOMATION.nativeResize, edge)), ...(background === "gif" ? [] : [
+    add(`dark-ja-${background}`, { background }, [...both("programmatic-resize"), ...both("idle"), ...both("scroll"), ...edges.flatMap((edge) => both(AUTOMATION.nativeResize, edge)), ...(background === "gif" ? [] : [
       { name: "pixels", mode: "low" }
     ])]);
   }

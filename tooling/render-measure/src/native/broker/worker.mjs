@@ -16,6 +16,7 @@ import messages from "../../../../messages/src/catalog.cjs";
 import { diagnostic } from "../../files.mjs";
 import { startNative } from "../../native.mjs";
 import { startWpr } from "../wpr.mjs";
+import { rawCapturePolicy, rawFallbackTrigger } from "./policy.mjs";
 import { readMessage, requestName, responseName, safeChildDirectory, writeAtomic } from "./protocol.mjs";
 
 /** @param {any} request @param {number} sequence @param {any[]} plan @param {number} browserPid */
@@ -47,7 +48,9 @@ function verifiedPresentMon(path, hash) {
 /** @param {string} directory @param {string} results @param {number} parentPid @param {string} path @param {string} hash */
 export async function runBroker(directory, results, parentPid, path, hash) {
   let sequence = 1, priorStop, failure;
-  /** @type {{scenario: string, deadline: number, raw: ReturnType<typeof startWpr> | null, presentMon: Awaited<ReturnType<typeof startNative>>, presentMonError?: ReturnType<typeof diagnostic>, rawError?: ReturnType<typeof diagnostic>} | undefined} */
+  /** @type {ReturnType<typeof rawFallbackTrigger>} */
+  let fallback = null;
+  /** @type {{scenario: string, entry: any, rawPolicy: string, presentMonRequested: boolean, deadline: number, raw: ReturnType<typeof startWpr> | null, presentMon: Awaited<ReturnType<typeof startNative>>, presentMonError?: ReturnType<typeof diagnostic>, rawError?: ReturnType<typeof diagnostic>} | undefined} */
   let active;
   const stopActive = async (reason) => {
     if (!active) return null;
@@ -64,7 +67,10 @@ export async function runBroker(directory, results, parentPid, path, hash) {
     } catch (error) {
       rawError = diagnostic(error);
     }
-    return { scenario: current.scenario, records, raw, presentMonError, rawError, reason };
+    const result = { scenario: current.scenario, records, raw, presentMonError, rawError, reason, rawPolicy: current.rawPolicy };
+    const initial = { native: current.presentMonRequested ? current.presentMonError ? "startup-failed" : "started" : "not-requested", rawNative: current.rawPolicy === "not-requested" ? "not-requested" : "started" };
+    fallback ??= rawFallbackTrigger(current.entry, initial, result);
+    return { ...result, rawFallback: fallback };
   };
   try {
     const root = realpathSync(absolute(CAPTURE.directory));
@@ -90,8 +96,9 @@ export async function runBroker(directory, results, parentPid, path, hash) {
           if (active) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
           const scenario = safeChildDirectory(results, request.scenario);
           if (existsSync(join(scenario, CAPTURE.native))) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
-          active = { scenario: request.scenario, deadline: Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond, raw: null, presentMon: null };
-          if (entry.mode === "detailed" && BROKER.rawConditions.includes(entry.condition)) {
+          const rawPolicy = rawCapturePolicy(entry, fallback !== null || presentMon === null);
+          active = { scenario: request.scenario, entry, rawPolicy, presentMonRequested: presentMon !== null, deadline: Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond, raw: null, presentMon: null };
+          if (rawPolicy !== "not-requested") {
             try {
               const rawRoot = join(results, RAW_NATIVE.directory);
               mkdirSync(rawRoot, { recursive: true });
@@ -108,7 +115,7 @@ export async function runBroker(directory, results, parentPid, path, hash) {
             active.presentMonError = diagnostic(error);
           }
           active.deadline = Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond;
-          value = { presentMon: active.presentMonError ? "startup-failed" : active.presentMon ? "started" : "not-requested", presentMonError: active.presentMonError ?? null, raw: active.rawError ? "startup-failed" : active.raw?.initial.state ?? "not-requested", rawError: active.rawError ?? null };
+          value = { presentMon: active.presentMonError ? "startup-failed" : active.presentMon ? "started" : "not-requested", presentMonError: active.presentMonError ?? null, raw: active.rawError ? "startup-failed" : active.raw?.initial.state ?? "not-requested", rawError: active.rawError ?? null, rawPolicy, rawFallback: fallback };
           priorStop = null;
         } else {
           if (active?.scenario === request.scenario) priorStop = await stopActive("scenario-finished");
