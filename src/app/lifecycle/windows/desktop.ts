@@ -438,6 +438,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
         if (login.write(true) !== true) throw new ApplicationFailure({ id: "error.desktop.login" });
       } : null;
     }, (visible) => {
+      if (titleBarObservation === visible) return;
+
       titleBarObservation = visible;
       reconcileTitleBar();
     });
