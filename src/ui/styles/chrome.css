@@ -222,12 +222,16 @@ body::after {
   inset: calc(-1 * var(--theme-background-blur-bleed));
   z-index: var(--theme-background-layer);
   pointer-events: none;
-  content: "";
+  content: none;
   filter: brightness(var(--theme-background-brightness)) blur(var(--theme-background-blur-radius));
   background-image: var(--theme-background-image);
   background-position: center;
   background-repeat: var(--theme-background-repeat);
   background-size: var(--theme-background-size);
+}
+
+:root[data-theme-background="true"] body::after {
+  content: "";
 }
 
 button,

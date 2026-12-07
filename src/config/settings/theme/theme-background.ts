@@ -20,6 +20,7 @@ const GIF_ASSET_HEADER_BYTES = GIF_ASSET_PLAYBACK_OFFSET + Uint8Array.BYTES_PER_
 const GIF_ASSET_PLAYBACK = Object.freeze({ still: 0, animated: 1 });
 export const DEFAULT_BACKGROUND_GIF_PLAYBACK = true;
 export const BACKGROUND_PSEUDO_ELEMENT = "::after";
+export const THEME_BACKGROUND_ATTRIBUTE = "data-theme-background";
 export const THEME_BACKGROUND_PROPERTY = "--theme-background-image";
 export const BACKGROUND_MODES = ["cover", "contain", "center", "repeat"] as const;
 export type BackgroundMode = (typeof BACKGROUND_MODES)[number];
