@@ -162,7 +162,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
     if (visible !== structure.visible) {
       visible = structure.visible;
       order = sameSidebarItems(visible, visiblePages(values));
-      hidden = values.order.every((page) => visible!.includes(page) !== values.hidden.includes(page));
+      hidden = values.order.every((page) => structure.visible.includes(page) !== values.hidden.includes(page));
     }
     if (pinned !== structure.pinned) {
       pinned = structure.pinned;
@@ -207,7 +207,10 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
       if (record.type === "attributes") {
         if (!(record.target instanceof Element)) continue;
         const target = record.target;
-        if (record.attributeName === "class" && (target === structure.shell || target === structure.sidebar || target.matches(SIDEBAR_PROJECTION.shell) || target.matches(SIDEBAR_PROJECTION.selector))) structureChanged = true;
+        if (record.attributeName === "class" && (target === structure.shell || target === structure.sidebar || target.matches(SIDEBAR_PROJECTION.shell) || target.matches(SIDEBAR_PROJECTION.selector))) {
+          structureChanged = true;
+          relevant = true;
+        }
         if (target === structure.shell || target === root) {
           if (record.attributeName === "style" && target === root && widthProjection === root.style.getPropertyValue(SIDEBAR_PROJECTION.width)) continue;
           invalidateGeometry();
@@ -249,6 +252,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
   }
 
   const mutations = new MutationObserver((records) => {
+    effects.prune();
     if (mutationsChanged(records)) schedule();
   });
   mutations.observe(root, {

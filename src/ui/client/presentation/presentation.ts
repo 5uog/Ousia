@@ -121,6 +121,7 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
   }
 
   const mutations = new MutationObserver((records) => {
+    effects?.prune();
     if (update(records)) changed();
   });
   mutations.observe(root, {
