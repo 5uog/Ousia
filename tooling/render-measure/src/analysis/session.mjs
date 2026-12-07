@@ -54,7 +54,7 @@ export function analyzeSession(directory) {
   }
   const rawDirectory = join(directory, RAW_NATIVE.directory);
   const rawNative = existsSync(rawDirectory) ? readdirSync(rawDirectory, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => ({ directory: entry.name, status: attempt(() => read(join(rawDirectory, entry.name), CAPTURE.status)) })) : [];
-  const summary = { rawNative, analysisVersion: ANALYSIS.version, captureContract: manifest.contract, source: manifest.source, product: manifest.product, environment: attempt(() => read(directory, "environment.json")), sessionState: attempt(() => read(directory, CAPTURE.status)), processExit: attempt(() => read(directory, "process-exit.json")), scenarios, acceptance: "unverified; absence of a metric is not zero" };
+  const summary = { rawNative, analysisVersion: ANALYSIS.version, captureContract: manifest.contract, source: manifest.source, product: manifest.product, environment: attempt(() => read(directory, "environment.json")), sessionState: attempt(() => read(directory, CAPTURE.status)), processExit: attempt(() => read(directory, CAPTURE.processExit)), scenarios, acceptance: "unverified; absence of a metric is not zero" };
   writeJson(directory, CAPTURE.summary, summary);
   return summary;
 }

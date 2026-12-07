@@ -10,7 +10,7 @@ import messages from "../../messages/src/catalog.cjs";
 
 if (process.versions.electron) {
   const { record } = await import("../src/record.mjs");
-  void record(process.env[CAPTURE.environment]).catch(async (error) => {
+  void record(process.env[CAPTURE.environment], process.env[CAPTURE.executionEnvironment]).catch(async (error) => {
     console.error(messages.errorText("tooling.render_measure.unavailable", error instanceof Error ? error.stack : error));
     const { app } = await import("electron");
     app.exit(1);

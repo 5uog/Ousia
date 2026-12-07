@@ -3,20 +3,21 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync } from "node:fs";
-import { join, relative } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
-import { BUILD_PATHS, DEVELOPMENT_RESTART } from "../../build/config/paths.mjs";
-import { ASSET_PATHS, DEPENDENCY_DIRECTORY, MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
+import { BUILD_DIRECTORY_REMOVAL, DEVELOPMENT_RESTART } from "../../build/config/paths.mjs";
+import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
-import { RELEASE_NOTES_PATH } from "../../build/config/packaging.mjs";
 import { electronExecutable } from "../../build/src/electron.mjs";
 import { prepareDesktop } from "../../build/src/desktop.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { CAPTURE } from "../config/contract.mjs";
 import { diagnostic, sourceIdentity, writeJson } from "./files.mjs";
 import { analyzeSession } from "./analysis/session.mjs";
+import { stageApplication } from "./staging.mjs";
 
 export async function launch() {
   const archiveCommand = process.platform === "win32" ? "tar.exe" : "zip";
@@ -25,49 +26,36 @@ export async function launch() {
   prepareDesktop();
   const root = absolute(CAPTURE.directory);
   mkdirSync(root, { recursive: true });
-  const directory = mkdtempSync(join(root, "session-"));
-  const application = join(directory, CAPTURE.application);
+  const directory = mkdtempSync(join(root, CAPTURE.sessionPrefix));
   const results = join(directory, CAPTURE.results);
-  mkdirSync(application, { recursive: true });
+  const execution = realpathSync(mkdtempSync(join(tmpdir(), CAPTURE.executionPrefix)));
   mkdirSync(results);
 
   const manifest = JSON.parse(readFileSync(absolute(MANIFEST_PATH), "utf8"));
-  for (const path of [BUILD_PATHS.appOutput, BUILD_PATHS.workerOutput, ASSET_PATHS.applicationIcons, RELEASE_NOTES_PATH]) cpSync(absolute(path), join(application, path), { recursive: true });
-  symlinkSync(absolute(DEPENDENCY_DIRECTORY), join(application, DEPENDENCY_DIRECTORY), process.platform === "win32" ? "junction" : "dir");
-  cpSync(absolute(CAPTURE.fixtures), join(results, CAPTURE.fixtureDirectory), { recursive: true });
-  writeJson(application, MANIFEST_PATH, { ...manifest, main: relative(application, absolute(CAPTURE.entry)) });
-  writeJson(results, CAPTURE.manifest, { contract: CAPTURE.version, product: manifest.version, expectedElectron: manifest.devDependencies.electron, source: sourceIdentity(), startedAt: new Date().toISOString(), launch: "unpackaged-build-copy" });
+  writeJson(results, CAPTURE.manifest, { contract: CAPTURE.version, product: manifest.version, expectedElectron: manifest.devDependencies.electron, source: sourceIdentity(), startedAt: new Date().toISOString(), launch: "local-unpackaged-build-copy" });
 
-  /** @type {NodeJS.ProcessEnv} */
-  const env = { ...process.env, [CAPTURE.environment]: directory };
-  delete env.ELECTRON_RUN_AS_NODE;
-  delete env.NODE_OPTIONS;
-  const executable = electronExecutable();
-  const child = spawn(executable, [application, DEVELOPMENT_RESTART.launchArgument], {
-    cwd: PROJECT_ROOT,
-    env,
-    stdio: ["pipe", "pipe", "pipe"],
-    windowsHide: false
-  });
-  child.stdout.pipe(process.stdout);
-  child.stderr.pipe(process.stderr);
-  child.stdin.on("error", () => {});
-  process.stdin.pipe(child.stdin);
-  const cancel = () => child.stdin.end();
-  process.on("SIGINT", cancel);
   /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }} */
   let outcome;
-
   try {
-    outcome = await new Promise((resolve) => {
-      child.once("error", (error) => resolve({ error: diagnostic(error) }));
-      child.once("close", (code, signal) => resolve({ code, signal }));
-    });
+    const { application, verified } = stageApplication(PROJECT_ROOT, execution, results);
+    writeJson(results, CAPTURE.startupDiagnostics, { state: "staged", application, execution, verified });
+    outcome = await runApplication(application, directory, execution, results);
+  } catch (error) {
+    outcome = { error: diagnostic(error) };
+    console.error(messages.errorText("tooling.render_measure.unavailable", outcome.error.stack ?? outcome.error.message));
   } finally {
-    process.removeListener("SIGINT", cancel);
-    process.stdin.unpipe(child.stdin);
-    process.stdin.pause();
-    writeJson(results, "process-exit.json", outcome ?? { interrupted: true });
+    writeJson(results, CAPTURE.processExit, outcome ?? { interrupted: true });
+    if (!existsSync(join(results, CAPTURE.status))) {
+      writeJson(results, CAPTURE.status, { state: "failed", stage: "startup", outcome });
+      const startupPath = join(results, CAPTURE.startupDiagnostics);
+      const startup = existsSync(startupPath) ? JSON.parse(readFileSync(startupPath, "utf8")) : {};
+      writeJson(results, CAPTURE.startupDiagnostics, { ...startup, state: "failed", outcome });
+    }
+    try {
+      rmSync(execution, BUILD_DIRECTORY_REMOVAL);
+    } catch (error) {
+      writeJson(results, CAPTURE.processExit, { ...outcome, cleanup: diagnostic(error) });
+    }
     try {
       analyzeSession(results);
     } catch (error) {
@@ -78,5 +66,39 @@ export async function launch() {
     else run(archiveCommand, ["-r", archive, "."], { cwd: results });
     console.log(messages.logText("tooling.render_measure.archive", archive));
   }
-  return outcome?.code === 0 ? 0 : 1;
+  const status = JSON.parse(readFileSync(join(results, CAPTURE.status), "utf8"));
+  return outcome?.code === 0 && status.state !== "failed" ? 0 : 1;
+}
+
+/** @param {string} application @param {string} directory @param {string} execution @param {string} results @returns {Promise<{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }>} */
+async function runApplication(application, directory, execution, results) {
+  /** @type {NodeJS.ProcessEnv} */
+  const env = { ...process.env, [CAPTURE.environment]: directory, [CAPTURE.executionEnvironment]: execution };
+  delete env.ELECTRON_RUN_AS_NODE;
+  delete env.NODE_OPTIONS;
+  const executable = electronExecutable();
+  const child = spawn(executable, [application, DEVELOPMENT_RESTART.launchArgument], {
+    cwd: application,
+    env,
+    stdio: ["pipe", "pipe", "pipe"],
+    windowsHide: false
+  });
+  child.stdout.on("data", (chunk) => appendFileSync(join(results, CAPTURE.childStdout), chunk));
+  child.stderr.on("data", (chunk) => appendFileSync(join(results, CAPTURE.childStderr), chunk));
+  child.stdout.pipe(process.stdout);
+  child.stderr.pipe(process.stderr);
+  child.stdin.on("error", () => {});
+  process.stdin.pipe(child.stdin);
+  const cancel = () => child.stdin.end();
+  process.on("SIGINT", cancel);
+  try {
+    return await new Promise((resolve) => {
+      child.once("error", (error) => resolve({ error: diagnostic(error) }));
+      child.once("close", (code, signal) => resolve({ code, signal }));
+    });
+  } finally {
+    process.removeListener("SIGINT", cancel);
+    process.stdin.unpipe(child.stdin);
+    process.stdin.pause();
+  }
 }

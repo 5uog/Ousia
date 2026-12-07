@@ -5,7 +5,7 @@
 
 import * as electron from "electron";
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createInterface } from "node:readline";
@@ -19,6 +19,7 @@ import { CAPTURE, MODES, SCENARIOS } from "../config/contract.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
 import { nativeCapabilities } from "./native.mjs";
 import { captureScenario } from "./scenario.mjs";
+import { observeStartup } from "./startup.mjs";
 
 const { app, BrowserWindow, screen } = electron;
 const require = createRequire(import.meta.url);
@@ -26,24 +27,24 @@ const require = createRequire(import.meta.url);
 async function waitForDesktop(signal) {
   const { html } = readJson(BUILD_PATHS.desktopFiles);
   const target = pathToFileURL(join(app.getAppPath(), BUILD_PATHS.appOutput, html)).href;
-  const deadline = Date.now() + CAPTURE.startupTimeoutMs;
-  while (Date.now() < deadline && !signal.aborted) {
+  // The product owns startup deadlines; the collector must not interrupt an in-flight startup.
+  while (!signal.aborted) {
     const window = BrowserWindow.getAllWindows().find((candidate) => !candidate.isDestroyed() && candidate.isVisible() && candidate.webContents.getURL() === target && !candidate.webContents.isLoading());
     if (window) return window;
     await delay(CAPTURE.startupPollMs, undefined, { signal });
   }
-  throw new Error(messages.errorText("tooling.render_measure.unavailable", "desktop"));
+  throw signal.reason;
 }
 
-/** @param {string} directory */
-export async function record(directory) {
-  if (!directory || app.isPackaged || app.isReady()) {
+/** @param {string} directory @param {string} execution */
+export async function record(directory, execution) {
+  if (!directory || !execution || realpathSync(app.getAppPath()) !== realpathSync(join(execution, CAPTURE.application)) || app.isPackaged || app.isReady()) {
     console.error(messages.errorText("tooling.render_measure.unavailable", "pre-ready isolation"));
     app.exit(1);
     return;
   }
   const results = join(directory, CAPTURE.results);
-  const profile = join(directory, CAPTURE.profile);
+  const profile = join(execution, CAPTURE.profile);
   const { userDataDirectory } = readJson(BUILD_PATHS.identity);
   const expected = readJson(MANIFEST_PATH);
   const userData = join(profile, userDataDirectory);
@@ -62,11 +63,15 @@ export async function record(directory) {
   const beforeQuit = () => abort.abort();
   app.on("before-quit", beforeQuit);
 
+  let finishStartup;
   try {
+    finishStartup = observeStartup(app, results);
     if (app.getVersion() !== expected.version || process.versions.electron !== expected.devDependencies.electron) throw new Error(messages.errorText("tooling.render_measure.invalid", "runtime version"));
     require(join(app.getAppPath(), BUILD_PATHS.mainOutput));
     await app.whenReady();
     const window = await waitForDesktop(abort.signal);
+    finishStartup("ready");
+    finishStartup = undefined;
     window.once("closed", beforeQuit);
     let gpu;
     try {
@@ -123,6 +128,7 @@ export async function record(directory) {
     console.error(messages.errorText("tooling.render_measure.unavailable", error instanceof Error ? error.stack : error));
     process.exitCode = 1;
   } finally {
+    finishStartup?.("failed");
     input.close();
     app.removeListener("before-quit", beforeQuit);
     app.quit();

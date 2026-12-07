@@ -6,7 +6,6 @@
 export const RAW_NATIVE = Object.freeze({
   directory: "raw-native",
   environment: "environment.json",
-  finished: "process-exit.json",
   mergeTimeoutMs: 180000,
   stopTimeoutMs: 30000,
   wprProfile: "gpu",
