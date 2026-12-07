@@ -6,6 +6,7 @@
   "theme": "styles/theme.css",
   "chrome": "styles/chrome.css",
   "controls": "styles/controls.css",
+  "updates": "styles/updates.css",
   "logs": "styles/logs.css",
   "calculation": "styles/calculation.css",
   "brand": "brand.png",

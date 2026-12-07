@@ -1,0 +1,115 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root {
+  --update-transfer-height: calc(var(--switch-track-height) / 2);
+  --release-notes-list-indent: 1.5em;
+}
+
+.update-transfer {
+  grid-column: 1 / -1;
+}
+
+.update-transfer-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--field-label-gap);
+}
+
+.update-transfer-percent {
+  color: var(--theme-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.update-transfer-progress {
+  display: block;
+  width: 100%;
+  height: var(--update-transfer-height);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  appearance: none;
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  box-shadow: var(--mono-field-inset);
+}
+
+.update-transfer-progress::-webkit-progress-bar {
+  border-radius: inherit;
+  background: transparent;
+}
+
+.update-transfer-progress::-webkit-progress-value {
+  border-radius: inherit;
+  background: var(--theme-accent);
+  transition: width var(--switch-transition) ease;
+}
+
+.update-transfer > .quiet-button {
+  justify-self: end;
+  margin-block-start: var(--field-label-gap);
+}
+
+.release-notes-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 2 * var(--panel-padding));
+  max-height: calc(100% - 2 * var(--panel-padding));
+  overflow: hidden;
+}
+
+.release-notes-dialog > .settings-section-title {
+  flex-shrink: 0;
+  font-size: var(--section-heading-size);
+  font-weight: var(--heading-weight);
+  overflow-wrap: anywhere;
+}
+
+.release-notes-document {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.release-notes-document > * {
+  margin-block: 0;
+}
+
+.release-notes-document > * + * {
+  margin-block-start: var(--field-label-gap);
+}
+
+.release-notes-document > * + :is(h1, h2, h3, h4, h5, h6) {
+  margin-block-start: var(--settings-title-spacing);
+}
+
+.release-notes-document h2 {
+  font-size: var(--section-heading-size);
+  letter-spacing: normal;
+}
+
+.release-notes-document :is(ul, ol) {
+  padding-inline-start: var(--release-notes-list-indent);
+}
+
+.release-notes-document li + li {
+  margin-block-start: var(--field-label-gap);
+}
+
+.release-notes-document pre {
+  overflow-x: auto;
+}
+
+.release-notes-document img {
+  max-width: 100%;
+}
+
+.release-notes-actions {
+  flex-shrink: 0;
+  margin-top: var(--settings-field-row-gap);
+}
