@@ -315,6 +315,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (observed.revision !== appearanceRevision) return snapshot();
       if (projectedInterface?.revision === observed.revision && INTERFACE_FIELDS.every((key) => projectedInterface?.values[key] === observed.values[key]) && PRESENTATION_FIELDS.every((key) => projectedInterface?.presentation[key] === observed.presentation[key]) && SIDEBAR_FIELDS.every((field) => projectedInterface?.sidebar[field] === observed.sidebar[field])) return snapshot();
 
+      const logRevision = stream.revision;
       const expected = appearance.typography;
       for (const key of INTERFACE_FIELDS) {
         if (observed.values[key] === expected[key]) continue;
@@ -371,7 +372,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       requestedSidebar = sidebar;
       projectedInterface = observed;
       requestedInterface = expected;
-      return publish();
+      return stream.revision === logRevision ? snapshot() : publish();
     },
     confirmAppearance(observed: AppearanceProjection) {
       if (!isAppearanceProjection(observed)) throw new ApplicationFailure({ id: "error.invalid.request" });

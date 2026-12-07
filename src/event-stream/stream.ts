@@ -16,6 +16,9 @@ export function createEventStream() {
   const entries: LogEntry[] = [];
 
   return {
+    get revision() {
+      return revision;
+    },
     append(message: Message<LogId | ErrorId>, level: Level = DEFAULT_LOG_LEVEL, diagnostic?: LogDiagnostic, source: LogSource = DEFAULT_LOG_SOURCE) {
       revision += 1;
       const updated = updateEntry(tail, message, level, revision, diagnostic, source);

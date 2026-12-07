@@ -3078,6 +3078,18 @@ test(messages.logText("test.settings.sidebar-width"), () => {
   assert.equal(applied.logs.at(-1).message.id, "log.sidebar.applied");
   assertNaturalLog(applied.logs.at(-1).message);
   assert.deepEqual(observeSidebar(application, saved, { width }), applied);
+
+  const publications = [];
+  const unsubscribe = application.subscribe((snapshot) => publications.push(snapshot));
+  assert.deepEqual(observeSidebar(application, saved, { width: SIDEBAR_WIDTH.initial }), applied);
+  assert.deepEqual(observeSidebar(application, saved, { width }), applied);
+  assert.equal(publications.length, 0);
+  const lost = observeSidebar(application, saved, { width: false });
+  assert.equal(lost.logs.at(-1).message.id, "log.interface.failed");
+  const restored = observeSidebar(application, saved, { width: SIDEBAR_WIDTH.initial });
+  assert.equal(restored.logs.at(-1).message.id, "log.sidebar.width.adjusted");
+  assert.equal(publications.length, 2);
+  unsubscribe();
   assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(saved.appearance))), saved.appearance);
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, width: 0 }), false);
   const { sidebar, ...legacy } = DEFAULT_APPEARANCE;
