@@ -1,0 +1,73 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.field input[type="color"],
+.field input[type="number"],
+.field input[type="time"],
+.field input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--field-inline-padding);
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  color: var(--custom-text-primary, var(--mono-light-label));
+  box-shadow: var(--mono-field-inset);
+}
+
+.field input:is([type="color"], [type="number"], [type="time"], [type="text"]):focus {
+  outline: none;
+}
+
+:root[data-field-focus="keyboard"] .field input:is([type="color"], [type="number"], [type="time"], [type="text"]):focus-visible {
+  outline: var(--focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.field input[type="color"]:disabled,
+.field input[type="number"]:disabled,
+.field input[type="time"]:disabled,
+.field input[type="text"]:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
+}
+
+.settings-control-with-undo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--settings-undo-size);
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+}
+
+.settings-undo {
+  display: grid;
+  grid-column: 2;
+  place-items: center;
+  width: var(--settings-undo-size);
+  height: var(--settings-undo-size);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.settings-undo:hover:not(:disabled) img {
+  opacity: var(--settings-undo-hover-opacity);
+}
+
+.settings-undo:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
+}
+
+.settings-undo img {
+  width: var(--settings-undo-glyph-size);
+  height: var(--settings-undo-glyph-size);
+  filter: var(--icon-filter);
+}

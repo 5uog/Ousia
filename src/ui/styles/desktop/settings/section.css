@@ -1,0 +1,40 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.settings-form {
+  display: grid;
+  gap: var(--settings-form-gap);
+}
+
+.settings-section {
+  padding: var(--panel-padding);
+  min-width: 0;
+  border: var(--surface-border-width) solid var(--custom-border, var(--settings-glass-edge));
+  border-radius: var(--settings-glass-radius);
+  background: var(--panel-glass-surface);
+  backdrop-filter: var(--settings-section-blur);
+  box-shadow: var(--settings-glass-reflection);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .settings-form > .settings-section {
+    contain: layout;
+  }
+}
+
+.settings-section-title {
+  margin-bottom: var(--settings-title-spacing);
+}
+
+.settings-section-title:has(+ .settings-paired-fields > :is(.settings-framed-column, .settings-unframed-column)),
+.settings-section-title:has(+ :is(.settings-framed-column, .debug-build-info-group)) {
+  margin-bottom: max(0px, calc(var(--settings-title-spacing) - var(--settings-leading-group-inset)));
+}
+
+.settings-section-title--with-action {
+  display: flex;
+  align-items: center;
+  gap: var(--settings-action-gap);
+}

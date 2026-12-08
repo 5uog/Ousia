@@ -1,0 +1,241 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.application-icon-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  container: application-icon / inline-size;
+  gap: var(--settings-field-row-gap);
+}
+
+.application-icon-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--application-icon-choice-width)));
+  gap: var(--settings-action-gap);
+}
+
+.application-icon-choice-slot {
+  position: relative;
+  min-width: 0;
+  display: grid;
+}
+
+.application-icon-choice {
+  min-width: 0;
+  display: grid;
+  gap: var(--icon-choice-gap);
+  padding: var(--application-icon-choice-padding);
+  border: var(--surface-border-width) solid var(--custom-border, var(--control-edge));
+  border-radius: var(--control-radius);
+  background: var(--control-raised);
+  box-shadow: var(--control-raised-shadow);
+  color: var(--theme-text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.application-icon-choice:hover:not(:disabled) {
+  background: var(--button-hover-glass);
+  border-color: var(--gray-5b);
+}
+
+.application-icon-choice[aria-pressed="true"] {
+  border-color: var(--theme-accent);
+  background: var(--mono-control-selected);
+  box-shadow: var(--mono-field-inset);
+}
+
+.application-icon-choice:active:not(:disabled) {
+  box-shadow: var(--mono-field-inset);
+}
+
+.application-icon-choice:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
+}
+
+.application-icon-choice strong {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--icon-choice-font-size);
+  font-weight: 600;
+  line-height: var(--application-icon-choice-label-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.application-icon-choice-slot[data-custom="true"] strong {
+  padding-inline-end: calc(var(--application-icon-pick-width) + var(--application-icon-pick-gap));
+}
+
+.application-icon-pick {
+  position: absolute;
+  inset-inline-end: calc(var(--application-icon-choice-padding) + var(--surface-border-width));
+  inset-block-end: calc(var(--application-icon-choice-padding) + var(--surface-border-width));
+  width: var(--application-icon-pick-width);
+  min-width: 0;
+  min-height: var(--application-icon-choice-label-height);
+  height: var(--application-icon-choice-label-height);
+  padding: 0;
+  border-radius: var(--field-radius);
+  font-size: var(--icon-detail-font-size);
+  line-height: 1;
+}
+
+.application-icon-preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  content-visibility: auto;
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  box-shadow: var(--mono-field-inset);
+  color: var(--theme-text-secondary);
+  font-size: var(--icon-detail-font-size);
+  text-align: center;
+}
+
+.application-icon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.application-icon-editor {
+  --application-icon-preview-size: 0px;
+
+  display: grid;
+  grid-template-columns: minmax(0, min(var(--application-icon-preview-size), calc(100% - var(--settings-field-column-gap) - 2 * var(--application-icon-choice-width) - var(--settings-action-gap)))) minmax(0, 1fr);
+  gap: var(--settings-field-column-gap);
+  align-items: start;
+  min-width: 0;
+}
+
+.application-icon-crop-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--application-icon-crop-radius);
+  background:
+    linear-gradient(45deg, var(--mono-control-selected) 25%, transparent 25%) 0 0 / var(--application-icon-checker-size) var(--application-icon-checker-size),
+    linear-gradient(45deg, transparent 75%, var(--mono-control-selected) 75%) 0 0 / var(--application-icon-checker-size) var(--application-icon-checker-size),
+    linear-gradient(45deg, transparent 75%, var(--mono-control-selected) 75%) var(--application-icon-checker-offset) calc(-1 * var(--application-icon-checker-offset)) / var(--application-icon-checker-size) var(--application-icon-checker-size),
+    linear-gradient(45deg, var(--mono-control-selected) 25%, var(--mono-field-glass) 25%) var(--application-icon-checker-offset) calc(-1 * var(--application-icon-checker-offset)) / var(--application-icon-checker-size) var(--application-icon-checker-size);
+}
+
+.application-icon-crop-hint {
+  position: absolute;
+  inset-inline: var(--settings-action-gap);
+  inset-block-end: var(--settings-action-gap);
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--settings-action-gap));
+  padding: var(--icon-choice-gap);
+  border-radius: var(--control-radius);
+  background: var(--mono-popup-glass);
+  backdrop-filter: var(--chrome-blur);
+  color: var(--theme-text-primary);
+  font-size: var(--icon-detail-font-size);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  user-select: none;
+}
+
+.application-icon-crop-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.application-icon-crop-stage canvas:active {
+  cursor: grabbing;
+}
+
+.application-icon-crop-stage[data-empty="true"] canvas {
+  visibility: hidden;
+}
+
+.application-icon-crop-empty {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: var(--icon-empty-padding);
+  background: transparent;
+  color: var(--theme-text-secondary);
+  font-size: var(--icon-file-name-font-size);
+  cursor: pointer;
+}
+
+.application-icon-crop-empty:focus-visible {
+  outline-offset: var(--icon-empty-focus-offset);
+}
+
+.application-icon-crop-empty:disabled {
+  cursor: default;
+}
+
+.application-icon-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--settings-field-row-gap);
+  min-width: 0;
+}
+
+.application-icon-controls > .field {
+  overflow-wrap: anywhere;
+}
+
+.application-icon-file-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+  min-height: var(--application-icon-choice-label-height);
+}
+
+.application-icon-edit {
+  min-width: 0;
+  min-height: var(--application-icon-choice-label-height);
+  padding: 0 var(--application-icon-pick-gap);
+  font-size: var(--icon-detail-font-size);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.splash-file-picker {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+.application-icon-file-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--theme-text-secondary);
+  font-size: var(--icon-file-name-font-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

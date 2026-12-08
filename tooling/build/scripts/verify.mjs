@@ -80,10 +80,16 @@ for (const { key } of Object.values(DISTRIBUTION_PLATFORMS)) {
   assert.ok(BUILD_CONFIG[key].artifactName.includes("${arch}"));
 }
 if (existsSync(absolute(BUILD_PATHS.main)) || CURRENT_STAGE >= STAGES.desktop) {
-  for (const path of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.splashPreload, BUILD_PATHS.renderer, BUILD_PATHS.splashRenderer, BUILD_PATHS.document, BUILD_PATHS.styles, BUILD_PATHS.desktopFiles, BUILD_PATHS.assetManifest]) requirePath(path);
+  for (const path of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.splashPreload, BUILD_PATHS.renderer, BUILD_PATHS.splashRenderer, BUILD_PATHS.document, BUILD_PATHS.styles, BUILD_PATHS.styleDefinitions, BUILD_PATHS.desktopFiles, BUILD_PATHS.assetManifest]) requirePath(path);
   const assets = readJson(BUILD_PATHS.assetManifest);
   const files = readJson(BUILD_PATHS.desktopFiles);
-  for (const file of [files.theme, files.chrome, files.controls, files.updates, files.logs, files.calculation, files.splashStyles]) requirePath(`${BUILD_PATHS.source}/ui/${file}`);
+  const definitionsPrefix = `${files.styleDirectory}/${files.styleDefinitionsDirectory}/`;
+  const stylesPrefix = `${files.styleDirectory}/`;
+  for (const file of [...files.desktopStyles, ...files.splashStyles]) {
+    const definition = file.startsWith(definitionsPrefix);
+    const directory = definition ? BUILD_PATHS.styleDefinitions : BUILD_PATHS.styles;
+    requirePath(`${directory}/${file.slice((definition ? definitionsPrefix : stylesPrefix).length)}`);
+  }
 
   for (const stem of Object.values(assets)) requirePath(`${BUILD_PATHS.assets}/${stem}${SVG_ASSET.extension}`);
 } else {

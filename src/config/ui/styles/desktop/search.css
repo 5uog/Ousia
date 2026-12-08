@@ -1,0 +1,28 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root {
+  --search-control-duration: calc(150ms * var(--ui-motion-scale));
+  --search-icon-opacity: 0.72;
+  --search-popup-duration: calc(145ms * var(--ui-motion-scale));
+  --search-list-gap: calc(2px * var(--ui-density-ratio));
+  --search-status-padding: 6px 8px;
+  --search-status-size: 0.6875rem;
+  --search-result-focus-offset: -1px;
+  --search-icon-size: 18px;
+  --search-control-gap: calc(8px * var(--ui-density-ratio));
+  --search-control-radius: calc(10px * var(--corner-ratio));
+  --search-control-blur: if(style(--glass-blur-strength: 0): ; else: blur(calc(20px * var(--glass-blur-ratio)))) saturate(125%);
+  --search-font-size: 0.75rem;
+  --search-popup-offset: 4px;
+  --search-popup-height: 540px;
+  --search-popup-viewport-inset: 84px;
+  --search-popup-padding: 4px;
+  --search-result-gap: calc(3px * var(--ui-density-ratio));
+  --search-result-padding: calc(8px * var(--ui-density-ratio));
+  --search-result-radius: calc(6px * var(--corner-ratio));
+  --search-result-path-size: 0.625rem;
+  --search-result-line-height: 1.4;
+}

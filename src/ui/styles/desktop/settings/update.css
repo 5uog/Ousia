@@ -3,11 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-:root {
-  --update-transfer-height: calc(var(--switch-track-height) / 2);
-  --release-notes-list-indent: 1.5em;
-}
-
 .update-transfer {
   grid-column: 1 / -1;
 }

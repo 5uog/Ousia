@@ -1,0 +1,68 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.sidebar {
+  --sidebar-header-inset: max(0px, calc((var(--topbar-rendered-height) - var(--chrome-divider-width) - var(--sidebar-header-row-height)) / 2));
+  --sidebar-effective-content-width: calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
+
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  z-index: var(--chrome-sidebar-layer);
+
+  min-width: 0;
+  min-height: 0;
+  padding: var(--sidebar-header-inset) var(--sidebar-inline-padding) var(--sidebar-block-padding);
+  overflow: visible;
+  border-right: var(--chrome-divider-width) solid transparent;
+  background: transparent;
+  border-radius: 0;
+}
+
+body::before {
+  --titlebar-bottom: calc(var(--topbar-rendered-height) + var(--titlebar-inset));
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--chrome-glass-layer);
+  clip-path: polygon(0 0, 100% 0, 100% var(--titlebar-bottom), var(--sidebar-effective-width) var(--titlebar-bottom), var(--sidebar-effective-width) 100%, 0 100%);
+  background: linear-gradient(to right, var(--sidebar-glass-surface) 0 var(--sidebar-effective-width), var(--mono-chrome-glass) var(--sidebar-effective-width));
+  backdrop-filter: var(--chrome-blur);
+  pointer-events: none;
+  content: "";
+}
+
+.sidebar::after {
+  position: absolute;
+  inset: var(--topbar-rendered-height) 0 0 auto;
+  width: var(--chrome-divider-width);
+  background: var(--chrome-divider);
+  pointer-events: none;
+  content: "";
+}
+
+.sidebar-container {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sidebar-container-gap);
+}
+
+.sidebar-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  gap: var(--nav-section-gap);
+}
+
+.sidebar-footer {
+  flex: 0 0 auto;
+  display: grid;
+  gap: var(--sidebar-group-gap);
+}

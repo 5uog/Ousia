@@ -1,0 +1,13 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root {
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-base-font-size);
+  color: var(--theme-text-primary);
+  background: var(--theme-background);
+  color-scheme: dark;
+  transition: --sidebar-effective-width var(--sidebar-transition) var(--nav-selection-easing);
+}

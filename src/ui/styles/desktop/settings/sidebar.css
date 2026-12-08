@@ -1,0 +1,115 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.sidebar-width-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) var(--settings-undo-size);
+  gap: var(--settings-action-gap);
+  min-width: 0;
+  align-items: center;
+}
+
+.sidebar-width-controls .settings-control-with-undo {
+  display: contents;
+}
+
+.sidebar-width-controls .settings-undo {
+  grid-column: 3;
+}
+
+.settings-paired-fields--sidebar {
+  align-items: start;
+}
+
+.sidebar-settings-column {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--settings-field-row-gap);
+}
+
+.sidebar-presentation-fields {
+  grid-row: auto;
+  grid-template-rows: auto auto;
+}
+
+.sidebar-reorder-list {
+  position: relative;
+  display: grid;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+}
+
+.sidebar-reorder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-height: var(--control-height);
+  min-width: 0;
+  padding: var(--field-label-gap) var(--field-inline-padding);
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--control-radius);
+  corner-shape: squircle;
+  background: var(--control-raised);
+  box-shadow: var(--control-raised-shadow);
+  backdrop-filter: var(--settings-section-blur);
+  transition: transform var(--sidebar-transition) var(--nav-selection-easing);
+}
+
+.sidebar-reorder-row[data-drag-source="true"] {
+  position: relative;
+  z-index: 1;
+  border-color: var(--theme-accent);
+  transition: none;
+}
+
+.sidebar-drag-handle {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  min-width: 0;
+  gap: var(--settings-action-gap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--field-radius);
+  background: transparent;
+  color: var(--theme-text-primary);
+  text-align: start;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.sidebar-drag-handle:active:not(:disabled) {
+  cursor: grabbing;
+}
+
+.sidebar-drag-handle:disabled {
+  cursor: default;
+  opacity: var(--disabled-action-opacity);
+}
+
+.sidebar-drag-grip {
+  flex: 0 0 var(--settings-undo-glyph-size);
+  width: var(--settings-undo-glyph-size);
+  height: var(--settings-undo-glyph-size);
+  object-fit: contain;
+  filter: var(--icon-filter);
+}
+
+.sidebar-reorder-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-row-switch {
+  width: auto;
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}

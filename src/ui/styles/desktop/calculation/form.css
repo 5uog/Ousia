@@ -1,0 +1,85 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.calculation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  padding: 0;
+}
+
+.calculation-left {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+}
+
+.calculation-panel {
+  display: grid;
+  align-content: start;
+  align-items: start;
+  gap: var(--settings-field-row-gap);
+  min-width: 0;
+  padding: var(--panel-padding);
+  overflow-wrap: anywhere;
+}
+
+.calculation-right {
+  border-inline-start: var(--surface-border-width) solid var(--custom-border, var(--settings-glass-edge));
+}
+
+.calculation-form {
+  display: grid;
+  gap: var(--settings-field-row-gap);
+  container: calculation-form / inline-size;
+}
+
+.calculation-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.calculation-form .calculation-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.calculation-fields > .field,
+.calculation-fields > .field:nth-child(-n+2) {
+  grid-column: auto;
+}
+
+.calculation-fields > .field.calculation-action {
+  grid-column: 1 / -1;
+}
+
+.calculation-action > span {
+  visibility: hidden;
+}
+
+@container calculation-form (min-width: 360px) {
+  .calculation-form .calculation-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container calculation-form (min-width: 582px) {
+  .calculation-form .calculation-fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .calculation-fields > .field.calculation-action {
+    grid-column: span 2;
+  }
+
+  .calculation-fields > .calculation-action > span {
+    display: none;
+  }
+}
+
+.calculation-submit {
+  color: var(--custom-text-primary, var(--mono-light-label));
+  background: var(--mono-control-selected);
+}

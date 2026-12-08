@@ -1,0 +1,42 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.confirmation-dialog {
+  margin: auto;
+  text-align: center;
+  color: var(--theme-text-primary);
+  background: var(--mono-popup-glass);
+}
+
+.confirmation-detail {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.confirmation-dialog::backdrop {
+  background: var(--mono-translucent-glass);
+  backdrop-filter: var(--chrome-blur);
+}
+
+.settings-paired-actions,
+.confirmation-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--settings-action-gap);
+}
+
+.settings-paired-actions--label-gap {
+  padding-block-start: calc(var(--help-trigger-size) + var(--field-label-gap));
+}
+
+.confirmation-actions {
+  margin-top: var(--settings-field-row-gap);
+}
+
+.settings-paired-actions > .quiet-button,
+.confirmation-actions > .quiet-button {
+  width: 100%;
+  min-width: 0;
+}

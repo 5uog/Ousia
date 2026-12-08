@@ -1,0 +1,56 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.debug-settings-options {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--settings-action-gap);
+  grid-auto-rows: 1fr;
+}
+
+.debug-grid-overlay {
+  position: fixed;
+  z-index: var(--debug-grid-layer);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--debug-grid-color);
+  pointer-events: none;
+}
+
+.debug-build-info-group,
+.debug-build-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--settings-field-row-gap);
+  overflow-wrap: anywhere;
+}
+
+.debug-build-info,
+.debug-build-info-group > p {
+  margin: 0;
+}
+
+.debug-build-info-group > .quiet-button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.debug-build-info > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--settings-field-column-gap);
+}
+
+.debug-build-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.theme-preset-fields {
+  margin-top: var(--settings-field-row-gap);
+}

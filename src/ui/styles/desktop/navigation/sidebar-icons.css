@@ -1,0 +1,28 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.nav-quit-icon {
+  background-color: var(--ui-tone-117);
+  mask: url("../../../assets/quit.svg") center / contain no-repeat;
+}
+
+.nav-quit:hover .nav-quit-icon {
+  background-color: currentcolor;
+}
+
+.nav-link:disabled {
+  cursor: default;
+  opacity: var(--disabled-control-opacity);
+}
+
+:root[data-theme="light"] img.nav-icon,
+:root[data-theme="light"] .global-search-icon,
+:root[data-theme="light"] .log-icon-action img {
+  filter: var(--icon-filter);
+}
+
+:root[data-theme="light"] .nav-quit-icon {
+  background-color: currentcolor;
+}

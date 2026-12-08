@@ -1,0 +1,144 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+select {
+  width: 100%;
+  height: var(--control-height);
+
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  color: var(--custom-text-primary, var(--mono-light-label));
+  padding: 0 var(--field-inline-padding);
+  box-shadow: var(--mono-field-inset);
+  appearance: none;
+  color-scheme: inherit;
+  cursor: pointer;
+  padding-inline-end: var(--select-end-padding);
+
+  background-image: linear-gradient(45deg, transparent 40%, currentcolor 40% 60%, transparent 60%), linear-gradient(135deg, transparent 40%, currentcolor 40% 60%, transparent 60%);
+  background-position:
+    right var(--select-arrow-far) center,
+    right var(--select-arrow-near) center;
+  background-repeat: no-repeat;
+  background-size: var(--select-arrow-size) var(--select-arrow-size);
+}
+
+select:hover:not(:disabled, :focus, :open) {
+  background-color: var(--field-hover);
+}
+
+select:focus:not(:disabled),
+select:open:not(:disabled) {
+  outline: none;
+  border-color: transparent;
+}
+
+:root[data-field-focus="keyboard"] select:focus-visible:not(:disabled, :open) {
+  outline: var(--focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
+select option,
+select optgroup {
+  background: var(--theme-background);
+  color: var(--custom-text-primary, var(--mono-light-label));
+}
+
+select option:checked,
+select option:hover,
+select option:focus-visible {
+  background: var(--mono-control-selected);
+  color: var(--custom-text-primary, var(--mono-light-label));
+}
+
+select option:disabled {
+  background: var(--theme-background);
+  color: var(--custom-text-secondary, var(--gray-82));
+}
+
+select:disabled {
+  color: var(--theme-text-secondary);
+  background-color: var(--mono-recessed-surface);
+  border-color: var(--field-edge);
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  select {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: var(--field-inline-padding);
+  }
+}
+
+.setting-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-height: var(--control-height);
+  min-width: 0;
+  padding: 0 var(--field-inline-padding);
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  color: var(--custom-text-primary, var(--mono-light-label));
+  box-shadow: var(--mono-field-inset);
+}
+
+.setting-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  justify-content: space-between;
+  min-height: var(--control-height);
+  width: 100%;
+  padding: 0 var(--field-inline-padding);
+  border: var(--surface-border-width) solid var(--theme-border);
+  border-radius: var(--field-radius);
+  background: var(--mono-field-glass);
+  color: var(--custom-text-primary, var(--mono-light-label));
+  box-shadow: var(--mono-field-inset);
+  cursor: pointer;
+}
+
+.setting-switch:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
+}
+
+.setting-switch-track {
+  position: relative;
+  flex: 0 0 var(--switch-track-width);
+  height: var(--switch-track-height);
+  border: var(--surface-border-width) solid var(--mono-checkbox-edge);
+  border-radius: var(--switch-track-height);
+  background: var(--mono-checkbox-surface);
+  box-shadow: var(--mono-field-inset);
+}
+
+.setting-switch-track::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--switch-thumb-inset);
+  margin-block: auto;
+  width: var(--switch-thumb-size);
+  height: var(--switch-thumb-size);
+  border-radius: 50%;
+  background: var(--mono-muted);
+  box-shadow: var(--switch-thumb-shadow);
+  transition: transform var(--switch-transition) ease;
+  content: "";
+}
+
+.setting-switch[aria-checked="true"] .setting-switch-track {
+  background: var(--theme-selection);
+  box-shadow: none;
+}
+
+.setting-switch[aria-checked="true"] .setting-switch-track::before {
+  background: var(--mono-checkbox-mark);
+  transform: translateX(calc(var(--switch-track-width) - var(--switch-thumb-size) - 2 * var(--switch-thumb-inset) - 2 * var(--surface-border-width)));
+}

@@ -1,0 +1,132 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.topbar-title-region:has(.settings-category-select) {
+  gap: var(--settings-field-column-gap);
+}
+
+.topbar-title-region:has(.settings-category-select) > h2 {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-category-select {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nav-link-split {
+  grid-template-columns: minmax(0, 1fr) var(--control-height);
+  align-items: stretch;
+  gap: 0;
+}
+
+.nav-link-action,
+.settings-overflow {
+  min-width: 0;
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.nav-link-action {
+  grid-template-columns: var(--sidebar-nav-columns);
+  align-items: center;
+  gap: var(--nav-link-gap);
+  text-align: inherit;
+}
+
+.settings-overflow {
+  place-items: center;
+}
+
+.nav-link-action:focus-visible,
+.settings-overflow:focus-visible {
+  outline-offset: calc(-1 * var(--nav-link-border-width));
+}
+
+.settings-overflow img {
+  width: var(--nav-overflow-glyph-size);
+  height: var(--nav-overflow-glyph-size);
+  filter: var(--icon-filter);
+}
+
+.settings-overflow-menu {
+  position: fixed;
+  z-index: var(--settings-menu-layer);
+  width: max-content;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding: var(--settings-menu-padding);
+  padding-inline-end: calc(var(--settings-menu-padding) - var(--settings-menu-scrollbar-width));
+
+  border: var(--settings-group-border-width) solid var(--custom-border, var(--popup-edge));
+  border-radius: var(--control-radius);
+  background: var(--mono-popup-glass);
+  box-shadow: var(--popup-shadow);
+  backdrop-filter: var(--popup-blur);
+}
+
+.settings-overflow-menu::-webkit-scrollbar {
+  width: var(--settings-menu-scrollbar-width);
+}
+
+.settings-overflow-menu::-webkit-scrollbar-thumb {
+  border-width: 0;
+}
+
+.settings-overflow-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--settings-menu-check-width);
+  align-items: center;
+  gap: var(--settings-action-gap);
+  padding: var(--settings-menu-item-padding);
+
+  border: 0;
+  border-radius: var(--settings-menu-item-radius);
+  background: transparent;
+  color: var(--theme-text-primary);
+  font-size: var(--settings-menu-font-size);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.settings-overflow-item:hover,
+.settings-overflow-item:focus-visible {
+  background: var(--nav-hover-subtle);
+}
+
+.settings-overflow-item:focus-visible {
+  outline: var(--settings-group-border-width) solid var(--theme-accent);
+  outline-offset: calc(-1 * var(--settings-group-border-width));
+}
+
+.settings-overflow-item[aria-checked="true"] {
+  background: var(--mono-nav-selected);
+}
+
+.settings-overflow-check {
+  width: var(--settings-menu-check-width);
+  height: var(--settings-menu-check-height);
+  border-left: var(--settings-menu-check-stroke) solid currentcolor;
+  border-bottom: var(--settings-menu-check-stroke) solid currentcolor;
+  transform: rotate(-45deg);
+  visibility: hidden;
+}
+
+.settings-overflow-item[aria-checked="true"] .settings-overflow-check {
+  visibility: visible;
+}

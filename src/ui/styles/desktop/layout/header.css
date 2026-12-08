@@ -1,0 +1,54 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.titlebar-drag-region {
+  position: fixed;
+  top: env(titlebar-area-y, 0);
+  left: env(titlebar-area-x, 0);
+  width: env(titlebar-area-width, 0);
+  height: var(--titlebar-inset);
+  -webkit-app-region: drag;
+}
+
+.topbar {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  z-index: var(--chrome-header-layer);
+
+  min-width: 0;
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--topbar-gap);
+  padding: 0 var(--workspace-inline-padding);
+
+  border-bottom: var(--chrome-divider-width) solid var(--custom-border, var(--chrome-divider));
+  background: transparent;
+  border-radius: 0;
+}
+
+.topbar-title-region {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+}
+
+.topbar-title-region > h2 {
+  min-width: 0;
+  font-size: var(--topbar-heading-size);
+  white-space: nowrap;
+}
+
+.topbar-version {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  color: var(--theme-text-secondary);
+  font: var(--topbar-version-font);
+  font-family: var(--ui-numeric-font, var(--font-family-monospace));
+  font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
+}

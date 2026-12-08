@@ -1,0 +1,35 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--settings-action-gap);
+}
+
+.quiet-button {
+  min-height: var(--control-height);
+  border: var(--surface-border-width) solid var(--custom-border, var(--control-edge));
+  background: var(--control-raised);
+  box-shadow: var(--control-raised-shadow);
+  color: var(--custom-text-primary, var(--gray-b3));
+  cursor: pointer;
+  border-radius: var(--control-radius);
+  min-width: var(--quiet-button-width);
+  padding: 0 var(--quiet-button-padding);
+}
+
+.quiet-button:hover:not(:disabled) {
+  background: var(--button-hover-glass);
+}
+
+.quiet-button:active:not(:disabled) {
+  box-shadow: var(--mono-field-inset);
+}
+
+.quiet-button:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
+}

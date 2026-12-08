@@ -1,0 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root {
+  --settings-menu-scrollbar-quantum: 1px;
+  --settings-menu-scrollbar-width: round(down, var(--settings-menu-padding), var(--settings-menu-scrollbar-quantum));
+}

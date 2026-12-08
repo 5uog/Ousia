@@ -1,0 +1,39 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root {
+  --settings-form-gap: calc(14px * var(--ui-density-ratio));
+  --settings-section-blur: if(style(--glass-blur-strength: 0): ; else: blur(calc(26px * var(--glass-blur-ratio)))) saturate(120%);
+  --settings-title-spacing: calc(16px * var(--ui-density-ratio));
+  --settings-leading-group-inset: calc(var(--settings-group-padding) + var(--settings-group-border-width));
+
+  --checkbox-size: 16px;
+  --checkbox-radius: calc(5px * var(--corner-ratio));
+  --checkbox-check-width: 7px;
+  --checkbox-check-height: 4px;
+  --checkbox-check-stroke: 2px;
+  --checkbox-check-offset: -1px;
+
+  --select-end-padding: 1.875rem;
+  --select-arrow-size: 5px;
+  --select-arrow-near: 12px;
+  --select-arrow-far: 17px;
+  --switch-transition: calc(150ms * var(--ui-motion-scale));
+  --quiet-button-padding: 0.875rem;
+
+  --settings-undo-hover-opacity: 0.7;
+  --icon-controls-medium-field-gap: 5px;
+  --icon-controls-narrow-gap: 6px;
+  --icon-controls-narrow-field-gap: 4px;
+  --icon-choice-gap: 7px;
+  --icon-choice-font-size: 0.6875rem;
+  --icon-detail-font-size: 0.625rem;
+  --icon-file-name-font-size: 0.6875rem;
+  --icon-empty-padding: 20px;
+  --icon-empty-focus-offset: -3px;
+  --help-icon-opacity: 0.76;
+  --help-overlay-layer: 2147483000;
+  --context-help-line-height: 1.45;
+}

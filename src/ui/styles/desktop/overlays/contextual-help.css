@@ -1,0 +1,74 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.contextual-help-anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+}
+
+.contextual-help-trigger {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 var(--help-trigger-size);
+  place-items: center;
+  width: var(--help-trigger-size);
+  height: var(--help-trigger-size);
+  padding: 0;
+
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: help;
+}
+
+.contextual-help-trigger:focus-visible {
+  outline: var(--compact-focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.contextual-help-icon {
+  width: var(--help-icon-size);
+  height: var(--help-icon-size);
+  object-fit: contain;
+  filter: var(--icon-filter);
+  opacity: var(--help-icon-opacity);
+}
+
+.contextual-help-trigger:hover .contextual-help-icon,
+.contextual-help-trigger:focus-visible .contextual-help-icon,
+.contextual-help-trigger[aria-expanded="true"] .contextual-help-icon {
+  opacity: 1;
+}
+
+.contextual-help-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--help-overlay-layer);
+  pointer-events: none;
+}
+
+.contextual-help-tooltip {
+  position: fixed;
+  width: max-content;
+  padding: var(--popup-content-padding);
+
+  border: var(--surface-border-width) solid var(--custom-border, var(--popup-edge));
+  border-radius: var(--help-popup-radius);
+  background: var(--mono-popup-glass);
+  color: var(--custom-text-primary, var(--mono-light-label));
+  box-shadow: var(--popup-shadow);
+  font-size: var(--popup-content-font-size);
+  line-height: var(--context-help-line-height);
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto;
+  backdrop-filter: var(--popup-blur);
+}

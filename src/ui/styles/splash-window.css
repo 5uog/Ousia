@@ -3,10 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-html {
-  --splash-logo-size: 0px;
-}
-
 html,
 body {
   width: 100%;

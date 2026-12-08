@@ -1,0 +1,13 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-effective-width) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  min-height: 0;
+  padding-top: var(--titlebar-inset);
+}

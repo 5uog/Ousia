@@ -1,0 +1,16 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root[data-density="compact"] {
+  --ui-density-profile: compact;
+  --ui-density-ratio: 0.85;
+  --log-line-height: 1.35;
+}
+
+:root[data-density="comfortable"] {
+  --ui-density-profile: comfortable;
+  --ui-density-ratio: 1.2;
+  --log-line-height: 1.75;
+}

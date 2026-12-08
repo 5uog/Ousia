@@ -3,15 +3,12 @@
   "buildInfo": "build-info.json",
   "preload": "preload.cjs",
   "html": "documents/desktop.html",
-  "theme": "styles/theme.css",
-  "chrome": "styles/chrome.css",
-  "controls": "styles/controls.css",
-  "updates": "styles/updates.css",
-  "logs": "styles/logs.css",
-  "calculation": "styles/calculation.css",
   "brand": "brand.png",
   "assets": "assets",
   "splash": "documents/splash.html",
-  "splashStyles": "styles/splash.css",
-  "splashPreload": "splash-preload.cjs"
+  "splashPreload": "splash-preload.cjs",
+  "styleDirectory": "styles",
+  "styleDefinitionsDirectory": "definitions",
+  "desktopStyles": ["styles/definitions/appearance/theme.css", "styles/desktop/components/high-contrast-focus.css", "styles/definitions/appearance/density.css", "styles/definitions/desktop/shell.css", "styles/definitions/desktop/search.css", "styles/definitions/desktop/settings-menu.css", "styles/definitions/desktop/sidebar.css", "styles/definitions/desktop/typography.css", "styles/desktop/layout/document.css", "styles/desktop/layout/foundation.css", "styles/desktop/layout/header.css", "styles/desktop/navigation/search.css", "styles/desktop/layout/shell-grid.css", "styles/desktop/navigation/sidebar-layout.css", "styles/desktop/navigation/sidebar-items.css", "styles/desktop/layout/workspace.css", "styles/desktop/navigation/sidebar-icons.css", "styles/desktop/layout/loading.css", "styles/desktop/navigation/settings-menu.css", "styles/desktop/layout/responsive.css", "styles/desktop/navigation/sidebar-projection.css", "styles/desktop/layout/status-bar.css", "styles/desktop/layout/motion.css", "styles/definitions/desktop/controls.css", "styles/desktop/settings/section.css", "styles/desktop/components/checkbox.css", "styles/desktop/components/field.css", "styles/desktop/components/selection.css", "styles/desktop/components/actions.css", "styles/desktop/settings/icon-editor.css", "styles/desktop/components/input.css", "styles/desktop/settings/icon-editor-responsive.css", "styles/desktop/settings/layout-responsive.css", "styles/desktop/overlays/confirmation.css", "styles/desktop/overlays/contextual-help.css", "styles/desktop/overlays/diagnostics.css", "styles/desktop/settings/sidebar.css", "styles/definitions/desktop/update.css", "styles/desktop/settings/update.css", "styles/desktop/logs.css", "styles/definitions/desktop/calculation.css", "styles/desktop/calculation/form.css", "styles/desktop/calculation/results.css", "styles/desktop/calculation/chart.css", "styles/desktop/calculation/history.css"],
+  "splashStyles": ["styles/definitions/splash-logo.css", "styles/splash-window.css"]
 }

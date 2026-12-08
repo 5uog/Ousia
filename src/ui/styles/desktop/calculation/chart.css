@@ -1,0 +1,145 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.calculation-figure {
+  display: grid;
+  min-width: 0;
+  gap: var(--calculation-figure-gap);
+  margin: 0;
+  font-size: var(--calculation-unit-size);
+  color: var(--theme-text-secondary);
+}
+
+.calculation-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--calculation-plot-gap);
+  align-items: stretch;
+}
+
+.calculation-plot svg {
+  display: block;
+  width: 100%;
+  height: var(--calculation-plot-height);
+  overflow: visible;
+}
+
+.calculation-plot-surface {
+  position: relative;
+  min-width: 0;
+  cursor: crosshair;
+}
+
+.calculation-plot-surface:focus-visible {
+  outline: var(--compact-focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.calculation-crosshair {
+  stroke: var(--mono-muted);
+  stroke-width: var(--calculation-grid-stroke);
+  stroke-dasharray: 3 3;
+}
+
+.calculation-point-marker {
+  position: absolute;
+  width: var(--calculation-marker-size);
+  height: var(--calculation-marker-size);
+  border-radius: 50%;
+  background: var(--theme-accent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.calculation-chart-tooltip {
+  position: absolute;
+  inset-block-start: var(--calculation-tooltip-inset);
+  display: grid;
+  gap: var(--calculation-tooltip-gap);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--calculation-tooltip-inset));
+  padding: var(--popup-content-padding);
+  border: var(--surface-border-width) solid var(--custom-border, var(--popup-edge));
+  border-radius: var(--help-popup-radius);
+  background: var(--mono-popup-glass);
+  color: var(--custom-text-primary, var(--mono-light-label));
+  box-shadow: var(--popup-shadow);
+  backdrop-filter: var(--popup-blur);
+  font-size: var(--popup-content-font-size);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.calculation-chart-tooltip[data-side="start"] {
+  inset-inline-start: var(--calculation-tooltip-inset);
+}
+
+.calculation-chart-tooltip[data-side="end"] {
+  inset-inline-end: var(--calculation-tooltip-inset);
+}
+
+.calculation-chart-note {
+  color: var(--theme-text-secondary);
+}
+
+.calculation-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: var(--calculation-axis-padding);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.calculation-gridlines {
+  fill: none;
+  stroke: var(--chrome-divider);
+  stroke-width: var(--calculation-grid-stroke);
+}
+
+.calculation-balance-line,
+.calculation-principal-line {
+  fill: none;
+  stroke: var(--theme-accent);
+  stroke-linejoin: round;
+  stroke-width: var(--calculation-series-stroke);
+}
+
+.calculation-principal-line {
+  stroke: var(--mono-muted);
+  stroke-width: var(--calculation-grid-stroke);
+  stroke-dasharray: 4 4;
+}
+
+.calculation-axis-time {
+  grid-column: 2;
+}
+
+.calculation-axis-time,
+.calculation-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--settings-action-gap);
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.calculation-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--calculation-legend-gap);
+}
+
+.calculation-legend-balance::before,
+.calculation-legend-principal::before {
+  content: "";
+  width: var(--calculation-legend-swatch-width);
+  border-block-start: var(--calculation-series-stroke) solid var(--theme-accent);
+}
+
+.calculation-legend-principal::before {
+  border-block-start: var(--calculation-grid-stroke) dashed var(--mono-muted);
+}

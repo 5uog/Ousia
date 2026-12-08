@@ -1,0 +1,195 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+input[type="number"],
+input[inputmode="decimal"],
+.nav-log-badge {
+  font-family: var(--ui-numeric-font, inherit);
+  font-variant-numeric: var(--ui-numeric-variant, normal);
+}
+
+.app-shell[data-sidebar-placement="right"] {
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-effective-width);
+}
+
+.app-shell[data-sidebar-placement="right"] > .sidebar {
+  grid-column: 2;
+  border-right: 0;
+  border-left: var(--chrome-divider-width) solid transparent;
+}
+
+.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace, .workspace-status) {
+  grid-column: 1;
+}
+
+.app-shell[data-sidebar-placement="right"] .sidebar::after {
+  inset-inline: 0 auto;
+}
+
+body[data-sidebar-placement="right"]::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--sidebar-effective-width)) 100%, calc(100% - var(--sidebar-effective-width)) var(--titlebar-bottom), 0 var(--titlebar-bottom));
+  background: linear-gradient(to left, var(--sidebar-glass-surface) 0 var(--sidebar-effective-width), var(--mono-chrome-glass) var(--sidebar-effective-width));
+}
+
+/* The icon rail remains stationary while the workspace boundary moves. */
+.sidebar .nav-link,
+.sidebar .nav-link-action {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  grid-template-columns: var(--sidebar-icon-rail) var(--sidebar-label-width);
+}
+
+.sidebar .nav-link[data-tab="logs"]:has(.nav-log-badge) {
+  grid-template-columns: var(--sidebar-icon-rail) max(0px, calc(var(--sidebar-label-width) - var(--nav-badge-size) - var(--nav-badge-inset) - var(--nav-link-gap)));
+}
+
+.sidebar .nav-link-action {
+  grid-template-columns: var(--sidebar-icon-rail) max(0px, calc(var(--sidebar-label-width) - var(--control-height)));
+}
+
+.sidebar .nav-link-split {
+  grid-template-columns: minmax(var(--sidebar-icon-rail), 1fr) var(--sidebar-overflow-width);
+}
+
+.sidebar .settings-overflow {
+  overflow: hidden;
+  transition: opacity var(--sidebar-fade) ease, visibility var(--sidebar-fade) step-start;
+}
+
+.sidebar .nav-name,
+.sidebar .nav-subtitle {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--sidebar-transition) ease, visibility var(--sidebar-transition) step-start;
+}
+
+.sidebar .nav-subtitle {
+  opacity: 1;
+  transition: opacity var(--sidebar-fade) ease, visibility var(--sidebar-fade) step-start;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nav-icon-anchor {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: var(--nav-icon-size);
+  height: var(--nav-icon-size);
+}
+
+.nav-log-dot {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: var(--nav-dot-size);
+  height: var(--nav-dot-size);
+  border-radius: 50%;
+  background: var(--theme-badge-background);
+  transform: translate(50%, -50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sidebar-fade) ease, visibility var(--sidebar-fade) step-end;
+}
+
+.sidebar .nav-log-badge {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--sidebar-fade) ease var(--sidebar-fade), visibility var(--sidebar-fade) step-start var(--sidebar-fade);
+}
+
+:root[data-sidebar-collapsed="true"] {
+  --sidebar-effective-width: var(--sidebar-icon-width);
+  --sidebar-effective-mode: icons;
+  transition-delay: var(--sidebar-fade);
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .nav-name {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sidebar-transition) ease var(--sidebar-fade), visibility var(--sidebar-transition) step-end var(--sidebar-fade);
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .nav-subtitle {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sidebar-fade) ease, visibility var(--sidebar-fade) step-end;
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .settings-overflow {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--sidebar-fade) ease, visibility var(--sidebar-fade) step-end;
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .nav-log-badge {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sidebar-fade) ease, visibility var(--sidebar-fade) step-end;
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .nav-log-dot {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--sidebar-fade) ease var(--sidebar-fade), visibility var(--sidebar-fade) step-start var(--sidebar-fade);
+}
+
+.sidebar .nav-link[data-tab="logs"] .nav-log-badge {
+  position: absolute;
+  inset-inline-end: var(--nav-badge-inset);
+  margin: 0;
+}
+
+.sidebar .nav-logo {
+  grid-template-columns: var(--sidebar-logo-rail) minmax(0, 1fr);
+  grid-template-rows: var(--sidebar-header-row-height);
+  gap: var(--nav-item-gap) 0;
+}
+
+.sidebar .global-search {
+  grid-column: 2;
+  grid-row: 1;
+  width: auto;
+  margin-inline-start: var(--nav-link-gap);
+  opacity: 1;
+  transition: opacity var(--sidebar-fade) ease;
+}
+
+@starting-style {
+  .sidebar .global-search {
+    opacity: 0;
+  }
+}
+
+.app-shell[data-sidebar-placement="right"] .sidebar .nav-logo {
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-logo-rail);
+}
+
+.app-shell[data-sidebar-placement="right"] .sidebar .nav-logo-image {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.app-shell[data-sidebar-placement="right"] .sidebar .global-search {
+  grid-column: 1;
+  margin-inline: 0 var(--nav-link-gap);
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .nav-link {
+  block-size: var(--control-height);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+:root[data-sidebar-collapsed="true"] .sidebar .nav-link-action {
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.sidebar .nav-logo[data-search-exiting="true"] .global-search {
+  opacity: 0;
+  pointer-events: none;
+}

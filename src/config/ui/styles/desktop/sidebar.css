@@ -1,0 +1,45 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root {
+  --sidebar-block-padding: calc(14px * var(--ui-density-ratio));
+  --sidebar-header-row-height: max(var(--nav-logo-size), var(--control-height));
+  --sidebar-inline-padding: calc(12px * var(--ui-density-ratio));
+  --sidebar-container-gap: calc(16px * var(--ui-density-ratio));
+  --sidebar-group-gap: calc(12px * var(--ui-density-ratio));
+  --sidebar-label-minimum: 6rem;
+  --sidebar-width: var(--sidebar-minimum-width);
+  --sidebar-minimum-width: calc(2 * var(--sidebar-inline-padding) + var(--sidebar-icon-rail) + var(--nav-link-gap) + var(--control-height) + var(--sidebar-label-minimum) + var(--chrome-divider-width));
+  --sidebar-expanded-width: clamp(var(--sidebar-minimum-width), var(--sidebar-width), max(var(--sidebar-minimum-width), var(--sidebar-compact-width)));
+  --sidebar-compact-width: 40vw;
+  --sidebar-icon-width: calc(2 * var(--sidebar-inline-padding) + var(--sidebar-icon-rail) + 2 * var(--nav-link-border-width) + var(--chrome-divider-width));
+  --sidebar-icon-rail: max(var(--nav-logo-size), var(--nav-link-icon-column), var(--control-height));
+  --sidebar-content-width: calc(var(--sidebar-expanded-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
+  --sidebar-label-width: max(0px, calc(var(--sidebar-content-width) - var(--sidebar-icon-rail) - var(--nav-link-gap) - 2 * var(--nav-link-border-width)));
+  --sidebar-transition: var(--nav-selection-duration);
+  --sidebar-fade: calc(var(--sidebar-transition) / 2);
+  --nav-dot-size: calc(var(--nav-badge-size) / 3);
+  --sidebar-effective-width: var(--sidebar-expanded-width);
+  --sidebar-effective-mode: labels;
+  --sidebar-nav-columns: var(--sidebar-icon-rail) minmax(0, 1fr);
+  --sidebar-logo-rail: calc(var(--sidebar-icon-rail) + 2 * var(--nav-link-border-width));
+  --sidebar-overflow-width: min(var(--control-height), max(0px, calc(100% - var(--sidebar-icon-rail))));
+  --sidebar-compact-icon-column: 1.5rem;
+  --nav-selection-duration: calc(220ms * var(--ui-motion-scale));
+  --nav-selection-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nav-subtitle-font: 650 0.5625rem/1.2 var(--font-family-monospace);
+  --nav-subtitle-tracking: 0.14em;
+  --nav-icon-opacity: 0.76;
+  --nav-logo-size: 42px;
+  --nav-section-gap: calc(26px * var(--ui-density-ratio));
+  --nav-item-gap: calc(3px * var(--ui-density-ratio));
+  --nav-subtitle-height: 1rem;
+  --nav-subtitle-inset: 0 0 3px 10px;
+  --nav-badge-size: 1.25rem;
+  --nav-badge-inset: 8px;
+  --nav-badge-font-size: 0.5625rem;
+  --nav-icon-size: 22px;
+  --nav-label-size: 0.75rem;
+}

@@ -1,0 +1,152 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+body,
+body::before,
+#root,
+.app-shell,
+.sidebar {
+  --sidebar-effective-width: inherit;
+}
+
+body,
+body::before,
+#root,
+.app-shell,
+.sidebar,
+.sidebar::after,
+.workspace,
+.workspace > .log-view {
+  --topbar-rendered-height: inherit;
+}
+
+.sidebar-container,
+.sidebar-main,
+.nav-list {
+  --sidebar-effective-content-width: inherit;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mono-scrollbar-thumb) transparent;
+  }
+}
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  min-height: var(--scrollbar-min-thumb-height);
+  border: var(--scrollbar-thumb-inset) solid transparent;
+  border-radius: var(--scrollbar-size);
+  background: var(--mono-scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--gray-57);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--custom-background, var(--glass-wallpaper));
+  background-attachment: fixed;
+  isolation: isolate;
+}
+
+body,
+body::after {
+  --background-blur: inherit;
+  --background-brightness: inherit;
+  --theme-background-image: inherit;
+  --theme-background-size: inherit;
+  --theme-background-repeat: inherit;
+}
+
+body::after {
+  --theme-background-blur-radius: calc(var(--background-blur) * var(--theme-background-blur-unit));
+  --theme-background-blur-bleed: calc(var(--theme-background-blur-radius) * var(--theme-background-blur-bleed-factor));
+  --theme-background-brightness: calc(var(--background-brightness) / var(--theme-percent-standard));
+
+  position: fixed;
+  inset: calc(-1 * var(--theme-background-blur-bleed));
+  z-index: var(--theme-background-layer);
+  pointer-events: none;
+  content: none;
+  filter: brightness(var(--theme-background-brightness)) if(style(--background-blur: 0): ; else: blur(var(--theme-background-blur-radius)));
+  background-image: var(--theme-background-image);
+  background-position: center;
+  background-repeat: var(--theme-background-repeat);
+  background-size: var(--theme-background-size);
+}
+
+:root[data-theme-background="true"] body::after {
+  content: "";
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+input,
+select,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:is([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
+a.quiet-button:focus-visible,
+a.log-icon-action:focus-visible {
+  outline: var(--focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--page-heading-size);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--page-heading-tracking);
+}
+
+h3 {
+  font-size: var(--section-heading-size);
+  font-weight: var(--heading-weight);
+}
+
+[hidden] {
+  display: none !important;
+}

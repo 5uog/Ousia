@@ -55,7 +55,8 @@ for (const [file, markup] of Object.entries(await createDocuments())) {
   writeFileSync(target, markup, "utf8");
 }
 
-cpSync(requirePath(BUILD_PATHS.styles), dirname(join(input, files.theme)), { recursive: true });
+cpSync(requirePath(BUILD_PATHS.styles), join(input, files.styleDirectory), { recursive: true });
+cpSync(requirePath(BUILD_PATHS.styleDefinitions), join(input, files.styleDirectory, files.styleDefinitionsDirectory), { recursive: true });
 cpSync(requirePath(BUILD_PATHS.assets), join(input, files.assets), { recursive: true });
 copyFileSync(requirePath(ICON), join(input, files.brand));
 

@@ -1,0 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root[data-high-contrast="true"] :focus-visible:not(select, input:not([type="checkbox"], [type="radio"], [type="range"])) {
+  outline: var(--focus-outline-width) solid var(--theme-accent);
+  outline-offset: var(--focus-outline-offset);
+}
