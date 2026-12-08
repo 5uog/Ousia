@@ -70,7 +70,9 @@ export function startWindowsEtw(directory, command, run = runLogged) {
       belowFileLimit: size < WINDOWS_ETW.maximumBytes
     };
     const state = Object.values(integrity).every(Boolean) ? "captured-unverified" : "failed-or-partial";
-    const result = { ...initial, start, afterStart, beforeStop, stopped, afterStop, cleanupConfirmed, integrity, bytes: size, rawEtl: size ? WINDOWS_ETW.output : null, compression: null, state };
+    /** @type {string | null} */
+    const rawEtl = size ? WINDOWS_ETW.output : null;
+    const result = { ...initial, start, afterStart, beforeStop, stopped, afterStop, cleanupConfirmed, integrity, bytes: size, rawEtl, compression: null, state };
     writeJson(directory, CAPTURE.status, result);
     return result;
   };
