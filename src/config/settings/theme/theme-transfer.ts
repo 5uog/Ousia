@@ -7,7 +7,7 @@ import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { FILE_ID_PATTERN } from "../../storage/contract";
 import { isPresetName, isThemeDefinition } from "./theme-presets";
 import type { ThemeDefinition } from "./theme-presets";
-export const THEME_TRANSFER = Object.freeze({ version: 1, gifVersion: 2, extension: "json", fileSuffix: "-theme.json" });
+export const THEME_TRANSFER = Object.freeze({ version: 1, gifVersion: 2, extension: "json", fileSuffix: "-theme.json", indentation: 2, encoding: "utf8", imageEncoding: "base64" });
 export type ThemeTransferCommand = Readonly<{
   expectedRevision: number;
   id: string | null

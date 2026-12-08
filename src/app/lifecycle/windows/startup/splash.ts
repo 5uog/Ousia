@@ -27,7 +27,7 @@ import type { WindowRectangle } from "../../../../config/settings/desktop/window
 import type { IconAnimation } from "../../../../config/settings/image/application-icon";
 import { constrainCrop } from "../../../../config/settings/image/icon-crop";
 import { isNonnegativeInteger } from "../../../../config/shared/validation";
-import { readBinaryChunk } from "../../../ipc/services/binary-transfer";
+import { readBinaryChunk } from "../../../ipc/services/images/binary-transfer";
 import { trustedSender } from "../../../ipc/sender";
 import { protectWindow } from "../security";
 import { delay, fade } from "../presentation/animation";

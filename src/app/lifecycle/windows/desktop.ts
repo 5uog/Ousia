@@ -6,7 +6,7 @@
 import { app, BrowserWindow, dialog, Menu, screen, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { confirmationContent, showNativeConfirmation, unavailableConfirmation } from "../../ipc/services/confirmation";
+import { confirmationContent, showNativeConfirmation, unavailableConfirmation } from "../../ipc/services/dialogs/confirmation";
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../../config/shared/messages/catalog";

@@ -1559,7 +1559,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
         copy: () => true
       })
     },
-    "./services/log-export": {
+    "./services/dialogs/log-export": {
       exportLogs: () => true
     }
   });
@@ -4285,7 +4285,7 @@ test("exit confirmation discards a late response after shutdown and reports dial
 
 test(messages.logText("test.settings.confirmation-dialog"), async () => {
   const { CONFIRMATION_ACTIONS, CONFIRMATION_STYLES, DEFAULT_CONFIRMATION_STYLE, CONFIRMATION_DIALOG } = load(join(root, "src/config/app/desktop/dialog.js"));
-  const { confirmationContent, createConfirmationBroker, showNativeConfirmation } = load(join(root, "src/app/ipc/services/confirmation.js"));
+  const { confirmationContent, createConfirmationBroker, showNativeConfirmation } = load(join(root, "src/app/ipc/services/dialogs/confirmation.js"));
   let style = DEFAULT_CONFIRMATION_STYLE;
   const requests = [];
   const nativeRequests = [];

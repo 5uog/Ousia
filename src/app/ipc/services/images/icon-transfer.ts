@@ -4,7 +4,7 @@
  */
 
 import { createBinaryUpload, invalidTransfer, readBinaryChunk } from "./binary-transfer";
-import type { IconCommand, IconPreview, IconPreviewDescriptor, IconRead, IconWireCommand } from "../../../config/settings/image/application-icon";
+import type { IconCommand, IconPreview, IconPreviewDescriptor, IconRead, IconWireCommand } from "../../../../config/settings/image/application-icon";
 
 export function createIconTransfer(preview: () => IconPreview | null, revision: () => number) {
   const staged = createBinaryUpload<"icon">(revision);

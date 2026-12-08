@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { THEME_VISUAL_KEYS } from "../../../config/settings/theme/theme-visuals";
-import { THEME_COLOR_ROLES } from "../../../config/settings/theme/theme-colors";
-import type { ThemeDefinition } from "../../../config/settings/theme/theme-presets";
-import type { Language } from "../../../config/settings/appearance/appearance";
-import { translate } from "../../../config/shared/messages/catalog";
+import { THEME_VISUAL_KEYS } from "../../../../config/settings/theme/theme-visuals";
+import { THEME_COLOR_ROLES } from "../../../../config/settings/theme/theme-colors";
+import type { ThemeDefinition } from "../../../../config/settings/theme/theme-presets";
+import type { Language } from "../../../../config/settings/appearance/appearance";
+import { translate } from "../../../../config/shared/messages/catalog";
 
 export function themeTransferDifferences(language: Language, previousName: string, name: string, previous: ThemeDefinition, next: ThemeDefinition, imageChanged: boolean): string {
   const lines: string[] = [];

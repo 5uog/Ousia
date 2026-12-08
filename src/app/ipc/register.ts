@@ -3,24 +3,17 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { open } from "node:fs/promises";
-import { writeFileSync } from "node:fs";
-import { isThemeTransfer, THEME_TRANSFER, themeTransferImage } from "../../config/settings/theme/theme-transfer";
-import type { ThemeTransfer } from "../../config/settings/theme/theme-transfer";
-import { themeDefinition } from "../../config/settings/theme/theme-presets";
-import { themeTransferDifferences } from "./services/theme-transfer-detail";
 import { dialog, ipcMain, nativeImage, shell } from "electron";
 import type { SplashImageField } from "../../config/settings/splash/splash";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
-import { decodeSplashImage } from "../../config/settings/splash/splash-image";
-import { decodeBackgroundAsset, KEEP_THEME_BACKGROUND, themeImageDimensions } from "../../config/settings/theme/theme-background";
+import { KEEP_THEME_BACKGROUND } from "../../config/settings/theme/theme-background";
 import { GIF_MIME } from "../../config/settings/image/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
 import { isConfirmationStyle } from "../../config/app/desktop/dialog";
 import type { ConfirmationAction } from "../../config/app/desktop/dialog";
-import { confirmationContent, createConfirmationBroker, showNativeConfirmation, unavailableConfirmation } from "./services/confirmation";
+import { confirmationContent, createConfirmationBroker, showNativeConfirmation, unavailableConfirmation } from "./services/dialogs/confirmation";
 import { SETTING_OPERATION_LABELS } from "../../config/ipc/operations/operation-labels";
 import { RENDERER_OPERATIONS } from "../../config/ipc/operations/renderer-operation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
@@ -33,11 +26,13 @@ import { restoreBackup } from "../../storage/entry";
 import type { Storage } from "../../storage/entry";
 import type { Application } from "../startup/composition";
 import { trustedSender } from "./sender";
-import { exportLogs } from "./services/log-export";
+import { exportLogs } from "./services/dialogs/log-export";
 import { createBuildInfo } from "./services/build-info";
 import type { Runtime } from "../../runtime/entry";
-import { createIconTransfer } from "./services/icon-transfer";
-import { createBinaryUpload, readBinaryChunk } from "./services/binary-transfer";
+import { createIconTransfer } from "./services/images/icon-transfer";
+import { createBinaryUpload, readBinaryChunk } from "./services/images/binary-transfer";
+import { validateBackground } from "./services/images/validation";
+import { createThemeTransfer } from "./services/theme/transfer";
 
 function failure(error: Message<ErrorId>): Result<never> {
   return { version: CONTRACT_VERSION, ok: false, error };
@@ -313,20 +308,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
 
-  function validateBackground(data: ArrayBuffer, dedicated = false) {
-    const source = dedicated ? decodeSplashImage(data) : decodeBackgroundAsset(data);
-    if (!source) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
-    if (source.mime === GIF_MIME) return source;
-
-    const dimensions = themeImageDimensions(source.data);
-    if (!dimensions) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
-
-    const image = nativeImage.createFromBuffer(Buffer.from(source.data));
-    const size = image.getSize();
-    if (image.isEmpty() || size.width !== dimensions.width || size.height !== dimensions.height) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
-
-    return source;
-  }
+  const validateImage = (data: ArrayBuffer, dedicated = false) => validateBackground(nativeImage, data, dedicated);
 
   bind("splashImageUpload", splashImageUpload.upload);
   bind("splashImageSave", ({ expectedRevision, data, field }) => {
@@ -341,7 +323,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (data !== null) {
       const bytes = splashImageUpload.resolve(data, field);
       const dedicated = field === "splashImage";
-      const source = validateBackground(bytes, dedicated);
+      const source = validateImage(bytes, dedicated);
       splashImage = storage.appearance.commit(bytes, dedicated);
       if (dedicated && source.mime === GIF_MIME && splashImage !== current.appearance.splashImage) fixedFrame = source.frame + 1;
     } else splashImageUpload.cancel();
@@ -381,7 +363,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     let backgroundImage = data === KEEP_THEME_BACKGROUND ? current.appearance.backgroundImage : null;
     if (data !== null && data !== KEEP_THEME_BACKGROUND) {
       const bytes = backgroundUpload.resolve(data, "themeBackground");
-      validateBackground(bytes);
+      validateImage(bytes);
       backgroundImage = storage.appearance.commit(bytes);
     } else backgroundUpload.cancel();
 
@@ -418,116 +400,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return current;
   }
 
-  function transferDiagnostic(error: unknown): string | undefined {
-    if (!(error instanceof Error)) return undefined;
-    const code = "code" in error && typeof error.code === "string" && /^[A-Z_0-9]+$/u.test(error.code) ? error.code : undefined;
-    const syscall = "syscall" in error && typeof error.syscall === "string" && /^[a-z_]+$/u.test(error.syscall) ? error.syscall : undefined;
-    return [error.name, code, syscall].filter(Boolean).join(" ");
-  }
-
-  bind("themeExport", async ({ expectedRevision, id }) => {
-    const current = currentThemeRequest(expectedRevision);
-    const { appearance } = current;
-    const preset = appearance.themePresets.entries.find((entry) => entry.id === id);
-    if (id !== null && !preset) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
-    const definition = preset?.definition ?? themeDefinition(appearance);
-    const name = preset?.name ?? translate(appearance.language, { id: "ui.theme.preset.current" });
-    const background = definition.backgroundImage === null ? null : storage.appearance.read(definition.backgroundImage);
-    const source = background === null ? null : validateBackground(background);
-    const encodedImage = background === null ? null : Buffer.from(background).toString("base64");
-    const portable = {
-      name,
-      definition: { ...definition, backgroundImage: null }
-    };
-    const transfer: ThemeTransfer = source?.mime === GIF_MIME && encodedImage !== null ? { ...portable, version: THEME_TRANSFER.gifVersion, backgroundAsset: encodedImage } : { ...portable, version: THEME_TRANSFER.version, backgroundPng: encodedImage };
-    const data = Buffer.from(JSON.stringify(transfer, null, 2) + "\n", "utf8");
-    if (!isThemeTransfer(transfer)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
-    const result = await dialog.showSaveDialog(window, {
-      title: translate(appearance.language, { id: "ui.theme.transfer.export" }),
-      defaultPath: `${current.product}${THEME_TRANSFER.fileSuffix}`,
-      filters: [
-        {
-          name: translate(appearance.language, { id: "ui.file.json" }),
-          extensions: [THEME_TRANSFER.extension]
-        }
-      ]
-    });
-    currentThemeRequest(expectedRevision);
-    if (result.canceled || !result.filePath) {
-      application.log({ id: "log.theme.transfer.export_cancelled" });
-      return false;
-    }
-
-    try {
-      writeFileSync(result.filePath, data);
-    } catch (error) {
-      throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
-    }
-    application.log({ id: "log.theme.transfer.exported" });
-    return true;
-  });
-  bind("themeImport", async ({ expectedRevision, id }) => {
-    const current = currentThemeRequest(expectedRevision);
-    const { appearance } = current;
-    const preset = appearance.themePresets.entries.find((entry) => entry.id === id);
-    if (id !== null && !preset) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
-    const result = await dialog.showOpenDialog(window, {
-      title: translate(appearance.language, { id: "ui.theme.transfer.import" }),
-      properties: ["openFile"],
-      filters: [
-        {
-          name: translate(appearance.language, { id: "ui.file.json" }),
-          extensions: [THEME_TRANSFER.extension]
-        }
-      ]
-    });
-    currentThemeRequest(expectedRevision);
-    const path = result.filePaths[0];
-    if (result.canceled || !path) return application.log({ id: "log.theme.transfer.import_cancelled" });
-
-    const file = await open(path, "r").catch((error: unknown) => {
-      throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
-    });
-    let raw: unknown;
-    try {
-      const stat = await file.stat();
-      if (!stat.isFile()) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
-
-      try {
-        raw = JSON.parse(await file.readFile({ encoding: "utf8" })) as unknown;
-      } catch (error) {
-        throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
-      }
-    } catch (error) {
-      if (error instanceof ApplicationFailure) throw error;
-      throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
-    } finally {
-      await file.close().catch((error: unknown) => {
-        throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
-      });
-    }
-    if (!isThemeTransfer(raw)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
-    const encodedImage = themeTransferImage(raw);
-    let data: ArrayBuffer | null = null;
-    if (encodedImage !== null) {
-      const bytes = Buffer.from(encodedImage, "base64");
-      if (bytes.toString("base64") !== encodedImage) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
-
-      data = Uint8Array.from(bytes).buffer;
-      const source = validateBackground(data);
-      if ((raw.version === THEME_TRANSFER.gifVersion) !== (source.mime === GIF_MIME)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
-    }
-    currentThemeRequest(expectedRevision);
-    if (preset) {
-      const previousImage = preset.definition.backgroundImage === null ? null : Buffer.from(storage.appearance.read(preset.definition.backgroundImage)).toString("base64");
-      const accepted = await confirm("overwriteTheme", themeTransferDifferences(appearance.language, preset.name, raw.name, preset.definition, raw.definition, previousImage !== encodedImage));
-      currentThemeRequest(expectedRevision);
-      if (!accepted) return application.log({ id: "log.theme.transfer.import_cancelled" });
-    }
-
-    const backgroundImage = data === null ? null : storage.appearance.commit(data);
-    return application.importThemePreset(expectedRevision, id, raw.name, { ...raw.definition, backgroundImage });
-  });
+  const themeTransfer = createThemeTransfer(window, dialog, application, storage, currentThemeRequest, confirm, validateImage);
+  bind("themeExport", themeTransfer.exportTheme);
+  bind("themeImport", themeTransfer.importTheme);
   bind("desktopSetting", application.setDesktopSetting);
   bind("titleBarObserved", (visible) => {
     observeTitleBar(visible);

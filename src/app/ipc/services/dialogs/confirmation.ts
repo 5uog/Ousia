@@ -4,12 +4,12 @@
  */
 
 import type { BrowserWindow } from "electron";
-import { PRODUCT } from "../../../config/app/paths";
-import { CONFIRMATION_ACTIONS, CONFIRMATION_DIALOG } from "../../../config/app/desktop/dialog";
-import type { ConfirmationAction, ConfirmationContent, ConfirmationRequest, ConfirmationResponse, ConfirmationStyle } from "../../../config/app/desktop/dialog";
-import type { Language } from "../../../config/settings/appearance/appearance";
-import { translate } from "../../../config/shared/messages/catalog";
-import { ApplicationFailure } from "../../../config/shared/messages/failure";
+import { PRODUCT } from "../../../../config/app/paths";
+import { CONFIRMATION_ACTIONS, CONFIRMATION_DIALOG } from "../../../../config/app/desktop/dialog";
+import type { ConfirmationAction, ConfirmationContent, ConfirmationRequest, ConfirmationResponse, ConfirmationStyle } from "../../../../config/app/desktop/dialog";
+import type { Language } from "../../../../config/settings/appearance/appearance";
+import { translate } from "../../../../config/shared/messages/catalog";
+import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 
 export function confirmationContent(language: Language, action: ConfirmationAction, detail?: string): ConfirmationContent {
   const definition = CONFIRMATION_ACTIONS[action];
