@@ -46,15 +46,19 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
   let current: BrowserWindow | null = null;
   let activeConfirmation: ReturnType<typeof registerIpc> | null = null;
+
   let topmostReady = false;
   const topmost = createWindowTopmost(() => topmostReady ? current : null);
+
   let opacityReady = false;
   const supportsFade = process.platform !== DESKTOP_PLATFORMS.linux;
   const opacity = connectWindowOpacity(desktopSettings, () => opacityReady ? current : null, supportsFade);
   let fadeAttempt: symbol | undefined;
   desktopSettings.connect("windowFade", () => undefined);
+
   let sizeLockReady = false;
   const sizeLock = createWindowSizeLock(() => sizeLockReady ? current : null);
+
   let quitting = false;
   let restartDevelopment = false;
   let opening = false;
@@ -167,6 +171,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     ]) : null);
   };
   synchronizeMenu();
+
   const unsubscribeMenu = application.subscribe((snapshot) => {
     if (snapshot.appearance.language === menuLanguage) return;
 
@@ -228,6 +233,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
     startupStatePending = false;
     const requested = explicit && startupState === "minimized" ? "normal" : startupState;
+
     const actual = await applyStartupWindowState(window, requested);
     desktopSettings.recordEffective("startupState", actual, actual === requested ? undefined : "error.desktop.apply", startupPreferences.startupState.record.revision);
     if (requested !== startupState && actual === requested) application.log({ id: "log.window.startup_state.explicit_reveal" });
@@ -260,8 +266,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
     };
     const scale = windowMotion();
     const enabled = record.value === true && supportsFade && scale > 0;
+
     const live = () => !quitting && current === window && !window.isDestroyed() && fadeAttempt === attempt;
     const relevant = () => live() && window.isVisible() && !window.isMinimized() && desktopSettings.snapshot().windowFade.record.revision === record.revision && windowMotion() === scale;
+
     let completed = false;
     let failure: unknown;
     let failed = false;
@@ -312,18 +320,21 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (current && !current.isDestroyed()) {
       const window = current;
       const restoring = explicit && (!window.isVisible() || window.isMinimized());
+
       await applyPresence(window, application.snapshot().appearance.showTaskbar);
       if (quitting || window.isDestroyed()) return;
 
       if (restoring) preparePresentation(window);
       if (window.isMinimized()) window.restore();
       window.show();
+
       if (restoring) await presentFade(window);
       if (quitting || window.isDestroyed()) return;
 
       if (!geometryObserved && shownGeometry) {
         await delay(COMPOSITOR_SETTLE);
         if (quitting || window.isDestroyed()) return;
+
         geometry.applied(window, shownGeometry);
         geometryObserved = true;
       }
@@ -333,6 +344,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       if (window.isMinimized()) window.restore();
       window.focus();
+
       sizeLockReady = true;
       await desktopSettings.applyStored("sizeLocked");
       if (quitting || window.isDestroyed()) return;
@@ -388,6 +400,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const titleBar = desktopSettings.snapshot().titleBar.record;
     const titleBarStyle = desktopSettings.get("titleBar");
     const windowTitleBar = createWindowTitleBar(titleBarStyle, process.platform, application.snapshot());
+
     if (splash) positionSplash(splash.window, geometryOptions.display.workArea, splash.requestedSize);
 
     const window = new BrowserWindow({
@@ -404,12 +417,15 @@ export async function startDesktop(application: Application, onFailure: (error: 
     });
 
     window.webContents.setZoomMode("isolated");
+
     topmostReady = false;
     opacityReady = false;
     sizeLockReady = false;
+
     current = window;
     shownGeometry = geometryOptions;
     geometryObserved = false;
+
     let ready = false;
     let initialized = false;
     const rendererReady = deferredSignal();
@@ -443,6 +459,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       titleBarObservation = visible;
       reconcileTitleBar();
     });
+
     activeConfirmation = ipc;
     let showTaskbar = application.snapshot().appearance.showTaskbar;
     let currentIcon = icon();
@@ -500,6 +517,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
         if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
       }).catch(onFailure);
     };
+
     window.on("focus", reconcileOpacity);
     window.on("blur", reconcileOpacity);
     window.on("show", reconcileOpacity);
@@ -512,12 +530,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
         if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
       }).catch(onFailure);
     };
+
     window.on("show", reconcileTopmost);
     window.on("restore", reconcileTopmost);
     window.on("maximize", reconcileTopmost);
     window.on("unmaximize", reconcileTopmost);
     window.on("enter-full-screen", reconcileTopmost);
     window.on("leave-full-screen", reconcileTopmost);
+
     const reconcileSizeLock = () => {
       if (!sizeLockReady || quitting || current !== window || window.isDestroyed()) return;
 
@@ -533,6 +553,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
         if (!quitting && current === window && !window.isDestroyed()) application.desktopChanged();
       }).catch(onFailure);
     };
+
     window.on("restore", reconcileSizeLock);
     window.on("unmaximize", reconcileSizeLock);
     window.on("leave-full-screen", reconcileSizeLock);
@@ -574,6 +595,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
         opacityReady = false;
         sizeLockReady = false;
         current = null;
+
         application.setVisible(false);
         application.log({ id: "log.window.closed" });
       }
@@ -666,12 +688,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
       const explicitlyRevealed = explicit || revealRequested;
       const focus = explicitlyRevealed || (startupFocus && startupState !== "minimized");
       revealRequested = false;
+
       if (!crossfade) preparePresentation(window);
       if (focus) {
         window.show();
         window.focus();
       } else if (positionAvailable) window.showInactive();
       else window.show();
+
       if (!crossfade) await presentFade(window);
       if (!canReveal()) return;
 
@@ -683,6 +707,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       reconcileTitleBar();
       geometry.applied(window, geometryOptions);
       geometryObserved = true;
+
       await completeStartupState(window, explicitlyRevealed);
       if (!canReveal()) return;
 
@@ -696,6 +721,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       topmostReady = true;
       sizeLockReady = true;
+
       await desktopSettings.applyStored("sizeLocked");
       if (!canReveal()) return;
 
@@ -704,6 +730,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       application.desktopChanged();
       updateVisibility();
+
       application.log({ id: "log.window.ready" });
       console.info(translate(terminalLanguage(app.isPackaged ? undefined : process.env[TERMINAL_LANGUAGE_ENVIRONMENT], application.snapshot().appearance.language), { id: "log.window.ready" }));
     } catch (error) {
@@ -724,10 +751,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (key === "closeBehavior" && value === "tray" && !tray.visible()) throw new ApplicationFailure({ id: "error.desktop.recovery" });
     if (key === "tray" && value === false && (!application.snapshot().appearance.showTaskbar || desktopSettings.get("closeBehavior") === "tray" || desktopSettings.get("background") || (process.platform === DESKTOP_PLATFORMS.mac && !app.dock?.isVisible()))) throw new ApplicationFailure({ id: "error.desktop.recovery" });
   });
+
   desktopSettings.connect("confirmationStyle", (value) => value, () => desktopSettings.get("confirmationStyle"));
   await desktopSettings.applyStored("confirmationStyle");
   desktopSettings.connect("confirmQuit", (value) => value, () => desktopSettings.get("confirmQuit"));
   await desktopSettings.applyStored("confirmQuit");
+
   desktopSettings.connect("login", login.write, login.read);
   desktopSettings.connect("tray", async (value) => {
     const effective = tray.setVisible(value);
@@ -735,6 +764,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     return effective;
   }, tray.visible);
   desktopSettings.connect("closeBehavior", (value) => value === "tray" && !tray.visible() ? "quit" : value, () => tray.visible() ? desktopSettings.get("closeBehavior") : "quit");
+
   desktopSettings.connect("alwaysOnTop", topmost.apply, topmost.read);
   desktopSettings.connect("sizeLocked", sizeLock.apply, sizeLock.read);
   desktopSettings.connect("defaultSize", (value) => current && !current.isDestroyed() ? geometry.resize(current, value) : null, () => {
@@ -780,6 +810,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   screen.on("display-added", updateDisplays);
   screen.on("display-removed", updateDisplays);
   screen.on("display-metrics-changed", updateDisplays);
+
   app.on("before-quit", beforeQuit);
 
   app.once("will-quit", (event) => {

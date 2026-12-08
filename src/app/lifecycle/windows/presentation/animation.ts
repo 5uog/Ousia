@@ -23,6 +23,7 @@ export function fade(window: BrowserWindow, from: number, to: number, duration: 
 
         const progress = duration <= 0 || finishImmediately() ? 1 : Math.min(1, (Date.now() - started) / duration);
         const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+
         window.setOpacity(from + (to - from) * eased);
         if (progress === 1) resolve(true);
         else setTimeout(update, SPLASH.frameInterval);

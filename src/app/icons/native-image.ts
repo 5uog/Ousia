@@ -40,6 +40,7 @@ export function decodePng(dataUrl: string): NativeImage {
     const type = buffer.toString("ascii", offset + PNG_STRUCTURE.chunk.lengthBytes, offset + PNG_STRUCTURE.chunkHeaderBytes);
     const start = offset + PNG_STRUCTURE.chunkHeaderBytes;
     const next = start + length + PNG_STRUCTURE.chunk.crcBytes;
+
     if (next > buffer.length) invalidIcon();
 
     if (!header) {

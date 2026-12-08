@@ -68,6 +68,7 @@ export function positionSplash(window: BrowserWindow, area: WindowRectangle, req
   const bounds = window.getBounds();
   const size = fitSplashSize(requestedSize ?? bounds, screen.getDisplayMatching(area).workArea);
   const { x, y } = splashPosition(area, size);
+
   if (bounds.width !== size.width || bounds.height !== size.height) window.setSize(size.width, size.height);
   const [currentX, currentY] = window.getPosition();
   if (currentX !== x || currentY !== y) window.setPosition(x, y);
@@ -77,6 +78,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   const size = fitSplashSize(requestedSize, screen.getDisplayMatching(area).workArea);
   const logoSize = splashLogoSize(size);
   const position = canPositionWindow() ? splashPosition(area, size) : {};
+
   const backgroundMode = appearance?.splashBackgroundMode ?? DEFAULT_SPLASH_BACKGROUND_MODE;
   const color = appearance?.splashBackgroundColor ?? DEFAULT_SPLASH_BACKGROUND_COLOR;
   let backgroundFailure: string | null = null;
@@ -89,6 +91,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
       backgroundFailure = diagnosticOf(error);
     }
   }
+
   let transparent = backgroundMode === "transparent";
   const options: BrowserWindowConstructorOptions = {
     ...size,
@@ -98,6 +101,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
     skipTaskbar: process.platform === DESKTOP_PLATFORMS.windows,
     webPreferences: { preload: join(__dirname, APP_FILES.splashPreload), ...WINDOW_SECURITY }
   };
+
   let window: BrowserWindow;
   try {
     window = new BrowserWindow(transparent ? options : { ...options, transparent: false, backgroundColor: color });
@@ -115,6 +119,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   const url = pathToFileURL(file).href;
   const signal = deferredSignal();
   const painted = new Promise<void>((resolve) => window.once("ready-to-show", resolve));
+
   const dedicatedRequested = (appearance?.splashImage ?? null) !== null;
   let dedicatedFailure: string | null = null;
   let dedicated: ReturnType<typeof decodeSplashImage> = null;

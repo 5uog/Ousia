@@ -23,6 +23,7 @@ export function createApplicationIcons(initial?: IconSnapshot, persist?: (value:
   let state: ApplicationIconState = initial?.state ?? DEFAULT_ICON;
   let preview: IconPreview | null = initial?.preview ?? null;
   let custom: NativeImage | null = preview ? decodePng(preview.pngDataUrl) : null;
+
   if (preview?.animation) preview = Object.freeze({ ...preview, animation: validateAnimation(preview.animation) });
 
   return {
@@ -35,6 +36,7 @@ export function createApplicationIcons(initial?: IconSnapshot, persist?: (value:
         if (state.selection === command.selection) return false;
 
         const next = Object.freeze({ ...state, selection: command.selection });
+
         persist?.({ state: next, preview });
         state = next;
         return true;
@@ -51,6 +53,7 @@ export function createApplicationIcons(initial?: IconSnapshot, persist?: (value:
       const revision = state.customRevision + 1;
       const nextPreview = Object.freeze({ revision, pngDataUrl, animation });
       const nextState: ApplicationIconState = Object.freeze({ selection: "custom", customRevision: revision });
+
       persist?.({ state: nextState, preview: nextPreview });
       custom = next;
       preview = nextPreview;

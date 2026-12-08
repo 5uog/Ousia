@@ -33,6 +33,7 @@ export async function waitForStartup(window: BrowserWindow, tasks: () => Promise
   contents.once("preload-error", preloadFailed);
   contents.once("render-process-gone", rendererFailed);
   const timer = setTimeout(timeout, STARTUP_DEADLINE);
+
   try {
     await Promise.race([Promise.all(tasks()), failure]);
   } catch (error) {

@@ -43,15 +43,18 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
     const { options, display, requestedPosition, startup, rememberPosition, rememberSize, preference } = requested;
     const positionMatches = positionAvailable && ("x" in options && bounds.x === options.x && bounds.y === options.y);
     const positionApplied = !rememberPosition || (positionAvailable && (!requestedPosition || positionMatches));
+
     preferences.recordEffective("rememberPosition", rememberPosition && positionApplied, positionApplied ? undefined : positionAvailable ? "error.desktop.apply" : "error.desktop.unsupported", startup.rememberPosition.record.revision);
 
     const sizeApplied = !rememberSize || (bounds.width === options.width && bounds.height === options.height);
     preferences.recordEffective("rememberSize", rememberSize && sizeApplied, sizeApplied ? undefined : "error.desktop.apply", startup.rememberSize.record.revision);
 
     const actualSize = { width: bounds.width, height: bounds.height };
+
     const actualDisplay = screen.getDisplayMatching(bounds).id;
     const missing = typeof preference === "number" && !displays().some(({ id }) => id === preference);
     const matches = positionAvailable && !missing && actualDisplay === display.id;
+
     preferences.recordEffective("display", matches ? preference : positionAvailable ? actualDisplay : null, matches ? undefined : positionAvailable ? "error.desktop.apply" : "error.desktop.unsupported", startup.display.record.revision);
 
     preferences.recordEffective("defaultSize", actualSize, bounds.width === options.width && bounds.height === options.height ? undefined : "error.desktop.apply", startup.defaultSize.record.revision);

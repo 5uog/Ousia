@@ -32,8 +32,10 @@ export function applyStartupWindowState(window: BrowserWindow, state: StartupWin
       window.removeListener("leave-full-screen", finish);
       window.removeListener("unmaximize", finish);
       window.removeListener("closed", finish);
+
       resolve(window.isDestroyed() ? null : windowState(window));
     };
+
     const timer = setTimeout(finish, STARTUP_DEADLINE);
     window.once("closed", finish);
 
