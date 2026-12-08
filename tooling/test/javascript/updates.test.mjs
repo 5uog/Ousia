@@ -293,7 +293,9 @@ test(messages.logText("test.settings.update-controls"), () => {
   const memo = (component) => ({ type: component });
   const preferences = load(join(root, "src/config/settings/updates/preferences.js"));
   const release = load(join(root, "src/config/settings/updates/release.js"));
-  const { INITIAL_UPDATE_SNAPSHOT } = load(join(root, "src/config/settings/updates/state.js"));
+  const updateState = load(join(root, "src/config/settings/updates/state.js"));
+  const { INITIAL_UPDATE_SNAPSHOT } = updateState;
+  const navigation = load(join(root, "src/config/ui/navigation/navigation.js"));
   const controls = { UpdateSelect: undefined, UpdateSwitch: undefined, UpdateSettingLabel: undefined };
   const moduleExports = { UpdateSettings: undefined };
 
@@ -320,6 +322,8 @@ test(messages.logText("test.settings.update-controls"), () => {
     react: { memo },
     "../../../../config/settings/updates/preferences": preferences,
     "../../../../config/settings/updates/release": release,
+    "../../../../config/settings/updates/state": updateState,
+    "../../../../config/ui/navigation/navigation": navigation,
     "../../../client/state/transport": {
       desktop: {
         setUpdatePreferences: async (value) => calls.push(value)

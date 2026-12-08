@@ -18,6 +18,8 @@ export type DownloadState = Readonly<{
   received: number;
   total: number
 }>;
+export const DOWNLOAD_PERCENT = Object.freeze({ minimum: 0, maximum: 100 });
+
 export const INITIAL_DOWNLOAD_STATE: DownloadState = Object.freeze({ status: "idle", name: null, received: 0, total: 0 });
 
 export type InstalledReleaseNotes = Readonly<{

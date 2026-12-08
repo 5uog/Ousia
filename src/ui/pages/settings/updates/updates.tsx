@@ -7,6 +7,8 @@ import { memo } from "react";
 import { desktop, reportClientFailure } from "../../../client/state/transport";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
+import { DOWNLOAD_PERCENT } from "../../../../config/settings/updates/state";
+import { UI_TARGETS } from "../../../../config/ui/navigation/navigation";
 import { UPDATE_CHANNELS } from "../../../../config/settings/updates/release";
 import { UPDATE_APPLY_TIMINGS, UPDATE_APPLY_TIMING_LABELS, UPDATE_CHANNEL_LABELS, UPDATE_INTERVALS, UPDATE_INTERVAL_LABELS, updateTarget } from "../../../../config/settings/updates/preferences";
 import type { UpdatePreferences } from "../../../../config/settings/updates/preferences";
@@ -23,7 +25,7 @@ export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text
   const deferredVersion = preferences.value.deferredVersion;
 
   const transferring = updates.download.status === "downloading" || updates.download.status === "verifying";
-  const progress = updates.download.total > 0 ? Math.min(100, Math.max(0, Math.floor(updates.download.received / updates.download.total * 100))) : 0;
+  const progress = updates.download.total > 0 ? Math.min(DOWNLOAD_PERCENT.maximum, Math.max(DOWNLOAD_PERCENT.minimum, Math.floor(updates.download.received / updates.download.total * DOWNLOAD_PERCENT.maximum))) : DOWNLOAD_PERCENT.minimum;
   const progressLabel = text({ id: updates.download.status === "verifying" ? "ui.updates.download.verifying" : "ui.updates.download.progress" });
 
   return (<><SettingsSection category="updates" section="check" text={text}>
@@ -60,11 +62,11 @@ export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text
       <UpdateSwitch {...control} setting="backupBeforeUpdate" />
 
       {transferring && <div className="field update-transfer">
-        <label className="update-transfer-label" htmlFor="update-download-progress"><span>{progressLabel}</span><span className="update-transfer-percent">{text({
+        <label className="update-transfer-label" htmlFor={UI_TARGETS.updateDownloadProgress}><span>{progressLabel}</span><span className="update-transfer-percent">{text({
           id: "ui.interface.percent",
           params: { value: progress }
         })}</span></label>
-        <progress className="update-transfer-progress" id="update-download-progress" value={progress} max={100} />
+        <progress className="update-transfer-progress" id={UI_TARGETS.updateDownloadProgress} value={progress} max={DOWNLOAD_PERCENT.maximum} />
         <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.cancelUpdateDownload().catch(reportClientFailure)}>{text({ id: "ui.cancel" })}</button>
       </div>}
       {!preferences.value.automaticInstall && updates.download.status === "ready" && <div className="field">
