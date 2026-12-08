@@ -6,7 +6,7 @@
 const PRIMARY_DISPLAY = null;
 
 export const AUTOMATION = Object.freeze({
-  version: 7,
+  version: 1,
   plan: "plan.json",
   preparation: "preparation.json",
   backgroundPreflightDirectory: "background-preflight",
