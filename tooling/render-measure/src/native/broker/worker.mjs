@@ -17,8 +17,6 @@ import messages from "../../../../messages/src/catalog.cjs";
 import { diagnostic } from "../../files.mjs";
 import { startNative } from "../../native.mjs";
 import { compressWindowsEtw, startWindowsEtw, windowsEtwExecutable } from "../windows-etw.mjs";
-import { requireStorage } from "../../storage.mjs";
-import { WINDOWS_ETW } from "../../../config/windows-etw.mjs";
 import { rawCapturePolicy, rawFallbackTrigger } from "./policy.mjs";
 import { readMessage, requestName, responseName, safeChildDirectory, writeAtomic } from "./protocol.mjs";
 
@@ -75,7 +73,7 @@ export async function runBroker(directory, results, parentPid, path, hash) {
     }
     if (raw) {
       try {
-        raw = compressWindowsEtw(join(results, current.scenario, RAW_NATIVE.directory), raw);
+        raw = await compressWindowsEtw(join(results, current.scenario, RAW_NATIVE.directory), raw);
       } catch (error) {
         rawError = diagnostic(error);
       }
@@ -124,7 +122,6 @@ export async function runBroker(directory, results, parentPid, path, hash) {
           }
           if (!active.presentMonError && rawPolicy !== "not-requested") {
             try {
-              requireStorage(root, results, execution, WINDOWS_ETW.workingReserveBytes);
               const output = join(scenario, RAW_NATIVE.directory);
               mkdirSync(output);
               active.raw = startWindowsEtw(output, etw);

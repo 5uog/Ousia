@@ -10,7 +10,7 @@ import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { AUTOMATION } from "../../config/automation.mjs";
 import { ANALYSIS } from "../../config/analysis.mjs";
 import { STORAGE } from "../../config/storage.mjs";
-import { compressedPath, directoryBytes, readCompressedJson, writeCompressedJson } from "../storage.mjs";
+import { compressedPath, readCompressedJson, writeCompressedJson } from "../storage.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { analyzeTrace } from "./trace.mjs";
 import { nativeSummary } from "./native.mjs";
@@ -56,7 +56,7 @@ export function analyzeSession(directory) {
     const trace = existsSync(compressedPath(tracePath)) ? attempt(() => {
       const result = analyzeTrace(readCompressedJson(tracePath), observations?.clocks);
       const analysisPath = join(path, ANALYSIS.traceAnalysis);
-      writeCompressedJson(analysisPath, result, Math.min(STORAGE.analysisBytes, STORAGE.sessionBytes - directoryBytes(directory) - STORAGE.metadataReserveBytes));
+      writeCompressedJson(analysisPath, result);
       const { clock, integrity, coverage, totalEvents, selectedEvents, durationScope } = result;
       return { analysisFile: `${ANALYSIS.traceAnalysis}${STORAGE.compressedSuffix}`, clock, integrity, coverage, totalEvents, selectedEvents, durationScope };
     }) : null;

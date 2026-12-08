@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { EventEmitter, once } from "node:events";
 import { fork, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -19,8 +19,8 @@ import { BROKER } from "../../render-measure/config/native-broker.mjs";
 import { ARCHIVE } from "../../render-measure/config/archive.mjs";
 import { archiveSession, preflightArchive, verifyArchive } from "../../render-measure/src/archive.mjs";
 import { openTraceWriter, startTrace } from "../../render-measure/src/trace-capture.mjs";
-import { boundedBuffer, compressedPath, readCompressedJson, requireStorage, writeCompressedJson } from "../../render-measure/src/storage.mjs";
-import { cleanWorkspace, withWorkspaceLock } from "../../render-measure/src/workspace.mjs";
+import { compressedPath, readCompressedJson, writeCompressedJson } from "../../render-measure/src/storage.mjs";
+import { cleanWorkspace, retirePreviousMeasurements, withWorkspaceLock } from "../../render-measure/src/workspace.mjs";
 import { captureScenario } from "../../render-measure/src/scenario.mjs";
 
 function fixture(abort, failStop = false) {
@@ -202,11 +202,11 @@ for (const rawFails of [false, true]) test(`required detailed native capture sta
   }
 });
 
-test("trace data is compressed directly and oversized batches are marked incomplete before writing", () => {
+test("trace data is compressed directly without dropping large batches", () => {
   const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
   try {
     const path = join(directory, CAPTURE.trace), target = compressedPath(path);
-    const writer = openTraceWriter(target, 1024);
+    const writer = openTraceWriter(target);
     writer.append([
       { name: "first", ph: "I" }
     ]);
@@ -214,16 +214,13 @@ test("trace data is compressed directly and oversized batches are marked incompl
       { name: randomBytes(4096).toString("hex"), ph: "I" }
     ]);
     const result = writer.finish(false);
-    assert.equal(result.limited, true);
-    assert.equal(result.events, 1);
-    assert.ok(statSync(target).size <= 1024);
+    assert.equal(result.dataLoss, false);
+    assert.equal(result.events, 2);
+    assert.ok(statSync(target).size > 1024);
     assert.equal(existsSync(path), false);
-    assert.deepEqual(readCompressedJson(path), {
-      traceEvents: [
-        { name: "first", ph: "I" }
-      ],
-      metadata: { dataLossOccurred: true, storageLimited: true }
-    });
+    const document = readCompressedJson(path);
+    assert.equal(document.traceEvents.length, 2);
+    assert.equal(document.metadata.dataLossOccurred, false);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -255,9 +252,8 @@ test("Chromium loss and missing completion fields invalidate a trace even below 
     });
     try {
       const path = join(directory, CAPTURE.trace);
-      const stop = await startTrace(/** @type {Parameters<typeof startTrace>[0]} */ (/** @type {unknown} */ (debuggerApi)), compressedPath(path), STORAGE.traceBytes, ["cc"], CAPTURE.detailedTraceBufferKb, []);
+      const stop = await startTrace(/** @type {Parameters<typeof startTrace>[0]} */ (/** @type {unknown} */ (debuggerApi)), compressedPath(path), ["cc"], CAPTURE.detailedTraceBufferKb, []);
       const result = await stop();
-      assert.equal(result.limited, false);
       assert.equal(result.dataLoss, completion.dataLossOccurred !== false);
       assert.equal(result.complete, completion.dataLossOccurred === false);
       assert.deepEqual(result.protocolCompletion, completion);
@@ -274,7 +270,7 @@ test("trace members are concatenated into one valid JSON document", () => {
   const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
   try {
     const path = join(directory, CAPTURE.trace);
-    const writer = openTraceWriter(compressedPath(path), 4096);
+    const writer = openTraceWriter(compressedPath(path));
     writer.append([
       { name: "first" }
     ]);
@@ -291,28 +287,6 @@ test("trace members are concatenated into one valid JSON document", () => {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-});
-
-test("retention budget rejects an oversized existing session without deleting it", () => {
-  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
-  try {
-    const path = join(root, "old-session.zip");
-    writeFileSync(path, "");
-    truncateSync(path, STORAGE.retainedBytes);
-    assert.throws(() => requireStorage(root));
-    assert.equal(statSync(path).size, STORAGE.retainedBytes);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test("native output buffer discards bytes beyond its fixed limit", () => {
-  const buffer = boundedBuffer(5);
-  buffer.push(Buffer.from("abc"));
-  buffer.push(Buffer.from("defg"));
-  buffer.push(Buffer.from("h"));
-  assert.equal(buffer.bytes().toString(), "abcde");
-  assert.equal(buffer.limited, true);
 });
 
 test("verified XZ archive replaces only the newly archived results", async () => {
@@ -332,23 +306,6 @@ test("verified XZ archive replaces only the newly archived results", async () =>
     mkdirSync(results, { recursive: true });
     writeFileSync(join(results, "status.json"), "different");
     await assert.rejects(verifyArchive(archive.path, results));
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test("workspace storage is charged once within the retained root", () => {
-  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
-  try {
-    const directory = join(root, "session-test"), results = join(directory, CAPTURE.results), execution = join(directory, CAPTURE.execution);
-    mkdirSync(results, { recursive: true });
-    mkdirSync(execution);
-    const staged = join(execution, "staged"), retained = join(root, "retained");
-    writeFileSync(staged, "");
-    truncateSync(staged, STORAGE.sessionBytes / 2);
-    writeFileSync(retained, "");
-    truncateSync(retained, STORAGE.retainedBytes - STORAGE.sessionBytes / 2 - STORAGE.metadataReserveBytes - STORAGE.traceBytes);
-    assert.equal(requireStorage(root, results, execution), STORAGE.traceBytes);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -474,6 +431,22 @@ test("live owners and recorded orphan processes prevent both launch and cleanup"
     writeFileSync(join(broker, BROKER.stopped), JSON.stringify({ state: "stopped" }));
     await cleanWorkspace(root);
     assert.equal(existsSync(root), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test("a new measurement retires previous owned sessions and keeps unrelated files", async () => {
+  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
+  try {
+    const old = join(root, `${CAPTURE.sessionPrefix}Ab123z`);
+    mkdirSync(old);
+    writeFileSync(`${old}${ARCHIVE.suffix}`, "old");
+    writeFileSync(`${old}${ARCHIVE.legacySuffix}`, "old");
+    writeFileSync(join(root, "unrelated.txt"), "keep");
+    await withWorkspaceLock(root, (locked) => retirePreviousMeasurements(locked));
+    assert.deepEqual(readdirSync(root), ["unrelated.txt"]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

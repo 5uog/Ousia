@@ -16,9 +16,7 @@ import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { linuxTraceConfig } from "./raw-commands.mjs";
 import { runLogged, stamp } from "./command-log.mjs";
-import { WINDOWS_ETW } from "../../config/windows-etw.mjs";
 import { compressWindowsEtw, startWindowsEtw, windowsEtwExecutable } from "./windows-etw.mjs";
-import { requireStorage } from "../storage.mjs";
 
 function stopRequest() {
   const input = createInterface({ input: process.stdin, terminal: false });
@@ -137,7 +135,6 @@ export async function captureRawNative(directory) {
   try {
     console.log(messages.logText("tooling.render_measure.raw_path", output));
     if (process.platform === "win32") {
-      requireStorage(root, results, undefined, WINDOWS_ETW.workingReserveBytes);
       const stop = startWindowsEtw(output, windowsEtwExecutable());
       const request = stopRequest();
       let reason;
@@ -146,7 +143,7 @@ export async function captureRawNative(directory) {
         reason = await request.pending;
       } finally {
         request.dispose();
-        result = { ...compressWindowsEtw(output, stop()), reason };
+        result = { ...await compressWindowsEtw(output, stop()), reason };
       }
     } else if (process.platform === "darwin") result = await macCapture(output);
     else if (process.platform === "linux") result = await linuxCapture(output);

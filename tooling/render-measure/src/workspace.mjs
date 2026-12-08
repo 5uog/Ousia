@@ -9,6 +9,8 @@ import { randomUUID } from "node:crypto";
 import { BUILD_DIRECTORY_REMOVAL } from "../../build/config/paths.mjs";
 import { CAPTURE } from "../config/contract.mjs";
 import { BROKER } from "../config/native-broker.mjs";
+import { ARCHIVE } from "../config/archive.mjs";
+import { NATIVE_DRAG } from "../config/native-drag.mjs";
 import { STORAGE } from "../config/storage.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
@@ -86,6 +88,18 @@ export async function withWorkspaceLock(path, operation) {
     }
   } finally {
     rmSync(claimPath, { force: true });
+  }
+}
+
+/** @param {string} root */
+export function retirePreviousMeasurements(root) {
+  assertNoOwnedProcesses(root);
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    const name = entry.name;
+    const suffix = [ARCHIVE.temporarySuffix, ARCHIVE.suffix, ARCHIVE.legacySuffix].find((value) => name.endsWith(value));
+    const ownedSession = entry.isDirectory() && CAPTURE.sessionNamePattern.test(name);
+    const ownedArchive = entry.isFile() && suffix && CAPTURE.sessionNamePattern.test(name.slice(0, -suffix.length));
+    if (ownedSession || ownedArchive || (entry.isDirectory() && name === NATIVE_DRAG.buildDirectory)) rmSync(join(root, name), BUILD_DIRECTORY_REMOVAL);
   }
 }
 

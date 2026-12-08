@@ -4,10 +4,9 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { closeSync, openSync } from "node:fs";
 import { join } from "node:path";
 import { RAW_NATIVE } from "../../config/native-raw.mjs";
-import { STORAGE } from "../../config/storage.mjs";
 import { NATIVE } from "../../config/contract.mjs";
 import { diagnostic } from "../files.mjs";
 
@@ -18,9 +17,20 @@ export function stamp() {
 /** @param {string} directory @param {string} label @param {string} command @param {string[]} args @param {number} [timeout] */
 export function runLogged(directory, label, command, args, timeout = NATIVE.probeTimeoutMs) {
   const before = stamp();
-  const result = spawnSync(command, args, { windowsHide: true, timeout, maxBuffer: STORAGE.logBytes });
-  const after = stamp();
-  if (result.stdout) writeFileSync(join(directory, `${label}${RAW_NATIVE.stdoutSuffix}`), result.stdout);
-  if (result.stderr) writeFileSync(join(directory, `${label}${RAW_NATIVE.stderrSuffix}`), result.stderr);
-  return { command, args, before, after, status: result.status, signal: result.signal, error: result.error ? diagnostic(result.error) : null };
+  const stdout = openSync(join(directory, `${label}${RAW_NATIVE.stdoutSuffix}`), "w");
+  try {
+    const stderr = openSync(join(directory, `${label}${RAW_NATIVE.stderrSuffix}`), "w");
+    try {
+      const result = spawnSync(command, args, {
+        windowsHide: true,
+        timeout,
+        stdio: ["ignore", stdout, stderr]
+      });
+      return { command, args, before, after: stamp(), status: result.status, signal: result.signal, error: result.error ? diagnostic(result.error) : null };
+    } finally {
+      closeSync(stderr);
+    }
+  } finally {
+    closeSync(stdout);
+  }
 }

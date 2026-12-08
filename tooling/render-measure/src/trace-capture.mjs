@@ -11,14 +11,12 @@ import { STORAGE } from "../config/storage.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { diagnostic } from "./files.mjs";
 
-/** @param {string} path @param {number} limit */
-export function openTraceWriter(path, limit) {
-  if (!Number.isSafeInteger(limit) || limit <= STORAGE.traceFooterReserveBytes * 2) throw new Error(messages.errorText("tooling.render_measure.storage_budget", path));
+/** @param {string} path */
+export function openTraceWriter(path) {
   const fd = openSync(path, "wx");
-  let bytes = 0, decodedBytes = 0, events = 0, limited = false, closed = false;
+  let bytes = 0, decodedBytes = 0, events = 0, closed = false;
   const write = (text) => {
     const compressed = gzipSync(text, { level: STORAGE.gzipLevel });
-    if (bytes + compressed.length > limit) throw new Error(messages.errorText("tooling.render_measure.storage_budget", path));
     writeFileSync(fd, compressed);
     bytes += compressed.length;
     decodedBytes += Buffer.byteLength(text);
@@ -32,18 +30,10 @@ export function openTraceWriter(path, limit) {
   return {
     /** @param {any[]} batch */
     append(batch) {
-      if (closed || limited || !batch.length) return;
+      if (closed || !batch.length) return;
       const text = `${events ? "," : ""}${JSON.stringify(batch).slice(1, -1)}`;
       const size = Buffer.byteLength(text);
-      if (decodedBytes + size + STORAGE.traceFooterReserveBytes > STORAGE.decodedTraceBytes) {
-        limited = true;
-        return;
-      }
       const compressed = gzipSync(text, { level: STORAGE.gzipLevel });
-      if (bytes + compressed.length + STORAGE.traceFooterReserveBytes > limit) {
-        limited = true;
-        return;
-      }
       writeFileSync(fd, compressed);
       bytes += compressed.length;
       decodedBytes += size;
@@ -53,8 +43,8 @@ export function openTraceWriter(path, limit) {
     finish(dataLoss) {
       if (closed) throw new Error(messages.errorText("tooling.render_measure.invalid", path));
       try {
-        write(`],"metadata":${JSON.stringify({ dataLossOccurred: dataLoss || limited, storageLimited: limited })}}`);
-        return { bytes, decodedBytes, events, limited, dataLoss: dataLoss || limited };
+        write(`],"metadata":${JSON.stringify({ dataLossOccurred: dataLoss })}}`);
+        return { bytes, decodedBytes, events, dataLoss };
       } finally {
         closed = true;
         closeSync(fd);
@@ -63,9 +53,9 @@ export function openTraceWriter(path, limit) {
   };
 }
 
-/** @param {Pick<Electron.WebContents["debugger"], "on" | "removeListener" | "sendCommand">} debuggerApi @param {string} path @param {number} limit @param {string[]} categories @param {number} bufferKb @param {any[]} samples */
-export async function startTrace(debuggerApi, path, limit, categories, bufferKb, samples) {
-  const writer = openTraceWriter(path, limit);
+/** @param {Pick<Electron.WebContents["debugger"], "on" | "removeListener" | "sendCommand">} debuggerApi @param {string} path @param {string[]} categories @param {number} bufferKb @param {any[]} samples */
+export async function startTrace(debuggerApi, path, categories, bufferKb, samples) {
+  const writer = openTraceWriter(path);
   let failure, complete, resolveComplete;
   const completed = new Promise((resolve) => {
     resolveComplete = resolve;
@@ -123,8 +113,7 @@ export async function startTrace(debuggerApi, path, limit, categories, bufferKb,
       debuggerApi.removeListener("message", message);
     }
     const result = writer.finish(Boolean(failure) || complete?.dataLossOccurred !== false);
-    if (result.limited) failure ??= { message: messages.errorText("tooling.render_measure.storage_budget", path) };
-    else if (complete?.dataLossOccurred === true) failure ??= { message: messages.errorText("tooling.render_measure.trace_loss") };
+    if (complete?.dataLossOccurred === true) failure ??= { message: messages.errorText("tooling.render_measure.trace_loss") };
     else if (complete?.dataLossOccurred !== false) failure ??= { message: messages.errorText("tooling.render_measure.unavailable", CDP.traceComplete) };
     return { ...result, complete: !result.dataLoss, protocolCompletion: complete ?? null, failure: failure ?? null };
   };

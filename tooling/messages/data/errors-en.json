@@ -138,7 +138,6 @@
   "tooling.build.sandbox_platform": ["The Electron sandbox preparation command requires Linux."],
   "tooling.build.sandbox_permissions": ["The Electron sandbox ownership or permission mode is incorrect."],
   "tooling.render_measure.unavailable": ["Measurement operation unavailable: ", "."],
-  "tooling.render_measure.storage_budget": ["Measurement storage budget exhausted; further recording stopped: ", "."],
   "tooling.render_measure.trace_loss": ["Chromium reported trace data loss."],
   "tooling.render_measure.workspace_busy": ["The measurement workspace is in use. Stop the measurement before retrying. Path: ", "."],
   "tooling.render_measure.invalid": ["Invalid measurement input: ", "."],

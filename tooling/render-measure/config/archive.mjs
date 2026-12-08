@@ -6,6 +6,7 @@
 export const ARCHIVE = Object.freeze({
   suffix: ".tar.xz",
   temporarySuffix: ".partial.tar.xz",
+  legacySuffix: ".zip",
   targetDivisor: 6,
   magic: [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00],
   probePrefix: ".archive-probe-",

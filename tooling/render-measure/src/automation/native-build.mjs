@@ -15,11 +15,11 @@ import { NATIVE_DRAG } from "../../config/native-drag.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { diagnostic, writeJson } from "../files.mjs";
 
-/** @param {string} results @param {string} root */
-export function buildDragHelper(results, root) {
+/** @param {string} results @param {string} execution */
+export function buildDragHelper(results, execution) {
   if (process.platform !== "win32") return null;
   const { rustTarget } = distribution();
-  const target = join(root, NATIVE_DRAG.buildDirectory);
+  const target = join(execution, NATIVE_DRAG.buildDirectory);
   const command = cargoCommand();
   const args = ["build", "--locked", "--release", "--manifest-path", requirePath(MEASUREMENT_NATIVE_MANIFEST), "--target", rustTarget, "--target-dir", target];
   const result = spawnCommand(command, args, {

@@ -5,7 +5,7 @@
 
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { BUILD_PROCESS_POLICY } from "../../build/config/process.mjs";
@@ -16,14 +16,12 @@ import { PRESENTMON } from "../config/presentmon.mjs";
 import { probe } from "./native/probe.mjs";
 import { classifyPresentMonRecord } from "./native/coverage.mjs";
 import { inspectPresentMonCsv } from "./native/csv.mjs";
-import { STORAGE } from "../config/storage.mjs";
-import { boundedBuffer } from "./storage.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 export function nativeCapabilities(presentMon = null) {
   if (process.platform === "win32") return {
     presentMon,
-    etw: { provider: WINDOWS_ETW.provider, maximumBytes: WINDOWS_ETW.maximumBytes, providers: WINDOWS_ETW.providers }
+    etw: { provider: WINDOWS_ETW.provider, providers: WINDOWS_ETW.providers }
   };
   if (process.platform === "darwin") return { xctrace: probe("xcrun", ["xctrace", "list", "templates"]) };
   return { perfetto: probe("perfetto", ["--version"]) };
@@ -55,9 +53,17 @@ export async function startNative(directory, pids, path = null) {
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"]
     });
-    const stdout = boundedBuffer(STORAGE.nativeCsvBytes), stderr = boundedBuffer(STORAGE.logBytes);
-    child.stdout.on("data", (chunk) => stdout.push(chunk));
-    child.stderr.on("data", (chunk) => stderr.push(chunk));
+    const stderrPath = join(output, `${pid}${PRESENTMON.stderrSuffix}`);
+    let writeError;
+    const append = (target, chunk) => {
+      try {
+        appendFileSync(target, chunk);
+      } catch (error) {
+        writeError ??= diagnostic(error);
+      }
+    };
+    child.stdout.on("data", (chunk) => append(csv, chunk));
+    child.stderr.on("data", (chunk) => append(stderrPath, chunk));
     /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> } | null} */
     let outcome = null;
     /** @type {Promise<NonNullable<typeof outcome>>} */
@@ -77,8 +83,8 @@ export async function startNative(directory, pids, path = null) {
       csv,
       args,
       child,
-      stdout,
-      stderr,
+      stderrPath,
+      writeError: () => writeError,
       finished,
       outcome: () => outcome
     };
@@ -95,18 +101,16 @@ export async function startNative(directory, pids, path = null) {
         capture.child.kill();
         outcome = await Promise.race([capture.finished, delay(NATIVE.stopTimeoutMs, null, { ref: false })]);
       }
-      const stdout = capture.stdout.bytes(), stderr = capture.stderr.bytes();
-      if (stdout.length) writeFileSync(capture.csv, stdout);
-      writeFileSync(join(output, `${capture.pid}${PRESENTMON.stderrSuffix}`), stderr);
+      const stdout = existsSync(capture.csv) ? readFileSync(capture.csv) : Buffer.alloc(0);
+      const stderr = existsSync(capture.stderrPath) ? readFileSync(capture.stderrPath) : Buffer.alloc(0);
       const csvExists = stdout.length > 0;
-      let csv, csvError;
+      let csv, csvError = capture.writeError();
       try {
         csv = inspectPresentMonCsv(csvExists ? stdout.toString("utf8") : null, capture.pid);
-        if (capture.stdout.limited) throw new Error(messages.errorText("tooling.render_measure.storage_budget", capture.csv));
       } catch (error) {
         csvError = diagnostic(error);
       }
-      const record = { pid: capture.pid, args: capture.args, outcome, stop, early, timedOut, csvExists, csv, csvError, hasRows: csv?.state === "samples", stdoutBytes: stdout.length, stdoutLimited: capture.stdout.limited, stderrLimited: capture.stderr.limited, stderr: stderr.toString("utf8") };
+      const record = { pid: capture.pid, args: capture.args, outcome, stop, early, timedOut, csvExists, csv, csvError, hasRows: csv?.state === "samples", stdoutBytes: stdout.length, stderr: stderr.toString("utf8") };
       records.push({ ...record, status: classifyPresentMonRecord(record) });
     }
     const after = qpcAnchor();

@@ -138,7 +138,6 @@
   "tooling.build.sandbox_platform": ["Electronのサンドボックス準備にはLinuxが必要です。"],
   "tooling.build.sandbox_permissions": ["Electronのサンドボックスの所有者又は権限が正しくありません。"],
   "tooling.render_measure.unavailable": ["計測処理を利用できません：", "。"],
-  "tooling.render_measure.storage_budget": ["計測用ストレージの安全上限に達したため、追加の記録を停止します：", "。"],
   "tooling.render_measure.trace_loss": ["Chromiumがトレースデータの欠損を報告しました。"],
   "tooling.render_measure.workspace_busy": ["計測管理領域を使用中のプロセスが存在します。計測を終了してから再実行してください。対象：", "。"],
   "tooling.render_measure.invalid": ["計測入力が無効です：", "。"],

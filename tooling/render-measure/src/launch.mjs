@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { BUILD_DIRECTORY_REMOVAL, DEVELOPMENT_RESTART } from "../../build/config/paths.mjs";
@@ -23,10 +23,9 @@ import { automationOptions } from "./automation/plan.mjs";
 import { openTerminalControl } from "./control/terminal.mjs";
 import { buildDragHelper } from "./automation/native-build.mjs";
 import { STORAGE } from "../config/storage.mjs";
-import { appendBoundedLog, requireStorage } from "./storage.mjs";
 import { archiveSession, preflightArchive } from "./archive.mjs";
 import { launchBroker } from "./native/broker/launch.mjs";
-import { withWorkspaceLock } from "./workspace.mjs";
+import { retirePreviousMeasurements, withWorkspaceLock } from "./workspace.mjs";
 
 /** @param {string[]} args */
 export async function launch(args) {
@@ -35,11 +34,11 @@ export async function launch(args) {
 
 /** @param {string} root @param {string[]} args */
 async function launchWorkspace(root, args) {
-  requireStorage(root);
   await preflightArchive(root);
   const automation = automationOptions(args);
   if (!automation) throw new Error(messages.errorText("tooling.render_measure.invalid", args.join(" ")));
   const presentMon = await configurePresentMon(root, automation.nativeArgs);
+  retirePreviousMeasurements(root);
   const directory = mkdtempSync(join(root, CAPTURE.sessionPrefix));
   const results = join(directory, CAPTURE.results);
   const execution = join(directory, CAPTURE.execution);
@@ -61,17 +60,15 @@ async function launchWorkspace(root, args) {
   writeJson(results, CAPTURE.manifest, measurementManifest);
 
   /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic>, brokerError?: ReturnType<typeof diagnostic> }} */
-  let outcome, broker, brokerStopped = true, status, archived = false, compressionTargetMet = false;
+  let outcome, broker, brokerStopped = true, status, archived = false;
   const previousEnvironment = new Map(STORAGE.temporaryVariables.map((name) => [name, process.env[name]]));
   for (const name of STORAGE.temporaryVariables) process.env[name] = temporary;
   try {
-    const nativeDrag = buildDragHelper(results, root);
+    const nativeDrag = buildDragHelper(results, execution);
     writeJson(results, CAPTURE.manifest, { ...measurementManifest, nativeDrag });
-    requireStorage(root, results, execution);
     prepareDesktop();
     const { application, verified } = stageApplication(PROJECT_ROOT, execution, results);
     writeJson(results, CAPTURE.startupDiagnostics, { state: "staged", application, execution, verified });
-    requireStorage(root, results, execution);
     brokerStopped = process.platform !== "win32";
     broker = await launchBroker(execution, results, presentMon);
     brokerStopped = true;
@@ -116,7 +113,6 @@ async function launchWorkspace(root, args) {
       try {
         const archive = await archiveSession(results, directory);
         archived = true;
-        compressionTargetMet = archive.targetMet;
         console.log(messages.logText("tooling.render_measure.archive", archive.path));
         console.log(messages.logText("tooling.render_measure.archive_ratio", archive.archiveBytes, archive.originalBytes ?? messages.logText("tooling.render_measure.archive_unknown"), archive.targetMet ? messages.logText("tooling.render_measure.archive_target_met") : messages.logText("tooling.render_measure.archive_target_unmet")));
       } catch (error) {
@@ -124,16 +120,13 @@ async function launchWorkspace(root, args) {
       }
     }
   }
-  return outcome?.code === 0 && brokerStopped && archived && compressionTargetMet && status?.state === "completed-unverified" ? 0 : 1;
+  return outcome?.code === 0 && brokerStopped && archived && status?.state === "completed-unverified" ? 0 : 1;
 }
 
 /** @param {string} application @param {string} directory @param {string} execution @param {string} results @returns {Promise<{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }>} */
 async function runApplication(application, directory, execution, results) {
   const executable = electronExecutable();
-  const truncated = new Set();
-  const append = (name, data) => {
-    if (appendBoundedLog(join(results, name), data)) truncated.add(name);
-  };
+  const append = (name, data) => appendFileSync(join(results, name), data);
   const control = await openTerminalControl(execution, (text) => {
     append(CONTROL.output, `${text}\n`);
     console.log(text);
@@ -166,9 +159,6 @@ async function runApplication(application, directory, execution, results) {
     process.removeListener("SIGINT", control.cancel);
     process.removeListener("SIGTERM", control.cancel);
     await control.close();
-    writeJson(results, CONTROL.diagnostics, {
-      events: control.events,
-      truncatedLogs: [...truncated]
-    });
+    writeJson(results, CONTROL.diagnostics, { events: control.events });
   }
 }

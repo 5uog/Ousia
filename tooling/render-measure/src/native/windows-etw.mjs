@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { closeSync, existsSync, lstatSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, createReadStream, createWriteStream, existsSync, lstatSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { gzipSync, gunzipSync } from "node:zlib";
+import { createGzip, createGunzip } from "node:zlib";
+import { pipeline } from "node:stream/promises";
 import { STORAGE } from "../../config/storage.mjs";
 import { compressedPath } from "../storage.mjs";
 import { WINDOWS_ETW } from "../../config/windows-etw.mjs";
@@ -20,7 +21,7 @@ import messages from "../../../messages/src/catalog.cjs";
 export function windowsEtwArguments(directory, instance) {
   const { commands, flags } = WINDOWS_ETW;
   return {
-    start: [commands.create, commands.trace, instance, flags.direct, flags.output, join(directory, WINDOWS_ETW.output), flags.format, WINDOWS_ETW.format, flags.maximum, String(WINDOWS_ETW.maximumMiB), flags.buffer, String(WINDOWS_ETW.bufferKb), flags.buffers, String(WINDOWS_ETW.minimumBuffers), String(WINDOWS_ETW.maximumBuffers), flags.clock, WINDOWS_ETW.clock, flags.providers, join(directory, WINDOWS_ETW.providerList)],
+    start: [commands.create, commands.trace, instance, flags.direct, flags.output, join(directory, WINDOWS_ETW.output), flags.format, WINDOWS_ETW.format, flags.buffer, String(WINDOWS_ETW.bufferKb), flags.buffers, String(WINDOWS_ETW.minimumBuffers), String(WINDOWS_ETW.maximumBuffers), flags.clock, WINDOWS_ETW.clock, flags.providers, join(directory, WINDOWS_ETW.providerList)],
     query: [commands.query, instance, flags.direct],
     stop: [commands.stop, instance, flags.direct],
     queryAll: [commands.query, flags.direct]
@@ -41,7 +42,7 @@ export function startWindowsEtw(directory, command, run = runLogged) {
   if (!isAbsolute(command) || existsSync(output)) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
   const providers = WINDOWS_ETW.providers.map(({ name, keywordMask, level }) => `${name} ${keywordMask} ${level}`).join("\r\n");
   writeFileSync(join(directory, WINDOWS_ETW.providerList), `${providers}\r\n`, { flag: "wx" });
-  const initial = { provider: WINDOWS_ETW.provider, instance, maximumBytes: WINDOWS_ETW.maximumBytes, providers: WINDOWS_ETW.providers };
+  const initial = { provider: WINDOWS_ETW.provider, instance, providers: WINDOWS_ETW.providers };
   const invoke = (label, args) => {
     try {
       return run(directory, label, command, args);
@@ -61,7 +62,7 @@ export function startWindowsEtw(directory, command, run = runLogged) {
     const cleanupConfirmed = Boolean(succeeded(afterStop) && bytes?.length && !bytes.includes(Buffer.from(instance)) && !bytes.includes(Buffer.from(instance, "utf16le")));
     const stat = existsSync(output) ? lstatSync(output) : null;
     const size = stat?.isFile() && !stat.isSymbolicLink() ? stat.size : 0;
-    const integrity = { started: succeeded(start) && afterStart !== null && succeeded(afterStart), activeBeforeStop: succeeded(beforeStop), stopped: succeeded(stopped), cleanupConfirmed, filePresent: size > 0, belowFileLimit: size < WINDOWS_ETW.maximumBytes };
+    const integrity = { started: succeeded(start) && afterStart !== null && succeeded(afterStart), activeBeforeStop: succeeded(beforeStop), stopped: succeeded(stopped), cleanupConfirmed, filePresent: size > 0 };
     const state = Object.values(integrity).every(Boolean) ? "captured-unverified" : "failed-or-partial";
     /** @type {string | null} */
     const rawEtl = size ? WINDOWS_ETW.output : null;
@@ -83,32 +84,38 @@ export function startWindowsEtw(directory, command, run = runLogged) {
 }
 
 /** @param {string} directory @param {ReturnType<ReturnType<typeof startWindowsEtw>>} result */
-export function compressWindowsEtw(directory, result) {
-  if (!result.cleanupConfirmed || result.rawEtl !== WINDOWS_ETW.output || result.bytes > WINDOWS_ETW.maximumBytes) return result;
+export async function compressWindowsEtw(directory, result) {
+  if (!result.cleanupConfirmed || result.rawEtl !== WINDOWS_ETW.output) return result;
   const source = join(directory, WINDOWS_ETW.output), target = compressedPath(source);
   let created = false;
   let updated = result;
   try {
     const stat = lstatSync(source);
     if (!stat.isFile() || stat.isSymbolicLink() || stat.size !== result.bytes) throw new Error(messages.errorText("tooling.render_measure.invalid", source));
-    const original = readFileSync(source);
-    const sha256 = createHash("sha256").update(original).digest("hex");
-    const compressed = gzipSync(original, { level: STORAGE.gzipLevel });
-    if (compressed.length >= original.length) return result;
-
     const descriptor = openSync(target, "wx");
     created = true;
-    try {
-      writeFileSync(descriptor, compressed);
-    } finally {
-      closeSync(descriptor);
+    closeSync(descriptor);
+    await pipeline(createReadStream(source), createGzip({ level: STORAGE.gzipLevel }), createWriteStream(target));
+    const compressedBytes = lstatSync(target).size;
+    if (compressedBytes >= stat.size) {
+      rmSync(target);
+      return result;
     }
-    const decoded = gunzipSync(readFileSync(target), { maxOutputLength: original.length });
-    if (!decoded.equals(original)) throw new Error(messages.errorText("tooling.render_measure.invalid", target));
+    const originalHash = createHash("sha256"), decodedHash = createHash("sha256");
+    for await (const chunk of createReadStream(source)) originalHash.update(chunk);
+    let decodedBytes = 0;
+    await pipeline(createReadStream(target), createGunzip(), async (stream) => {
+      for await (const chunk of stream) {
+        decodedBytes += chunk.length;
+        decodedHash.update(chunk);
+      }
+    });
+    const sha256 = originalHash.digest("hex");
+    if (decodedBytes !== stat.size || sha256 !== decodedHash.digest("hex")) throw new Error(messages.errorText("tooling.render_measure.invalid", target));
     updated = {
       ...result,
       rawEtl: basename(target),
-      compression: { originalBytes: original.length, storedBytes: compressed.length, sha256 }
+      compression: { originalBytes: stat.size, storedBytes: compressedBytes, sha256 }
     };
     // Commit the verified replacement to the status before relinquishing the raw file.
     writeJson(directory, CAPTURE.status, updated);

@@ -3,17 +3,17 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { closeSync, createReadStream, createWriteStream, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readSync, readdirSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { Transform } from "node:stream";
+import { createInterface } from "node:readline";
 import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 import { STORAGE } from "../config/storage.mjs";
 import { ARCHIVE } from "../config/archive.mjs";
 import { CAPTURE } from "../config/contract.mjs";
-import { boundedBuffer, directoryBytes, freeBytes } from "./storage.mjs";
+import { directoryBytes } from "./storage.mjs";
 import { diagnostic } from "./files.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
@@ -51,36 +51,25 @@ function requireXz(path) {
   }
 }
 
-/** @param {string} archive @param {string} results @param {number} limit */
-async function createArchive(archive, results, limit) {
-  if (!Number.isSafeInteger(limit) || limit <= 0) throw new Error(messages.errorText("tooling.render_measure.storage_budget", archive));
+/** @param {string} archive @param {string} results */
+async function createArchive(archive, results) {
   const { command, options, env } = archiveProcess(dirname(archive));
   const child = spawn(command, [ARCHIVE.create, ARCHIVE.streamTarget, ...options, ARCHIVE.directoryOption, results, ARCHIVE.rootEntry], {
     env,
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"]
   });
-  const stderr = boundedBuffer(STORAGE.logBytes);
+  const stderr = [];
   child.stderr.on("data", (chunk) => stderr.push(chunk));
   /** @type {Promise<{code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic>}>} */
   const closed = new Promise((resolve) => {
     child.once("error", (error) => resolve({ error: diagnostic(error) }));
     child.once("close", (code, signal) => resolve({ code, signal }));
   });
-  let bytes = 0;
-  const budget = new Transform({
-    transform(chunk, _encoding, callback) {
-      if (bytes + chunk.length > limit) callback(new Error(messages.errorText("tooling.render_measure.storage_budget", archive)));
-      else {
-        bytes += chunk.length;
-        callback(null, chunk);
-      }
-    }
-  });
   try {
-    await pipeline(child.stdout, budget, createWriteStream(archive, { flags: "wx" }));
+    await pipeline(child.stdout, createWriteStream(archive, { flags: "wx" }));
     const outcome = await closed;
-    if (outcome.code !== 0 || outcome.error) throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify({ command, outcome, stderr: stderr.bytes().toString("utf8"), limited: stderr.limited })));
+    if (outcome.code !== 0 || outcome.error) throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify({ command, outcome, stderr: Buffer.concat(stderr).toString("utf8") })));
     requireXz(archive);
   } catch (error) {
     child.kill();
@@ -93,9 +82,20 @@ async function createArchive(archive, results, limit) {
 export async function verifyArchive(archive, results) {
   requireXz(archive);
   const { command, env } = archiveProcess(dirname(archive));
-  const listing = spawnSync(command, [ARCHIVE.list, archive], { encoding: "utf8", maxBuffer: STORAGE.archiveListBytes, windowsHide: true, env });
-  if (listing.status !== 0 || listing.error) throw new Error(messages.errorText("tooling.render_measure.invalid", archive));
-  const entries = listing.stdout.split(/\r?\n/u).filter((name) => name && !name.endsWith("/") && name !== ARCHIVE.rootEntry).map((name) => name.replace(/^\.\//u, ""));
+  const listing = spawn(command, [ARCHIVE.list, archive], {
+    windowsHide: true,
+    env,
+    stdio: ["ignore", "pipe", "ignore"]
+  });
+  const listed = new Promise((resolve) => {
+    listing.once("error", () => resolve(false));
+    listing.once("close", (code) => resolve(code === 0));
+  });
+  const entries = [];
+  for await (const name of createInterface({ input: listing.stdout, crlfDelay: Infinity })) {
+    if (name && !name.endsWith("/") && name !== ARCHIVE.rootEntry) entries.push(name.replace(/^\.\//u, ""));
+  }
+  if (!(await listed)) throw new Error(messages.errorText("tooling.render_measure.invalid", archive));
   const expected = new Set(files(results));
   if (entries.length !== expected.size || entries.some((name) => !expected.delete(name))) throw new Error(messages.errorText("tooling.render_measure.invalid", archive));
   const hash = createHash("sha256");
@@ -127,7 +127,6 @@ async function originalSize(results) {
     await pipeline(createReadStream(path), createGunzip(), async (source) => {
       for await (const chunk of source) {
         decoded += chunk.length;
-        if (decoded > STORAGE.decodedTraceBytes) throw new Error(messages.errorText("tooling.render_measure.storage_budget", path));
       }
     });
     bytes += decoded;
@@ -143,7 +142,7 @@ export async function preflightArchive(root) {
     mkdirSync(results);
     const sample = Buffer.alloc(ARCHIVE.probeBytes, ARCHIVE.probeText);
     writeFileSync(join(results, ARCHIVE.probeFile), sample);
-    await createArchive(archive, results, ARCHIVE.probeBytes);
+    await createArchive(archive, results);
     await verifyArchive(archive, results);
     if (lstatSync(archive).size * ARCHIVE.targetDivisor > sample.length) throw new Error(messages.errorText("tooling.render_measure.invalid", archive));
   } finally {
@@ -155,11 +154,7 @@ export async function preflightArchive(root) {
 export async function archiveSession(results, directory) {
   const archive = `${directory}${ARCHIVE.suffix}`, temporary = `${directory}${ARCHIVE.temporarySuffix}`;
   const stagedBytes = directoryBytes(results);
-  const root = dirname(directory);
-  const retained = directoryBytes(root), reserve = STORAGE.metadataReserveBytes;
-  const available = freeBytes(root) - BigInt(STORAGE.freeReserveBytes + reserve);
-  const limit = Math.min(STORAGE.sessionBytes, stagedBytes + reserve, STORAGE.retainedBytes - retained - reserve, Number(available));
-  if (results !== join(directory, CAPTURE.results) || existsSync(archive) || existsSync(temporary) || stagedBytes > STORAGE.sessionBytes || limit <= 0) throw new Error(messages.errorText("tooling.render_measure.storage_budget", directory));
+  if (results !== join(directory, CAPTURE.results) || existsSync(archive) || existsSync(temporary)) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
   let originalBytes = null, sizeDiagnostic = null;
   try {
     originalBytes = await originalSize(results);
@@ -167,7 +162,7 @@ export async function archiveSession(results, directory) {
     sizeDiagnostic = diagnostic(error);
   }
   try {
-    await createArchive(temporary, results, limit);
+    await createArchive(temporary, results);
     await verifyArchive(temporary, results);
     const archiveBytes = lstatSync(temporary).size;
     renameSync(temporary, archive);

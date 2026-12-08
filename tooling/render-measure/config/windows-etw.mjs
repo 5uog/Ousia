@@ -3,10 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-const bytesPerMiB = 1024 * 1024;
-const maximumMiB = 64;
-const maximumBytes = maximumMiB * bytesPerMiB;
-
 export const WINDOWS_ETW = Object.freeze({
   provider: "Windows ETW GPU and presentation",
   command: "logman.exe",
@@ -14,9 +10,6 @@ export const WINDOWS_ETW = Object.freeze({
   systemDirectory: "System32",
   output: "gpu.etl",
   providerList: "providers.txt",
-  maximumMiB,
-  maximumBytes,
-  workingReserveBytes: maximumBytes * 2,
   bufferKb: 64,
   minimumBuffers: 16,
   maximumBuffers: 128,
@@ -29,6 +22,6 @@ export const WINDOWS_ETW = Object.freeze({
     { name: "Microsoft-Windows-Win32k", keywordMask: "0x1000", level: "0x5" }
   ],
   commands: { create: "create", trace: "trace", query: "query", stop: "stop" },
-  flags: { direct: "-ets", output: "-o", format: "-f", maximum: "-max", buffer: "-bs", buffers: "-nb", clock: "-ct", providers: "-pf" },
+  flags: { direct: "-ets", output: "-o", format: "-f", buffer: "-bs", buffers: "-nb", clock: "-ct", providers: "-pf" },
   logs: { start: "start", afterStart: "after-start", beforeStop: "before-stop", stop: "stop", afterStop: "after-stop" }
 });

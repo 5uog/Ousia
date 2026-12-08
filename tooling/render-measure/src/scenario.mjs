@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import { CAPTURE, CDP, DOM, TRACE_CATEGORIES, SCENARIO, MODE } from "../config/contract.mjs";
-import { STORAGE } from "../config/storage.mjs";
 import { compressedPath } from "./storage.mjs";
 import { startTrace } from "./trace-capture.mjs";
 import { scenarioActivity } from "./automation/activity.mjs";
@@ -81,7 +80,7 @@ async function pixelCapture(contents, directory, observations) {
 }
 
 /** @param {typeof import("electron")} electron @param {Electron.BrowserWindow} window @param {string} directory @param {string} name @param {string} mode @param {string} condition @param {AbortSignal} signal @param {string | null} [presentMonPath] @param {(text: string) => void} [report] */
-export async function captureScenario(electron, window, directory, name, mode, condition, signal, presentMonPath = null, report = console.log, automation = null, broker = null, nativeDragExecutable = null, traceLimitBytes = STORAGE.traceBytes) {
+export async function captureScenario(electron, window, directory, name, mode, condition, signal, presentMonPath = null, report = console.log, automation = null, broker = null, nativeDragExecutable = null) {
   const { app, screen, contentTracing } = electron;
   const contents = window.webContents;
   /** @type {any} */
@@ -197,7 +196,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
     stopWindow = windowObserver(window, screen);
     await installRendererObserver(contents);
     observing = true;
-    stopTrace = await startTrace(contents.debugger, compressedPath(join(directory, CAPTURE.trace)), traceLimitBytes, included, status.traceBufferKb, observations.buffer);
+    stopTrace = await startTrace(contents.debugger, compressedPath(join(directory, CAPTURE.trace)), included, status.traceBufferKb, observations.buffer);
     status.coverage.chromium = "started";
     report(messages.logText("tooling.render_measure.auto_capture", CAPTURE.durationMs / CAPTURE.millisecondsPerSecond));
     signal.throwIfAborted();
@@ -239,8 +238,9 @@ export async function captureScenario(electron, window, directory, name, mode, c
     if (stopTrace) {
       const result = await attempt("trace-stop", stopTrace);
       status.traceStorage = result;
+      if (result?.failure) status.diagnostics.push({ stage: "trace-stop", ...result.failure });
       const incomplete = !observations.buffer.length || observations.buffer.some(({ usage }) => !usage || !Number.isFinite(usage.percentage) || usage.percentage >= CAPTURE.bufferWarningFraction);
-      status.coverage.chromium = result?.limited ? "storage-limit" : result?.dataLoss || !result?.complete ? "failed" : incomplete ? "buffer-risk" : "captured-unverified";
+      status.coverage.chromium = result?.dataLoss || !result?.complete ? "failed" : incomplete ? "buffer-risk" : "captured-unverified";
     }
     if (pendingDrag) {
       const outcome = await pendingDrag;

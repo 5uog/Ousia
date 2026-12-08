@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -117,7 +117,7 @@ test("native coverage preserves successful raw ETL and missing PresentMon indepe
   assert.equal(resolveNativeCoverage(initial, null, true).complete, false);
 });
 
-test("Windows ETW uses a bounded sequential file and confirms owned session removal", () => {
+test("Windows ETW uses an unlimited sequential file and confirms owned session removal", () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-etw-test-"));
   try {
     const calls = [];
@@ -132,7 +132,7 @@ test("Windows ETW uses a bounded sequential file and confirms owned session remo
     assert.equal(result.state, "captured-unverified");
     assert.equal(result.cleanupConfirmed, true);
     const args = calls[0].args;
-    assert.equal(args[args.indexOf(WINDOWS_ETW.flags.maximum) + 1], String(WINDOWS_ETW.maximumMiB));
+    assert.equal(args.includes("-max"), false);
     assert.equal(args[args.indexOf(WINDOWS_ETW.flags.format) + 1], WINDOWS_ETW.format);
     assert.equal(args[args.indexOf(WINDOWS_ETW.flags.output) + 1], join(directory, WINDOWS_ETW.output));
     assert.deepEqual(calls.map(({ label }) => label), Object.values(WINDOWS_ETW.logs));
@@ -142,8 +142,8 @@ test("Windows ETW uses a bounded sequential file and confirms owned session remo
   }
 });
 
-test("Windows ETW rejects exhausted file limits, failed stop, and an unconfirmed cleanup", () => {
-  for (const failure of ["limit", "stop", "query", "running", "startup"]) {
+test("Windows ETW rejects failed stop and unconfirmed cleanup", () => {
+  for (const failure of ["stop", "query", "running", "startup"]) {
     const directory = mkdtempSync(join(tmpdir(), "ousia-etw-test-"));
     let stopped = false, instance;
     try {
@@ -152,7 +152,6 @@ test("Windows ETW rejects exhausted file limits, failed stop, and an unconfirmed
           instance = args[2];
           const output = join(path, WINDOWS_ETW.output);
           writeFileSync(output, "test ETL");
-          if (failure === "limit") truncateSync(output, WINDOWS_ETW.maximumBytes);
         }
         if (label === WINDOWS_ETW.logs.stop) stopped = true;
         if (label === WINDOWS_ETW.logs.afterStop) writeFileSync(join(path, `${label}${RAW_NATIVE.stdoutSuffix}`), failure === "running" ? instance : "unrelated session");
@@ -168,7 +167,7 @@ test("Windows ETW rejects exhausted file limits, failed stop, and an unconfirmed
   }
 });
 
-test("Windows ETW compression preserves complete and incomplete raw bytes and never overwrites another file", () => {
+test("Windows ETW compression preserves complete and incomplete raw bytes and never overwrites another file", async () => {
   for (const failure of [false, true]) {
     const directory = mkdtempSync(join(tmpdir(), "ousia-etw-test-"));
     try {
@@ -181,12 +180,12 @@ test("Windows ETW compression preserves complete and incomplete raw bytes and ne
       const result = startWindowsEtw(directory, join(directory, WINDOWS_ETW.command), run)();
       const source = join(directory, WINDOWS_ETW.output), target = `${source}${STORAGE.compressedSuffix}`;
       writeFileSync(target, "existing");
-      assert.equal(compressWindowsEtw(directory, result).rawEtl, WINDOWS_ETW.output);
+      assert.equal((await compressWindowsEtw(directory, result)).rawEtl, WINDOWS_ETW.output);
       assert.deepEqual(readFileSync(source), original);
       assert.equal(readFileSync(target, "utf8"), "existing");
       rmSync(target);
 
-      const compressed = compressWindowsEtw(directory, result);
+      const compressed = await compressWindowsEtw(directory, result);
       assert.equal(compressed.state, failure ? "failed-or-partial" : "captured-unverified");
       assert.equal(compressed.integrity.activeBeforeStop, !failure);
       assert.equal(existsSync(source), false);
