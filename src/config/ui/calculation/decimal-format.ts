@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const DECIMAL_DISPLAY = Object.freeze({ minusSign: "−", decimalSeparator: ".", groupSeparator: ",", spaceSeparator: " " });
+export const DECIMAL_DISPLAY = Object.freeze({ minusSign: "−", decimalSeparator: ".", groupSeparator: ",", spaceSeparator: " ", negativeTriangle: "△" });
 
 export const MONEY_DISPLAY_UNITS = Object.freeze({ tenThousands: 4, millions: 6 });
 export const YEN_CURRENCY = "JPY";

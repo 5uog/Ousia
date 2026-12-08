@@ -37,7 +37,11 @@ export function formatDecimal(value: string, language: Language, regional: Regio
   const grouped = new Intl.NumberFormat(language, { useGrouping: regional.grouping !== "none" }).format(BigInt(whole));
   const number = regional.grouping === "space" ? grouped.replaceAll(DECIMAL_DISPLAY.groupSeparator, DECIMAL_DISPLAY.spaceSeparator) : grouped;
 
-  return `${value.startsWith("-") ? DECIMAL_DISPLAY.minusSign : ""}${number}${fraction === undefined ? "" : `${DECIMAL_DISPLAY.decimalSeparator}${fraction}`}`;
+  const magnitude = `${number}${fraction === undefined ? "" : `${DECIMAL_DISPLAY.decimalSeparator}${fraction}`}`;
+  if (BigInt(digits) === 0n || !value.startsWith("-")) return magnitude;
+
+  if (regional.negativeFormat === "parentheses") return `(${magnitude})`;
+  return `${regional.negativeFormat === "triangle" ? DECIMAL_DISPLAY.negativeTriangle : DECIMAL_DISPLAY.minusSign}${magnitude}`;
 }
 
 export function currencyLabel(currency: string, language: Language, regional: RegionalValues): string {

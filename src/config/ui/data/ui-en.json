@@ -584,5 +584,10 @@
   "ui.regional.currencyFormat.help": "Selects ISO currency codes, symbols or names. Codes remain visible with symbols or names to distinguish currencies.",
   "ui.regional.option.currencyFormat.code": "ISO code",
   "ui.regional.option.currencyFormat.symbol": "Symbol and code",
-  "ui.regional.option.currencyFormat.name": "Name and code"
+  "ui.regional.option.currencyFormat.name": "Name and code",
+  "ui.regional.negativeFormat": "Negative Number Format",
+  "ui.regional.negativeFormat.help": "Selects the negative sign, accounting parentheses or triangle; rounded zero is unsigned.",
+  "ui.regional.option.negativeFormat.minus": "−1,000",
+  "ui.regional.option.negativeFormat.parentheses": "(1,000)",
+  "ui.regional.option.negativeFormat.triangle": "△1,000"
 }

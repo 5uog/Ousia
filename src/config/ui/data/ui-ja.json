@@ -584,5 +584,10 @@
   "ui.regional.currencyFormat.help": "通貨コード・記号・名称を選択します。記号及び名称を選択した場合も通貨コードを併記します。",
   "ui.regional.option.currencyFormat.code": "ISO通貨コード",
   "ui.regional.option.currencyFormat.symbol": "記号及び通貨コード",
-  "ui.regional.option.currencyFormat.name": "名称及び通貨コード"
+  "ui.regional.option.currencyFormat.name": "名称及び通貨コード",
+  "ui.regional.negativeFormat": "負数の表示形式",
+  "ui.regional.negativeFormat.help": "負符号・会計括弧・三角記号を選択します。丸め後のゼロには符号を付しません。",
+  "ui.regional.option.negativeFormat.minus": "−1,000",
+  "ui.regional.option.negativeFormat.parentheses": "(1,000)",
+  "ui.regional.option.negativeFormat.triangle": "△1,000"
 }
