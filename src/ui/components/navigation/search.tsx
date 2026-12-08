@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { displayedSuggestions } from "../../client/navigation/search-limit";
 import { desktop, reportClientFailure } from "../../client/state/transport";
 import { useEffect } from "react";
 import { matchingCandidates, normalizeSearch } from "../../client/navigation/search-matching";
@@ -40,7 +41,7 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
   const jobs = useSearchHistoryJobs(preferences.scopes.includes("history"), jobRevision);
   const normalized = normalizeSearch(query);
   const matches = normalized ? matchingCandidates(searchCandidates(jobs, language, text), query, preferences) : [];
-  const results = preferences.limit === null ? matches : matches.slice(0, preferences.limit);
+  const results = displayedSuggestions(matches, preferences.limit);
   const showingHistory = !normalized && preferences.saveHistory && preferences.history.length > 0;
   const open = focused && (normalized.length > 0 || showingHistory);
 
@@ -101,7 +102,7 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
     <div ref={list} id={UI_TARGETS.globalResults} className="global-search-results" aria-label={text({ id: "ui.search.results" })} aria-hidden={!open}>
       {showingHistory ? (<div className="global-search-list">
         <div className="global-search-status">{text({ id: "ui.search.history.recent" })}</div>
-        {(preferences.limit === null ? preferences.history : preferences.history.slice(0, preferences.limit)).map((entry) => (<button key={entry} type="button" className="search-result-button" tabIndex={open ? 0 : -1} onClick={() => {
+        {displayedSuggestions(preferences.history, preferences.limit).map((entry) => (<button key={entry} type="button" className="search-result-button" tabIndex={open ? 0 : -1} onClick={() => {
           document.getElementById(UI_TARGETS.globalSearch)?.focus();
           setQuery(entry);
         }}>{entry}</button>))}
