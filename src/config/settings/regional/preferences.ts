@@ -23,7 +23,8 @@ export const REGIONAL_FIELDS = {
   timeZone: { section: "datetime", defaultValue: "local", options: TIME_ZONES },
   grouping: { section: "numbers", defaultValue: "comma", options: ["comma", "space", "none"] },
   moneyPrecision: { section: "numbers", defaultValue: "source", options: PRECISIONS },
-  percentPrecision: { section: "numbers", defaultValue: "source", options: PRECISIONS }
+  percentPrecision: { section: "numbers", defaultValue: "source", options: PRECISIONS },
+  moneyUnit: { section: "currency", defaultValue: "base", options: ["base", "tenThousands", "millions", "auto"] }
 } as const;
 export type RegionalField = keyof typeof REGIONAL_FIELDS;
 export const REGIONAL_FIELD_IDS = Object.keys(REGIONAL_FIELDS) as RegionalField[];

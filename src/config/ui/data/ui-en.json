@@ -571,5 +571,13 @@
   "ui.regional.option.moneyPrecision.source": "Original precision",
   "ui.regional.percentPrecision": "Percentage Precision",
   "ui.regional.percentPrecision.help": "Selects decimal places for percentage values without modifying stored rates.",
-  "ui.regional.option.percentPrecision.source": "Original precision"
+  "ui.regional.option.percentPrecision.source": "Original precision",
+  "ui.regional.moneyUnit": "Amount Unit",
+  "ui.regional.moneyUnit.help": "Scales Japanese yen display amounts only; automatic selects the largest applicable unit. Foreign currency amounts and stored values are preserved.",
+  "ui.regional.option.moneyUnit.base": "Original currency unit",
+  "ui.regional.option.moneyUnit.tenThousands": "Ten thousand yen",
+  "ui.regional.option.moneyUnit.millions": "Million yen",
+  "ui.regional.option.moneyUnit.auto": "Automatic",
+  "ui.regional.unit.tenThousands": "×10,000",
+  "ui.regional.unit.millions": "×1,000,000"
 }

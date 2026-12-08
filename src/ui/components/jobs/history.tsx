@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { Money } from "./money";
 import { useContext } from "react";
 import { RegionalContext } from "../../client/regional/context";
 import { jobSearchTarget } from "../../../config/ui/navigation/search-history";
@@ -41,8 +42,8 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
         <button id={jobSearchTarget(job.id)} className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
           <time dateTime={job.manifest.createdAt}>{formatHistoryTimestamp(job.manifest.createdAt, language, regional)}</time>
           {input.kind === "projection" ? <span className="calculation-history-conditions">
-            <TooltipTarget description={text({ id: "ui.jobs.initial" })}><span><span className="calculation-number">{formatDecimal(input.initial, language, regional, regional.moneyPrecision)}</span>{` ${input.currency}`}</span></TooltipTarget>
-            <TooltipTarget description={text({ id: "ui.jobs.contribution" })}><span><span className="calculation-number">{formatDecimal(input.contribution, language, regional, regional.moneyPrecision)}</span>{` ${input.currency} / `}{text({ id: "ui.jobs.month_unit" })}</span></TooltipTarget>
+            <TooltipTarget description={text({ id: "ui.jobs.initial" })}><span><Money value={input.initial} currency={input.currency} language={language} /></span></TooltipTarget>
+            <TooltipTarget description={text({ id: "ui.jobs.contribution" })}><span><Money value={input.contribution} currency={input.currency} language={language} />{" / "}{text({ id: "ui.jobs.month_unit" })}</span></TooltipTarget>
             <TooltipTarget description={text({ id: "ui.jobs.monthly_rate" })}><span><span className="calculation-number">{formatDecimal(input.monthlyRate, language, regional, regional.percentPrecision)}</span>{"%"}</span></TooltipTarget>
             <TooltipTarget description={text({ id: "ui.jobs.months" })}><span><span className="calculation-number">{formatDecimal(String(input.months), language, regional)}</span>{" "}{text({ id: "ui.jobs.month_unit" })}</span></TooltipTarget>
           </span> : <span>{text({ id: `ui.jobs.kind.${input.kind}` })}</span>}

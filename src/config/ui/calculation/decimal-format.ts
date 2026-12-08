@@ -4,3 +4,6 @@
  */
 
 export const DECIMAL_DISPLAY = Object.freeze({ minusSign: "−", decimalSeparator: ".", groupSeparator: ",", spaceSeparator: " " });
+
+export const MONEY_DISPLAY_UNITS = Object.freeze({ tenThousands: 4, millions: 6 });
+export const YEN_CURRENCY = "JPY";

@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { translate } from "../../../config/shared/messages/catalog";
 import { DECIMAL } from "../../../config/runtime/contract";
 import { DEFAULT_REGIONAL } from "../../../config/settings/regional/preferences";
 import type { RegionalValues } from "../../../config/settings/regional/preferences";
-import { DECIMAL_DISPLAY } from "../../../config/ui/calculation/decimal-format";
+import { DECIMAL_DISPLAY, MONEY_DISPLAY_UNITS, YEN_CURRENCY } from "../../../config/ui/calculation/decimal-format";
 import type { Language } from "../../../config/settings/appearance/appearance";
 
 function roundedMagnitude(whole: string, fraction: string, precision: number): string {
@@ -23,8 +24,12 @@ function roundedMagnitude(whole: string, fraction: string, precision: number): s
   return rounded.toString().padStart(precision + 1, "0");
 }
 
-export function formatDecimal(value: string, language: Language, regional: RegionalValues = DEFAULT_REGIONAL, precision = "source"): string {
-  const [originalWhole = "0", originalFraction = ""] = value.replace(/^-/, "").split(".");
+export function formatDecimal(value: string, language: Language, regional: RegionalValues = DEFAULT_REGIONAL, precision = "source", shift = 0): string {
+  const [wholeDigits = "0", fractionDigits = ""] = value.replace(/^-/, "").split(".");
+  const shifted = (wholeDigits + fractionDigits).padStart(fractionDigits.length + shift + 1, "0");
+  const scale = fractionDigits.length + shift;
+  const originalWhole = scale === 0 ? shifted : shifted.slice(0, -scale);
+  const originalFraction = scale === 0 ? "" : shifted.slice(-scale);
   const places = precision === "source" ? originalFraction.length : Number(precision);
   const digits = roundedMagnitude(originalWhole, originalFraction, places);
   const whole = places === 0 ? digits : digits.slice(0, -places);
@@ -33,4 +38,13 @@ export function formatDecimal(value: string, language: Language, regional: Regio
   const number = regional.grouping === "space" ? grouped.replaceAll(DECIMAL_DISPLAY.groupSeparator, DECIMAL_DISPLAY.spaceSeparator) : grouped;
 
   return `${value.startsWith("-") ? DECIMAL_DISPLAY.minusSign : ""}${number}${fraction === undefined ? "" : `${DECIMAL_DISPLAY.decimalSeparator}${fraction}`}`;
+}
+
+export function formatMoney(value: string, currency: string, language: Language, regional: RegionalValues) {
+  const whole = BigInt(value.replace(/^-/, "").split(".")[0] ?? "0");
+  const unit = currency !== YEN_CURRENCY ? "base" : regional.moneyUnit === "auto" ? whole >= DECIMAL.radix ** BigInt(MONEY_DISPLAY_UNITS.millions) ? "millions" : whole >= DECIMAL.radix ** BigInt(MONEY_DISPLAY_UNITS.tenThousands) ? "tenThousands" : "base" : regional.moneyUnit;
+  const shift = unit === "millions" || unit === "tenThousands" ? MONEY_DISPLAY_UNITS[unit] : 0;
+  const suffix = unit === "millions" || unit === "tenThousands" ? `${translate(language, { id: `ui.regional.unit.${unit}` })} ${currency}` : currency;
+
+  return { amount: formatDecimal(value, language, regional, regional.moneyPrecision, shift), unit: suffix };
 }

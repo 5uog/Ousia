@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useContext } from "react";
-import { RegionalContext } from "../../client/regional/context";
+import { Money } from "./money";
 import { useEffect, useState } from "react";
 import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobArtifact, JobRecord } from "../../../config/jobs/contract";
@@ -13,7 +12,6 @@ import type { Message } from "../../../config/shared/messages/types";
 import { desktop } from "../../client/state/transport";
 import { ContextualHelp } from "../overlays/contextual-help";
 import { EmptyProjectionResult, ProjectionResult } from "./projection-result";
-import { formatDecimal } from "../../client/calculation/decimal-format";
 
 type Props = {
   job: JobRecord;
@@ -22,7 +20,6 @@ type Props = {
 };
 
 export function JobResult({ job, language, text }: Props) {
-  const regional = useContext(RegionalContext);
   const [artifact, setArtifact] = useState<JobArtifact | null>(null);
   const [error, setError] = useState<Message | null>(null);
   const [reload, setReload] = useState(0);
@@ -64,7 +61,7 @@ export function JobResult({ job, language, text }: Props) {
     {result?.kind === "money" && <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary">
         <dt>{text({ id: "ui.jobs.result" })}</dt>
-        <dd><span className="calculation-number">{formatDecimal(result.amount, language, regional, regional.moneyPrecision)}</span><small>{result.currency}</small></dd>
+        <dd><Money value={result.amount} currency={result.currency} language={language} metric /></dd>
       </div>
     </dl>}
     {result?.kind === "reference" && <dl className="calculation-input-summary">
