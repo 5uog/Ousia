@@ -21,7 +21,7 @@ export function GlobalSearch({ product, text, navigate }: Props) {
   const [focused, setFocused] = useState(false);
 
   const normalized = query.trim().toLocaleLowerCase();
-  const results = SEARCH_TARGETS.filter((target) => text({ id: target.label }).toLocaleLowerCase().includes(normalized));
+  const results = normalized ? SEARCH_TARGETS.filter((target) => text({ id: target.label }).toLocaleLowerCase().includes(normalized)) : [];
   const open = focused && normalized.length > 0;
 
   function select(target: SearchTarget) {
@@ -40,6 +40,8 @@ export function GlobalSearch({ product, text, navigate }: Props) {
       setQuery(value);
       setFocused(true);
     }} onKeyDown={(event) => {
+      if (event.nativeEvent.isComposing) return;
+
       if (event.key === "Escape") setFocused(false);
       if (event.key === "Enter" && open && results[0]) select(results[0]);
     }} />
