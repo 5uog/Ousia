@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SearchLimit } from "./search-limit";
 import { SEARCH_PREFERENCES, SEARCH_SCOPES, SEARCH_SCOPE_LABELS, SEARCH_TARGET_IDS, searchPreferences } from "../../../../config/settings/operation/search";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
@@ -35,5 +36,6 @@ export function SearchSettings({ search, changeSearch, changeSearchHistory, text
         <button className="quiet-button" type="button" disabled={busy || !search.value.history.length} onClick={() => void changeSearchHistory({ expectedRevision: revision, query: null })}>{text({ id: "ui.search.history.clear" })}</button>
       </div>
     </div>
+    <SearchLimit key={String(value.limit)} {...{ search, changeSearch, text, busy }} />
   </SettingsSection>);
 }

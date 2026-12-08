@@ -37,6 +37,7 @@ export const SEARCH_TARGETS = [
   { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
   { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.scope", target: SEARCH_TARGET_IDS.scope },
   { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.history", target: SEARCH_TARGET_IDS.history },
+  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.limit", target: SEARCH_TARGET_IDS.limit },
   { page: "settings", category: "general", label: "ui.language", target: UI_TARGETS.language },
   { page: "settings", category: "theme", label: "ui.theme", target: UI_TARGETS.theme },
   { page: "settings", category: "window", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },

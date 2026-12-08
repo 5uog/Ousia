@@ -537,5 +537,9 @@
   "ui.search.history.help": "Save search terms only when a result is selected or a search is submitted. Disabling this setting immediately clears saved search terms.",
   "ui.search.history.clear": "Clear search history",
   "ui.search.history.recent": "Recent searches",
-  "ui.log.operation.searchHistory": "update the search history"
+  "ui.log.operation.searchHistory": "update the search history",
+  "ui.search.limit": "Search suggestion limit",
+  "ui.search.limit.help": "Specify a positive integer to limit displayed suggestions. Leave the field empty to display every matching candidate.",
+  "ui.search.limit.unlimited": "Unlimited",
+  "ui.search.limit.apply": "Apply"
 }

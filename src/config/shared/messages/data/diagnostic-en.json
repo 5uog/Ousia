@@ -360,5 +360,7 @@
   "log.search.scope.history.disabled": "Disabled calculation history in global search.",
   "log.search.history.enabled": "Enabled search history storage.",
   "log.search.history.disabled": "Disabled search history storage and cleared saved searches.",
-  "log.search.history.cleared": "Cleared the search history."
+  "log.search.history.cleared": "Cleared the search history.",
+  "log.search.limit.saved": "Set the search suggestion limit to {count}.",
+  "log.search.limit.unlimited": "Removed the search suggestion limit."
 }

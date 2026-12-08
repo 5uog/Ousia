@@ -32,7 +32,8 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
   const preferences = search.value;
   const jobs = useSearchHistoryJobs(preferences.scopes.includes("history"), jobRevision);
   const normalized = query.trim().toLocaleLowerCase();
-  const results = normalized ? searchCandidates(jobs, language, text).filter((target) => preferences.scopes.includes(target.scope) && target.terms.some((term) => term.toLocaleLowerCase().includes(normalized))) : [];
+  const matches = normalized ? searchCandidates(jobs, language, text).filter((target) => preferences.scopes.includes(target.scope) && target.terms.some((term) => term.toLocaleLowerCase().includes(normalized))) : [];
+  const results = preferences.limit === null ? matches : matches.slice(0, preferences.limit);
   const showingHistory = !normalized && preferences.saveHistory && preferences.history.length > 0;
   const open = focused && (normalized.length > 0 || showingHistory);
 
@@ -69,7 +70,7 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
     <div id={UI_TARGETS.globalResults} className="global-search-results" aria-label={text({ id: "ui.search.results" })} aria-hidden={!open}>
       {showingHistory ? (<div className="global-search-list">
         <div className="global-search-status">{text({ id: "ui.search.history.recent" })}</div>
-        {preferences.history.map((entry) => (<button key={entry} type="button" className="search-result-button" tabIndex={open ? 0 : -1} onClick={() => setQuery(entry)}>{entry}</button>))}
+        {(preferences.limit === null ? preferences.history : preferences.history.slice(0, preferences.limit)).map((entry) => (<button key={entry} type="button" className="search-result-button" tabIndex={open ? 0 : -1} onClick={() => setQuery(entry)}>{entry}</button>))}
       </div>) : results.length === 0 ? (<div className="global-search-status">{text({ id: "ui.search.none" })}</div>) : (<div className="global-search-list">
         {results.map((target) => (<button className="search-result-button" type="button" key={target.target} tabIndex={open ? 0 : -1} onClick={() => select(target)}>
           <span className="search-result-label">{target.label}</span>
