@@ -32,6 +32,7 @@
 .theme-default-sample {
   --theme-percent-standard: 100;
   --theme-high-contrast: 0;
+
   --theme-background-layer: -1;
   --background-blur: 0;
   --theme-background-blur-unit: 0.2px;
@@ -40,10 +41,13 @@
   --theme-background-image: none;
   --theme-background-size: cover;
   --theme-background-repeat: no-repeat;
+
   --corner-scale: var(--theme-percent-standard);
   --corner-ratio: calc(var(--corner-scale) / var(--theme-percent-standard));
+
   --shadow-strength: var(--theme-percent-standard);
   --shadow-ratio: calc(var(--shadow-strength) / var(--theme-percent-standard));
+
   --glass-transparency: var(--theme-percent-standard);
   --glass-blur-strength: var(--theme-percent-standard);
   --glass-transparency-ratio: calc(var(--glass-transparency) / var(--theme-percent-standard));
@@ -97,30 +101,38 @@
   --custom-accent: initial;
   --theme-default-accent: var(--mono-accent);
   --theme-accent: var(--custom-accent, var(--theme-default-accent));
+
   --custom-background: initial;
   --theme-default-background: var(--mono-bg);
   --theme-background: var(--custom-background, var(--theme-default-background));
+
   --custom-panel: initial;
   --theme-default-panel: var(--mono-settings-glass);
   --theme-panel: var(--custom-panel, var(--theme-default-panel));
   --panel-glass-alpha: calc(100% - (100% - var(--panel-base-alpha)) * var(--glass-transparency-ratio));
   --panel-glass-surface: rgb(from var(--theme-panel) r g b / var(--panel-glass-alpha));
+
   --custom-sidebar: initial;
   --theme-default-sidebar: var(--mono-chrome-glass);
   --theme-sidebar: var(--custom-sidebar, var(--theme-default-sidebar));
   --sidebar-glass-alpha: calc(100% - (100% - var(--sidebar-base-alpha)) * var(--glass-transparency-ratio));
   --sidebar-glass-surface: rgb(from var(--theme-sidebar) r g b / var(--sidebar-glass-alpha));
+
   --log-glass-alpha: calc(100% - (100% - var(--log-base-alpha)) * var(--glass-transparency-ratio));
   --log-glass-surface: rgb(from var(--custom-panel, var(--mono-translucent-glass)) r g b / var(--log-glass-alpha));
+
   --custom-text-primary: initial;
   --theme-default-text-primary: var(--mono-text);
   --theme-text-primary: var(--custom-text-primary, var(--theme-default-text-primary));
+
   --custom-text-secondary: initial;
   --theme-default-text-secondary: var(--mono-muted);
   --theme-text-secondary: var(--custom-text-secondary, var(--theme-default-text-secondary));
+
   --custom-border: initial;
   --theme-default-border: var(--field-edge);
   --theme-border: var(--custom-border, var(--theme-default-border));
+
   --custom-gain-positive: initial;
   --theme-default-gain-positive: var(--custom-text-primary, var(--mono-light-label));
   --theme-gain-positive: var(--custom-gain-positive, var(--theme-default-gain-positive));
@@ -130,12 +142,14 @@
   --custom-gain-neutral: initial;
   --theme-default-gain-neutral: var(--custom-text-primary, var(--mono-light-label));
   --theme-gain-neutral: var(--custom-gain-neutral, var(--theme-default-gain-neutral));
+
   --custom-badge-background: initial;
   --theme-default-badge-background: var(--badge-background);
   --theme-badge-background: var(--custom-badge-background, var(--theme-default-badge-background));
   --custom-badge-foreground: initial;
   --theme-default-badge-foreground: var(--badge-foreground);
   --theme-badge-foreground: var(--custom-badge-foreground, var(--theme-default-badge-foreground));
+
   --theme-selection: var(--custom-accent, var(--mono-checkbox-selected));
   --theme-nav-edge: var(--custom-accent, var(--nav-selected-edge));
 
@@ -163,6 +177,7 @@
   --gray-a0: #a0a0a0;
   --ui-tone-117: #ffffff;
   --mono-checkbox-selected: #d8d8d8;
+
   --sidebar-base-alpha: 52%;
   --panel-base-alpha: 35%;
   --log-base-alpha: 55%;
