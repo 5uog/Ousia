@@ -184,8 +184,6 @@
   "test.distribution.workflow-signing": ["Consume the workflow signing secret without retaining it in the environment."],
   "test.repository.layout": ["Verify homogeneous implementation and configuration directories."],
   "test.repository.fixture-layout": ["Verify that test fixtures and test cases occupy their designated directories."],
-  "tooling.render_measure.scenario_incomplete": ["Measurement is incomplete (", "): ", ". Diagnostics: ", "."],
-  "tooling.render_measure.native_incomplete": ["Native capture is incomplete (PresentMon: ", ", WPR: ", "). Preserving the captured data and continuing the remaining measurements. Diagnostics: ", "."],
   "tooling.render_measure.finished": ["Scenario saved: ", "."],
   "tooling.render_measure.archive": ["Review the diagnostic data before sharing. Compressed artifact: ", "."],
   "tooling.render_measure.cleaned": ["Removed measurement-owned data. Workspace: ", "."],

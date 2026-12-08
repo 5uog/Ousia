@@ -133,21 +133,21 @@ test("preflight distinguishes an unconfirmed helper cleanup from an ordinary fai
   }
 });
 
-test("a failed edge does not discard the other native preflight measurements", async () => {
+test("the first failed edge prevents all subsequent native preflight operations", async () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-preflight-"));
-  const attempted = [], reports = [];
+  const attempted = [];
+  const failure = new Error(messages.errorText("tooling.render_measure.unavailable", "fixture-prepare"));
   try {
-    const result = await runResizePreflights(directory, new AbortController().signal, async (edge) => {
+    await assert.rejects(runResizePreflights(directory, new AbortController().signal, async (edge) => {
       attempted.push(edge);
-      if (edge === "left") throw new Error(messages.errorText("tooling.render_measure.unavailable", "fixture-prepare"));
-      return { state: "observed" };
-    }, (text) => reports.push(text));
-    assert.deepEqual(attempted, AUTOMATION.edgeNames);
-    assert.equal(result.state, "incomplete");
+      throw failure;
+    }), (error) => error === failure);
+    assert.deepEqual(attempted, [AUTOMATION.edgeNames[0]]);
+    const result = JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8"));
+    assert.equal(result.state, "failed");
+    assert.equal(result.edges.length, 1);
     assert.equal(result.edges[0].state, "failed");
-    assert.equal(result.edges.slice(1).every(({ state }) => state === "observed"), true);
-    assert.equal(reports.length, 1);
-    assert.deepEqual(JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8")), result);
+    assert.equal(result.edges[0].diagnostic.message, failure.message);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -160,7 +160,7 @@ test("unconfirmed native helper cleanup prevents subsequent input operations", a
     await assert.rejects(runResizePreflights(directory, new AbortController().signal, async (edge) => {
       attempted.push(edge);
       throw new NativeDragCleanupError(messages.errorText("tooling.render_measure.unavailable", "fixture-cleanup"));
-    }, () => {}), NativeDragCleanupError);
+    }), NativeDragCleanupError);
     assert.deepEqual(attempted, ["left"]);
     assert.equal(JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8")).state, "failed");
   } finally {

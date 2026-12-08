@@ -57,8 +57,8 @@ export async function verifyNativeResize(window, screen, directory, executable, 
   return activity;
 }
 
-/** @param {string} directory @param {AbortSignal} signal @param {(edge: string, directory: string) => Promise<any>} check @param {(text: string) => void} report */
-export async function runResizePreflights(directory, signal, check, report) {
+/** @param {string} directory @param {AbortSignal} signal @param {(edge: string, directory: string) => Promise<any>} check */
+export async function runResizePreflights(directory, signal, check) {
   const edges = [];
   const save = (state) => {
     const result = { state, edges };
@@ -75,12 +75,11 @@ export async function runResizePreflights(directory, signal, check, report) {
       } catch (error) {
         const failure = { edge, state: "failed", diagnostic: diagnostic(error) };
         edges.push(failure);
-        report(messages.logText("tooling.render_measure.scenario_incomplete", edge, failure.diagnostic.message, target));
-        if (error instanceof NativeDragCleanupError || signal.aborted) throw error;
+        throw error;
       }
       save("running");
     }
-    return save(edges.every(({ state }) => state === "observed") ? "observed" : "incomplete");
+    return save("observed");
   } catch (error) {
     save(signal.aborted ? "cancelled" : "failed");
     throw error;

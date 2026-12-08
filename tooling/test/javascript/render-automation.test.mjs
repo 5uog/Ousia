@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AUTOMATION } from "../../render-measure/config/automation.mjs";
 import { createPlan, automationOptions } from "../../render-measure/src/automation/plan.mjs";
+import { runRequiredScenarios } from "../../render-measure/src/automation/run.mjs";
 import { scenarioActivity } from "../../render-measure/src/automation/activity.mjs";
 
 const displays = [
@@ -97,4 +98,15 @@ test("scroll requires actual bidirectional movement and a renderer scroll event"
     samples: []
   }
   }).state, "insufficient-activity");
+});
+
+for (const state of ["preparation-failed", "failed", "invalid-trace", "invalid-activity", "invalid-native-coverage"]) test(`required scenario sequence stops at ${state}`, async () => {
+  const plan = createPlan("win32", displays).slice(0, 3);
+  const attempted = [], reports = [];
+  await assert.rejects(runRequiredScenarios(plan, "fixture", new AbortController().signal, (text) => reports.push(text), async (entry) => {
+    attempted.push(entry.index);
+    return { state: entry.index === plan[0].index ? "captured-unverified" : state };
+  }));
+  assert.deepEqual(attempted, plan.slice(0, 2).map(({ index }) => index));
+  assert.equal(reports.length, 3);
 });

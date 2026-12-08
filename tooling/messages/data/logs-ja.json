@@ -184,8 +184,6 @@
   "test.distribution.workflow-signing": ["ワークフローの署名用秘密値を環境変数に残さず使用する。"],
   "test.repository.layout": ["実装及び設定データの階層分離を検証する。"],
   "test.repository.fixture-layout": ["テスト本体と補助ファイルの所属階層を検証する。"],
-  "tooling.render_measure.scenario_incomplete": ["計測に欠損があります（", "）：", "。診断情報：", "。"],
-  "tooling.render_measure.native_incomplete": ["ネイティブ計測に欠損があります（PresentMon：", "、WPR：", "）。取得済みのデータを保持して残りの計測を続行します。診断情報：", "。"],
   "tooling.render_measure.finished": ["シナリオを保存しました：", "。"],
   "tooling.render_measure.archive": ["共有前に診断データの内容を確認してください。圧縮成果物：", "。"],
   "tooling.render_measure.cleaned": ["計測専用データを削除しました。管理領域：", "。"],

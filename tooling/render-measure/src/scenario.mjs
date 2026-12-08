@@ -182,6 +182,9 @@ export async function captureScenario(electron, window, directory, name, mode, c
         status.native = { initial: native.initial };
         if (native.initial.presentMonError) status.diagnostics.push({ stage: "native-start", ...native.initial.presentMonError });
         if (native.initial.rawError) status.diagnostics.push({ stage: "raw-native-start", ...native.initial.rawError });
+        if (native.initial.presentMon !== "started" || !["started", "not-requested"].includes(native.initial.raw)) {
+          throw new Error(messages.errorText("tooling.render_measure.unavailable", join(directory, CAPTURE.status)));
+        }
       } else {
         stopNative = await startNative(directory, [process.pid, ...gpuPids], presentMonPath);
         status.coverage.native = stopNative ? "started" : "unavailable";
@@ -189,6 +192,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
     } catch (error) {
       status.coverage.native = "startup-failed";
       issue("native-start", error);
+      throw error;
     }
     stopWindow = windowObserver(window, screen);
     await installRendererObserver(contents);

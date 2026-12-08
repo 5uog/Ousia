@@ -47,7 +47,6 @@ export async function runAutomation(electron, window, results, execution, manife
   report(messages.logText("tooling.render_measure.auto_plan", plan.length));
   const prepare = createSettingsDriver(window.webContents, signal);
   const broker = openBroker(execution);
-  const counts = {};
   const backgroundDirectory = join(results, AUTOMATION.backgroundPreflightDirectory);
   const backgrounds = new Map();
   report(messages.logText("tooling.render_measure.preflight_background"));
@@ -67,11 +66,11 @@ export async function runAutomation(electron, window, results, execution, manife
       const failure = { state: "failed", variant, diagnostic: diagnostic(error) };
       writeJson(target, CAPTURE.status, failure);
       backgrounds.set(variant, failure);
-      report(messages.logText("tooling.render_measure.scenario_incomplete", variant, failure.diagnostic.message, target));
-      if (signal.aborted || window.isDestroyed()) throw error;
+      writeJson(backgroundDirectory, CAPTURE.status, { state: signal.aborted ? "cancelled" : "failed", variants: Object.fromEntries(backgrounds) });
+      throw error;
     }
   }
-  const backgroundPreflight = { state: [...backgrounds.values()].every(({ state }) => state === "verified") ? "verified" : "incomplete", variants: Object.fromEntries(backgrounds) };
+  const backgroundPreflight = { state: "verified", variants: Object.fromEntries(backgrounds) };
   writeJson(backgroundDirectory, CAPTURE.status, backgroundPreflight);
   let resizePreflight = null;
   if (process.platform === "win32") {
@@ -82,13 +81,10 @@ export async function runAutomation(electron, window, results, execution, manife
       if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "desktop"));
       await normalizeWindow(window, primary, signal);
       return verifyNativeResize(window, screen, target, executable, edge, signal);
-    }, report);
+    });
   }
-  for (const entry of plan) {
-    signal.throwIfAborted();
+  const counts = await runRequiredScenarios(plan, results, signal, report, async (entry, directory) => {
     const traceLimit = requireStorage(root, results, execution);
-    const directory = join(results, `${entry.index}-${entry.name}`);
-    report(messages.logText("tooling.render_measure.auto_step", entry.index, plan.length, entry.condition, entry.mode));
     let status;
     if (!entry.supported) {
       status = { contract: CAPTURE.version, ...entry, state: "unsupported-platform" };
@@ -114,13 +110,27 @@ export async function runAutomation(electron, window, results, execution, manife
       }
     }
     requireStorage(root, results, execution);
-    counts[status.state] = (counts[status.state] ?? 0) + 1;
-    report(messages.logText("tooling.render_measure.finished", status.state));
     signal.throwIfAborted();
     if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "desktop"));
-    if (status.coverage?.nativeDrag === "cleanup-unconfirmed") throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(status.diagnostics)));
-    if (status.state !== "captured-unverified") report(messages.logText("tooling.render_measure.scenario_incomplete", entry.condition, status.state, join(directory, CAPTURE.status)));
-    if (status.state === "invalid-native-coverage" || status.native?.final?.complete === false) report(messages.logText("tooling.render_measure.native_incomplete", status.coverage.native, status.coverage.rawNative, join(directory, CAPTURE.status)));
-  }
+    return status;
+  });
   return { planned: plan.length, counts, backgroundPreflight, resizePreflight };
+}
+
+/** @param {ReturnType<typeof createPlan>} plan @param {string} results @param {AbortSignal} signal @param {(text: string) => void} report @param {(entry: ReturnType<typeof createPlan>[number], directory: string) => Promise<any>} capture */
+export async function runRequiredScenarios(plan, results, signal, report, capture) {
+  const counts = {};
+  for (const entry of plan) {
+    signal.throwIfAborted();
+    const directory = join(results, `${entry.index}-${entry.name}`);
+    report(messages.logText("tooling.render_measure.auto_step", entry.index, plan.length, entry.condition, entry.mode));
+    const status = await capture(entry, directory);
+    counts[status.state] = (counts[status.state] ?? 0) + 1;
+    if (status.state !== "captured-unverified" && (entry.supported || status.state !== "unsupported-platform")) {
+      throw new Error(messages.errorText("tooling.render_measure.invalid", join(directory, CAPTURE.status)));
+    }
+    signal.throwIfAborted();
+    report(messages.logText("tooling.render_measure.finished", status.state));
+  }
+  return counts;
 }

@@ -114,7 +114,7 @@ export async function startNative(directory, pids, path = null) {
     return records;
   };
   await delay(CAPTURE.sampleMs);
-  if (captures.every((capture) => capture.outcome() !== null)) {
+  if (captures.some((capture) => capture.outcome() !== null)) {
     const records = await stopCapture();
     throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify({ provider: "PresentMon", records })));
   }

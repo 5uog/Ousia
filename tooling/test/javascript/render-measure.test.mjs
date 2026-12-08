@@ -102,7 +102,7 @@ for (const failStop of [false, true]) test(`trace cancellation releases observer
   }
 });
 
-for (const failStart of [false, true]) test(`native failure preserves independent Chromium capture (startup failure: ${failStart})`, async (context) => {
+for (const failStart of [false, true]) test(`native failure prevents capture at startup or rejects incomplete capture (startup failure: ${failStart})`, async (context) => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-native-coverage-test-"));
   const abort = new AbortController();
   const { electron, window, stops } = fixture(abort);
@@ -134,11 +134,11 @@ for (const failStart of [false, true]) test(`native failure preserves independen
   };
   try {
     const status = await captureScenario(/** @type {typeof import("electron")} */ (/** @type {unknown} */ (electron)), /** @type {Electron.BrowserWindow} */ (/** @type {unknown} */ (window)), directory, "idle", "low", "synthetic", abort.signal, null, () => {}, {}, broker);
-    assert.equal(status.state, "invalid-native-coverage");
-    assert.equal(status.coverage.chromium, "captured-unverified");
+    assert.equal(status.state, failStart ? "failed" : "invalid-native-coverage");
+    assert.equal(status.coverage.chromium, failStart ? "not-started" : "captured-unverified");
     assert.equal(status.coverage.native, failStart ? "startup-failed" : "no-samples");
     assert.equal(status.coverage.rawNative, "captured-unverified");
-    assert.equal(stops(), 1);
+    assert.equal(stops(), failStart ? 0 : 1);
     assert.equal(nativeStops, 1);
     assert.equal(window.listenerCount("resize"), 0);
     const saved = JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8"));
