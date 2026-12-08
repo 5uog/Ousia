@@ -146,6 +146,11 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
   }
 
   return {
+    refresh() {
+      scrollbarsApplied = undefined;
+      animationName = undefined;
+      effectsInvalidated = true;
+    },
     read(measurements: GeometryMeasurements): PresentationObservation {
       update(mutations.takeRecords());
       refreshStructure();

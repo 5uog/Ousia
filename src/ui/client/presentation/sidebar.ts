@@ -294,6 +294,12 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
 
   return {
     schedule,
+    refresh() {
+      invalidateGeometry();
+      labelsRendered = undefined;
+      motionInvalidated = true;
+      observation.run();
+    },
     disconnect() {
       unbind(structure);
       observation.disconnect();
