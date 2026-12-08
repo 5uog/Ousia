@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { displayedSuggestions } from "../../client/navigation/search-limit";
 import { desktop, reportClientFailure } from "../../client/state/transport";
+import { displayedSuggestions } from "../../client/navigation/search-limit";
 import { matchingCandidates, normalizeSearch } from "../../client/navigation/search-matching";
 import type { KeyboardEvent } from "react";
-import { SEARCH_RESULT_BUTTON_SELECTOR } from "../../../config/ui/navigation/search-interaction";
+import { SEARCH_INTERACTION, SEARCH_KEYS } from "../../../config/ui/navigation/search-interaction";
 import { useSearchHistoryJobs } from "../../client/navigation/search-history";
 import { searchCandidates } from "../../client/navigation/search-candidates";
 import type { SearchCandidate } from "../../client/navigation/search-candidates";
@@ -54,13 +54,13 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
   }
 
   function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
-    if (!open || event.nativeEvent.isComposing || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+    if (!open || event.nativeEvent.isComposing || (event.key !== SEARCH_KEYS.next && event.key !== SEARCH_KEYS.previous)) return;
 
-    const buttons = Array.from(list.current?.querySelectorAll<HTMLButtonElement>(SEARCH_RESULT_BUTTON_SELECTOR) ?? []);
+    const buttons = Array.from(list.current?.querySelectorAll<HTMLButtonElement>(SEARCH_INTERACTION.resultButtonSelector) ?? []);
     if (!buttons.length) return;
 
     const current = buttons.findIndex((button) => button === document.activeElement);
-    const next = event.key === "ArrowDown" ? Math.min(current + 1, buttons.length - 1) : current <= 0 ? -1 : current - 1;
+    const next = event.key === SEARCH_KEYS.next ? Math.min(current + 1, buttons.length - 1) : current <= 0 ? -1 : current - 1;
     event.preventDefault();
     if (next < 0) document.getElementById(UI_TARGETS.globalSearch)?.focus();
     else buttons[next]?.focus();
@@ -77,7 +77,7 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
     if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
   }} onFocus={() => setFocused(true)} onKeyDown={(event) => {
     if (event.nativeEvent.isComposing) return;
-    if (event.key === "Escape") {
+    if (event.key === SEARCH_KEYS.dismiss) {
       document.getElementById(UI_TARGETS.globalSearch)?.focus();
       setFocused(false);
     } else moveFocus(event);
@@ -91,7 +91,7 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
     }} onKeyDown={(event) => {
       if (event.nativeEvent.isComposing) return;
 
-      if (event.key === "Enter" && open && normalized) {
+      if (event.key === SEARCH_KEYS.submit && open && normalized) {
         event.preventDefault();
         if (results[0]) select(results[0]);
         else remember();
@@ -100,12 +100,12 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
     <div ref={list} id={UI_TARGETS.globalResults} className="global-search-results" aria-label={text({ id: "ui.search.results" })} aria-hidden={!open}>
       {showingHistory ? (<div className="global-search-list">
         <div className="global-search-status">{text({ id: "ui.search.history.recent" })}</div>
-        {displayedSuggestions(preferences.history, preferences.limit).map((entry) => (<button key={entry} type="button" className="search-result-button" tabIndex={open ? 0 : -1} onClick={() => {
+        {displayedSuggestions(preferences.history, preferences.limit).map((entry) => (<button key={entry} type="button" className={SEARCH_INTERACTION.resultButtonClass} tabIndex={open ? 0 : -1} onClick={() => {
           document.getElementById(UI_TARGETS.globalSearch)?.focus();
           setQuery(entry);
-        }}>{entry}</button>))}
+        }}><span className="search-result-label">{entry}</span></button>))}
       </div>) : results.length === 0 ? (<div className="global-search-status">{text({ id: "ui.search.none" })}</div>) : (<div className="global-search-list">
-        {results.map((target) => (<button className="search-result-button" type="button" key={target.target} tabIndex={open ? 0 : -1} onClick={() => select(target)}>
+        {results.map((target) => (<button className={SEARCH_INTERACTION.resultButtonClass} type="button" key={target.target} tabIndex={open ? 0 : -1} onClick={() => select(target)}>
           <span className="search-result-label">{target.label}</span>
           <span className="search-result-path">
             <span>{text({ id: PAGES.find((page) => page.id === target.page)?.label ?? "ui.workspace" })}</span>

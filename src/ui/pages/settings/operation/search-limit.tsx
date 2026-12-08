@@ -4,6 +4,7 @@
  */
 
 import { useState } from "react";
+import { SEARCH_KEYS } from "../../../../config/ui/navigation/search-interaction";
 import { SEARCH_PREFERENCES, SEARCH_RESULT_LIMIT, SEARCH_FIELDS, isSearchLimit, searchPreferences } from "../../../../config/settings/operation/search";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingTiming } from "../../../components/settings/setting-timing";
@@ -31,9 +32,13 @@ export function SearchLimit({ search, changeSearch, text, busy }: Props) {
         setInvalidInput(event.currentTarget.validity.badInput);
         setDraft(event.currentTarget.value);
       }} onKeyDown={(event) => {
-        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+        if (event.key === SEARCH_KEYS.submit && !event.nativeEvent.isComposing) {
           event.preventDefault();
           apply();
+        } else if (event.key === SEARCH_KEYS.dismiss && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          setDraft(value.limit === null ? "" : String(value.limit));
+          setInvalidInput(false);
         }
       }} />
       <button type="button" className="quiet-button" disabled={busy || !valid || limit === value.limit} onClick={apply}>{text({ id: "ui.desktop.apply" })}</button>
