@@ -114,6 +114,7 @@ impl Decimal {
       let divisor = power(source_scale - scale)?;
       let quotient = coefficient / divisor;
       let remainder = coefficient % divisor;
+
       let step = match rounding {
         Rounding::TowardZero => 0,
         Rounding::Floor if remainder < 0 => -1,
@@ -126,6 +127,7 @@ impl Decimal {
         }
         _ => 0,
       };
+
       quotient.checked_add(step).ok_or(DecimalError::Overflow)?
     };
 
@@ -199,6 +201,7 @@ impl fmt::Display for Decimal {
     }
 
     let divisor = 10_u128.pow(self.scale);
+
     write!(
       formatter,
       "{}.{:0width$}",

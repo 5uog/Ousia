@@ -61,6 +61,7 @@ fn main() -> io::Result<()> {
       projection::calculate(&fields[3..], &mut progress)
     } else {
       progress(0, 1)?;
+
       let result = operations::calculate(&fields[2..])?;
       progress(1, 1)?;
       Ok(result)

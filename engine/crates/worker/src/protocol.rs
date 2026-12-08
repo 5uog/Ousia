@@ -43,6 +43,7 @@ pub fn decode(input: &str) -> Option<Vec<&str>> {
 
 pub fn encode(fields: &[&str]) -> String {
   debug_assert!(fields.iter().all(|field| token(field)));
+
   format!(
     "[{}]",
     fields

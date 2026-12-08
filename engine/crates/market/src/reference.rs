@@ -56,6 +56,7 @@ fn weight(state: usize) -> f64 {
 fn verify_mixture() {
   let exact: [f64; 8] = std::array::from_fn(weight);
   let normalizer: f64 = exact.iter().sum();
+
   let mut totals = [0.0; 8];
   let mut state = MIXTURE_SEED;
 
@@ -63,6 +64,7 @@ fn verify_mixture() {
     state ^= state << 13;
     state ^= state >> 7;
     state ^= state << 17;
+
     let path = (state & 7) as usize;
     totals[path] += 8.0 * weight(path);
   }
@@ -198,6 +200,7 @@ pub fn verify() {
     values.iter().map(|(value, weight)| value * weight).sum(),
     175.0,
   );
+
   let mut accumulated = 0.0;
   let median = values
     .iter()
@@ -207,6 +210,7 @@ pub fn verify() {
     })
     .unwrap()
     .0;
+
   close(median, 200.0);
   close(
     values
