@@ -186,5 +186,9 @@
   "test.distribution.publication": ["新規リリースの作成と既存リリースへの配布物登録及びタグの同一性を検証する。"],
   "test.distribution.workflow-signing": ["ワークフローの署名用秘密値を環境変数に残さず使用する。"],
   "test.repository.layout": ["実装及び設定データの階層分離を検証する。"],
-  "test.repository.fixture-layout": ["テスト本体と補助ファイルの所属階層を検証する。"]
+  "test.repository.fixture-layout": ["テスト本体と補助ファイルの所属階層を検証する。"],
+  "test.settings.shortcuts": ["キーボードショートカットの版付き永続化を検証します。"],
+  "test.settings.shortcuts.keys": ["ショートカットの正規化及びキーイベントの処理を検証します。"],
+  "test.settings.shortcuts.validation": ["ショートカットの割当てとIPC要求の検証規則を確認します。"],
+  "test.settings.shortcuts.dispatch": ["模擬DOMでショートカットの実行と編集中の抑止を検証します。"]
 }

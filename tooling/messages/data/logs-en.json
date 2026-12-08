@@ -186,5 +186,9 @@
   "test.distribution.publication": ["Validate new release creation, existing release asset uploads and tag identity."],
   "test.distribution.workflow-signing": ["Consume the workflow signing secret without retaining it in the environment."],
   "test.repository.layout": ["Verify homogeneous implementation and configuration directories."],
-  "test.repository.fixture-layout": ["Verify that test fixtures and test cases occupy their designated directories."]
+  "test.repository.fixture-layout": ["Verify that test fixtures and test cases occupy their designated directories."],
+  "test.settings.shortcuts": ["Validate revisioned keyboard shortcut persistence."],
+  "test.settings.shortcuts.keys": ["Validate shortcut normalization and keyboard-event semantics."],
+  "test.settings.shortcuts.validation": ["Validate shortcut assignments and IPC requests."],
+  "test.settings.shortcuts.dispatch": ["Validate shortcut dispatch and editing guards against a simulated DOM."]
 }
