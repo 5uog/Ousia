@@ -61,6 +61,7 @@ export function renderCodeFiles(files, options) {
     blocks.push(text.endsWith("\n") ? text.slice(0, -1) : text);
     blocks.push(fence);
     if (!text.endsWith("\n")) blocks.push("<!-- ousia-export: final-newline=false -->");
+
     const bytes = Buffer.from(text, "utf8");
     blocks.push(`<!-- ousia-export: bytes=${bytes.length}; sha256=${createHash("sha256").update(bytes).digest("hex")} -->`);
     blocks.push("");
@@ -87,6 +88,7 @@ function renderNode(node, prefix = "") {
   const entries = [...node.children.values()].sort((first, second) => {
     const firstDir = first.children.size > 0;
     const secondDir = second.children.size > 0;
+
     if (firstDir && !secondDir) return -1;
     if (!firstDir && secondDir) return 1;
     return first.name.localeCompare(second.name);
@@ -98,6 +100,7 @@ function renderNode(node, prefix = "") {
     const last = index === entries.length - 1;
     const connector = last ? "└── " : "├── ";
     const childPrefix = `${prefix}${last ? "    " : "│   "}`;
+
     lines.push(`${prefix}${connector}${entry.name}${entry.children.size > 0 ? "/" : ""}`);
     lines.push(...renderNode(entry, childPrefix));
   });

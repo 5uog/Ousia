@@ -91,6 +91,7 @@ try {
 
     const marker = /^`FILE: ([^`]+)`$/u.exec(lines[index++]);
     assert.ok(marker, output);
+
     const path = marker[1];
     assert.ok(expected.has(path) && !seen.has(path), path);
     seen.add(path);
@@ -107,6 +108,7 @@ try {
 
     const opening = /^(`{3,})[a-z0-9]*$/u.exec(lines[index++]);
     assert.ok(opening, path);
+
     const closing = lines.indexOf(opening[1], index);
     assert.ok(closing >= index, path);
 
@@ -115,6 +117,7 @@ try {
     const lacksNewline = lines[index] === "<!-- ousia-export: final-newline=false -->";
     if (lacksNewline) index++;
     const restored = Buffer.from(value + (lacksNewline ? "" : "\n"), "utf8");
+
     assert.deepEqual(restored, readFileSync(source), path);
     assert.equal(lines[index++], `<!-- ousia-export: bytes=${restored.length}; sha256=${createHash("sha256").update(restored).digest("hex")} -->`, path);
   }
@@ -124,15 +127,19 @@ try {
   for (const format of ["tree", "code"]) {
     const destination = join(temp, `${format}.md`);
     const args = [join(PROJECT_ROOT, "tooling/exporter/scripts/run.mjs"), "root", "--include-hidden", "--format", format, "--output", destination];
+
     run(process.execPath, args);
+
     const original = readFileSync(destination);
     const headings = original.toString("utf8").split("\n");
 
     assert.equal(headings.includes(messages.logText("tooling.export.tree")), format === "tree");
     assert.equal(headings.includes(messages.logText("tooling.export.files")), format === "code");
+
     const refused = spawnSync(process.execPath, args, { stdio: "ignore" });
     assert.notEqual(refused.status, 0);
     assert.deepEqual(readFileSync(destination), original);
+
     run(process.execPath, [...args, "--overwrite"]);
     assert.deepEqual(readFileSync(destination), original);
   }
@@ -141,6 +148,7 @@ try {
   const block = renderCodeFiles([
     { relativePath: "fixture.md", binary: false, text: fixture, sizeBytes: Buffer.byteLength(fixture) }
   ], { language: "en", maxBytes: "unlimited" });
+
   assert.ok(block.includes("````````md\n"));
   assert.ok(block.includes("<!-- ousia-export: final-newline=false -->"));
   assert.ok(block.includes(`sha256=${createHash("sha256").update(fixture).digest("hex")}`));
@@ -148,6 +156,7 @@ try {
   const relocated = join(temp, "Ousia-files-fixture");
   mkdirSync(join(relocated, "objects"), { recursive: true });
   writeFileSync(join(relocated, "objects", "record"), "private data");
+
   assert.ok(scanExportFiles(temp, ".", { ...policy, language: "en", failOnUnreadable: true }).every((file) => !file.relativePath.startsWith("Ousia-files-")));
   console.log(messages.logText("tooling.verify.exporter"));
 } finally {

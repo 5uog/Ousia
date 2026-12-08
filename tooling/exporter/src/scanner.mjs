@@ -54,6 +54,7 @@ export function scanExportFiles(root, targetDirectory, options) {
         const stat = statSync(absolutePath);
         const text = readExportSource(absolutePath, stat.size);
         const binary = text === null;
+
         if (text !== null && containsSecret(text)) continue;
 
         files.push(Object.freeze({ absolutePath, relativePath, sizeBytes: stat.size, binary, text }));
