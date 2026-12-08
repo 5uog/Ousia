@@ -6,10 +6,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
-import messages from "../../../../messages/src/catalog.cjs";
-import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
-import { DEFAULT_APPEARANCE, LANGUAGES } from "../../fixtures/settings/appearance.fixture.mjs";
-import { translate, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import messages from "../../../messages/src/catalog.cjs";
+import { root, load } from "../fixtures/settings/runtime.fixture.mjs";
+import { DEFAULT_APPEARANCE, LANGUAGES } from "../fixtures/settings/appearance.fixture.mjs";
+import { translate, errorId } from "../fixtures/settings/diagnostics.fixture.mjs";
 
 test(messages.logText("test.settings.exit-confirmation-cancel"), async () => {
   const { createExitConfirmation } = load(join(root, "src/app/lifecycle/exit-confirmation.js"));

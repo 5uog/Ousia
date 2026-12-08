@@ -5,8 +5,8 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import messages from "../../../../messages/src/catalog.cjs";
-import { errorId, installShortcutDom, keyEvent, loadShortcutFixture, shortcutDatabase, shortcutModules } from "../../fixtures/settings/shortcuts.fixture.mjs";
+import messages from "../../../messages/src/catalog.cjs";
+import { errorId, installShortcutDom, keyEvent, loadShortcutFixture, shortcutDatabase, shortcutModules } from "../fixtures/settings/shortcuts.fixture.mjs";
 
 const { canonicalShortcut, reservedShortcuts, shortcutFromEvent } = loadShortcutFixture(shortcutModules.keys);
 const { DEFAULT_SHORTCUTS, isShortcuts } = loadShortcutFixture(shortcutModules.settings);

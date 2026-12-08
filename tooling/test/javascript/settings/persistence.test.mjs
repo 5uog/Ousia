@@ -6,14 +6,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
-import messages from "../../../../messages/src/catalog.cjs";
-import { root } from "../../fixtures/settings/runtime.fixture.mjs";
-import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, createDesktopSettings } from "../../fixtures/settings/desktop.fixture.mjs";
-import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
-import { DEFAULT_APPEARANCE, APPEARANCE_STORAGE, INITIAL_SETTING_REVISION } from "../../fixtures/settings/appearance.fixture.mjs";
-import { openDatabase, createSettings, MEMORY_DATABASE, READ_ONLY_FIXTURE_SQL, fixtureSchema, definition } from "../../fixtures/settings/persistence.fixture.mjs";
-import { ApplicationFailure, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
-import { createSettingApplication } from "../../fixtures/settings/application.fixture.mjs";
+import messages from "../../../messages/src/catalog.cjs";
+import { root } from "../fixtures/settings/runtime.fixture.mjs";
+import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, createDesktopSettings } from "../fixtures/settings/desktop.fixture.mjs";
+import { CONTRACT_VERSION, isRequest } from "../fixtures/settings/ipc.fixture.mjs";
+import { DEFAULT_APPEARANCE, APPEARANCE_STORAGE, INITIAL_SETTING_REVISION } from "../fixtures/settings/appearance.fixture.mjs";
+import { openDatabase, createSettings, MEMORY_DATABASE, READ_ONLY_FIXTURE_SQL, fixtureSchema, definition } from "../fixtures/settings/persistence.fixture.mjs";
+import { ApplicationFailure, errorId } from "../fixtures/settings/diagnostics.fixture.mjs";
+import { createSettingApplication } from "../fixtures/settings/application.fixture.mjs";
 
 test(messages.logText("test.settings.sqlite"), () => {
   const path = join(root, "settings.sqlite3");

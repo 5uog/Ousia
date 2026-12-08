@@ -142,7 +142,7 @@
   "test:settings": [
     ["node", "tooling/test/javascript/settings/navigation/hierarchy.test.mjs"],
     ["node", "tooling/test/javascript/settings/appearance/projection.test.mjs"],
-    ["node", "tooling/test/javascript/settings/persistence/settings.test.mjs"],
+    ["node", "tooling/test/javascript/settings/persistence.test.mjs"],
     ["node", "tooling/test/javascript/settings/window/compositing.test.mjs"],
     ["node", "tooling/test/javascript/settings/window/geometry.test.mjs"],
     ["node", "tooling/test/javascript/settings/window/login-and-startup.test.mjs"],
@@ -161,11 +161,11 @@
     ["node", "tooling/test/javascript/settings/navigation/startup.test.mjs"],
     ["node", "tooling/test/javascript/settings/interface/motion-and-geometry.test.mjs"],
     ["node", "tooling/test/javascript/settings/appearance/splash.test.mjs"],
-    ["node", "tooling/test/javascript/settings/dialogs/confirmation.test.mjs"],
+    ["node", "tooling/test/javascript/settings/confirmation.test.mjs"],
     ["node", "tooling/test/javascript/settings/diagnostics/log-export.test.mjs"],
-    ["node", "tooling/test/javascript/settings/operation/shortcuts.test.mjs"],
+    ["node", "tooling/test/javascript/settings/shortcuts.test.mjs"],
     ["node", "tooling/test/javascript/settings/navigation/search.test.mjs"],
-    ["node", "tooling/test/javascript/settings/updates/updates.test.mjs"],
+    ["node", "tooling/test/javascript/settings/updates.test.mjs"],
     ["node", "tooling/test/javascript/distribution/update-signature.test.mjs"]
   ],
   "test:build-info": [
