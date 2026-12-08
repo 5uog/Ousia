@@ -18,8 +18,8 @@ export function terminalColors(environment, interactive) {
   return interactive;
 }
 
-/** @param {(text: string) => void} output @param {(text: string) => void} diagnostic @param {boolean} colored */
-export function createTerminalRenderer(output, diagnostic, colored) {
+/** @param {(text: string) => void} output @param {(text: string) => void} diagnostic @param {{output: boolean, diagnostic: boolean}} colors */
+export function createTerminalRenderer(output, diagnostic, colors) {
   let hasOutput = false;
   let pendingBoundary = false;
 
@@ -33,6 +33,7 @@ export function createTerminalRenderer(output, diagnostic, colored) {
 
     const write = isDiagnostic ? diagnostic : output;
     const status = classifyLine(text, isDiagnostic);
+    const colored = isDiagnostic ? colors.diagnostic : colors.output;
     const color = colored && status ? ansi[status] : null;
 
     if (pendingBoundary) write(lineBreak);

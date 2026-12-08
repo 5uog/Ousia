@@ -14,12 +14,12 @@ export async function runTerminalSession() {
   const { environment, active, failureExitCode, signalExitBase, signals } = TERMINAL_SESSION;
   if (process.env[environment] === active) return null;
 
-  const colored = terminalColors(process.env, Boolean(process.stdout.isTTY));
+  const colors = { output: terminalColors(process.env, Boolean(process.stdout.isTTY)), diagnostic: terminalColors(process.env, Boolean(process.stderr.isTTY)) };
   const renderer = createTerminalRenderer((text) => {
     process.stdout.write(text);
   }, (text) => {
     process.stderr.write(text);
-  }, colored);
+  }, colors);
   const stdout = renderer.stream(false);
   const stderr = renderer.stream(true);
   const child = spawn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], {

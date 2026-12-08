@@ -200,5 +200,8 @@
   "test.settings.search.history": ["Search history opt-in, SQLite reopening, clearing and stale-request protection."],
   "test.settings.search.limit": ["Search suggestion limits preserve the complete candidate set and validate boundary values."],
   "test.settings.search.matching": ["Exact, partial and fuzzy matching normalize Japanese and English and preserve deterministic ties."],
-  "test.repository.log-placement": ["Exclude only repository-root tooling logs without excluding log UI source directories."]
+  "test.repository.log-placement": ["Exclude only repository-root tooling logs without excluding log UI source directories."],
+  "test.terminal.spacing": ["Normalize fragmented terminal output while retaining exactly one semantic blank line."],
+  "test.terminal.colors": ["Render success, failure and warning statuses with the configured terminal colors."],
+  "test.terminal.session": ["Preserve child-process status and command phase boundaries in both terminal languages."]
 }
