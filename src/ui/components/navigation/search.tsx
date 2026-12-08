@@ -3,33 +3,40 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useSearchHistoryJobs } from "../../client/navigation/search-history";
+import { searchCandidates } from "../../client/navigation/search-candidates";
+import type { SearchCandidate } from "../../client/navigation/search-candidates";
+import type { Language } from "../../../config/settings/appearance/appearance";
 import type { SearchPreferences } from "../../../config/settings/operation/search";
 import { useState } from "react";
-import { PAGES, SEARCH_TARGETS, UI_TARGETS } from "../../../config/ui/navigation/navigation";
-import type { NavigationIntent, SearchTarget } from "../../../config/ui/navigation/navigation";
+import { PAGES, UI_TARGETS } from "../../../config/ui/navigation/navigation";
+import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
 import type { Message } from "../../../config/shared/messages/types";
 import { SETTINGS_CATEGORIES } from "../../../config/ui/navigation/settings-categories";
 import { SearchField } from "./search-field";
 
 type Props = {
   preferences: SearchPreferences;
+  language: Language;
+  jobRevision: number;
   product: string;
   text: (message: Message) => string;
   navigate: (page: NavigationIntent, target?: string) => void;
 };
 
-export function GlobalSearch({ product, text, navigate, preferences }: Props) {
+export function GlobalSearch({ product, text, navigate, preferences, language, jobRevision }: Props) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
 
+  const jobs = useSearchHistoryJobs(preferences.scopes.includes("history"), jobRevision);
   const normalized = query.trim().toLocaleLowerCase();
-  const results = normalized ? SEARCH_TARGETS.filter((target) => preferences.scopes.includes("scope" in target ? target.scope : "category" in target ? "settings" : "pages") && text({ id: target.label }).toLocaleLowerCase().includes(normalized)) : [];
+  const results = normalized ? searchCandidates(jobs, language, text).filter((target) => preferences.scopes.includes(target.scope) && target.terms.some((term) => term.toLocaleLowerCase().includes(normalized))) : [];
   const open = focused && normalized.length > 0;
 
-  function select(target: SearchTarget) {
+  function select(target: SearchCandidate) {
     setQuery("");
     setFocused(false);
-    navigate("category" in target ? { page: "settings", category: target.category } : target.page, target.target);
+    navigate(target.category !== undefined ? { page: "settings", category: target.category } : target.page, target.target);
   }
 
   return (<div className={`global-search${open ? " is-open" : ""}`} onBlur={(event) => {
@@ -50,10 +57,11 @@ export function GlobalSearch({ product, text, navigate, preferences }: Props) {
     <div id={UI_TARGETS.globalResults} className="global-search-results" aria-label={text({ id: "ui.search.results" })} aria-hidden={!open}>
       {results.length === 0 ? (<div className="global-search-status">{text({ id: "ui.search.none" })}</div>) : (<div className="global-search-list">
         {results.map((target) => (<button className="search-result-button" type="button" key={target.target} tabIndex={open ? 0 : -1} onClick={() => select(target)}>
-          <span className="search-result-label">{text({ id: target.label })}</span>
+          <span className="search-result-label">{target.label}</span>
           <span className="search-result-path">
             <span>{text({ id: PAGES.find((page) => page.id === target.page)?.label ?? "ui.workspace" })}</span>
-            {"category" in target && SETTINGS_CATEGORIES.filter(({ id }) => id === target.category).map(({ id, label }) => (<span key={id}>{text({ id: label })}</span>))}
+            {target.scope === "history" && <span>{text({ id: "ui.jobs.history" })}</span>}
+            {target.category !== undefined && SETTINGS_CATEGORIES.filter(({ id }) => id === target.category).map(({ id, label }) => (<span key={id}>{text({ id: label })}</span>))}
           </span>
         </button>))}
       </div>)}

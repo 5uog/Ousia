@@ -531,5 +531,6 @@
   "ui.search.scope.pages": "画面",
   "ui.search.scope.settings": "設定",
   "ui.search.scope.history": "計算履歴",
-  "ui.log.operation.search": "検索設定の変更"
+  "ui.log.operation.search": "検索設定の変更",
+  "ui.search.job": "{kind}（{date}）"
 }

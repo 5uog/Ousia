@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { memo, useEffect, useRef, useState } from "react";
+import { jobSearchTarget } from "../../config/ui/navigation/search-history";
+import { isActiveJob } from "../../config/jobs/contract";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { JobRecord } from "../../config/jobs/contract";
 import type { CalculationInput, ProjectionInput } from "../../config/runtime/contract";
 import { isCalculationInput } from "../../config/runtime/validation";
@@ -15,7 +17,9 @@ import { EmptyProjectionResult } from "../components/jobs/projection-result";
 import { JobResult } from "../components/jobs/result";
 import { JobHistory } from "../components/jobs/history";
 
-export const JobsPage = memo(function JobsPage({ revision, language, text }: {
+export const JobsPage = memo(function JobsPage({ revision, language, text, searchTarget, searchHandled }: {
+  searchTarget: string | null;
+  searchHandled: () => void;
   revision: number;
   language: Language;
   text: (message: Message) => string
@@ -60,9 +64,7 @@ export const JobsPage = memo(function JobsPage({ revision, language, text }: {
     };
   }, [revision, reload]);
 
-  const selected = jobs.find((job) => job.id === selection);
-
-  function selectHistory(id: string) {
+  const selectHistory = useCallback((id: string) => {
     const job = jobs.find((record) => record.id === id);
     if (!job) return;
 
@@ -73,7 +75,22 @@ export const JobsPage = memo(function JobsPage({ revision, language, text }: {
       setRestored((current) => ({ revision: (current?.revision ?? 0) + 1, input }));
       setError(null);
     }
-  }
+  }, [jobs]);
+
+  useEffect(() => {
+    if (!searchTarget || loading) return;
+
+    const job = jobs.find((record) => record.id === searchTarget && !isActiveJob(record.state));
+    if (job) {
+      selectHistory(job.id);
+      const element = document.getElementById(jobSearchTarget(job.id));
+      element?.scrollIntoView({ block: "center" });
+      element?.focus();
+    }
+    searchHandled();
+  }, [searchTarget, loading, jobs, searchHandled, selectHistory]);
+
+  const selected = jobs.find((job) => job.id === selection);
 
   async function submit(input: CalculationInput) {
     if (submitting.current) return;

@@ -103,6 +103,10 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "ui.search.job": {
+    kind: string;
+    date: string
+  };
   "ui.interface.multiplier": {
     value: number
   };

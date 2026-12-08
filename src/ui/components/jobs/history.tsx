@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { jobSearchTarget } from "../../../config/ui/navigation/search-history";
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { TooltipTarget } from "../overlays/contextual-help";
 import { isActiveJob } from "../../../config/jobs/contract";
@@ -34,7 +35,7 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
       const input = job.manifest.input;
 
       return (<div className="calculation-history-entry" key={job.id}>
-        <button className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
+        <button id={jobSearchTarget(job.id)} className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
           <time dateTime={job.manifest.createdAt}>{new Date(job.manifest.createdAt).toLocaleString(language)}</time>
           {input.kind === "projection" ? <span className="calculation-history-conditions">
             <TooltipTarget description={text({ id: "ui.jobs.initial" })}><span><span className="calculation-number">{formatDecimal(input.initial, language)}</span>{` ${input.currency}`}</span></TooltipTarget>

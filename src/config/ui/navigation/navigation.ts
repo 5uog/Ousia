@@ -35,7 +35,6 @@ export function settingsCategoryTarget(category: SettingsCategory): string {
 
 export const SEARCH_TARGETS = [
   { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
-  { page: "jobs", label: "ui.jobs.history", target: UI_TARGETS.jobHistory, scope: "history" },
   { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.scope", target: SEARCH_TARGET_IDS.scope },
   { page: "settings", category: "general", label: "ui.language", target: UI_TARGETS.language },
   { page: "settings", category: "theme", label: "ui.theme", target: UI_TARGETS.theme },
@@ -74,7 +73,6 @@ export const SEARCH_TARGETS = [
   ...DESKTOP_SETTING_IDS.map((key) => ({ page: "settings" as const, category: DESKTOP_SETTINGS[key].location.category, label: DESKTOP_SETTINGS[key].label, target: desktopSettingTarget(key) }))
 ] as const satisfies readonly {
   page: Page;
-  scope?: "history";
   category?: SettingsCategory;
   label: ParameterlessMessageId;
   target: string

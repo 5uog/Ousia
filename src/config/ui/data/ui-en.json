@@ -531,5 +531,6 @@
   "ui.search.scope.pages": "Pages",
   "ui.search.scope.settings": "Settings",
   "ui.search.scope.history": "Calculation history",
-  "ui.log.operation.search": "change the search settings"
+  "ui.log.operation.search": "change the search settings",
+  "ui.search.job": "{kind} — {date}"
 }

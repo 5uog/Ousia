@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { Language } from "../../../config/settings/appearance/appearance";
 import type { SearchPreferences } from "../../../config/settings/operation/search";
 import { memo, useContext, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes } from "react";
@@ -25,6 +26,8 @@ import type { SettingsCategory } from "../../../config/ui/navigation/settings-ca
 
 type Props = {
   search: SearchPreferences;
+  language: Language;
+  jobRevision: number;
   product: string;
   preferences: SidebarValues;
   logo: string;
@@ -49,7 +52,7 @@ function NavigationButton({ label, compact, children, ...props }: ButtonHTMLAttr
   </>);
 }
 
-export const Sidebar = memo(function Sidebar({ search, product, preferences, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
+export const Sidebar = memo(function Sidebar({ search, language, jobRevision, product, preferences, logo, animation, page, category, unread, text, navigate, quit, quitting }: Props) {
   const { motionEnabled, ambientMotionAllowed } = useContext(MotionContext);
   const nav = useRef<HTMLElement>(null);
   const logoRegion = useRef<HTMLDivElement>(null);
@@ -108,7 +111,7 @@ export const Sidebar = memo(function Sidebar({ search, product, preferences, log
       <div className="sidebar-main">
         <div ref={logoRegion} className="nav-logo" data-search-exiting={compact}>
           {ambientMotionAllowed && animation?.playSidebar ? (<AnimatedLogo key={animation.url} animation={animation} fallback={logo} />) : (<img className="nav-logo-image" src={logo} alt="" aria-hidden="true" />)}
-          {(!compact || retainSearch) && <GlobalSearch preferences={search} product={product} text={text} navigate={navigate} />}
+          {(!compact || retainSearch) && <GlobalSearch language={language} jobRevision={jobRevision} preferences={search} product={product} text={text} navigate={navigate} />}
         </div>
         <div className="nav-list">
           <section className="nav-items" aria-labelledby="workspaceNavTitle" ref={nav}>
