@@ -1,0 +1,29 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { SEARCH_PREFERENCES, SEARCH_SCOPES, SEARCH_SCOPE_LABELS, SEARCH_TARGET_IDS } from "../../../../config/settings/operation/search";
+import type { SettingsProps } from "../../../client/settings/settings-types";
+import { SettingsSection } from "../../../components/settings/settings-section";
+import { SettingTiming } from "../../../components/settings/setting-timing";
+
+type Props = Pick<SettingsProps, "search" | "changeSearch" | "text" | "busy">;
+
+export function SearchSettings({ search, changeSearch, text, busy }: Props) {
+  const { value, revision } = search;
+
+  return (<SettingsSection {...SEARCH_PREFERENCES.location} text={text}>
+    <div className="field" id={SEARCH_TARGET_IDS.scope} tabIndex={-1}>
+      <span className="contextual-help-anchor"><span>{text({ id: "ui.search.scope" })}</span><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: "ui.search.scope.help" }} /></span>
+      <div className="settings-paired-fields">
+        {SEARCH_SCOPES.map((scope) => {
+          const checked = value.scopes.includes(scope);
+          return (<button key={scope} className="setting-switch" type="button" role="switch" aria-checked={checked} disabled={busy} onClick={() => void changeSearch({ expectedRevision: revision, value: { ...value, scopes: checked ? value.scopes.filter((item) => item !== scope) : [...value.scopes, scope] } })}>
+            <span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: SEARCH_SCOPE_LABELS[scope] })}</span>
+          </button>);
+        })}
+      </div>
+    </div>
+  </SettingsSection>);
+}

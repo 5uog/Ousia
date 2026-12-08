@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SEARCH_LOCATION, SEARCH_TARGET_IDS } from "../../settings/operation/search";
 import { GLOBAL_SHORTCUT, GLOBAL_SHORTCUT_TARGET } from "../../settings/operation/global-shortcut";
 import { SHORTCUTS, SHORTCUTS_TARGET } from "../../settings/operation/shortcuts";
 import type { ParameterlessMessageId } from "../../shared/messages/types";
@@ -26,7 +27,7 @@ import { UPDATE_SETTINGS, UPDATE_SETTING_IDS, updateTarget } from "../../setting
 
 export const NAVIGATION_SELECTION = Object.freeze({ offset: "--selection-offset", height: "--selection-height", attribute: "data-selection-indicator", selector: ".nav-link.active" });
 
-export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", themeSchedule: "interfaceThemeSchedule", themePresets: "themePresets", themeBackground: "themeBackground", themeBackgroundMode: "themeBackgroundMode", themeBackgroundFrame: "themeBackgroundFrame", themeBackgroundPlay: "themeBackgroundPlay", highContrast: "themeHighContrast", themePresetName: "themePresetName", themeImport: "themeImport", themeExport: "themeExport", customTheme: "interfaceCustomTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", showSplashLabel: "applicationShowSplashLabel", playSplashGif: "applicationPlaySplashGif", playSplashGifLabel: "applicationPlaySplashGifLabel", splashMinimumSeconds: "applicationSplashMinimumSeconds", splashGifRepetition: "applicationSplashGifRepetition", splashGifSpeed: "applicationSplashGifSpeed", splashBackgroundImage: "applicationSplashBackgroundImage", splashBackgroundMode: "applicationSplashBackgroundMode", splashImage: "applicationSplashImage", splashZoom: "applicationSplashZoom", splashRotation: "applicationSplashRotation", splashSize: "applicationSplashSize", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", settings: "settingsPage", logs: "logSearch", storage: "fileStorageLocation", jobs: "projectionInitial", projectionContribution: "projectionContribution", projectionRate: "projectionRate", projectionMonths: "projectionMonths", projectionCurrency: "projectionCurrency", projectionScale: "projectionScale", projectionSubmit: "projectionSubmit", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
+export const UI_TARGETS = Object.freeze({ language: "interfaceLanguage", theme: "interfaceTheme", themeSchedule: "interfaceThemeSchedule", themePresets: "themePresets", themeBackground: "themeBackground", themeBackgroundMode: "themeBackgroundMode", themeBackgroundFrame: "themeBackgroundFrame", themeBackgroundPlay: "themeBackgroundPlay", highContrast: "themeHighContrast", themePresetName: "themePresetName", themeImport: "themeImport", themeExport: "themeExport", customTheme: "interfaceCustomTheme", showTaskbar: "applicationShowTaskbar", showTaskbarLabel: "applicationShowTaskbarLabel", showSplash: "applicationShowSplash", showSplashLabel: "applicationShowSplashLabel", playSplashGif: "applicationPlaySplashGif", playSplashGifLabel: "applicationPlaySplashGifLabel", splashMinimumSeconds: "applicationSplashMinimumSeconds", splashGifRepetition: "applicationSplashGifRepetition", splashGifSpeed: "applicationSplashGifSpeed", splashBackgroundImage: "applicationSplashBackgroundImage", splashBackgroundMode: "applicationSplashBackgroundMode", splashImage: "applicationSplashImage", splashZoom: "applicationSplashZoom", splashRotation: "applicationSplashRotation", splashSize: "applicationSplashSize", applicationIcon: "applicationIcon", animateIconLabel: "animateIconLabel", applicationIconLabel: "applicationIconLabel", iconZoom: "applicationIconZoom", iconRotation: "applicationIconRotation", settings: "settingsPage", logs: "logSearch", storage: "fileStorageLocation", jobs: "projectionInitial", jobHistory: "calculationHistory", projectionContribution: "projectionContribution", projectionRate: "projectionRate", projectionMonths: "projectionMonths", projectionCurrency: "projectionCurrency", projectionScale: "projectionScale", projectionSubmit: "projectionSubmit", restart: "applicationRestart", globalSearch: "globalSearchInput", globalResults: "globalSearchResults" });
 
 export function settingsCategoryTarget(category: SettingsCategory): string {
   return `settings-category-${category}`;
@@ -34,6 +35,8 @@ export function settingsCategoryTarget(category: SettingsCategory): string {
 
 export const SEARCH_TARGETS = [
   { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
+  { page: "jobs", label: "ui.jobs.history", target: UI_TARGETS.jobHistory, scope: "history" },
+  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.scope", target: SEARCH_TARGET_IDS.scope },
   { page: "settings", category: "general", label: "ui.language", target: UI_TARGETS.language },
   { page: "settings", category: "theme", label: "ui.theme", target: UI_TARGETS.theme },
   { page: "settings", category: "window", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },
@@ -71,6 +74,7 @@ export const SEARCH_TARGETS = [
   ...DESKTOP_SETTING_IDS.map((key) => ({ page: "settings" as const, category: DESKTOP_SETTINGS[key].location.category, label: DESKTOP_SETTINGS[key].label, target: desktopSettingTarget(key) }))
 ] as const satisfies readonly {
   page: Page;
+  scope?: "history";
   category?: SettingsCategory;
   label: ParameterlessMessageId;
   target: string

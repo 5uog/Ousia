@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { SearchChange, SearchPreferences } from "../settings/operation/search";
+import type { StoredSetting } from "../settings/definition";
 import type { GlobalShortcutChange, GlobalShortcutSnapshot } from "../settings/operation/global-shortcut";
 import type { ShortcutChange, ShortcutSnapshot } from "../settings/operation/shortcuts";
 import type { UpdatePreferenceChange } from "../settings/updates/preferences";
@@ -32,6 +34,7 @@ import type { ConfirmationRequest, ConfirmationResponse, RendererConfirmationAct
 import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
+  search: StoredSetting<SearchPreferences>;
   shortcuts: ShortcutSnapshot;
   globalShortcut: GlobalShortcutSnapshot;
   updates: UpdateSnapshot;
@@ -68,6 +71,7 @@ export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationReque
 export type IconClientFailure = Extract<ErrorId, "error.splash.background.invalid" | "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
+  searchChange: SearchChange;
   shortcutChange: ShortcutChange;
   globalShortcutChange: GlobalShortcutChange;
   shortcutObserved: number;
@@ -126,6 +130,7 @@ export type Input = {
 };
 
 export type Output = {
+  searchChange: Snapshot;
   shortcutChange: Snapshot;
   globalShortcutChange: Snapshot;
   shortcutObserved: Snapshot;
@@ -198,6 +203,7 @@ export type ConfirmationEvent = {
 
 export interface DesktopApi {
   changeGlobalShortcut(value: GlobalShortcutChange): Promise<Result<Snapshot>>;
+  changeSearch(value: SearchChange): Promise<Result<Snapshot>>;
   changeShortcut(value: ShortcutChange): Promise<Result<Snapshot>>;
   observeShortcuts(revision: number): Promise<Result<Snapshot>>;
   setUpdatePreferences(value: UpdatePreferenceChange): Promise<Result<Snapshot>>;

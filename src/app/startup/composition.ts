@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { INITIAL_SEARCH_PREFERENCES } from "../../config/settings/operation/search";
+import type { SearchChange } from "../../config/settings/operation/search";
+import type { SearchSettings } from "./settings/search";
 import { INITIAL_GLOBAL_SHORTCUT_SNAPSHOT, hasGlobalShortcutConflict } from "../../config/settings/operation/global-shortcut";
 import type { GlobalShortcutChange } from "../../config/settings/operation/global-shortcut";
 import type { GlobalShortcutSettings } from "./settings/global-shortcut";
@@ -61,7 +64,7 @@ import type { UpdatePreferenceChange } from "../../config/settings/updates/prefe
 import type { UpdateService } from "./updates/service";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings, search?: SearchSettings) {
   let appearance: Appearance = { ...initial };
   let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
@@ -92,6 +95,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   const listeners = new Set<(snapshot: Snapshot) => void>();
   const reading = () => visible && page === LOG_PAGE;
   const snapshot = (): Snapshot => ({
+    search: search?.snapshot() ?? INITIAL_SEARCH_PREFERENCES,
     globalShortcut: globalShortcut?.snapshot() ?? INITIAL_GLOBAL_SHORTCUT_SNAPSHOT,
     shortcuts: shortcuts?.snapshot() ?? INITIAL_SHORTCUT_SNAPSHOT,
     updates: updates?.snapshot() ?? INITIAL_UPDATE_SNAPSHOT,
@@ -178,6 +182,14 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   return {
     snapshot,
     updatesChanged: publish,
+    changeSearch(change: SearchChange) {
+      if (!search) throw new ApplicationFailure({ id: "error.request.failed" });
+
+      const messages = search.change(change);
+      if (!messages.length) return snapshot();
+      for (const message of messages) append(message);
+      return publish();
+    },
     changeShortcut(change: ShortcutChange) {
       if (!shortcuts) throw new ApplicationFailure({ id: "error.request.failed" });
 

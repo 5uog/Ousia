@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { SearchPreferences } from "../../../config/settings/operation/search";
 import { useState } from "react";
 import { PAGES, SEARCH_TARGETS, UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import type { NavigationIntent, SearchTarget } from "../../../config/ui/navigation/navigation";
@@ -11,17 +12,18 @@ import { SETTINGS_CATEGORIES } from "../../../config/ui/navigation/settings-cate
 import { SearchField } from "./search-field";
 
 type Props = {
+  preferences: SearchPreferences;
   product: string;
   text: (message: Message) => string;
   navigate: (page: NavigationIntent, target?: string) => void;
 };
 
-export function GlobalSearch({ product, text, navigate }: Props) {
+export function GlobalSearch({ product, text, navigate, preferences }: Props) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
 
   const normalized = query.trim().toLocaleLowerCase();
-  const results = normalized ? SEARCH_TARGETS.filter((target) => text({ id: target.label }).toLocaleLowerCase().includes(normalized)) : [];
+  const results = normalized ? SEARCH_TARGETS.filter((target) => preferences.scopes.includes("scope" in target ? target.scope : "category" in target ? "settings" : "pages") && text({ id: target.label }).toLocaleLowerCase().includes(normalized)) : [];
   const open = focused && normalized.length > 0;
 
   function select(target: SearchTarget) {

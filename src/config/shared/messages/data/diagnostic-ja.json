@@ -351,5 +351,11 @@
   "log.shortcuts.global.cleared": "グローバルショートカットの割当てを解除しました。",
   "log.shortcuts.global.applied": "グローバルショートカットを{key}に適用しました。",
   "log.shortcuts.global.disabled": "グローバルショートカットを無効化しました。",
-  "error.shortcuts.global.release": "OSでグローバルショートカットを解除できませんでした。"
+  "error.shortcuts.global.release": "OSでグローバルショートカットを解除できませんでした。",
+  "log.search.scope.pages.enabled": "グローバル検索の対象として画面を有効に設定しました。",
+  "log.search.scope.pages.disabled": "グローバル検索の対象として画面を無効に設定しました。",
+  "log.search.scope.settings.enabled": "グローバル検索の対象として設定を有効に設定しました。",
+  "log.search.scope.settings.disabled": "グローバル検索の対象として設定を無効に設定しました。",
+  "log.search.scope.history.enabled": "グローバル検索の対象として計算履歴を有効に設定しました。",
+  "log.search.scope.history.disabled": "グローバル検索の対象として計算履歴を無効に設定しました。"
 }
