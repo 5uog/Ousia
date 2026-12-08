@@ -4,55 +4,29 @@
  */
 
 import { jobSearchId } from "../../../config/ui/navigation/search-history";
-import type { SearchChange, SearchHistoryChange } from "../../../config/settings/operation/search";
 import { useShortcuts } from "../../client/presentation/shortcuts";
-import type { GlobalShortcutChange } from "../../../config/settings/operation/global-shortcut";
-import type { ShortcutChange } from "../../../config/settings/operation/shortcuts";
-import { projectAttribute } from "../../client/presentation/style-projection";
 import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { DEFAULT_ICON } from "../../../config/settings/image/application-icon";
-import type { IconCommand } from "../../../config/settings/image/application-icon";
 import { LOGO_URL } from "../../../config/ui/assets";
-import { sendApplicationIcon, useApplicationIconPreview } from "../../client/icons/preview";
-import type { ThemePresetAction } from "../../../config/settings/theme/theme-presets";
+import { useApplicationIconPreview } from "../../client/icons/preview";
 import { DEFAULT_APPEARANCE } from "../../../config/settings/appearance/defaults";
-import type { DesktopSettingId, DesktopValues } from "../../../config/settings/desktop/desktop";
-import { EMPTY_THEME_COLORS } from "../../../config/settings/theme/theme-colors";
-import type { ThemeColors } from "../../../config/settings/theme/theme-colors";
-import type { ThemeBackgroundEdit } from "../../../config/settings/theme/theme-background";
-import type { SplashImageField } from "../../../config/settings/splash/splash";
-import { sendBinary } from "../../client/images/binary-transfer";
-import { observeBackground, projectBackground, sendThemeBackground, useThemeBackground } from "../../client/images/theme-background";
-import { useLocalFonts } from "../../client/presentation/local-fonts";
-import type { InterfaceObservation } from "../../../config/settings/interface/interface";
-import { DEFAULT_FONT, numericFontFamily, sameInterfaceObservation } from "../../../config/settings/interface/interface";
-import type { SidebarObservation } from "../../../config/settings/interface/sidebar";
-import type { GeometryMeasurements } from "../../client/presentation/geometry";
-import { observeSidebar } from "../../client/presentation/sidebar";
 import { observeHeader } from "../../client/presentation/header";
 import { observeTitleBar } from "../../client/presentation/title-bar";
 import { observeFieldFocus } from "../../client/presentation/focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
 import { readReducedMotion, subscribeReducedMotion } from "../../client/presentation/system-motion";
+import { useAppearanceProjection } from "../../client/appearance/projection-controller";
 import { useWindowActivity } from "../../client/presentation/window-activity";
 import { MotionContext, PresentationContext } from "../../client/presentation/presentation-context";
 import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/presentation";
-import { projectPresentation, observePresentation } from "../../client/presentation/presentation";
 import { StatusBar } from "../../components/navigation/status-bar";
-import { observeInterface, projectInterface, projectInterfaceAttributes } from "../../client/presentation/interface";
-import { observeTheme, observeThemeVisuals, projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "../../client/presentation/theme";
-import type { CustomTheme } from "../../../config/settings/theme/custom-theme";
-import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme, sameAppearanceProjection } from "../../../config/settings/theme/theme";
-import type { AppearanceProjection } from "../../../config/settings/theme/theme";
-import type { Appearance, Theme } from "../../../config/settings/appearance/appearance";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES, settingsCategoryTarget } from "../../../config/ui/navigation/navigation";
-import type { Result, Snapshot } from "../../../config/ipc/contract";
+import type { Snapshot } from "../../../config/ipc/contract";
 import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
 import { translate } from "../../../config/shared/messages/catalog";
 import type { Message } from "../../../config/shared/messages/types";
-import { useStorageSettings } from "../../client/settings/storage-settings";
-import { useMaintenance } from "../../client/settings/maintenance";
+import { useDesktopActions } from "../../client/settings/operations";
 import { useDesktop } from "../../client/state/desktop-state";
 import { desktop, reportClientFailure, reportRendererOperation } from "../../client/state/transport";
 import { useLogView } from "../../client/state/log-state";
@@ -60,14 +34,11 @@ import { SettingsCategorySelect } from "../../components/navigation/settings-cat
 import { Sidebar } from "../../components/navigation/navigation";
 import { ReleaseNotesDialog } from "../../components/overlays/release-notes";
 import { ConfirmationDialog } from "../../components/overlays/confirmation";
-import { confirmAction } from "../../client/state/confirmation";
 import type { ConfirmationRequest } from "../../../config/app/desktop/dialog";
 import { LayoutGridOverlay } from "../../components/overlays/layout-grid-overlay";
 import { JobsPage } from "../../pages/jobs";
 import { Settings } from "../../pages/settings";
 import { Logs, LogToolbar } from "../../pages/logs";
-
-type ProjectionObservation = (sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements, presentation?: ReturnType<typeof observePresentation>) => void;
 
 export function App() {
   const state = useDesktop();
@@ -83,18 +54,11 @@ export function App() {
   } | null>(null);
   const navigationRequest = useRef(0);
 
-  const lastInterfaceReport = useRef<InterfaceObservation | null>(null);
-  const projectionObservation = useRef<ProjectionObservation | null>(null);
-  const refreshObservation = useRef<(() => void) | null>(null);
-  const lastAppearanceReport = useRef<AppearanceProjection | null>(null);
-  const [themePreview, setThemePreview] = useState<CustomTheme | null>(null);
-  const [themeDefaults, setThemeDefaults] = useState<Readonly<Record<Theme, ThemeColors>>>({ dark: EMPTY_THEME_COLORS, light: EMPTY_THEME_COLORS });
+  const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
+  const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
+  const acceptSnapshot = state.accept;
+  const { storage, maintenance, busy, change, changeSplashImage, changeBackground, changePreset, transferTheme, changeDesktop, changeIcon, changeSearchHistory, changeSearch, changeShortcut, changeGlobalShortcut, quit, restart } = useDesktopActions(snapshot, appearance, icon, acceptSnapshot);
 
-  const [changing, setBusy] = useState(false);
-  const storage = useStorageSettings();
-  const maintenance = useMaintenance();
-  const busy = changing || storage.changing || maintenance.working;
-  const busyRef = useRef(false);
   const [confirmation, setConfirmation] = useState<ConfirmationRequest | null>(null);
   const confirmationRef = useRef<number | null>(null);
 
@@ -108,116 +72,21 @@ export function App() {
   const appliedDebugGrid = useRef(false);
 
   const logView = useLogView();
-  const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
   const active = useWindowActivity();
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, readReducedMotion);
   const ambientMotionAllowed = !motionSuppressed(appearance.presentation, active, reducedMotion);
   const motionEnabled = appearance.presentation.uiAnimations && ambientMotionAllowed;
-  const backgroundId = effectiveThemeBackground(appearance);
-  const loadedBackground = useThemeBackground(appearance.backgroundImage);
-  const background = appearance.highContrast ? null : loadedBackground;
-  const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
   const iconPreview = useApplicationIconPreview(icon.customRevision);
   const page = snapshot?.page ?? DEFAULT_PAGE;
-  const projectionRevision = snapshot?.projectionRevision;
-  const appearanceRevision = snapshot?.appearanceRevision;
-  const { uiScale, fontFamily, fontSize, numericFont, density } = appearance.typography;
-  const customFonts = appearance.typography.fontFamily !== DEFAULT_FONT || numericFontFamily(appearance.typography.numericFont) !== null;
-  const localFonts = useLocalFonts(ready && (customFonts || (page === "settings" && snapshot?.settingsCategory === "interface")));
-  const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
-  const activeThemePreview = !appearance.highContrast && page === "settings" && snapshot?.settingsCategory === "theme" ? themePreview : null;
+  useLayoutEffect(() => observeFieldFocus(document.documentElement), []);
+
+  const { localFonts, themeDefaults, setThemePreview, loadedBackground } = useAppearanceProjection(snapshot, appearance, page, active, reducedMotion);
   const language = appearance.language;
   const presenceLabel = snapshot?.presenceLabel;
   const text = useCallback((message: Message) => translate(language, message.id === "ui.show_taskbar" && presenceLabel ? { id: presenceLabel } : message), [language, presenceLabel]);
   const { contextHelp, tooltips, tooltipDelay } = appearance.presentation;
   const presentationContext = useMemo(() => ({ contextHelp, tooltips, tooltipDelay }), [contextHelp, tooltips, tooltipDelay]);
   const motionContext = useMemo(() => ({ motionEnabled, ambientMotionAllowed }), [motionEnabled, ambientMotionAllowed]);
-
-  useLayoutEffect(() => observeFieldFocus(document.documentElement), []);
-
-  useLayoutEffect(() => {
-    setThemeDefaults(readThemeDefaults(document.documentElement));
-  }, []);
-
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const typography = { uiScale, fontFamily, fontSize, numericFont, density };
-    let projectedTypography: ReturnType<typeof projectInterface> | null = null;
-    if (appearanceRevision !== undefined) {
-      try {
-        projectedTypography = projectInterface(root, typography, localFonts.families);
-      } catch {
-        reportClientFailure();
-      }
-    }
-
-    projectTheme(root, activeThemePreview?.colors ?? activeThemeColors(appearance, resolvedTheme));
-    projectThemeVisuals(root, effectiveThemeVisuals(appearance));
-    projectAttribute(root, "lang", appearance.language);
-    projectAttribute(root, "data-theme", activeThemePreview?.base ?? resolvedTheme);
-    projectAttribute(root, "data-high-contrast", String(appearance.highContrast));
-    projectAttribute(document.body, "data-sidebar-placement", appearance.sidebar.placement);
-    projectAttribute(document.body, "data-active-tab", page);
-    if (appearanceRevision !== undefined) {
-      projectInterfaceAttributes(root, typography);
-      projectPresentation(root, appearance.presentation, active, reducedMotion);
-    }
-    projectBackground(root, background, appearance.backgroundMode);
-    let appearanceObserved = false;
-
-    function observe(sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements, presentation?: ReturnType<typeof observePresentation>) {
-      try {
-        if (!appearanceObserved && projectionRevision !== undefined && !activeThemePreview && (backgroundId === null || background !== null)) {
-          const style = measurements?.style(root) ?? getComputedStyle(root);
-          const observation = observeTheme(style);
-          const visuals = observeThemeVisuals(style);
-          const backgroundProjection = observeBackground(root, background);
-          const projected: AppearanceProjection = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: readHighContrast(style), ...backgroundProjection };
-          appearanceObserved = true;
-          if (!lastAppearanceReport.current || !sameAppearanceProjection(lastAppearanceReport.current, projected)) {
-            lastAppearanceReport.current = projected;
-            void desktop.confirmAppearance(projected).catch(reportClientFailure);
-          }
-        }
-
-        if (appearanceRevision === undefined || projectedTypography === null || !sidebar || !presentation || !measurements || (customFonts && localFonts.families === null)) return;
-
-        const report = { revision: appearanceRevision, values: observeInterface(measurements.style(root), projectedTypography), sidebar, presentation: presentation.read(measurements) };
-        if (lastInterfaceReport.current && sameInterfaceObservation(lastInterfaceReport.current, report)) return;
-
-        lastInterfaceReport.current = report;
-        void desktop.confirmInterface(report).then((result) => {
-          if (!result.ok && lastInterfaceReport.current === report) lastInterfaceReport.current = null;
-        }).catch(() => {
-          if (lastInterfaceReport.current === report) lastInterfaceReport.current = null;
-          reportClientFailure();
-        });
-      } catch {
-        reportClientFailure();
-      }
-    }
-
-    projectionObservation.current = observe;
-    if (appearanceRevision === undefined) observe();
-    else refreshObservation.current?.();
-  }, [appearanceRevision, projectionRevision, appearance, resolvedTheme, activeThemePreview, backgroundId, background, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, active, reducedMotion, page]);
-
-  useLayoutEffect(() => {
-    if (!ready) return;
-
-    const root = document.documentElement;
-    const presentation = observePresentation(root, appearance.presentation, active, reducedMotion, (): void => observation.schedule());
-    const observation = observeSidebar(root, appearance.sidebar, (sidebar, measurements) => projectionObservation.current?.(sidebar, measurements, presentation));
-    refreshObservation.current = () => {
-      presentation.refresh();
-      observation.refresh();
-    };
-    return () => {
-      refreshObservation.current = null;
-      observation.disconnect();
-      presentation.disconnect();
-    };
-  }, [ready, appearance.sidebar, appearance.presentation, active, reducedMotion]);
 
   useLayoutEffect(() => {
     if (!ready) return;
@@ -297,7 +166,6 @@ export function App() {
     };
   }, [focusReady, page, settingsCategory, target, motionEnabled]);
 
-  const acceptSnapshot = state.accept;
   const searchRevision = snapshot?.search.preferencesRevision;
   const effectiveSearchRevision = snapshot?.search.effectiveRevision;
 
@@ -308,174 +176,6 @@ export function App() {
       if (result.ok) acceptSnapshot(result.value);
     }).catch(reportClientFailure);
   }, [searchRevision, effectiveSearchRevision, acceptSnapshot]);
-
-  const desktopSettings = snapshot?.desktopSettings;
-  const change = useCallback(async (value: Appearance) => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return;
-
-    busyRef.current = true;
-    setBusy(true);
-
-    try {
-      const result = await desktop.setAppearance({ expectedRevision: appearanceRevision, value });
-      if (result.ok) acceptSnapshot(result.value);
-    } catch {
-      reportClientFailure();
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
-
-  const changeSplashImage = useCallback(async (field: SplashImageField, data: ArrayBuffer | null): Promise<boolean> => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return false;
-
-    busyRef.current = true;
-    setBusy(true);
-
-    try {
-      const expectedRevision = appearanceRevision;
-      const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, field, expectedRevision, desktop.uploadSplashImage, (reference) => desktop.saveSplashImage({ field, expectedRevision, data: reference }));
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch {
-      reportClientFailure();
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
-
-  const changeBackground = useCallback(async (edit: ThemeBackgroundEdit): Promise<boolean> => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return false;
-
-    busyRef.current = true;
-    setBusy(true);
-
-    try {
-      const result = await sendThemeBackground(appearanceRevision, edit);
-
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch {
-      reportClientFailure();
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
-
-  const changePreset = useCallback(async (action: ThemePresetAction): Promise<boolean> => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return false;
-
-    busyRef.current = true;
-    setBusy(true);
-    try {
-      const result = await desktop.changeThemePreset({ expectedRevision: appearanceRevision, ...action });
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch {
-      reportClientFailure();
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
-
-  const transferTheme = useCallback(async (action: "import" | "export", id: string | null): Promise<boolean> => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return false;
-
-    busyRef.current = true;
-    setBusy(true);
-    try {
-      const command = { expectedRevision: appearanceRevision, id };
-      if (action === "export") {
-        const result = await desktop.exportTheme(command);
-        return result.ok && result.value;
-      }
-      const result = await desktop.importTheme(command);
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch {
-      reportClientFailure();
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
-
-  const changeDesktop = useCallback(async <K extends DesktopSettingId,>(key: K, value: DesktopValues[K]) => {
-    if (busyRef.current || appearanceRevision === undefined || !desktopSettings || busy) return;
-
-    const hidingTray = key === "tray" && value === false;
-    let reconcileTray = false;
-
-    busyRef.current = true;
-    setBusy(true);
-    let current = { appearance, appearanceRevision, desktopSettings };
-
-    function accept(result: Result<Snapshot>) {
-      if (!result.ok) return false;
-
-      current = result.value;
-      acceptSnapshot(result.value);
-      return true;
-    }
-
-    async function update<T extends DesktopSettingId>(setting: T, next: DesktopValues[T]) {
-      const result = await desktop.setDesktopSetting({ key: setting, expectedRevision: current.desktopSettings[setting].record.revision, value: next });
-      if (!accept(result)) return false;
-
-      return current.desktopSettings[setting].application.status !== "failed";
-    }
-
-    try {
-      if (hidingTray && (!current.appearance.showTaskbar || current.desktopSettings.closeBehavior.record.value === "tray" || current.desktopSettings.background.record.value === true)) {
-        const accepted = await confirmAction("tray");
-        if (accepted === false) reportRendererOperation(RENDERER_OPERATION.trayCancelled);
-        if (!accepted) return;
-        if (!accept(await desktop.snapshot())) return;
-        reconcileTray = true;
-      }
-
-      if (hidingTray && reconcileTray) {
-        if (!current.appearance.showTaskbar && !accept(await desktop.setAppearance({
-          expectedRevision: current.appearanceRevision,
-          value: { ...current.appearance, showTaskbar: true }
-        }))) return;
-        if (current.desktopSettings.closeBehavior.record.value === "tray" && !await update("closeBehavior", "quit")) return;
-        if (current.desktopSettings.background.record.value === true && !await update("background", false)) return;
-      }
-
-      await update(key, value);
-    } catch {
-      reportClientFailure();
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearance, appearanceRevision, desktopSettings, busy, acceptSnapshot]);
-
-  const changeIcon = useCallback(async (command: IconCommand): Promise<void> => {
-    if (busyRef.current) return;
-
-    busyRef.current = true;
-    setBusy(true);
-
-    try {
-      const result = await sendApplicationIcon(command, icon.customRevision);
-      if (result.ok) acceptSnapshot(result.value);
-    } catch {
-      reportClientFailure();
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [icon.customRevision, acceptSnapshot]);
 
   const navigate = useCallback(async (next: NavigationIntent, focusTarget?: string) => {
     const request = ++navigationRequest.current;
@@ -495,57 +195,6 @@ export function App() {
 
   useShortcuts(snapshot?.shortcuts, navigate);
 
-  const commitSetting = useCallback(async (operation: () => ReturnType<typeof desktop.changeShortcut>) => {
-    if (busyRef.current || busy) return false;
-
-    busyRef.current = true;
-    setBusy(true);
-
-    try {
-      const result = await operation();
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch {
-      reportClientFailure();
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [busy, acceptSnapshot]);
-
-  const changeSearchHistory = useCallback(async (change: SearchHistoryChange) => {
-    try {
-      const result = await desktop.changeSearchHistory(change);
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch {
-      reportClientFailure();
-      return false;
-    }
-  }, [acceptSnapshot]);
-  const changeSearch = useCallback((change: SearchChange) => commitSetting(() => desktop.changeSearch(change)), [commitSetting]);
-  const changeShortcut = useCallback((change: ShortcutChange) => commitSetting(() => desktop.changeShortcut(change)), [commitSetting]);
-  const changeGlobalShortcut = useCallback((change: GlobalShortcutChange) => commitSetting(() => desktop.changeGlobalShortcut(change)), [commitSetting]);
-
-  const exit = useCallback(async (restart: boolean) => {
-    if (busyRef.current) return;
-
-    busyRef.current = true;
-    setBusy(true);
-
-    try {
-      await (restart ? desktop.restart() : desktop.quit());
-    } catch {
-      reportClientFailure();
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, []);
-
-  const quit = useCallback(() => void exit(false), [exit]);
-  const restart = useCallback(() => void exit(true), [exit]);
   const toggleOutline = useCallback(() => setDebugOutline((value) => !value), []);
   const toggleGrid = useCallback(() => setDebugGrid((value) => !value), []);
   const clearLogs = logView.clear;

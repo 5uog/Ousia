@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { projectStyleProperty, projectAttribute } from "./style-projection";
+import { projectStyleProperty, projectAttribute } from "../presentation/style-projection";
 import { HIGH_CONTRAST_PROJECTION, THEME_VISUAL_KEYS, THEME_VISUALS } from "../../../config/settings/theme/theme-visuals";
 import type { ThemeVisuals } from "../../../config/settings/theme/theme-visuals";
 import { EMPTY_THEME_COLORS, isThemeColor, RGB_FORMAT, THEME_COLOR_ROLES, themeColorProperty } from "../../../config/settings/theme/theme-colors";

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { projectStyleProperty, projectAttribute } from "./style-projection";
+import { projectStyleProperty, projectAttribute } from "../presentation/style-projection";
 import { DEFAULT_FONT, DEFAULT_NUMERIC_FONT, isBaseFontSize, isUiDensity, numericFontFamily } from "../../../config/settings/interface/interface";
 import type { InterfaceObservation, InterfaceValues } from "../../../config/settings/interface/interface";
 import { INTERFACE_PROPERTIES, NUMERIC_FONT_VARIANTS } from "../../../config/ui/presentation/interface";

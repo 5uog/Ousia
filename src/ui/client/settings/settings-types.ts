@@ -7,7 +7,7 @@ import type { SearchChange, SearchHistoryChange, SearchSnapshot } from "../../..
 import type { GlobalShortcutChange, GlobalShortcutSnapshot } from "../../../config/settings/operation/global-shortcut";
 import type { ShortcutChange, ShortcutSnapshot } from "../../../config/settings/operation/shortcuts";
 import type { UpdateSnapshot } from "../../../config/settings/updates/state";
-import type { useLocalFonts } from "../presentation/local-fonts";
+import type { useLocalFonts } from "../appearance/font-discovery";
 import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
 import type { DisplayOption } from "../../../config/settings/desktop/window-geometry";
