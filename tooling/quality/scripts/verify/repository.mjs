@@ -40,10 +40,12 @@ assert.equal(result.status, 0, result.stderr);
 for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
   assert.ok(!FORBIDDEN_TRACKED.test(path), path);
   assert.ok(!convertedSources.has(path), messages.errorText("tooling.repository.redundant_png", path));
+
   const absolutePath = absolute(path);
   if (!existsSync(absolutePath)) continue;
 
   assert.ok(lstatSync(absolutePath).isFile(), path);
+
   const language = SOURCE_LOCATIONS.find(({ pattern }) => pattern.test(path));
   if (language) {
     assert.ok(validTestPlacement(path), messages.errorText("tooling.repository.misplaced", path));
@@ -54,21 +56,27 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
       assert.ok(!other.roots.some((root) => path.startsWith(`${root}/`)), messages.errorText("tooling.repository.mixed_languages", path));
     }
   }
+
   if (isBinaryFile(path)) continue;
 
   const bytes = readFileSync(absolutePath);
   const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+
   assert.ok(!text.includes("\r") && !bytes.subarray(0, 3).equals(Buffer.from([239, 187, 191])), path);
   assert.ok(!text.length || text.endsWith("\n"), path);
   assert.ok(!containsSecret(text), path);
+
   if (language && /\.(?:[cm]?js|[cm]?ts|tsx)$/u.test(path)) assert.match(text, /SPDX-FileCopyrightText:/u, path);
   if (/^(?:\/\*\n \*|\/\/|#) SPDX-FileCopyrightText:/u.test(text)) assert.match(text, SPDX_HEADER_SPACING, messages.errorText("tooling.repository.spdx_spacing", path));
 }
 
 assert.match(readFileSync(absolute(".github/workflows/ci.yml"), "utf8"), /permissions:\s*\n\s*contents: read/u);
+
 const editorSettings = readJson(".vscode/settings.json");
 assert.deepEqual(editorSettings["rust-analyzer.linkedProjects"], [BUILD_PATHS.native]);
+
 const editorTasks = readJson(".vscode/tasks.json");
 const gateTasks = editorTasks.tasks.filter((task) => task.type === "npm" && task.script === "check");
 assert.equal(gateTasks.length, 1);
+
 verified("tooling.verify.repository");

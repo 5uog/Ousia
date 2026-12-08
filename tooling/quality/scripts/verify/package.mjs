@@ -25,6 +25,7 @@ for (const field of ["name", "version", "license"]) assert.equal(top[field], man
 assert.equal(lock.version, manifest.version);
 assert.equal(lock.name, manifest.name);
 assert.equal(manifest.name, manifest.productName.toLowerCase());
+
 assert.deepEqual(top.engines, manifest.engines);
 assert.equal(readFileSync(requirePath(".nvmrc"), "utf8").trim(), manifest.engines.node);
 assert.equal(manifest.packageManager, `npm@${manifest.engines.npm}`);

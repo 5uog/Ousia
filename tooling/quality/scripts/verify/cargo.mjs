@@ -13,10 +13,13 @@ import { RUST_OWNERS } from "../../config/architecture.mjs";
 const graph = cargoMetadata();
 const members = new Set(graph.workspace_members);
 const names = new Map(graph.packages.map((pkg) => [pkg.id, pkg.name]));
+
 assert.deepEqual([...members].map((id) => names.get(id)).sort(), Object.keys(RUST_OWNERS).sort());
+
 for (const node of graph.resolve.nodes.filter((entry) => members.has(entry.id))) {
   const name = names.get(node.id);
   assert.ok(Object.hasOwn(RUST_OWNERS, name), name);
   for (const dependency of node.dependencies.filter((id) => members.has(id))) assert.ok(RUST_OWNERS[name].includes(names.get(dependency)), names.get(dependency));
 }
+
 verified("tooling.verify.cargo");

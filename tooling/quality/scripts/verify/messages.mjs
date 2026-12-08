@@ -35,25 +35,30 @@ for (const kind of ["errors", "logs"]) {
 
 const helpEn = readJson("tooling/messages/data/help-en.json");
 const helpJa = readJson("tooling/messages/data/help-ja.json");
+
 assert.deepEqual(Object.keys(helpEn).sort(), Object.keys(helpJa).sort());
 for (const key of ["labels", "targetDescriptions"]) {
   assert.deepEqual(Object.keys(helpEn[key]).sort(), Object.keys(helpJa[key]).sort());
   assert.ok(Object.values(helpEn[key]).every((value) => typeof value === "string" && value.length > 0));
   assert.ok(Object.values(helpJa[key]).every((value) => typeof value === "string" && value.length > 0));
 }
+
 for (const key of ["usage", "options", "examples"]) {
   assert.equal(helpEn[key].length, helpJa[key].length);
   assert.ok([...helpEn[key], ...helpJa[key]].every((value) => typeof value === "string" && value.length > 0));
 }
+
 for (const language of languageConfig.LANGUAGES) {
   const parsed = languageConfig.parseLanguageOptions(["--lang", language, "root", "--overwrite"], "en");
   assert.equal(parsed.language, language);
   assert.deepEqual(parsed.args, ["root", "--overwrite"]);
   assert.deepEqual(parsed.errors, []);
+
   const help = messages.helpMessagesFor(language, "root", PRODUCT_NAME);
   assert.ok(help.title.includes(PRODUCT_NAME) && !help.title.includes("__PRODUCT_NAME__"));
   assert.ok(help.options.some((option) => option.includes("--target root")));
 }
+
 assert.equal(languageConfig.parseLanguageOptions(["--locale=ja"], "en").language, "ja");
 assert.equal(languageConfig.parseLanguageOptions([], "ja").language, "ja");
 assert.equal(languageConfig.parseLanguageOptions(["--lang", "--help"], "en").errors[0].code, "missingValue");
@@ -83,6 +88,7 @@ for (const file of collectFiles(["tooling"], (path) => SOURCE_PATTERN.test(path)
       const expression = node.expression;
       const args = node.arguments ?? [];
       const name = ts.isIdentifier(expression) ? expression.text : ts.isPropertyAccessExpression(expression) ? expression.name.text : null;
+
       let index;
       if (ts.isIdentifier(expression)) {
         if (DIAGNOSTIC_POLICY.exceptions.includes(name)) index = name === "AggregateError" ? 1 : 0;
@@ -100,6 +106,7 @@ for (const file of collectFiles(["tooling"], (path) => SOURCE_PATTERN.test(path)
         const id = args[rule.index].text;
         const catalogue = toolingCatalogues.get(rule.kind);
         assert.ok(Object.hasOwn(catalogue, id), messages.errorText("tooling.messages.unknown", location(), id));
+
         const values = args.slice(rule.index + 1);
         if (!values.some(ts.isSpreadElement)) assert.equal(values.length, catalogue[id].length - 1, messages.errorText("tooling.messages.arguments", location(), id));
       }

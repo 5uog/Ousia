@@ -83,9 +83,11 @@ function connect(file, specifier) {
     assert.ok(/^(?:tooling|src)\//u.test(toPath), messages.errorText("tooling.architecture.import", fromPath, toPath));
   } else if (fromPath.startsWith("tooling/")) {
     assert.ok(toPath.startsWith("tooling/"), messages.errorText("tooling.architecture.import", fromPath, toPath));
+
     const [, from, fromLayer] = fromPath.split("/");
     const [, to, toLayer] = toPath.split("/");
     const allowedConfig = fromLayer === "scripts" && toLayer === "config" && SCRIPT_CONFIG_DEPENDENCIES[from]?.includes(to);
+
     assert.ok(TOOLING_OWNERS[from]?.includes(to) || allowedConfig, messages.errorText("tooling.architecture.import", fromPath, toPath));
     assert.ok(toLayer !== "scripts" || fromPath === toPath, messages.errorText("tooling.architecture.entrypoint", toPath));
   }
@@ -176,6 +178,7 @@ if (CURRENT_STAGE < STAGES.desktop) {
     const entries = readdirSync(directory, { withFileTypes: true });
     const files = entries.filter((entry) => entry.isFile());
     const folders = entries.filter((entry) => entry.isDirectory() && !DEFAULT_EXCLUDED_DIRECTORY_NAMES.includes(entry.name));
+
     const failure = directoryLayoutError(files.map(({ name }) => name), folders.length > 0, enforceSingleton);
     if (failure) assert.fail(messages.errorText(failure, relativeToProject(directory)));
 

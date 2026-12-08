@@ -104,6 +104,7 @@ for (const filePath of cssFiles) {
   const relativePath = relativeToProject(filePath);
   const source = readUtf8(filePath);
   const withoutComments = stripComments(source, relativePath);
+
   verifyBalancedSyntax(withoutComments, relativePath);
 
   if (/@import\b/i.test(withoutComments)) {

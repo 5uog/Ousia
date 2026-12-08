@@ -94,6 +94,7 @@ export function runGate(argv, directory) {
   const steps = GATES[gate];
   const aggregate = steps.length !== 1 || steps[0].name !== gate;
   const showOutput = !aggregate || gate === "format";
+
   if (aggregate && forwarded.length) throw new RangeError(messages.errorText("tooling.invalid", forwarded.join(" ")));
 
   const results = [];
