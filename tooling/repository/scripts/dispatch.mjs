@@ -5,6 +5,7 @@
 
 import { closeSync, mkdirSync, openSync, writeSync } from "node:fs";
 import { join } from "node:path";
+import process from "node:process";
 import { COMMAND_LOG } from "../config/logging.mjs";
 import { commandRunDirectory, commandRunLabel } from "../src/logging/run-directory.mjs";
 import messages from "../../messages/src/catalog.cjs";
@@ -65,4 +66,6 @@ async function runLoggedCommand() {
 }
 
 const sessionStatus = await runTerminalSession();
-process.exitCode = sessionStatus ?? await runLoggedCommand();
+
+if (sessionStatus === null) process.exitCode = await runLoggedCommand();
+else process.exitCode = sessionStatus;

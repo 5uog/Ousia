@@ -5,6 +5,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import process from "node:process";
 import { commandRunDirectory, commandRunLabel } from "../../repository/src/logging/run-directory.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
 import { runTerminalSession } from "../../terminal/src/session.mjs";
@@ -32,4 +33,6 @@ async function runLoggedGate() {
 }
 
 const sessionStatus = await runTerminalSession();
-process.exitCode = sessionStatus ?? await runLoggedGate();
+
+if (sessionStatus === null) process.exitCode = await runLoggedGate();
+else process.exitCode = sessionStatus;
