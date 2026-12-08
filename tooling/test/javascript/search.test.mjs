@@ -77,12 +77,12 @@ test(messages.logText("test.settings.search.scope"), () => {
     assert.equal(jobSearchId(jobSearchTarget("invalid")), null);
     const jobs = [
       {
-      id,
-      manifest: {
-      createdAt: "2026-12-08T09:00:00.000Z",
-      input: { kind: "projection" }
-    }
-    }
+        id,
+        manifest: {
+          createdAt: "2026-12-08T09:00:00.000Z",
+          input: { kind: "projection" }
+        }
+      }
     ];
     const candidates = searchCandidates(jobs, "en", (message) => translate("en", message));
     const matches = matchingCandidates(candidates, translate("en", { id: "ui.jobs.history" }), service.snapshot().value);
@@ -156,9 +156,9 @@ test(messages.logText("test.settings.search.limit"), () => {
     assert.equal(all.length, 40);
     assert.deepEqual(service.change(request(service, { limit: 7 })), [
       {
-      id: "log.search.limit.saved",
-      params: { count: 7 }
-    }
+        id: "log.search.limit.saved",
+        params: { count: 7 }
+      }
     ]);
     assert.equal(createSearchSettings(createSettings(database)).snapshot().value.limit, 7);
   } finally {
