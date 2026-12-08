@@ -28,6 +28,8 @@ export function projectionGeometry(input: ProjectionInput, result: Result) {
   const assetValues = result.points.map((point) => Number(point.amount));
   const principalValues = result.points.map((point) => Number(input.initial) + Number(input.contribution) * point.month);
   const maximum = Math.max(...assetValues, ...principalValues) || PROJECTION_CHART.emptyMaximum;
+  const exactMaximum = result.points.reduce((current, point) => scaledInteger(point.amount, input.scale) > scaledInteger(current, input.scale) ? point.amount : current, principalAt(input, input.months));
+  const maximumAmount = scaledInteger(exactMaximum, input.scale) === 0n ? String(PROJECTION_CHART.emptyMaximum) : exactMaximum;
 
   const chartX = (month: number) => month / input.months * PROJECTION_CHART.width;
   const chartY = (amount: number) => PROJECTION_CHART.bottom - amount / maximum * PROJECTION_CHART.plotHeight;
@@ -37,5 +39,5 @@ export function projectionGeometry(input: ProjectionInput, result: Result) {
     return rect.width > 0 ? closestPoint(result.points, Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * input.months) : null;
   }
 
-  return { chartX, chartY, plot, assetValues, principalValues, maximum, pointAt };
+  return { chartX, chartY, plot, assetValues, principalValues, maximum, maximumAmount, pointAt };
 }

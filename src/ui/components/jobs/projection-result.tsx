@@ -8,7 +8,8 @@ import { useContext } from "react";
 import { RegionalContext } from "../../client/regional/context";
 import { useId, useState } from "react";
 import { formatDecimal } from "../../client/regional/decimal-format";
-import { currencyLabel } from "../../client/regional/money-format";
+import { DEFAULT_REGIONAL } from "../../../config/settings/regional/preferences";
+import { currencyLabel, formatMoney } from "../../client/regional/money-format";
 import { projectionGeometry, principalAt } from "../../client/calculation/chart-geometry";
 import { gainTone } from "../../client/calculation/gain-tone";
 import { PROJECTION_CHART } from "../../../config/ui/calculation/chart";
@@ -57,8 +58,10 @@ export function ProjectionResult({ input, result, language, text }: Props) {
 
   if (!final) return null;
 
-  const { chartX, chartY, plot, assetValues, principalValues, maximum, pointAt } = projectionGeometry(input, result);
-  const tick = new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: PROJECTION_CHART.tickPrecision }).format(maximum);
+  const { chartX, chartY, plot, assetValues, principalValues, maximum, maximumAmount, pointAt } = projectionGeometry(input, result);
+  const defaultAxis = regional.grouping === DEFAULT_REGIONAL.grouping && regional.moneyPrecision === DEFAULT_REGIONAL.moneyPrecision && regional.moneyUnit === DEFAULT_REGIONAL.moneyUnit && regional.currencyFormat === DEFAULT_REGIONAL.currencyFormat && regional.positiveSign === DEFAULT_REGIONAL.positiveSign && regional.zeroFormat === DEFAULT_REGIONAL.zeroFormat && regional.scientific === DEFAULT_REGIONAL.scientific;
+  const axisDisplay = defaultAxis ? null : formatMoney(maximumAmount, result.currency, language, regional);
+  const tick = axisDisplay?.amount ?? new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: PROJECTION_CHART.tickPrecision }).format(maximum);
 
   const selected = pinned ?? active;
   const point = selected === null ? undefined : result.points[selected];
@@ -88,7 +91,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
     <figure className="calculation-figure">
       <div className="calculation-plot">
         <div className="calculation-axis">
-          <span>{tick}</span>
+          <span>{tick}{axisDisplay && <small> {axisDisplay.unit}</small>}</span>
           <span>{formatDecimal("0", language, regional, regional.moneyPrecision)}</span>
         </div>
         <div className="calculation-plot-surface" tabIndex={0} role="group" aria-label={text({ id: "ui.jobs.trajectory" })} aria-describedby={point ? tooltip : undefined} onPointerMove={(event) => {
