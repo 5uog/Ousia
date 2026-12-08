@@ -4,6 +4,8 @@
  */
 
 import { useId, useState } from "react";
+import { formatDecimal } from "../../client/calculation/decimal-format";
+import { scaledInteger } from "../../../config/runtime/decimal-conversion";
 import { PROJECTION_CHART, gainTone } from "../../../config/ui/projection";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
@@ -15,13 +17,6 @@ type Props = {
   language: Language;
   text: (message: Message) => string
 };
-
-export function formatDecimal(value: string, language: Language): string {
-  const [whole = "0", fraction] = value.replace(/^-/, "").split(".");
-  const number = new Intl.NumberFormat(language).format(BigInt(whole));
-
-  return `${value.startsWith("-") ? "−" : ""}${number}${fraction === undefined ? "" : `.${fraction}`}`;
-}
 
 export function EmptyProjectionResult({ loading, text }: {
   loading: boolean;
@@ -47,12 +42,7 @@ export function EmptyProjectionResult({ loading, text }: {
 }
 
 function principalAt(input: ProjectionInput, month: number): string {
-  function units(value: string) {
-    const [whole = "0", fraction = ""] = value.split(".");
-    return BigInt(whole + fraction.padEnd(input.scale, "0"));
-  }
-
-  const digits = String(units(input.initial) + units(input.contribution) * BigInt(month)).padStart(input.scale + 1, "0");
+  const digits = String(scaledInteger(input.initial, input.scale) + scaledInteger(input.contribution, input.scale) * BigInt(month)).padStart(input.scale + 1, "0");
   return input.scale ? `${digits.slice(0, -input.scale)}.${digits.slice(-input.scale)}` : digits;
 }
 

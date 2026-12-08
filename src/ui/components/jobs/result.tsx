@@ -10,7 +10,8 @@ import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 import { desktop } from "../../client/state/transport";
 import { ContextualHelp } from "../overlays/contextual-help";
-import { EmptyProjectionResult, formatDecimal, ProjectionResult } from "./projection-result";
+import { EmptyProjectionResult, ProjectionResult } from "./projection-result";
+import { formatDecimal } from "../../client/calculation/decimal-format";
 
 type Props = {
   job: JobRecord;

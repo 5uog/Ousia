@@ -5,6 +5,7 @@
 
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
 import { DECIMAL, PROJECTION, ROUNDING_MODES } from "./contract";
+import { scaledInteger } from "./decimal-conversion";
 import type { CalculationInput, CalculationResult, WorkerProgress } from "./contract";
 
 const decimalPattern = new RegExp(`^-?(?:0|[1-9][0-9]{0,${DECIMAL.maximumWholeDigits - 1}})(?:\\.[0-9]{1,${DECIMAL.maximumScale}})?$`, "u");
@@ -23,12 +24,6 @@ function decimalScale(value: string): number {
 
 function nonnegativeDecimal(value: unknown): value is string {
   return isDecimal(value) && !value.startsWith("-");
-}
-
-function scaledInteger(value: string, scale: number): bigint {
-  const [whole = "0", fraction = ""] = value.split(".");
-  const magnitude = BigInt(whole.replace(/^-/, "") + fraction.padEnd(scale, "0"));
-  return value.startsWith("-") ? -magnitude : magnitude;
 }
 
 export function isCalculationInput(value: unknown): value is CalculationInput {

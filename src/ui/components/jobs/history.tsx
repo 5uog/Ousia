@@ -10,7 +10,7 @@ import type { JobRecord } from "../../../config/jobs/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 import { iconUrl } from "../../../config/ui/assets";
-import { formatDecimal } from "./projection-result";
+import { formatDecimal } from "../../client/calculation/decimal-format";
 
 type Props = {
   jobs: readonly JobRecord[];
