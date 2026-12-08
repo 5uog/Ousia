@@ -12,7 +12,7 @@ function timeOptions(regional: RegionalValues, log: boolean): Intl.DateTimeForma
   return regional.timeFormat === "locale" ? (log ? LOG_TIME_OPTIONS : {}) : { hour: "numeric", minute: "2-digit", second: "2-digit", hourCycle: regional.timeFormat === "h12" ? "h12" : "h23" };
 }
 
-export function formatHistoryTimestamp(timestamp: string | number, language: Language, regional: RegionalValues = DEFAULT_REGIONAL, log = false): string {
+export function formatTimestamp(timestamp: string | number, language: Language, regional: RegionalValues = DEFAULT_REGIONAL, log = false): string {
   const date = new Date(timestamp);
   const zone = regional.timeZone === LOCAL_TIME_ZONE ? {} : { timeZone: regional.timeZone };
   const time = { ...timeOptions(regional, log), ...zone };

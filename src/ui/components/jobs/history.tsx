@@ -14,7 +14,7 @@ import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 import { iconUrl } from "../../../config/ui/assets";
 import { formatDecimal } from "../../client/calculation/decimal-format";
-import { formatHistoryTimestamp } from "../../client/calculation/history-timestamp";
+import { formatTimestamp } from "../../client/regional/datetime";
 
 type Props = {
   jobs: readonly JobRecord[];
@@ -40,7 +40,7 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
 
       return (<div className="calculation-history-entry" key={job.id}>
         <button id={jobSearchTarget(job.id)} className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
-          <time dateTime={job.manifest.createdAt}>{formatHistoryTimestamp(job.manifest.createdAt, language, regional)}</time>
+          <time dateTime={job.manifest.createdAt}>{formatTimestamp(job.manifest.createdAt, language, regional)}</time>
           {input.kind === "projection" ? <span className="calculation-history-conditions">
             <TooltipTarget description={text({ id: "ui.jobs.initial" })}><span><Money value={input.initial} currency={input.currency} language={language} /></span></TooltipTarget>
             <TooltipTarget description={text({ id: "ui.jobs.contribution" })}><span><Money value={input.contribution} currency={input.currency} language={language} />{" / "}{text({ id: "ui.jobs.month_unit" })}</span></TooltipTarget>

@@ -14,7 +14,7 @@ import { DECIMAL } from "../../runtime/contract";
 export const REGIONAL_CATEGORY = "regional" as const;
 export const LOCAL_TIME_ZONE = "local";
 export const UTC_TIME_ZONE = "UTC";
-const TIME_ZONES = [LOCAL_TIME_ZONE, UTC_TIME_ZONE, ...Intl.supportedValuesOf("timeZone")];
+const TIME_ZONES = [...new Set([LOCAL_TIME_ZONE, UTC_TIME_ZONE, ...Intl.supportedValuesOf("timeZone")])];
 const PRECISIONS = ["source", ...Array.from({ length: DECIMAL.maximumScale + 1 }, (_, index) => String(index))];
 
 export const REGIONAL_FIELDS = {
@@ -52,8 +52,26 @@ export function isRegionalField(value: unknown): value is RegionalField {
   return REGIONAL_FIELD_IDS.some((field) => field === value);
 }
 
+function isTimeZone(value: string): boolean {
+  if (TIME_ZONES.includes(value)) return true;
+  if (!value.includes("/")) return false;
+
+  try {
+    new Intl.DateTimeFormat(undefined, { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function isRegionalOption(field: RegionalField, value: unknown): value is string {
-  return typeof value === "string" && (REGIONAL_FIELDS[field].options as readonly string[]).includes(value);
+  if (typeof value !== "string") return false;
+  return field === "timeZone" ? isTimeZone(value) : (REGIONAL_FIELDS[field].options as readonly string[]).includes(value);
+}
+
+export function regionalOptions(field: RegionalField, selected: string): readonly string[] {
+  const options: readonly string[] = REGIONAL_FIELDS[field].options;
+  return options.includes(selected) ? options : [...options, selected];
 }
 
 function isRegionalValues(value: unknown): value is RegionalValues {

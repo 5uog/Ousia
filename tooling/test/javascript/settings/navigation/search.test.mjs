@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 import messages from "../../../../messages/src/catalog.cjs";
 import { compileSources } from "../../fixtures/compile.fixture.mjs";
 
-const root = compileSources(["config", "storage", "app/startup/settings", "ui/client/navigation", "ui/client/calculation"]);
+const root = compileSources(["config", "storage", "app/startup/settings", "ui/client/navigation", "ui/client/regional"]);
 const load = createRequire(import.meta.url);
 const { SEARCH_PREFERENCES, SEARCH_FIELDS, SEARCH_FIELD_IDS, searchPreferences, isSearchChange } = load(join(root, "src/config/settings/operation/search.js"));
 const { createSearchSettings } = load(join(root, "src/app/startup/settings/search.js"));
@@ -25,7 +25,7 @@ const { matchingCandidates, normalizeSearch } = load(join(root, "src/ui/client/n
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { CONTRACT_VERSION } = load(join(root, "src/config/ipc/channels.js"));
 const { LANGUAGES } = load(join(root, "src/config/settings/appearance/appearance.js"));
-const { formatHistoryTimestamp } = load(join(root, "src/ui/client/calculation/history-timestamp.js"));
+const { formatTimestamp } = load(join(root, "src/ui/client/regional/datetime.js"));
 
 function candidate(target, term, scope = "pages") {
   return {
@@ -98,7 +98,7 @@ test(messages.logText("test.settings.search.scope"), () => {
       const expected = expectedDates[language];
       const history = searchCandidates(jobs, language, (message) => translate(language, message)).find(({ scope }) => scope === "history");
 
-      assert.equal(formatHistoryTimestamp(timestamp, language), expected);
+      assert.equal(formatTimestamp(timestamp, language), expected);
       assert.ok(history);
       assert.ok(history.label.includes(expected));
       assert.ok(history.terms.includes(expected));

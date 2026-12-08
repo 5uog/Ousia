@@ -5,7 +5,7 @@
 
 import { useContext } from "react";
 import { RegionalContext } from "../../client/regional/context";
-import { formatHistoryTimestamp } from "../../client/calculation/history-timestamp";
+import { formatTimestamp } from "../../client/regional/datetime";
 import { LOG_LEVEL_CLASS, LOG_REPEAT_PREFIX } from "../../../config/ui/logs";
 import type { LogEntry as Entry } from "../../../config/event-stream/entry";
 import type { Language } from "../../../config/settings/appearance/appearance";
@@ -23,7 +23,7 @@ export function LogEntry({ entry, language, text }: Props) {
 
   return (<div className={`log-entry log-${LOG_LEVEL_CLASS[entry.level]}`}>
     <time className="log-time" dateTime={new Date(entry.timestamp).toISOString()}>
-      {formatHistoryTimestamp(entry.timestamp, language, regional, true)}
+      {formatTimestamp(entry.timestamp, language, regional, true)}
     </time>
     <span className="log-level">{text({ id: `ui.level.${entry.level}` })}</span>
     <span className="log-repeat">{entry.count > 1 ? `${LOG_REPEAT_PREFIX}${entry.count}` : ""}</span>

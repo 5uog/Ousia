@@ -5,7 +5,7 @@
 
 import { DEFAULT_REGIONAL } from "../../../../config/settings/regional/preferences";
 import type { RegionalValues } from "../../../../config/settings/regional/preferences";
-import { formatHistoryTimestamp } from "../../calculation/history-timestamp";
+import { formatTimestamp } from "../../regional/datetime";
 import { SEARCH_TARGETS } from "../../../../config/ui/navigation/navigation";
 import type { Page } from "../../../../config/ui/navigation/navigation";
 import type { SettingsCategory } from "../../../../config/ui/navigation/settings-categories";
@@ -38,7 +38,7 @@ export function searchCandidates(jobs: readonly JobRecord[], language: Language,
 
   for (const job of jobs) {
     const kind = text({ id: `ui.jobs.kind.${job.manifest.input.kind}` });
-    const date = formatHistoryTimestamp(job.manifest.createdAt, language, regional);
+    const date = formatTimestamp(job.manifest.createdAt, language, regional);
     const label = text({
       id: "ui.search.job",
       params: { kind, date }
