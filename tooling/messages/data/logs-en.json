@@ -1,7 +1,6 @@
 {
   "exportWritten": ["export written: ", ""],
-  "tooling.png_to_svg.assets_verified": ["PASS PNG-to-SVG assets: ", " output(s) are deterministic and current"],
-  "tooling.png_to_svg.failed_asset": ["FAIL ", ""],
+  "tooling.assets.verified": ["Standalone SVG assets: ", " verified"],
   "tooling.png_to_svg.sync_completed": ["PNG-to-SVG sync completed: ", " output(s), ", " rewritten"],
   "tooling.png_to_svg.synced_asset": ["SVG ", " -> ", " (", "x", ", ", " contour(s))"],
   "tooling.quality.lint_css.log_01": ["CSS lint failed with ", " issue(s):"],
@@ -185,6 +184,8 @@
   "test.settings.update-notes-acknowledgement": ["Follow the recorded installed version and release-note acknowledgement"],
   "test.distribution.publication": ["Validate new release creation, existing release asset uploads and tag identity."],
   "test.distribution.workflow-signing": ["Consume the workflow signing secret without retaining it in the environment."],
+  "test.assets.standalone": ["Validate standalone SVG assets and reject missing, duplicate, unexpected or malformed assets."],
+  "test.assets.conversion": ["Preserve other SVG assets when converting a subset of icons."],
   "test.repository.layout": ["Verify homogeneous implementation and configuration directories."],
   "test.repository.fixture-layout": ["Verify that test fixtures and test cases occupy their designated directories."],
   "test.settings.shortcuts": ["Validate revisioned keyboard shortcut persistence."],

@@ -11,7 +11,8 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, lstatSync, existsSync } from "node:fs";
 import { TextDecoder } from "node:util";
 import { containsSecret } from "../../../repository/src/secrets.mjs";
-import { PROJECT_ROOT } from "../../../repository/config/paths.mjs";
+import { ASSET_PATHS, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
+import { PNG_ASSET_EXTENSION } from "../../../repository/config/image-formats.mjs";
 import { readJson } from "../../../repository/src/manifest.mjs";
 import { absolute, requirePath } from "../../../repository/src/paths.mjs";
 import { verified } from "../../../messages/src/report.mjs";
@@ -31,12 +32,14 @@ if (CURRENT_STAGE >= STAGES.storage) {
   for (const path of STORAGE_REQUIRED_FILES) requirePath(path);
 }
 
+const convertedSources = new Set(Object.values(readJson(BUILD_PATHS.assetManifest)).map((stem) => `${ASSET_PATHS.directory}/${stem}${PNG_ASSET_EXTENSION}`));
 const result = spawnSync(GIT.command, GIT.tracked, { cwd: PROJECT_ROOT, encoding: "utf8" });
 
 assert.equal(result.status, 0, result.stderr);
 
 for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
   assert.ok(!FORBIDDEN_TRACKED.test(path), path);
+  assert.ok(!convertedSources.has(path), messages.errorText("tooling.repository.redundant_png", path));
   const absolutePath = absolute(path);
   if (!existsSync(absolutePath)) continue;
 

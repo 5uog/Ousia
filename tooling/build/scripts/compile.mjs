@@ -19,6 +19,7 @@ const main = requirePath(BUILD_PATHS.main);
 const preload = requirePath(BUILD_PATHS.preload);
 const splashPreload = requirePath(BUILD_PATHS.splashPreload);
 const files = readJson(BUILD_PATHS.desktopFiles);
+runRepositoryCommand("verify:assets:svg");
 runRepositoryCommand("typecheck", true);
 
 const { build } = await import("esbuild");
@@ -55,7 +56,6 @@ for (const [file, markup] of Object.entries(await createDocuments())) {
 }
 
 cpSync(requirePath(BUILD_PATHS.styles), dirname(join(input, files.theme)), { recursive: true });
-for (const stem of Object.values(readJson(BUILD_PATHS.assetManifest))) requirePath(`${BUILD_PATHS.assets}/${stem}.svg`);
 cpSync(requirePath(BUILD_PATHS.assets), join(input, files.assets), { recursive: true });
 copyFileSync(requirePath(ICON), join(input, files.brand));
 

@@ -132,7 +132,8 @@
     ["node", "tooling/quality/scripts/verify/cargo.mjs"]
   ],
   "verify:assets:svg": [
-    ["node", "tooling/png-to-svg/scripts/verify/assets.mjs"]
+    ["node", "tooling/quality/scripts/verify/assets.mjs"],
+    ["node", "tooling/test/javascript/quality/assets.test.mjs"]
   ],
   "verify:licenses": [
     ["node", "tooling/build/scripts/dependency-report.mjs"]

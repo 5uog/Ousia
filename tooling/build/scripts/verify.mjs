@@ -15,8 +15,8 @@ import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../rep
 import { BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
 import { BUILD_PROCESS_POLICY } from "../config/process.mjs";
 import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS, ICON, MIN_ICON_SIZE, MSI_SCRIPT_PATHS, RELEASE_NOTES_PATH } from "../config/packaging.mjs";
-import { PNG_STRUCTURE } from "../../repository/config/image-formats.mjs";
-import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
+import { PNG_STRUCTURE, SVG_ASSET } from "../../repository/config/image-formats.mjs";
+import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { pending, verified } from "../../messages/src/report.mjs";
 
 import messages from "../../messages/src/catalog.cjs";
@@ -85,7 +85,7 @@ if (existsSync(absolute(BUILD_PATHS.main)) || CURRENT_STAGE >= STAGES.desktop) {
   const files = readJson(BUILD_PATHS.desktopFiles);
   for (const file of [files.theme, files.chrome, files.controls, files.updates, files.logs, files.calculation, files.splashStyles]) requirePath(`${BUILD_PATHS.source}/ui/${file}`);
 
-  for (const stem of Object.values(assets)) requirePath(`${ASSET_PATHS.directory}/${stem}.png`);
+  for (const stem of Object.values(assets)) requirePath(`${BUILD_PATHS.assets}/${stem}${SVG_ASSET.extension}`);
 } else {
   pending(messages.logText("tooling.pending.desktop", BUILD_PATHS.main));
 }

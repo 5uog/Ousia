@@ -10,7 +10,7 @@ import { ASSET_NAME_PATTERN, PNG_TO_SVG_PROFILE } from "../config/profile.mjs";
 import { alphaMask, representativeColor, traceMask } from "./contour-tracer.mjs";
 import { decodePng } from "./png-decoder.mjs";
 import { renderSvg } from "./svg-renderer.mjs";
-import { checkOutputs, outputNameFor, writeOutputs } from "./output-writer.mjs";
+import { outputNameFor, writeOutputs } from "./output-writer.mjs";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../../messages/src/catalog.cjs");
@@ -68,26 +68,6 @@ export function syncSvgAssets({ sourceRoot, outputRoot, write = console.log }) {
     exitCode: 0,
     generated,
     changed,
-    failures: []
-  };
-}
-
-/** @param {{ sourceRoot: string, outputRoot: string, write?: (message: string) => void }} options */
-export function verifySvgAssets({ sourceRoot, outputRoot, write = console.log }) {
-  const generated = generateSvgAssets(sourceRoot);
-  const failures = checkOutputs(outputRoot, generated);
-  if (failures.length > 0) {
-    for (const failure of failures) write(logText("tooling.png_to_svg.failed_asset", () => failure));
-
-    return { exitCode: 1, generated, changed: 0, failures };
-  }
-
-  write(logText("tooling.png_to_svg.assets_verified", () => generated.length));
-
-  return {
-    exitCode: 0,
-    generated,
-    changed: 0,
     failures: []
   };
 }

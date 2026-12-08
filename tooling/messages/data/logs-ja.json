@@ -1,7 +1,6 @@
 {
   "exportWritten": ["エクスポートを書き込みました: ", ""],
-  "tooling.png_to_svg.assets_verified": ["PNG→SVG検証が成功しました: ", " 件の出力が再現可能かつ最新です。"],
-  "tooling.png_to_svg.failed_asset": ["失敗: ", ""],
+  "tooling.assets.verified": ["SVG資産を検証しました。", "件"],
   "tooling.png_to_svg.sync_completed": ["PNG→SVG同期が完了しました: 出力 ", " 件、更新 ", " 件"],
   "tooling.png_to_svg.synced_asset": ["SVG ", " → ", "（", "×", "、輪郭 ", " 件）"],
   "tooling.quality.lint_css.log_01": ["CSS の検査で問題が ", " 件見つかりました:"],
@@ -185,6 +184,8 @@
   "test.settings.update-notes-acknowledgement": ["記録済み実行版とリリースノートの確認状態を検証する"],
   "test.distribution.publication": ["新規リリースの作成と既存リリースへの配布物登録及びタグの同一性を検証する。"],
   "test.distribution.workflow-signing": ["ワークフローの署名用秘密値を環境変数に残さず使用する。"],
+  "test.assets.standalone": ["SVG資産を単独で検証し、欠落・重複・未登録・不正な資産を拒否する。"],
+  "test.assets.conversion": ["一部のアイコンを変換する際に他のSVG資産を保全する。"],
   "test.repository.layout": ["実装及び設定データの階層分離を検証する。"],
   "test.repository.fixture-layout": ["テスト本体と補助ファイルの所属階層を検証する。"],
   "test.settings.shortcuts": ["キーボードショートカットの版付き永続化を検証します。"],

@@ -14,7 +14,6 @@ export function prepareDesktop() {
   requireBuildIdle();
   requirePath(BUILD_PATHS.main);
   runRepositoryCommand("build:verify", true);
-  runRepositoryCommand("assets:svg");
   runRepositoryCommand("build:compile");
   buildWorker();
 
