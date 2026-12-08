@@ -1,0 +1,337 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { createRequire } from "node:module";
+import { compileFunction } from "node:vm";
+import ts from "typescript";
+import messages from "../../../../messages/src/catalog.cjs";
+import { requirePath } from "../../../../repository/src/paths.mjs";
+import { compilerOptions } from "../../fixtures/settings.fixture.mjs";
+import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";
+import { DEFAULT_APPEARANCE, restoreAppearance, APPEARANCE_STORAGE } from "../../fixtures/settings/appearance.fixture.mjs";
+import { openDatabase, createSettings } from "../../fixtures/settings/persistence.fixture.mjs";
+import { ApplicationFailure, assertNaturalLog, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
+import { DEFAULT_PRESENTATION, isPresentationValues, sidebarObserved, DEFAULT_INTERFACE } from "../../fixtures/settings/interface.fixture.mjs";
+
+test(messages.logText("test.settings.presentation"), () => {
+  const baseAppearance = { ...DEFAULT_APPEARANCE };
+  delete baseAppearance.presentation;
+  const { pauseInactive, syncReducedMotion, ...legacyPresentation } = DEFAULT_PRESENTATION;
+  assert.equal(pauseInactive, false);
+  assert.equal(syncReducedMotion, true);
+  assert.deepEqual(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    presentation: { ...legacyPresentation, pauseInactive: true }
+  })?.presentation, { ...DEFAULT_PRESENTATION, pauseInactive: true });
+  assert.equal(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    presentation: { ...legacyPresentation, syncReducedMotion: "yes" }
+  }), null);
+  assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, presentation: legacyPresentation }), DEFAULT_APPEARANCE);
+  assert.equal(isPresentationValues(legacyPresentation), false);
+  assert.equal(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    presentation: { ...legacyPresentation, pauseInactive: "yes" }
+  }), null);
+  assert.equal(DEFAULT_PRESENTATION.scrollbars, "always");
+  assert.equal(restoreAppearance({
+    ...DEFAULT_APPEARANCE,
+    presentation: { ...DEFAULT_PRESENTATION, scrollbars: "auto" }
+  })?.presentation.scrollbars, "auto");
+  assert.deepEqual(restoreAppearance(baseAppearance), DEFAULT_APPEARANCE);
+  assert.equal(isPresentationValues({ ...DEFAULT_PRESENTATION, statusBar: "yes" }), false);
+  const presentation = { ...DEFAULT_PRESENTATION, statusBar: true, pauseInactive: true, syncReducedMotion: false };
+  const path = join(root, "presentation.sqlite");
+  let database = openDatabase(path);
+  try {
+    const settings = createSettings(database);
+    settings.write(APPEARANCE_STORAGE.key, { ...DEFAULT_APPEARANCE, presentation: legacyPresentation });
+    assert.deepEqual(settings.readTyped(APPEARANCE_STORAGE), DEFAULT_APPEARANCE);
+    settings.writeTyped(APPEARANCE_STORAGE, { ...DEFAULT_APPEARANCE, presentation });
+    database.close();
+    database = openDatabase(path);
+    assert.deepEqual(createSettings(database).readTyped(APPEARANCE_STORAGE).presentation, presentation);
+  } finally {
+    database.close();
+  }
+
+  const application = createApplication(fixtureVersion);
+  const initial = application.snapshot();
+  const saved = application.setAppearance({
+    expectedRevision: initial.appearanceRevision,
+    value: { ...initial.appearance, presentation }
+  });
+  assert.equal(saved.logs.at(-1).message.id, "log.interface.saved");
+  for (const id of ["ui.interface.pauseInactive", "ui.interface.syncReducedMotion"]) {
+    const log = saved.logs.find((entry) => entry.message.id === "log.interface.saved" && entry.message.params?.setting?.id === id);
+    assert.ok(log);
+    assertNaturalLog(log.message);
+  }
+  const observed = { revision: saved.appearanceRevision, values: DEFAULT_INTERFACE, sidebar: sidebarObserved, presentation };
+  assert.deepEqual(application.confirmInterface({ ...observed, revision: initial.appearanceRevision }), saved);
+  const applied = application.confirmInterface(observed);
+  assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
+  assertNaturalLog(applied.logs.at(-1).message);
+  for (const id of ["ui.interface.pauseInactive", "ui.interface.syncReducedMotion"]) {
+    const log = applied.logs.find((entry) => entry.message.id === "log.interface.applied" && entry.message.params?.setting?.id === id);
+    assert.ok(log);
+    assertNaturalLog(log.message);
+  }
+  assert.deepEqual(application.confirmInterface(observed), applied);
+});
+
+test(messages.logText("test.settings.geometry-observation"), () => {
+  const filename = join(root, "src/ui/client/layout/measurement-coordinator.js");
+  const moduleExports = {};
+  const listeners = new Map();
+  const notifications = [];
+  const events = [];
+  const element = {
+    getBoundingClientRect() {
+      events.push("rect");
+      return { width: 100, height: 40 };
+    }
+  };
+  const mockWindow = {
+    innerWidth: 800,
+    innerHeight: 600,
+    addEventListener: (name, callback) => listeners.set(name, callback),
+    removeEventListener: (name) => listeners.delete(name)
+  };
+
+  class Observer {
+    constructor(callback) {
+      notifications.push(callback);
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {
+      events.push("disconnect");
+    }
+  }
+
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "window", "ResizeObserver", "getComputedStyle"])(moduleExports, mockWindow, Observer, () => {
+    events.push("style");
+    return { width: "100px" };
+  });
+  const { geometry } = /** @type {ReturnType<typeof load>} */ (moduleExports);
+  const first = geometry.register((stage) => {
+    events.push("read-first");
+    assert.equal(stage.rect(element).width, 100);
+    assert.equal(stage.style(element).width, "100px");
+    return () => {
+      events.push("write-first");
+      return (next) => {
+        events.push("read-after-write");
+        assert.equal(next.rect(element).height, 40);
+      };
+    };
+  }, { resize: true });
+  const second = geometry.register((stage) => {
+    events.push("read-second");
+    assert.equal(stage.rect(element).height, 40);
+    assert.equal(stage.style(element).width, "100px");
+    return () => {
+      events.push("write-second");
+    };
+  }, { resize: true });
+  listeners.get("resize")();
+  assert.deepEqual(events, ["read-first", "rect", "style", "read-second", "write-first", "write-second", "read-after-write", "rect"]);
+  first.disconnect();
+  second.disconnect();
+  assert.equal(listeners.size, 0);
+
+  events.length = 0;
+  const border = geometry.register((stage) => {
+    assert.equal(stage.borderBox(element)?.blockSize, 40);
+  });
+  border.observe(element, "border-box");
+  assert.equal(notifications.length, 1);
+  notifications[0]([
+    {
+      target: element,
+      borderBoxSize: [
+        { inlineSize: 100, blockSize: 40 }
+      ]
+    }
+  ]);
+  assert.deepEqual(events, []);
+  border.disconnect();
+  assert.deepEqual(events, ["disconnect"]);
+  assert.equal(listeners.size, 0);
+});
+
+test(messages.logText("test.settings.motion-scale"), () => {
+  const { ANIMATION_SPEEDS, motionScale, motionSuppressed, isAnimationSpeed } = load(join(root, "src/config/settings/interface/presentation.js"));
+  for (const speed of ANIMATION_SPEEDS) {
+    assert.equal(isAnimationSpeed(speed), true);
+    assert.equal(motionScale({ uiAnimations: true, animationSpeed: speed }), 1 / speed);
+    assert.equal(motionScale({ uiAnimations: false, animationSpeed: speed }), 0);
+    assert.equal(motionScale({ uiAnimations: true, animationSpeed: speed }, true), 0);
+  }
+  assert.equal(isAnimationSpeed(0), false);
+  let systemReduced = false;
+  const { nativeMotionScale } = injected("src/app/lifecycle/windows/presentation/system-motion.js", {
+    electron: {
+      systemPreferences: {
+        getAnimationSettings: () => ({ prefersReducedMotion: systemReduced })
+      }
+    }
+  });
+  for (const pauseInactive of [false, true]) {
+    for (const syncReducedMotion of [false, true]) {
+      for (const active of [false, true]) {
+        for (const reducedMotion of [false, true]) {
+          const suppressed = (pauseInactive && !active) || (syncReducedMotion && reducedMotion);
+          systemReduced = reducedMotion;
+          const preferences = { ...DEFAULT_PRESENTATION, pauseInactive, syncReducedMotion };
+          assert.equal(nativeMotionScale(preferences, active), suppressed ? 0 : 1);
+          assert.equal(nativeMotionScale({ ...preferences, uiAnimations: false }, active), 0);
+          assert.equal(motionSuppressed({ pauseInactive, syncReducedMotion }, active, reducedMotion), suppressed);
+          assert.equal(motionScale({ uiAnimations: false, animationSpeed: 1 }, suppressed), 0);
+          assert.equal(motionScale({ uiAnimations: true, animationSpeed: 1 }, suppressed), suppressed ? 0 : 1);
+        }
+      }
+    }
+  }
+});
+
+test(messages.logText("test.settings.splash-motion"), async () => {
+  const relative = "src/ui/client/images/splash-gif.ts";
+  const filename = join(root, relative.replace(/\.ts$/u, ".js"));
+  mkdirSync(dirname(filename), { recursive: true });
+  writeFileSync(filename, ts.transpileModule(readFileSync(requirePath(relative), "utf8"), { compilerOptions }).outputText);
+  const require = createRequire(filename);
+  const moduleExports = {};
+  let reduced = true;
+  /** @type {{ started?: () => void; motionChanged?: () => void }} */
+  const callbacks = {};
+  let closed = false;
+  let nextTimer = 0;
+  const timers = new Map();
+  const drawn = [];
+  const events = [];
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext: () => ({
+      clearRect() {},
+      drawImage: (frame) => drawn.push(frame.index)
+    })
+  };
+  const substitutions = {
+    "../icons/crop": {
+      drawIconCrop: () => true
+    },
+    "./gif": {
+      openGifBuffer: async () => ({
+        metadata: { width: 1, height: 1, frameCount: 2 },
+        decoder: {
+          tracks: {
+            selectedTrack: { repetitionCount: 0 }
+          },
+          close: () => {
+            closed = true;
+          }
+        }
+      }),
+      decodeTimedGifFrame: async (_source, index) => ({
+        duration: 100000,
+        bitmap: {
+          index,
+          close() {}
+        }
+      })
+    },
+    "../motion/system-preference": {
+      readReducedMotion: () => reduced,
+      subscribeReducedMotion: (callback) => {
+        callbacks.motionChanged = callback;
+        return () => {
+          callbacks.motionChanged = undefined;
+        };
+      }
+    }
+  };
+  const mockWindow = {
+    setTimeout: (callback) => {
+      timers.set(++nextTimer, callback);
+      return nextTimer;
+    },
+    clearTimeout: (id) => timers.delete(id),
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "require", "window", "document"])(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), mockWindow, {
+    createElement: () => canvas
+  });
+  const { prepareSplashGif } = /** @type {typeof import("../../../../../src/ui/client/images/splash-gif.js")} */ (moduleExports);
+  const api = /** @type {import("../../../../../src/config/ipc/contract.js").SplashApi} */ (/** @type {unknown} */ ({
+    onStart: (callback) => {
+      callbacks.started = callback;
+      return () => {
+        callbacks.started = undefined;
+      };
+    },
+    playback: (result) => events.push(result)
+  }));
+  const { SPLASH_PLAYBACK } = load(join(root, "src/config/ipc/channels.js"));
+  const player = await prepareSplashGif(new ArrayBuffer(0), 1, "infinite", api, true);
+  assert.ok(callbacks.started);
+  callbacks.started();
+  assert.deepEqual(drawn, [0]);
+  assert.equal(timers.size, 0);
+  assert.deepEqual(events, []);
+  reduced = false;
+  assert.ok(callbacks.motionChanged);
+  callbacks.motionChanged();
+  assert.equal(timers.size, 1);
+  assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
+  const [id, callback] = timers.entries().next().value;
+  timers.delete(id);
+  callback();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(drawn, [0, 1]);
+  reduced = true;
+  assert.ok(callbacks.motionChanged);
+  callbacks.motionChanged();
+  assert.equal(timers.size, 0);
+  reduced = false;
+  assert.ok(callbacks.motionChanged);
+  callbacks.motionChanged();
+  assert.equal(timers.size, 1);
+  assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
+  player.close();
+  assert.equal(timers.size, 0);
+  assert.equal(closed, true);
+  assert.equal(callbacks.started, undefined);
+  assert.equal(callbacks.motionChanged, undefined);
+});
+
+test(messages.logText("test.settings.native-fade"), async () => {
+  const { fade } = load(join(root, "src/app/lifecycle/windows/presentation/animation.js"));
+  const values = [];
+  const window = {
+    isDestroyed: () => false,
+    setOpacity: (value) => values.push(value)
+  };
+  assert.equal(await fade(window, 0, 1, 0), true);
+  assert.equal(values.at(-1), 1);
+  assert.equal(await fade(window, 0, 1, 0, () => false), false);
+  assert.equal(values.length, 1);
+  assert.equal(await fade(window, 0, 1, 100, undefined, () => true), true);
+  assert.equal(values.at(-1), 1);
+  await assert.rejects(() => fade({
+    ...window,
+    setOpacity: () => {
+      throw new ApplicationFailure({ id: "error.desktop.apply" });
+    }
+  }, 0, 1, 0), errorId("error.desktop.apply"));
+});
