@@ -593,5 +593,11 @@
   "ui.regional.positiveSign": "Positive Number Sign",
   "ui.regional.positiveSign.help": "Shows an explicit plus sign on strictly positive displayed numbers. Zero and negative values use independent rules.",
   "ui.regional.option.positiveSign.hidden": "1,000",
-  "ui.regional.option.positiveSign.shown": "+1,000"
+  "ui.regional.option.positiveSign.shown": "+1,000",
+  "ui.regional.zeroFormat": "Zero Format",
+  "ui.regional.zeroFormat.help": "Controls known zero including values rounded to zero. Missing values keep their separate placeholder.",
+  "ui.regional.option.zeroFormat.precision": "Respect precision",
+  "ui.regional.option.zeroFormat.integer": "0",
+  "ui.regional.option.zeroFormat.fixed": "0.00",
+  "ui.regional.option.zeroFormat.dash": "–"
 }

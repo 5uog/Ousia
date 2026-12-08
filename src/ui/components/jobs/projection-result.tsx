@@ -88,7 +88,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
       <div className="calculation-plot">
         <div className="calculation-axis">
           <span>{tick}</span>
-          <span>{"0"}</span>
+          <span>{formatDecimal("0", language, regional, regional.moneyPrecision)}</span>
         </div>
         <div className="calculation-plot-surface" tabIndex={0} role="group" aria-label={text({ id: "ui.jobs.trajectory" })} aria-describedby={point ? tooltip : undefined} onPointerMove={(event) => {
           if (pinned !== null) return;
@@ -133,7 +133,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
           </>}
         </div>
         <div className="calculation-axis-time">
-          <span className="calculation-number">{"0"}</span>
+          <span className="calculation-number">{formatDecimal("0", language, regional)}</span>
           <span><span className="calculation-number">{formatDecimal(String(input.months), language, regional)}</span>{" "}{text({ id: "ui.jobs.month_unit" })}</span>
         </div>
       </div>

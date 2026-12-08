@@ -593,5 +593,11 @@
   "ui.regional.positiveSign": "正数の符号表示",
   "ui.regional.positiveSign.help": "表示値が正数の場合に正符号を表示します。ゼロ及び負数には独立した規則を適用します。",
   "ui.regional.option.positiveSign.hidden": "1,000",
-  "ui.regional.option.positiveSign.shown": "+1,000"
+  "ui.regional.option.positiveSign.shown": "+1,000",
+  "ui.regional.zeroFormat": "ゼロの表示形式",
+  "ui.regional.zeroFormat.help": "丸め後のゼロを含む既知のゼロの表記を変更します。欠損値の専用表示は維持されます。",
+  "ui.regional.option.zeroFormat.precision": "表示精度に従う",
+  "ui.regional.option.zeroFormat.integer": "0",
+  "ui.regional.option.zeroFormat.fixed": "0.00",
+  "ui.regional.option.zeroFormat.dash": "–"
 }
