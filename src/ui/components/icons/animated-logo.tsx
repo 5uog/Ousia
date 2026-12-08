@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import { useState } from "react";
 import { ICON_CROP } from "../../../config/settings/image/application-icon";
 import { cropGeometry } from "../../../config/settings/image/icon-crop";

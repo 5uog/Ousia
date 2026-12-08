@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import type { DatabaseSync } from "node:sqlite";
 import queries from "../../config/storage/data/queries.json";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";

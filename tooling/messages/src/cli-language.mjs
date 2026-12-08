@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import messages from "./catalog.cjs";
 import languageConfig from "../config/language.cjs";
 

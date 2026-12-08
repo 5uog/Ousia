@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import type { NativeImage } from "electron";
 import { DEFAULT_ICON, MAX_CUSTOM_ICON_BYTES, PNG_DATA_URL_PREFIX } from "../../config/settings/image/application-icon";
 import type { ApplicationIconState, IconAnimation, IconAnimationInput, IconCommand, IconPreview, IconSnapshot } from "../../config/settings/image/application-icon";

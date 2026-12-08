@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import type { SQLOutputValue } from "node:sqlite";
 import { SHA256_PATTERN } from "../../config/storage/contract";
 import type { FileRecord, PendingFile } from "../../config/storage/contract";

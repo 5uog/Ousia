@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import js from "@eslint/js";
 import globals from "globals";
 import tsParser from "@typescript-eslint/parser";

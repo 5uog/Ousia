@@ -9,6 +9,7 @@ import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, QUALITY_LOG_PATH, TEST_R
 import { RELOCATED_STORAGE_DIRECTORY } from "../../repository/config/exclusions.mjs";
 
 export const SOURCE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
+export const SPDX_HEADER_SPACING = /^(?:\/\*\n \* SPDX-FileCopyrightText:[^\n]+\n \* SPDX-License-Identifier:[^\n]+\n \*\/|(?:\/\/|#) SPDX-FileCopyrightText:[^\n]+\n(?:\/\/|#) SPDX-License-Identifier:[^\n]+)\n\n(?=[^\n])/u;
 export const SOURCE_PATTERN = /\.(?:[cm]?js|[cm]?ts|tsx)$/u;
 export const TEST_SOURCE_PATTERN = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs)$/u;
 export const TEST_FIXTURE_PATTERN = /\.fixture\.[cm]?js$/u;

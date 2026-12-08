@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import { useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/image/application-icon";

@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import { memo } from "react";
 import { ICON_CHOICES, ICON_CROP } from "../../../config/settings/image/application-icon";
 import type { ApplicationIconState, IconCommand } from "../../../config/settings/image/application-icon";

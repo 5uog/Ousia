@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import { DEFAULT_ICON, GIF_LIMITS, ICON_CHOICES, MAX_PNG_DATA_URL_LENGTH, PNG_DATA_URL_PREFIX } from "./application-icon";
 import type { ApplicationIconState, IconAnimationDescriptor, IconAnimationSettings, IconChoice } from "./application-icon";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";

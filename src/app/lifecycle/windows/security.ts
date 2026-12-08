@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import type { BrowserWindow } from "electron";
 
 export function protectWindow(window: BrowserWindow): void {

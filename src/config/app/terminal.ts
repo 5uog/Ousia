@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import type { Language } from "../settings/appearance/appearance";
 import { LANGUAGES } from "../settings/appearance/appearance";
 import terminal from "./data/terminal.json";

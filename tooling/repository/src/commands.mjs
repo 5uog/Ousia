@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import { join } from "node:path";
 import { COMMANDS, DEPENDENCY_CHECK, DISPATCHER, GATE_RUNNER } from "../config/commands.mjs";
 import { readJson } from "./manifest.mjs";

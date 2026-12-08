@@ -17,7 +17,7 @@ import { absolute, requirePath } from "../../../repository/src/paths.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS } from "../../config/policy.mjs";
+import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS, SPDX_HEADER_SPACING } from "../../config/policy.mjs";
 import { validTestPlacement } from "../../src/layout.mjs";
 import { isBinaryFile } from "../../../repository/src/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
@@ -59,6 +59,7 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
   assert.ok(!text.length || text.endsWith("\n"), path);
   assert.ok(!containsSecret(text), path);
   if (language && /\.(?:[cm]?js|[cm]?ts|tsx)$/u.test(path)) assert.match(text, /SPDX-FileCopyrightText:/u, path);
+  if (/^(?:\/\*\n \*|\/\/|#) SPDX-FileCopyrightText:/u.test(text)) assert.match(text, SPDX_HEADER_SPACING, messages.errorText("tooling.repository.spdx_spacing", path));
 }
 
 assert.match(readFileSync(absolute(".github/workflows/ci.yml"), "utf8"), /permissions:\s*\n\s*contents: read/u);

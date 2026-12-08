@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+
 import { readFileSync } from "node:fs";
 import { TextDecoder } from "node:util";
 import { shouldRenderAsBinaryFile } from "../../repository/src/file-policy.mjs";

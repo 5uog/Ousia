@@ -66,6 +66,7 @@
   "tooling.dependencies.missing": ["導入されていない依存関係: ", ""],
   "tooling.repository.misplaced": ["ソースファイルの配置が不正です: ", ""],
   "tooling.repository.mixed_languages": ["異なる言語のソースが混在しています: ", ""],
+  "tooling.repository.spdx_spacing": ["SPDXヘッダーの直後には空行を1行設けてください: ", ""],
   "tooling.architecture.import": ["許可されていない依存関係又は解決不能なインポート: ", " -> ", ""],
   "tooling.architecture.typescript": ["TypeScript設定"],
   "tooling.architecture.entrypoint": ["実行入口がインポートされています: ", ""],
