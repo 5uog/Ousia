@@ -83,6 +83,7 @@
   "test.settings.opacity": ["ウィンドウ不透明度の保存、実効値確認、適用失敗及び復帰"],
   "test.settings.inactive-opacity": ["フォーカス遷移、非表示及び最小化に伴う非アクティブ時の不透明度"],
   "test.settings.title-bar": ["タイトルバー形式の保存、生成時の版番号及び適用確認"],
+  "test.settings.title-bar-observation": ["タイトルバー観測は同値の通知を省略し、実際の表示状態の変化を保全する。"],
   "test.settings.title-bar-palette": ["Windowsカスタムタイトルバーの配色同期及びOS標準タイトルバーの保全"],
   "test.settings.size-lock": ["通常状態におけるウィンドウサイズ固定と実効値確認"],
   "test.settings.diagnostic-aggregation": ["同一診断の重複排除と異なる原因及び分割受信データの保持"],

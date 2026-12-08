@@ -26,6 +26,7 @@ import type { SidebarObservation } from "../../../config/settings/interface/side
 import type { GeometryMeasurements } from "../../client/presentation/geometry";
 import { observeSidebar } from "../../client/presentation/sidebar";
 import { observeHeader } from "../../client/presentation/header";
+import { observeTitleBar } from "../../client/presentation/title-bar";
 import { observeFieldFocus } from "../../client/presentation/focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
 import { readReducedMotion, subscribeReducedMotion } from "../../client/presentation/system-motion";
@@ -252,18 +253,10 @@ export function App() {
   useLayoutEffect(() => {
     if (!ready) return;
 
-    const { windowControlsOverlay: overlay } = navigator as Navigator & {
-      windowControlsOverlay?: EventTarget & {
-        readonly visible: boolean
-      }
+    const { windowControlsOverlay } = navigator as Navigator & {
+      windowControlsOverlay?: Parameters<typeof observeTitleBar>[0]
     };
-    const observe = () => {
-      void desktop.observeTitleBar(overlay?.visible === true).catch(reportClientFailure);
-    };
-    overlay?.addEventListener("geometrychange", observe);
-    observe();
-
-    return () => overlay?.removeEventListener("geometrychange", observe);
+    return observeTitleBar(windowControlsOverlay);
   }, [ready]);
 
   useLayoutEffect(() => {

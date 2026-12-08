@@ -2138,6 +2138,66 @@ test(messages.logText("test.settings.title-bar"), async () => {
   }
 });
 
+test(messages.logText("test.settings.title-bar-observation"), async () => {
+  const filename = join(root, "src/ui/client/presentation/title-bar.js");
+  const moduleExports = {};
+  const sent = [];
+  const pending = [];
+  let failures = 0;
+
+  function observeTitleBarRequest(visible) {
+    sent.push(visible);
+    return new Promise((resolve, reject) => pending.push({ resolve, reject }));
+  }
+
+  function reportClientFailure() {
+    failures += 1;
+  }
+
+  const transport = {
+    desktop: { observeTitleBar: observeTitleBarRequest },
+    reportClientFailure
+  };
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "require"])(moduleExports, () => transport);
+  const { observeTitleBar } = /** @type {typeof import("../../../src/ui/client/presentation/title-bar.js")} */ (moduleExports);
+
+  const overlay = Object.assign(new EventTarget(), { visible: true });
+  const geometryChanged = () => overlay.dispatchEvent(new Event("geometrychange"));
+  const disconnect = observeTitleBar(overlay);
+  geometryChanged();
+  geometryChanged();
+  assert.deepEqual(sent, [true]);
+  overlay.visible = false;
+  geometryChanged();
+  overlay.visible = true;
+  geometryChanged();
+  assert.deepEqual(sent, [true, false, true]);
+
+  pending[0].reject(new Error());
+  pending[1].resolve({ ok: true, value: true });
+  await new Promise((resolve) => setImmediate(resolve));
+  geometryChanged();
+  assert.deepEqual(sent, [true, false, true]);
+  assert.equal(failures, 1);
+
+  pending[2].resolve({ ok: false });
+  await new Promise((resolve) => setImmediate(resolve));
+  geometryChanged();
+  assert.deepEqual(sent, [true, false, true, true]);
+  pending[3].resolve({ ok: true, value: true });
+  await new Promise((resolve) => setImmediate(resolve));
+  geometryChanged();
+  disconnect();
+  overlay.visible = false;
+  geometryChanged();
+  assert.deepEqual(sent, [true, false, true, true]);
+
+  const disconnectUnavailable = observeTitleBar();
+  assert.deepEqual(sent, [true, false, true, true, false]);
+  pending[4].resolve({ ok: true, value: true });
+  disconnectUnavailable();
+});
+
 test(messages.logText("test.settings.title-bar-palette"), () => {
   const { createWindowTitleBar } = /** @type {typeof import("../../../src/app/lifecycle/windows/presentation/title-bar.js")} */ (load(join(root, "src/app/lifecycle/windows/presentation/title-bar.js")));
   const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
