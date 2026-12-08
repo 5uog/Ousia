@@ -10,6 +10,7 @@ import manifest from "../../../../package.json";
 import { SHA256_PATTERN, STORAGE_DIGEST } from "../../storage/contract";
 import { isNonnegativeInteger, isRecord } from "../../shared/validation";
 
+export const REDIRECT_STATUSES = [301, 302, 303, 307, 308] as const;
 export const RELEASE_SOURCE = Object.freeze({ ...source, signaturePublicKey: trust.publicKey });
 export const RELEASE_API = `${source.apiOrigin}/repos/${source.owner}/${source.repo}/releases`;
 export const RELEASE_WEB = `${source.webOrigin}/${source.owner}/${source.repo}/releases`;

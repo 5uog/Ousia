@@ -6,13 +6,11 @@
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, open, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { RELEASE_SOURCE, UPDATE_DOWNLOAD_PREFIX } from "../../../../config/settings/updates/release";
+import { RELEASE_SOURCE, UPDATE_DOWNLOAD_PREFIX, REDIRECT_STATUSES } from "../../../../config/settings/updates/release";
 import type { ReleaseFile } from "../../../../config/settings/updates/release";
 import { STORAGE_DIGEST } from "../../../../config/storage/contract";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import { checkCapacity, hashFile } from "../../../../storage/entry";
-
-const REDIRECT_STATUSES = [301, 302, 303, 307, 308] as const;
 
 async function getAsset(request: typeof fetch, asset: ReleaseFile, signal: AbortSignal): Promise<Response> {
   let url = new URL(asset.url);
