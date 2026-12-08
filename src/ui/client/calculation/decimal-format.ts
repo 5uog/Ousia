@@ -38,7 +38,8 @@ export function formatDecimal(value: string, language: Language, regional: Regio
   const number = regional.grouping === "space" ? grouped.replaceAll(DECIMAL_DISPLAY.groupSeparator, DECIMAL_DISPLAY.spaceSeparator) : grouped;
 
   const magnitude = `${number}${fraction === undefined ? "" : `${DECIMAL_DISPLAY.decimalSeparator}${fraction}`}`;
-  if (BigInt(digits) === 0n || !value.startsWith("-")) return magnitude;
+  if (BigInt(digits) === 0n) return magnitude;
+  if (!value.startsWith("-")) return regional.positiveSign === "shown" ? `${DECIMAL_DISPLAY.plusSign}${magnitude}` : magnitude;
 
   if (regional.negativeFormat === "parentheses") return `(${magnitude})`;
   return `${regional.negativeFormat === "triangle" ? DECIMAL_DISPLAY.negativeTriangle : DECIMAL_DISPLAY.minusSign}${magnitude}`;

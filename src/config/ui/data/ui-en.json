@@ -589,5 +589,9 @@
   "ui.regional.negativeFormat.help": "Selects the negative sign, accounting parentheses or triangle; rounded zero is unsigned.",
   "ui.regional.option.negativeFormat.minus": "−1,000",
   "ui.regional.option.negativeFormat.parentheses": "(1,000)",
-  "ui.regional.option.negativeFormat.triangle": "△1,000"
+  "ui.regional.option.negativeFormat.triangle": "△1,000",
+  "ui.regional.positiveSign": "Positive Number Sign",
+  "ui.regional.positiveSign.help": "Shows an explicit plus sign on strictly positive displayed numbers. Zero and negative values use independent rules.",
+  "ui.regional.option.positiveSign.hidden": "1,000",
+  "ui.regional.option.positiveSign.shown": "+1,000"
 }

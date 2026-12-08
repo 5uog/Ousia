@@ -589,5 +589,9 @@
   "ui.regional.negativeFormat.help": "負符号・会計括弧・三角記号を選択します。丸め後のゼロには符号を付しません。",
   "ui.regional.option.negativeFormat.minus": "−1,000",
   "ui.regional.option.negativeFormat.parentheses": "(1,000)",
-  "ui.regional.option.negativeFormat.triangle": "△1,000"
+  "ui.regional.option.negativeFormat.triangle": "△1,000",
+  "ui.regional.positiveSign": "正数の符号表示",
+  "ui.regional.positiveSign.help": "表示値が正数の場合に正符号を表示します。ゼロ及び負数には独立した規則を適用します。",
+  "ui.regional.option.positiveSign.hidden": "1,000",
+  "ui.regional.option.positiveSign.shown": "+1,000"
 }
