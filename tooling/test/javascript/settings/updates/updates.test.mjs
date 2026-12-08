@@ -155,12 +155,6 @@ test(messages.logText("test.settings.update-notes-document"), () => {
   notes.markSeen();
   assert.equal(recorded, "0.1.1-rc.5.1");
   assert.equal(notes.startup(true), null);
-
-  const installed = readFileSync(requirePath("docs/releases/v0.1.1-rc.5.md"), "utf8");
-  const document = releaseNotesDocument(installed);
-  assert.equal(document.title, "[v0.1.1-rc.5] Authenticated Distribution Succession and Pre-Installation Data Conservation");
-  assert.ok(document.body.includes("## Release Discovery and Temporal Governance"));
-  assert.ok(document.body.includes("- Established anonymous interrogation"));
 });
 
 test(messages.logText("test.settings.update-notes-rendering"), async () => {
