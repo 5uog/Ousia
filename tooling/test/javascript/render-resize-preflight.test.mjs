@@ -95,10 +95,13 @@ test("preflight reports the actual preparation failure before any resize event",
 });
 
 test("native window preparation requests focus only if necessary and respects cancellation", async () => {
-  let focused = false, calls = 0;
+  let focused = false, calls = 0, raised = 0;
   const window = {
     isDestroyed: () => false,
     isFocused: () => focused,
+    moveTop: () => {
+      raised += 1;
+    },
     focus: () => {
     calls += 1;
     focused = true;
@@ -108,6 +111,7 @@ test("native window preparation requests focus only if necessary and respects ca
   await focusNativeWindow(window, abort.signal);
   await focusNativeWindow(window, abort.signal);
   assert.equal(calls, 1);
+  assert.equal(raised, 2);
   abort.abort();
   await assert.rejects(focusNativeWindow(window, abort.signal));
   assert.equal(calls, 1);

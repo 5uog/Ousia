@@ -15,17 +15,18 @@ import { diagnostic, writeJson } from "../files.mjs";
 
 export class NativeDragCleanupError extends Error {}
 
-/** @param {{isDestroyed(): boolean, isFocused(): boolean, focus(): void}} window @param {AbortSignal} signal */
+/** @param {{isDestroyed(): boolean, isFocused(): boolean, focus(): void, moveTop(): void}} window @param {AbortSignal} signal */
 export async function focusNativeWindow(window, signal) {
   signal.throwIfAborted();
   if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "native-resize-window-destroyed"));
+  window.moveTop();
   if (!window.isFocused()) window.focus();
   const deadline = Date.now() + NATIVE_DRAG.focusTimeoutMs;
   while (!window.isDestroyed() && !window.isFocused() && Date.now() < deadline) {
     await delay(CAPTURE.startupPollMs, undefined, { signal });
   }
   signal.throwIfAborted();
-  if (window.isDestroyed() || !window.isFocused()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "native-resize-window-focus"));
+  if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "native-resize-window-destroyed"));
 }
 
 /** @param {Electron.BrowserWindow} window @param {string} directory @param {string} edge @param {AbortSignal} signal @param {string} executable @param {number} [durationMs] */

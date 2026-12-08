@@ -65,6 +65,7 @@ unsafe extern "system" {
   fn GetWindowRect(hwnd: isize, rect: *mut Rect) -> i32;
   fn GetWindowThreadProcessId(hwnd: isize, pid: *mut u32) -> u32;
   fn GetForegroundWindow() -> isize;
+  fn SetForegroundWindow(hwnd: isize) -> i32;
   fn WindowFromPoint(point: Point) -> isize;
   fn GetAncestor(hwnd: isize, flags: u32) -> isize;
   fn SetCursorPos(x: i32, y: i32) -> i32;
@@ -179,6 +180,16 @@ impl Contract {
 
   fn foreground(&self) -> bool {
     self.owns_window() && unsafe { GetForegroundWindow() == self.hwnd }
+  }
+
+  fn request_activation(&self) -> Result<(), Failure> {
+    if !self.owns_window() {
+      return Err(Failure::state("window-ownership"));
+    }
+    if !self.foreground() {
+      unsafe { SetForegroundWindow(self.hwnd) };
+    }
+    Ok(())
   }
 
   fn bounds(&self) -> Result<Rect, Failure> {
@@ -377,10 +388,13 @@ fn drag(
   samples: &mut String,
 ) -> Result<&'static str, Failure> {
   move_cursor(anchor)?;
-  if !contract.foreground() {
-    return Err(Failure::state("native-resize-anchor-foreground"));
-  }
-  if !contract.hit(anchor) {
+  let mut current = Point::default();
+  check(unsafe { GetCursorPos(&mut current) != 0 }, "cursor-read")?;
+  if !contract.owns_window()
+    || current.x != anchor.x
+    || current.y != anchor.y
+    || !contract.hit(current)
+  {
     return Err(Failure::state("native-resize-anchor-hit-test"));
   }
   if button_held() {
@@ -389,6 +403,9 @@ fn drag(
   button(true)?;
   guard.held = true;
   sleep(contract.settle);
+  if !contract.foreground() {
+    return Err(Failure::state("native-resize-activation-failed"));
+  }
 
   let started = Instant::now();
   let mut offset = 0;
@@ -439,9 +456,7 @@ fn perform(
     unsafe { SetThreadDpiAwarenessContext(DPI_PER_MONITOR_V2) != 0 },
     "dpi-context",
   )?;
-  if !contract.foreground() {
-    return Err(Failure::state("window-foreground"));
-  }
+  contract.request_activation()?;
   let rect = contract.bounds()?;
   let anchor = contract
     .anchor(rect)
@@ -471,9 +486,7 @@ fn perform(
   if contract.stop.exists() {
     return Ok("cancelled");
   }
-  if !contract.foreground() {
-    return Err(Failure::state("native-resize-start-foreground"));
-  }
+  contract.request_activation()?;
   if button_held() {
     return Err(Failure::state("native-resize-start-button-held"));
   }
