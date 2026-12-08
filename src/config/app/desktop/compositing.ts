@@ -6,10 +6,12 @@
 import { DESKTOP_PLATFORMS } from "./platform";
 
 export const CHROMIUM_FEATURE_SWITCH = Object.freeze({ enabled: "enable-features", disabled: "disable-features" });
-export const CHROMIUM_COMPOSITING = Object.freeze({ reuseRenderPasses: "AllowUndamagedNonrootRenderPassToSkip", bufferQueue: "BufferQueue" });
+export const CHROMIUM_COMPOSITING = Object.freeze({ reuseRenderPasses: "AllowUndamagedNonrootRenderPassToSkip", bufferQueue: "BufferQueue", bypassOutdatedSurfaceActivation: "BypassOutdatedSurfaceActivation" });
 
 export function compositingFeatures(platform: string): readonly string[] {
-  if (platform === DESKTOP_PLATFORMS.windows) return [CHROMIUM_COMPOSITING.reuseRenderPasses, CHROMIUM_COMPOSITING.bufferQueue];
+  const activation = CHROMIUM_COMPOSITING.bypassOutdatedSurfaceActivation;
+  if (platform === DESKTOP_PLATFORMS.windows) return [CHROMIUM_COMPOSITING.reuseRenderPasses, CHROMIUM_COMPOSITING.bufferQueue, activation];
+  if (platform === DESKTOP_PLATFORMS.linux) return [CHROMIUM_COMPOSITING.reuseRenderPasses, activation];
 
-  return platform === DESKTOP_PLATFORMS.linux ? [CHROMIUM_COMPOSITING.reuseRenderPasses] : [];
+  return platform === DESKTOP_PLATFORMS.mac ? [activation] : [];
 }

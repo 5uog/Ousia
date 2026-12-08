@@ -526,11 +526,9 @@ test(messages.logText("test.settings.compositing"), () => {
   const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
   const { configureCompositing } = load(join(root, "src/app/startup/compositing.js"));
   const { enabled, disabled } = CHROMIUM_FEATURE_SWITCH;
-  const { reuseRenderPasses, bufferQueue } = CHROMIUM_COMPOSITING;
+  const { reuseRenderPasses, bufferQueue, bypassOutdatedSurfaceActivation: activation } = CHROMIUM_COMPOSITING;
   const existing = "ExistingFeature<Trial:parameter/value";
-  const values = new Map([
-    [enabled, existing]
-  ]);
+  const values = new Map();
   const writes = [];
   const commandLine = {
     getSwitchValue: (name) => values.get(name) ?? "",
@@ -540,30 +538,43 @@ test(messages.logText("test.settings.compositing"), () => {
     }
   };
 
-  configureCompositing(commandLine, DESKTOP_PLATFORMS.mac);
-  assert.deepEqual(writes, []);
-  configureCompositing(commandLine, DESKTOP_PLATFORMS.windows);
-  assert.deepEqual(writes, [
-    [enabled, `${existing},${reuseRenderPasses},${bufferQueue}`]
-  ]);
-  configureCompositing(commandLine, DESKTOP_PLATFORMS.windows);
-  assert.equal(writes.length, 1);
+  for (const [platform, expected] of [
+    [
+      DESKTOP_PLATFORMS.mac,
+      [activation]
+    ],
+    [
+      DESKTOP_PLATFORMS.windows,
+      [reuseRenderPasses, bufferQueue, activation]
+    ],
+    [
+      DESKTOP_PLATFORMS.linux,
+      [reuseRenderPasses, activation]
+    ]
+  ]) {
+    values.clear();
+    values.set(enabled, existing);
+    writes.length = 0;
+    configureCompositing(commandLine, platform);
+    assert.deepEqual(writes, [
+      [enabled, [existing, ...expected].join(",")]
+    ]);
+    configureCompositing(commandLine, platform);
+    assert.equal(writes.length, 1);
 
-  values.set(enabled, existing);
-  values.set(disabled, reuseRenderPasses);
-  configureCompositing(commandLine, DESKTOP_PLATFORMS.linux);
-  assert.equal(writes.length, 1);
+    values.set(enabled, existing);
+    values.set(disabled, expected.join(","));
+    configureCompositing(commandLine, platform);
+    assert.equal(writes.length, 1);
 
-  values.delete(disabled);
-  values.set(enabled, `${existing},${reuseRenderPasses}<Trial:parameter/value`);
-  configureCompositing(commandLine, DESKTOP_PLATFORMS.linux);
-  assert.equal(writes.length, 1);
+    values.delete(disabled);
+    values.set(enabled, [existing, ...expected.map((feature) => `${feature}<Trial:parameter/value`)].join(","));
+    configureCompositing(commandLine, platform);
+    assert.equal(writes.length, 1);
+  }
 
-  values.set(enabled, "");
-  configureCompositing(commandLine, DESKTOP_PLATFORMS.linux);
-  assert.equal(values.get(enabled), reuseRenderPasses);
-
-  values.set(disabled, bufferQueue);
+  values.clear();
+  values.set(disabled, `${bufferQueue},${activation}`);
   configureCompositing(commandLine, DESKTOP_PLATFORMS.windows);
   assert.equal(values.get(enabled), reuseRenderPasses);
 });
