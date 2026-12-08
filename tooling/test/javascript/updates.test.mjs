@@ -290,6 +290,7 @@ test(messages.logText("test.settings.update-controls"), () => {
   const calls = [];
   const jsx = (type, props) => typeof type === "function" ? type(props) : { type, props };
   const runtime = { jsx, jsxs: jsx, Fragment: Symbol() };
+  const memo = (component) => ({ type: component });
   const preferences = load(join(root, "src/config/settings/updates/preferences.js"));
   const release = load(join(root, "src/config/settings/updates/release.js"));
   const { INITIAL_UPDATE_SNAPSHOT } = load(join(root, "src/config/settings/updates/state.js"));
@@ -316,6 +317,7 @@ test(messages.logText("test.settings.update-controls"), () => {
     }
   });
   compile("src/ui/pages/settings/updates/updates.tsx", moduleExports, {
+    react: { memo },
     "../../../../config/settings/updates/preferences": preferences,
     "../../../../config/settings/updates/release": release,
     "../../../client/state/transport": {
@@ -341,7 +343,7 @@ test(messages.logText("test.settings.update-controls"), () => {
       candidate,
       preferences: { version: UPDATE_PREFERENCES.version, revision: 5, value }
     };
-    return nodes(moduleExports.UpdateSettings({
+    return nodes(moduleExports.UpdateSettings.type({
       updates,
       busy,
       text: ({ id, params }) => params?.version ? `${id}:${params.version}` : id
