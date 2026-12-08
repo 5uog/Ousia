@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use crate::{Decimal, DecimalError, Rounding};
+use crate::config::values::{CURRENCY_CODE_LENGTH, MAX_ISO_YEAR};
 
-const CURRENCY_CODE_LENGTH: usize = 3;
-const MAX_ISO_YEAR: u16 = 9999;
+use crate::{Decimal, DecimalError, Rounding};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Currency(String);

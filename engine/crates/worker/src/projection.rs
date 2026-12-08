@@ -1,12 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
+use crate::config::projection::{MAX_MONTHS, PROGRESS_INTERVAL, MAX_RATE_SCALE};
+
 use crate::protocol::{MALFORMED, PROJECTION};
 use ousia_domain::{Currency, Decimal, DecimalError, MAX_SCALE, Rounding};
-
-const MAX_MONTHS: u32 = 1200;
-const PROGRESS_INTERVAL: u32 = 12;
-const MAX_RATE_SCALE: u32 = MAX_SCALE - 2;
 
 pub fn calculate(
   fields: &[&str],

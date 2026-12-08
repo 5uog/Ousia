@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use std::{fmt, str::FromStr};
+pub use crate::config::decimal::MAX_SCALE;
 
-pub const MAX_SCALE: u32 = 18;
+use std::{fmt, str::FromStr};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DecimalError {
