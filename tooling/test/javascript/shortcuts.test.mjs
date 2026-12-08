@@ -134,8 +134,8 @@ test(messages.logText("test.settings.shortcuts.dispatch"), (context) => {
     { isComposing: true },
     { defaultPrevented: true },
     {
-    getModifierState: () => true
-  }
+      getModifierState: () => true
+    }
   ]) dispatch(keyEvent("F8", { ctrlKey: true, ...overrides }));
   state.modal = true;
   dispatch(keyEvent("F8", { ctrlKey: true }));
