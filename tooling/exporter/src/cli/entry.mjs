@@ -5,7 +5,7 @@
 
 import { parseExportArgs, validateExportArgs } from "./args.mjs";
 import { renderExportErrors, renderExportHelp } from "./help.mjs";
-import { runDirectoryMarkdownExport } from "./export.mjs";
+import { runDirectoryMarkdownExport } from "../export.mjs";
 
 export async function runExportDirectoryMarkdownCli(argv = []) {
   const options = validateExportArgs(parseExportArgs(argv));

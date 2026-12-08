@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { TextDecoder } from "node:util";
-import { shouldRenderAsBinaryFile } from "../../repository/src/filesystem/file-policy.mjs";
+import { shouldRenderAsBinaryFile } from "../../../repository/src/filesystem/file-policy.mjs";
 
 export function readExportSource(path, size) {
   if (shouldRenderAsBinaryFile(path, size)) return null;

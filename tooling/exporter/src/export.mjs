@@ -3,49 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { existsSync, statSync } from "node:fs";
-import { mkdir, open, rename, link, rm } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
-import { dirname, resolve } from "node:path";
-import { EXPORT_TARGETS, OUTPUT_ROOT, PROJECT_ROOT } from "../config/options.mjs";
-import { renderDirectoryMarkdown } from "./renderer.mjs";
-import { scanExportFiles } from "./scanner.mjs";
-import { formatExportDiagnostic } from "./help.mjs";
+import { statSync } from "node:fs";
+import { resolve } from "node:path";
+import { EXPORT_TARGETS, PROJECT_ROOT } from "../config/options.mjs";
+import { renderDirectoryMarkdown } from "./output/renderer.mjs";
+import { defaultOutputPath, writeExportOutput } from "./output/writer.mjs";
+import { scanExportFiles } from "./source/scanner.mjs";
+import messages from "../../messages/src/catalog.cjs";
 
-export function defaultOutputPath(target, format) {
-  return resolve(OUTPUT_ROOT, `${target.outputBaseName}_${format}.md`);
-}
-
-export async function writeExportOutput(outputPath, content, options) {
-  const resolved = resolve(PROJECT_ROOT, outputPath || defaultOutputPath(options.target, options.format));
-
-  if (existsSync(resolved) && !options.overwrite) {
-    throw new Error(formatExportDiagnostic("outputExists", [resolved], options.language));
-  }
-
-  const temporary = `${resolved}.${randomUUID()}.tmp`;
-  try {
-    await mkdir(dirname(resolved), { recursive: true });
-
-    try {
-      const handle = await open(temporary, "wx");
-      try {
-        await handle.writeFile(content, "utf8");
-        await handle.sync();
-      } finally {
-        await handle.close();
-      }
-      if (options.overwrite) await rename(temporary, resolved);
-      else await link(temporary, resolved);
-    } finally {
-      await rm(temporary, { force: true });
-    }
-  } catch (error) {
-    throw new Error(formatExportDiagnostic("tooling.export.write_failed", [resolved, error instanceof Error ? error.message : String(error)], options.language), { cause: error });
-  }
-
-  console.log(formatExportDiagnostic("exportWritten", [resolved], options.language));
-}
+const { formatExportDiagnostic } = messages;
 
 function assertTargetDirectory(target, language) {
   const targetDirectory = resolve(PROJECT_ROOT, target.directory);

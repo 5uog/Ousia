@@ -5,11 +5,13 @@
 
 import { relative, resolve } from "node:path";
 import { readdirSync, statSync } from "node:fs";
-import { formatExportDiagnostic } from "./help.mjs";
-import { readExportSource } from "./source-file.mjs";
-import { containsSecret } from "../../repository/src/secrets.mjs";
-import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
-import { normalizePath, shouldExcludeDirectory, shouldExcludeFile } from "../../repository/src/filesystem/file-policy.mjs";
+import messages from "../../../messages/src/catalog.cjs";
+import { readExportSource } from "./reader.mjs";
+import { containsSecret } from "../../../repository/src/secrets.mjs";
+import { GENERATED_EXPORT_FILE_NAMES } from "../../config/options.mjs";
+import { normalizePath, shouldExcludeDirectory, shouldExcludeFile } from "../../../repository/src/filesystem/file-policy.mjs";
+
+const { formatExportDiagnostic } = messages;
 
 export function scanExportFiles(root, targetDirectory, options) {
   const policy = { ...options, excludedFileNames: GENERATED_EXPORT_FILE_NAMES };
