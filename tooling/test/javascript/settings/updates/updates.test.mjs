@@ -20,7 +20,6 @@ const root = compiledSettingsSources(["config", "storage", "app/startup/updates"
 const load = createRequire(import.meta.url);
 const { openStorage } = load(join(root, "src/storage/entry.js"));
 const { ApplicationFailure } = /** @type {typeof import("../../../../../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
-const { MSI_UPDATE } = load(join(root, "src/config/settings/updates/platforms/msi.js"));
 const { selectRelease, compareProductVersions, RELEASE_WEB, artifactNames } = load(join(root, "src/config/settings/updates/release.js"));
 const { listReleases, ReleaseRequestFailure } = /** @type {typeof import("../../../../../src/app/startup/updates/acquisition/github.js")} */ (load(join(root, "src/app/startup/updates/acquisition/github.js")));
 const { downloadAsset } = load(join(root, "src/app/startup/updates/acquisition/download.js"));
@@ -796,7 +795,20 @@ test(messages.logText("test.settings.update-msi"), () => {
     let registered = registration;
     const executable = "C:\\Program Files\\Ousia\\Ousia.exe";
     const commands = [];
-    const scripts = Object.fromEntries(Object.entries(MSI_UPDATE.scripts).map(([key, name]) => [key, readFileSync(requirePath(`${MSI_UPDATE.scriptDirectory}/${name}`), "utf8")]));
+
+    function decodeCommand(file, args) {
+      assert.equal(file, "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe");
+      assert.deepEqual(args.slice(0, -1), ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand"]);
+      const source = Buffer.from(args.at(-1), "base64").toString("utf16le");
+      const encoded = source.match(/\}\s+'([A-Za-z0-9+/=]+)'\s*$/u)?.[1];
+      assert.ok(encoded);
+
+      const data = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
+      assert.equal(data.executable, executable);
+      assert.equal(data.name, "Ousia");
+      return { source, data };
+    }
+
     const installer = createUpdateInstaller({
       platform: "win32",
       arch: "x64",
@@ -809,34 +821,30 @@ test(messages.logText("test.settings.update-msi"), () => {
       appRoot: requirePath("."),
       language: () => "en",
       runTool: (file, args) => {
-        assert.equal(file, "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe");
-        assert.deepEqual(args.slice(0, 5), ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand"]);
-        const source = Buffer.from(args[5], "base64").toString("utf16le");
-        assert.ok(source.includes(scripts.registration));
-        assert.ok(source.includes(scripts.query));
-        assert.ok(!source.includes(scripts.install));
-        assert.ok(source.includes("ProductsEx"));
-        assert.ok(source.includes("ComponentPath"));
+        const { source, data } = decodeCommand(file, args);
+        const { diagnostics, ...query } = data;
+        assert.deepEqual(query, { name: "Ousia", executable });
+        assert.ok(diagnostics);
+        assert.match(source, /\bConvertTo-Json\b/iu);
+        assert.doesNotMatch(source, /\bStart-Process\b/iu);
+        assert.match(source, /\bProductsEx\b/iu);
+        assert.match(source, /\bComponentPath\b/iu);
         return JSON.stringify(registered);
       },
       relaunch: (file, args) => {
-        assert.equal(file, "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe");
-        const source = Buffer.from(args[5], "base64").toString("utf16le");
-        const encoded = source.match(/\} '([A-Za-z0-9+/=]+)'$/u)?.[1];
-        assert.ok(encoded);
-        const data = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
-        assert.equal(data.executable, executable);
+        const { source, data } = decodeCommand(file, args);
         assert.equal(data.msiexec, "C:\\Windows\\System32\\msiexec.exe");
         assert.equal(data.digest, fixture.asset.digest);
         assert.equal(readFileSync(data.path, "utf8"), "abc");
+        assert.equal(data.productCode, registration.productCode);
         assert.equal(data.upgradeCode, registration.upgradeCode);
-        assert.ok(source.includes(scripts.registration));
-        assert.ok(source.includes(scripts.install));
-        assert.ok(source.includes("/quiet /norestart"));
-        assert.ok(source.includes("APPLICATIONFOLDER="));
-        assert.ok(source.includes("REINSTALLMODE=vamus"));
-        assert.ok(source.includes("Wait = $true"));
-        assert.ok(source.includes("Get-FileHash -InputStream"));
+        assert.equal(data.context, registration.context);
+        assert.match(source, /\bStart-Process\b/iu);
+        assert.match(source, /\/quiet\s+\/norestart/iu);
+        assert.match(source, /\bAPPLICATIONFOLDER=/iu);
+        assert.match(source, /\bREINSTALLMODE=vamus\b/iu);
+        assert.match(source, /\bWait\s*=\s*\$true\b/iu);
+        assert.match(source, /\bGet-FileHash\s+-InputStream\b/iu);
         commands.push(data);
       }
     });
