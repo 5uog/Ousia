@@ -1474,9 +1474,13 @@ test(messages.logText("test.settings.diagnostic-aggregation"), () => {
 
     const bounded = createEventStream();
     const oversized = reason.repeat(Math.ceil(DIAGNOSTIC_LIMIT / reason.length) + 1);
-    const clipped = bounded.append(message, "error", oversized, "ipc");
+    const clipped = bounded.append(message, "warning", oversized, "ipc");
     assert.equal(clipped.diagnostic.length, DIAGNOSTIC_LIMIT);
-    assert.equal(bounded.append(message, "error", oversized, "ipc").diagnostic, clipped.diagnostic);
+    const upgraded = bounded.append(message, "error", oversized, "ipc");
+    assert.equal(upgraded.diagnostic, clipped.diagnostic);
+    assert.equal(upgraded.diagnosticParts.length, 1);
+    assert.equal(upgraded.diagnosticParts[0].level, "error");
+    assert.equal(bounded.append(message, "warning", oversized, "ipc").diagnosticParts[0].level, "error");
     const afterClipping = bounded.append(message, "error", alternative, "ipc");
     assert.equal(afterClipping.diagnostic, `\n${alternative}`);
     assert.equal(bounded.append(message, "error", alternative, "ipc").diagnostic, afterClipping.diagnostic);

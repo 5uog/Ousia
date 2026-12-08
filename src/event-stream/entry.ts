@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { DiagnosticPart, LogDiagnostic, LogEntry, LogSource } from "../config/event-stream/entry";
-import { DIAGNOSTIC_LIMIT, highestLevel } from "../config/event-stream/logging";
+import { DIAGNOSTIC_DIGEST, DIAGNOSTIC_LIMIT, highestLevel } from "../config/event-stream/logging";
 import type { Level } from "../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
 
 type DiagnosticRecord = DiagnosticPart & Readonly<{
-  separator?: string
+  identity?: string
 }>;
 
 type StreamEntry = Readonly<{
@@ -35,7 +35,8 @@ function retainDiagnostics(previous: StreamEntry | undefined, diagnostic: LogDia
   const records = [...(previous?.records ?? [])];
 
   if (typeof diagnostic === "string") {
-    const index = records.findIndex((record) => record.separator !== undefined && record.text === record.separator + diagnostic);
+    const identity = createHash(DIAGNOSTIC_DIGEST).update(diagnostic).digest("hex");
+    const index = records.findIndex((record) => record.identity === identity);
     const existing = records[index];
 
     if (existing) {
@@ -45,7 +46,7 @@ function retainDiagnostics(previous: StreamEntry | undefined, diagnostic: LogDia
 
     const detail = previous?.entry.diagnostic;
     const separator = detail && !detail.endsWith("\n") && !diagnostic.startsWith("\n") ? "\n" : "";
-    records.push({ text: separator + diagnostic, level, separator });
+    records.push({ text: separator + diagnostic, level, identity });
   } else records.push({ text: diagnostic.chunk, level });
 
   let length = records.reduce((total, record) => total + record.text.length, 0);
@@ -56,7 +57,7 @@ function retainDiagnostics(previous: StreamEntry | undefined, diagnostic: LogDia
   }
 
   const first = records[0];
-  if (length > DIAGNOSTIC_LIMIT && first) records[0] = { text: first.text.slice(-DIAGNOSTIC_LIMIT), level: first.level };
+  if (length > DIAGNOSTIC_LIMIT && first) records[0] = { ...first, text: first.text.slice(-DIAGNOSTIC_LIMIT) };
 
   return records;
 }
