@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { GlobalShortcutChange, GlobalShortcutSnapshot } from "../../../config/settings/operation/global-shortcut";
 import type { ShortcutChange, ShortcutSnapshot } from "../../../config/settings/operation/shortcuts";
 import type { UpdateSnapshot } from "../../../config/settings/updates/state";
 import type { useLocalFonts } from "../presentation/local-fonts";
@@ -25,6 +26,8 @@ import type { IconAsset } from "../icons/preview";
 export type SettingsProps = {
   category: SettingsCategory;
   shortcuts: ShortcutSnapshot;
+  globalShortcut: GlobalShortcutSnapshot;
+  changeGlobalShortcut: (change: GlobalShortcutChange) => Promise<boolean>;
   changeShortcut: (change: ShortcutChange) => Promise<boolean>;
   updates: UpdateSnapshot;
   localFonts: ReturnType<typeof useLocalFonts>;

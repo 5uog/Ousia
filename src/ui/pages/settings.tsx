@@ -31,7 +31,7 @@ function CategoryContent(props: SettingsProps) {
     case "theme": return <ThemeSettings {...controls} transferTheme={props.transferTheme} changePreset={props.changePreset} changeBackground={props.changeBackground} backgroundPreview={props.backgroundPreview} previewTheme={props.previewTheme} themeDefaults={props.themeDefaults} />;
     case "application-icon": return <ApplicationIcon icon={props.icon} preview={props.iconPreview} text={text} change={props.changeIcon} busy={busy} />;
     case "splash": return <SplashSettings {...controls} icon={props.icon} iconPreview={props.iconPreview} changeSplashImage={props.changeSplashImage} />;
-    case "operation": return <OperationSettings shortcuts={props.shortcuts} changeShortcut={props.changeShortcut} text={text} busy={busy} />;
+    case "operation": return <OperationSettings globalShortcut={props.globalShortcut} changeGlobalShortcut={props.changeGlobalShortcut} shortcuts={props.shortcuts} changeShortcut={props.changeShortcut} text={text} busy={busy} />;
     case "updates": return <UpdateSettings updates={props.updates} busy={busy} text={text} />;
     case "storage": return <StorageSettings storage={props.storage} maintenance={props.maintenance} busy={busy} text={text} />;
     case "debug": return <DebugSettings maintenance={props.maintenance} debugOutline={props.debugOutline} debugGrid={props.debugGrid} toggleOutline={props.toggleOutline} toggleGrid={props.toggleGrid} text={text} busy={busy} />;

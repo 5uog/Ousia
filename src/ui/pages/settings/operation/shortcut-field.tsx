@@ -19,12 +19,13 @@ type Props = {
   timing: ApplicationTiming;
   help: ParameterlessMessageId;
   busy: boolean;
+  failure?: Message | undefined;
   conflicts: (value: string) => boolean;
   change: (value: string | null) => Promise<boolean>;
   text: (message: Message) => string
 };
 
-export function ShortcutField({ id, label, value, defaultValue, timing, help, busy, conflicts, change, text }: Props) {
+export function ShortcutField({ id, label, value, defaultValue, timing, help, busy, failure, conflicts, change, text }: Props) {
   const [draft, setDraft] = useState(value ?? "");
   const [capturing, setCapturing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -33,7 +34,7 @@ export function ShortcutField({ id, label, value, defaultValue, timing, help, bu
   const next = empty ? null : canonicalShortcut(draft);
   const invalid = !empty && next === null;
   const conflict = next !== null && conflicts(next);
-  const details = invalid ? [text({ id: "ui.shortcuts.invalid" })] : conflict ? [text({ id: "ui.shortcuts.conflict" })] : [];
+  const details = invalid ? [text({ id: "ui.shortcuts.invalid" })] : conflict ? [text({ id: "ui.shortcuts.conflict" })] : failure ? [text(failure)] : [];
 
   async function commit(valueToSave: string | null) {
     const saved = await change(valueToSave);
@@ -81,7 +82,7 @@ export function ShortcutField({ id, label, value, defaultValue, timing, help, bu
       <button className="quiet-button" type="button" disabled={busy} aria-pressed={capturing} onClick={recordKeys}>{text({ id: "ui.shortcuts.capture" })}</button>
     </div>
     <div className="settings-paired-actions">
-      <button className="quiet-button" type="button" disabled={busy || capturing || invalid || conflict || next === value} onClick={() => void commit(next)}>{text({ id: "ui.desktop.apply" })}</button>
+      <button className="quiet-button" type="button" disabled={busy || capturing || invalid || conflict || (next === value && !failure)} onClick={() => void commit(next)}>{text({ id: "ui.desktop.apply" })}</button>
       <button className="quiet-button" type="button" disabled={busy || (value === defaultValue && draft === (defaultValue ?? ""))} onClick={reset}>{text({ id: "ui.theme.visual.reset" })}</button>
     </div>
   </div>);
