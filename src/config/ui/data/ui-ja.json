@@ -568,5 +568,8 @@
   "ui.regional.option.grouping.none": "なし",
   "ui.regional.moneyPrecision": "金額の表示精度",
   "ui.regional.moneyPrecision.help": "偶数丸めによる表示小数桁数を選択します。原金額及び計算精度は変更されません。",
-  "ui.regional.option.moneyPrecision.source": "原精度"
+  "ui.regional.option.moneyPrecision.source": "原精度",
+  "ui.regional.percentPrecision": "百分率の表示精度",
+  "ui.regional.percentPrecision.help": "保存済みの収益率を変更せず百分率の表示小数桁数を選択します。",
+  "ui.regional.option.percentPrecision.source": "原精度"
 }

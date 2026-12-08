@@ -43,7 +43,7 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
           {input.kind === "projection" ? <span className="calculation-history-conditions">
             <TooltipTarget description={text({ id: "ui.jobs.initial" })}><span><span className="calculation-number">{formatDecimal(input.initial, language, regional, regional.moneyPrecision)}</span>{` ${input.currency}`}</span></TooltipTarget>
             <TooltipTarget description={text({ id: "ui.jobs.contribution" })}><span><span className="calculation-number">{formatDecimal(input.contribution, language, regional, regional.moneyPrecision)}</span>{` ${input.currency} / `}{text({ id: "ui.jobs.month_unit" })}</span></TooltipTarget>
-            <TooltipTarget description={text({ id: "ui.jobs.monthly_rate" })}><span><span className="calculation-number">{formatDecimal(input.monthlyRate, language, regional)}</span>{"%"}</span></TooltipTarget>
+            <TooltipTarget description={text({ id: "ui.jobs.monthly_rate" })}><span><span className="calculation-number">{formatDecimal(input.monthlyRate, language, regional, regional.percentPrecision)}</span>{"%"}</span></TooltipTarget>
             <TooltipTarget description={text({ id: "ui.jobs.months" })}><span><span className="calculation-number">{formatDecimal(String(input.months), language, regional)}</span>{" "}{text({ id: "ui.jobs.month_unit" })}</span></TooltipTarget>
           </span> : <span>{text({ id: `ui.jobs.kind.${input.kind}` })}</span>}
           {(job.state === "failed" || job.state === "cancelled") && <span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span>}

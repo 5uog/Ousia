@@ -568,5 +568,8 @@
   "ui.regional.option.grouping.none": "None",
   "ui.regional.moneyPrecision": "Amount Precision",
   "ui.regional.moneyPrecision.help": "Selects displayed decimal places using half-even rounding. Original amounts and calculation precision are unchanged.",
-  "ui.regional.option.moneyPrecision.source": "Original precision"
+  "ui.regional.option.moneyPrecision.source": "Original precision",
+  "ui.regional.percentPrecision": "Percentage Precision",
+  "ui.regional.percentPrecision.help": "Selects decimal places for percentage values without modifying stored rates.",
+  "ui.regional.option.percentPrecision.source": "Original precision"
 }

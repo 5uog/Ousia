@@ -22,7 +22,8 @@ export const REGIONAL_FIELDS = {
   timeFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "h12", "h24"] },
   timeZone: { section: "datetime", defaultValue: "local", options: TIME_ZONES },
   grouping: { section: "numbers", defaultValue: "comma", options: ["comma", "space", "none"] },
-  moneyPrecision: { section: "numbers", defaultValue: "source", options: PRECISIONS }
+  moneyPrecision: { section: "numbers", defaultValue: "source", options: PRECISIONS },
+  percentPrecision: { section: "numbers", defaultValue: "source", options: PRECISIONS }
 } as const;
 export type RegionalField = keyof typeof REGIONAL_FIELDS;
 export const REGIONAL_FIELD_IDS = Object.keys(REGIONAL_FIELDS) as RegionalField[];
@@ -34,6 +35,7 @@ export const regionalHelp = (field: RegionalField): RegionalLabel => `ui.regiona
 export function regionalOptionLabel(field: RegionalField, value: string): RegionalLabel | null {
   if (field === "timeZone" && value !== LOCAL_TIME_ZONE && value !== UTC_TIME_ZONE) return null;
   if (field === "moneyPrecision" && value !== "source") return null;
+  if (field === "percentPrecision" && value !== "source") return null;
   return `ui.regional.option.${field}.${value}` as RegionalLabel;
 }
 
