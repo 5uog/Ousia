@@ -315,7 +315,7 @@ test(messages.logText("test.settings.update-controls"), () => {
   compile("src/ui/pages/settings/updates/controls.tsx", controls, {
     "../../../../config/settings/updates/preferences": preferences,
     "../../../components/settings/setting-timing": {
-      SettingTiming: () => null
+      SettingTiming: (props) => ({ type: "timing", props })
     }
   });
   compile("src/ui/pages/settings/updates/updates.tsx", moduleExports, {
@@ -339,12 +339,14 @@ test(messages.logText("test.settings.update-controls"), () => {
     "./controls": controls
   });
 
-  function render(automaticCheck, candidate, deferredVersion = null, busy = false) {
-    const value = { ...DEFAULT_UPDATE_PREFERENCES, automaticCheck, deferredVersion, interval: "weekly" };
+  function render(automaticCheck, candidate, deferredVersion = null, busy = false, ready = false, reserved = false) {
+    const value = { ...DEFAULT_UPDATE_PREFERENCES, automaticCheck, deferredVersion, interval: "weekly", automaticInstall: ready };
     const updates = {
       ...INITIAL_UPDATE_SNAPSHOT,
       supported: true,
       candidate,
+      download: ready ? { ...INITIAL_UPDATE_SNAPSHOT.download, status: "ready" } : INITIAL_UPDATE_SNAPSHOT.download,
+      application: reserved ? { ...INITIAL_UPDATE_SNAPSHOT.application, phase: "reserved" } : INITIAL_UPDATE_SNAPSHOT.application,
       preferences: { version: UPDATE_PREFERENCES.version, revision: 5, value }
     };
     return nodes(moduleExports.UpdateSettings.type({
@@ -379,6 +381,12 @@ test(messages.logText("test.settings.update-controls"), () => {
   assert.equal(calls.at(-1).value.deferredVersion, null);
   assert.equal(action(render(false, null, "0.1.1-rc.5.2"), "ui.updates.defer.clear:0.1.1-rc.5.2").disabled, false);
   assert.equal(action(render(false, candidate, "0.1.1-rc.5.3"), "ui.updates.defer.action:0.1.1-rc.5.3"), undefined);
+  const unavailable = render(false, candidate, null, false, true);
+  assert.ok(unavailable.some((node) => node.type === "timing" && node.props.details?.includes("ui.updates.apply.unavailable")));
+  assert.ok(!unavailable.some((node) => node.props.children === "ui.updates.apply.unavailable"));
+  const reserved = render(false, candidate, null, false, true, true);
+  assert.ok(reserved.some((node) => node.props.children === "ui.updates.apply.reserved"));
+  assert.equal(action(reserved, "ui.updates.apply.cancel").disabled, false);
 });
 
 test(messages.logText("test.settings.update-deferral"), async () => {

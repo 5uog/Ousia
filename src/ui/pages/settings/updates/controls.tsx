@@ -5,7 +5,7 @@
 
 import { UPDATE_PREFERENCES, UPDATE_SETTINGS, updateTarget } from "../../../../config/settings/updates/preferences";
 import type { UpdatePreferences } from "../../../../config/settings/updates/preferences";
-import type { ParameterlessMessageId } from "../../../../config/shared/messages/types";
+import type { Message, ParameterlessMessageId } from "../../../../config/shared/messages/types";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingTiming } from "../../../components/settings/setting-timing";
 
@@ -15,19 +15,21 @@ type ControlProps = Pick<SettingsProps, "busy" | "text"> & {
 };
 type BooleanKey = { [K in keyof UpdatePreferences]: UpdatePreferences[K] extends boolean ? K : never }[keyof UpdatePreferences];
 
-export function UpdateSettingLabel({ setting, text }: Pick<ControlProps, "text"> & {
-  setting: keyof UpdatePreferences
+export function UpdateSettingLabel({ setting, text, detail }: Pick<ControlProps, "text"> & {
+  setting: keyof UpdatePreferences;
+  detail?: Message | undefined
 }) {
   const definition = UPDATE_SETTINGS[setting];
-  return (<span className="contextual-help-anchor"><span id={`${updateTarget(setting)}-label`}>{text({ id: definition.label })}</span><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: definition.help }} /></span>);
+  return (<span className="contextual-help-anchor"><span id={`${updateTarget(setting)}-label`}>{text({ id: definition.label })}</span><SettingTiming timing={UPDATE_PREFERENCES.timing} text={text} description={{ id: definition.help }} details={detail ? [text(detail)] : []} /></span>);
 }
 
-export function UpdateSwitch({ setting, value, change, text, busy }: ControlProps & {
-  setting: BooleanKey
+export function UpdateSwitch({ setting, value, change, text, busy, detail }: ControlProps & {
+  setting: BooleanKey;
+  detail?: Message | undefined
 }) {
   const checked = value[setting];
   return (<div className="field">
-    <UpdateSettingLabel setting={setting} text={text} />
+    <UpdateSettingLabel setting={setting} text={text} detail={detail} />
     <button id={updateTarget(setting)} className="setting-switch" type="button" role="switch" aria-checked={checked} aria-labelledby={`${updateTarget(setting)}-label`} disabled={busy} onClick={() => change({ ...value, [setting]: !checked })}>
       <span className="setting-switch-track" aria-hidden="true" />
       <span>{text({ id: checked ? "ui.enabled" : "ui.disabled" })}</span>

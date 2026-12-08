@@ -57,7 +57,7 @@ export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text
   </SettingsSection>
   <SettingsSection category="updates" section="apply" text={text}>
     <div className="settings-paired-fields">
-      <UpdateSwitch {...control} setting="automaticInstall" />
+      <UpdateSwitch {...control} setting="automaticInstall" detail={preferences.value.automaticInstall && updates.download.status === "ready" && updates.candidate && updates.application.phase !== "reserved" ? { id: "ui.updates.apply.unavailable" } : undefined} />
       <UpdateSelect {...control} busy={control.busy || !preferences.value.automaticInstall} setting="applyTiming" choices={UPDATE_APPLY_TIMINGS} labels={UPDATE_APPLY_TIMING_LABELS} />
       <UpdateSwitch {...control} setting="backupBeforeUpdate" />
 
@@ -73,9 +73,9 @@ export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text
         <span>{updates.candidate?.version}</span>
         <button className="quiet-button" type="button" disabled={busy || updates.status === "checking" || !updates.candidate} onClick={() => void desktop.revealUpdateDownload().catch(reportClientFailure)}>{text({ id: "ui.updates.download.reveal" })}</button>
       </div>}
-      {preferences.value.automaticInstall && updates.download.status === "ready" && updates.candidate && <div className="field">
-        <span>{text({ id: updates.application.phase === "reserved" ? "ui.updates.apply.reserved" : "ui.updates.apply.unavailable" })}</span>
-        {updates.application.phase === "reserved" && <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.cancelUpdateApplication().catch(reportClientFailure)}>{text({ id: "ui.updates.apply.cancel" })}</button>}
+      {preferences.value.automaticInstall && updates.download.status === "ready" && updates.candidate && updates.application.phase === "reserved" && <div className="field">
+        <span>{text({ id: "ui.updates.apply.reserved" })}</span>
+        <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.cancelUpdateApplication().catch(reportClientFailure)}>{text({ id: "ui.updates.apply.cancel" })}</button>
       </div>}
       <div className="field">
         <span className="contextual-help-anchor"><span>{text({ id: "ui.updates.restore" })}</span><ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.updates.restore.help" })} /></span>
