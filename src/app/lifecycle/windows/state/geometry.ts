@@ -5,13 +5,12 @@
 
 import { screen } from "electron";
 import type { BrowserWindow } from "electron";
-import { COMPOSITOR_SETTLE } from "../../../../config/app/desktop/window";
+import { WINDOW_RESIZE_CONFIRMATION_TIMEOUT } from "../../../../config/app/desktop/window";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
-import { delay } from "../presentation/animation";
 import { applyStartupWindowState, windowState } from "./startup-state";
 import { canPositionWindow } from "./platform";
 import { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay, sameWindowGeometry } from "../../../../config/settings/desktop/window-geometry";
-import type { DisplayOption, WindowSize } from "../../../../config/settings/desktop/window-geometry";
+import type { DisplayOption, WindowRectangle, WindowSize } from "../../../../config/settings/desktop/window-geometry";
 import { SETTING_KEYS } from "../../../../config/storage/paths";
 import type { Storage } from "../../../../storage/entry";
 import type { DesktopSettings } from "../../../startup/settings/desktop-settings";
@@ -58,10 +57,12 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
     preferences.recordEffective("defaultSize", actualSize, bounds.width === options.width && bounds.height === options.height ? undefined : "error.desktop.apply", startup.defaultSize.record.revision);
   }
 
-  function setFittedBounds(window: BrowserWindow, size: WindowSize) {
-    const bounds = window.getNormalBounds();
-    const display = screen.getDisplayMatching(bounds);
-    const { x, y, width, height, minWidth, minHeight } = fitWindowGeometry(display.workArea, size, bounds);
+  function fittedBounds(bounds: WindowRectangle, size: WindowSize) {
+    return fitWindowGeometry(screen.getDisplayMatching(bounds).workArea, size, bounds);
+  }
+
+  function setFittedBounds(window: BrowserWindow, bounds: WindowRectangle, target: ReturnType<typeof fittedBounds>) {
+    const { x, y, width, height, minWidth, minHeight } = target;
 
     const [currentMinWidth, currentMinHeight] = window.getMinimumSize();
     const minimumChanged = currentMinWidth !== minWidth || currentMinHeight !== minHeight;
@@ -77,8 +78,8 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
   function recover(window: BrowserWindow) {
     if (window.isDestroyed() || windowState(window) !== "normal") return;
 
-    const { width, height } = window.getNormalBounds();
-    setFittedBounds(window, { width, height });
+    const bounds = window.getNormalBounds();
+    setFittedBounds(window, bounds, fittedBounds(bounds, bounds));
   }
 
   async function resize(window: BrowserWindow, size: WindowSize): Promise<WindowSize> {
@@ -95,14 +96,72 @@ export function createWindowGeometry(settings: Storage["settings"], preferences:
 
     if (window.isDestroyed()) throw new ApplicationFailure({ id: "error.desktop.apply" });
 
-    setFittedBounds(window, size);
-
-    await delay(COMPOSITOR_SETTLE);
+    const bounds = window.getNormalBounds();
+    const actual = await confirmResize(window, bounds, fittedBounds(bounds, size));
     if (window.isDestroyed()) throw new ApplicationFailure({ id: "error.desktop.apply" });
 
-    const actual = window.getNormalBounds();
     save(window);
     return { width: actual.width, height: actual.height };
+  }
+
+  function confirmResize(window: BrowserWindow, bounds: WindowRectangle, target: ReturnType<typeof fittedBounds>): Promise<WindowSize> {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let issued = false;
+
+      function cleanup() {
+        settled = true;
+        clearTimeout(timer);
+        window.removeListener("resize", observe);
+        window.removeListener("closed", closed);
+      }
+
+      function fail(error: unknown) {
+        if (settled) return;
+        cleanup();
+        reject(error);
+      }
+
+      function closed() {
+        fail(new ApplicationFailure({ id: "error.desktop.apply" }));
+      }
+
+      function complete(actual: WindowSize) {
+        cleanup();
+        resolve(actual);
+      }
+
+      function readActual(expired: boolean) {
+        if (settled || !issued) return;
+        try {
+          if (window.isDestroyed()) {
+            closed();
+            return;
+          }
+
+          const actual = window.getNormalBounds();
+          if (expired || (actual.width === target.width && actual.height === target.height)) complete(actual);
+        } catch (error) {
+          fail(error);
+        }
+      }
+
+      function observe() {
+        readActual(false);
+      }
+
+      const timer = setTimeout(() => readActual(true), WINDOW_RESIZE_CONFIRMATION_TIMEOUT);
+      window.on("resize", observe);
+      window.once("closed", closed);
+
+      try {
+        setFittedBounds(window, bounds, target);
+        issued = true;
+        observe();
+      } catch (error) {
+        fail(error);
+      }
+    });
   }
 
   function save(window: BrowserWindow) {

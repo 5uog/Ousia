@@ -1140,6 +1140,8 @@ test(messages.logText("test.settings.default-size"), async () => {
     let minimum = [WINDOW.minWidth, WINDOW.minHeight];
     let minimumWrites = 0;
     let boundsWrites = 0;
+    let pendingBounds = null;
+    let deferBounds = false;
     const events = new EventEmitter();
     const window = Object.assign(events, {
       isDestroyed: () => false,
@@ -1160,7 +1162,8 @@ test(messages.logText("test.settings.default-size"), async () => {
       },
       setBounds(next) {
         boundsWrites += 1;
-        bounds = next;
+        if (deferBounds) pendingBounds = next;
+        else bounds = next;
       }
     });
     preferences.connect("defaultSize", (value) => geometry.resize(window, value));
@@ -1197,6 +1200,28 @@ test(messages.logText("test.settings.default-size"), async () => {
     await update("defaultSize", requested);
     assert.deepEqual(settings.readTyped(WINDOW_GEOMETRY).size, requested);
     assert.equal(bounds.width, requested.width);
+    deferBounds = true;
+    const pendingSize = { width: 1500, height: 1020 };
+    const pending = geometry.resize(window, pendingSize);
+    assert.equal(events.listenerCount("resize"), 1);
+    assert.equal(events.listenerCount("closed"), 1);
+    events.emit("resize");
+    assert.equal(events.listenerCount("resize"), 1);
+    assert.ok(pendingBounds);
+    bounds = pendingBounds;
+    events.emit("resize");
+    assert.deepEqual(await pending, pendingSize);
+    assert.equal(events.listenerCount("resize"), 0);
+    assert.equal(events.listenerCount("closed"), 0);
+    assert.deepEqual(settings.readTyped(WINDOW_GEOMETRY).size, pendingSize);
+
+    const closing = geometry.resize(window, requested);
+    events.emit("closed");
+    await assert.rejects(closing, errorId("error.desktop.apply"));
+    assert.equal(events.listenerCount("resize"), 0);
+    assert.equal(events.listenerCount("closed"), 0);
+    deferBounds = false;
+
     await update("rememberSize", false);
     bounds = { ...bounds, ...manual };
     geometry.save(window);

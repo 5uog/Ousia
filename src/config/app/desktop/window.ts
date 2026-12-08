@@ -30,6 +30,7 @@ export function isInactiveWindowOpacity(value: unknown): value is InactiveWindow
 export const SPLASH = Object.freeze({ size: 300, logoSize: 220, startupDeadline: 30000, fadeIn: 220, fadeOut: 260, mainFadeIn: 220, frameInterval: 16 });
 
 export const COMPOSITOR_SETTLE = SPLASH.frameInterval * 2;
+export const WINDOW_RESIZE_CONFIRMATION_TIMEOUT = 1000;
 export const STARTUP_DEADLINE = SPLASH.startupDeadline;
 export const TOPMOST_CONFIRMATION = Object.freeze({ timeout: 1000, attempts: 2 });
 
