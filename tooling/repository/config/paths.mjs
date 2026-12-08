@@ -18,10 +18,6 @@ export const QUALITY_LOG_PATH = "quality-gate-logs";
 export const QUALITY_REPORT = Object.freeze({ summary: "summary.json", initializationLog: "runner.log", stepLogExtension: ".log", stdoutSuffix: ".stdout", outputBufferBytes: 64 * 1024, fallbackRunLabel: "quality", indentation: 2 });
 export const EXPORT_OUTPUT_PATH = "tooling/exporter/output";
 
-export const MEASUREMENT_NATIVE_ROOT = "tooling/render-measure/native";
-export const MEASUREMENT_NATIVE_PACKAGE = "ousia-render-drag";
-export const MEASUREMENT_NATIVE_MANIFEST = `${MEASUREMENT_NATIVE_ROOT}/Cargo.toml`;
-
 export const TEST_ROOT = "tooling/test";
 export const JAVASCRIPT_FIXTURE_ROOT = `${TEST_ROOT}/javascript/fixtures`;
 export const SOURCE_ROOTS = Object.freeze(["tooling", "src", "eslint.config.mjs", "vite.config.ts"]);

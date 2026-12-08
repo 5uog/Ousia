@@ -136,13 +136,5 @@
   "tooling.build.release_asset_conflict": ["Existing release asset ", " could not be verified against the signed bundle. It will not be overwritten."],
   "tooling.build.release_tag": ["Tag ", " refers to a different commit."],
   "tooling.build.sandbox_platform": ["The Electron sandbox preparation command requires Linux."],
-  "tooling.build.sandbox_permissions": ["The Electron sandbox ownership or permission mode is incorrect."],
-  "tooling.render_measure.unavailable": ["Measurement operation unavailable: ", "."],
-  "tooling.render_measure.trace_loss": ["Chromium reported trace data loss."],
-  "tooling.render_measure.workspace_busy": ["The measurement workspace is in use. Stop the measurement before retrying. Path: ", "."],
-  "tooling.render_measure.invalid": ["Invalid measurement input: ", "."],
-  "tooling.render_measure.presentmon_invalid": ["PresentMon console executable is missing or incompatible: ", "."],
-  "tooling.render_measure.presentmon_missing": ["PresentMon console executable was not found. Obtain it from ", " and specify its absolute path with ", ". To record Chromium only, explicitly use ", "."],
-  "tooling.render_measure.control_failed": ["The local measurement control connection failed."],
-  "tooling.render_measure.terminal_closed": ["Terminal input closed. Measurement ended without an explicit quit command."]
+  "tooling.build.sandbox_permissions": ["The Electron sandbox ownership or permission mode is incorrect."]
 }

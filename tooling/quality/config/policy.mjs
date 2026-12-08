@@ -4,7 +4,7 @@
  */
 
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, QUALITY_LOG_PATH, TEST_ROOT, MEASUREMENT_NATIVE_ROOT } from "../../repository/config/paths.mjs";
+import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, QUALITY_LOG_PATH, TEST_ROOT } from "../../repository/config/paths.mjs";
 
 import { RELOCATED_STORAGE_DIRECTORY } from "../../repository/config/exclusions.mjs";
 
@@ -29,7 +29,7 @@ export const SOURCE_LOCATIONS = Object.freeze([
   },
   {
     pattern: /\.rs$/u,
-    roots: ["engine", `${TEST_ROOT}/native`, `${MEASUREMENT_NATIVE_ROOT}/src`],
+    roots: ["engine", `${TEST_ROOT}/native`],
     files: [],
     exclusive: true
   },

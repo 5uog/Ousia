@@ -1,29 +1,4 @@
 {
-  "measure:render": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/render-measure/scripts/record.mjs"]
-  ],
-  "measure:clean": [
-    ["node", "tooling/render-measure/scripts/clean.mjs"]
-  ],
-  "measure:native": [
-    ["node", "tooling/render-measure/scripts/native.mjs"]
-  ],
-  "measure:analyze": [
-    ["node", "tooling/render-measure/scripts/analyze.mjs"]
-  ],
-  "test:render-measure": [
-    ["node", "tooling/test/javascript/render-measure.test.mjs"],
-    ["node", "tooling/test/javascript/render-startup.test.mjs"],
-    ["node", "tooling/test/javascript/render-control.test.mjs"],
-    ["node", "tooling/test/javascript/render-presentmon.test.mjs"],
-    ["node", "tooling/test/javascript/render-analysis.test.mjs"],
-    ["node", "tooling/test/javascript/render-native.test.mjs"],
-    ["node", "tooling/test/javascript/render-automation.test.mjs"],
-    ["node", "tooling/test/javascript/render-broker.test.mjs"],
-    ["node", "tooling/test/javascript/render-resize-preflight.test.mjs"],
-    ["node", "tooling/test/javascript/render-background.test.mjs"]
-  ],
   "dev": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/build/scripts/dev.mjs"]

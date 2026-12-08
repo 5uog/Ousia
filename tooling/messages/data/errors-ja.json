@@ -136,13 +136,5 @@
   "tooling.build.release_asset_conflict": ["既存の配布物 ", " を署名済み成果物と照合できませんでした。上書きは行いません。"],
   "tooling.build.release_tag": ["タグ ", " は異なるコミットを参照しています。"],
   "tooling.build.sandbox_platform": ["Electronのサンドボックス準備にはLinuxが必要です。"],
-  "tooling.build.sandbox_permissions": ["Electronのサンドボックスの所有者又は権限が正しくありません。"],
-  "tooling.render_measure.unavailable": ["計測処理を利用できません：", "。"],
-  "tooling.render_measure.trace_loss": ["Chromiumがトレースデータの欠損を報告しました。"],
-  "tooling.render_measure.workspace_busy": ["計測管理領域を使用中のプロセスが存在します。計測を終了してから再実行してください。対象：", "。"],
-  "tooling.render_measure.invalid": ["計測入力が無効です：", "。"],
-  "tooling.render_measure.presentmon_invalid": ["PresentMonのコンソール実行ファイルが存在しないか、計測契約に適合していません：", "。"],
-  "tooling.render_measure.presentmon_missing": ["PresentMonのコンソール実行ファイルを検出できませんでした。", " から取得し、", " で絶対パスを指定してください。Chromiumのみを計測する場合は ", " を明示してください。"],
-  "tooling.render_measure.control_failed": ["ローカル計測制御接続が失敗しました。"],
-  "tooling.render_measure.terminal_closed": ["ターミナル入力が終了しました。明示的な終了操作がないため、計測を中断しました。"]
+  "tooling.build.sandbox_permissions": ["Electronのサンドボックスの所有者又は権限が正しくありません。"]
 }
