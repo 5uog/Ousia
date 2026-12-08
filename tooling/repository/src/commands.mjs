@@ -9,6 +9,7 @@ import { readJson } from "./manifest.mjs";
 import { requirePath } from "./paths.mjs";
 import { spawnCommand } from "./process.mjs";
 import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../config/paths.mjs";
+import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 export function commandEntrypoints() {
@@ -23,7 +24,9 @@ export function scriptDefinition(name, quality = false) {
 export function reportRepositoryCommand(name) {
   const manifest = readJson(MANIFEST_PATH);
   const definition = manifest.scripts[name] ?? scriptDefinition(name);
+  sectionBoundary();
   console.log(messages.logText("tooling.command.header", manifest.name, manifest.version, name, definition));
+  sectionBoundary();
 }
 
 function cliPath(name) {

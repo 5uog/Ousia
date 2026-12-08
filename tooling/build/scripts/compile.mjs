@@ -13,6 +13,7 @@ import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { createDocuments } from "../src/documents.mjs";
 import { buildMetadata } from "../src/build-info.mjs";
+import { sectionBoundary } from "../../terminal/src/render.mjs";
 import { runRepositoryCommand } from "../../repository/src/commands.mjs";
 
 const main = requirePath(BUILD_PATHS.main);
@@ -62,6 +63,7 @@ cpSync(requirePath(BUILD_PATHS.styleDefinitions), join(input, files.styleDirecto
 cpSync(requirePath(BUILD_PATHS.assets), join(input, files.assets), { recursive: true });
 copyFileSync(requirePath(ICON), join(input, files.brand));
 
+sectionBoundary();
 await buildRenderer({ configFile: requirePath("vite.config.ts") });
 
 writeFileSync(join(outdir, files.buildInfo), JSON.stringify(buildMetadata()), "utf8");

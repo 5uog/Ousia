@@ -10,6 +10,7 @@ import { ELECTRON_DEPENDENCY } from "../config/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { requirePath } from "../../repository/src/paths.mjs";
 import { run } from "../../repository/src/process.mjs";
+import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const require = createRequire(import.meta.url);
@@ -29,6 +30,7 @@ export function electronExecutable() {
     const bin = manifest.bin?.[ELECTRON_DEPENDENCY.installer];
     if (typeof bin !== "string") throw new Error(messages.errorText("tooling.requirement", "electron install-electron"));
 
+    sectionBoundary();
     run(process.execPath, [requirePath(`${ELECTRON_DEPENDENCY.directory}/${bin}`)]);
   }
 

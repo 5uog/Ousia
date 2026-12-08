@@ -7,6 +7,7 @@ import { BUILD_PATHS } from "../config/paths.mjs";
 import { requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { runRepositoryCommand } from "../../repository/src/commands.mjs";
+import { sectionBoundary } from "../../terminal/src/render.mjs";
 import { buildWorker } from "./rust.mjs";
 import { requireBuildIdle } from "./availability.mjs";
 
@@ -15,6 +16,8 @@ export function prepareDesktop() {
   requirePath(BUILD_PATHS.main);
   runRepositoryCommand("build:verify", true);
   runRepositoryCommand("build:compile");
+
+  sectionBoundary();
   buildWorker();
 
   const files = readJson(BUILD_PATHS.desktopFiles);

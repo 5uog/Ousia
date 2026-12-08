@@ -19,6 +19,7 @@ import { absolute, requirePath } from "../../repository/src/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { run } from "../../repository/src/process.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
+import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const target = distribution();
@@ -50,6 +51,7 @@ for (const file of target.installers) {
 }
 rmSync(absolute(target.directory), BUILD_DIRECTORY_REMOVAL);
 
+sectionBoundary();
 run(process.execPath, builderArguments(executable, ["--projectDir", PROJECT_ROOT, "--config", path, ...target.args]));
 
 const manifest = readJson(MANIFEST_PATH);

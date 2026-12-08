@@ -251,7 +251,7 @@ function dependencyInstallationFixture(t) {
   const npm = "npm-fixture.mjs";
   const calls = "calls.jsonl";
 
-  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/messages", "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
+  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/terminal", "tooling/messages", "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });

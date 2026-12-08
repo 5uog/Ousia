@@ -10,6 +10,7 @@ import { executeCommand, CommandLaunchError, reportRepositoryCommand } from "../
 import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../repository/config/stage.mjs";
 import { QUALITY_REPORT } from "../config/paths.mjs";
 import { GATES } from "../config/gates.mjs";
+import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import languageConfig from "../../messages/config/language.cjs";
 
@@ -122,7 +123,7 @@ export function runGate(argv, directory) {
   saveReport(results.length === steps.length);
 
   if (!showOutput) {
-    console.log();
+    sectionBoundary();
     console.log(messages.logText("tooling.quality.summary", gate, counts.passed, counts.failed, counts.deferred, counts.total));
     console.log(messages.logText("tooling.quality.report", report));
   } else if (counts.failed > 0) {

@@ -12,7 +12,7 @@
   "tooling.normalize_text_files.log_01": ["Text normalization completed: ", " file(s) rewritten to LF with a final newline."],
   "tooling.pending": ["Pending implementation: ", ""],
   "tooling.verified": ["Verified: ", ""],
-  "tooling.command.header": ["\n> ", "@", " ", "\n> ", "\n"],
+  "tooling.command.header": ["> ", "@", " ", "\n> ", ""],
   "tooling.quality.step_passed": ["PASS ", ""],
   "tooling.quality.step_failed": ["FAIL ", " -> ", ""],
   "tooling.quality.step_deferred": ["DEFER ", " (requires patch ", "; absent: ", ")"],

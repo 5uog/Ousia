@@ -13,6 +13,7 @@ import { run } from "../../repository/src/process.mjs";
 import { prepareDesktop } from "../src/desktop.mjs";
 import { electronExecutable } from "../src/electron.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
+import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const { sessionArgument, restartArgument, launchArgument, exitCode } = DEVELOPMENT_RESTART;
@@ -24,6 +25,7 @@ if (process.argv[2] === sessionArgument) {
   prepareDesktop();
 
   const executable = electronExecutable();
+  sectionBoundary();
   console.log(messages.logText("tooling.dev.launch", PRODUCT_NAME));
   const result = run(executable, [PROJECT_ROOT, launchArgument], { windowsHide: false }, acceptedStatuses);
 
@@ -36,6 +38,7 @@ if (process.argv[2] === sessionArgument) {
     if (result.status !== exitCode) break;
 
     restarting = true;
+    sectionBoundary();
     console.log(messages.logText("tooling.dev.rebuild", PRODUCT_NAME));
   }
 }
