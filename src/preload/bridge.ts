@@ -26,6 +26,8 @@ let appliedZoom: {
 } | null = null;
 
 const api: DesktopApi = {
+  changeShortcut: (value) => invoke("shortcutChange", value),
+  observeShortcuts: (revision) => invoke("shortcutObserved", revision),
   setUpdatePreferences: (value) => invoke("updatePreferences", value),
   cancelUpdateDownload: () => invoke("updateCancelDownload", null),
   cancelUpdateApplication: () => invoke("updateCancelApply", null),

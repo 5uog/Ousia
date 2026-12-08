@@ -97,6 +97,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     rendererReady = false;
     confirmation.invalidate();
     clearTransfers();
+    application.clearShortcutObservation();
   }
 
   contents.on("render-process-gone", rendererUnavailable);
@@ -167,6 +168,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     registered.push(channel);
   }
 
+  bind("shortcutChange", application.changeShortcut);
+  bind("shortcutObserved", application.observeShortcuts);
   bind("updateShowNotes", application.showReleaseNotes);
   bind("updateAcknowledgeNotes", application.acknowledgeReleaseNotes);
   bind("updateCancelDownload", application.cancelUpdateDownload);
@@ -587,6 +590,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     }
     unsubscribe();
     clearTransfers();
+    application.clearShortcutObservation();
 
     for (const channel of registered) ipcMain.removeHandler(channel);
   }

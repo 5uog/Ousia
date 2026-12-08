@@ -7,6 +7,7 @@ import type { Operation } from "../contract";
 import type { Message } from "../../shared/messages/types";
 
 export const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({
+  shortcutChange: "ui.log.operation.shortcut",
   appearance: "ui.log.operation.appearance",
   appearanceApplied: "ui.log.operation.appearance",
   interfaceApplied: "ui.log.operation.appearance",

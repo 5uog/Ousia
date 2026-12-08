@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { ShortcutChange, ShortcutSnapshot } from "../settings/operation/shortcuts";
 import type { UpdatePreferenceChange } from "../settings/updates/preferences";
 import type { UpdateSnapshot } from "../settings/updates/state";
 import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "./channels";
@@ -30,6 +31,7 @@ import type { ConfirmationRequest, ConfirmationResponse, RendererConfirmationAct
 import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
+  shortcuts: ShortcutSnapshot;
   updates: UpdateSnapshot;
   product: string;
   presenceLabel: "ui.show_taskbar" | "ui.show_dock" | "ui.keep_minimized_window";
@@ -64,6 +66,8 @@ export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationReque
 export type IconClientFailure = Extract<ErrorId, "error.splash.background.invalid" | "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
+  shortcutChange: ShortcutChange;
+  shortcutObserved: number;
   updatePreferences: UpdatePreferenceChange;
   updateCancelDownload: null;
   updateCancelApply: null;
@@ -119,6 +123,8 @@ export type Input = {
 };
 
 export type Output = {
+  shortcutChange: Snapshot;
+  shortcutObserved: Snapshot;
   updatePreferences: Snapshot;
   updateCancelDownload: boolean;
   updateCancelApply: boolean;
@@ -187,6 +193,8 @@ export type ConfirmationEvent = {
 };
 
 export interface DesktopApi {
+  changeShortcut(value: ShortcutChange): Promise<Result<Snapshot>>;
+  observeShortcuts(revision: number): Promise<Result<Snapshot>>;
   setUpdatePreferences(value: UpdatePreferenceChange): Promise<Result<Snapshot>>;
   cancelUpdateDownload(): Promise<Result<boolean>>;
   cancelUpdateApplication(): Promise<Result<boolean>>;

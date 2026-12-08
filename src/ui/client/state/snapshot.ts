@@ -4,6 +4,7 @@
  */
 
 import { shareAppearance } from "../../../config/settings/appearance/appearance";
+import type { ShortcutSnapshot } from "../../../config/settings/operation/shortcuts";
 import type { Snapshot } from "../../../config/ipc/contract";
 import { DESKTOP_SETTING_IDS, sameDesktopApplication } from "../../../config/settings/desktop/desktop";
 import type { DesktopSettingsSnapshot } from "../../../config/settings/desktop/desktop";
@@ -27,7 +28,13 @@ function shareDesktopSettings(current: DesktopSettingsSnapshot, next: DesktopSet
   return changed ? shared : current;
 }
 
+function shareShortcuts(current: ShortcutSnapshot, next: ShortcutSnapshot): ShortcutSnapshot {
+  if (next.record.revision !== current.record.revision || next.record.version !== current.record.version) return next;
+
+  return next.effectiveRevision === current.effectiveRevision ? current : { ...next, record: current.record, reserved: current.reserved };
+}
+
 export function shareSnapshot(current: Snapshot, next: Snapshot): Snapshot {
-  const shared = { ...next, appearance: next.appearanceRevision === current.appearanceRevision ? current.appearance : shareAppearance(current.appearance, next.appearance), logs: next.logRevision === current.logRevision ? current.logs : next.logs, applicationIcon: next.applicationIcon.selection === current.applicationIcon.selection && next.applicationIcon.customRevision === current.applicationIcon.customRevision ? current.applicationIcon : next.applicationIcon, displays: sameDisplays(current.displays, next.displays) ? current.displays : next.displays, desktopSettings: shareDesktopSettings(current.desktopSettings, next.desktopSettings), updates: shareUpdateSnapshot(current.updates, next.updates) };
+  const shared = { ...next, shortcuts: shareShortcuts(current.shortcuts, next.shortcuts), appearance: next.appearanceRevision === current.appearanceRevision ? current.appearance : shareAppearance(current.appearance, next.appearance), logs: next.logRevision === current.logRevision ? current.logs : next.logs, applicationIcon: next.applicationIcon.selection === current.applicationIcon.selection && next.applicationIcon.customRevision === current.applicationIcon.customRevision ? current.applicationIcon : next.applicationIcon, displays: sameDisplays(current.displays, next.displays) ? current.displays : next.displays, desktopSettings: shareDesktopSettings(current.desktopSettings, next.desktopSettings), updates: shareUpdateSnapshot(current.updates, next.updates) };
   return (Object.keys(shared) as (keyof Snapshot)[]).every((key) => shared[key] === current[key]) ? current : shared;
 }

@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { INITIAL_SHORTCUT_SNAPSHOT } from "../../config/settings/operation/shortcuts";
+import type { ShortcutChange } from "../../config/settings/operation/shortcuts";
+import type { ShortcutSettings } from "./settings/shortcuts";
 import { PRESENTATION_FIELDS } from "../../config/settings/interface/presentation";
 import { presentationApplicationMessages, presentationLabel, presentationMessages, presentationValue } from "../../config/settings/interface/presentation-log";
 import { SIDEBAR_FIELDS, sameSidebarField } from "../../config/settings/interface/sidebar";
@@ -55,7 +58,7 @@ import type { UpdatePreferenceChange } from "../../config/settings/updates/prefe
 import type { UpdateService } from "./updates/service";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings) {
   let appearance: Appearance = { ...initial };
   let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
@@ -86,6 +89,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   const listeners = new Set<(snapshot: Snapshot) => void>();
   const reading = () => visible && page === LOG_PAGE;
   const snapshot = (): Snapshot => ({
+    shortcuts: shortcuts?.snapshot() ?? INITIAL_SHORTCUT_SNAPSHOT,
     updates: updates?.snapshot() ?? INITIAL_UPDATE_SNAPSHOT,
     product: PRODUCT.name,
     presenceLabel: process.platform === DESKTOP_PLATFORMS.mac ? "ui.show_dock" : process.platform === DESKTOP_PLATFORMS.linux ? "ui.keep_minimized_window" : "ui.show_taskbar",
@@ -170,6 +174,23 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   return {
     snapshot,
     updatesChanged: publish,
+    changeShortcut(change: ShortcutChange) {
+      if (!shortcuts) throw new ApplicationFailure({ id: "error.request.failed" });
+
+      const message = shortcuts.change(change);
+      if (!message) return snapshot();
+      append(message);
+      return publish();
+    },
+    clearShortcutObservation() {
+      if (shortcuts?.clearObservation()) publish();
+    },
+    observeShortcuts(revision: number) {
+      if (!shortcuts?.observe(revision)) return snapshot();
+
+      if (revision !== INITIAL_SETTING_REVISION) append({ id: "log.shortcuts.applied" });
+      return publish();
+    },
     setUpdatePreferences(value: UpdatePreferenceChange) {
       if (!updates) throw new ApplicationFailure({ id: "error.updates.unavailable" });
 
