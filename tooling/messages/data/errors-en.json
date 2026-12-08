@@ -143,6 +143,5 @@
   "tooling.render_measure.presentmon_invalid": ["PresentMon console executable is missing or incompatible: ", "."],
   "tooling.render_measure.presentmon_missing": ["PresentMon console executable was not found. Obtain it from ", " and specify its absolute path with ", ". To record Chromium only, explicitly use ", "."],
   "tooling.render_measure.control_failed": ["The local measurement control connection failed."],
-  "tooling.render_measure.terminal_failed": ["The measurement terminal could not read input."],
   "tooling.render_measure.terminal_closed": ["Terminal input closed. Measurement ended without an explicit quit command."]
 }

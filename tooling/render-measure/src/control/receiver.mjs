@@ -16,30 +16,14 @@ export function openCollectorControl(endpoint, token, abort) {
 
   const socket = createConnection({ path: endpoint });
   const reader = createInterface({ input: socket, terminal: false, crlfDelay: Infinity });
-  /** @type {string[]} */
-  const queue = [];
-  /** @type {((value: string | undefined) => void) | undefined} */
-  let pending;
-  let ended = false;
   let disposed = false;
   /** @type {Error | undefined} */
   let failure;
 
-  const end = () => {
-    ended = true;
-    const resolve = pending;
-    pending = undefined;
-    resolve?.(undefined);
-  };
-  const stop = () => {
-    queue.length = 0;
-    end();
-  };
   const fail = (error) => {
     if (disposed || failure || abort.signal.aborted) return;
     failure = error instanceof Error ? error : new Error(messages.errorText("tooling.render_measure.control_failed"));
     abort.abort(failure);
-    stop();
   };
   const send = (type, value) => socket.write(encodeControlFrame(type, value));
   socket.on("error", fail);
@@ -51,31 +35,12 @@ export function openCollectorControl(endpoint, token, abort) {
     try {
       const frame = JSON.parse(line);
       if (frame?.type === frames.cancel) abort.abort();
-      else if (frame?.type === frames.failure) fail(new Error(messages.errorText("tooling.render_measure.terminal_failed")));
-      else if (frame?.type === frames.eof) end();
-      else if (!ended && frame?.type === frames.input && typeof frame.value === "string") {
-        if (pending) {
-          const resolve = pending;
-          pending = undefined;
-          resolve(frame.value);
-        } else queue.push(frame.value);
-      } else throw new Error(messages.errorText("tooling.render_measure.control_failed"));
+      else throw new Error(messages.errorText("tooling.render_measure.control_failed"));
     } catch (error) {
       fail(error);
     }
   });
-  abort.signal.addEventListener("abort", stop, { once: true });
-  if (abort.signal.aborted) stop();
-
   return {
-    /** @returns {Promise<string | undefined>} */
-    next: () => {
-      if (queue.length) return Promise.resolve(queue.shift());
-      if (ended) return Promise.resolve(undefined);
-      return new Promise((resolve) => {
-        pending = resolve;
-      });
-    },
     report: (text) => {
       if (!disposed && !socket.destroyed) send(frames.report, text);
     },
@@ -84,9 +49,7 @@ export function openCollectorControl(endpoint, token, abort) {
     },
     close: async () => {
       disposed = true;
-      abort.signal.removeEventListener("abort", stop);
-      stop();
-      reader.close();
+        reader.close();
       if (socket.destroyed) return;
       await new Promise((resolve) => {
         socket.once("close", resolve);

@@ -7,7 +7,6 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync 
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
-import { Readable } from "node:stream";
 import { BUILD_DIRECTORY_REMOVAL, DEVELOPMENT_RESTART } from "../../build/config/paths.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
@@ -124,7 +123,7 @@ async function runApplication(application, directory, execution, results) {
   const append = (name, data) => {
     if (appendBoundedLog(join(results, name), data)) truncated.add(name);
   };
-  const control = await openTerminalControl(execution, Readable.from([]), (text) => {
+  const control = await openTerminalControl(execution, (text) => {
     append(CONTROL.output, `${text}\n`);
     console.log(text);
   });

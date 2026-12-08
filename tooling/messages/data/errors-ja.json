@@ -143,6 +143,5 @@
   "tooling.render_measure.presentmon_invalid": ["PresentMonのコンソール実行ファイルが存在しないか、計測契約に適合していません：", "。"],
   "tooling.render_measure.presentmon_missing": ["PresentMonのコンソール実行ファイルを検出できませんでした。", " から取得し、", " で絶対パスを指定してください。Chromiumのみを計測する場合は ", " を明示してください。"],
   "tooling.render_measure.control_failed": ["ローカル計測制御接続が失敗しました。"],
-  "tooling.render_measure.terminal_failed": ["計測用ターミナルから入力を取得できませんでした。"],
   "tooling.render_measure.terminal_closed": ["ターミナル入力が終了しました。明示的な終了操作がないため、計測を中断しました。"]
 }

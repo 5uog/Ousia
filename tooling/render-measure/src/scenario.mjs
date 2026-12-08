@@ -134,8 +134,8 @@ export async function captureScenario(electron, window, directory, name, mode, c
   try {
     observations.initial = { window: dimensions(window, screen), renderer: await rendererSnapshot(contents), metrics: app.getAppMetrics() };
     if (name === "pixels") {
-      report(automation ? messages.logText("tooling.render_measure.auto_pixels") : messages.logText("tooling.render_measure.begin", CAPTURE.focusDelayMs / CAPTURE.millisecondsPerSecond, 0));
-      if (!automation) await delay(CAPTURE.focusDelayMs, undefined, { signal });
+      report(messages.logText("tooling.render_measure.auto_pixels"));
+      signal.throwIfAborted();
       await pixelCapture(contents, directory, observations);
       status.state = "captured-unverified";
       status.coverage.chromium = "not-requested";
@@ -195,8 +195,8 @@ export async function captureScenario(electron, window, directory, name, mode, c
     observing = true;
     stopTrace = await startTrace(contents.debugger, compressedPath(join(directory, CAPTURE.trace)), traceLimitBytes, included, status.traceBufferKb, observations.buffer);
     status.coverage.chromium = "started";
-    report(automation ? messages.logText("tooling.render_measure.auto_capture", CAPTURE.durationMs / CAPTURE.millisecondsPerSecond) : messages.logText("tooling.render_measure.begin", CAPTURE.focusDelayMs / CAPTURE.millisecondsPerSecond, CAPTURE.durationMs / CAPTURE.millisecondsPerSecond));
-    if (!automation) await delay(CAPTURE.focusDelayMs, undefined, { signal });
+    report(messages.logText("tooling.render_measure.auto_capture", CAPTURE.durationMs / CAPTURE.millisecondsPerSecond));
+    signal.throwIfAborted();
     if (drag) await focusNativeWindow(window, signal);
     observations.clocks.push(await clockMarker(contents, `${DOM.clockPrefix}-start`));
     observations.measurementStartNs = process.hrtime.bigint().toString();
@@ -266,7 +266,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
       status.activity = { ...status.activity, popup: "not-maintained" };
       if (status.state === "captured-unverified") status.state = "invalid-activity";
     }
-    if (status.state === "captured-unverified" && automation && name !== "pixels" && status.native?.final?.complete === false) status.state = "invalid-native-coverage";
+    if (status.state === "captured-unverified" && name !== "pixels" && status.native?.final?.complete === false) status.state = "invalid-native-coverage";
     writeJson(directory, CAPTURE.observations, observations);
     writeJson(directory, CAPTURE.status, status);
   }

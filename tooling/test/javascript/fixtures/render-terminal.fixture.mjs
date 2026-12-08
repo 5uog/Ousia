@@ -19,7 +19,10 @@ if (process.argv[2] === "dispatch") {
   process.exitCode = result.status ?? 1;
 } else {
   const directory = mkdtempSync(join(tmpdir(), "ousia-control-"));
-  const terminal = await openTerminalControl(directory, process.stdin, console.log);
+  const terminal = await openTerminalControl(directory, (text) => {
+    console.log(text);
+    if (text === "startup") terminal.cancel();
+  });
   try {
     const fixture = require.resolve("./render-control.fixture.mjs");
     const child = spawn(process.execPath, [fixture], {

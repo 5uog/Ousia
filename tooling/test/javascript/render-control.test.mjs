@@ -10,7 +10,6 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { createConnection } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PassThrough } from "node:stream";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { CONTROL } from "../../render-measure/config/control.mjs";
@@ -21,14 +20,13 @@ const require = createRequire(import.meta.url);
 const fixture = require.resolve("./fixtures/render-control.fixture.mjs");
 const testOptions = Object.freeze({ timeout: 10000 });
 
-for (const input of [
-  [],
-  ["manual-resize", "detailed", "日本語の条件", "quit"]
-]) test(`a collector without stdin receives terminal input and EOF without aborting (${input.length} lines)`, testOptions, async () => {
+test("collector without stdin remains active until explicitly cancelled", testOptions, async () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-control-"));
-  const source = new PassThrough();
   const reports = [];
-  const terminal = await openTerminalControl(directory, source, (text) => reports.push(text));
+  const terminal = await openTerminalControl(directory, (text) => {
+    reports.push(text);
+    if (text === "startup") terminal.cancel();
+  });
   const child = spawn(process.execPath, [fixture], {
     env: { ...process.env, ...terminal.environment },
     stdio: ["ignore", "ignore", "pipe"]
@@ -36,14 +34,12 @@ for (const input of [
   const errors = [];
   child.stderr.on("data", (chunk) => errors.push(chunk));
   try {
-    source.end(input.length ? `${input.join("\r\n")}\r\n` : "");
     const [code, signal] = await once(child, "close");
     assert.equal(code, 0, Buffer.concat(errors).toString());
     assert.equal(signal, null);
     assert.equal(reports[0], "startup");
-    assert.deepEqual(JSON.parse(reports[1]), { input, aborted: false, failed: false });
-    assert.ok(terminal.events.some(({ event }) => event === "terminal-eof"));
-    assert.ok(!terminal.events.some(({ event }) => event === "cancel-requested"));
+    assert.deepEqual(JSON.parse(reports[1]), { aborted: true, failed: false });
+    assert.ok(terminal.events.some(({ event }) => event === "cancel-requested"));
   } finally {
     child.kill();
     await terminal.close();
@@ -51,18 +47,16 @@ for (const input of [
   }
 });
 
-test("explicit cancellation is delivered before terminal attachment and releases pending reads", testOptions, async () => {
+test("explicit cancellation before collector connection is retained", testOptions, async () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-control-"));
-  const source = new PassThrough();
-  const terminal = await openTerminalControl(directory, source, () => {});
+  const terminal = await openTerminalControl(directory, () => {});
   const abort = new AbortController();
   terminal.cancel();
   const collector = openCollectorControl(terminal.environment[CONTROL.endpointEnvironment], terminal.environment[CONTROL.tokenEnvironment], abort);
   try {
-    assert.equal(await collector.next(), undefined);
+    if (!abort.signal.aborted) await once(abort.signal, "abort");
     assert.equal(abort.signal.aborted, true);
     assert.equal(collector.failure, undefined);
-    assert.ok(!terminal.events.some(({ event }) => event === "terminal-attached"));
   } finally {
     await collector.close();
     await terminal.close();
@@ -70,10 +64,13 @@ test("explicit cancellation is delivered before terminal attachment and releases
   }
 });
 
-test("an unauthenticated connection is rejected and an authenticated transport failure releases pending reads", testOptions, async () => {
+test("unauthenticated connection is rejected and authenticated transport failure aborts the collector", testOptions, async () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-control-"));
-  const source = new PassThrough();
-  const terminal = await openTerminalControl(directory, source, () => {});
+  let report;
+  const received = new Promise((resolve) => {
+    report = resolve;
+  });
+  const terminal = await openTerminalControl(directory, report);
   const socket = createConnection({ path: terminal.environment[CONTROL.endpointEnvironment] });
   socket.on("error", () => {});
   socket.write(`${JSON.stringify({ type: CONTROL.frames.hello, value: "invalid" })}\n`);
@@ -82,11 +79,11 @@ test("an unauthenticated connection is rejected and an authenticated transport f
   const abort = new AbortController();
   const collector = openCollectorControl(terminal.environment[CONTROL.endpointEnvironment], terminal.environment[CONTROL.tokenEnvironment], abort);
   try {
-    source.write("idle\n");
-    assert.equal(await collector.next(), "idle");
-    const pending = collector.next();
+    collector.report("connected");
+    assert.equal(await received, "connected");
+    const cancelled = once(abort.signal, "abort");
     await terminal.close();
-    assert.equal(await pending, undefined);
+    await cancelled;
     assert.equal(abort.signal.aborted, true);
     assert.ok(collector.failure instanceof Error);
   } finally {
@@ -95,48 +92,22 @@ test("an unauthenticated connection is rejected and an authenticated transport f
   }
 });
 
-
-test("the dispatcher inherits the real terminal stream while the collector has no stdin", testOptions, async () => {
+test("dispatcher and collector complete with closed stdin", testOptions, async () => {
   const terminalFixture = require.resolve("./fixtures/render-terminal.fixture.mjs");
   const child = spawn(process.execPath, [terminalFixture, "dispatch"], {
-    stdio: ["pipe", "pipe", "pipe"]
+    stdio: ["ignore", "pipe", "pipe"]
   });
   const output = [], errors = [];
   child.stdout.on("data", (chunk) => output.push(chunk));
   child.stderr.on("data", (chunk) => errors.push(chunk));
-  const input = ["scroll", "low", "比較条件", "quit"];
-  child.stdin.end(`${input.join("\r\n")}\r\n`);
   try {
     const [code, signal] = await once(child, "close");
     assert.equal(code, 0, Buffer.concat(errors).toString());
     assert.equal(signal, null);
     const [startup, result] = Buffer.concat(output).toString("utf8").trim().split(/\r?\n/u);
     assert.equal(startup, "startup");
-    assert.deepEqual(JSON.parse(result), { input, aborted: false, failed: false });
+    assert.deepEqual(JSON.parse(result), { aborted: true, failed: false });
   } finally {
     child.kill();
-  }
-});
-
-test("a cancellation remains explicit after ordinary terminal EOF", testOptions, async () => {
-  const directory = mkdtempSync(join(tmpdir(), "ousia-control-"));
-  const source = new PassThrough();
-  const terminal = await openTerminalControl(directory, source, () => {});
-  const abort = new AbortController();
-  const collector = openCollectorControl(terminal.environment[CONTROL.endpointEnvironment], terminal.environment[CONTROL.tokenEnvironment], abort);
-  try {
-    source.end("idle\n");
-    assert.equal(await collector.next(), "idle");
-    assert.equal(await collector.next(), undefined);
-    assert.equal(abort.signal.aborted, false);
-    const cancelled = once(abort.signal, "abort");
-    terminal.cancel();
-    await cancelled;
-    assert.equal(abort.signal.aborted, true);
-    assert.equal(collector.failure, undefined);
-  } finally {
-    await collector.close();
-    await terminal.close();
-    rmSync(directory, { recursive: true, force: true });
   }
 });

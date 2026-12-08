@@ -55,7 +55,6 @@ test("unperformed resize is invalid, and outside-interval operations cannot vali
     timeNs: String(index + 1),
     boundsDip: { width, height: 700 }
   }));
-  assert.equal(scenarioActivity("manual-resize", observations([])).state, "insufficient-activity");
   assert.equal(scenarioActivity("native-resize", observations(outside, { state: "completed", edge: "right" }), "right").state, "insufficient-activity");
 });
 

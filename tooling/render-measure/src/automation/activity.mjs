@@ -34,7 +34,7 @@ export function scenarioActivity(name, observations, edge = null) {
     const observed = (observations.renderer?.samples ?? []).filter(({ type }) => type === "scroll");
     return { state: positions.increase > 0 && positions.decrease > 0 && observed.length > 0 ? "observed" : "insufficient-activity", positions, rendererEvents: observed.length };
   }
-  if (["manual-resize", "programmatic-resize", AUTOMATION.nativeResize].includes(name)) {
+  if (["programmatic-resize", AUTOMATION.nativeResize].includes(name)) {
     const events = (observations.main ?? []).filter((event) => inInterval(event.timeNs, observations));
     const bounds = events.filter(({ type }) => type === "resize").map(({ boundsDip }) => boundsDip).filter(Boolean);
     const width = changes(bounds.map(({ width }) => width)), height = changes(bounds.map(({ height }) => height));

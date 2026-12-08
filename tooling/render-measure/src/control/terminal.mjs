@@ -13,65 +13,26 @@ import { CONTROL } from "../../config/control.mjs";
 import { diagnostic } from "../files.mjs";
 import { encodeControlFrame } from "./protocol.mjs";
 
-/** @param {string} execution @param {import("node:stream").Readable} source @param {(text: string) => void} report */
-export async function openTerminalControl(execution, source, report) {
+/** @param {string} execution @param {(text: string) => void} report */
+export async function openTerminalControl(execution, report) {
   const endpoint = process.platform === "win32" ? `${CONTROL.windowsPipePrefix}${randomUUID()}` : join(execution, CONTROL.socketFile);
   const token = randomUUID();
   const events = [];
   const sockets = new Set();
   /** @type {import("node:net").Socket | undefined} */
   let authenticated;
-  /** @type {import("node:readline").Interface | undefined} */
-  let input;
   let disposed = false;
   let cancelled = false;
-  let inputEnded = false;
 
   const record = (event, detail = null) => events.push({ event, timeNs: process.hrtime.bigint().toString(), detail });
   const send = (type, value = undefined) => {
     if (authenticated && !authenticated.destroyed) authenticated.write(encodeControlFrame(type, value));
-  };
-  const eof = () => {
-    if (disposed || inputEnded) return;
-    inputEnded = true;
-    record("terminal-eof");
-    send(CONTROL.frames.eof);
-  };
-  const inputFailure = (error) => {
-    inputEnded = true;
-    record("terminal-error", diagnostic(error));
-    send(CONTROL.frames.failure);
-    input?.close();
   };
   const cancel = () => {
     if (disposed || cancelled) return;
     cancelled = true;
     record("cancel-requested");
     send(CONTROL.frames.cancel);
-    inputEnded = true;
-    input?.close();
-  };
-  const startInput = () => {
-    if (cancelled) {
-      send(CONTROL.frames.cancel);
-      return;
-    }
-    if (source.errored) {
-      inputFailure(source.errored);
-      return;
-    }
-    if (source.readableEnded || source.destroyed) {
-      eof();
-      return;
-    }
-
-    input = createInterface({ input: source, terminal: false, crlfDelay: Infinity });
-    input.on("line", (value) => {
-      if (!disposed && !inputEnded && !cancelled) send(CONTROL.frames.input, value);
-    });
-    input.once("close", eof);
-    input.on("error", inputFailure);
-    record("terminal-attached", { isTTY: Boolean(Reflect.get(source, "isTTY")) });
   };
 
   const server = createServer((socket) => {
@@ -88,7 +49,7 @@ export async function openTerminalControl(execution, source, report) {
           }
           authenticated = socket;
           record("collector-connected");
-          startInput();
+          if (cancelled) send(CONTROL.frames.cancel);
           return;
         }
         if (frame?.type !== CONTROL.frames.report || typeof frame.value !== "string") throw new Error(messages.errorText("tooling.render_measure.control_failed"));
@@ -109,8 +70,6 @@ export async function openTerminalControl(execution, source, report) {
       reader.close();
       if (authenticated === socket) {
         record("collector-disconnected");
-        inputEnded = true;
-        input?.close();
       }
     });
   });
@@ -128,8 +87,6 @@ export async function openTerminalControl(execution, source, report) {
     cancel,
     close: async () => {
       disposed = true;
-      input?.close();
-      source.pause();
       for (const socket of sockets) socket.destroy();
       await new Promise((resolve) => server.close(resolve));
     }
