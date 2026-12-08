@@ -93,6 +93,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     rendererGeneration++;
     rendererReady = false;
     confirmation.invalidate();
+
     clearTransfers();
     application.clearShortcutObservation();
     application.clearSearchObservation();
@@ -148,6 +149,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         return { version: CONTRACT_VERSION, ok: true, value: await handler(request.input) };
       } catch (error) {
         rejectTransfer(operation, request);
+
         const message = error instanceof ApplicationFailure ? error.error : { id: "error.request.failed" } as const;
         const label = SETTING_OPERATION_LABELS[operation];
         const diagnostic = failureDiagnostic(application.snapshot().appearance.language, message, failureDetailOf(error));
@@ -176,6 +178,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("searchObserved", application.observeSearch);
   bind("shortcutChange", application.changeShortcut);
   bind("shortcutObserved", application.observeShortcuts);
+
   bind("updateShowNotes", application.showReleaseNotes);
   bind("updateAcknowledgeNotes", application.acknowledgeReleaseNotes);
   bind("updateCancelDownload", application.cancelUpdateDownload);
@@ -189,6 +192,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       application.log({ id: "log.updates.restore.cancelled" });
       return false;
     }
+
     const selected = await dialog.showOpenDialog(window, {
       properties: ["openDirectory"]
     });
@@ -197,6 +201,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       application.log({ id: "log.updates.restore.cancelled" });
       return false;
     }
+
     const target = await dialog.showOpenDialog(window, {
       properties: ["openDirectory", "createDirectory"]
     });
@@ -211,11 +216,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     shell.showItemInFolder(restored);
     return true;
   });
+
   bind("updatePreferences", application.setUpdatePreferences);
   bind("updateCheck", application.checkUpdates);
   bind("updateOpenRelease", application.openUpdateRelease);
+
   bind("confirmationAction", (action) => confirm(action));
   bind("confirmationResponse", confirmation.respond);
+
   bind("jobList", jobs.list);
   bind("jobSubmit", jobs.submit);
   bind("jobResult", jobs.result);
@@ -232,6 +240,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (removed) application.log({ id: "log.job.removed" });
     return removed;
   });
+
   bind("storageRoot", storage.fileRoot);
 
   bind("relocateStorage", async () => {
@@ -258,16 +267,19 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const browserSession = window.webContents.session;
     await browserSession.clearCache();
     application.log({ id: "log.debug.cache.http" });
+
     await browserSession.clearCodeCaches({});
     application.log({ id: "log.debug.cache.code" });
     return true;
   });
+
   bind("buildInfo", buildInfo.read);
   bind("copyBuildInfo", async () => {
     const copied = await buildInfo.copy(application.snapshot().appearance.language);
     if (copied) application.log({ id: "log.debug.info.copied" });
     return copied;
   });
+
   bind("resetLocalData", async () => {
     resetPending = true;
     clearTransfers();
@@ -303,6 +315,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       if (!committed) resetPending = false;
     }
   });
+
   bind("snapshot", () => application.snapshot());
   bind("ready", (observed) => {
     application.confirmStartupNavigation(observed);
@@ -310,6 +323,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     notifyReady();
     return true;
   });
+
   bind("appearance", application.setAppearance);
   bind("appearanceApplied", application.confirmAppearance);
   bind("interfaceApplied", application.confirmInterface);
@@ -334,6 +348,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       const bytes = splashImageUpload.resolve(data, field);
       const dedicated = field === "splashImage";
       const source = validateImage(bytes, dedicated);
+
       splashImage = storage.appearance.commit(bytes, dedicated);
       if (dedicated && source.mime === GIF_MIME && splashImage !== current.appearance.splashImage) fixedFrame = source.frame + 1;
     } else splashImageUpload.cancel();
@@ -401,10 +416,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (offset + chunk.byteLength === backgroundDownload.data.byteLength) backgroundDownload = null;
     return chunk;
   });
+
   bind("themePreset", application.changeThemePreset);
 
   function currentThemeRequest(expectedRevision: number) {
     if (disposed || resetPending || window.isDestroyed()) throw new ApplicationFailure({ id: "error.settings.conflict" });
+
     const current = application.snapshot();
     if (current.appearanceRevision !== expectedRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
     return current;
@@ -413,20 +430,24 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   const themeTransfer = createThemeTransfer(window, dialog, application, storage, currentThemeRequest, confirm, validateImage);
   bind("themeExport", themeTransfer.exportTheme);
   bind("themeImport", themeTransfer.importTheme);
+
   bind("desktopSetting", application.setDesktopSetting);
   bind("titleBarObserved", (visible) => {
     observeTitleBar(visible);
     return true;
   });
+
   bind("applicationIcon", (command) => application.setApplicationIcon(iconTransfer.resolve(command)));
   bind("iconPreview", iconTransfer.describe);
   bind("iconUpload", iconTransfer.upload);
   bind("iconRead", iconTransfer.read);
+
   bind("navigate", application.navigate);
   bind("exportLogs", () => {
     const generation = rendererGeneration;
     return exportLogs(window, application, dialog, () => currentRendererRequest(generation) && !resetPending);
   });
+
   bind("reportRendererOperation", (action) => {
     application.log({ id: RENDERER_OPERATIONS[action] }, undefined, undefined, "renderer");
     return true;
@@ -439,6 +460,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     else application.log({ id: "log.request.failed" }, "error", undefined, "renderer");
     return true;
   });
+
   bind("quit", () => {
     setImmediate(quit);
     return true;
@@ -461,6 +483,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   const unsubscribe = application.subscribe((value) => {
     appearanceRevision = value.appearanceRevision;
     iconRevision = value.applicationIcon.customRevision;
+
     iconTransfer.invalidate();
     splashImageUpload.invalidate();
     backgroundUpload.invalidate();
@@ -481,6 +504,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       contents.removeListener("destroyed", rendererUnavailable);
       contents.removeListener("did-navigate", rendererUnavailable);
     }
+
     unsubscribe();
     clearTransfers();
     application.clearShortcutObservation();

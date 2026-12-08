@@ -38,6 +38,7 @@ export function createBinaryUpload<Target extends string>(revision: () => number
     }
     if (value.action === "begin") {
       if (value.revision !== revision()) invalidTransfer();
+
       cancel();
       pending = { transferId: value.transferId, target: value.target, revision: value.revision, bytes: new Uint8Array(value.byteLength), received: 0 };
       return true;
@@ -65,6 +66,7 @@ export function createBinaryUpload<Target extends string>(revision: () => number
 
     const staged = pending;
     cancel();
+
     if (staged.target !== target || staged.bytes.byteLength !== reference.byteLength || staged.received !== reference.byteLength) invalidTransfer();
     return staged.bytes.buffer;
   }

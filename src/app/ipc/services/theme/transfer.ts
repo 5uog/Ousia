@@ -21,6 +21,7 @@ import { themeTransferDifferences } from "./differences";
 
 function transferDiagnostic(error: unknown): string | undefined {
   if (!(error instanceof Error)) return undefined;
+
   const code = "code" in error && typeof error.code === "string" && /^[A-Z_0-9]+$/u.test(error.code) ? error.code : undefined;
   const syscall = "syscall" in error && typeof error.syscall === "string" && /^[a-z_]+$/u.test(error.syscall) ? error.syscall : undefined;
   return [error.name, code, syscall].filter(Boolean).join(" ");
@@ -32,18 +33,23 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
     const { appearance } = current;
     const preset = appearance.themePresets.entries.find((entry) => entry.id === id);
     if (id !== null && !preset) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
+
     const definition = preset?.definition ?? themeDefinition(appearance);
     const name = preset?.name ?? translate(appearance.language, { id: "ui.theme.preset.current" });
+
     const background = definition.backgroundImage === null ? null : storage.appearance.read(definition.backgroundImage);
     const source = background === null ? null : validateImage(background);
     const encodedImage = background === null ? null : Buffer.from(background).toString(THEME_TRANSFER.imageEncoding);
+
     const portable = {
       name,
       definition: { ...definition, backgroundImage: null }
     };
     const transfer: ThemeTransfer = source?.mime === GIF_MIME && encodedImage !== null ? { ...portable, version: THEME_TRANSFER.gifVersion, backgroundAsset: encodedImage } : { ...portable, version: THEME_TRANSFER.version, backgroundPng: encodedImage };
     const data = Buffer.from(JSON.stringify(transfer, null, THEME_TRANSFER.indentation) + "\n", THEME_TRANSFER.encoding);
+
     if (!isThemeTransfer(transfer)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+
     const result = await dialog.showSaveDialog(window, {
       title: translate(appearance.language, { id: "ui.theme.transfer.export" }),
       defaultPath: `${current.product}${THEME_TRANSFER.fileSuffix}`,
@@ -54,6 +60,7 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
         }
       ]
     });
+
     currentThemeRequest(expectedRevision);
     if (result.canceled || !result.filePath) {
       application.log({ id: "log.theme.transfer.export_cancelled" });
@@ -74,6 +81,7 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
     const { appearance } = current;
     const preset = appearance.themePresets.entries.find((entry) => entry.id === id);
     if (id !== null && !preset) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
+
     const result = await dialog.showOpenDialog(window, {
       title: translate(appearance.language, { id: "ui.theme.transfer.import" }),
       properties: ["openFile"],
@@ -84,6 +92,7 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
         }
       ]
     });
+
     currentThemeRequest(expectedRevision);
     const path = result.filePaths[0];
     if (result.canceled || !path) return application.log({ id: "log.theme.transfer.import_cancelled" });
@@ -109,7 +118,9 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
         throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
       });
     }
+
     if (!isThemeTransfer(raw)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+
     const encodedImage = themeTransferImage(raw);
     let data: ArrayBuffer | null = null;
     if (encodedImage !== null) {
@@ -120,10 +131,12 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
       const source = validateImage(data);
       if ((raw.version === THEME_TRANSFER.gifVersion) !== (source.mime === GIF_MIME)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
     }
+
     currentThemeRequest(expectedRevision);
     if (preset) {
       const previousImage = preset.definition.backgroundImage === null ? null : Buffer.from(storage.appearance.read(preset.definition.backgroundImage)).toString(THEME_TRANSFER.imageEncoding);
       const accepted = await confirm("overwriteTheme", themeTransferDifferences(appearance.language, preset.name, raw.name, preset.definition, raw.definition, previousImage !== encodedImage));
+
       currentThemeRequest(expectedRevision);
       if (!accepted) return application.log({ id: "log.theme.transfer.import_cancelled" });
     }

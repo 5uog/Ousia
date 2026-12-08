@@ -21,6 +21,7 @@ export async function exportLogs(window: BrowserWindow, application: Application
       }
     ]
   });
+
   if (!active()) return false;
   if (result.canceled || !result.filePath) {
     application.log({ id: "log.logs.export_cancelled" });

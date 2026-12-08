@@ -73,6 +73,7 @@ export function createConfirmationBroker({ style, native, send }: ConfirmationPr
         }
       });
     });
+
     tail = result.then(() => undefined, () => undefined);
     return result;
   }
@@ -82,6 +83,7 @@ export function createConfirmationBroker({ style, native, send }: ConfirmationPr
 
     const { resolve, reject } = pending;
     pending = null;
+
     if (accepted === null) reject(unavailableConfirmation());
     else resolve(accepted);
     return true;
@@ -95,6 +97,7 @@ export function createConfirmationBroker({ style, native, send }: ConfirmationPr
 
   function invalidate() {
     generation++;
+
     const request = pending;
     pending = null;
     request?.reject(unavailableConfirmation());

@@ -14,6 +14,7 @@ import { subscribe, subscribeConfirmation } from "./subscription";
 async function invoke<K extends Operation>(operation: K, input: Input[K]): Promise<Result<Output[K]>> {
   const request: Request<K> = { version: CONTRACT_VERSION, input };
   const result: unknown = await ipcRenderer.invoke(IPC[operation], request);
+
   if (!isRecord(result) || result.version !== CONTRACT_VERSION) throw new ApplicationFailure({ id: "error.ipc.version" });
   if (result.ok !== true && result.ok !== false) throw new ApplicationFailure({ id: "error.invalid.request" });
   if (result.ok ? !Object.hasOwn(result, "value") : !isRecord(result.error)) throw new ApplicationFailure({ id: "error.invalid.request" });

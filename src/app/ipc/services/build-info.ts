@@ -51,6 +51,7 @@ export function createBuildInfo(identity: Runtime["identity"]) {
   async function copy(language: Language): Promise<boolean> {
     const info = await read();
     const lines = buildInfoRows(info, (message) => translate(language, message)).map(({ label, value }) => `${label}: ${value}`);
+
     clipboard.writeText(lines.join("\n"));
     return true;
   }
