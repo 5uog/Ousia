@@ -217,7 +217,20 @@ body {
   isolation: isolate;
 }
 
+body,
 body::after {
+  --background-blur: inherit;
+  --background-brightness: inherit;
+  --theme-background-image: inherit;
+  --theme-background-size: inherit;
+  --theme-background-repeat: inherit;
+}
+
+body::after {
+  --theme-background-blur-radius: calc(var(--background-blur) * var(--theme-background-blur-unit));
+  --theme-background-blur-bleed: calc(var(--theme-background-blur-radius) * var(--theme-background-blur-bleed-factor));
+  --theme-background-brightness: calc(var(--background-brightness) / var(--theme-percent-standard));
+
   position: fixed;
   inset: calc(-1 * var(--theme-background-blur-bleed));
   z-index: var(--theme-background-layer);
