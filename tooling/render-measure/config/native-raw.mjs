@@ -6,10 +6,8 @@
 export const RAW_NATIVE = Object.freeze({
   directory: "raw-native",
   environment: "environment.json",
-  mergeTimeoutMs: 180000,
   stopTimeoutMs: 30000,
-  wprProfile: "gpu",
-  wprOutput: "gpu.etl",
+  windowsState: "disabled-storage-safety",
   metalTemplate: "Metal System Trace",
   metalOutput: "metal.trace",
   linuxOutput: "kernel.perfetto-trace",

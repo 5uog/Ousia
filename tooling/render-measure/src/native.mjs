@@ -10,6 +10,7 @@ import { isAbsolute, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { CAPTURE, NATIVE } from "../config/contract.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
+import { RAW_NATIVE } from "../config/native-raw.mjs";
 import { PRESENTMON } from "../config/presentmon.mjs";
 import { probe } from "./native/probe.mjs";
 import { classifyPresentMonRecord } from "./native/coverage.mjs";
@@ -17,7 +18,10 @@ import { inspectPresentMonCsv } from "./native/csv.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 export function nativeCapabilities(presentMon = null) {
-  if (process.platform === "win32") return { presentMon, wpr: probe("wpr.exe", ["-profiles"]) };
+  if (process.platform === "win32") return {
+    presentMon,
+    wpr: { state: RAW_NATIVE.windowsState }
+  };
   if (process.platform === "darwin") return { xctrace: probe("xcrun", ["xctrace", "list", "templates"]) };
   return { perfetto: probe("perfetto", ["--version"]) };
 }

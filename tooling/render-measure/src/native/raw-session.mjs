@@ -16,7 +16,6 @@ import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { linuxTraceConfig } from "./raw-commands.mjs";
 import { runLogged, stamp } from "./command-log.mjs";
-import { startWpr } from "./wpr.mjs";
 
 function stopRequest() {
   const input = createInterface({ input: process.stdin, terminal: false });
@@ -40,21 +39,6 @@ function stopRequest() {
     process.removeListener("SIGTERM", stop);
   }
   };
-}
-
-async function windowsCapture(directory, instance) {
-  const capture = startWpr(directory, instance);
-  if (capture.initial.state !== "started") return capture.initial;
-  const request = stopRequest();
-  let reason, result;
-  try {
-    console.log(messages.logText("tooling.render_measure.raw_active", instance, NATIVE.maximumSeconds));
-    reason = await request.pending;
-  } finally {
-    request.dispose();
-    result = capture.stop(reason);
-  }
-  return result;
 }
 
 async function timedCapture(directory, command, args, output, details) {
@@ -149,7 +133,7 @@ export async function captureRawNative(directory) {
   let result;
   try {
     console.log(messages.logText("tooling.render_measure.raw_path", output));
-    if (process.platform === "win32") result = await windowsCapture(output, instance);
+    if (process.platform === "win32") result = { provider: "WPR GPU", state: RAW_NATIVE.windowsState };
     else if (process.platform === "darwin") result = await macCapture(output);
     else if (process.platform === "linux") result = await linuxCapture(output);
     else result = { state: "unavailable" };

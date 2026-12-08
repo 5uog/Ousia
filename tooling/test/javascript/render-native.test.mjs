@@ -5,16 +5,22 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { linuxTraceConfig, wprArguments } from "../../render-measure/src/native/raw-commands.mjs";
+import { linuxTraceConfig } from "../../render-measure/src/native/raw-commands.mjs";
 import { inspectPresentMonCsv } from "../../render-measure/src/native/csv.mjs";
 import { classifyPresentMonRecord, resolveNativeCoverage } from "../../render-measure/src/native/coverage.mjs";
 
-test("WPR manipulates only the named recording instance", () => {
-  const instance = "ousia-test";
-  assert.deepEqual(wprArguments("start", instance), ["-start", "gpu", "-filemode", "-instancename", instance]);
-  assert.deepEqual(wprArguments("stop", instance, "a b.etl"), ["-stop", "a b.etl", "-instancename", instance]);
-  assert.deepEqual(wprArguments("cancel", instance), ["-cancel", "-instancename", instance]);
-  assert.throws(() => wprArguments("stop", instance));
+test("disabled raw native coverage is not counted as a successful capture", () => {
+  const initial = { native: "started", rawNative: "disabled-storage-safety" };
+  const result = resolveNativeCoverage(initial, {
+    records: [
+    { status: "captured-unverified" }
+  ],
+    raw: { state: "disabled-storage-safety" },
+    reason: "scenario-finished"
+  }, true);
+  assert.equal(result.native, "captured-unverified");
+  assert.equal(result.rawNative, "disabled-storage-safety");
+  assert.equal(result.complete, false);
 });
 
 test("Perfetto configuration uses advertised GPU and DRM events only", () => {

@@ -4,7 +4,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { CAPTURE, NATIVE } from "../../../config/contract.mjs";
@@ -15,7 +15,6 @@ import { absolute } from "../../../../repository/src/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 import { diagnostic } from "../../files.mjs";
 import { startNative } from "../../native.mjs";
-import { startWpr } from "../wpr.mjs";
 import { rawCapturePolicy, rawFallbackTrigger } from "./policy.mjs";
 import { readMessage, requestName, responseName, safeChildDirectory, writeAtomic } from "./protocol.mjs";
 
@@ -50,25 +49,21 @@ export async function runBroker(directory, results, parentPid, path, hash) {
   let sequence = 1, priorStop, failure;
   /** @type {ReturnType<typeof rawFallbackTrigger>} */
   let fallback = null;
-  /** @type {{scenario: string, entry: any, rawPolicy: string, presentMonRequested: boolean, deadline: number, raw: ReturnType<typeof startWpr> | null, presentMon: Awaited<ReturnType<typeof startNative>>, presentMonError?: ReturnType<typeof diagnostic>, rawError?: ReturnType<typeof diagnostic>} | undefined} */
+  /** @type {{scenario: string, entry: any, rawPolicy: string, presentMonRequested: boolean, deadline: number, presentMon: Awaited<ReturnType<typeof startNative>>, presentMonError?: ReturnType<typeof diagnostic>} | undefined} */
   let active;
   const stopActive = async (reason) => {
     if (!active) return null;
     const current = active;
     active = undefined;
-    let records, raw, presentMonError = current.presentMonError, rawError = current.rawError;
+    let records, presentMonError = current.presentMonError;
     try {
       records = current.presentMon ? await current.presentMon() : null;
     } catch (error) {
       presentMonError = diagnostic(error);
     }
-    try {
-      raw = current.raw ? current.raw.stop(reason) : null;
-    } catch (error) {
-      rawError = diagnostic(error);
-    }
-    const result = { scenario: current.scenario, records, raw, presentMonError, rawError, reason, rawPolicy: current.rawPolicy };
-    const initial = { native: current.presentMonRequested ? current.presentMonError ? "startup-failed" : "started" : "not-requested", rawNative: current.rawPolicy === "not-requested" ? "not-requested" : "started" };
+    const raw = current.rawPolicy === "not-requested" ? null : { provider: "WPR GPU", state: RAW_NATIVE.windowsState };
+    const result = { scenario: current.scenario, records, raw, presentMonError, reason, rawPolicy: current.rawPolicy };
+    const initial = { native: current.presentMonRequested ? current.presentMonError ? "startup-failed" : "started" : "not-requested", rawNative: raw?.state ?? "not-requested" };
     fallback ??= rawFallbackTrigger(current.entry, initial, result);
     return { ...result, rawFallback: fallback };
   };
@@ -97,25 +92,14 @@ export async function runBroker(directory, results, parentPid, path, hash) {
           const scenario = safeChildDirectory(results, request.scenario);
           if (existsSync(join(scenario, CAPTURE.native))) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
           const rawPolicy = rawCapturePolicy(entry, fallback !== null || presentMon === null);
-          active = { scenario: request.scenario, entry, rawPolicy, presentMonRequested: presentMon !== null, deadline: Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond, raw: null, presentMon: null };
-          if (rawPolicy !== "not-requested") {
-            try {
-              const rawRoot = join(results, RAW_NATIVE.directory);
-              mkdirSync(rawRoot, { recursive: true });
-              const safeRoot = safeChildDirectory(results, RAW_NATIVE.directory);
-              mkdirSync(join(safeRoot, request.scenario));
-              active.raw = startWpr(safeChildDirectory(safeRoot, request.scenario));
-            } catch (error) {
-              active.rawError = diagnostic(error);
-            }
-          }
+          active = { scenario: request.scenario, entry, rawPolicy, presentMonRequested: presentMon !== null, deadline: Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond, presentMon: null };
           try {
             active.presentMon = await startNative(scenario, request.pids, presentMon);
           } catch (error) {
             active.presentMonError = diagnostic(error);
           }
           active.deadline = Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond;
-          value = { presentMon: active.presentMonError ? "startup-failed" : active.presentMon ? "started" : "not-requested", presentMonError: active.presentMonError ?? null, raw: active.rawError ? "startup-failed" : active.raw?.initial.state ?? "not-requested", rawError: active.rawError ?? null, rawPolicy, rawFallback: fallback };
+          value = { presentMon: active.presentMonError ? "startup-failed" : active.presentMon ? "started" : "not-requested", presentMonError: active.presentMonError ?? null, raw: rawPolicy === "not-requested" ? "not-requested" : RAW_NATIVE.windowsState, rawError: null, rawPolicy, rawFallback: fallback };
           priorStop = null;
         } else {
           if (active?.scenario === request.scenario) priorStop = await stopActive("scenario-finished");
