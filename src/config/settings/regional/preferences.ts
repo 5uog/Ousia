@@ -153,6 +153,6 @@ export function regionalValues(records: RegionalRecords): RegionalValues {
 }
 
 export const INITIAL_REGIONAL: RegionalSnapshot = Object.freeze({ records: Object.freeze(Object.fromEntries(REGIONAL_FIELD_IDS.map((field) => [
-    field,
-    { version: REGIONAL_DEFINITIONS[field].version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_REGIONAL[field] }
-  ])) as RegionalRecords), revision: INITIAL_SETTING_REVISION, effectiveRevision: null });
+  field,
+  { version: REGIONAL_DEFINITIONS[field].version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_REGIONAL[field] }
+])) as RegionalRecords), revision: INITIAL_SETTING_REVISION, effectiveRevision: null });
