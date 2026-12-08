@@ -51,7 +51,6 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     void desktop.jobList().then((result) => {
       if (!active) return;
 
