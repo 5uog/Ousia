@@ -83,3 +83,14 @@
   color: var(--custom-text-primary, var(--mono-light-label));
   background: var(--mono-control-selected);
 }
+
+@container workspace (max-width: 760px) {
+  .calculation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calculation-right {
+    border-inline-start: 0;
+    border-block-start: var(--surface-border-width) solid var(--custom-border, var(--settings-glass-edge));
+  }
+}

@@ -59,17 +59,6 @@
   background: var(--mono-control-selected);
 }
 
-@container workspace (max-width: 760px) {
-  .calculation-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .calculation-right {
-    border-inline-start: 0;
-    border-block-start: 1px solid var(--settings-glass-edge);
-  }
-}
-
 .calculation-number,
 .calculation-axis,
 .calculation-history-row time {
