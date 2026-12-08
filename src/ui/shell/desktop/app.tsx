@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useShortcuts } from "../../client/presentation/shortcuts";
 import { projectAttribute } from "../../client/presentation/style-projection";
 import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -474,6 +475,8 @@ export function App() {
       reportClientFailure();
     }
   }, [acceptSnapshot]);
+
+  useShortcuts(snapshot?.shortcuts, navigate);
 
   const exit = useCallback(async (restart: boolean) => {
     if (busyRef.current) return;

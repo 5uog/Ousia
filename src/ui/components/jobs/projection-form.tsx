@@ -65,7 +65,7 @@ export function ProjectionForm({ text, language, busy, restored, submit }: Props
         })}
         <div className="field calculation-action">
           <span aria-hidden="true">{text({ id: "ui.jobs.submit" })}</span>
-          <button className="quiet-button calculation-submit" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button>
+          <button id={UI_TARGETS.projectionSubmit} className="quiet-button calculation-submit" type="submit" disabled={busy}>{text({ id: "ui.jobs.submit" })}</button>
         </div>
       </fieldset>
     </form>
