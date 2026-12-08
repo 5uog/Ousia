@@ -15,7 +15,8 @@ import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mj
 import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
 import { QUALITY_REPORT } from "../../../quality/config/report.mjs";
 import { STAGES, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
-import { TERMINAL_SESSION } from "../../../terminal/config/presentation.mjs";
+import { ansi } from "../fixtures/config/terminal.fixture.mjs";
+import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../../terminal/config/presentation.mjs";
 import { GATES } from "../../../quality/config/gates.mjs";
 import { COMMANDS_PATH } from "../../../repository/config/commands.mjs";
 import languageConfig from "../../../messages/config/language.cjs";
@@ -115,8 +116,11 @@ function fixture(t) {
 
   delete environment[TERMINAL_SESSION.environment];
 
-  function run(args) {
-    const result = spawnSync(process.execPath, [runner, ...args], { cwd: directory, env: environment, encoding: "utf8" });
+  function run(args, colored = false) {
+    const { force, disable } = TERMINAL_OUTPUT.colorEnvironment;
+    const env = { ...environment, [force]: colored ? "1" : "0" };
+    delete env[disable];
+    const result = spawnSync(process.execPath, [runner, ...args], { cwd: directory, env, encoding: "utf8" });
 
     assert.ifError(result.error);
 
@@ -135,8 +139,9 @@ function fixture(t) {
 
 test(messages.logText("test.quality-gate.streams"), (t) => {
   const { run, directory, commands, write, updateContext } = fixture(t);
+  const catalog = messages.forLanguage("en");
 
-  const { result, latest } = run(["ci"]);
+  const { result, latest } = run(["ci"], true);
   assert.equal(result.status, 1);
 
   const report = JSON.parse(readFileSync(join(latest, QUALITY_REPORT.summary), "utf8"));
@@ -146,6 +151,8 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   assert.equal(report.total, fixtureSteps.length);
   assert.equal(report.passed, report.total - 1);
   assert.equal(report.failed, 1);
+  const failedSummary = catalog.logText("tooling.quality.summary", "ci", `${ansi.success}${report.passed}${ansi.reset}`, `${ansi.failure}${report.failed}${ansi.reset}`, report.deferred, report.total);
+  assert.ok(result.stdout.includes(failedSummary));
   assert.deepEqual(report.results.map(({ name }) => name), fixtureSteps.map(({ name }) => name));
 
   const failed = report.results.find(({ name }) => name === failedStep);
@@ -163,7 +170,10 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
     ["node", "fixture.mjs"]
   ];
   write(COMMANDS_PATH, JSON.stringify(commands));
-  assert.equal(run(["ci"]).result.status, 0);
+  const success = run(["ci"], true).result;
+  assert.equal(success.status, 0);
+  const successSummary = catalog.logText("tooling.quality.summary", "ci", `${ansi.success}${report.total}${ansi.reset}`, 0, 0, report.total);
+  assert.ok(success.stdout.includes(successSummary));
 
   rmSync(join(directory, calculationTest));
   const missing = run(["test:calculation"]);
@@ -182,6 +192,11 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   assert.equal(deferred.result.status, 0);
   assert.equal(deferredReport.deferred, 1);
   assert.equal(deferredReport.passed, 0);
+
+  const deferredAggregate = run(["ci"], true).result;
+  const deferredSummary = catalog.logText("tooling.quality.summary", "ci", `${ansi.success}${report.total - 1}${ansi.reset}`, 0, `${ansi.warning}1${ansi.reset}`, report.total);
+  assert.equal(deferredAggregate.status, 0);
+  assert.ok(deferredAggregate.stdout.includes(deferredSummary));
 });
 
 test(messages.logText("test.quality-gate.diagnostics"), (t) => {

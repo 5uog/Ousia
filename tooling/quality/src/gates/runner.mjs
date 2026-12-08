@@ -6,6 +6,7 @@
 import { reportRepositoryCommand } from "../../../repository/src/execution/commands.mjs";
 import { GATES } from "../../config/gates.mjs";
 import { sectionBoundary } from "../../../terminal/src/render.mjs";
+import { terminalColors, paintTerminalText } from "../../../terminal/src/colors.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import languageConfig from "../../../messages/config/language.cjs";
 import { runStep } from "./step.mjs";
@@ -40,8 +41,13 @@ export function runGate(argv, directory) {
   const { passed, failed, deferred, total, results } = report.finish();
 
   if (!showOutput) {
+    const colored = terminalColors(process.env, Boolean(process.stdout.isTTY));
+    const passCount = paintTerminalText(passed, passed > 0 ? "success" : null, colored);
+    const failCount = paintTerminalText(failed, failed > 0 ? "failure" : null, colored);
+    const deferredCount = paintTerminalText(deferred, deferred > 0 ? "warning" : null, colored);
+
     sectionBoundary();
-    console.log(messages.logText("tooling.quality.summary", gate, passed, failed, deferred, total));
+    console.log(messages.logText("tooling.quality.summary", gate, passCount, failCount, deferredCount, total));
     console.log(messages.logText("tooling.quality.report", report.path));
   } else if (failed > 0) {
     if (gate === "format" && results.length < steps.length) console.log(messages.logText("tooling.format.remaining", steps.length - results.length));
