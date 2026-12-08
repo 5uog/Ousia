@@ -140,6 +140,7 @@
   "test:settings": [
     ["node", "tooling/test/javascript/settings.test.mjs"],
     ["node", "tooling/test/javascript/shortcuts.test.mjs"],
+    ["node", "tooling/test/javascript/search.test.mjs"],
     ["node", "tooling/test/javascript/updates.test.mjs"],
     ["node", "tooling/test/javascript/distribution/update-signature.test.mjs"]
   ],

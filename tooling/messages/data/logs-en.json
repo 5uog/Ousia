@@ -190,5 +190,6 @@
   "test.settings.shortcuts": ["Validate revisioned keyboard shortcut persistence."],
   "test.settings.shortcuts.keys": ["Validate shortcut normalization and keyboard-event semantics."],
   "test.settings.shortcuts.validation": ["Validate shortcut assignments and IPC requests."],
-  "test.settings.shortcuts.dispatch": ["Validate shortcut dispatch and editing guards against a simulated DOM."]
+  "test.settings.shortcuts.dispatch": ["Validate shortcut dispatch and editing guards against a simulated DOM."],
+  "test.settings.search.scope": ["Search scope validation and calculation-history target resolution."]
 }

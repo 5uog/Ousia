@@ -190,5 +190,6 @@
   "test.settings.shortcuts": ["キーボードショートカットの版付き永続化を検証します。"],
   "test.settings.shortcuts.keys": ["ショートカットの正規化及びキーイベントの処理を検証します。"],
   "test.settings.shortcuts.validation": ["ショートカットの割当てとIPC要求の検証規則を確認します。"],
-  "test.settings.shortcuts.dispatch": ["模擬DOMでショートカットの実行と編集中の抑止を検証します。"]
+  "test.settings.shortcuts.dispatch": ["模擬DOMでショートカットの実行と編集中の抑止を検証します。"],
+  "test.settings.search.scope": ["検索対象の検証及び計算履歴の遷移先を確認します。"]
 }
