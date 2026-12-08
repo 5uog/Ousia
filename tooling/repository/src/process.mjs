@@ -4,8 +4,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { createReadStream, readSync, writeFileSync } from "node:fs";
-import { PROJECT_ROOT, QUALITY_REPORT } from "../config/paths.mjs";
+import { PROJECT_ROOT } from "../config/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 /**
@@ -15,33 +14,6 @@ import messages from "../../messages/src/catalog.cjs";
  */
 export function spawnCommand(command, args, options = {}) {
   return spawnSync(command, args, { cwd: PROJECT_ROOT, windowsHide: true, stdio: "inherit", ...options });
-}
-
-/** @param {number} source @param {number} destination */
-export function copyCommandOutput(source, destination) {
-  const buffer = Buffer.alloc(QUALITY_REPORT.outputBufferBytes);
-  let position = 0;
-
-  for (;;) {
-    const count = readSync(source, buffer, 0, buffer.length, position);
-    if (count === 0) break;
-
-    const chunk = buffer.subarray(0, count);
-    writeFileSync(destination, chunk);
-    position += count;
-  }
-}
-
-/** @param {string} path @param {import("node:stream").Writable} [destination] */
-export async function replayCommandOutput(path, destination = process.stderr) {
-  try {
-    const source = createReadStream(path, { highWaterMark: QUALITY_REPORT.outputBufferBytes });
-    for await (const chunk of source) {
-      await new Promise((resolve, reject) => destination.write(chunk, (error) => error ? reject(error) : resolve(undefined)));
-    }
-  } catch (error) {
-    console.error(error);
-  }
 }
 
 /**

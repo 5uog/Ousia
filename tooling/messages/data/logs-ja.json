@@ -141,7 +141,7 @@
   "test.calculation.reset": ["ローカル初期化は外部の複製を保持し、再起動時に登録済み削除を復旧する。"],
   "test.calculation.native-worker": ["ネイティブワーカーは算術演算及び数値参照の契約を実行する。"],
   "test.quality-gate.streams": ["品質検査は両出力ストリームを取得し、設定済みの全ゲートを保持する。"],
-  "test.quality-gate.diagnostics": ["単独実行、入れ子の実行及び初期化の失敗時に診断をファイルに保持し、端末にも表示する。"],
+  "test.quality-gate.diagnostics": ["単独実行の診断とランナー初期化の失敗をファイルに保持する。"],
   "test.quality-gate.format": ["整形処理は6種のformatterを順次実行し、未完了の実行を記録する。"],
   "test.quality-gate.toolchains": ["依存関係の導入ではプロセス照会及びパッケージ導入に先立ちツールチェーンの不一致を拒否する。"],
   "test.quality-gate.dependency-failure": ["依存関係の導入はバージョン確認不能と導入コマンドの失敗を区別する。"],
