@@ -61,6 +61,8 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
   if (!Object.hasOwn(COMMANDS, name) || ancestors.includes(name)) throw new Error(messages.errorText("tooling.invalid", name));
 
   const steps = COMMANDS[name];
+  let executed = false;
+
   for (let index = 0; index < steps.length; index += 1) {
     const [command, ...args] = steps[index];
     if (index === steps.length - 1) args.push(...forwarded);
@@ -72,6 +74,7 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
       const status = executeCommand(nested, rest, options, skipDependencyCheck, onCommand, [...ancestors, name]);
 
       if (status !== 0) return status;
+      executed = true;
       continue;
     }
 
@@ -82,11 +85,18 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
     } else if (command === "cli") args[0] = cliPath(args[0]);
     else if (command !== "node") throw new Error(messages.errorText("tooling.invalid", command));
 
+    if (executed) {
+      const destination = Array.isArray(options.stdio) ? options.stdio[1] : options.stdio;
+      if (typeof destination === "number") sectionBoundary(destination);
+      else if (destination === undefined || destination === "inherit") sectionBoundary();
+    }
+
     onCommand([process.execPath, ...args]);
     const result = spawnCommand(process.execPath, args, options);
 
     if (result.error || result.status === null) throw new CommandLaunchError(command, result);
     if (result.status !== 0) return result.status;
+    executed = true;
   }
 
   return 0;

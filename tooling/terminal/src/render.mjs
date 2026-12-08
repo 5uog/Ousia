@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { writeSync } from "node:fs";
 import { StringDecoder } from "node:string_decoder";
 import { stripVTControlCharacters } from "node:util";
 import { TERMINAL_OUTPUT } from "../config/presentation.mjs";
@@ -71,6 +72,8 @@ export function createTerminalRenderer(output, diagnostic, colors) {
   return { stream, line };
 }
 
-export function sectionBoundary() {
-  process.stdout.write(lineBreak);
+/** @param {number | undefined} [descriptor] */
+export function sectionBoundary(descriptor) {
+  if (descriptor === undefined) process.stdout.write(lineBreak);
+  else writeSync(descriptor, lineBreak);
 }
