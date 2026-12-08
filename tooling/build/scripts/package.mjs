@@ -60,6 +60,8 @@ const files = [];
 for (const file of [...target.installers, target.executable, join(target.resources, "app.asar"), target.worker]) files.push(await artifactFingerprint(file));
 
 const report = { version: manifest.version, platform: target.platform, arch: target.arch, files };
+
+sectionBoundary();
 if (signer) {
   for (const file of await signDistribution(manifest.version, target, report, signer)) {
     report.files.push(await artifactFingerprint(file));
