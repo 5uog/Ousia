@@ -36,9 +36,11 @@ test(messages.logText("test.settings.exit-confirmation-cancel"), async () => {
   assert.equal(exits, 1);
   assert.equal(confirmations, 0);
   enabled = true;
+
   await Promise.all([controller.request(), controller.request()]);
   assert.equal(confirmations, 1);
   assert.equal(exits, 1);
+
   accepted = true;
   await controller.request();
   assert.equal(exits, 2);
@@ -95,6 +97,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
     },
     send: (request) => requests.push(request)
   });
+
   const flush = () => new Promise((resolve) => setImmediate(resolve));
   assert.equal(DEFAULT_CONFIRMATION_STYLE, "application");
   assert.deepEqual(CONFIRMATION_STYLES, ["application", "system"]);
@@ -118,6 +121,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
   const firstId = requests[0].id;
   assert.equal(broker.respond({ id: firstId + 1, accepted: true }), false);
   assert.equal(broker.respond({ id: firstId, accepted: false }), true);
+
   assert.equal(await first, false);
   await flush();
   assert.equal(requests.length, 2);
@@ -130,6 +134,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
   await flush();
   assert.equal(broker.respond({ id: requests.at(-1).id, accepted: null }), true);
   await assert.rejects(failed, errorId("error.app.confirmation.unavailable"));
+
   const interrupted = broker.request(content);
   await flush();
   broker.invalidate();
@@ -141,6 +146,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
   assert.equal(await broker.request(content), true);
   assert.deepEqual(nativeRequests, [content]);
   assert.equal(requests.length, requestCount);
+
   const observedOptions = [];
   const native = {
     showMessageBox: async (options) => {
@@ -180,6 +186,7 @@ test(messages.logText("test.settings.confirmation-invalidated-queue"), async () 
     },
     send: () => assert.fail()
   });
+
   const content = confirmationContent(DEFAULT_APPEARANCE.language, "quit");
   const active = broker.request(content);
   const queued = broker.request(content);
@@ -187,10 +194,12 @@ test(messages.logText("test.settings.confirmation-invalidated-queue"), async () 
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(nativeRequests, 1);
   assert.ok(resolveNative);
+
   broker.invalidate();
   resolveNative(true);
   await rejected;
   assert.equal(nativeRequests, 1);
+
   const current = broker.request(content);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(nativeRequests, 2);

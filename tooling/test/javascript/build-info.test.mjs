@@ -42,19 +42,23 @@ function emit(relative) {
 
 for (const owner of ["config", "runtime"]) emit(`src/${owner}`);
 copyFileSync(requirePath(MANIFEST_PATH), join(compiled, MANIFEST_PATH));
+
 const { APP_FILES } = load(join(compiled, "src/config/app/paths.js"));
 const { parseBuildMetadata, buildInfoRows } = load(join(compiled, "src/config/app/build-info.js"));
 const { translate } = load(join(compiled, "src/config/shared/messages/catalog.js"));
 const { WORKER } = load(join(compiled, "src/config/runtime/contract.js"));
 const { CONTRACT_VERSION } = load(join(compiled, "src/config/ipc/channels.js"));
 const { createRuntime } = load(join(compiled, "src/runtime/entry.js"));
+
 const source = ts.transpileModule(readFileSync(requirePath("src/app/ipc/services/build-info.ts"), "utf8"), { compilerOptions }).outputText;
 const entry = join(compiled, "src/app/ipc/services/build-info.js");
 const entryRequire = createRequire(entry);
+
 const fixtureVersion = "9.8.7-rc.6";
 const observedAt = "2026-12-04T12:34:56.789Z";
 const revision = "0123456789abcdef0123456789abcdef01234567";
 const build = { gitCommit: revision, sourceDirty: false, compiledAt: observedAt };
+
 const executable = join(root, "worker-fixture");
 const bytes = Buffer.from("worker fixture");
 const digest = createHash("sha256").update(bytes).digest("hex");
@@ -81,9 +85,11 @@ function diagnostics(packaged, metadata, identity, versions) {
     getSystemVersion: () => "10.0.26100",
     versions
   };
+
   const exports = {};
   const require = (name) => name === "electron" ? { app, clipboard } : entryRequire(name);
   compileFunction(source, ["exports", "require", "__dirname", "process"])(exports, require, directory, runtimeProcess);
+
   const service = /** @type {{ createBuildInfo: (identity: () => string) => { read: () => Promise<import("../../../src/config/app/build-info.js").BuildInfo>, copy: (language: string) => Promise<boolean> } }} */ (exports).createBuildInfo(identity);
   return {
     ...service,
@@ -98,6 +104,7 @@ for (const packaged of [false, true]) {
     const runtime = createRuntime(executable);
     const service = diagnostics(packaged, JSON.stringify(build), runtime.identity, versions);
     const info = await service.read();
+
     assert.deepEqual(parseBuildMetadata(info), build);
     assert.equal(info.version, fixtureVersion);
     assert.equal(info.packaged, packaged);
@@ -116,6 +123,7 @@ for (const packaged of [false, true]) {
       const rows = buildInfoRows(info, (message) => translate(language, message));
       assert.equal(rows.length, 15);
       assert.equal(rows.find(({ key }) => key === "sourceDirty")?.value, translate(language, { id: "ui.debug.no" }));
+
       assert.equal(await service.copy(language), true);
       assert.equal(service.clipboard(), rows.map(({ label, value }) => `${label}: ${value}`).join("\n"));
     }
@@ -129,6 +137,7 @@ for (const metadata of [undefined, "{", JSON.stringify({ gitCommit: "invalid", s
     const runtime = createRuntime(join(root, "absent-worker"));
     const service = diagnostics(false, metadata, runtime.identity, { node: versions.node, chrome: " " });
     const info = await service.read();
+
     assert.equal(info.gitCommit, null);
     assert.equal(info.sourceDirty, null);
     assert.equal(info.compiledAt, null);
@@ -138,6 +147,7 @@ for (const metadata of [undefined, "{", JSON.stringify({ gitCommit: "invalid", s
       const rows = buildInfoRows(info, (message) => translate(language, message));
       assert.deepEqual(rows.map(({ key }) => key), ["version", "os", "architecture", "node", "workerProtocol", "ipcVersion", "packaged"]);
       assert.equal(rows.at(-1)?.value, translate(language, { id: "ui.debug.no" }));
+
       await service.copy(language);
       assert.equal(service.clipboard(), rows.map(({ label, value }) => `${label}: ${value}`).join("\n"));
       assert.ok(!service.clipboard().includes(translate(language, { id: "ui.debug.unavailable" })));
@@ -152,8 +162,10 @@ test(messages.logText("test.build-info.ci-number"), () => {
   try {
     process.env.BUILD_NUMBER = "123";
     const metadata = buildMetadata();
+
     assert.deepEqual(Object.keys(metadata).sort(), ["compiledAt", "gitCommit", "sourceDirty"]);
     assert.equal(new Date(metadata.compiledAt).toISOString(), metadata.compiledAt);
+
     assert.equal(Object.hasOwn(distribution("win32", "x64").configuration, "buildNumber"), false);
     assert.equal(parseBuildMetadata({ ...build, sourceDirty: true }).sourceDirty, true);
     assert.deepEqual(parseBuildMetadata({ gitCommit: null, sourceDirty: null, compiledAt: observedAt }), { gitCommit: null, sourceDirty: null, compiledAt: observedAt });
@@ -171,6 +183,7 @@ test(messages.logText("test.build-info.archive"), async () => {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"]
   });
+
   git(["init", "--quiet"]);
   git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--quiet", "-m", "fixture"]);
 
@@ -183,6 +196,7 @@ test(messages.logText("test.build-info.archive"), async () => {
 
   const { buildMetadata: archivedBuildMetadata } = await import(pathToFileURL(join(project, paths[0])).href);
   const metadata = archivedBuildMetadata();
+
   assert.equal(metadata.gitCommit, null);
   assert.equal(metadata.sourceDirty, null);
   assert.equal(new Date(metadata.compiledAt).toISOString(), metadata.compiledAt);

@@ -48,25 +48,30 @@ test(messages.logText("test.settings.update-selection"), () => {
     { ...updateRelease("0.1.1-rc.5"), draft: true },
     updateRelease("0.1.0")
   ];
+
   assert.equal(compareProductVersions("0.1.1-rc.4.10", "0.1.1-rc.4.9"), 1);
   assert.equal(selectRelease(releases, "0.1.1-rc.4.13", "rc", "win32", "x64")?.version, "0.1.1-rc.4.14");
   assert.equal(selectRelease(releases, "0.1.1-rc.4.13", "stable", "win32", "x64"), null);
   assert.equal(selectRelease([...releases, updateRelease("0.1.1")], "0.1.1-rc.4.13", "stable", "win32", "x64")?.version, "0.1.1");
   assert.equal(selectRelease(releases, "0.1.1-rc.4.14", "rc", "win32", "x64"), null);
+
   const mixed = [...releases, updateRelease("0.1.1")];
   assert.equal(selectRelease(mixed, "0.1.1-rc.4.13", "rc", "win32", "x64")?.version, "0.1.1-rc.4.14");
   assert.equal(selectRelease(mixed, "0.1.1-rc.4.13", "all", "win32", "x64")?.version, "0.1.1");
   assert.equal(selectRelease([...mixed, updateRelease("0.1.2-rc.1")], "0.1.1-rc.4.13", "all", "win32", "x64")?.version, "0.1.2-rc.1");
   assert.equal(selectRelease([updateRelease("0.1.1")], "0.1.1-rc.4.13", "rc", "win32", "x64"), null);
   assert.equal(selectRelease(mixed, "0.1.1", "all", "win32", "x64"), null);
+
   assert.ok(compareProductVersions("0.1.1-rc.5.3", "0.1.1-rc.5.2") > 0);
   assert.equal(selectRelease([updateRelease("0.1.1-rc.5.3")], "0.1.1-rc.5.2", "all", "win32", "x64")?.version, "0.1.1-rc.5.3");
   assert.equal(compareProductVersions("0.1.1-rc.5", "0.1.1-rc.4.13"), 1);
   assert.ok(compareProductVersions("0.1.1-rc.5.1", "0.1.1-rc.5") > 0);
+
   assert.ok(compareProductVersions("0.1.1-rc.5.2", "0.1.1-rc.5.1") > 0);
   assert.equal(selectRelease([updateRelease("0.1.1-rc.5.2")], "0.1.1-rc.5.1", "rc", "win32", "x64")?.version, "0.1.1-rc.5.2");
   assert.equal(selectRelease([updateRelease("0.1.1-rc.5.1")], "0.1.1-rc.5", "rc", "win32", "x64")?.version, "0.1.1-rc.5.1");
   assert.equal(selectRelease([updateRelease("0.1.1-rc.5.1")], "0.1.1-rc.5", "stable", "win32", "x64"), null);
+
   assert.equal(selectRelease([...releases.filter((release) => !release.draft), updateRelease("0.1.1-rc.5")], "0.1.1-rc.4.13", "rc", "win32", "x64")?.version, "0.1.1-rc.5");
   assert.equal(selectRelease([...releases, updateRelease("0.1.1-rc.5")], "0.1.1-rc.5", "rc", "win32", "x64"), null);
 });
@@ -77,8 +82,10 @@ test(messages.logText("test.settings.update-discovery"), async () => {
     pages.push(url.searchParams.get("page"));
     return Response.json([pages.length], { headers: pages.length === 1 ? { link: '<https://api.github.com/example>; rel="next"' } : {} });
   }, new AbortController().signal);
+
   assert.deepEqual(pages, ["1", "2"]);
   assert.deepEqual(releases, [1, 2]);
+
   await assert.rejects(listReleases(async () => new Response(null, {
     status: 429,
     headers: { "retry-after": "3600" }
@@ -90,13 +97,16 @@ test(messages.logText("test.settings.update-acquisition"), async () => {
   try {
     const asset = selectRelease([updateRelease("0.1.1-rc.4.14")], "0.1.1-rc.4.13", "rc", "win32", "x64").assets[0];
     const signal = new AbortController().signal;
+
     const path = await downloadAsset(async () => new Response("abc"), asset, directory, signal, () => {}, () => {});
     assert.equal(readFileSync(path, "utf8"), "abc");
+
     await assert.rejects(downloadAsset(async () => new Response("abd"), asset, directory, signal, () => {}, () => {}));
     await assert.rejects(downloadAsset(async () => new Response(null, {
       status: 302,
       headers: { location: "https://example.invalid/artifact" }
     }), asset, directory, signal, () => {}, () => {}));
+
     const controller = new AbortController();
     controller.abort();
     await assert.rejects(downloadAsset(async () => new Response("abc"), asset, directory, controller.signal, () => {}, () => {}));
@@ -114,9 +124,11 @@ test(messages.logText("test.settings.update-notes-acknowledgement"), () => {
       recorded = version;
     }
   }, "0.1.1-rc.4.14", () => "# [v0.1.1-rc.4.14] Fixture");
+
   assert.equal(notes.startup(true).version, "0.1.1-rc.4.14");
   notes.markSeen();
   assert.equal(notes.startup(true), null);
+
   recorded = "0.1.1-rc.4.13";
   assert.equal(notes.startup(false), null);
   assert.equal(recorded, "0.1.1-rc.4.14");
@@ -126,8 +138,10 @@ test(messages.logText("test.settings.update-notes-document"), () => {
   const { releaseNotesDocument } = load(join(root, "src/config/settings/updates/release.js"));
   const title = "[v0.1.1-rc.5.1] Fixture";
   const body = "\r\n## Changes\r\n\r\n- First change\r\n";
+
   assert.deepEqual(releaseNotesDocument(`# ${title}\r\n${body}`), { title, body });
   assert.deepEqual(releaseNotesDocument(`# ${title}`), { title, body: "" });
+
   let recorded = "0.1.1-rc.5";
   const notes = createReleaseNotes({
     read: () => recorded,
@@ -135,11 +149,13 @@ test(messages.logText("test.settings.update-notes-document"), () => {
       recorded = version;
     }
   }, "0.1.1-rc.5.1", () => `# ${title}\r\n${body}`);
+
   assert.deepEqual(notes.startup(true), notes.current());
   assert.deepEqual(releaseNotesDocument(notes.current().body), { title, body });
   notes.markSeen();
   assert.equal(recorded, "0.1.1-rc.5.1");
   assert.equal(notes.startup(true), null);
+
   const installed = readFileSync(requirePath("docs/releases/v0.1.1-rc.5.md"), "utf8");
   const document = releaseNotesDocument(installed);
   assert.equal(document.title, "[v0.1.1-rc.5] Authenticated Distribution Succession and Pre-Installation Data Conservation");
@@ -151,11 +167,14 @@ test(messages.logText("test.settings.update-notes-rendering"), async () => {
   const source = readFileSync(requirePath("src/ui/components/overlays/release-notes.tsx"), "utf8");
   const jsxCompilerOptions = { ...compilerOptions, jsx: ts.JsxEmit.ReactJSX };
   const { outputText } = ts.transpileModule(source, { compilerOptions: jsxCompilerOptions });
+
   const imports = { "../../../config/settings/updates/release": load(join(root, "src/config/settings/updates/release.js")), micromark: await import("micromark") };
   const moduleExports = { ReleaseNotesDialog: undefined };
   compileFunction(outputText, ["exports", "require"])(moduleExports, (name) => Object.hasOwn(imports, name) ? imports[name] : load(name));
+
   const { createElement } = await import("react");
   const { renderToStaticMarkup } = await import("react-dom/server");
+
   const version = "0.1.1-rc.5.1";
   const title = `[v${version}] Fixture`;
   const body = [`# ${title}`, "", "## Changes", "", "- **Bold** and `code`", "- *Emphasis*", "", "1. Numbered", "", "<script>alert(1)</script>", "", "[Unsafe](javascript:alert(1))"].join("\n");
@@ -164,7 +183,9 @@ test(messages.logText("test.settings.update-notes-rendering"), async () => {
     text: ({ id }) => id,
     acknowledge: () => {}
   };
+
   const html = renderToStaticMarkup(createElement(moduleExports.ReleaseNotesDialog, props));
+
   assert.match(html, /<dialog[^>]*aria-labelledby="[^"]+"/u);
   assert.match(html, /<h1[^>]*>\[v0\.1\.1-rc\.5\.1\] Fixture<\/h1>/u);
   assert.equal(html.split(title).length, 2);

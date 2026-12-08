@@ -18,9 +18,11 @@ test(messages.logText("test.settings.desktop-logs"), async () => {
   try {
     const preferences = createDesktopSettings(createSettings(database));
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
+
     preferences.connect("alwaysOnTop", (value) => value);
     const initial = application.snapshot();
     const changed = await application.setDesktopSetting({ key: "alwaysOnTop", expectedRevision: initial.desktopSettings.alwaysOnTop.record.revision, value: true });
+
     assert.deepEqual(changed.logs.map(({ message }) => message.id), ["log.desktop.saved", "log.desktop.applied"]);
     assert.equal(changed.desktopSettings.alwaysOnTop.application.timing, DESKTOP_SETTINGS.alwaysOnTop.timing);
     assert.equal(changed.desktopSettings.alwaysOnTop.application.status, "applied");
@@ -35,6 +37,7 @@ test(messages.logText("test.settings.desktop-logs"), async () => {
 
     preferences.recordEffective("background", false, undefined, initial.desktopSettings.background.record.revision);
     assert.deepEqual(application.desktopChanged().logs, delayed.logs);
+
     preferences.recordEffective("background", true, undefined, delayed.desktopSettings.background.record.revision);
     assert.equal(application.desktopChanged().logs.at(-1).message.id, "log.desktop.applied");
 
@@ -105,6 +108,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
         assert.equal(applied.message.id, "log.desktop.applied");
         for (const language of LANGUAGES) {
           const label = translate(language, desktopLogSubject(key));
+
           const renderedValue = translate(language, desktopLogValue(value, key));
           for (const entry of [saved, applied]) {
             const text = translate(language, entry.message);

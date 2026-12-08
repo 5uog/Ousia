@@ -25,8 +25,10 @@ test(messages.logText("test.settings.appearance-projection"), () => {
     highContrast: false,
     colors: {}
   });
+
   const initial = application.snapshot();
   const applied = application.confirmAppearance(observe(initial));
+
   assert.deepEqual(applied.logs.map(({ message }) => message.id), ["log.appearance.language.applied.en", "log.appearance.theme.applied.dark"]);
   assert.deepEqual(application.confirmAppearance(observe(initial)), applied);
 
@@ -34,8 +36,10 @@ test(messages.logText("test.settings.appearance-projection"), () => {
     expectedRevision: initial.appearanceRevision,
     value: { ...DEFAULT_APPEARANCE, theme: "light" }
   });
+
   const { shareSnapshot } = load(join(root, "src/ui/client/state/snapshot.js"));
   const shared = shareSnapshot(initial, structuredClone(changed));
+
   assert.notEqual(shared.appearance, initial.appearance);
   assert.equal(shared.appearance.theme, "light");
   assert.equal(shared.appearance.sidebar, initial.appearance.sidebar);
@@ -47,6 +51,7 @@ test(messages.logText("test.settings.appearance-projection"), () => {
   assert.equal(shared.applicationIcon, initial.applicationIcon);
   assert.equal(shareSnapshot(shared, structuredClone(changed)), shared);
   assert.notEqual(shared.logs, initial.logs);
+
   const changedDownload = {
     ...shared,
     updates: {
@@ -54,9 +59,11 @@ test(messages.logText("test.settings.appearance-projection"), () => {
       download: { ...shared.updates.download, received: 1 }
     }
   };
+
   assert.notEqual(shareSnapshot(shared, changedDownload), shared);
   assert.notEqual(shareSnapshot(shared, changedDownload).updates, shared.updates);
   assert.equal(shareSnapshot(shared, changedDownload).updates.preferences, shared.updates.preferences);
+
   assert.deepEqual(application.confirmAppearance(observe(initial)), changed);
   const confirmed = application.confirmAppearance(observe(changed));
   assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.applied.light");
@@ -68,6 +75,7 @@ test(messages.logText("test.settings.appearance-projection"), () => {
   const projected = application.confirmAppearance(observe(japanese));
   assertFixedLog(projected.logs.at(-1).message, "log.appearance.language.applied.ja");
   assert.deepEqual(application.confirmAppearance(observe(japanese)), projected);
+
   assert.equal(isRequest("appearanceApplied", { version: CONTRACT_VERSION, input: observe(changed) }), true);
   assert.equal(isRequest("appearanceApplied", {
     version: CONTRACT_VERSION,
@@ -78,8 +86,10 @@ test(messages.logText("test.settings.appearance-projection"), () => {
 test(messages.logText("test.settings.icon-logs"), () => {
   const application = createApplication(fixtureVersion);
   const staticImage = { action: /** @type {const} */ ("save"), pngDataUrl: "", animation: null };
+
   const still = application.setApplicationIcon(staticImage).logs.at(-1).message;
   assertFixedLog(still, "log.app.icon.edit.saved.static");
+
   const repeated = application.setApplicationIcon(staticImage).logs.at(-1);
   assert.equal(repeated.count, 2);
   assert.equal(repeated.message.params, undefined);
@@ -87,6 +97,7 @@ test(messages.logText("test.settings.icon-logs"), () => {
   const selected = application.setApplicationIcon({ action: "select", selection: "default" });
   assertFixedLog(selected.logs.at(-1).message, "log.app.icon.selection.saved.default");
   assert.deepEqual(application.setApplicationIcon({ action: "select", selection: "default" }), selected);
+
   const custom = application.setApplicationIcon({ action: "select", selection: "custom" });
   assertFixedLog(custom.logs.at(-1).message, "log.app.icon.selection.saved.custom");
 
@@ -108,12 +119,16 @@ test(messages.logText("test.settings.appearance-storage"), () => {
 
     persisted = value;
   });
+
   const previous = application.snapshot();
   const value = { ...DEFAULT_APPEARANCE, theme: /** @type {const} */ ("light") };
   const accepted = application.setAppearance({ expectedRevision: previous.appearanceRevision, value });
+
   assert.deepEqual(accepted.appearance, persisted);
   assert.equal(accepted.appearanceRevision, previous.appearanceRevision + 1);
+
   assert.throws(() => application.setAppearance({ expectedRevision: previous.appearanceRevision, value }), errorId("error.settings.conflict"));
+
   fail = true;
   assert.throws(() => application.setAppearance({ expectedRevision: accepted.appearanceRevision, value: DEFAULT_APPEARANCE }), errorId("error.storage.settings"));
   assert.deepEqual(application.snapshot(), accepted);

@@ -20,19 +20,24 @@ test(messages.logText("test.settings.log-export"), async () => {
   try {
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE);
     application.log({ id: "log.started" });
+
     const before = application.snapshot().logs;
     const filePath = join(directory, "logs.json");
     const save = (result) => ({
       showSaveDialog: async () => result
     });
+
     assert.equal(await exportLogs({}, application, save({ canceled: false, filePath }), () => true), true);
     assert.deepEqual(JSON.parse(readFileSync(filePath, "utf8")), before);
     assertFixedLog(application.snapshot().logs.at(-1).message, "log.logs.exported");
+
     assert.equal(await exportLogs({}, application, save({ canceled: true }), () => true), false);
     assertFixedLog(application.snapshot().logs.at(-1).message, "log.logs.export_cancelled");
+
     const settled = application.snapshot().logs;
     assert.equal(await exportLogs({}, application, save({ canceled: true }), () => false), false);
     assert.deepEqual(application.snapshot().logs, settled);
+
     await assert.rejects(() => exportLogs({}, application, save({ canceled: false, filePath: directory }), () => true));
     assert.deepEqual(application.snapshot().logs, settled);
   } finally {

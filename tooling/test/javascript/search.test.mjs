@@ -53,6 +53,7 @@ test(messages.logText("test.settings.search.scope"), () => {
   try {
     const service = createSearchSettings(createSettings(database));
     assert.deepEqual(service.snapshot().value.scopes, ["pages", "settings"]);
+
     assert.equal(isSearchChange(request(service, {
       scopes: ["history", "history"]
     })), false);
@@ -62,9 +63,11 @@ test(messages.logText("test.settings.search.scope"), () => {
     assert.equal(isRequest("searchChange", { version: CONTRACT_VERSION, input: request(service, {
       scopes: []
     }) }), true);
+
     const logs = service.change(request(service, {
       scopes: ["history"]
     }));
+
     assert.deepEqual(logs.map(({ id }) => id), ["log.search.scope.pages.disabled", "log.search.scope.settings.disabled", "log.search.scope.history.enabled"]);
     for (const language of LANGUAGES) {
       for (const log of logs) assert.notEqual(translate(language, log), translate(language, { id: "ui.unknown" }));
@@ -72,9 +75,11 @@ test(messages.logText("test.settings.search.scope"), () => {
         assert.ok(SEARCH_TARGETS.some(({ target, category, label }) => target === SEARCH_FIELDS[key].target && category === "operation" && label === SEARCH_FIELDS[key].label));
       }
     }
+
     const id = "12345678-1234-1234-1234-123456789abc";
     assert.equal(jobSearchId(jobSearchTarget(id)), id);
     assert.equal(jobSearchId(jobSearchTarget("invalid")), null);
+
     const jobs = [
       {
         id,
@@ -87,6 +92,7 @@ test(messages.logText("test.settings.search.scope"), () => {
     const candidates = searchCandidates(jobs, "en", (message) => translate("en", message));
     const matches = matchingCandidates(candidates, translate("en", { id: "ui.jobs.history" }), service.snapshot().value);
     assert.deepEqual(matches.map(({ target }) => target), [jobSearchTarget(id)]);
+
     service.change(request(service, {
       scopes: []
     }));
@@ -102,11 +108,14 @@ test(messages.logText("test.settings.search.history"), () => {
   try {
     let service = createSearchSettings(createSettings(database));
     const initial = service.snapshot();
+
     assert.equal(service.history(historyRequest(service, "private")), false);
     assert.deepEqual(service.snapshot().value.history, []);
+
     service.change(request(service, { saveHistory: true }));
     const first = historyRequest(service, "first");
     const second = historyRequest(service, "second");
+
     assert.equal(service.history(first), true);
     assert.equal(service.history(second), true);
     assert.equal(service.history(first), true);

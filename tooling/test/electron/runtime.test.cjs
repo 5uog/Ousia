@@ -16,11 +16,13 @@ const [directory, executable, mode, packageRoot, scripts] = process.argv.slice(-
 const packaged = packageRoot !== "development";
 const packageRequire = packaged ? createRequire(join(packageRoot, "package.json")) : require;
 const { DuckDBInstance } = packageRequire("@duckdb/node-api");
+
 if (packaged) {
   const manifest = packageRequire("./package.json");
   assert.ok(existsSync(join(packageRoot, manifest.main)));
   for (const { path, sha256 } of JSON.parse(scripts)) assert.equal(createHash("sha256").update(readFileSync(join(packageRoot, path))).digest("hex"), sha256);
 }
+
 app.setPath("userData", directory);
 
 function native(command, path) {
@@ -46,10 +48,13 @@ async function verify() {
 
   const source = join(directory, "rust.parquet");
   const target = join(directory, "duckdb.parquet");
+
   native("write", source);
+
   const instance = await DuckDBInstance.create(":memory:");
   const connection = await instance.connect();
   const sqlPath = (path) => `'${path.replaceAll("'", "''")}'`;
+
   try {
     const reader = await connection.runAndReadAll(`SELECT CAST(amount AS VARCHAR), CAST(day AS VARCHAR) FROM read_parquet(${sqlPath(source)}) ORDER BY day NULLS LAST`);
     assert.deepEqual(reader.getRows(), [

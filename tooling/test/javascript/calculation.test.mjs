@@ -41,21 +41,27 @@ function emit(relative) {
 
 for (const owner of ["config", "storage", "runtime", "jobs"]) emit(`src/${owner}`);
 copyFileSync(requirePath("package.json"), join(compiled, "package.json"));
+
 const require = createRequire(import.meta.url);
 const load = (path) => require(join(compiled, "src", path));
+
 const { openStorage } = load("storage/entry.js");
 const { createJobs } = load("jobs/entry.js");
 const { createRuntime } = load("runtime/entry.js");
 const { decodeEvent, encodeRequest } = load("runtime/protocol.js");
+
 const { ApplicationFailure } = load("config/shared/messages/failure.js");
 const { JOB_ARTIFACT } = load("config/jobs/contract.js");
 const { WORKER } = load("config/runtime/contract.js");
 const queries = load("config/storage/data/queries.json");
 const migrations = load("config/storage/data/migrations.json");
 const { SETTING_KEYS, STORAGE_PATHS } = load("config/storage/paths.js");
+
 const fresh = () => mkdtempSync(join(root, "state-"));
+
 const input = { kind: "add", currency: "JPY", amount: "1.2", otherCurrency: "JPY", otherAmount: "0.3" };
 const result = { kind: "money", currency: "JPY", amount: "1.5" };
+
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const identity = digest("fixture");
 
@@ -75,6 +81,7 @@ function manifest(storage) {
 test(messages.logText("test.calculation.migration"), () => {
   const directory = fresh();
   const db = new DatabaseSync(join(directory, STORAGE_PATHS.database));
+
   db.exec(queries.initialize);
   db.exec(migrations.history);
 
@@ -86,6 +93,7 @@ test(messages.logText("test.calculation.migration"), () => {
 
   db.prepare(queries.writeSetting).run("probe", JSON.stringify({ retained: true }), new Date().toISOString());
   db.close();
+
   let storage = openStorage(directory);
   assert.deepEqual(storage.settings.read("probe"), { retained: true });
   const store = storage.jobs;
@@ -93,12 +101,14 @@ test(messages.logText("test.calculation.migration"), () => {
 
   assert.throws(() => store.commitResult(queued.id, result));
   assert.throws(() => storage.relocate(fresh()));
+
   const interrupted = store.insert(manifest(storage));
   store.begin(interrupted.id, randomUUID());
   const cancelled = store.insert(manifest(storage));
 
   store.begin(cancelled.id, randomUUID());
   store.transition(cancelled.id, "running", "cancel_requested");
+
   const recovered = store.insert(manifest(storage));
   store.begin(recovered.id, randomUUID());
   storage.files.commit({ kind: JOB_ARTIFACT.kind, origin: recovered.id, data: Buffer.from(JSON.stringify({ manifest: recovered.manifest, result })) });
@@ -107,18 +117,23 @@ test(messages.logText("test.calculation.migration"), () => {
   store.begin(completed.id, randomUUID());
   store.progress(completed.id, { processed: 1, total: 1, stage: "calculation" });
   store.commitResult(completed.id, result);
+
   storage.close();
   storage = openStorage(directory);
+
   assert.equal(storage.jobs.get(queued.id).state, "queued");
   assert.equal(storage.jobs.get(interrupted.id).state, "failed");
   assert.equal(storage.jobs.get(cancelled.id).state, "cancelled");
   assert.equal(storage.jobs.get(recovered.id).state, "completed");
   assert.deepEqual(storage.jobs.result(recovered.id).result, result);
   assert.deepEqual(storage.jobs.result(completed.id).result, result);
+
   storage.jobs.transition(queued.id, "queued", "cancelled");
 
   const old = storage.fileRoot();
+
   storage.relocate(fresh());
+
   assert.notEqual(storage.fileRoot(), old);
   assert.deepEqual(storage.jobs.result(completed.id).result, result);
   storage.close();
@@ -129,15 +144,19 @@ test(messages.logText("test.calculation.file-commit"), () => {
   let storage = openStorage(directory);
   const base = storage.fileRoot();
   storage.close();
+
   const db = new DatabaseSync(join(directory, STORAGE_PATHS.database));
 
   db.exec(queries.initialize);
+
   const bytes = Buffer.from("retained object");
   const ids = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+
   for (const [index, id] of ids.entries()) {
     const object = `${STORAGE_PATHS.objects}/${id}`;
     const temporary = `${STORAGE_PATHS.staging}/${id}`;
     const now = new Date().toISOString();
+
     writeFileSync(join(base, temporary), index === 3 ? Buffer.from("corrupt") : bytes);
     db.prepare(queries.insertFile).run(id, "fixture", object, bytes.length, digest(bytes), "fixture", now);
     db.prepare(queries.insertPending).run(id, temporary, now);

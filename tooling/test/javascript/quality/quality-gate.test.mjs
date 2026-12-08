@@ -107,6 +107,7 @@ function fixture(t) {
     Object.assign(context, changes);
     write(FIXTURE_CONTEXT_FILE, JSON.stringify(context));
   };
+
   updateContext();
   const environment = { ...process.env, npm_execpath: join(directory, "fixture.mjs"), [languageConfig.LANGUAGE_ENVIRONMENT]: "en", [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
 
@@ -135,6 +136,7 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   assert.equal(result.status, 1);
 
   const report = JSON.parse(readFileSync(join(latest, QUALITY_REPORT.summary), "utf8"));
+
   assert.equal(report.complete, true);
   assert.equal(GATES.ci, GATES.check);
   assert.equal(report.total, fixtureSteps.length);
@@ -161,6 +163,7 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
 
   rmSync(join(directory, calculationTest));
   const missing = run(["test:calculation"]);
+
   assert.equal(missing.result.status, 1);
   assert.ok(readFileSync(join(missing.latest, "test-calculation.log"), "utf8").includes(calculationTest));
 
@@ -168,6 +171,7 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   updateContext({
     stage: { STAGES, STAGE_NUMBER_WIDTH, CURRENT_STAGE: STAGES.jobs - 1 }
   });
+
   const deferred = run(["test:calculation"]);
   const deferredReport = JSON.parse(readFileSync(join(deferred.latest, QUALITY_REPORT.summary), "utf8"));
 
@@ -190,7 +194,9 @@ test(messages.logText("test.quality-gate.diagnostics"), (t) => {
   assert.match(readFileSync(join(invalid.latest, QUALITY_REPORT.initializationLog), "utf8"), /invalid/u);
 
   write(COMMANDS_PATH, "{");
+
   const broken = run(["ci"]);
+
   assert.equal(broken.result.status, 1);
   assert.match(readFileSync(join(broken.latest, QUALITY_REPORT.initializationLog), "utf8"), /SyntaxError/u);
 });
@@ -297,6 +303,7 @@ test(messages.logText("test.quality-gate.toolchains"), (t) => {
   for (const language of languageConfig.LANGUAGES) {
     const catalog = messages.forLanguage(language);
     const nodeMismatch = run({ language, requiredNode: mismatch });
+
     assert.equal(nodeMismatch.result.status, 1);
     assert.deepEqual(nodeMismatch.invocations, []);
     assert.equal(nodeMismatch.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.node_version_mismatch", mismatch, process.versions.node)));
@@ -317,6 +324,7 @@ test(messages.logText("test.quality-gate.dependency-failure"), (t) => {
     const catalog = messages.forLanguage(language);
     const npmError = catalog.errorText("tooling.command", process.execPath, npmFailure);
     const versionFailure = run({ language, versionFails: true });
+
     assert.equal(versionFailure.result.status, 1);
     assert.deepEqual(versionFailure.invocations, [
       ["--version"]

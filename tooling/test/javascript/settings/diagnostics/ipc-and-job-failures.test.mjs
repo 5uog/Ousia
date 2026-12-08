@@ -26,6 +26,7 @@ test(messages.logText("test.settings.failure-details"), async () => {
     try {
       const preferences = createDesktopSettings(createSettings(database));
       const application = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, language }, undefined, undefined, undefined, preferences);
+
       const login = /** @type {const} */ ({ key: "login", expectedRevision: INITIAL_SETTING_REVISION, value: true });
       const reason = { id: "error.desktop.login" };
       preferences.connect(login.key, () => false);
@@ -38,6 +39,7 @@ test(messages.logText("test.settings.failure-details"), async () => {
       assert.doesNotMatch(translate(language, warning.message), /[.。].+/u);
 
       const raw = fixtureException();
+
       assert.ok(raw instanceof Error);
       const diagnostic = diagnosticOf(raw);
       preferences.connect(login.key, () => {
