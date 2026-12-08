@@ -199,5 +199,6 @@
   "test.settings.search.scope": ["検索対象の検証及び計算履歴の遷移先を確認します。"],
   "test.settings.search.history": ["検索履歴の同意、再読込み、消去及び旧要求の拒否を検証します。"],
   "test.settings.search.limit": ["候補の全体集合を維持した表示件数制御及び境界値を検証します。"],
-  "test.settings.search.matching": ["日英文字の正規化、完全・部分・曖昧一致及び同点時の順序を検証します。"]
+  "test.settings.search.matching": ["日英文字の正規化、完全・部分・曖昧一致及び同点時の順序を検証します。"],
+  "test.repository.log-placement": ["リポジトリ直下のツールログだけを除外し、ログ画面のソースを保持する。"]
 }

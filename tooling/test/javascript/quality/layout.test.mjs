@@ -6,7 +6,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { directoryLayoutError, validTestPlacement } from "../../../quality/src/layout.mjs";
-import { JAVASCRIPT_FIXTURE_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
+import { JAVASCRIPT_FIXTURE_ROOT, TEST_ROOT, QUALITY_LOG_PATH } from "../../../repository/config/paths.mjs";
+import { FORBIDDEN_TRACKED } from "../../../quality/config/policy.mjs";
+import { shouldExcludeDirectory } from "../../../repository/src/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 test(messages.logText("test.repository.layout"), () => {
@@ -30,4 +32,17 @@ test(messages.logText("test.repository.fixture-layout"), () => {
   assert.equal(validTestPlacement(`${TEST_ROOT}/native/compatibility.test.rs`), true);
   assert.equal(validTestPlacement("tooling/build/src/settings.fixture.mjs"), false);
   assert.equal(validTestPlacement("tooling/build/src/settings.mjs"), true);
+});
+
+test(messages.logText("test.repository.log-placement"), () => {
+  const policy = {
+    includeHidden: true,
+    excludeRules: []
+  };
+  const source = `src/ui/components/${QUALITY_LOG_PATH}`;
+
+  assert.equal(shouldExcludeDirectory(QUALITY_LOG_PATH, QUALITY_LOG_PATH, policy), true);
+  assert.equal(shouldExcludeDirectory(QUALITY_LOG_PATH, source, policy), false);
+  assert.match(`${QUALITY_LOG_PATH}/run/summary.json`, FORBIDDEN_TRACKED);
+  assert.doesNotMatch(`${source}/entry.tsx`, FORBIDDEN_TRACKED);
 });

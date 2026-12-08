@@ -1,7 +1,7 @@
 node_modules/
 dist/
 runtime-data/
-quality-gate-logs/
+/logs/
 build-artifacts/
 tooling/exporter/output/
 resources/assets/svg/

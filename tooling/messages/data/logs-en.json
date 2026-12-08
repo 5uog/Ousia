@@ -199,5 +199,6 @@
   "test.settings.search.scope": ["Search scope validation and calculation-history target resolution."],
   "test.settings.search.history": ["Search history opt-in, SQLite reopening, clearing and stale-request protection."],
   "test.settings.search.limit": ["Search suggestion limits preserve the complete candidate set and validate boundary values."],
-  "test.settings.search.matching": ["Exact, partial and fuzzy matching normalize Japanese and English and preserve deterministic ties."]
+  "test.settings.search.matching": ["Exact, partial and fuzzy matching normalize Japanese and English and preserve deterministic ties."],
+  "test.repository.log-placement": ["Exclude only repository-root tooling logs without excluding log UI source directories."]
 }

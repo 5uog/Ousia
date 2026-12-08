@@ -1,7 +1,7 @@
 node_modules/
 dist/
 build-artifacts/
-quality-gate-logs/
+/logs/
 runtime-data/
 /release/
 tooling/exporter/output/
