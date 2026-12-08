@@ -792,12 +792,21 @@ export async function startDesktop(application: Application, onFailure: (error: 
     app.removeListener("activate", revealWindow);
     app.removeListener("second-instance", revealWindow);
     unsubscribeMenu();
+
+    try {
+      application.disposeGlobalShortcut();
+    } catch (error) {
+      onFailure(error);
+    }
+
     tray.dispose();
     if (startupSplash && !startupSplash.window.isDestroyed()) startupSplash.window.destroy();
     if (current && !current.isDestroyed()) current.destroy();
 
     if (restartDevelopment) setImmediate(() => app.exit(DEVELOPMENT_RESTART.exitCode));
   });
+
+  application.connectGlobalShortcut(revealWindow);
   desktopReadyToOpen = true;
   try {
     await reveal(false);

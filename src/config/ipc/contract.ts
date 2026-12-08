@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { GlobalShortcutSnapshot } from "../settings/operation/global-shortcut";
 import type { ShortcutChange, ShortcutSnapshot } from "../settings/operation/shortcuts";
 import type { UpdatePreferenceChange } from "../settings/updates/preferences";
 import type { UpdateSnapshot } from "../settings/updates/state";
@@ -32,6 +33,7 @@ import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
   shortcuts: ShortcutSnapshot;
+  globalShortcut: GlobalShortcutSnapshot;
   updates: UpdateSnapshot;
   product: string;
   presenceLabel: "ui.show_taskbar" | "ui.show_dock" | "ui.keep_minimized_window";

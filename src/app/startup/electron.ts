@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, dialog, nativeTheme, powerMonitor, session, shell } from "electron";
+import { app, dialog, globalShortcut, nativeTheme, powerMonitor, session, shell } from "electron";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
@@ -24,6 +24,7 @@ import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/f
 import { nativeMotionScale } from "../lifecycle/windows/presentation/system-motion";
 import { NAVIGATION_STATE_STORAGE } from "../../config/settings/desktop/navigation-state";
 import { SETTING_KEYS } from "../../config/storage/paths";
+import { createGlobalShortcut } from "./settings/global-shortcut";
 import { createShortcuts } from "./settings/shortcuts";
 import { createDesktopSettings } from "./settings/desktop-settings";
 import { RELEASE_SOURCE, isDistributionSupported, releaseNotesPath } from "../../config/settings/updates/release";
@@ -211,7 +212,7 @@ async function bootstrap() {
       powerMonitor.removeListener("resume", updates.resume);
       updates.dispose();
     });
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings));
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut));
     const currentApplication = application;
     const refreshTheme = () => currentApplication.refreshTheme();
     nativeTheme.on("updated", refreshTheme);

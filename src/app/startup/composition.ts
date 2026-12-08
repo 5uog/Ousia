@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { INITIAL_SHORTCUT_SNAPSHOT } from "../../config/settings/operation/shortcuts";
+import { INITIAL_GLOBAL_SHORTCUT_SNAPSHOT, hasGlobalShortcutConflict } from "../../config/settings/operation/global-shortcut";
+import type { GlobalShortcutSettings } from "./settings/global-shortcut";
+import { INITIAL_SHORTCUT_SNAPSHOT, hasShortcutConflict } from "../../config/settings/operation/shortcuts";
 import type { ShortcutChange } from "../../config/settings/operation/shortcuts";
 import type { ShortcutSettings } from "./settings/shortcuts";
 import { PRESENTATION_FIELDS } from "../../config/settings/interface/presentation";
@@ -40,7 +42,7 @@ import type { NavigationState } from "../../config/ui/navigation/navigation-page
 import { isNavigationIntent } from "../../config/ui/navigation/navigation";
 import { isNonnegativeInteger } from "../../config/shared/validation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
-import { ApplicationFailure } from "../../config/shared/messages/failure";
+import { ApplicationFailure, failureDetailOf } from "../../config/shared/messages/failure";
 import type { NavigationIntent, Page } from "../../config/ui/navigation/navigation";
 import type { Snapshot } from "../../config/ipc/contract";
 import type { LogDiagnostic, LogSource } from "../../config/event-stream/entry";
@@ -58,7 +60,7 @@ import type { UpdatePreferenceChange } from "../../config/settings/updates/prefe
 import type { UpdateService } from "./updates/service";
 import { createEventStream } from "../../event-stream/stream";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings) {
   let appearance: Appearance = { ...initial };
   let displays: readonly DisplayOption[] = [];
   let appearanceRevision = INITIAL_SETTING_REVISION;
@@ -89,6 +91,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   const listeners = new Set<(snapshot: Snapshot) => void>();
   const reading = () => visible && page === LOG_PAGE;
   const snapshot = (): Snapshot => ({
+    globalShortcut: globalShortcut?.snapshot() ?? INITIAL_GLOBAL_SHORTCUT_SNAPSHOT,
     shortcuts: shortcuts?.snapshot() ?? INITIAL_SHORTCUT_SNAPSHOT,
     updates: updates?.snapshot() ?? INITIAL_UPDATE_SNAPSHOT,
     product: PRODUCT.name,
@@ -177,10 +180,33 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     changeShortcut(change: ShortcutChange) {
       if (!shortcuts) throw new ApplicationFailure({ id: "error.request.failed" });
 
+      if (change.value !== null && globalShortcut && hasGlobalShortcutConflict(globalShortcut.snapshot(), change.value)) throw new ApplicationFailure({ id: "error.shortcuts.conflict" });
+
       const message = shortcuts.change(change);
       if (!message) return snapshot();
       append(message);
       return publish();
+    },
+    connectGlobalShortcut(reveal: () => void) {
+      if (!globalShortcut) return;
+
+      try {
+        const message = globalShortcut.connect(reveal, (value) => {
+          if (!shortcuts) return false;
+
+          const { record, reserved } = shortcuts.snapshot();
+          return hasShortcutConflict(record.value, value, reserved);
+        });
+        if (message) append(message);
+      } catch (error) {
+        const reason = error instanceof ApplicationFailure ? error.error : { id: "error.shortcuts.global.registration" } as const;
+        append({ id: "log.shortcuts.global.failed" }, "error", failureDiagnostic(appearance.language, reason, failureDetailOf(error)));
+      }
+
+      publish();
+    },
+    disposeGlobalShortcut() {
+      globalShortcut?.dispose();
     },
     clearShortcutObservation() {
       if (shortcuts?.clearObservation()) publish();

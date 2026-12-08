@@ -4,6 +4,7 @@
  */
 
 import { shareAppearance } from "../../../config/settings/appearance/appearance";
+import type { GlobalShortcutSnapshot } from "../../../config/settings/operation/global-shortcut";
 import type { ShortcutSnapshot } from "../../../config/settings/operation/shortcuts";
 import type { Snapshot } from "../../../config/ipc/contract";
 import { DESKTOP_SETTING_IDS, sameDesktopApplication } from "../../../config/settings/desktop/desktop";
@@ -34,7 +35,17 @@ function shareShortcuts(current: ShortcutSnapshot, next: ShortcutSnapshot): Shor
   return next.effectiveRevision === current.effectiveRevision ? current : { ...next, record: current.record, reserved: current.reserved };
 }
 
+function shareGlobalShortcut(current: GlobalShortcutSnapshot, next: GlobalShortcutSnapshot): GlobalShortcutSnapshot {
+  const record = next.record.revision === current.record.revision && next.record.version === current.record.version ? current.record : next.record;
+  const left = current.application;
+  const right = next.application;
+  const sameFailure = left.status !== "failed" || right.status === "failed" && left.error.id === right.error.id;
+  const application = left.status === right.status && left.effective === right.effective && left.stored === right.stored && left.timing === right.timing && sameFailure ? left : right;
+
+  return record === current.record && application === current.application ? current : { record, application };
+}
+
 export function shareSnapshot(current: Snapshot, next: Snapshot): Snapshot {
-  const shared = { ...next, shortcuts: shareShortcuts(current.shortcuts, next.shortcuts), appearance: next.appearanceRevision === current.appearanceRevision ? current.appearance : shareAppearance(current.appearance, next.appearance), logs: next.logRevision === current.logRevision ? current.logs : next.logs, applicationIcon: next.applicationIcon.selection === current.applicationIcon.selection && next.applicationIcon.customRevision === current.applicationIcon.customRevision ? current.applicationIcon : next.applicationIcon, displays: sameDisplays(current.displays, next.displays) ? current.displays : next.displays, desktopSettings: shareDesktopSettings(current.desktopSettings, next.desktopSettings), updates: shareUpdateSnapshot(current.updates, next.updates) };
+  const shared = { ...next, shortcuts: shareShortcuts(current.shortcuts, next.shortcuts), globalShortcut: shareGlobalShortcut(current.globalShortcut, next.globalShortcut), appearance: next.appearanceRevision === current.appearanceRevision ? current.appearance : shareAppearance(current.appearance, next.appearance), logs: next.logRevision === current.logRevision ? current.logs : next.logs, applicationIcon: next.applicationIcon.selection === current.applicationIcon.selection && next.applicationIcon.customRevision === current.applicationIcon.customRevision ? current.applicationIcon : next.applicationIcon, displays: sameDisplays(current.displays, next.displays) ? current.displays : next.displays, desktopSettings: shareDesktopSettings(current.desktopSettings, next.desktopSettings), updates: shareUpdateSnapshot(current.updates, next.updates) };
   return (Object.keys(shared) as (keyof Snapshot)[]).every((key) => shared[key] === current[key]) ? current : shared;
 }
