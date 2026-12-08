@@ -15,4 +15,6 @@
   --calculation-series-stroke: 2px;
   --calculation-legend-swatch-width: 14px;
   --calculation-legend-gap: calc(5px * var(--ui-density-ratio));
+  --calculation-crosshair-dash: 3 3;
+  --calculation-principal-dash: 4 4;
 }

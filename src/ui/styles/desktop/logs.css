@@ -129,7 +129,7 @@ body[data-active-tab="logs"] .workspace {
 }
 
 .log-level {
-  font-weight: 700;
+  font-weight: var(--log-severity-weight);
   white-space: nowrap;
   user-select: none;
 }

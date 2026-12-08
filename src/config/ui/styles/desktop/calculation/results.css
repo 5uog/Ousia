@@ -15,4 +15,6 @@
   --calculation-primary-value-size: clamp(1.25rem, 3vw, 2rem);
   --calculation-unit-size: 0.625rem;
   --calculation-unit-gap: 6px;
+  --calculation-metric-weight: 600;
+  --calculation-primary-tracking: -0.035em;
 }

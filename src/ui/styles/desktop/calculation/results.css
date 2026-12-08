@@ -82,7 +82,7 @@
 
 .calculation-metric dd {
   font-size: var(--calculation-metric-value-size);
-  font-weight: 600;
+  font-weight: var(--calculation-metric-weight);
 }
 
 .calculation-metric dd[data-gain="positive"] {
@@ -99,7 +99,7 @@
 
 .calculation-metric-primary dd {
   font-size: var(--calculation-primary-value-size);
-  letter-spacing: -0.035em;
+  letter-spacing: var(--calculation-primary-tracking);
 }
 
 .calculation-metric small {

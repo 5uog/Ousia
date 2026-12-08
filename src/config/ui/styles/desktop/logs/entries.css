@@ -13,4 +13,5 @@
   --log-entry-gap: calc(10px * var(--ui-density-ratio));
   --log-entry-padding: calc(6px * var(--ui-density-ratio)) calc(10px * var(--ui-density-ratio));
   --log-entry-border: 1px;
+  --log-severity-weight: 700;
 }

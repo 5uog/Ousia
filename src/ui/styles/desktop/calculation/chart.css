@@ -40,7 +40,7 @@
 .calculation-crosshair {
   stroke: var(--mono-muted);
   stroke-width: var(--calculation-grid-stroke);
-  stroke-dasharray: 3 3;
+  stroke-dasharray: var(--calculation-crosshair-dash);
 }
 
 .calculation-point-marker {
@@ -111,7 +111,7 @@
 .calculation-principal-line {
   stroke: var(--mono-muted);
   stroke-width: var(--calculation-grid-stroke);
-  stroke-dasharray: 4 4;
+  stroke-dasharray: var(--calculation-principal-dash);
 }
 
 .calculation-axis-time {
