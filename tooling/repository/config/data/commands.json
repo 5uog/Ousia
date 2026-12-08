@@ -172,7 +172,7 @@
     ["node", "tooling/test/javascript/build/build-info.test.mjs"]
   ],
   "test:calculation": [
-    ["node", "tooling/test/javascript/calculation/calculation.test.mjs"]
+    ["node", "tooling/test/javascript/calculation.test.mjs"]
   ],
   "test:compatibility": [
     ["node", "tooling/test/javascript/build/compatibility.test.mjs"]
