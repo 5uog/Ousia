@@ -26,7 +26,7 @@ export function SearchLimit({ search, changeSearch, text, busy }: Props) {
 
   return (<div className="field">
     <span className="contextual-help-anchor"><label htmlFor={SEARCH_FIELDS.limit.target}>{text({ id: SEARCH_FIELDS.limit.label })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: SEARCH_FIELDS.limit.help }} /></span>
-    <div className="settings-paired-fields">
+    <div className="field-action-row">
       <input id={SEARCH_FIELDS.limit.target} type="number" min={SEARCH_RESULT_LIMIT.minimum} step={SEARCH_RESULT_LIMIT.step} value={draft} placeholder={text({ id: "ui.search.limit.unlimited" })} aria-invalid={!valid} disabled={busy} onChange={(event) => {
         setInvalidInput(event.currentTarget.validity.badInput);
         setDraft(event.currentTarget.value);
