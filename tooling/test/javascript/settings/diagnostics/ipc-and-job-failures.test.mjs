@@ -67,6 +67,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   const confirmationRequests = [];
   const nativeConfirmations = [];
   const { CONFIRMATION_DIALOG } = load(join(root, "src/config/app/desktop/dialog.js"));
+  /** @type {((result: { canceled: boolean, filePaths: string[] }) => void) | undefined} */
   let resolveFolder;
   const nativeDialog = {
     showOpenDialog: () => new Promise((resolve) => {
@@ -134,6 +135,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   const backgroundDirectory = mkdtempSync(join(tmpdir(), "ousia-background-ipc-"));
   const backgroundStorage = openStorage(backgroundDirectory);
   const storage = {
+    /** @returns {string} */
     fileRoot: () => {
       throw raw;
     },
@@ -386,7 +388,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     storage.fileRoot = () => backgroundDirectory;
     const relocation = invoke("relocateStorage", null);
     await new Promise((resolve) => setImmediate(resolve));
-    assert.equal(typeof resolveFolder, "function");
+    assert.ok(resolveFolder);
     dispose();
     const beforeLateFolder = application.snapshot().logs;
     resolveFolder({
