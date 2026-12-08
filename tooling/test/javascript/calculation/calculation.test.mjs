@@ -6,41 +6,22 @@
 import assert from "node:assert/strict";
 import messages from "../../../messages/src/catalog.cjs";
 import { randomUUID, createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, copyFileSync, rmSync, renameSync, existsSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, rmSync, renameSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
+import { join } from "node:path";
 import { createRequire } from "node:module";
 import { after, test } from "node:test";
 import { setImmediate as immediate } from "node:timers/promises";
 import { DatabaseSync } from "node:sqlite";
-import ts from "typescript";
 import { buildWorker, cargoCommand } from "../../../build/src/native/rust.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../repository/src/execution/process.mjs";
+import { compileSources } from "../fixtures/compilation/compile.fixture.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-calculation-"));
 after(() => rmSync(root, { recursive: true, force: true }));
-const compiled = join(root, "compiled");
-
-function emit(relative) {
-  for (const entry of readdirSync(requirePath(relative), { withFileTypes: true })) {
-    const path = `${relative}/${entry.name}`;
-    if (entry.isDirectory()) emit(path);
-    else if (/\.(?:ts|json)$/u.test(path)) {
-      const output = join(compiled, path.replace(/\.ts$/u, ".js"));
-      mkdirSync(dirname(output), { recursive: true });
-
-      if (path.endsWith(".json")) copyFileSync(requirePath(path), output);
-      else writeFileSync(output, ts.transpileModule(readFileSync(requirePath(path), "utf8"), {
-        compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true }
-      }).outputText);
-    }
-  }
-}
-
-for (const owner of ["config", "storage", "runtime", "jobs"]) emit(`src/${owner}`);
-copyFileSync(requirePath("package.json"), join(compiled, "package.json"));
+const compiled = compileSources(["config", "storage", "runtime", "jobs"], join(root, "compiled"));
 
 const require = createRequire(import.meta.url);
 const load = (path) => require(join(compiled, "src", path));

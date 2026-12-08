@@ -14,9 +14,10 @@ import { compileFunction } from "node:vm";
 import ts from "typescript";
 import messages from "../../../../messages/src/catalog.cjs";
 import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
-import { compiledSettingsSources, compilerOptions } from "../../fixtures/settings/compilation.fixture.mjs";
+import { compileSources } from "../../fixtures/compilation/compile.fixture.mjs";
+import { compilerOptions } from "../../fixtures/compilation/config/options.fixture.mjs";
 
-const root = compiledSettingsSources(["config", "storage", "app/startup/updates"]);
+const root = compileSources(["config", "storage", "app/startup/updates"]);
 const load = createRequire(import.meta.url);
 const { openStorage } = load(join(root, "src/storage/entry.js"));
 const { ApplicationFailure } = /** @type {typeof import("../../../../../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));

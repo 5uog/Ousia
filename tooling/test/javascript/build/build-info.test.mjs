@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import messages from "../../../messages/src/catalog.cjs";
 import { test, after } from "node:test";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { createRequire } from "node:module";
@@ -16,32 +16,15 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
-import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { buildMetadata } from "../../../build/src/desktop/build-info.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
+import { compileSources } from "../fixtures/compilation/compile.fixture.mjs";
+import { compilerOptions } from "../fixtures/compilation/config/options.fixture.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-build-info-"));
 after(() => rmSync(root, { recursive: true, force: true }));
-const compiled = join(root, "compiled");
-const compilerOptions = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true };
+const compiled = compileSources(["config", "runtime"], join(root, "compiled"));
 const load = createRequire(import.meta.url);
-
-function emit(relative) {
-  for (const entry of readdirSync(requirePath(relative), { withFileTypes: true })) {
-    const path = `${relative}/${entry.name}`;
-    if (entry.isDirectory()) emit(path);
-    else if (/\.(?:ts|json)$/u.test(path)) {
-      const output = join(compiled, path.replace(/\.ts$/u, ".js"));
-      mkdirSync(dirname(output), { recursive: true });
-
-      if (path.endsWith(".json")) copyFileSync(requirePath(path), output);
-      else writeFileSync(output, ts.transpileModule(readFileSync(requirePath(path), "utf8"), { compilerOptions }).outputText);
-    }
-  }
-}
-
-for (const owner of ["config", "runtime"]) emit(`src/${owner}`);
-copyFileSync(requirePath(MANIFEST_PATH), join(compiled, MANIFEST_PATH));
 
 const { APP_FILES } = load(join(compiled, "src/config/app/paths.js"));
 const { parseBuildMetadata, buildInfoRows } = load(join(compiled, "src/config/app/build-info.js"));

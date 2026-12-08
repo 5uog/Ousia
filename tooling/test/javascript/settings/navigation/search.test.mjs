@@ -8,9 +8,9 @@ import { test } from "node:test";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import messages from "../../../../messages/src/catalog.cjs";
-import { compiledSettingsSources } from "../../fixtures/settings/compilation.fixture.mjs";
+import { compileSources } from "../../fixtures/compilation/compile.fixture.mjs";
 
-const root = compiledSettingsSources(["config", "storage", "app/startup/settings", "ui/client/navigation"]);
+const root = compileSources(["config", "storage", "app/startup/settings", "ui/client/navigation"]);
 const load = createRequire(import.meta.url);
 const { SEARCH_PREFERENCES, SEARCH_FIELDS, SEARCH_FIELD_IDS, searchPreferences, isSearchChange } = load(join(root, "src/config/settings/operation/search.js"));
 const { createSearchSettings } = load(join(root, "src/app/startup/settings/search.js"));
