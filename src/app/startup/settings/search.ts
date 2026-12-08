@@ -25,6 +25,7 @@ export function createSearchSettings(settings: Storage["settings"]) {
       }
       if (change.value.saveHistory !== record.value.saveHistory) messages.push({ id: change.value.saveHistory ? "log.search.history.enabled" : "log.search.history.disabled" });
       if (change.value.limit !== record.value.limit) messages.push(change.value.limit === null ? { id: "log.search.limit.unlimited" } : { id: "log.search.limit.saved", params: { count: change.value.limit } });
+      if (change.value.mode !== record.value.mode) messages.push({ id: `log.search.mode.${change.value.mode}` });
       if (!messages.length) return messages;
 
       record = settings.writeVersioned(SEARCH_PREFERENCES, record.revision, { ...change.value, scopes, history: change.value.saveHistory ? record.value.history : [] });

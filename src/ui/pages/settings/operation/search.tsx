@@ -4,7 +4,7 @@
  */
 
 import { SearchLimit } from "./search-limit";
-import { SEARCH_PREFERENCES, SEARCH_SCOPES, SEARCH_SCOPE_LABELS, SEARCH_TARGET_IDS, searchPreferences } from "../../../../config/settings/operation/search";
+import { SEARCH_PREFERENCES, SEARCH_SCOPES, SEARCH_SCOPE_LABELS, SEARCH_TARGET_IDS, SEARCH_MODES, SEARCH_MODE_LABELS, searchPreferences } from "../../../../config/settings/operation/search";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
 import { SettingTiming } from "../../../components/settings/setting-timing";
@@ -37,5 +37,14 @@ export function SearchSettings({ search, changeSearch, changeSearchHistory, text
       </div>
     </div>
     <SearchLimit key={String(value.limit)} {...{ search, changeSearch, text, busy }} />
+    <div className="field">
+      <span className="contextual-help-anchor"><label htmlFor={SEARCH_TARGET_IDS.mode}>{text({ id: "ui.search.mode" })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: "ui.search.mode.help" }} /></span>
+      <select id={SEARCH_TARGET_IDS.mode} value={value.mode} disabled={busy} onChange={(event) => {
+        const mode = SEARCH_MODES.find((candidate) => candidate === event.currentTarget.value);
+        if (mode) void changeSearch({ expectedRevision: revision, value: { ...value, mode } });
+      }}>
+        {SEARCH_MODES.map((mode) => (<option key={mode} value={mode}>{text({ id: SEARCH_MODE_LABELS[mode] })}</option>))}
+      </select>
+    </div>
   </SettingsSection>);
 }

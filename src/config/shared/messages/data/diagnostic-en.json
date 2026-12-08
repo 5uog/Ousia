@@ -362,5 +362,8 @@
   "log.search.history.disabled": "Disabled search history storage and cleared saved searches.",
   "log.search.history.cleared": "Cleared the search history.",
   "log.search.limit.saved": "Set the search suggestion limit to {count}.",
-  "log.search.limit.unlimited": "Removed the search suggestion limit."
+  "log.search.limit.unlimited": "Removed the search suggestion limit.",
+  "log.search.mode.exact": "Set global search to exact matching.",
+  "log.search.mode.partial": "Set global search to partial matching.",
+  "log.search.mode.fuzzy": "Set global search to fuzzy matching."
 }

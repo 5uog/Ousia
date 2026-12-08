@@ -1,0 +1,6 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+export const SEARCH_MATCHING = Object.freeze({ normalization: "NFKC", katakanaStart: 0x30a1, katakanaEnd: 0x30f6, kanaOffset: 0x60, minimumFuzzyLength: 3, editLengthRatio: 0.25 } as const);

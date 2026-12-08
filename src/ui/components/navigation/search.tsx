@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { matchingCandidates, normalizeSearch } from "../../client/navigation/search-matching";
 import type { KeyboardEvent } from "react";
 import { SEARCH_RESULT_BUTTON_SELECTOR } from "../../../config/ui/navigation/search-interaction";
 import { useRef } from "react";
@@ -35,8 +36,8 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
 
   const preferences = search.value;
   const jobs = useSearchHistoryJobs(preferences.scopes.includes("history"), jobRevision);
-  const normalized = query.trim().toLocaleLowerCase();
-  const matches = normalized ? searchCandidates(jobs, language, text).filter((target) => preferences.scopes.includes(target.scope) && target.terms.some((term) => term.toLocaleLowerCase().includes(normalized))) : [];
+  const normalized = normalizeSearch(query);
+  const matches = normalized ? matchingCandidates(searchCandidates(jobs, language, text), query, preferences) : [];
   const results = preferences.limit === null ? matches : matches.slice(0, preferences.limit);
   const showingHistory = !normalized && preferences.saveHistory && preferences.history.length > 0;
   const open = focused && (normalized.length > 0 || showingHistory);

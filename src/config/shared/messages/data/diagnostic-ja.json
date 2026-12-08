@@ -362,5 +362,8 @@
   "log.search.history.disabled": "検索履歴の保存を無効にし、保存済みの検索語を消去しました。",
   "log.search.history.cleared": "検索履歴を消去しました。",
   "log.search.limit.saved": "検索候補の表示件数を{count}件に設定しました。",
-  "log.search.limit.unlimited": "検索候補の表示件数を無制限に設定しました。"
+  "log.search.limit.unlimited": "検索候補の表示件数を無制限に設定しました。",
+  "log.search.mode.exact": "グローバル検索を完全一致に設定しました。",
+  "log.search.mode.partial": "グローバル検索を部分一致に設定しました。",
+  "log.search.mode.fuzzy": "グローバル検索を曖昧検索に設定しました。"
 }
