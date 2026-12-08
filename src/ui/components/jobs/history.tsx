@@ -4,7 +4,6 @@
  */
 
 import { jobSearchTarget } from "../../../config/ui/navigation/search-history";
-import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { TooltipTarget } from "../overlays/contextual-help";
 import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobRecord } from "../../../config/jobs/contract";
@@ -27,7 +26,7 @@ type Props = {
 export function JobHistory({ jobs, selected, language, text, select, removing, removalError, remove }: Props) {
   const records = jobs.filter((job) => !isActiveJob(job.state));
 
-  return (<section id={UI_TARGETS.jobHistory} tabIndex={-1} className="settings-section calculation-panel">
+  return (<section className="settings-section calculation-panel">
     <h3>{text({ id: "ui.jobs.history" })}</h3>
     {!records.length && <p className="calculation-empty">{text({ id: "ui.jobs.empty" })}</p>}
     {removalError && <p className="calculation-error" role="alert">{text(removalError)}</p>}

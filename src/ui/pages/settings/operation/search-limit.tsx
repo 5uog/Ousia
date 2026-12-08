@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { SEARCH_PREFERENCES, SEARCH_RESULT_LIMIT, SEARCH_TARGET_IDS, isSearchLimit, searchPreferences } from "../../../../config/settings/operation/search";
+import { SEARCH_PREFERENCES, SEARCH_RESULT_LIMIT, SEARCH_FIELDS, isSearchLimit, searchPreferences } from "../../../../config/settings/operation/search";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingTiming } from "../../../components/settings/setting-timing";
 
@@ -22,9 +22,9 @@ export function SearchLimit({ search, changeSearch, text, busy }: Props) {
   }
 
   return (<div className="field">
-    <span className="contextual-help-anchor"><label htmlFor={SEARCH_TARGET_IDS.limit}>{text({ id: "ui.search.limit" })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: "ui.search.limit.help" }} /></span>
+    <span className="contextual-help-anchor"><label htmlFor={SEARCH_FIELDS.limit.target}>{text({ id: SEARCH_FIELDS.limit.label })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: SEARCH_FIELDS.limit.help }} /></span>
     <div className="settings-paired-fields">
-      <input id={SEARCH_TARGET_IDS.limit} type="number" min={SEARCH_RESULT_LIMIT.minimum} step={SEARCH_RESULT_LIMIT.step} value={draft} placeholder={text({ id: "ui.search.limit.unlimited" })} aria-invalid={!valid} disabled={busy} onChange={(event) => {
+      <input id={SEARCH_FIELDS.limit.target} type="number" min={SEARCH_RESULT_LIMIT.minimum} step={SEARCH_RESULT_LIMIT.step} value={draft} placeholder={text({ id: "ui.search.limit.unlimited" })} aria-invalid={!valid} disabled={busy} onChange={(event) => {
         setInvalidInput(event.currentTarget.validity.badInput);
         setDraft(event.currentTarget.value);
       }} onKeyDown={(event) => {

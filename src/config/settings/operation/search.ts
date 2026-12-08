@@ -12,7 +12,13 @@ export const SEARCH_SCOPES = ["pages", "settings", "history"] as const;
 export type SearchScope = (typeof SEARCH_SCOPES)[number];
 export const SEARCH_SCOPE_LABELS = { pages: "ui.search.scope.pages", settings: "ui.search.scope.settings", history: "ui.search.scope.history" } as const;
 export const SEARCH_LOCATION = { category: "operation", section: "search" } as const;
-export const SEARCH_TARGET_IDS = { scope: "search-scope", history: "search-history", limit: "search-limit", mode: "search-mode" } as const;
+export const SEARCH_FIELDS = {
+  scope: { target: "search-scope", label: "ui.search.scope", help: "ui.search.scope.help" },
+  history: { target: "search-history", label: "ui.search.history", help: "ui.search.history.help" },
+  limit: { target: "search-limit", label: "ui.search.limit", help: "ui.search.limit.help" },
+  mode: { target: "search-mode", label: "ui.search.mode", help: "ui.search.mode.help" }
+} as const;
+export const SEARCH_FIELD_IDS = ["scope", "history", "limit", "mode"] as const;
 export const SEARCH_MODES = ["exact", "partial", "fuzzy"] as const;
 export type SearchMode = (typeof SEARCH_MODES)[number];
 export const SEARCH_MODE_LABELS = { exact: "ui.search.mode.exact", partial: "ui.search.mode.partial", fuzzy: "ui.search.mode.fuzzy" } as const;
@@ -70,9 +76,11 @@ export function searchPreferences(value: SearchStoredValue): SearchPreferences {
   return preferences;
 }
 
+export const DEFAULT_SEARCH_PREFERENCES: SearchStoredValue = Object.freeze({ scopes: ["pages", "settings"] as const, saveHistory: false, history: [], limit: null, mode: "partial" });
+
 export const SEARCH_PREFERENCES: SettingDefinition<SearchStoredValue> = Object.freeze<SettingDefinition<SearchStoredValue>>({
   key: SETTING_KEYS.searchPreferences,
-  defaultValue: { scopes: ["pages", "settings"], saveHistory: false, history: [], limit: null, mode: "partial" },
+  defaultValue: DEFAULT_SEARCH_PREFERENCES,
   version: 4,
   location: SEARCH_LOCATION,
   timing: "immediate",
@@ -82,13 +90,13 @@ export const SEARCH_PREFERENCES: SettingDefinition<SearchStoredValue> = Object.f
   validate: isSearchStoredValue,
   restore: (value) => isSearchStoredValue(value) ? { ok: true, value } : { ok: false },
   migrate: (version, value) => {
-    if (version === 1 && exactRecord(value, ["scopes"]) && isSearchScopes(value.scopes)) return { ok: true, value: { scopes: value.scopes, saveHistory: false, history: [], limit: null, mode: "partial" } };
+    if (version === 1 && exactRecord(value, ["scopes"]) && isSearchScopes(value.scopes)) return { ok: true, value: { ...DEFAULT_SEARCH_PREFERENCES, scopes: value.scopes } };
     if (version === 2 && exactRecord(value, ["scopes", "saveHistory", "history"])) {
-      const migrated = { ...value, limit: null, mode: "partial" };
+      const migrated = { ...value, limit: DEFAULT_SEARCH_PREFERENCES.limit, mode: DEFAULT_SEARCH_PREFERENCES.mode };
       if (isSearchStoredValue(migrated)) return { ok: true, value: migrated };
     }
     if (version === 3 && exactRecord(value, ["scopes", "saveHistory", "history", "limit"])) {
-      const migrated = { ...value, mode: "partial" };
+      const migrated = { ...value, mode: DEFAULT_SEARCH_PREFERENCES.mode };
       if (isSearchStoredValue(migrated)) return { ok: true, value: migrated };
     }
     return { ok: false };

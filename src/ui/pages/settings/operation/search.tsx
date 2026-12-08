@@ -4,7 +4,7 @@
  */
 
 import { SearchLimit } from "./search-limit";
-import { SEARCH_PREFERENCES, SEARCH_SCOPES, SEARCH_SCOPE_LABELS, SEARCH_TARGET_IDS, SEARCH_MODES, SEARCH_MODE_LABELS, searchPreferences } from "../../../../config/settings/operation/search";
+import { SEARCH_PREFERENCES, SEARCH_SCOPES, SEARCH_SCOPE_LABELS, SEARCH_FIELDS, SEARCH_MODES, SEARCH_MODE_LABELS, searchPreferences } from "../../../../config/settings/operation/search";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
 import { SettingTiming } from "../../../components/settings/setting-timing";
@@ -16,8 +16,8 @@ export function SearchSettings({ search, changeSearch, changeSearchHistory, text
   const value = searchPreferences(search.value);
 
   return (<SettingsSection {...SEARCH_PREFERENCES.location} text={text}>
-    <div className="field" id={SEARCH_TARGET_IDS.scope} tabIndex={-1}>
-      <span className="contextual-help-anchor"><span>{text({ id: "ui.search.scope" })}</span><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: "ui.search.scope.help" }} /></span>
+    <div className="field" id={SEARCH_FIELDS.scope.target} tabIndex={-1}>
+      <span className="contextual-help-anchor"><span>{text({ id: SEARCH_FIELDS.scope.label })}</span><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: SEARCH_FIELDS.scope.help }} /></span>
       <div className="settings-paired-fields">
         {SEARCH_SCOPES.map((scope) => {
           const checked = value.scopes.includes(scope);
@@ -28,9 +28,9 @@ export function SearchSettings({ search, changeSearch, changeSearchHistory, text
       </div>
     </div>
     <div className="field">
-      <span className="contextual-help-anchor"><label htmlFor={SEARCH_TARGET_IDS.history}>{text({ id: "ui.search.history" })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: "ui.search.history.help" }} /></span>
+      <span className="contextual-help-anchor"><label htmlFor={SEARCH_FIELDS.history.target}>{text({ id: SEARCH_FIELDS.history.label })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: SEARCH_FIELDS.history.help }} /></span>
       <div className="settings-paired-fields">
-        <button id={SEARCH_TARGET_IDS.history} type="button" role="switch" className="setting-switch" aria-checked={value.saveHistory} disabled={busy} onClick={() => void changeSearch({ expectedRevision: revision, value: { ...value, saveHistory: !value.saveHistory } })}>
+        <button id={SEARCH_FIELDS.history.target} type="button" role="switch" className="setting-switch" aria-checked={value.saveHistory} disabled={busy} onClick={() => void changeSearch({ expectedRevision: revision, value: { ...value, saveHistory: !value.saveHistory } })}>
           <span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: value.saveHistory ? "ui.enabled" : "ui.disabled" })}</span>
         </button>
         <button className="quiet-button" type="button" disabled={busy || !search.value.history.length} onClick={() => void changeSearchHistory({ expectedRevision: search.historyEpoch, query: null })}>{text({ id: "ui.search.history.clear" })}</button>
@@ -38,8 +38,8 @@ export function SearchSettings({ search, changeSearch, changeSearchHistory, text
     </div>
     <SearchLimit key={String(value.limit)} {...{ search, changeSearch, text, busy }} />
     <div className="field">
-      <span className="contextual-help-anchor"><label htmlFor={SEARCH_TARGET_IDS.mode}>{text({ id: "ui.search.mode" })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: "ui.search.mode.help" }} /></span>
-      <select id={SEARCH_TARGET_IDS.mode} value={value.mode} disabled={busy} onChange={(event) => {
+      <span className="contextual-help-anchor"><label htmlFor={SEARCH_FIELDS.mode.target}>{text({ id: SEARCH_FIELDS.mode.label })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: SEARCH_FIELDS.mode.help }} /></span>
+      <select id={SEARCH_FIELDS.mode.target} value={value.mode} disabled={busy} onChange={(event) => {
         const mode = SEARCH_MODES.find((candidate) => candidate === event.currentTarget.value);
         if (mode) void changeSearch({ expectedRevision: revision, value: { ...value, mode } });
       }}>

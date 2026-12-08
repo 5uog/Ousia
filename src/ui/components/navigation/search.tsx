@@ -5,17 +5,15 @@
 
 import { displayedSuggestions } from "../../client/navigation/search-limit";
 import { desktop, reportClientFailure } from "../../client/state/transport";
-import { useEffect } from "react";
 import { matchingCandidates, normalizeSearch } from "../../client/navigation/search-matching";
 import type { KeyboardEvent } from "react";
 import { SEARCH_RESULT_BUTTON_SELECTOR } from "../../../config/ui/navigation/search-interaction";
-import { useRef } from "react";
 import { useSearchHistoryJobs } from "../../client/navigation/search-history";
 import { searchCandidates } from "../../client/navigation/search-candidates";
 import type { SearchCandidate } from "../../client/navigation/search-candidates";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { SearchSnapshot, SearchHistoryChange } from "../../../config/settings/operation/search";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PAGES, UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
 import type { Message } from "../../../config/shared/messages/types";
