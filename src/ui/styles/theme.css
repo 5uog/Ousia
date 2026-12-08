@@ -79,10 +79,10 @@
   --settings-glass-radius: calc(18px * var(--corner-ratio));
 
   --popup-edge: rgb(255 255 255 / 25%);
-  --popup-blur: blur(calc(24px * var(--glass-blur-ratio))) saturate(150%);
+  --popup-blur: if(style(--glass-blur-strength: 0): ; else: blur(calc(24px * var(--glass-blur-ratio)))) saturate(150%);
   --popup-shadow: -2px -2px 8px var(--relief-highlight), 4px 6px 16px var(--relief-shadow), inset 0 1px 0 var(--relief-highlight);
 
-  --chrome-blur: blur(calc(28px * var(--glass-blur-ratio))) saturate(150%);
+  --chrome-blur: if(style(--glass-blur-strength: 0): ; else: blur(calc(28px * var(--glass-blur-ratio)))) saturate(150%);
   --chrome-divider: rgb(255 255 255 / 15%);
 
   --debug-outline-color: var(--yellow);

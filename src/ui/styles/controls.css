@@ -5,7 +5,7 @@
 
 :root {
   --settings-form-gap: calc(14px * var(--ui-density-ratio));
-  --settings-section-blur: blur(calc(26px * var(--glass-blur-ratio))) saturate(120%);
+  --settings-section-blur: if(style(--glass-blur-strength: 0): ; else: blur(calc(26px * var(--glass-blur-ratio)))) saturate(120%);
   --settings-title-spacing: calc(16px * var(--ui-density-ratio));
   --settings-leading-group-inset: calc(var(--settings-group-padding) + var(--settings-group-border-width));
 
