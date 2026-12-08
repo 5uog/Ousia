@@ -185,6 +185,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const selected = await dialog.showOpenDialog(window, {
       properties: ["openDirectory"]
     });
+    if (disposed || window.isDestroyed() || resetPending) return false;
     if (selected.canceled || !selected.filePaths[0]) {
       application.log({ id: "log.updates.restore.cancelled" });
       return false;
@@ -192,11 +193,11 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const target = await dialog.showOpenDialog(window, {
       properties: ["openDirectory", "createDirectory"]
     });
+    if (disposed || window.isDestroyed() || resetPending) return false;
     if (target.canceled || !target.filePaths[0]) {
       application.log({ id: "log.updates.restore.cancelled" });
       return false;
     }
-    if (disposed || window.isDestroyed() || resetPending) return false;
 
     const restored = restoreBackup(selected.filePaths[0], target.filePaths[0]);
     application.log({ id: "log.updates.restore.created" });
@@ -231,6 +232,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       properties: ["openDirectory", "createDirectory"]
     });
 
+    if (disposed || window.isDestroyed()) return storage.fileRoot();
     if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
 
     const destination = selected.filePaths[0];

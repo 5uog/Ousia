@@ -1534,7 +1534,11 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   const confirmationRequests = [];
   const nativeConfirmations = [];
   const { CONFIRMATION_DIALOG } = load(join(root, "src/config/app/desktop/dialog.js"));
+  let resolveFolder;
   const nativeDialog = {
+    showOpenDialog: () => new Promise((resolve) => {
+      resolveFolder = resolve;
+    }),
     showMessageBox: async (_parent, options) => {
       nativeConfirmations.push(options);
       return { response: CONFIRMATION_DIALOG.cancel };
@@ -1845,6 +1849,19 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(iconFailure.message.id, "log.app.icon.failed");
     assert.equal(iconFailure.diagnostic, translate(language, { id: iconError }));
     assert.equal(iconFailure.source, "renderer");
+
+    storage.fileRoot = () => backgroundDirectory;
+    const relocation = invoke("relocateStorage", null);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(typeof resolveFolder, "function");
+    dispose();
+    const beforeLateFolder = application.snapshot().logs;
+    resolveFolder({
+      canceled: false,
+      filePaths: [join(backgroundDirectory, "other")]
+    });
+    assert.equal((await relocation).value, backgroundDirectory);
+    assert.deepEqual(application.snapshot().logs, beforeLateFolder);
   } finally {
     dispose();
     backgroundStorage.close();
