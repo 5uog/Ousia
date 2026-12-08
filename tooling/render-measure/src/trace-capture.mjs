@@ -123,6 +123,9 @@ export async function startTrace(debuggerApi, path, limit, categories, bufferKb,
       debuggerApi.removeListener("message", message);
     }
     const result = writer.finish(Boolean(failure) || complete?.dataLossOccurred !== false);
-    return { ...result, complete: complete?.dataLossOccurred === false && !failure, failure: failure ?? null };
+    if (result.limited) failure ??= { message: messages.errorText("tooling.render_measure.storage_budget", path) };
+    else if (complete?.dataLossOccurred === true) failure ??= { message: messages.errorText("tooling.render_measure.trace_loss") };
+    else if (complete?.dataLossOccurred !== false) failure ??= { message: messages.errorText("tooling.render_measure.unavailable", CDP.traceComplete) };
+    return { ...result, complete: !result.dataLoss, protocolCompletion: complete ?? null, failure: failure ?? null };
   };
 }

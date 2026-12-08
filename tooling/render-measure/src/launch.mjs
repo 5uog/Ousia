@@ -12,7 +12,7 @@ import { absolute } from "../../repository/src/paths.mjs";
 import { electronExecutable } from "../../build/src/electron.mjs";
 import { prepareDesktop } from "../../build/src/desktop.mjs";
 import messages from "../../messages/src/catalog.cjs";
-import { CAPTURE } from "../config/contract.mjs";
+import { CAPTURE, TRACE_TRANSPORT } from "../config/contract.mjs";
 import { diagnostic, sourceIdentity, writeJson } from "./files.mjs";
 import { analyzeSession } from "./analysis/session.mjs";
 import { stageApplication } from "./staging.mjs";
@@ -146,7 +146,7 @@ async function runApplication(application, directory, execution, results) {
   process.on("SIGINT", control.cancel);
   process.on("SIGTERM", control.cancel);
   try {
-    const child = spawn(executable, [application, DEVELOPMENT_RESTART.launchArgument], {
+    const child = spawn(executable, [`--${TRACE_TRANSPORT.featureSwitch}=${TRACE_TRANSPORT.featureArgument}`, application, DEVELOPMENT_RESTART.launchArgument], {
       cwd: application,
       env,
       stdio: ["ignore", "pipe", "pipe"],

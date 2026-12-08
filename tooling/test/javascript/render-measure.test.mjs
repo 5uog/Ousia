@@ -18,7 +18,7 @@ import { STORAGE } from "../../render-measure/config/storage.mjs";
 import { BROKER } from "../../render-measure/config/native-broker.mjs";
 import { ARCHIVE } from "../../render-measure/config/archive.mjs";
 import { archiveSession, preflightArchive, verifyArchive } from "../../render-measure/src/archive.mjs";
-import { openTraceWriter } from "../../render-measure/src/trace-capture.mjs";
+import { openTraceWriter, startTrace } from "../../render-measure/src/trace-capture.mjs";
 import { boundedBuffer, compressedPath, readCompressedJson, requireStorage, writeCompressedJson } from "../../render-measure/src/storage.mjs";
 import { cleanWorkspace, withWorkspaceLock } from "../../render-measure/src/workspace.mjs";
 import { captureScenario } from "../../render-measure/src/scenario.mjs";
@@ -221,6 +221,43 @@ test("trace data is compressed directly and oversized batches are marked incompl
     });
   } finally {
     rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("Chromium loss and missing completion fields invalidate a trace even below the storage limit", async () => {
+  for (const completion of [{ dataLossOccurred: true }, {}, { dataLossOccurred: false }]) {
+    const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
+    const debuggerApi = Object.assign(new EventEmitter(), {
+      async sendCommand(method, parameters) {
+        if (method === CDP.traceStart) {
+          assert.equal(parameters.traceConfig.traceBufferSizeInKb, CAPTURE.detailedTraceBufferKb);
+          assert.equal(parameters.traceConfig.recordMode, CDP.traceRecordMode);
+        }
+        if (method === CDP.traceEnd) {
+          debuggerApi.emit("message", {}, CDP.traceData, {
+            value: [
+              { name: "synthetic" }
+            ]
+          });
+          debuggerApi.emit("message", {}, CDP.traceComplete, completion);
+        }
+        return {};
+      }
+    });
+    try {
+      const path = join(directory, CAPTURE.trace);
+      const stop = await startTrace(/** @type {Parameters<typeof startTrace>[0]} */ (/** @type {unknown} */ (debuggerApi)), compressedPath(path), STORAGE.traceBytes, ["cc"], CAPTURE.detailedTraceBufferKb, []);
+      const result = await stop();
+      assert.equal(result.limited, false);
+      assert.equal(result.dataLoss, completion.dataLossOccurred !== false);
+      assert.equal(result.complete, completion.dataLossOccurred === false);
+      assert.deepEqual(result.protocolCompletion, completion);
+      assert.equal(Boolean(result.failure), completion.dataLossOccurred !== false);
+      assert.equal(readCompressedJson(path).traceEvents.length, 1);
+      assert.equal(debuggerApi.listenerCount("message"), 0);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   }
 });
 
