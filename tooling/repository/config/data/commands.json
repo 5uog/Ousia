@@ -165,6 +165,7 @@
     ["node", "tooling/test/javascript/settings/diagnostics/log-export.test.mjs"],
     ["node", "tooling/test/javascript/settings/shortcuts.test.mjs"],
     ["node", "tooling/test/javascript/settings/navigation/search.test.mjs"],
+    ["node", "tooling/test/javascript/settings/regional/formatting.test.mjs"],
     ["node", "tooling/test/javascript/settings/updates.test.mjs"],
     ["node", "tooling/test/javascript/distribution/update-signature.test.mjs"]
   ],

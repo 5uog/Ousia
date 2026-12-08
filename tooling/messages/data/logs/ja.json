@@ -200,6 +200,7 @@
   "test.settings.search.history": ["検索履歴の同意、再読込み、消去及び旧要求の拒否を検証します。"],
   "test.settings.search.limit": ["候補の全体集合を維持した表示件数制御及び境界値を検証します。"],
   "test.settings.search.matching": ["日英文字の正規化、完全・部分・曖昧一致及び同点時の順序を検証します。"],
+  "test.settings.regional.decimal-display": ["金額の表示における十進数の桁及び符号の保全を検証します。"],
   "test.repository.log-placement": ["リポジトリ直下のツールログだけを除外し、ログ画面のソースを保持する。"],
   "test.terminal.spacing": ["分割受信したターミナル出力を正規化し、処理境界の空行を一行に保つ。"],
   "test.terminal.colors": ["成功、失敗、警告を設定済みのターミナル配色で表示する。"],
