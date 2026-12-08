@@ -8,9 +8,9 @@ import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { INITIAL_SETTING_REVISION } from "../definition";
 import type { SettingDefinition, StoredSetting } from "../definition";
 
-export const SEARCH_SCOPES = ["pages", "settings", "history"] as const;
-export type SearchScope = (typeof SEARCH_SCOPES)[number];
 export const SEARCH_SCOPE_LABELS = { pages: "ui.search.scope.pages", settings: "ui.search.scope.settings", history: "ui.search.scope.history" } as const;
+export type SearchScope = keyof typeof SEARCH_SCOPE_LABELS;
+export const SEARCH_SCOPES = Object.freeze(Object.keys(SEARCH_SCOPE_LABELS) as SearchScope[]);
 export const SEARCH_LOCATION = { category: "operation", section: "search" } as const;
 export const SEARCH_FIELDS = {
   scope: { target: "search-scope", label: "ui.search.scope", help: "ui.search.scope.help" },
@@ -18,10 +18,10 @@ export const SEARCH_FIELDS = {
   limit: { target: "search-limit", label: "ui.search.limit", help: "ui.search.limit.help" },
   mode: { target: "search-mode", label: "ui.search.mode", help: "ui.search.mode.help" }
 } as const;
-export const SEARCH_FIELD_IDS = ["scope", "history", "limit", "mode"] as const;
-export const SEARCH_MODES = ["exact", "partial", "fuzzy"] as const;
-export type SearchMode = (typeof SEARCH_MODES)[number];
+export const SEARCH_FIELD_IDS = Object.freeze(Object.keys(SEARCH_FIELDS) as (keyof typeof SEARCH_FIELDS)[]);
 export const SEARCH_MODE_LABELS = { exact: "ui.search.mode.exact", partial: "ui.search.mode.partial", fuzzy: "ui.search.mode.fuzzy" } as const;
+export type SearchMode = keyof typeof SEARCH_MODE_LABELS;
+export const SEARCH_MODES = Object.freeze(Object.keys(SEARCH_MODE_LABELS) as SearchMode[]);
 
 export type SearchPreferences = Readonly<{
   scopes: readonly SearchScope[];
