@@ -12,8 +12,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import messages from "../../messages/src/catalog.cjs";
+import { PERFETTO } from "../../render-measure/config/perfetto.mjs";
+import { perfettoTraceConfig } from "../../render-measure/src/trace/perfetto.mjs";
 import { CAPTURE, CDP } from "../../render-measure/config/contract.mjs";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { STORAGE } from "../../render-measure/config/storage.mjs";
 import { BROKER } from "../../render-measure/config/native-broker.mjs";
@@ -258,6 +260,18 @@ test("large Chromium streams retain every byte and close the native handle", asy
   }
 });
 
+test("Perfetto configuration matches independently serialized pinned protocol fixtures", () => {
+  // SHA-256 references generated using the pinned Perfetto protobuf field definitions
+  // and Google's protobuf serializer, independent of the application encoder.
+  const low = perfettoTraceConfig(["cc"], CAPTURE.traceBufferKb, "linux");
+  const detailed = ["cc", CDP.memoryCategory];
+  const digest = (encoded) => createHash("sha256").update(Buffer.from(encoded, "base64")).digest("hex");
+  assert.equal(digest(low), "125d59f304c8fa205843b6b169ba3745bd00169d2d99f87337c3edfaa8ef48ec");
+  for (const platform of [/** @type {const} */ ("win32"), /** @type {const} */ ("darwin")]) {
+    assert.equal(digest(perfettoTraceConfig(detailed, CAPTURE.detailedTraceBufferKb, platform)), "eba95766c688c71a6b93ebfe68378c6c8e18475ca88a4036f8a85e8b50c5da3a");
+  }
+});
+
 test("Chromium loss and missing completion fields invalidate a fully transferred trace", async () => {
   for (const completion of [
     { dataLossOccurred: true },
@@ -273,8 +287,9 @@ test("Chromium loss and missing completion fields invalidate a fully transferred
     const debuggerApi = Object.assign(new EventEmitter(), {
       async sendCommand(method, parameters) {
         if (method === CDP.traceStart) {
-          assert.equal(parameters.traceConfig.traceBufferSizeInKb, CAPTURE.detailedTraceBufferKb);
-          assert.equal(parameters.traceConfig.recordMode, CDP.traceRecordMode);
+          assert.equal(parameters.perfettoConfig, perfettoTraceConfig(["cc"], CAPTURE.detailedTraceBufferKb));
+          assert.equal(parameters.tracingBackend, PERFETTO.backend);
+          assert.equal(parameters.traceConfig, undefined);
           assert.equal(parameters.transferMode, CDP.traceTransfer);
           assert.equal(parameters.streamCompression, CDP.traceCompression);
         }
@@ -478,7 +493,6 @@ test("live owners and recorded orphan processes prevent both launch and cleanup"
     rmSync(root, { recursive: true, force: true });
   }
 });
-
 
 test("a new measurement retires previous owned sessions and keeps unrelated files", async () => {
   const root = mkdtempSync(join(tmpdir(), "render-storage-"));

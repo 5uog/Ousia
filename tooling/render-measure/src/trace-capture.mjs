@@ -8,6 +8,8 @@ import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 import { setTimeout as delay } from "node:timers/promises";
 import { CAPTURE, CDP } from "../config/contract.mjs";
+import { PERFETTO } from "../config/perfetto.mjs";
+import { perfettoTraceConfig } from "./trace/perfetto.mjs";
 import { STORAGE } from "../config/storage.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { diagnostic } from "./files.mjs";
@@ -64,21 +66,10 @@ export async function startTrace(debuggerApi, path, categories, bufferKb, sample
       resolveComplete();
     }
   };
+  const perfettoConfig = perfettoTraceConfig(categories, bufferKb);
   debuggerApi.on("message", message);
   try {
-    await debuggerApi.sendCommand(CDP.traceStart, {
-      transferMode: CDP.traceTransfer,
-      streamFormat: CDP.traceFormat,
-      streamCompression: CDP.traceCompression,
-      bufferUsageReportingInterval: CAPTURE.sampleMs,
-      traceConfig: { recordMode: CDP.traceRecordMode, traceBufferSizeInKb: bufferKb, includedCategories: categories, excludedCategories: CDP.traceExcludedCategories, ...(categories.includes(CDP.memoryCategory) ? {
-        memoryDumpConfig: {
-          triggers: [
-            { mode: CDP.memoryDumpMode, periodicIntervalMs: CAPTURE.sampleMs }
-          ]
-        }
-      } : {}) }
-    });
+    await debuggerApi.sendCommand(CDP.traceStart, { transferMode: CDP.traceTransfer, streamFormat: CDP.traceFormat, streamCompression: CDP.traceCompression, bufferUsageReportingInterval: CAPTURE.sampleMs, tracingBackend: PERFETTO.backend, perfettoConfig });
   } catch (error) {
     debuggerApi.removeListener("message", message);
     throw error;
@@ -108,6 +99,6 @@ export async function startTrace(debuggerApi, path, categories, bufferKb, sample
     if (complete?.dataLossOccurred === true) failure ??= { message: messages.errorText("tooling.render_measure.trace_loss") };
     else if (complete?.dataLossOccurred !== false) failure ??= { message: messages.errorText("tooling.render_measure.unavailable", CDP.traceComplete) };
     const dataLoss = Boolean(failure) || complete?.dataLossOccurred !== false;
-    return { bytes: result?.bytes ?? 0, decodedBytes: result?.decodedBytes ?? 0, dataLoss, complete: !dataLoss && result?.eof === true, protocolCompletion: complete ?? null, failure: failure ?? null };
+    return { bytes: result?.bytes ?? 0, decodedBytes: result?.decodedBytes ?? 0, dataLoss, complete: !dataLoss && result?.eof === true, perfettoConfig, protocolCompletion: complete ?? null, failure: failure ?? null };
   };
 }

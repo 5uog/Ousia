@@ -14,6 +14,7 @@ import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { readJson } from "../../repository/src/manifest.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
+import { PERFETTO } from "../config/perfetto.mjs";
 import { CAPTURE, CDP, TRACE_TRANSPORT } from "../config/contract.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
 import { nativeCapabilities } from "./native.mjs";
@@ -104,7 +105,7 @@ export async function record(directory, execution) {
       initialMetrics: app.getAppMetrics(),
       native: nativeCapabilities(presentMon),
       clock: { wallMs: Date.now(), monotonicNs: process.hrtime.bigint().toString() },
-      measurement: { traceBackend: CDP.traceTransfer, traceSharedMemoryRequestedBytes: TRACE_TRANSPORT.sharedMemoryBytes, traceFeatureSwitchValue: app.commandLine.getSwitchValue(TRACE_TRANSPORT.featureSwitch), durationMs: CAPTURE.durationMs, sampleMs: CAPTURE.sampleMs, traceBufferKb: CAPTURE.traceBufferKb, detailedTraceBufferKb: CAPTURE.detailedTraceBufferKb }
+      measurement: { traceBackend: CDP.traceTransfer, perfettoBackend: PERFETTO.backend, traceMetadataBufferKb: PERFETTO.metadataBufferKb, traceDetailedFlushMs: PERFETTO.detailedFlushMs, traceIncrementalStateClearMs: PERFETTO.incrementalStateClearMs, traceSharedMemoryRequestedBytes: TRACE_TRANSPORT.sharedMemoryBytes, traceFeatureSwitchValue: app.commandLine.getSwitchValue(TRACE_TRANSPORT.featureSwitch), durationMs: CAPTURE.durationMs, sampleMs: CAPTURE.sampleMs, traceBufferKb: CAPTURE.traceBufferKb, detailedTraceBufferKb: CAPTURE.detailedTraceBufferKb }
     });
     abort.signal.throwIfAborted();
     control.report(messages.logText("tooling.render_measure.auto_ready", results));
