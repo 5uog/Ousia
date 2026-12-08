@@ -526,7 +526,7 @@ test(messages.logText("test.settings.compositing"), () => {
   const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
   const { configureCompositing } = load(join(root, "src/app/startup/compositing.js"));
   const { enabled, disabled } = CHROMIUM_FEATURE_SWITCH;
-  const { reuseRenderPasses } = CHROMIUM_COMPOSITING;
+  const { reuseRenderPasses, bufferQueue } = CHROMIUM_COMPOSITING;
   const existing = "ExistingFeature<Trial:parameter/value";
   const values = new Map([
     [enabled, existing]
@@ -544,7 +544,7 @@ test(messages.logText("test.settings.compositing"), () => {
   assert.deepEqual(writes, []);
   configureCompositing(commandLine, DESKTOP_PLATFORMS.windows);
   assert.deepEqual(writes, [
-    [enabled, `${existing},${reuseRenderPasses}`]
+    [enabled, `${existing},${reuseRenderPasses},${bufferQueue}`]
   ]);
   configureCompositing(commandLine, DESKTOP_PLATFORMS.windows);
   assert.equal(writes.length, 1);
@@ -561,6 +561,10 @@ test(messages.logText("test.settings.compositing"), () => {
 
   values.set(enabled, "");
   configureCompositing(commandLine, DESKTOP_PLATFORMS.linux);
+  assert.equal(values.get(enabled), reuseRenderPasses);
+
+  values.set(disabled, bufferQueue);
+  configureCompositing(commandLine, DESKTOP_PLATFORMS.windows);
   assert.equal(values.get(enabled), reuseRenderPasses);
 });
 

@@ -6,8 +6,10 @@
 import { DESKTOP_PLATFORMS } from "./platform";
 
 export const CHROMIUM_FEATURE_SWITCH = Object.freeze({ enabled: "enable-features", disabled: "disable-features" });
-export const CHROMIUM_COMPOSITING = Object.freeze({ reuseRenderPasses: "AllowUndamagedNonrootRenderPassToSkip" });
+export const CHROMIUM_COMPOSITING = Object.freeze({ reuseRenderPasses: "AllowUndamagedNonrootRenderPassToSkip", bufferQueue: "BufferQueue" });
 
 export function compositingFeatures(platform: string): readonly string[] {
-  return platform === DESKTOP_PLATFORMS.windows || platform === DESKTOP_PLATFORMS.linux ? [CHROMIUM_COMPOSITING.reuseRenderPasses] : [];
+  if (platform === DESKTOP_PLATFORMS.windows) return [CHROMIUM_COMPOSITING.reuseRenderPasses, CHROMIUM_COMPOSITING.bufferQueue];
+
+  return platform === DESKTOP_PLATFORMS.linux ? [CHROMIUM_COMPOSITING.reuseRenderPasses] : [];
 }
