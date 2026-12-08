@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
-import { commandRunDirectory, commandRunLabel } from "../../repository/src/logging/run-directory.mjs";
+import { commandRunDirectory, commandRunLabel } from "../../repository/src/execution/run-directory.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
 import { runTerminalSession } from "../../terminal/src/session.mjs";
 import messages from "../../messages/src/catalog.cjs";

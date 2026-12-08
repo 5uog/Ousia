@@ -9,7 +9,7 @@ import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { executeCommand, CommandLaunchError } from "../../../repository/src/execution/commands.mjs";
 import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
 import { COMMAND_LOG } from "../../../repository/config/logging.mjs";
-import { commandRunLabel } from "../../../repository/src/logging/run-directory.mjs";
+import { commandRunLabel } from "../../../repository/src/execution/run-directory.mjs";
 import { QUALITY_REPORT } from "../../config/report.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 

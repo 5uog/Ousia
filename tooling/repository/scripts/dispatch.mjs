@@ -7,7 +7,7 @@ import { closeSync, mkdirSync, openSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { COMMAND_LOG } from "../config/logging.mjs";
-import { commandRunDirectory, commandRunLabel } from "../src/logging/run-directory.mjs";
+import { commandRunDirectory, commandRunLabel } from "../src/execution/run-directory.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { runTerminalSession } from "../../terminal/src/session.mjs";
 import languageConfig from "../../messages/config/language.cjs";
