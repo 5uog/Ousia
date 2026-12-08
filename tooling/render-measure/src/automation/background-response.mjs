@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { CDP } from "../../config/contract.mjs";
+import { CDP, DOM } from "../../config/contract.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { diagnostic } from "../files.mjs";
 
@@ -27,9 +27,9 @@ export async function observeBackgroundResponses(contents) {
 
   /** @type {BackgroundMessageListener} */
   const onMessage = (_event, method, params) => {
-    if (method === CDP.networkRequest && params.type === CDP.imageResource && params.request.url.startsWith("blob:")) {
+    if (method === CDP.networkRequest && params.type === CDP.imageResource && params.request.url.startsWith(DOM.blobPrefix)) {
       responses.set(params.requestId, { url: params.request.url, state: "requested" });
-    } else if (method === CDP.networkResponse && params.type === CDP.imageResource && params.response.url.startsWith("blob:")) {
+    } else if (method === CDP.networkResponse && params.type === CDP.imageResource && params.response.url.startsWith(DOM.blobPrefix)) {
       responses.set(params.requestId, { url: params.response.url, type: params.response.mimeType, status: params.response.status, state: "loading" });
     } else if (method === CDP.networkFinished || method === CDP.networkFailed) {
       const response = responses.get(params.requestId);

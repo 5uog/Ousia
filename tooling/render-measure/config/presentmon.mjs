@@ -5,6 +5,11 @@
 
 export const PRESENTMON = Object.freeze({
   settings: "presentmon.json",
+  sessionPrefix: "ousia-",
+  csvSuffix: ".csv",
+  stderrSuffix: ".stderr.txt",
+  qpcProbe: "[Diagnostics.Stopwatch]::GetTimestamp(); [Diagnostics.Stopwatch]::Frequency",
+  csvColumns: { pid: "ProcessID", swapChain: "SwapChainAddress", qpc: "CPUStartQPC", clocks: ["CPUStartQPC", "QPCTime", "TimeInQPC"] },
   settingsVersion: 1,
   option: "--presentmon",
   skipOption: "--without-presentmon",

@@ -23,19 +23,19 @@ import { AUTOMATION } from "../config/automation.mjs";
 import { automationOptions } from "./automation/plan.mjs";
 import { openTerminalControl } from "./control/terminal.mjs";
 import { buildDragHelper } from "./automation/native-build.mjs";
-import { STORAGE } from "../config/storage.mjs";
+import { STORAGE, ARCHIVE } from "../config/storage.mjs";
 import { appendBoundedLog, freeBytes, requireStorage } from "./storage.mjs";
 import { archiveSession } from "./archive.mjs";
 import { launchBroker } from "./native/broker/launch.mjs";
 
 /** @param {string[]} args */
 export async function launch(args) {
-  const archiveCommand = process.platform === "win32" ? "tar.exe" : "zip";
-  const archiveProbe = spawnSync(archiveCommand, [process.platform === "win32" ? "--version" : "-v"], { stdio: "ignore" });
-  if (archiveProbe.status !== 0) throw new Error(messages.errorText("tooling.requirement", archiveCommand));
+  const archive = process.platform === "win32" ? ARCHIVE.windows : ARCHIVE.posix;
+  const archiveProbe = spawnSync(archive.command, archive.probe, { stdio: "ignore" });
+  if (archiveProbe.status !== 0) throw new Error(messages.errorText("tooling.requirement", archive.command));
   const root = absolute(CAPTURE.directory);
   mkdirSync(root, { recursive: true });
-  if (process.platform !== "win32" && spawnSync("unzip", ["-v"], { stdio: "ignore" }).status !== 0) throw new Error(messages.errorText("tooling.requirement", "unzip"));
+  if (process.platform !== "win32" && spawnSync(ARCHIVE.posix.reader, ARCHIVE.posix.readerProbe, { stdio: "ignore" }).status !== 0) throw new Error(messages.errorText("tooling.requirement", ARCHIVE.posix.reader));
   requireStorage(root);
   if (freeBytes(tmpdir()) < BigInt(STORAGE.freeReserveBytes + STORAGE.sessionBytes)) throw new Error(messages.errorText("tooling.render_measure.storage_budget", tmpdir()));
   const automation = automationOptions(args);

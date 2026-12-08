@@ -59,7 +59,7 @@ export function comparePixels(baselineDirectory, candidateDirectory) {
   const { width, height } = baseline;
   const count = width * height;
   const diff = Buffer.alloc(count * ANALYSIS.differenceChannels);
-  const sums = [0, 0, 0, 0], maxima = [0, 0, 0, 0];
+  const sums = Array(ANALYSIS.differenceChannels).fill(0), maxima = Array(ANALYSIS.differenceChannels).fill(0);
   let changed = 0, left = width, right = -1, top = height, bottom = -1;
   for (let index = 0; index < count; index += 1) {
     const offset = index * ANALYSIS.differenceChannels;

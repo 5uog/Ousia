@@ -14,15 +14,15 @@ function snapshot(selectors, automation) {
   const root = document.documentElement;
   const rectangle = (element) => element.getBoundingClientRect().toJSON();
   const style = getComputedStyle(root);
-  const layers = ["::before", "::after"].map((pseudo) => {
+  const layers = [selectors.layerBefore, selectors.layerAfter].map((pseudo) => {
     const value = getComputedStyle(document.body, pseudo);
     return { pseudo, content: value.content, clipPath: value.clipPath, filter: value.filter, backdropFilter: value.backdropFilter, zIndex: value.zIndex, backgroundSize: value.backgroundSize, backgroundPosition: value.backgroundPosition, backgroundRepeat: value.backgroundRepeat };
   });
-  const background = getComputedStyle(document.body, "::after").backgroundImage;
+  const background = getComputedStyle(document.body, selectors.layerAfter).backgroundImage;
   return {
     popupOpen: Boolean(document.querySelector(automation.searchOpen)),
     backgroundCss: background,
-    backgroundEnabled: background !== "none",
+    backgroundEnabled: background !== selectors.emptyBackground,
     timeOriginMs: performance.timeOrigin,
     nowMs: performance.now(),
     viewport: {
@@ -40,7 +40,7 @@ function snapshot(selectors, automation) {
     fontStatus: document.fonts.status,
     layers,
     workspace: workspace ? { rect: rectangle(workspace), scrollTop: workspace.scrollTop, scrollHeight: workspace.scrollHeight, clientHeight: workspace.clientHeight, scrollWidth: workspace.scrollWidth, clientWidth: workspace.clientWidth } : null,
-    sections: Array.from(document.querySelectorAll(selectors.sections), (section) => ({ heading: section.querySelector(".settings-section-title")?.textContent, rect: rectangle(section), ids: Array.from(section.querySelectorAll("[id]"), (element) => element.id), backdropFilter: getComputedStyle(section).backdropFilter })),
+    sections: Array.from(document.querySelectorAll(selectors.sections), (section) => ({ heading: section.querySelector(selectors.sectionTitle)?.textContent, rect: rectangle(section), ids: Array.from(section.querySelectorAll(selectors.sectionIds), (element) => element.id), backdropFilter: getComputedStyle(section).backdropFilter })),
     focus: document.activeElement ? { id: document.activeElement.id, rect: rectangle(document.activeElement) } : null,
     animations: document.getAnimations().map((animation) => ({ currentTime: animation.currentTime, playState: animation.playState }))
   };

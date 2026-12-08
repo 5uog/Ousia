@@ -7,7 +7,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync, lstatSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { STORAGE } from "../config/storage.mjs";
+import { STORAGE, ARCHIVE } from "../config/storage.mjs";
 import { directoryBytes, freeBytes } from "./storage.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { run } from "../../repository/src/process.mjs";
@@ -27,8 +27,8 @@ function files(directory, prefix = "") {
 /** @param {string} archive @param {string} results */
 export async function verifyArchive(archive, results) {
   const windows = process.platform === "win32";
-  const command = windows ? "tar.exe" : "unzip";
-  const listing = spawnSync(command, windows ? ["-tf", archive] : ["-Z1", archive], { encoding: "utf8", maxBuffer: STORAGE.archiveListBytes, windowsHide: true });
+  const command = windows ? ARCHIVE.windows.command : ARCHIVE.posix.reader;
+  const listing = spawnSync(command, [windows ? ARCHIVE.windows.list : ARCHIVE.posix.list, archive], { encoding: "utf8", maxBuffer: STORAGE.archiveListBytes, windowsHide: true });
   if (listing.status !== 0 || listing.error) throw new Error(messages.errorText("tooling.render_measure.invalid", archive));
   const entries = listing.stdout.split(/\r?\n/u).filter((name) => name && !name.endsWith("/") && name !== ".").map((name) => name.replace(/^\.\//u, ""));
   const expected = new Set(files(results));
@@ -36,7 +36,7 @@ export async function verifyArchive(archive, results) {
   const hash = createHash("sha256");
   for (const name of entries) for await (const chunk of createReadStream(join(results, name))) hash.update(chunk);
   const actual = createHash("sha256");
-  const child = spawn(command, windows ? ["-xOf", archive] : ["-p", archive], {
+  const child = spawn(command, [windows ? ARCHIVE.windows.extract : ARCHIVE.posix.extract, archive], {
     windowsHide: true,
     stdio: ["ignore", "pipe", "ignore"]
   });
@@ -50,13 +50,13 @@ export async function verifyArchive(archive, results) {
 
 /** @param {string} results @param {string} directory */
 export async function archiveSession(results, directory) {
-  const archive = `${directory}.zip`, temporary = `${directory}.partial.zip`;
+  const archive = `${directory}${ARCHIVE.suffix}`, temporary = `${directory}${ARCHIVE.temporarySuffix}`;
   const size = directoryBytes(results);
   const root = dirname(directory);
   if (existsSync(archive) || existsSync(temporary) || size > STORAGE.sessionBytes || directoryBytes(root) + size + STORAGE.metadataReserveBytes > STORAGE.retainedBytes || freeBytes(root) < BigInt(STORAGE.freeReserveBytes + size + STORAGE.metadataReserveBytes)) throw new Error(messages.errorText("tooling.render_measure.storage_budget", directory));
   try {
-    if (process.platform === "win32") run("tar.exe", ["-a", "-cf", temporary, "-C", results, "."]);
-    else run("zip", ["-q", "-r", temporary, "."], { cwd: results });
+    if (process.platform === "win32") run(ARCHIVE.windows.command, [...ARCHIVE.windows.create, temporary, "-C", results, "."]);
+    else run(ARCHIVE.posix.command, [...ARCHIVE.posix.create, temporary, "."], { cwd: results });
     if (lstatSync(temporary).size > size + STORAGE.metadataReserveBytes) throw new Error(messages.errorText("tooling.render_measure.storage_budget", temporary));
     await verifyArchive(temporary, results);
     renameSync(temporary, archive);

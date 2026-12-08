@@ -5,7 +5,6 @@
 
 export const RAW_NATIVE = Object.freeze({
   directory: "raw-native",
-  environment: "environment.json",
   stopTimeoutMs: 30000,
   windowsState: "disabled-storage-safety",
   metalTemplate: "Metal System Trace",

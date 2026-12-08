@@ -7,7 +7,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { NATIVE_DRAG } from "../../config/native-drag.mjs";
 import { AUTOMATION } from "../../config/automation.mjs";
-import { CAPTURE } from "../../config/contract.mjs";
+import { CAPTURE, SCENARIO } from "../../config/contract.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { windowObserver } from "../scenario.mjs";
@@ -46,7 +46,7 @@ export async function verifyNativeResize(window, screen, directory, executable, 
       }
     }
   }
-  const activity = scenarioActivity(AUTOMATION.nativeResize, observation, edge);
+  const activity = scenarioActivity(SCENARIO.nativeResize, observation, edge);
   const cleanupUnconfirmed = failure instanceof NativeDragCleanupError || Boolean(drag && (!outcome?.outcome || cleanupFailure));
   const success = !failure && !cleanupUnconfirmed && outcome?.outcome?.code === 0 && activity.state === "observed";
   const evidence = { edge, stage, activity, outcome: outcome ?? null, diagnostic: failure ? diagnostic(failure) : null, cleanupDiagnostic: cleanupFailure ? diagnostic(cleanupFailure) : null, cleanupUnconfirmed };

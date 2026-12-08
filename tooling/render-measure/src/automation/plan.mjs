@@ -4,28 +4,28 @@
  */
 
 import { AUTOMATION } from "../../config/automation.mjs";
-import { MODES } from "../../config/contract.mjs";
+import { MODES, SCENARIO, MODE } from "../../config/contract.mjs";
 
 /** @param {string} platform @param {any[]} [displays] @param {number} [repetitions] */
 export function createPlan(platform, displays = [], repetitions = AUTOMATION.defaultRepetitions) {
-  const defaults = { theme: "dark", language: "ja", background: "none", layout: "cover", highContrast: false, placement: "left", sidebarMode: "labels", autoCollapse: false, scale: null, glassBlur: null, backgroundBlur: null, grid: false, display: AUTOMATION.primaryDisplay };
+  const defaults = AUTOMATION.defaultSettings;
   const plan = [];
   const add = (label, overrides, scenarios) => {
     const settings = { ...defaults, ...overrides };
     for (const { name, mode, edge = null, popup = false } of scenarios) {
-      plan.push({ condition: `${label}-${name}${edge ? `-${edge}` : ""}${popup ? "-popup" : ""}`, name, mode, edge, popup, settings, supported: name !== AUTOMATION.nativeResize || platform === "win32" });
+      plan.push({ condition: `${label}-${name}${edge ? `-${edge}` : ""}${popup ? "-popup" : ""}`, name, mode, edge, popup, settings, supported: name !== SCENARIO.nativeResize || platform === "win32" });
     }
   };
   const both = (name, edge = null) => MODES.map((mode) => ({ name, mode, edge }));
   for (const background of AUTOMATION.backgroundVariants) {
     const edges = background === "png" ? AUTOMATION.edgeNames : AUTOMATION.coreEdges;
-    add(`dark-ja-${background}`, { background }, [...both("programmatic-resize"), ...both("idle"), ...both("scroll"), ...edges.flatMap((edge) => both(AUTOMATION.nativeResize, edge)), ...(background === "gif" ? [] : [
-      { name: "pixels", mode: "low" }
+    add(`dark-ja-${background}`, { background }, [...both(SCENARIO.programmaticResize), ...both(SCENARIO.idle), ...both(SCENARIO.scroll), ...edges.flatMap((edge) => both(SCENARIO.nativeResize, edge)), ...(background === "gif" ? [] : [
+      { name: SCENARIO.pixels, mode: MODE.low }
     ])]);
   }
-  add("search-png", { background: "png" }, [...both("search"), ...both("programmatic-resize").map((entry) => ({ ...entry, popup: true })), ...both(AUTOMATION.nativeResize, "bottom-right").map((entry) => ({ ...entry, popup: true }))]);
+  add("search-png", { background: "png" }, [...both(SCENARIO.search), ...both(SCENARIO.programmaticResize).map((entry) => ({ ...entry, popup: true })), ...both(SCENARIO.nativeResize, "bottom-right").map((entry) => ({ ...entry, popup: true }))]);
   add("gif-still", { background: "gif-still" }, [
-    { name: "pixels", mode: "low" }
+    { name: SCENARIO.pixels, mode: MODE.low }
   ]);
   /** @type {[string, Record<string, any>][]} */
   const variants = [
@@ -71,14 +71,14 @@ export function createPlan(platform, displays = [], repetitions = AUTOMATION.def
     ]
   ];
   for (const [label, overrides] of variants) add(label, { background: "png", ...overrides }, [
-    { name: "scroll", mode: "detailed" },
-    { name: AUTOMATION.nativeResize, edge: "bottom-right", mode: "detailed" },
-    { name: "pixels", mode: "low" }
+    { name: SCENARIO.scroll, mode: MODE.detailed },
+    { name: SCENARIO.nativeResize, edge: "bottom-right", mode: MODE.detailed },
+    { name: SCENARIO.pixels, mode: MODE.low }
   ]);
   for (const display of displays.filter(({ primary }) => !primary)) add(`display-${display.id}`, { background: "png", display: display.id }, [
-    ...both("programmatic-resize"),
-    ...both(AUTOMATION.nativeResize, "bottom-right"),
-    { name: "pixels", mode: "low" }
+    ...both(SCENARIO.programmaticResize),
+    ...both(SCENARIO.nativeResize, "bottom-right"),
+    { name: SCENARIO.pixels, mode: MODE.low }
   ]);
   return Array.from({ length: repetitions }, (_, repetition) => plan.map((entry) => ({ ...entry, repetition: repetition + 1 }))).flat().map((entry, index) => ({ ...entry, index: index + 1 }));
 }

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { PRESENTMON } from "../../config/presentmon.mjs";
+
 /** @param {string} text */
 export function parseCsv(text) {
   const rows = [];
@@ -43,8 +45,8 @@ export function inspectPresentMonCsv(text, pid) {
     header = [],
     ...data
   ] = rows;
-  const pidIndex = header.indexOf("ProcessID"), chainIndex = header.indexOf("SwapChainAddress");
-  const clockIndex = header.findIndex((field) => ["CPUStartQPC", "QPCTime", "TimeInQPC"].includes(field));
+  const pidIndex = header.indexOf(PRESENTMON.csvColumns.pid), chainIndex = header.indexOf(PRESENTMON.csvColumns.swapChain);
+  const clockIndex = header.findIndex((field) => PRESENTMON.csvColumns.clocks.includes(field));
   const headerValid = pidIndex >= 0 && chainIndex >= 0 && clockIndex >= 0 && new Set(header).size === header.length;
   const validRows = headerValid ? data.filter((row) => row.length === header.length && row[pidIndex] === String(pid) && Boolean(row[chainIndex]?.trim()) && /^\d+$/u.test(row[clockIndex])).length : 0;
   const malformedRows = data.length - validRows;

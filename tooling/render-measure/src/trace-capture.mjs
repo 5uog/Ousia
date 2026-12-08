@@ -91,17 +91,17 @@ export async function startTrace(debuggerApi, path, limit, categories, bufferKb,
   debuggerApi.on("message", message);
   try {
     await debuggerApi.sendCommand(CDP.traceStart, {
-      transferMode: "ReportEvents",
+      transferMode: CDP.traceTransfer,
       bufferUsageReportingInterval: CAPTURE.sampleMs,
       traceConfig: {
-        recordMode: "recordUntilFull",
+        recordMode: CDP.traceRecordMode,
         traceBufferSizeInKb: bufferKb,
         includedCategories: categories,
-        excludedCategories: ["*"],
-        ...(categories.includes("disabled-by-default-memory-infra") ? {
+        excludedCategories: CDP.traceExcludedCategories,
+        ...(categories.includes(CDP.memoryCategory) ? {
           memoryDumpConfig: {
           triggers: [
-          { mode: "light", periodicIntervalMs: CAPTURE.sampleMs }
+          { mode: CDP.memoryDumpMode, periodicIntervalMs: CAPTURE.sampleMs }
         ]
         }
         } : {})

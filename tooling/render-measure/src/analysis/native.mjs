@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { CAPTURE } from "../../config/contract.mjs";
+import { PRESENTMON } from "../../config/presentmon.mjs";
 import { ANALYSIS } from "../../config/analysis.mjs";
 import { statistics } from "./statistics.mjs";
 import { parseCsv, inspectPresentMonCsv } from "../native/csv.mjs";
@@ -26,10 +27,10 @@ function qpcRange(status, observations) {
 }
 
 function alignedMetrics(entries, header, range) {
-  if (!range || !header.includes("CPUStartQPC")) return null;
+  if (!range || !header.includes(PRESENTMON.csvColumns.qpc)) return null;
   const selected = entries.filter((entry) => {
-    if (!/^\d+$/u.test(entry.CPUStartQPC)) return false;
-    const ns = BigInt(entry.CPUStartQPC) * range.nsPerSecond / range.frequency;
+    if (!/^\d+$/u.test(entry[PRESENTMON.csvColumns.qpc])) return false;
+    const ns = BigInt(entry[PRESENTMON.csvColumns.qpc]) * range.nsPerSecond / range.frequency;
     return ns + range.lower >= range.start && ns + range.upper <= range.end;
   });
   return { count: selected.length, excludedOrUncertain: entries.length - selected.length, metricsMs: metrics(selected, header) };
@@ -46,9 +47,9 @@ export function nativeSummary(directory, observations) {
   const statusPath = join(native, CAPTURE.status);
   const captureStatus = existsSync(statusPath) ? JSON.parse(readFileSync(statusPath, "utf8")) : null;
   const range = qpcRange(captureStatus, observations);
-  for (const file of readdirSync(native).filter((name) => name.endsWith(".csv"))) {
+  for (const file of readdirSync(native).filter((name) => name.endsWith(PRESENTMON.csvSuffix))) {
     const text = readFileSync(join(native, file), "utf8");
-    const pid = Number(file.slice(0, -".csv".length));
+    const pid = Number(file.slice(0, -PRESENTMON.csvSuffix.length));
     const record = captureStatus?.records?.find((item) => item.pid === pid);
     const validation = inspectPresentMonCsv(text, pid);
     const { rows, unterminatedQuote } = parseCsv(text.replace(/^\uFEFF/u, ""));
@@ -64,14 +65,14 @@ export function nativeSummary(directory, observations) {
         continue;
       }
       const entry = Object.fromEntries(header.map((name, index) => [name, row[index]]));
-      const key = JSON.stringify([entry.ProcessID ?? null, entry.SwapChainAddress ?? null]);
+      const key = JSON.stringify([entry[PRESENTMON.csvColumns.pid] ?? null, entry[PRESENTMON.csvColumns.swapChain] ?? null]);
       if (!chains.has(key)) chains.set(key, []);
       chains.get(key).push(entry);
     }
     captures.push({ file, header, rowCount: data.length, malformed, unterminatedQuote, validation, recordStatus: record?.status ?? null, groups: [...chains].map(([key, entries]) => ({ identity: JSON.parse(key), rowCount: entries.length, metricsMs: metrics(entries, header), aligned: alignedMetrics(entries, header, range) })) });
   }
   const valid = captures.some((capture) => capture.recordStatus === "captured-unverified" && capture.validation.state === "samples");
-  const allValid = captureStatus?.records?.every((record) => record.status === "no-samples" || captures.some((capture) => capture.file === `${record.pid}.csv` && capture.recordStatus === "captured-unverified" && capture.validation.state === "samples"));
+  const allValid = captureStatus?.records?.every((record) => record.status === "no-samples" || captures.some((capture) => capture.file === `${record.pid}${PRESENTMON.csvSuffix}` && capture.recordStatus === "captured-unverified" && capture.validation.state === "samples"));
   const state = valid ? allValid ? "captured-unverified" : "partial-capture" : captureStatus?.records?.length ? captureStatus.records.every(({ status }) => status === "no-samples") ? "no-samples" : "failed-or-incomplete" : captures.length ? "unverified-csv" : "missing";
   return { state, captureStatus, scope: "whole native capture plus conservative CPUStartQPC-aligned subset when available", clockOffsetNs: range ? [range.lower.toString(), range.upper.toString()] : null, captures, frameCorrespondence: null };
 }

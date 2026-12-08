@@ -6,7 +6,7 @@
 import { join } from "node:path";
 import { writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
-import { CAPTURE, CDP, DOM, TRACE_CATEGORIES } from "../config/contract.mjs";
+import { CAPTURE, CDP, DOM, TRACE_CATEGORIES, SCENARIO, MODE } from "../config/contract.mjs";
 import { STORAGE } from "../config/storage.mjs";
 import { compressedPath } from "./storage.mjs";
 import { startTrace } from "./trace-capture.mjs";
@@ -48,14 +48,14 @@ async function actionLoop(window, screen, name, signal, actions) {
   const [minWidth, minHeight] = window.getMinimumSize();
   let direction = 1;
   while (process.hrtime.bigint() < deadline && !signal.aborted && !window.isDestroyed()) {
-    if (name === "scroll") {
+    if (name === SCENARIO.scroll) {
       const result = await scrollWorkspace(window.webContents, CAPTURE.scrollStepCssPx * direction);
       actions.push({ timeNs: process.hrtime.bigint().toString(), result });
       if (result && (result.top >= result.max || result.top <= 0)) direction *= -1;
-    } else if (name === "search") {
+    } else if (name === SCENARIO.search) {
       const result = await searchAndFocus(window.webContents, signal);
       actions.push({ timeNs: process.hrtime.bigint().toString(), result });
-    } else if (name === "programmatic-resize") {
+    } else if (name === SCENARIO.programmaticResize) {
       const current = window.getBounds();
       const width = current.width + direction * CAPTURE.resizeStepDip;
       const height = current.height + direction * CAPTURE.resizeStepDip;
@@ -88,7 +88,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
   /** @type {any} */
   const status = {
     categories: null,
-    traceBufferKb: mode === "detailed" ? CAPTURE.detailedTraceBufferKb : CAPTURE.traceBufferKb,
+    traceBufferKb: mode === MODE.detailed ? CAPTURE.detailedTraceBufferKb : CAPTURE.traceBufferKb,
     contract: CAPTURE.version,
     name,
     mode,
@@ -129,11 +129,11 @@ export async function captureScenario(electron, window, directory, name, mode, c
 
   let stopWindow, stopNative, drag, stopTrace, observing = false, attached = false, layerEnabled = false, performanceEnabled = false;
   const layerMessage = (_event, method, params) => {
-    if (method.startsWith("LayerTree.")) observations.layers.push({ timeNs: process.hrtime.bigint().toString(), method, params });
+    if (method.startsWith(CDP.layerEventPrefix)) observations.layers.push({ timeNs: process.hrtime.bigint().toString(), method, params });
   };
   try {
     observations.initial = { window: dimensions(window, screen), renderer: await rendererSnapshot(contents), metrics: app.getAppMetrics() };
-    if (name === "pixels") {
+    if (name === SCENARIO.pixels) {
       report(messages.logText("tooling.render_measure.auto_pixels"));
       signal.throwIfAborted();
       await pixelCapture(contents, directory, observations);
@@ -143,14 +143,14 @@ export async function captureScenario(electron, window, directory, name, mode, c
       return status;
     }
 
-    if (name === AUTOMATION.nativeResize) {
+    if (name === SCENARIO.nativeResize) {
       status.coverage.nativeDrag = "startup-failed";
       drag = await prepareNativeDrag(window, directory, automation?.edge, signal, nativeDragExecutable);
       status.coverage.nativeDrag = "ready";
     }
     const available = await contentTracing.getCategories();
     const advertised = new Set(available.flatMap((group) => group.split(",")));
-    const requested = [...TRACE_CATEGORIES.low, ...(mode === "detailed" ? TRACE_CATEGORIES.detailed : [])];
+    const requested = [...TRACE_CATEGORIES.low, ...(mode === MODE.detailed ? TRACE_CATEGORIES.detailed : [])];
     const included = requested.filter((category) => advertised.has(category));
     status.categories = { available, requested, included, notAdvertised: requested.filter((category) => !advertised.has(category)) };
     if (included.length === 0) throw new Error(messages.errorText("tooling.render_measure.unavailable", "Chromium trace categories"));
@@ -158,7 +158,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
 
     contents.debugger.attach();
     attached = true;
-    if (mode === "detailed") {
+    if (mode === MODE.detailed) {
       contents.debugger.on("message", layerMessage);
       if (attached) {
         performanceEnabled = await attempt("cdp-performance-enable", async () => {
@@ -204,7 +204,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
     const sampling = new AbortController();
     const sample = async () => {
       while (!sampling.signal.aborted) {
-        if (mode === "detailed") observations.memory.push({ timeNs: process.hrtime.bigint().toString(), metrics: app.getAppMetrics(), main: process.memoryUsage() });
+        if (mode === MODE.detailed) observations.memory.push({ timeNs: process.hrtime.bigint().toString(), metrics: app.getAppMetrics(), main: process.memoryUsage() });
         await delay(CAPTURE.sampleMs, undefined, { signal: sampling.signal }).catch(() => {});
       }
     };
@@ -251,7 +251,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
       contents.debugger.removeListener("message", layerMessage);
       await attempt("cdp-detach", () => contents.debugger.detach());
     }
-    if (stopNative || (broker && name !== "pixels")) {
+    if (stopNative || (broker && name !== SCENARIO.pixels)) {
       const result = stopNative ? await attempt("native-stop", stopNative) : null;
       const native = resolveNativeCoverage(status.coverage, result, Boolean(broker));
       status.coverage.native = native.native;
@@ -260,13 +260,13 @@ export async function captureScenario(electron, window, directory, name, mode, c
     }
     if (!window.isDestroyed()) observations.final = await attempt("final-snapshot", async () => ({ window: dimensions(window, screen), renderer: await rendererSnapshot(contents), metrics: app.getAppMetrics() }));
     status.activity = scenarioActivity(name, observations, automation?.edge);
-    if (status.state === "captured-unverified" && name !== "pixels" && status.coverage.chromium !== "captured-unverified") status.state = "invalid-trace";
+    if (status.state === "captured-unverified" && name !== SCENARIO.pixels && status.coverage.chromium !== "captured-unverified") status.state = "invalid-trace";
     if (status.state === "captured-unverified" && status.activity.state === "insufficient-activity") status.state = "invalid-activity";
     if (automation?.popup && (!observations.initial?.renderer?.popupOpen || !observations.final?.renderer?.popupOpen)) {
       status.activity = { ...status.activity, popup: "not-maintained" };
       if (status.state === "captured-unverified") status.state = "invalid-activity";
     }
-    if (status.state === "captured-unverified" && name !== "pixels" && status.native?.final?.complete === false) status.state = "invalid-native-coverage";
+    if (status.state === "captured-unverified" && name !== SCENARIO.pixels && status.native?.final?.complete === false) status.state = "invalid-native-coverage";
     writeJson(directory, CAPTURE.observations, observations);
     writeJson(directory, CAPTURE.status, status);
   }

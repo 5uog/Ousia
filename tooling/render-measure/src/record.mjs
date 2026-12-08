@@ -55,8 +55,8 @@ export async function record(directory, execution) {
   app.setPath("appData", profile);
   app.setPath("userData", userData);
   app.setPath("sessionData", userData);
-  app.setAppLogsPath(join(profile, "logs"));
-  const downloads = join(profile, "downloads");
+  app.setAppLogsPath(join(profile, CAPTURE.profileLogs));
+  const downloads = join(profile, CAPTURE.profileDownloads);
   mkdirSync(downloads, { recursive: true });
   app.setPath("downloads", downloads);
   const abort = new AbortController();
@@ -87,7 +87,7 @@ export async function record(directory, execution) {
     } catch (error) {
       gpu = { status: "failed", error: diagnostic(error) };
     }
-    writeJson(results, "environment.json", {
+    writeJson(results, CAPTURE.environmentFile, {
       versions: process.versions,
       platform: platform(),
       arch: arch(),

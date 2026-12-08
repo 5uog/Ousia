@@ -20,11 +20,11 @@ function invoke(bridge, operation, input) {
   return Reflect.apply(Reflect.get(Reflect.get(window, bridge), operation), Reflect.get(window, bridge), [input]);
 }
 
-function inspect(selectors) {
+function inspect(selectors, dom) {
   const submit = /** @type {HTMLButtonElement | null} */ (document.querySelector(selectors.backgroundSubmit));
   const remove = /** @type {HTMLButtonElement | null} */ (document.querySelector(selectors.backgroundRemove));
   const playback = /** @type {HTMLButtonElement | null} */ (document.querySelector(selectors.gifPlayback));
-  const background = getComputedStyle(document.body, "::after").backgroundImage;
+  const background = getComputedStyle(document.body, dom.layerAfter).backgroundImage;
   return { submit: submit && !submit.disabled, remove: remove && !remove.disabled, playback: playback && !playback.disabled ? playback.getAttribute("aria-checked") : null, background, language: document.documentElement.lang, theme: document.documentElement.dataset.theme, sidebar: /** @type {HTMLElement | null} */ (document.querySelector(selectors.shell))?.dataset, grid: Boolean(document.querySelector(selectors.debugGridOverlay)) };
 }
 
@@ -86,7 +86,7 @@ export function createSettingsDriver(contents, signal) {
     requireState(result?.ok, JSON.stringify({ operation, error: result?.error }));
     return result.value;
   };
-  const state = () => evaluate(contents, inspect, AUTOMATION);
+  const state = () => evaluate(contents, inspect, AUTOMATION, DOM);
   const snapshot = () => call("snapshot");
   let defaults, currentBackground = null, grid = false;
 
@@ -104,7 +104,7 @@ export function createSettingsDriver(contents, signal) {
     if (before.appearance.backgroundImage !== null) {
       await waitFor(async () => (await state()).remove, "background removal control", signal);
       requireState(await evaluate(contents, click, AUTOMATION.backgroundRemove), "background removal");
-      await waitFor(async () => (await snapshot()).appearance.backgroundImage === null && (await state()).background === "none", "background removal projection", signal);
+      await waitFor(async () => (await snapshot()).appearance.backgroundImage === null && (await state()).background === DOM.emptyBackground, "background removal projection", signal);
     }
     if (background !== "none") {
       const file = AUTOMATION.backgroundFiles[background];
@@ -165,7 +165,7 @@ export function createSettingsDriver(contents, signal) {
       const id = current.appearance.backgroundImage;
       const playback = settings.background === "gif" ? shell.playback === "true" : settings.background === "gif-still" ? shell.playback === "false" : true;
       backgroundObservation = { variant: settings.background, id, css: shell.background, playback: shell.playback, verification: null };
-      const projected = settings.background === "none" ? id === null && shell.background === "none" : id !== null && backgroundUrl(shell.background) && playback;
+      const projected = settings.background === "none" ? id === null && shell.background === DOM.emptyBackground : id !== null && backgroundUrl(shell.background) && playback;
       if (!projected) return null;
 
       const verified = await verifyBackground(contents, settings.background, id, shell.background, observer);
@@ -187,7 +187,7 @@ export function createSettingsDriver(contents, signal) {
       const observed = await rendererSnapshot(contents);
       const expectedBackground = settings.background !== "none" && !settings.highContrast;
       const [size, repeat] = AUTOMATION.backgroundLayouts[settings.layout];
-      const layer = observed.layers?.find(({ pseudo }) => pseudo === "::after");
+      const layer = observed.layers?.find(({ pseudo }) => pseudo === DOM.layerAfter);
       const applied = current.appearance;
       const shell = await state();
       appearanceObservation = { requested: settings, applied, renderer: observed, shell, zoomFactor: contents.getZoomFactor() };

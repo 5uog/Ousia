@@ -5,7 +5,7 @@
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { CAPTURE } from "../../config/contract.mjs";
+import { CAPTURE, SCENARIO, SCENARIO_DIRECTORY_PATTERN } from "../../config/contract.mjs";
 import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { AUTOMATION } from "../../config/automation.mjs";
 import { ANALYSIS } from "../../config/analysis.mjs";
@@ -48,7 +48,7 @@ export function analyzeSession(directory) {
   const manifest = read(directory, CAPTURE.manifest);
   if (!manifest || manifest.contract !== CAPTURE.version) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
   const scenarios = [];
-  for (const entry of readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isDirectory() && /^\d+-/u.test(entry.name)).sort((left, right) => left.name.localeCompare(right.name, undefined, { numeric: true }))) {
+  for (const entry of readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isDirectory() && SCENARIO_DIRECTORY_PATTERN.test(entry.name)).sort((left, right) => left.name.localeCompare(right.name, undefined, { numeric: true }))) {
     const path = join(directory, entry.name);
     const status = attempt(() => read(path, CAPTURE.status));
     const observations = attempt(() => read(path, CAPTURE.observations));
@@ -69,7 +69,7 @@ export function analyzeSession(directory) {
   const plan = attempt(() => read(directory, AUTOMATION.plan));
   const recorded = new Set(scenarios.map((scenario) => scenario.directory));
   const unexecuted = (plan?.entries ?? []).filter((entry) => !recorded.has(`${entry.index}-${entry.name}`));
-  const summary = { plan, unexecuted, rawNative, analysisVersion: ANALYSIS.version, captureContract: manifest.contract, source: manifest.source, product: manifest.product, environment: attempt(() => read(directory, "environment.json")), sessionState: attempt(() => read(directory, CAPTURE.status)), processExit: attempt(() => read(directory, CAPTURE.processExit)), scenarios, acceptance: "unverified; absence of a metric is not zero" };
+  const summary = { plan, unexecuted, rawNative, analysisVersion: ANALYSIS.version, captureContract: manifest.contract, source: manifest.source, product: manifest.product, environment: attempt(() => read(directory, CAPTURE.environmentFile)), sessionState: attempt(() => read(directory, CAPTURE.status)), processExit: attempt(() => read(directory, CAPTURE.processExit)), scenarios, acceptance: "unverified; absence of a metric is not zero" };
   writeJson(directory, CAPTURE.summary, summary);
   return summary;
 }
@@ -144,7 +144,7 @@ export function compareSessions(baselineDirectory, candidateDirectory) {
       const previous = uniqueMetrics(readCompressedJson(join(baselineDirectory, matching.directory, ANALYSIS.traceAnalysis)));
       for (const [key, metric] of uniqueMetrics(readCompressedJson(join(candidateDirectory, current.directory, ANALYSIS.traceAnalysis)))) if (metric && previous.get(key)) metrics.push({ identity: JSON.parse(key), unit: "ms except n", changes: changes(previous.get(key), metric) });
     }
-    const pixels = current.status?.name === "pixels" && baseline.captureContract === candidate.captureContract && hardwareMatches && settingsMatch ? attempt(() => comparePixels(join(baselineDirectory, matching.directory), join(candidateDirectory, current.directory))) : null;
+    const pixels = current.status?.name === SCENARIO.pixels && baseline.captureContract === candidate.captureContract && hardwareMatches && settingsMatch ? attempt(() => comparePixels(join(baselineDirectory, matching.directory), join(candidateDirectory, current.directory))) : null;
     comparisons.push({ baseline: matching.directory, candidate: current.directory, condition: current.status?.condition, hardwareMatches, settingsMatch, categoriesMatch, capturesValid, activityValid, nativePolicyMatch, state: comparable ? "diagnostic-comparison" : "conditions-or-coverage-unverified", metrics, pixels, acceptance: "unverified" });
   }
   const result = { analysisVersion: ANALYSIS.version, captureContractsMatch: baseline.captureContract === candidate.captureContract, baseline: baseline.source?.sha256, candidate: candidate.source?.sha256, hardwareMatches, unmatchedBaseline: [...unused].map(({ directory }) => directory), comparisons, acceptance: "unverified; no cross-scenario aggregation" };

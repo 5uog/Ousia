@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { BUILD_PROCESS_POLICY } from "../../build/config/process.mjs";
 import { CAPTURE, NATIVE } from "../config/contract.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
 import { RAW_NATIVE } from "../config/native-raw.mjs";
@@ -30,7 +31,7 @@ export function nativeCapabilities(presentMon = null) {
 
 export function qpcAnchor() {
   const beforeNs = process.hrtime.bigint().toString();
-  const result = probe("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "[Diagnostics.Stopwatch]::GetTimestamp(); [Diagnostics.Stopwatch]::Frequency"]);
+  const result = probe(BUILD_PROCESS_POLICY.command, [...BUILD_PROCESS_POLICY.args, PRESENTMON.qpcProbe]);
   const afterNs = process.hrtime.bigint().toString();
   const values = result.stdout?.trim().split(/\s+/u) ?? [];
   const valid = result.status === 0 && values.length === 2 && values.every((value) => /^\d+$/u.test(value));
@@ -47,8 +48,8 @@ export async function startNative(directory, pids, path = null) {
   mkdirSync(output, { recursive: true });
   const before = qpcAnchor();
   const captures = [...new Set(pids)].map((pid) => {
-    const session = `ousia-${randomUUID()}`;
-    const csv = join(output, `${pid}.csv`);
+    const session = `${PRESENTMON.sessionPrefix}${randomUUID()}`;
+    const csv = join(output, `${pid}${PRESENTMON.csvSuffix}`);
     const args = [flags.processId, String(pid), flags.sessionName, session, flags.outputStdout, flags.qpcTime, flags.noTrackInput, flags.noConsoleStats, flags.timed, String(NATIVE.maximumSeconds), flags.terminateAfterTimed];
     const child = spawn(path, args, {
       windowsHide: true,
@@ -96,7 +97,7 @@ export async function startNative(directory, pids, path = null) {
       }
       const stdout = capture.stdout.bytes(), stderr = capture.stderr.bytes();
       if (stdout.length) writeFileSync(capture.csv, stdout);
-      writeFileSync(join(output, `${capture.pid}.stderr.txt`), stderr);
+      writeFileSync(join(output, `${capture.pid}${PRESENTMON.stderrSuffix}`), stderr);
       const csvExists = stdout.length > 0;
       let csv, csvError;
       try {

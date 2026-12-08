@@ -21,7 +21,7 @@ function searchField(selectors) {
 
 function selectResult(selectors, label) {
   if (!document.querySelector(selectors.searchOpen)) return false;
-  const result = Array.from(document.querySelectorAll(selectors.searchResult)).find((button) => button.querySelector(".search-result-label")?.textContent === label);
+  const result = Array.from(document.querySelectorAll(selectors.searchResult)).find((button) => button.querySelector(selectors.searchResultLabel)?.textContent === label);
   if (!result) return false;
   /** @type {HTMLElement} */ (result).click();
   return true;

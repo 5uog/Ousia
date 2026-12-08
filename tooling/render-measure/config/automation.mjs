@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+const PRIMARY_DISPLAY = null;
+
 export const AUTOMATION = Object.freeze({
   version: 6,
   plan: "plan.json",
@@ -35,18 +37,18 @@ export const AUTOMATION = Object.freeze({
   alternateGlassBlur: 150,
   alternateBackgroundBlur: 50,
   customAccent: "#4060a0",
-  nativeResize: "native-resize",
   debugNavigation: { page: "settings", category: "debug" },
   debugGridCheckbox: ".debug-settings-options input[type=checkbox]",
   debugGridIndex: 1,
   debugGridOverlay: ".debug-grid-overlay",
   searchInput: ".global-search-box input",
-  searchResults: ".global-search-results",
   searchTarget: "themeBackgroundMode",
   searchResult: ".global-search-results .search-result-button",
+  searchResultLabel: ".search-result-label",
   searchOpen: ".global-search.is-open",
   themeLabel: "label[for=themeBackgroundMode]",
   repeatOption: "--repetitions=",
   defaultRepetitions: 1,
-  primaryDisplay: null
+  primaryDisplay: PRIMARY_DISPLAY,
+  defaultSettings: Object.freeze({ theme: "dark", language: "ja", background: "none", layout: "cover", highContrast: false, placement: "left", sidebarMode: "labels", autoCollapse: false, scale: null, glassBlur: null, backgroundBlur: null, grid: false, display: PRIMARY_DISPLAY })
 });

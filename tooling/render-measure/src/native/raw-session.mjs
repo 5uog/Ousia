@@ -123,7 +123,7 @@ export async function captureRawNative(directory) {
   const parts = path.split(sep);
   if (isAbsolute(path) || parts.length !== 2 || parts[0] === ".." || parts[1] !== CAPTURE.results || existsSync(join(results, CAPTURE.processExit))) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
   const manifest = JSON.parse(readFileSync(join(results, CAPTURE.manifest), "utf8"));
-  const environment = JSON.parse(readFileSync(join(results, RAW_NATIVE.environment), "utf8"));
+  const environment = JSON.parse(readFileSync(join(results, CAPTURE.environmentFile), "utf8"));
   if (manifest.contract !== CAPTURE.version || environment.platform !== process.platform) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
   const instance = `${RAW_NATIVE.prefix}${randomUUID()}`;
   const output = join(results, RAW_NATIVE.directory, instance);

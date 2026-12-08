@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SCENARIO } from "../../config/contract.mjs";
 import { AUTOMATION } from "../../config/automation.mjs";
 
 function inInterval(timeNs, observations) {
@@ -23,18 +24,18 @@ function changes(values) {
 /** @param {string} name @param {any} observations @param {string | null} [edge] */
 export function scenarioActivity(name, observations, edge = null) {
   if (!observations) return { state: "missing" };
-  if (name === "search") {
+  if (name === SCENARIO.search) {
     const actions = (observations.actions ?? []).filter((action) => inInterval(action.timeNs, observations));
     const valid = actions.filter(({ result }) => result?.after?.focus === AUTOMATION.searchTarget && result.after.visible && result.after.scrollTop !== result.before?.scrollTop);
     return { state: valid.length > 0 && valid.length === actions.length ? "observed" : "insufficient-activity", attempts: actions.length, valid: valid.length };
   }
-  if (name === "scroll") {
+  if (name === SCENARIO.scroll) {
     const actions = (observations.actions ?? []).filter((action) => inInterval(action.timeNs, observations));
     const positions = changes(actions.map(({ result }) => result?.top).filter(Number.isFinite));
     const observed = (observations.renderer?.samples ?? []).filter(({ type }) => type === "scroll");
     return { state: positions.increase > 0 && positions.decrease > 0 && observed.length > 0 ? "observed" : "insufficient-activity", positions, rendererEvents: observed.length };
   }
-  if (["programmatic-resize", AUTOMATION.nativeResize].includes(name)) {
+  if ([SCENARIO.programmaticResize, SCENARIO.nativeResize].includes(name)) {
     const events = (observations.main ?? []).filter((event) => inInterval(event.timeNs, observations));
     const bounds = events.filter(({ type }) => type === "resize").map(({ boundsDip }) => boundsDip).filter(Boolean);
     const width = changes(bounds.map(({ width }) => width)), height = changes(bounds.map(({ height }) => height));
@@ -42,7 +43,7 @@ export function scenarioActivity(name, observations, edge = null) {
     const vertical = !edge || edge.includes("top") || edge.includes("bottom");
     const observedAxis = (axis) => axis.increase > 0 && axis.decrease > 0;
     const nativeRequests = events.filter(({ type, details }) => type === "will-resize" && (!edge || details?.edge === edge)).length;
-    const nativeRequired = name === AUTOMATION.nativeResize;
+    const nativeRequired = name === SCENARIO.nativeResize;
     const nativeObserved = !nativeRequired || (nativeRequests > 0 && observations.nativeDrag?.state === "completed" && observations.nativeDrag.edge === edge);
     const dimensionsObserved = (!horizontal || observedAxis(width)) && (!vertical || observedAxis(height));
     return { state: dimensionsObserved && nativeObserved ? "observed" : "insufficient-activity", width, height, nativeRequests, resizeEvents: bounds.length, edge, nativeInput: observations.nativeDrag?.state ?? null };

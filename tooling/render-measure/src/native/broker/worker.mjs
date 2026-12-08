@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { CAPTURE, NATIVE } from "../../../config/contract.mjs";
+import { CAPTURE, NATIVE, SCENARIO } from "../../../config/contract.mjs";
 import { AUTOMATION } from "../../../config/automation.mjs";
 import { BROKER } from "../../../config/native-broker.mjs";
 import { RAW_NATIVE } from "../../../config/native-raw.mjs";
@@ -22,7 +22,7 @@ import { readMessage, requestName, responseName, safeChildDirectory, writeAtomic
 export function validateBrokerRequest(request, sequence, plan, browserPid) {
   if (request?.sequence !== sequence || typeof request.scenario !== "string") return null;
   const entry = plan.find(({ index, name }) => `${index}-${name}` === request.scenario);
-  if (!entry?.supported || entry.name === "pixels") return null;
+  if (!entry?.supported || entry.name === SCENARIO.pixels) return null;
   if (request.operation === BROKER.requests.stop && Object.keys(request).length === 3) return entry;
   if (request.operation !== BROKER.requests.start || Object.keys(request).length !== 4 || !Array.isArray(request.pids) || !request.pids.includes(browserPid) || !request.pids.every((pid) => Number.isSafeInteger(pid) && pid > 0)) return null;
   return entry;
@@ -83,7 +83,7 @@ export async function runBroker(directory, results, parentPid, path, hash) {
       }
       try {
         const plan = readMessage(results, AUTOMATION.plan)?.entries ?? [];
-        const browserPid = readMessage(results, RAW_NATIVE.environment)?.browserPid;
+        const browserPid = readMessage(results, CAPTURE.environmentFile)?.browserPid;
         const entry = validateBrokerRequest(request, sequence, plan, browserPid);
         if (!entry) throw new Error(messages.errorText("tooling.render_measure.invalid", requestName(sequence)));
         let value;
