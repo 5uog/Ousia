@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use crate::config::reference::{ABSOLUTE_TOLERANCE, RELATIVE_TOLERANCE, MIXTURE_SAMPLE_COUNT, MIXTURE_SEED, MIXTURE_TOLERANCE};
+use crate::config::reference::{
+  ABSOLUTE_TOLERANCE, MIXTURE_SAMPLE_COUNT, MIXTURE_SEED, MIXTURE_TOLERANCE, RELATIVE_TOLERANCE,
+};
 
 fn close(actual: f64, expected: f64) {
   let tolerance = ABSOLUTE_TOLERANCE.max(expected.abs() * RELATIVE_TOLERANCE);

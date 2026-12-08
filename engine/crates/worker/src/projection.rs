@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use crate::config::projection::{MAX_MONTHS, PROGRESS_INTERVAL, MAX_RATE_SCALE};
+use crate::config::projection::{MAX_MONTHS, MAX_RATE_SCALE, PROGRESS_INTERVAL};
 
 use crate::protocol::{MALFORMED, PROJECTION};
 use ousia_domain::{Currency, Decimal, DecimalError, MAX_SCALE, Rounding};
