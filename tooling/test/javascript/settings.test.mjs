@@ -302,7 +302,7 @@ test(messages.logText("test.settings.appearance-projection"), () => {
   assert.equal(shared.displays, initial.displays);
   assert.equal(shared.updates, initial.updates);
   assert.equal(shared.applicationIcon, initial.applicationIcon);
-  assert.equal(shareSnapshot(shared, structuredClone(changed)).logs, shared.logs);
+  assert.equal(shareSnapshot(shared, structuredClone(changed)), shared);
   assert.notEqual(shared.logs, initial.logs);
   const changedDownload = {
     ...shared,
@@ -311,6 +311,7 @@ test(messages.logText("test.settings.appearance-projection"), () => {
       download: { ...shared.updates.download, received: 1 }
     }
   };
+  assert.notEqual(shareSnapshot(shared, changedDownload), shared);
   assert.notEqual(shareSnapshot(shared, changedDownload).updates, shared.updates);
   assert.equal(shareSnapshot(shared, changedDownload).updates.preferences, shared.updates.preferences);
   assert.deepEqual(application.confirmAppearance(observe(initial)), changed);
