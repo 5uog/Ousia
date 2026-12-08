@@ -52,7 +52,7 @@ export function readCompressedJson(path) {
 
 /** @param {string} path @param {any} data @param {number} [limit] */
 export function writeCompressedJson(path, data, limit = STORAGE.analysisBytes) {
-  const bytes = gzipSync(JSON.stringify(data));
+  const bytes = gzipSync(JSON.stringify(data), { level: STORAGE.gzipLevel });
   if (bytes.length > limit) throw new Error(messages.errorText("tooling.render_measure.storage_budget", path));
   writeFileSync(compressedPath(path), bytes);
 }

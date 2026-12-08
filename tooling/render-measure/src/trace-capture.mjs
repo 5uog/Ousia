@@ -17,7 +17,7 @@ export function openTraceWriter(path, limit) {
   const fd = openSync(path, "wx");
   let bytes = 0, decodedBytes = 0, events = 0, limited = false, closed = false;
   const write = (text) => {
-    const compressed = gzipSync(text);
+    const compressed = gzipSync(text, { level: STORAGE.gzipLevel });
     if (bytes + compressed.length > limit) throw new Error(messages.errorText("tooling.render_measure.storage_budget", path));
     writeFileSync(fd, compressed);
     bytes += compressed.length;
@@ -39,7 +39,7 @@ export function openTraceWriter(path, limit) {
         limited = true;
         return;
       }
-      const compressed = gzipSync(text);
+      const compressed = gzipSync(text, { level: STORAGE.gzipLevel });
       if (bytes + compressed.length + STORAGE.traceFooterReserveBytes > limit) {
         limited = true;
         return;

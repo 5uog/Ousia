@@ -5,7 +5,7 @@
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { BUILD_DIRECTORY_REMOVAL, DEVELOPMENT_RESTART } from "../../build/config/paths.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
@@ -22,21 +22,18 @@ import { AUTOMATION } from "../config/automation.mjs";
 import { automationOptions } from "./automation/plan.mjs";
 import { openTerminalControl } from "./control/terminal.mjs";
 import { buildDragHelper } from "./automation/native-build.mjs";
-import { STORAGE, ARCHIVE } from "../config/storage.mjs";
+import { STORAGE } from "../config/storage.mjs";
 import { appendBoundedLog, requireStorage } from "./storage.mjs";
-import { archiveSession } from "./archive.mjs";
+import { archiveSession, preflightArchive } from "./archive.mjs";
 import { launchBroker } from "./native/broker/launch.mjs";
 
 /** @param {string[]} args */
 export async function launch(args) {
-  const archive = process.platform === "win32" ? ARCHIVE.windows : ARCHIVE.posix;
-  const archiveProbe = spawnSync(archive.command, archive.probe, { stdio: "ignore" });
-  if (archiveProbe.status !== 0) throw new Error(messages.errorText("tooling.requirement", archive.command));
   const configuredRoot = absolute(CAPTURE.directory);
   mkdirSync(configuredRoot, { recursive: true });
   const root = realpathSync(configuredRoot);
-  if (process.platform !== "win32" && spawnSync(ARCHIVE.posix.reader, ARCHIVE.posix.readerProbe, { stdio: "ignore" }).status !== 0) throw new Error(messages.errorText("tooling.requirement", ARCHIVE.posix.reader));
   requireStorage(root);
+  await preflightArchive(root);
   const automation = automationOptions(args);
   if (!automation) throw new Error(messages.errorText("tooling.render_measure.invalid", args.join(" ")));
   const presentMon = await configurePresentMon(root, automation.nativeArgs);
@@ -61,7 +58,7 @@ export async function launch(args) {
   writeJson(results, CAPTURE.manifest, measurementManifest);
 
   /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic>, brokerError?: ReturnType<typeof diagnostic> }} */
-  let outcome, broker, brokerStopped = true, status, archived = false;
+  let outcome, broker, brokerStopped = true, status, archived = false, compressionTargetMet = false;
   const previousEnvironment = new Map(STORAGE.temporaryVariables.map((name) => [name, process.env[name]]));
   for (const name of STORAGE.temporaryVariables) process.env[name] = temporary;
   try {
@@ -115,13 +112,15 @@ export async function launch(args) {
       try {
         const archive = await archiveSession(results, directory);
         archived = true;
-        console.log(messages.logText("tooling.render_measure.archive", archive));
+        compressionTargetMet = archive.targetMet;
+        console.log(messages.logText("tooling.render_measure.archive", archive.path));
+        console.log(messages.logText("tooling.render_measure.archive_ratio", archive.archiveBytes, archive.originalBytes ?? messages.logText("tooling.render_measure.archive_unknown"), archive.targetMet ? messages.logText("tooling.render_measure.archive_target_met") : messages.logText("tooling.render_measure.archive_target_unmet")));
       } catch (error) {
         console.error(messages.errorText("tooling.render_measure.unavailable", `${results}: ${diagnostic(error).message}`));
       }
     }
   }
-  return outcome?.code === 0 && brokerStopped && archived && status?.state === "completed-unverified" ? 0 : 1;
+  return outcome?.code === 0 && brokerStopped && archived && compressionTargetMet && status?.state === "completed-unverified" ? 0 : 1;
 }
 
 /** @param {string} application @param {string} directory @param {string} execution @param {string} results @returns {Promise<{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }>} */

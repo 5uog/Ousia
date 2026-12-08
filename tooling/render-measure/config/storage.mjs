@@ -7,6 +7,7 @@ const mib = 1024 * 1024;
 
 export const STORAGE = Object.freeze({
   compressedSuffix: ".gz",
+  gzipLevel: 9,
   traceBytes: 32 * mib,
   decodedTraceBytes: 256 * mib,
   sessionBytes: 512 * mib,
@@ -20,25 +21,4 @@ export const STORAGE = Object.freeze({
   archiveListBytes: 4 * mib,
   nativeCsvBytes: 2 * mib,
   logBytes: 256 * 1024
-});
-
-export const ARCHIVE = Object.freeze({
-  suffix: ".zip",
-  temporarySuffix: ".partial.zip",
-  windows: {
-  command: "tar.exe",
-  probe: ["--version"],
-  list: "-tf",
-  extract: "-xOf",
-  create: ["-a", "-cf"]
-},
-  posix: {
-  command: "zip",
-  probe: ["-v"],
-  reader: "unzip",
-  readerProbe: ["-v"],
-  list: "-Z1",
-  extract: "-p",
-  create: ["-q", "-r"]
-}
 });

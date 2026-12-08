@@ -13,9 +13,10 @@ import messages from "../../messages/src/catalog.cjs";
 import { CAPTURE, CDP } from "../../render-measure/config/contract.mjs";
 import { randomBytes } from "node:crypto";
 import { STORAGE } from "../../render-measure/config/storage.mjs";
-import { archiveSession, verifyArchive } from "../../render-measure/src/archive.mjs";
+import { ARCHIVE } from "../../render-measure/config/archive.mjs";
+import { archiveSession, preflightArchive, verifyArchive } from "../../render-measure/src/archive.mjs";
 import { openTraceWriter } from "../../render-measure/src/trace-capture.mjs";
-import { boundedBuffer, compressedPath, readCompressedJson, requireStorage } from "../../render-measure/src/storage.mjs";
+import { boundedBuffer, compressedPath, readCompressedJson, requireStorage, writeCompressedJson } from "../../render-measure/src/storage.mjs";
 import { captureScenario } from "../../render-measure/src/scenario.mjs";
 
 function fixture(abort, failStop = false) {
@@ -222,7 +223,7 @@ test("native output buffer discards bytes beyond its fixed limit", () => {
   assert.equal(buffer.limited, true);
 });
 
-test("verified ZIP replaces only the newly archived results", async () => {
+test("verified XZ archive replaces only the newly archived results", async () => {
   const root = mkdtempSync(join(tmpdir(), "render-storage-"));
   try {
     const directory = join(root, "session-test"), results = join(directory, "results");
@@ -231,12 +232,14 @@ test("verified ZIP replaces only the newly archived results", async () => {
     writeFileSync(join(results, "nested", "binary"), randomBytes(4096));
     writeFileSync(join(root, "old-session.zip"), "preserve");
     const archive = await archiveSession(results, directory);
-    assert.ok(existsSync(archive));
+    assert.ok(existsSync(archive.path));
+    assert.equal(archive.originalBytes, archive.stagedBytes);
+    assert.equal(archive.targetMet, false);
     assert.equal(existsSync(results), false);
     assert.equal(readFileSync(join(root, "old-session.zip"), "utf8"), "preserve");
-    mkdirSync(results);
+    mkdirSync(results, { recursive: true });
     writeFileSync(join(results, "status.json"), "different");
-    await assert.rejects(verifyArchive(archive, results));
+    await assert.rejects(verifyArchive(archive.path, results));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -255,6 +258,27 @@ test("workspace storage is charged once within the retained root", () => {
     writeFileSync(retained, "");
     truncateSync(retained, STORAGE.retainedBytes - STORAGE.sessionBytes / 2 - STORAGE.metadataReserveBytes - STORAGE.traceBytes);
     assert.equal(requireStorage(root, results, execution), STORAGE.traceBytes);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test("maximum compression is preflighted and the ratio uses the original decoded trace bytes", async () => {
+  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
+  try {
+    await preflightArchive(root);
+    const directory = join(root, "session-test"), results = join(directory, CAPTURE.results);
+    mkdirSync(results, { recursive: true });
+    const trace = { traceEvents: Array.from({ length: 4096 }, (_, ts) => ({ name: "DrawFrame", ph: "X", ts, dur: 40 })) };
+    const text = JSON.stringify(trace);
+    writeCompressedJson(join(results, CAPTURE.trace), trace);
+    const archive = await archiveSession(results, directory);
+    assert.equal(archive.originalBytes, Buffer.byteLength(text));
+    assert.ok(archive.archiveBytes * ARCHIVE.targetDivisor <= archive.originalBytes);
+    assert.equal(archive.targetMet, true);
+    assert.equal(existsSync(directory), false);
+    assert.equal(existsSync(archive.path), true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
