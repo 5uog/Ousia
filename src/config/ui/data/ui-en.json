@@ -541,7 +541,6 @@
   "ui.search.limit": "Search suggestion limit",
   "ui.search.limit.help": "Specify a positive integer to limit displayed suggestions. Leave the field empty to display every matching candidate.",
   "ui.search.limit.unlimited": "Unlimited",
-  "ui.search.limit.apply": "Apply",
   "ui.search.mode": "Search matching mode",
   "ui.search.mode.help": "Exact matching compares whole terms; partial matching compares substrings. Fuzzy matching also admits approximate substrings and orders exact, partial and approximate results by edit distance. Short queries use partial matching. Full-width forms, letter case and kana forms are normalized.",
   "ui.search.mode.exact": "Exact match",
