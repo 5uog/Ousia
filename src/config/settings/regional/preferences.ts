@@ -13,7 +13,8 @@ import type { SettingsSectionId } from "../../ui/navigation/settings-categories"
 export const REGIONAL_CATEGORY = "regional" as const;
 
 export const REGIONAL_FIELDS = {
-  dateFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "slash", "iso"] }
+  dateFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "slash", "iso"] },
+  timeFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "h12", "h24"] }
 } as const;
 export type RegionalField = keyof typeof REGIONAL_FIELDS;
 export const REGIONAL_FIELD_IDS = Object.keys(REGIONAL_FIELDS) as RegionalField[];

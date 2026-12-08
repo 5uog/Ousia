@@ -551,5 +551,10 @@
   "ui.regional.option.dateFormat.locale": "Language default",
   "ui.regional.option.dateFormat.slash": "YYYY/MM/DD",
   "ui.regional.option.dateFormat.iso": "YYYY-MM-DD",
-  "ui.log.operation.regional": "change regional display preferences"
+  "ui.log.operation.regional": "change regional display preferences",
+  "ui.regional.timeFormat": "Time Format",
+  "ui.regional.timeFormat.help": "Selects the clock convention; seconds and stored timestamps are retained.",
+  "ui.regional.option.timeFormat.locale": "Existing format",
+  "ui.regional.option.timeFormat.h12": "12-hour",
+  "ui.regional.option.timeFormat.h24": "24-hour"
 }

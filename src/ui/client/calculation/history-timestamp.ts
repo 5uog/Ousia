@@ -6,13 +6,25 @@
 import { DEFAULT_REGIONAL } from "../../../config/settings/regional/preferences";
 import type { RegionalValues } from "../../../config/settings/regional/preferences";
 import type { Language } from "../../../config/settings/appearance/appearance";
+import { LOG_TIME_OPTIONS } from "../../../config/ui/logs";
 
-export function formatHistoryTimestamp(timestamp: string, language: Language, regional: RegionalValues = DEFAULT_REGIONAL): string {
+function timeOptions(regional: RegionalValues, log: boolean): Intl.DateTimeFormatOptions {
+  return regional.timeFormat === "locale" ? (log ? LOG_TIME_OPTIONS : {}) : { hour: "numeric", minute: "2-digit", second: "2-digit", hourCycle: regional.timeFormat === "h12" ? "h12" : "h23" };
+}
+
+export function formatHistoryTimestamp(timestamp: string | number, language: Language, regional: RegionalValues = DEFAULT_REGIONAL, log = false): string {
   const date = new Date(timestamp);
-  if (regional.dateFormat === "locale") return date.toLocaleString(language);
+  const time = timeOptions(regional, log);
+
+  if (regional.dateFormat === "locale") {
+    if (log) return date.toLocaleTimeString(language, time);
+    if (regional.timeFormat === "locale") return date.toLocaleString(language);
+
+    return date.toLocaleString(language, { year: "numeric", month: "numeric", day: "numeric", ...time });
+  }
 
   const parts = new Intl.DateTimeFormat(language, { year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
   const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
   const separator = regional.dateFormat === "iso" ? "-" : "/";
-  return `${[values.year, values.month, values.day].join(separator)} ${date.toLocaleTimeString(language)}`;
+  return `${[values.year, values.month, values.day].join(separator)} ${date.toLocaleTimeString(language, time)}`;
 }

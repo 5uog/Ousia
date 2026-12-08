@@ -551,5 +551,10 @@
   "ui.regional.option.dateFormat.locale": "表示言語の既定形式",
   "ui.regional.option.dateFormat.slash": "YYYY/MM/DD",
   "ui.regional.option.dateFormat.iso": "YYYY-MM-DD",
-  "ui.log.operation.regional": "地域・表示形式設定の変更"
+  "ui.log.operation.regional": "地域・表示形式設定の変更",
+  "ui.regional.timeFormat": "時刻表示形式",
+  "ui.regional.timeFormat.help": "秒表示及び保存済みタイムスタンプを維持したまま時刻表記を変更します。",
+  "ui.regional.option.timeFormat.locale": "既定形式",
+  "ui.regional.option.timeFormat.h12": "12時間制",
+  "ui.regional.option.timeFormat.h24": "24時間制"
 }
