@@ -6,15 +6,16 @@
 import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { directoryLayoutError } from "../../src/layout.mjs";
-import { moduleSpecifiers } from "../../src/modules.mjs";
+import { directoryLayoutError } from "../../src/inspection/layout.mjs";
+import { moduleSpecifiers } from "../../src/inspection/modules.mjs";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, relative, sep, dirname } from "node:path";
 import { createRequire, isBuiltin } from "node:module";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
-import { PUBLIC_ENTRY, SOURCE_PATTERN, SOURCE_NAME_PATTERN, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/policy.mjs";
+import { SOURCE_PATTERN, SOURCE_NAME_PATTERN } from "../../config/repository.mjs";
+import { PUBLIC_ENTRY, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/architecture.mjs";
 import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";

@@ -11,7 +11,7 @@ import { collectFiles, relativeToProject } from "../../../repository/src/filesys
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { run, runChecks } from "../../../repository/src/execution/process.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
-import { SOURCE_PATTERN } from "../../config/policy.mjs";
+import { SOURCE_PATTERN } from "../../config/repository.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { SOURCE_ROOTS, TYPESCRIPT_COMPILER, TYPESCRIPT_PROJECTS } from "../../../repository/config/paths.mjs";
 

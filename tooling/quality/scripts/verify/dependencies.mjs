@@ -7,12 +7,12 @@ import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
-import { moduleSpecifiers } from "../../src/modules.mjs";
+import { moduleSpecifiers } from "../../src/inspection/modules.mjs";
 import { existsSync } from "node:fs";
 import { createRequire, isBuiltin } from "node:module";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
-import { SOURCE_PATTERN } from "../../config/policy.mjs";
+import { SOURCE_PATTERN } from "../../config/repository.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { npmCommand } from "../../../repository/src/execution/process.mjs";
 import messages from "../../../messages/src/catalog.cjs";

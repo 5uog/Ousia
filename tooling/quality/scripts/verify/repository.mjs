@@ -18,8 +18,8 @@ import { absolute, requirePath } from "../../../repository/src/filesystem/paths.
 import { verified } from "../../../messages/src/report.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS, SPDX_HEADER_SPACING } from "../../config/policy.mjs";
-import { validTestPlacement } from "../../src/layout.mjs";
+import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS, SPDX_HEADER_SPACING } from "../../config/repository.mjs";
+import { validTestPlacement } from "../../src/inspection/layout.mjs";
 import { isBinaryFile } from "../../../repository/src/filesystem/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 

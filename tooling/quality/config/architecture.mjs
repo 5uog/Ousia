@@ -47,3 +47,12 @@ export const APPLICATION_EXTERNALS = Object.freeze({
 });
 
 export const CANONICAL_DEFINITIONS = Object.freeze({ TOOLING_LOG_ROOT: "tooling/repository/config/logging.mjs", COMMAND_LOG: "tooling/repository/config/logging.mjs", QUALITY_REPORT: "tooling/quality/config/report.mjs", TERMINAL_OUTPUT: "tooling/terminal/config/presentation.mjs", TERMINAL_SESSION: "tooling/terminal/config/presentation.mjs", TEST_ROOT: "tooling/repository/config/paths.mjs", CURRENT_STAGE: "tooling/repository/config/stage.mjs", SOURCE_ROOTS: "tooling/repository/config/paths.mjs", RUST_OWNERS: "tooling/quality/config/architecture.mjs", APPLICATION_OWNERS: "tooling/quality/config/architecture.mjs", PROJECT_ROOT: "tooling/repository/config/paths.mjs", PRODUCT_NAME: "tooling/repository/config/manifest.mjs", PRODUCT_VERSION_PATTERN: "tooling/repository/config/manifest.mjs", COMMANDS: "tooling/repository/config/commands.mjs", DISPATCHER: "tooling/repository/config/commands.mjs", MANIFEST_PATH: "tooling/repository/config/paths.mjs", LOCK_PATH: "tooling/repository/config/paths.mjs", ASSET_PATHS: "tooling/repository/config/paths.mjs", SVG_ASSET_PATH: "tooling/repository/config/paths.mjs", TYPESCRIPT_PROJECTS: "tooling/repository/config/paths.mjs", BUILD_PATHS: "tooling/build/config/paths.mjs", BUILD_PROCESS_POLICY: "tooling/build/config/process.mjs", RELEASE_WORKFLOW: "tooling/build/config/release.mjs", LINUX_ELECTRON_SANDBOX: "tooling/build/config/process.mjs", COMMANDS_PATH: "tooling/repository/config/commands.mjs", JAVASCRIPT_FIXTURE_ROOT: "tooling/repository/config/paths.mjs", WORKER_LAYOUT: "tooling/build/config/paths.mjs", BUILD_CONFIG: "tooling/build/config/packaging.mjs", GATES: "tooling/quality/config/gates.mjs", DEFAULT_EXCLUDED_DIRECTORY_NAMES: "tooling/repository/config/exclusions.mjs", DEFAULT_EXCLUDED_RELATIVE_PREFIXES: "tooling/repository/config/exclusions.mjs" });
+
+export const UI_OWNERS = Object.freeze({
+  client: ["client"],
+  components: ["components", "client"],
+  pages: ["pages", "components", "client"],
+  shell: ["shell", "pages", "components", "client"]
+});
+export const PUBLIC_ENTRY = /^src\/(?:event-stream\/stream|storage\/entry|runtime\/entry|jobs\/entry)\.ts$/u;
+export const SQL_LITERAL_PATTERN = /^\s*(?:SELECT\s+(?:.+\bFROM\b|\d+\b|['"*?])|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b|(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|PRAGMA\s+\w+|BEGIN\s+(?:IMMEDIATE|TRANSACTION)\b|(?:COMMIT|ROLLBACK)\s*;?\s*$)/isu;

@@ -15,7 +15,8 @@ import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
-import { DIAGNOSTIC_POLICY, SOURCE_PATTERN } from "../../config/policy.mjs";
+import { SOURCE_PATTERN } from "../../config/repository.mjs";
+import { DIAGNOSTIC_POLICY } from "../../config/messages.mjs";
 import ts from "typescript";
 
 const toolingCatalogues = new Map();
