@@ -64,7 +64,7 @@ export function JobResult({ job, language, text }: Props) {
     {result?.kind === "money" && <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary">
         <dt>{text({ id: "ui.jobs.result" })}</dt>
-        <dd><span className="calculation-number">{formatDecimal(result.amount, language, regional)}</span><small>{result.currency}</small></dd>
+        <dd><span className="calculation-number">{formatDecimal(result.amount, language, regional, regional.moneyPrecision)}</span><small>{result.currency}</small></dd>
       </div>
     </dl>}
     {result?.kind === "reference" && <dl className="calculation-input-summary">

@@ -72,15 +72,15 @@ export function ProjectionResult({ input, result, language, text }: Props) {
     <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary">
         <dt>{text({ id: "ui.jobs.final_balance" })}</dt>
-        <dd><span className="calculation-number">{formatDecimal(final.amount, language, regional)}</span><small>{result.currency}</small></dd>
+        <dd><span className="calculation-number">{formatDecimal(final.amount, language, regional, regional.moneyPrecision)}</span><small>{result.currency}</small></dd>
       </div>
       <div className="calculation-metric">
         <dt>{text({ id: "ui.jobs.principal" })}</dt>
-        <dd><span className="calculation-number">{formatDecimal(result.contributed, language, regional)}</span><small>{result.currency}</small></dd>
+        <dd><span className="calculation-number">{formatDecimal(result.contributed, language, regional, regional.moneyPrecision)}</span><small>{result.currency}</small></dd>
       </div>
       <div className="calculation-metric">
         <dt>{text({ id: "ui.jobs.gain" })}</dt>
-        <dd data-gain={gainTone(result.gain)}><span className="calculation-number">{formatDecimal(result.gain, language, regional)}</span><small>{result.currency}</small></dd>
+        <dd data-gain={gainTone(result.gain)}><span className="calculation-number">{formatDecimal(result.gain, language, regional, regional.moneyPrecision)}</span><small>{result.currency}</small></dd>
       </div>
     </dl>
     <figure className="calculation-figure">
@@ -125,8 +125,8 @@ export function ProjectionResult({ input, result, language, text }: Props) {
             <span className="calculation-point-marker" aria-hidden="true" style={{ left: `${position}%`, top: `${chartY(Number(point.amount)) / PROJECTION_CHART.height * PERCENT_FACTOR}%` }} />
             <div className="calculation-chart-tooltip" id={tooltip} role="tooltip" data-side={point.month < input.months / 2 ? "end" : "start"}>
               <strong>{text({ id: "ui.jobs.elapsed_months" })}{": "}<span className="calculation-number">{formatDecimal(String(point.month), language, regional)}</span></strong>
-              <span>{text({ id: "ui.jobs.balance" })}{": "}<span className="calculation-number">{formatDecimal(point.amount, language, regional)}</span>{` ${result.currency}`}</span>
-              <span>{text({ id: "ui.jobs.principal" })}{": "}<span className="calculation-number">{formatDecimal(principalAt(input, point.month), language, regional)}</span>{` ${result.currency}`}</span>
+              <span>{text({ id: "ui.jobs.balance" })}{": "}<span className="calculation-number">{formatDecimal(point.amount, language, regional, regional.moneyPrecision)}</span>{` ${result.currency}`}</span>
+              <span>{text({ id: "ui.jobs.principal" })}{": "}<span className="calculation-number">{formatDecimal(principalAt(input, point.month), language, regional, regional.moneyPrecision)}</span>{` ${result.currency}`}</span>
               {legacy && <span className="calculation-chart-note">{text({ id: "ui.jobs.legacy_checkpoints" })}</span>}
             </div>
           </>}

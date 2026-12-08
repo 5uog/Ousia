@@ -565,5 +565,8 @@
   "ui.regional.grouping.help": "表示数値の桁区切りを変更します。入力及び保存値の表記は維持されます。",
   "ui.regional.option.grouping.comma": "カンマ",
   "ui.regional.option.grouping.space": "空白",
-  "ui.regional.option.grouping.none": "なし"
+  "ui.regional.option.grouping.none": "なし",
+  "ui.regional.moneyPrecision": "金額の表示精度",
+  "ui.regional.moneyPrecision.help": "偶数丸めによる表示小数桁数を選択します。原金額及び計算精度は変更されません。",
+  "ui.regional.option.moneyPrecision.source": "原精度"
 }

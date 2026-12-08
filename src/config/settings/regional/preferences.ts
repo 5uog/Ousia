@@ -9,17 +9,20 @@ import type { ParameterlessMessageId } from "../../shared/messages/types";
 import { INITIAL_SETTING_REVISION } from "../definition";
 import type { SettingDefinition, StoredSetting } from "../definition";
 import type { SettingsSectionId } from "../../ui/navigation/settings-categories";
+import { DECIMAL } from "../../runtime/contract";
 
 export const REGIONAL_CATEGORY = "regional" as const;
 export const LOCAL_TIME_ZONE = "local";
 export const UTC_TIME_ZONE = "UTC";
 const TIME_ZONES = [LOCAL_TIME_ZONE, UTC_TIME_ZONE, ...Intl.supportedValuesOf("timeZone")];
+const PRECISIONS = ["source", ...Array.from({ length: DECIMAL.maximumScale + 1 }, (_, index) => String(index))];
 
 export const REGIONAL_FIELDS = {
   dateFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "slash", "iso"] },
   timeFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "h12", "h24"] },
   timeZone: { section: "datetime", defaultValue: "local", options: TIME_ZONES },
-  grouping: { section: "numbers", defaultValue: "comma", options: ["comma", "space", "none"] }
+  grouping: { section: "numbers", defaultValue: "comma", options: ["comma", "space", "none"] },
+  moneyPrecision: { section: "numbers", defaultValue: "source", options: PRECISIONS }
 } as const;
 export type RegionalField = keyof typeof REGIONAL_FIELDS;
 export const REGIONAL_FIELD_IDS = Object.keys(REGIONAL_FIELDS) as RegionalField[];
@@ -30,6 +33,7 @@ export const regionalLabel = (field: RegionalField): RegionalLabel => `ui.region
 export const regionalHelp = (field: RegionalField): RegionalLabel => `ui.regional.${field}.help`;
 export function regionalOptionLabel(field: RegionalField, value: string): RegionalLabel | null {
   if (field === "timeZone" && value !== LOCAL_TIME_ZONE && value !== UTC_TIME_ZONE) return null;
+  if (field === "moneyPrecision" && value !== "source") return null;
   return `ui.regional.option.${field}.${value}` as RegionalLabel;
 }
 
