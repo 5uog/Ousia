@@ -98,6 +98,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     confirmation.invalidate();
     clearTransfers();
     application.clearShortcutObservation();
+    application.clearSearchObservation();
   }
 
   contents.on("render-process-gone", rendererUnavailable);
@@ -595,6 +596,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     unsubscribe();
     clearTransfers();
     application.clearShortcutObservation();
+    application.clearSearchObservation();
 
     for (const channel of registered) ipcMain.removeHandler(channel);
   }

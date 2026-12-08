@@ -297,6 +297,17 @@ export function App() {
   }, [focusReady, page, settingsCategory, target, motionEnabled]);
 
   const acceptSnapshot = state.accept;
+  const searchRevision = snapshot?.search.preferencesRevision;
+  const effectiveSearchRevision = snapshot?.search.effectiveRevision;
+
+  useLayoutEffect(() => {
+    if (searchRevision === undefined || searchRevision === effectiveSearchRevision) return;
+
+    void desktop.observeSearch(searchRevision).then((result) => {
+      if (result.ok) acceptSnapshot(result.value);
+    }).catch(reportClientFailure);
+  }, [searchRevision, effectiveSearchRevision, acceptSnapshot]);
+
   const desktopSettings = snapshot?.desktopSettings;
   const change = useCallback(async (value: Appearance) => {
     if (busyRef.current || appearanceRevision === undefined || busy) return;
@@ -483,7 +494,7 @@ export function App() {
 
   useShortcuts(snapshot?.shortcuts, navigate);
 
-  const commitShortcut = useCallback(async (operation: () => ReturnType<typeof desktop.changeShortcut>) => {
+  const commitSetting = useCallback(async (operation: () => ReturnType<typeof desktop.changeShortcut>) => {
     if (busyRef.current || busy) return false;
 
     busyRef.current = true;
@@ -512,9 +523,9 @@ export function App() {
       return false;
     }
   }, [acceptSnapshot]);
-  const changeSearch = useCallback((change: SearchChange) => commitShortcut(() => desktop.changeSearch(change)), [commitShortcut]);
-  const changeShortcut = useCallback((change: ShortcutChange) => commitShortcut(() => desktop.changeShortcut(change)), [commitShortcut]);
-  const changeGlobalShortcut = useCallback((change: GlobalShortcutChange) => commitShortcut(() => desktop.changeGlobalShortcut(change)), [commitShortcut]);
+  const changeSearch = useCallback((change: SearchChange) => commitSetting(() => desktop.changeSearch(change)), [commitSetting]);
+  const changeShortcut = useCallback((change: ShortcutChange) => commitSetting(() => desktop.changeShortcut(change)), [commitSetting]);
+  const changeGlobalShortcut = useCallback((change: GlobalShortcutChange) => commitSetting(() => desktop.changeGlobalShortcut(change)), [commitSetting]);
 
   const exit = useCallback(async (restart: boolean) => {
     if (busyRef.current) return;

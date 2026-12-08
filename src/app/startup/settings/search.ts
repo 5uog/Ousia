@@ -15,14 +15,23 @@ export function createSearchSettings(settings: Storage["settings"]) {
   let preferencesRevision = record.revision;
   let historyEpoch = record.revision;
   let effectiveRevision: number | null = null;
+  let pendingRevision: number | null = null;
 
   return {
     snapshot: (): SearchSnapshot => ({ ...record, preferencesRevision, historyEpoch, effectiveRevision }),
-    observe(revision: number): boolean {
-      if (revision !== preferencesRevision || effectiveRevision === revision) return false;
+    clearObservation(): boolean {
+      if (effectiveRevision === null) return false;
+
+      effectiveRevision = null;
+      return true;
+    },
+    observe(revision: number) {
+      if (revision !== preferencesRevision || effectiveRevision === revision) return { changed: false, applied: false };
 
       effectiveRevision = revision;
-      return true;
+      const applied = pendingRevision === revision;
+      if (applied) pendingRevision = null;
+      return { changed: true, applied };
     },
     change(change: SearchChange): Message<LogId>[] {
       if (!isSearchChange(change)) throw new ApplicationFailure({ id: "error.invalid.request" });
@@ -44,6 +53,7 @@ export function createSearchSettings(settings: Storage["settings"]) {
       const policyChanged = change.value.saveHistory !== record.value.saveHistory;
       record = settings.writeVersioned(SEARCH_PREFERENCES, record.revision, { ...change.value, scopes, history: change.value.saveHistory ? record.value.history : [] });
       preferencesRevision = record.revision;
+      pendingRevision = preferencesRevision;
       if (policyChanged) historyEpoch = record.revision;
       return messages;
     },

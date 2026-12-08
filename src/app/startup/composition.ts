@@ -182,10 +182,14 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   return {
     snapshot,
     updatesChanged: publish,
+    clearSearchObservation() {
+      if (search?.clearObservation()) publish();
+    },
     observeSearch(revision: number) {
-      if (!search?.observe(revision)) return snapshot();
+      const observation = search?.observe(revision);
+      if (!observation?.changed) return snapshot();
 
-      if (revision !== INITIAL_SETTING_REVISION) append({ id: "log.search.preferences.applied" });
+      if (observation.applied) append({ id: "log.search.preferences.applied" });
       return publish();
     },
     changeSearchHistory(change: SearchHistoryChange) {

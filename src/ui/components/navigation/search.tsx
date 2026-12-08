@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { desktop, reportClientFailure } from "../../client/state/transport";
 import { displayedSuggestions } from "../../client/navigation/search-limit";
 import { matchingCandidates, normalizeSearch } from "../../client/navigation/search-matching";
 import type { KeyboardEvent } from "react";
@@ -13,7 +12,7 @@ import { searchCandidates } from "../../client/navigation/search-candidates";
 import type { SearchCandidate } from "../../client/navigation/search-candidates";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { SearchSnapshot, SearchHistoryChange } from "../../../config/settings/operation/search";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { PAGES, UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
 import type { Message } from "../../../config/shared/messages/types";
@@ -42,12 +41,6 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
   const results = displayedSuggestions(matches, preferences.limit);
   const showingHistory = !normalized && preferences.saveHistory && preferences.history.length > 0;
   const open = focused && (normalized.length > 0 || showingHistory);
-
-  useEffect(() => {
-    if (search.effectiveRevision === search.preferencesRevision) return;
-
-    void desktop.observeSearch(search.preferencesRevision).catch(reportClientFailure);
-  }, [search.preferencesRevision, search.effectiveRevision]);
 
   function remember() {
     if (preferences.saveHistory && normalized) void changeSearchHistory({ expectedRevision: search.historyEpoch, query: query.trim() });
