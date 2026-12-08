@@ -124,6 +124,11 @@ for (const failStart of [false, true]) test(`native failure prevents capture at 
   ];
   const raw = { state: "captured-unverified", rawEtl: "gpu.etl" };
   let nativeStops = 0;
+  const traceCommand = window.webContents.debugger.sendCommand.bind(window.webContents.debugger);
+  window.webContents.debugger.sendCommand = async (method) => {
+    if (method === CDP.traceEnd) assert.equal(nativeStops, 1);
+    return traceCommand(method);
+  };
   const broker = {
     async start() {
       return {

@@ -232,17 +232,21 @@ export async function captureScenario(electron, window, directory, name, mode, c
     if (error instanceof NativeDragCleanupError) status.coverage.nativeDrag = "cleanup-unconfirmed";
     status.state = signal.aborted ? "cancelled" : "failed";
   } finally {
-    if (drag) {
-      const outcome = await attempt("native-drag-stop", drag.stop);
-      observations.nativeDrag ??= outcome?.data ?? null;
-      if (!outcome?.outcome) status.coverage.nativeDrag = "cleanup-unconfirmed";
-    }
+    const pendingDrag = drag ? attempt("native-drag-stop", drag.stop) : null;
+    if (stopTrace && !contents.isDestroyed()) observations.clocks.push(await attempt("clock-end", () => clockMarker(contents, `${DOM.clockPrefix}-end`)));
+
+    // Both recording endpoints must receive their stop requests before trace transfer and compression.
+    const pendingNative = stopNative ? attempt("native-stop", stopNative) : null;
     if (stopTrace) {
-      if (!contents.isDestroyed()) observations.clocks.push(await attempt("clock-end", () => clockMarker(contents, `${DOM.clockPrefix}-end`)));
       const result = await attempt("trace-stop", stopTrace);
       status.traceStorage = result;
       const incomplete = !observations.buffer.length || observations.buffer.some(({ usage }) => !usage || !Number.isFinite(usage.percentage) || usage.percentage >= CAPTURE.bufferWarningFraction);
       status.coverage.chromium = result?.limited ? "storage-limit" : result?.dataLoss || !result?.complete ? "failed" : incomplete ? "buffer-risk" : "captured-unverified";
+    }
+    if (pendingDrag) {
+      const outcome = await pendingDrag;
+      observations.nativeDrag ??= outcome?.data ?? null;
+      if (!outcome?.outcome) status.coverage.nativeDrag = "cleanup-unconfirmed";
     }
     if (stopWindow) observations.main = stopWindow();
     if (observing && !contents.isDestroyed()) observations.renderer = await attempt("renderer-observer-stop", () => removeRendererObserver(contents));
@@ -256,7 +260,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
       await attempt("cdp-detach", () => contents.debugger.detach());
     }
     if (stopNative || (broker && name !== SCENARIO.pixels)) {
-      const result = stopNative ? await attempt("native-stop", stopNative) : null;
+      const result = await pendingNative;
       const native = resolveNativeCoverage(status.coverage, result, Boolean(broker));
       if (observations.measurementStartNs === null && status.coverage.native === "started") {
         native.native = "not-measured";
