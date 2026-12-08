@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { NAVIGATION_SELECTION } from "../../../config/ui/navigation/navigation";
-import { geometry } from "./geometry";
-import { projectAttribute, projectPixelLength } from "./style-projection";
+import { NAVIGATION_SELECTION } from "../../../../config/ui/navigation/navigation";
+import { geometry } from "../../layout/measurement-coordinator";
+import { projectAttribute, projectPixelLength } from "../../layout/dom-projection";
 
 export function observeNavigationSelection(section: HTMLElement): () => void {
   let selected: Element | null = null;

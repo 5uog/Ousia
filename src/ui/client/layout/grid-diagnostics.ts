@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEBUG_GRID } from "../../../config/ui/debug";
+import { DEBUG_GRID } from "../../../config/ui/layout/grid-diagnostics";
 
 type Bounds = Readonly<{
   left: number;

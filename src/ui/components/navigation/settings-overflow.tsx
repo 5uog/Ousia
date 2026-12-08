@@ -10,8 +10,8 @@ import type { KeyboardEvent } from "react";
 import { iconUrl } from "../../../config/ui/assets";
 import { SETTINGS_CATEGORIES } from "../../../config/ui/navigation/settings-categories";
 import type { SettingsCategory } from "../../../config/ui/navigation/settings-categories";
-import { SETTINGS_MENU_LAYOUT } from "../../../config/ui/navigation/settings-menu";
-import { observeSettingsMenu } from "../../client/presentation/settings-menu";
+import { SETTINGS_MENU_LAYOUT } from "../../../config/ui/overlays/settings-menu";
+import { observeSettingsMenu } from "../../client/overlays/settings-menu-placement";
 import type { Message } from "../../../config/shared/messages/types";
 
 type Props = {

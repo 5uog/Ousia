@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { displayedSuggestions } from "../../client/navigation/search-limit";
-import { matchingCandidates, normalizeSearch } from "../../client/navigation/search-matching";
+import { displayedSuggestions } from "../../client/navigation/search/limit";
+import { matchingCandidates, normalizeSearch } from "../../client/navigation/search/matching";
 import type { KeyboardEvent } from "react";
 import { SEARCH_INTERACTION, SEARCH_KEYS } from "../../../config/ui/navigation/search-interaction";
-import { useSearchHistoryJobs } from "../../client/navigation/search-history";
-import { searchCandidates } from "../../client/navigation/search-candidates";
-import type { SearchCandidate } from "../../client/navigation/search-candidates";
+import { useSearchHistoryJobs } from "../../client/navigation/search/history";
+import { searchCandidates } from "../../client/navigation/search/candidates";
+import type { SearchCandidate } from "../../client/navigation/search/candidates";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { SearchSnapshot, SearchHistoryChange } from "../../../config/settings/operation/search";
 import { useRef, useState } from "react";

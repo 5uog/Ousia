@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { POPUP_LAYOUT, popupAnchorVisible } from "../presentation/popup";
-import type { PopupAnchor, PopupDimensions } from "../presentation/popup";
+import { POPUP_LAYOUT, popupAnchorVisible } from "./popup";
+import type { PopupAnchor, PopupDimensions } from "./popup";
 
 export const SETTINGS_MENU_LAYOUT = Object.freeze({
   // Chromium layout units resolve to sixty-fourths of a CSS pixel.

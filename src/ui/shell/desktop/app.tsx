@@ -4,22 +4,22 @@
  */
 
 import { jobSearchId } from "../../../config/ui/navigation/search-history";
-import { useShortcuts } from "../../client/presentation/shortcuts";
+import { useShortcuts } from "../../client/interaction/shortcut-subscription";
 import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { DEFAULT_ICON } from "../../../config/settings/image/application-icon";
 import { LOGO_URL } from "../../../config/ui/assets";
 import { useApplicationIconPreview } from "../../client/icons/preview";
 import { DEFAULT_APPEARANCE } from "../../../config/settings/appearance/defaults";
-import { observeHeader } from "../../client/presentation/header";
-import { observeTitleBar } from "../../client/presentation/title-bar";
-import { observeFieldFocus } from "../../client/presentation/focus";
+import { observeHeader } from "../../client/layout/header-observer";
+import { observeTitleBar } from "../../client/layout/title-bar-observer";
+import { observeFieldFocus } from "../../client/interaction/field-focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
-import { readReducedMotion, subscribeReducedMotion } from "../../client/presentation/system-motion";
+import { readReducedMotion, subscribeReducedMotion } from "../../client/motion/system-preference";
 import { useAppearanceProjection } from "../../client/appearance/projection-controller";
-import { useWindowActivity } from "../../client/presentation/window-activity";
-import { MotionContext, PresentationContext } from "../../client/presentation/presentation-context";
-import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/presentation";
+import { useWindowActivity } from "../../client/motion/window-activity";
+import { MotionContext, PresentationContext } from "../../client/interface/projection-context";
+import { PRESENTATION_PROJECTION } from "../../../config/ui/layout/projection";
 import { StatusBar } from "../../components/navigation/status-bar";
 import { DEFAULT_PAGE, LOG_PAGE, PAGES, settingsCategoryTarget } from "../../../config/ui/navigation/navigation";
 import type { Snapshot } from "../../../config/ipc/contract";

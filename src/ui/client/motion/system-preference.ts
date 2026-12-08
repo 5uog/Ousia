@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/presentation";
+import { PRESENTATION_PROJECTION } from "../../../config/ui/layout/projection";
 
 const preference = window.matchMedia(PRESENTATION_PROJECTION.reducedMotionQuery);
 

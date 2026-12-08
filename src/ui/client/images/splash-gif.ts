@@ -11,7 +11,7 @@ import type { SplashGifRepetition } from "../../../config/settings/splash/splash
 import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
 import { decodeTimedGifFrame, openGifBuffer } from "./gif";
 import type { SplashApi } from "../../../config/ipc/contract";
-import { readReducedMotion, subscribeReducedMotion } from "../presentation/system-motion";
+import { readReducedMotion, subscribeReducedMotion } from "../motion/system-preference";
 import { SPLASH_PLAYBACK } from "../../../config/ipc/channels";
 
 export async function prepareSplashGif(buffer: ArrayBuffer, speed: number, repetition: SplashGifRepetition, api: SplashApi, syncReducedMotion: boolean, editing?: Readonly<{

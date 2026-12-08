@@ -3,16 +3,16 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { projectAttribute } from "../presentation/style-projection";
+import { projectAttribute } from "../layout/dom-projection";
 import { EMPTY_THEME_COLORS } from "../../../config/settings/theme/theme-colors";
 import type { ThemeColors } from "../../../config/settings/theme/theme-colors";
 import { useLocalFonts } from "./font-discovery";
 import type { InterfaceObservation } from "../../../config/settings/interface/interface";
 import { DEFAULT_FONT, numericFontFamily, sameInterfaceObservation } from "../../../config/settings/interface/interface";
 import type { SidebarObservation } from "../../../config/settings/interface/sidebar";
-import type { GeometryMeasurements } from "../presentation/geometry";
-import { observeSidebar } from "../presentation/sidebar";
-import { projectPresentation, observePresentation } from "../presentation/presentation";
+import type { GeometryMeasurements } from "../layout/measurement-coordinator";
+import { observeSidebar } from "../navigation/sidebar/projection-observer";
+import { projectPresentation, observePresentation } from "../interface/projection-observer";
 import { observeInterface, projectInterface, projectInterfaceAttributes } from "./typography-projection";
 import { observeTheme, observeThemeVisuals, projectTheme, projectThemeVisuals, readHighContrast, readThemeDefaults } from "./theme-projection";
 import type { CustomTheme } from "../../../config/settings/theme/custom-theme";

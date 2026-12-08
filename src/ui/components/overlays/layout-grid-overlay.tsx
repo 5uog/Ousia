@@ -5,7 +5,7 @@
 
 import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
 import { useLayoutEffect, useRef } from "react";
-import { attachLayoutGrid } from "../../client/presentation/layout-grid";
+import { attachLayoutGrid } from "../../client/layout/grid-diagnostics";
 import { reportRendererOperation, reportClientFailure } from "../../client/state/transport";
 
 export function LayoutGridOverlay({ applied, failed }: {

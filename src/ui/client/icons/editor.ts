@@ -9,7 +9,7 @@ import { PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/im
 import type { Crop, IconCommand } from "../../../config/settings/image/application-icon";
 import { reportIconFailure } from "../state/transport";
 import { ICON_EDITOR_PREVIEW_SIZE_PROPERTY } from "../../../config/ui/assets";
-import { projectPixelLength } from "../presentation/style-projection";
+import { projectPixelLength } from "../layout/dom-projection";
 import { constrainCrop, INITIAL_CROP, ICON_CROP_TARGET } from "../../../config/settings/image/icon-crop";
 import { drawIconCrop } from "./crop";
 import type { IconAsset, RegisteredGif } from "./preview";

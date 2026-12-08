@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { projectStyleProperty, projectAttribute } from "../presentation/style-projection";
+import { projectStyleProperty, projectAttribute } from "../layout/dom-projection";
 import { decodeSplashImage } from "../../../config/settings/splash/splash-image";
 import { drawIconCrop } from "../icons/crop";
 import type { ImageDimensions } from "../../../config/settings/image/icon-crop";

@@ -6,10 +6,10 @@
 import { cloneElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactElement, Ref, RefObject } from "react";
 import { createPortal } from "react-dom";
-import { PresentationContext } from "../../client/presentation/presentation-context";
+import { PresentationContext } from "../../client/interface/projection-context";
 import { iconUrl } from "../../../config/ui/assets";
-import { HELP_LAYOUT } from "../../../config/ui/presentation/help";
-import { observeHelp } from "../../client/presentation/help";
+import { HELP_LAYOUT } from "../../../config/ui/overlays/help";
+import { observeHelp } from "../../client/overlays/help-placement";
 import { TOOLTIP_DELAY } from "../../../config/settings/interface/presentation";
 
 type HelpProps = {

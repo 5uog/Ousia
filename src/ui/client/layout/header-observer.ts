@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { HEADER_PROJECTION } from "../../../config/ui/presentation/header";
-import { geometry } from "./geometry";
-import { projectPixelLength, projectStyleProperty } from "./style-projection";
+import { HEADER_PROJECTION } from "../../../config/ui/layout/header";
+import { geometry } from "./measurement-coordinator";
+import { projectPixelLength, projectStyleProperty } from "./dom-projection";
 
 export function observeHeader(root: HTMLElement): (() => void) | undefined {
   const header = root.querySelector<HTMLElement>(HEADER_PROJECTION.selector);

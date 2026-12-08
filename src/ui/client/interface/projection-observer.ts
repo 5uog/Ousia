@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { projectStyleProperty, projectAttribute } from "./style-projection";
-import { observeCssEffects } from "./css-effects";
-import type { GeometryMeasurements } from "./geometry";
-import { PRESENTATION_PROJECTION } from "../../../config/ui/presentation/presentation";
+import { projectStyleProperty, projectAttribute } from "../layout/dom-projection";
+import { observeCssEffects } from "../motion/css-effect-observer";
+import type { GeometryMeasurements } from "../layout/measurement-coordinator";
+import { PRESENTATION_PROJECTION, STRUCTURE_DEPENDENCIES, PRESENTATION_ATTRIBUTES } from "../../../config/ui/layout/projection";
 import { isPageTransition, isAnimationSpeed, motionScale, motionSuppressed, isScrollbarMode, isTooltipDelay } from "../../../config/settings/interface/presentation";
 import type { PresentationValues, PresentationObservation } from "../../../config/settings/interface/presentation";
 
@@ -22,7 +22,6 @@ export function projectPresentation(root: HTMLElement, values: PresentationValue
   projectAttribute(root, "data-scrollbars", values.scrollbars);
 }
 
-const STRUCTURE_DEPENDENCIES = { shell: PRESENTATION_PROJECTION.shell, regions: PRESENTATION_PROJECTION.scrollRegionDependencies, panel: PRESENTATION_PROJECTION.pagePanelDependencies, status: PRESENTATION_PROJECTION.statusBar, logo: PRESENTATION_PROJECTION.animatedLogo } as const;
 type StructureField = keyof typeof STRUCTURE_DEPENDENCIES;
 const structureFields = Object.keys(STRUCTURE_DEPENDENCIES) as StructureField[];
 const structureSelector = Object.values(STRUCTURE_DEPENDENCIES).join(", ");
@@ -129,7 +128,7 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
     childList: true,
     attributes: true,
     attributeOldValue: true,
-    attributeFilter: ["class", "style", "hidden", "data-panel", "data-active-tab", "data-context-help", "data-tooltips", "data-tooltip-delay", "data-scrollbars", "data-page-transition", "data-motion-enabled", "data-ui-animations", "data-animation-speed", "data-pause-inactive", "data-sync-reduced-motion"]
+    attributeFilter: [...PRESENTATION_ATTRIBUTES]
   });
 
   function refreshStructure() {

@@ -8,13 +8,13 @@ import type { SearchSnapshot, SearchHistoryChange } from "../../../config/settin
 import { memo, useContext, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes } from "react";
 import { ContextualHelp } from "../overlays/contextual-help";
-import { MotionContext } from "../../client/presentation/presentation-context";
+import { MotionContext } from "../../client/interface/projection-context";
 import type { RegisteredGif } from "../../client/icons/preview";
 import { FAVORITE_DESTINATIONS, visiblePages } from "../../../config/settings/interface/sidebar";
 import type { SidebarValues } from "../../../config/settings/interface/sidebar";
 import { PAGES, LOG_PAGE } from "../../../config/ui/navigation/navigation";
 import { SIDEBAR_PROJECTION } from "../../../config/ui/navigation/sidebar";
-import { observeNavigationSelection } from "../../client/presentation/navigation-selection";
+import { observeNavigationSelection } from "../../client/navigation/sidebar/selection-indicator";
 import type { NavigationIntent, Page } from "../../../config/ui/navigation/navigation";
 import { iconUrl } from "../../../config/ui/assets";
 import { BADGE_LIMIT } from "../../../config/ui/logs";

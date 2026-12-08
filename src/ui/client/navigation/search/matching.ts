@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SEARCH_MATCHING } from "../../../config/ui/navigation/search-matching";
-import type { SearchMode, SearchPreferences } from "../../../config/settings/operation/search";
-import type { SearchCandidate } from "./search-candidates";
+import { SEARCH_MATCHING } from "../../../../config/ui/navigation/search-matching";
+import type { SearchMode, SearchPreferences } from "../../../../config/settings/operation/search";
+import type { SearchCandidate } from "./candidates";
 
 export function normalizeSearch(value: string): string {
   return Array.from(value.normalize(SEARCH_MATCHING.normalization).trim().toLowerCase(), (character) => {

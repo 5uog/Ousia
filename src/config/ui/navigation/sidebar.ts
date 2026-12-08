@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PRESENTATION_PROJECTION } from "../presentation/presentation";
+import { PRESENTATION_PROJECTION } from "../layout/projection";
 
 const SEARCH_SELECTOR = ".global-search";
 const EXPANDED_ATTRIBUTE = "aria-expanded";
@@ -32,3 +32,5 @@ export const SIDEBAR_PROJECTION = Object.freeze({
 export function sidebarTarget(field: string): string {
   return `sidebar-${field}`;
 }
+
+export const SIDEBAR_STRUCTURE_SELECTORS = { visible: SIDEBAR_PROJECTION.page, pinned: SIDEBAR_PROJECTION.favorite, labels: SIDEBAR_PROJECTION.label, search: SIDEBAR_PROJECTION.search, motionTargets: SIDEBAR_PROJECTION.visibilityTargets } as const;

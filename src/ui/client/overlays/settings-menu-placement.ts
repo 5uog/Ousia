@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { settingsMenuEndPadding, settingsMenuPlacement } from "../../../config/ui/navigation/settings-menu";
-import { POPUP_LAYOUT, popupAnchorVisible } from "../../../config/ui/presentation/popup";
-import type { PopupDimensions } from "../../../config/ui/presentation/popup";
-import { observePopup } from "./popup-observation";
-import { projectPixelLength } from "./style-projection";
-import type { GeometryMeasurements, GeometryRead } from "./geometry";
+import { settingsMenuEndPadding, settingsMenuPlacement } from "../../../config/ui/overlays/settings-menu";
+import { POPUP_LAYOUT, popupAnchorVisible } from "../../../config/ui/overlays/popup";
+import type { PopupDimensions } from "../../../config/ui/overlays/popup";
+import { observePopup } from "./popup-observer";
+import { projectPixelLength } from "../layout/dom-projection";
+import type { GeometryMeasurements, GeometryRead } from "../layout/measurement-coordinator";
 
 function menuEndPadding(element: HTMLElement, bounds: DOMRect, measurements: GeometryMeasurements): number | null {
   const item = element.firstElementChild;

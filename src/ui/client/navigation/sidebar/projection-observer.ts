@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SIDEBAR_PROJECTION } from "../../../config/ui/navigation/sidebar";
-import { sameSidebarItems, visiblePages } from "../../../config/settings/interface/sidebar";
-import type { SidebarMode, SidebarObservation, SidebarValues } from "../../../config/settings/interface/sidebar";
-import { geometry } from "./geometry";
-import type { GeometryMeasurements } from "./geometry";
-import { observeCssEffects } from "./css-effects";
-import { projectPixelLength, projectAttribute } from "./style-projection";
-import { reportClientFailure } from "../state/transport";
+import { SIDEBAR_PROJECTION, SIDEBAR_STRUCTURE_SELECTORS } from "../../../../config/ui/navigation/sidebar";
+import { sameSidebarItems, visiblePages } from "../../../../config/settings/interface/sidebar";
+import type { SidebarMode, SidebarObservation, SidebarValues } from "../../../../config/settings/interface/sidebar";
+import { geometry } from "../../layout/measurement-coordinator";
+import type { GeometryMeasurements } from "../../layout/measurement-coordinator";
+import { observeCssEffects } from "../../motion/css-effect-observer";
+import { projectPixelLength, projectAttribute } from "../../layout/dom-projection";
+import { reportClientFailure } from "../../state/transport";
 
 type SidebarStructure = Readonly<{
   sidebar: HTMLElement | null;
@@ -23,8 +23,7 @@ type SidebarStructure = Readonly<{
 }>;
 
 type StructureField = "visible" | "pinned" | "labels" | "search" | "motionTargets";
-const structureSelectors = { visible: SIDEBAR_PROJECTION.page, pinned: SIDEBAR_PROJECTION.favorite, labels: SIDEBAR_PROJECTION.label, search: SIDEBAR_PROJECTION.search, motionTargets: SIDEBAR_PROJECTION.visibilityTargets } satisfies Record<StructureField, string>;
-const structureFields = Object.keys(structureSelectors) as StructureField[];
+const structureFields = Object.keys(SIDEBAR_STRUCTURE_SELECTORS) as StructureField[];
 
 function readSidebarStructure(root: HTMLElement, previous?: SidebarStructure, dirty?: ReadonlySet<StructureField>): SidebarStructure {
   const sidebar = root.querySelector<HTMLElement>(SIDEBAR_PROJECTION.selector);
@@ -246,7 +245,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
         if (record.attributeName === "class") {
           const oldClasses = (record.oldValue ?? "").split(/\s+/u);
           for (const field of ["labels", "search", "motionTargets"] as const) {
-            const selectors = structureSelectors[field].split(", ");
+            const selectors = SIDEBAR_STRUCTURE_SELECTORS[field].split(", ");
             if (selectors.some((selector) => target.matches(selector) !== oldClasses.includes(selector.slice(1)))) dirty.add(field);
           }
           // Search result transitions depend on the search container's class.
@@ -270,7 +269,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
       }
       if (!structure.sidebar?.contains(record.target)) continue;
       relevant = true;
-      for (const field of structureFields) if (changed.some((node) => touches(node, structureSelectors[field]))) dirty.add(field);
+      for (const field of structureFields) if (changed.some((node) => touches(node, SIDEBAR_STRUCTURE_SELECTORS[field]))) dirty.add(field);
     }
     return relevant;
   }

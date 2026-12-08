@@ -6,7 +6,7 @@
 import { SHORTCUT_ACTION_IDS, SHORTCUT_COMMANDS } from "../../../config/settings/operation/shortcut-actions";
 import { shortcutFromEvent } from "../../../config/settings/operation/shortcut-key";
 import type { Shortcuts } from "../../../config/settings/operation/shortcuts";
-import { SHORTCUT_INTERACTION } from "../../../config/ui/presentation/shortcuts";
+import { SHORTCUT_INTERACTION } from "../../../config/ui/interaction/shortcuts";
 import { UI_TARGETS, isPage } from "../../../config/ui/navigation/navigation";
 import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
 

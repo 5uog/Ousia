@@ -5,7 +5,7 @@
 
 import { useLayoutEffect } from "react";
 import type { ShortcutSnapshot } from "../../../config/settings/operation/shortcuts";
-import { SHORTCUT_INTERACTION } from "../../../config/ui/presentation/shortcuts";
+import { SHORTCUT_INTERACTION } from "../../../config/ui/interaction/shortcuts";
 import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
 import { desktop, reportClientFailure } from "../state/transport";
 import { dispatchShortcut } from "./shortcut-dispatch";

@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { INTERFACE_PROPERTIES } from "../../../config/ui/presentation/interface";
-import { geometry } from "./geometry";
-import type { GeometryMeasurements, GeometryRead } from "./geometry";
+import { INTERFACE_PROPERTIES } from "../../../config/ui/layout/typography";
+import { geometry } from "../layout/measurement-coordinator";
+import type { GeometryMeasurements, GeometryRead } from "../layout/measurement-coordinator";
 
 export function observePopup(anchor: HTMLElement, element: HTMLElement, read: (measurements: GeometryMeasurements, invalidate: boolean, close: () => void) => ReturnType<GeometryRead>, close: () => void) {
   const root = document.documentElement;

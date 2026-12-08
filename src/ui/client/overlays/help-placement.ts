@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { HELP_LAYOUT } from "../../../config/ui/presentation/help";
-import { popupAnchorVisible } from "../../../config/ui/presentation/popup";
-import { observePopup } from "./popup-observation";
-import { projectPixelLength } from "./style-projection";
-import type { GeometryRead } from "./geometry";
+import { HELP_LAYOUT } from "../../../config/ui/overlays/help";
+import { popupAnchorVisible } from "../../../config/ui/overlays/popup";
+import { observePopup } from "./popup-observer";
+import { projectPixelLength } from "../layout/dom-projection";
+import type { GeometryRead } from "../layout/measurement-coordinator";
 
 type HelpMeasurement = Readonly<{
   scrollHeight: number;

@@ -18,16 +18,16 @@ import { requirePath } from "../../repository/src/paths.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { compiledSettingsSources, compilerOptions } from "./fixtures/settings.fixture.mjs";
 
-const root = compiledSettingsSources(["config", "event-stream", "storage", "app/startup", "app/lifecycle", "app/ipc", "jobs", "ui/client/presentation", "ui/client/images", "ui/client/state", "preload"]);
+const root = compiledSettingsSources(["config", "event-stream", "storage", "app/startup", "app/lifecycle", "app/ipc", "jobs", "ui/client", "ui/client/images", "ui/client/state", "preload"]);
 const load = createRequire(import.meta.url);
 const { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY } = load(join(root, "src/config/ui/navigation/settings-categories.js"));
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop/desktop.js"));
 const { SEARCH_TARGETS, isNavigationIntent } = load(join(root, "src/config/ui/navigation/navigation.js"));
 const { RENDERER_OPERATION } = load(join(root, "src/config/ipc/operations/renderer-operation.js"));
 const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(root, "src/config/ipc/channels.js"));
-const { settingsMenuPlacement, settingsMenuEndPadding } = load(join(root, "src/config/ui/navigation/settings-menu.js"));
-const { projectStyleProperty, projectPixelLength, projectAttribute } = load(join(root, "src/ui/client/presentation/style-projection.js"));
-const { POPUP_LAYOUT } = load(join(root, "src/config/ui/presentation/popup.js"));
+const { settingsMenuPlacement, settingsMenuEndPadding } = load(join(root, "src/config/ui/overlays/settings-menu.js"));
+const { projectStyleProperty, projectPixelLength, projectAttribute } = load(join(root, "src/ui/client/layout/dom-projection.js"));
+const { POPUP_LAYOUT } = load(join(root, "src/config/ui/overlays/popup.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { isErrorId } = load(join(root, "src/config/jobs/validation.js"));
 const { gainTone } = load(join(root, "src/config/ui/projection.js"));
@@ -2226,7 +2226,7 @@ test(messages.logText("test.settings.title-bar"), async () => {
 });
 
 test(messages.logText("test.settings.title-bar-observation"), async () => {
-  const filename = join(root, "src/ui/client/presentation/title-bar.js");
+  const filename = join(root, "src/ui/client/layout/title-bar-observer.js");
   const moduleExports = {};
   const sent = [];
   const pending = [];
@@ -2246,7 +2246,7 @@ test(messages.logText("test.settings.title-bar-observation"), async () => {
     reportClientFailure
   };
   compileFunction(readFileSync(filename, "utf8"), ["exports", "require"])(moduleExports, () => transport);
-  const { observeTitleBar } = /** @type {typeof import("../../../src/ui/client/presentation/title-bar.js")} */ (moduleExports);
+  const { observeTitleBar } = /** @type {typeof import("../../../src/ui/client/layout/title-bar-observer.js")} */ (moduleExports);
 
   const overlay = Object.assign(new EventTarget(), { visible: true });
   const geometryChanged = () => overlay.dispatchEvent(new Event("geometrychange"));
@@ -3898,7 +3898,7 @@ test(messages.logText("test.settings.presentation"), () => {
 });
 
 test(messages.logText("test.settings.geometry-observation"), () => {
-  const filename = join(root, "src/ui/client/presentation/geometry.js");
+  const filename = join(root, "src/ui/client/layout/measurement-coordinator.js");
   const moduleExports = {};
   const listeners = new Map();
   const notifications = [];
@@ -4060,7 +4060,7 @@ test(messages.logText("test.settings.splash-motion"), async () => {
         }
       })
     },
-    "../presentation/system-motion": {
+    "../motion/system-preference": {
       readReducedMotion: () => reduced,
       subscribeReducedMotion: (callback) => {
         callbacks.motionChanged = callback;

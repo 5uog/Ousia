@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { projectAttribute } from "./style-projection";
-import { FIELD_FOCUS } from "../../../config/ui/presentation/focus";
+import { projectAttribute } from "../layout/dom-projection";
+import { FIELD_FOCUS } from "../../../config/ui/interaction/focus";
 
 export function observeFieldFocus(root: HTMLElement): () => void {
   function setMode(mode: typeof FIELD_FOCUS.keyboard | typeof FIELD_FOCUS.pointer) {

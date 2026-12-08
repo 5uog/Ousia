@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { CSS_EFFECT_EVENTS } from "../../../config/ui/layout/projection";
+
 export function observeCssEffects(root: HTMLElement, accepts: (target: Element, animation: CSSAnimation | CSSTransition) => boolean, relevant: (event: AnimationEvent | TransitionEvent, target: Element) => boolean, changed: () => void) {
   const animations = new Map<CSSAnimation | CSSTransition, Element>();
   const watched = new WeakMap<Animation, Promise<Animation>>();
@@ -54,8 +56,7 @@ export function observeCssEffects(root: HTMLElement, accepts: (target: Element, 
     changed();
   }
 
-  const events = ["transitionrun", "transitionend", "transitioncancel", "animationstart", "animationend", "animationcancel"];
-  for (const name of events) root.addEventListener(name, event, true);
+  for (const name of CSS_EFFECT_EVENTS) root.addEventListener(name, event, true);
 
   return {
     refresh,
@@ -73,7 +74,7 @@ export function observeCssEffects(root: HTMLElement, accepts: (target: Element, 
       disposed = true;
       animations.clear();
       pending.clear();
-      for (const name of events) root.removeEventListener(name, event, true);
+      for (const name of CSS_EFFECT_EVENTS) root.removeEventListener(name, event, true);
     }
   };
 }
