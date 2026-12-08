@@ -31,7 +31,7 @@ export function requireStorage(root, results, execution) {
   const retained = directoryBytes(root);
   const session = results ? directoryBytes(results) : 0;
   const executionBytes = execution ? directoryBytes(execution) : 0;
-  const remaining = Math.min(STORAGE.sessionBytes - session - executionBytes, STORAGE.retainedBytes - retained - executionBytes);
+  const remaining = Math.min(STORAGE.sessionBytes - session - executionBytes, STORAGE.retainedBytes - retained);
   const reserve = STORAGE.metadataReserveBytes;
   const free = freeBytes(root);
   if (remaining <= reserve || free < BigInt(STORAGE.freeReserveBytes + reserve + Math.max(0, session))) throw new Error(messages.errorText("tooling.render_measure.storage_budget", JSON.stringify({ retained, session, executionBytes, remaining, freeBytes: free.toString(), root })));

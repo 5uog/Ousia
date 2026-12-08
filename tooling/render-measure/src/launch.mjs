@@ -5,7 +5,6 @@
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
 import { BUILD_DIRECTORY_REMOVAL, DEVELOPMENT_RESTART } from "../../build/config/paths.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
@@ -24,7 +23,7 @@ import { automationOptions } from "./automation/plan.mjs";
 import { openTerminalControl } from "./control/terminal.mjs";
 import { buildDragHelper } from "./automation/native-build.mjs";
 import { STORAGE, ARCHIVE } from "../config/storage.mjs";
-import { appendBoundedLog, freeBytes, requireStorage } from "./storage.mjs";
+import { appendBoundedLog, requireStorage } from "./storage.mjs";
 import { archiveSession } from "./archive.mjs";
 import { launchBroker } from "./native/broker/launch.mjs";
 
@@ -33,18 +32,20 @@ export async function launch(args) {
   const archive = process.platform === "win32" ? ARCHIVE.windows : ARCHIVE.posix;
   const archiveProbe = spawnSync(archive.command, archive.probe, { stdio: "ignore" });
   if (archiveProbe.status !== 0) throw new Error(messages.errorText("tooling.requirement", archive.command));
-  const root = absolute(CAPTURE.directory);
-  mkdirSync(root, { recursive: true });
+  const configuredRoot = absolute(CAPTURE.directory);
+  mkdirSync(configuredRoot, { recursive: true });
+  const root = realpathSync(configuredRoot);
   if (process.platform !== "win32" && spawnSync(ARCHIVE.posix.reader, ARCHIVE.posix.readerProbe, { stdio: "ignore" }).status !== 0) throw new Error(messages.errorText("tooling.requirement", ARCHIVE.posix.reader));
   requireStorage(root);
-  if (freeBytes(tmpdir()) < BigInt(STORAGE.freeReserveBytes + STORAGE.sessionBytes)) throw new Error(messages.errorText("tooling.render_measure.storage_budget", tmpdir()));
   const automation = automationOptions(args);
   if (!automation) throw new Error(messages.errorText("tooling.render_measure.invalid", args.join(" ")));
   const presentMon = await configurePresentMon(root, automation.nativeArgs);
   const directory = mkdtempSync(join(root, CAPTURE.sessionPrefix));
   const results = join(directory, CAPTURE.results);
-  const execution = realpathSync(mkdtempSync(join(tmpdir(), CAPTURE.executionPrefix)));
+  const execution = join(directory, CAPTURE.execution);
+  const temporary = join(execution, CAPTURE.temporary);
   mkdirSync(results);
+  mkdirSync(temporary, { recursive: true });
 
   const manifest = JSON.parse(readFileSync(absolute(MANIFEST_PATH), "utf8"));
   const measurementManifest = {
@@ -61,9 +62,12 @@ export async function launch(args) {
 
   /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic>, brokerError?: ReturnType<typeof diagnostic> }} */
   let outcome, broker, brokerStopped = true, status, archived = false;
+  const previousEnvironment = new Map(STORAGE.temporaryVariables.map((name) => [name, process.env[name]]));
+  for (const name of STORAGE.temporaryVariables) process.env[name] = temporary;
   try {
-    const nativeDrag = buildDragHelper(results);
+    const nativeDrag = buildDragHelper(results, root);
     writeJson(results, CAPTURE.manifest, { ...measurementManifest, nativeDrag });
+    requireStorage(root, results, execution);
     prepareDesktop();
     const { application, verified } = stageApplication(PROJECT_ROOT, execution, results);
     writeJson(results, CAPTURE.startupDiagnostics, { state: "staged", application, execution, verified });
@@ -76,6 +80,10 @@ export async function launch(args) {
     outcome = { error: diagnostic(error) };
     console.error(messages.errorText("tooling.render_measure.unavailable", outcome.error.stack ?? outcome.error.message));
   } finally {
+    for (const [name, value] of previousEnvironment) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
     if (broker) {
       try {
         await broker.stop();

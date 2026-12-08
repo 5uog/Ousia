@@ -10,6 +10,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { CAPTURE, NATIVE, SCENARIO } from "../../../config/contract.mjs";
 import { AUTOMATION } from "../../../config/automation.mjs";
 import { BROKER } from "../../../config/native-broker.mjs";
+import { STORAGE } from "../../../config/storage.mjs";
 import { RAW_NATIVE } from "../../../config/native-raw.mjs";
 import { absolute } from "../../../../repository/src/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
@@ -70,8 +71,13 @@ export async function runBroker(directory, results, parentPid, path, hash) {
   try {
     const root = realpathSync(absolute(CAPTURE.directory));
     if (process.platform !== "win32" || !Number.isSafeInteger(parentPid) || parentPid <= 0 || basename(directory) !== BROKER.directory || basename(results) !== CAPTURE.results || dirname(realpathSync(dirname(results))) !== root) throw new Error(messages.errorText("tooling.render_measure.invalid", results));
-    directory = safeChildDirectory(dirname(directory), BROKER.directory);
-    results = safeChildDirectory(dirname(results), CAPTURE.results);
+    const session = dirname(results);
+    const execution = safeChildDirectory(session, CAPTURE.execution);
+    if (realpathSync(dirname(directory)) !== execution) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
+    directory = safeChildDirectory(execution, BROKER.directory);
+    results = safeChildDirectory(session, CAPTURE.results);
+    const temporary = safeChildDirectory(execution, CAPTURE.temporary);
+    for (const name of STORAGE.temporaryVariables) process.env[name] = temporary;
     const presentMon = verifiedPresentMon(path, hash);
     writeAtomic(directory, BROKER.ready, { state: "ready", pid: process.pid, presentMon: presentMon !== null });
     while (!existsSync(join(directory, BROKER.shutdown)) && parentExists(parentPid)) {

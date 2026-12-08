@@ -52,6 +52,7 @@ export async function record(directory, execution) {
   const expected = readJson(MANIFEST_PATH);
   const userData = join(profile, userDataDirectory);
   mkdirSync(userData, { recursive: true });
+  app.setPath("temp", join(execution, CAPTURE.temporary));
   app.setPath("appData", profile);
   app.setPath("userData", userData);
   app.setPath("sessionData", userData);

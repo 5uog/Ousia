@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnCommand } from "../../../repository/src/process.mjs";
-import { absolute, requirePath } from "../../../repository/src/paths.mjs";
+import { requirePath } from "../../../repository/src/paths.mjs";
 import { MEASUREMENT_NATIVE_MANIFEST } from "../../../repository/config/paths.mjs";
 import { cargoCommand } from "../../../build/src/rust.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
@@ -15,10 +15,11 @@ import { NATIVE_DRAG } from "../../config/native-drag.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { diagnostic, writeJson } from "../files.mjs";
 
-export function buildDragHelper(results) {
+/** @param {string} results @param {string} root */
+export function buildDragHelper(results, root) {
   if (process.platform !== "win32") return null;
   const { rustTarget } = distribution();
-  const target = absolute(NATIVE_DRAG.buildDirectory);
+  const target = join(root, NATIVE_DRAG.buildDirectory);
   const command = cargoCommand();
   const args = ["build", "--locked", "--release", "--manifest-path", requirePath(MEASUREMENT_NATIVE_MANIFEST), "--target", rustTarget, "--target-dir", target];
   const result = spawnCommand(command, args, {

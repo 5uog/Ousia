@@ -241,3 +241,21 @@ test("verified ZIP replaces only the newly archived results", async () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+
+test("workspace storage is charged once within the retained root", () => {
+  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
+  try {
+    const directory = join(root, "session-test"), results = join(directory, CAPTURE.results), execution = join(directory, CAPTURE.execution);
+    mkdirSync(results, { recursive: true });
+    mkdirSync(execution);
+    const staged = join(execution, "staged"), retained = join(root, "retained");
+    writeFileSync(staged, "");
+    truncateSync(staged, STORAGE.sessionBytes / 2);
+    writeFileSync(retained, "");
+    truncateSync(retained, STORAGE.retainedBytes - STORAGE.sessionBytes / 2 - STORAGE.metadataReserveBytes - STORAGE.traceBytes);
+    assert.equal(requireStorage(root, results, execution), STORAGE.traceBytes);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
