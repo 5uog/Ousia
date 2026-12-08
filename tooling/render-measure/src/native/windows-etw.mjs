@@ -3,9 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
-import { randomUUID } from "node:crypto";
+import { closeSync, existsSync, lstatSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { basename, isAbsolute, join } from "node:path";
+import { createHash, randomUUID } from "node:crypto";
+import { gzipSync, gunzipSync } from "node:zlib";
+import { STORAGE } from "../../config/storage.mjs";
+import { compressedPath } from "../storage.mjs";
 import { WINDOWS_ETW } from "../../config/windows-etw.mjs";
 import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { CAPTURE } from "../../config/contract.mjs";
@@ -58,9 +61,16 @@ export function startWindowsEtw(directory, command, run = runLogged) {
     const cleanupConfirmed = Boolean(succeeded(afterStop) && bytes?.length && !bytes.includes(Buffer.from(instance)) && !bytes.includes(Buffer.from(instance, "utf16le")));
     const stat = existsSync(output) ? lstatSync(output) : null;
     const size = stat?.isFile() && !stat.isSymbolicLink() ? stat.size : 0;
-    const complete = succeeded(start) && afterStart !== null && succeeded(afterStart) && succeeded(beforeStop) && succeeded(stopped) && cleanupConfirmed && size > 0 && size < WINDOWS_ETW.maximumBytes;
-    const state = complete ? "captured-unverified" : "failed-or-partial";
-    const result = { ...initial, start, afterStart, beforeStop, stopped, afterStop, cleanupConfirmed, bytes: size, rawEtl: size ? WINDOWS_ETW.output : null, state };
+    const integrity = {
+      started: succeeded(start) && afterStart !== null && succeeded(afterStart),
+      activeBeforeStop: succeeded(beforeStop),
+      stopped: succeeded(stopped),
+      cleanupConfirmed,
+      filePresent: size > 0,
+      belowFileLimit: size < WINDOWS_ETW.maximumBytes
+    };
+    const state = Object.values(integrity).every(Boolean) ? "captured-unverified" : "failed-or-partial";
+    const result = { ...initial, start, afterStart, beforeStop, stopped, afterStop, cleanupConfirmed, integrity, bytes: size, rawEtl: size ? WINDOWS_ETW.output : null, compression: null, state };
     writeJson(directory, CAPTURE.status, result);
     return result;
   };
@@ -75,6 +85,44 @@ export function startWindowsEtw(directory, command, run = runLogged) {
     throw error;
   }
   return stop;
+}
+
+/** @param {string} directory @param {ReturnType<ReturnType<typeof startWindowsEtw>>} result */
+export function compressWindowsEtw(directory, result) {
+  if (!result.cleanupConfirmed || result.rawEtl !== WINDOWS_ETW.output || result.bytes > WINDOWS_ETW.maximumBytes) return result;
+  const source = join(directory, WINDOWS_ETW.output), target = compressedPath(source);
+  let created = false;
+  let updated = result;
+  try {
+    const stat = lstatSync(source);
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.size !== result.bytes) throw new Error(messages.errorText("tooling.render_measure.invalid", source));
+    const original = readFileSync(source);
+    const sha256 = createHash("sha256").update(original).digest("hex");
+    const compressed = gzipSync(original, { level: STORAGE.gzipLevel });
+    if (compressed.length >= original.length) return result;
+
+    const descriptor = openSync(target, "wx");
+    created = true;
+    try {
+      writeFileSync(descriptor, compressed);
+    } finally {
+      closeSync(descriptor);
+    }
+    const decoded = gunzipSync(readFileSync(target), { maxOutputLength: original.length });
+    if (!decoded.equals(original)) throw new Error(messages.errorText("tooling.render_measure.invalid", target));
+    updated = { ...result, rawEtl: basename(target), compression: { originalBytes: original.length, storedBytes: compressed.length, sha256 } };
+    // Commit the verified replacement to the status before relinquishing the raw file.
+    writeJson(directory, CAPTURE.status, updated);
+    rmSync(source);
+    return updated;
+  } catch (error) {
+    // If removal succeeded, the verified compressed file is the sole surviving original.
+    if (!existsSync(source) && created) return updated;
+    if (created) rmSync(target, { force: true });
+    const failure = { ...result, compression: { diagnostic: diagnostic(error) } };
+    writeJson(directory, CAPTURE.status, failure);
+    return failure;
+  }
 }
 
 export function windowsEtwExecutable() {

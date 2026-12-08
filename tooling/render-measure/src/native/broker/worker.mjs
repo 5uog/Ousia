@@ -16,7 +16,7 @@ import { absolute } from "../../../../repository/src/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 import { diagnostic } from "../../files.mjs";
 import { startNative } from "../../native.mjs";
-import { startWindowsEtw, windowsEtwExecutable } from "../windows-etw.mjs";
+import { compressWindowsEtw, startWindowsEtw, windowsEtwExecutable } from "../windows-etw.mjs";
 import { requireStorage } from "../../storage.mjs";
 import { WINDOWS_ETW } from "../../../config/windows-etw.mjs";
 import { rawCapturePolicy, rawFallbackTrigger } from "./policy.mjs";
@@ -73,6 +73,13 @@ export async function runBroker(directory, results, parentPid, path, hash) {
     } catch (error) {
       presentMonError = diagnostic(error);
     }
+    if (raw) {
+      try {
+        raw = compressWindowsEtw(join(results, current.scenario, RAW_NATIVE.directory), raw);
+      } catch (error) {
+        rawError = diagnostic(error);
+      }
+    }
     const result = { scenario: current.scenario, records, raw, presentMonError, rawError, reason, rawPolicy: current.rawPolicy };
     const initial = { native: current.presentMonRequested ? current.presentMonError ? "startup-failed" : "started" : "not-requested", rawNative: raw?.state ?? "not-requested" };
     fallback ??= rawFallbackTrigger(current.entry, initial, result);
@@ -117,7 +124,7 @@ export async function runBroker(directory, results, parentPid, path, hash) {
           }
           if (!active.presentMonError && rawPolicy !== "not-requested") {
             try {
-              requireStorage(root, results, execution, WINDOWS_ETW.maximumBytes);
+              requireStorage(root, results, execution, WINDOWS_ETW.workingReserveBytes);
               const output = join(scenario, RAW_NATIVE.directory);
               mkdirSync(output);
               active.raw = startWindowsEtw(output, etw);

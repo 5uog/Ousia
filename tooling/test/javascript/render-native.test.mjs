@@ -5,12 +5,16 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync, rmSync, truncateSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { WINDOWS_ETW } from "../../render-measure/config/windows-etw.mjs";
+import { CAPTURE } from "../../render-measure/config/contract.mjs";
+import { STORAGE } from "../../render-measure/config/storage.mjs";
 import { RAW_NATIVE } from "../../render-measure/config/native-raw.mjs";
-import { startWindowsEtw } from "../../render-measure/src/native/windows-etw.mjs";
+import { compressWindowsEtw, startWindowsEtw } from "../../render-measure/src/native/windows-etw.mjs";
 import { stamp } from "../../render-measure/src/native/command-log.mjs";
 import { linuxTraceConfig } from "../../render-measure/src/native/raw-commands.mjs";
 import { inspectPresentMonCsv } from "../../render-measure/src/native/csv.mjs";
@@ -158,6 +162,38 @@ test("Windows ETW rejects exhausted file limits, failed stop, and an unconfirmed
       if (failure === "startup") assert.throws(() => startWindowsEtw(directory, join(directory, WINDOWS_ETW.command), run));
       else assert.equal(startWindowsEtw(directory, join(directory, WINDOWS_ETW.command), run)().state, "failed-or-partial");
       assert.equal(stopped, true);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+});
+
+test("Windows ETW compression preserves complete and incomplete raw bytes and never overwrites another file", () => {
+  for (const failure of [false, true]) {
+    const directory = mkdtempSync(join(tmpdir(), "ousia-etw-test-"));
+    try {
+      const original = Buffer.alloc(1024 * 1024, 42);
+      const run = (path, label, command, args) => {
+        if (label === WINDOWS_ETW.logs.start) writeFileSync(join(path, WINDOWS_ETW.output), original);
+        if (label === WINDOWS_ETW.logs.afterStop) writeFileSync(join(path, `${label}${RAW_NATIVE.stdoutSuffix}`), "unrelated session");
+        return { command, args, before: stamp(), after: stamp(), status: failure && label === WINDOWS_ETW.logs.beforeStop ? 1 : 0, signal: null, error: null };
+      };
+      const result = startWindowsEtw(directory, join(directory, WINDOWS_ETW.command), run)();
+      const source = join(directory, WINDOWS_ETW.output), target = `${source}${STORAGE.compressedSuffix}`;
+      writeFileSync(target, "existing");
+      assert.equal(compressWindowsEtw(directory, result).rawEtl, WINDOWS_ETW.output);
+      assert.deepEqual(readFileSync(source), original);
+      assert.equal(readFileSync(target, "utf8"), "existing");
+      rmSync(target);
+
+      const compressed = compressWindowsEtw(directory, result);
+      assert.equal(compressed.state, failure ? "failed-or-partial" : "captured-unverified");
+      assert.equal(compressed.integrity.activeBeforeStop, !failure);
+      assert.equal(existsSync(source), false);
+      assert.deepEqual(gunzipSync(readFileSync(target)), original);
+      assert.equal(compressed.rawEtl, `${WINDOWS_ETW.output}${STORAGE.compressedSuffix}`);
+      assert.equal(compressed.compression?.sha256, createHash("sha256").update(original).digest("hex"));
+      assert.deepEqual(JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8")), compressed);
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }

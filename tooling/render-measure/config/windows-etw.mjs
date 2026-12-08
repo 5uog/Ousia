@@ -4,7 +4,8 @@
  */
 
 const bytesPerMiB = 1024 * 1024;
-const maximumMiB = 16;
+const maximumMiB = 64;
+const maximumBytes = maximumMiB * bytesPerMiB;
 
 export const WINDOWS_ETW = Object.freeze({
   provider: "Windows ETW GPU and presentation",
@@ -14,7 +15,8 @@ export const WINDOWS_ETW = Object.freeze({
   output: "gpu.etl",
   providerList: "providers.txt",
   maximumMiB,
-  maximumBytes: maximumMiB * bytesPerMiB,
+  maximumBytes,
+  workingReserveBytes: maximumBytes * 2,
   bufferKb: 64,
   minimumBuffers: 16,
   maximumBuffers: 128,

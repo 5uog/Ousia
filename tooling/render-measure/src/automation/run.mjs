@@ -85,7 +85,7 @@ export async function runAutomation(electron, window, results, execution, manife
     });
   }
   const counts = await runRequiredScenarios(plan, results, signal, report, async (entry, directory) => {
-    const traceLimit = requireStorage(root, results, execution, process.platform === "win32" && entry.mode === MODE.detailed ? WINDOWS_ETW.maximumBytes : 0);
+    const traceLimit = requireStorage(root, results, execution, process.platform === "win32" && entry.mode === MODE.detailed ? WINDOWS_ETW.workingReserveBytes : 0);
     let status;
     if (!entry.supported) {
       status = { contract: CAPTURE.version, ...entry, state: "unsupported-platform" };
