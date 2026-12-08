@@ -193,5 +193,6 @@
   "test.settings.shortcuts.dispatch": ["Validate shortcut dispatch and editing guards against a simulated DOM."],
   "test.settings.search.scope": ["Search scope validation and calculation-history target resolution."],
   "test.settings.search.history": ["Search history opt-in, SQLite reopening, clearing and stale-request protection."],
-  "test.settings.search.limit": ["Search suggestion limits preserve the complete candidate set and validate boundary values."]
+  "test.settings.search.limit": ["Search suggestion limits preserve the complete candidate set and validate boundary values."],
+  "test.settings.search.matching": ["Exact, partial and fuzzy matching normalize Japanese and English and preserve deterministic ties."]
 }

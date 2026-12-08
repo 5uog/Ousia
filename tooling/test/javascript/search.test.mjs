@@ -21,10 +21,14 @@ const { SEARCH_TARGETS } = load(join(root, "src/config/ui/navigation/navigation.
 const { jobSearchId, jobSearchTarget } = load(join(root, "src/config/ui/navigation/search-history.js"));
 const { searchCandidates } = load(join(root, "src/ui/client/navigation/search-candidates.js"));
 const { displayedSuggestions } = load(join(root, "src/ui/client/navigation/search-limit.js"));
-const { matchingCandidates } = load(join(root, "src/ui/client/navigation/search-matching.js"));
+const { matchingCandidates, normalizeSearch } = load(join(root, "src/ui/client/navigation/search-matching.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { CONTRACT_VERSION } = load(join(root, "src/config/ipc/channels.js"));
 const { LANGUAGES } = load(join(root, "src/config/settings/appearance/appearance.js"));
+
+function candidate(target, term, scope = "pages") {
+  return { page: "jobs", scope, target, label: term, terms: [term] };
+}
 
 function historyRequest(service, query) {
   return { expectedRevision: service.snapshot().historyEpoch, query };
@@ -121,4 +125,21 @@ test(messages.logText("test.settings.search.limit"), () => {
   } finally {
     database.close();
   }
+});
+
+test(messages.logText("test.settings.search.matching"), () => {
+  const defaults = searchPreferences(SEARCH_PREFERENCES.defaultValue);
+  const candidates = [candidate("partial", "Open settings"), candidate("exact", "Settings"), candidate("same", "SETTINGS"), candidate("japanese", "カタカナ検索"), candidate("excluded", "Settings", "history")];
+  const targets = (query, mode) => matchingCandidates(candidates, query, { ...defaults, mode }).map(({ target }) => target);
+  assert.deepEqual(targets("ＳＥＴＴＩＮＧＳ", "exact"), ["exact", "same"]);
+  assert.deepEqual(targets("setting", "partial"), ["partial", "exact", "same"]);
+  assert.deepEqual(targets("settings", "fuzzy"), ["exact", "same", "partial"]);
+  assert.deepEqual(targets("setitngs", "fuzzy"), ["partial", "exact", "same"]);
+  assert.deepEqual(targets("かたかな", "partial"), ["japanese"]);
+  assert.deepEqual(targets("ｶﾀｶﾅ検索", "exact"), ["japanese"]);
+  assert.deepEqual(targets("かたがな", "fuzzy"), ["japanese"]);
+  assert.deepEqual(targets("zz", "fuzzy"), []);
+  assert.deepEqual(targets("　", "fuzzy"), []);
+  assert.equal(normalizeSearch(" ＡＢＣ "), "abc");
+  assert.equal(isSearchChange({ expectedRevision: 0, value: { ...defaults, mode: "unknown" } }), false);
 });
