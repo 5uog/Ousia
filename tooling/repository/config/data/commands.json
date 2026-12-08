@@ -3,6 +3,9 @@
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/render-measure/scripts/record.mjs"]
   ],
+  "measure:clean": [
+    ["node", "tooling/render-measure/scripts/clean.mjs"]
+  ],
   "measure:native": [
     ["node", "tooling/render-measure/scripts/native.mjs"]
   ],

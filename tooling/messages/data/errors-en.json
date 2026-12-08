@@ -139,6 +139,7 @@
   "tooling.build.sandbox_permissions": ["The Electron sandbox ownership or permission mode is incorrect."],
   "tooling.render_measure.unavailable": ["Measurement operation unavailable: ", "."],
   "tooling.render_measure.storage_budget": ["Measurement storage budget exhausted; further recording stopped: ", "."],
+  "tooling.render_measure.workspace_busy": ["The measurement workspace is in use. Stop the measurement before retrying. Path: ", "."],
   "tooling.render_measure.invalid": ["Invalid measurement input: ", "."],
   "tooling.render_measure.presentmon_invalid": ["PresentMon console executable is missing or incompatible: ", "."],
   "tooling.render_measure.presentmon_missing": ["PresentMon console executable was not found. Obtain it from ", " and specify its absolute path with ", ". To record Chromium only, explicitly use ", "."],

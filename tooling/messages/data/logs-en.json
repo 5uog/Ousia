@@ -188,6 +188,7 @@
   "tooling.render_measure.native_incomplete": ["Native capture is incomplete (PresentMon: ", ", WPR: ", "). Preserving the captured data and continuing the remaining measurements. Diagnostics: ", "."],
   "tooling.render_measure.finished": ["Scenario saved: ", "."],
   "tooling.render_measure.archive": ["Review the diagnostic data before sharing. Compressed artifact: ", "."],
+  "tooling.render_measure.cleaned": ["Removed measurement-owned data. Workspace: ", "."],
   "tooling.render_measure.archive_ratio": ["Compressed bytes: ", "; original bytes: ", ". ", "."],
   "tooling.render_measure.archive_unknown": ["unknown"],
   "tooling.render_measure.archive_target_met": ["The compression target was met"],

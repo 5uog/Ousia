@@ -188,6 +188,7 @@
   "tooling.render_measure.native_incomplete": ["ネイティブ計測に欠損があります（PresentMon：", "、WPR：", "）。取得済みのデータを保持して残りの計測を続行します。診断情報：", "。"],
   "tooling.render_measure.finished": ["シナリオを保存しました：", "。"],
   "tooling.render_measure.archive": ["共有前に診断データの内容を確認してください。圧縮成果物：", "。"],
+  "tooling.render_measure.cleaned": ["計測専用データを削除しました。管理領域：", "。"],
   "tooling.render_measure.archive_ratio": ["圧縮後の容量は", "バイト、元データは", "バイトです。", "。"],
   "tooling.render_measure.archive_unknown": ["不明"],
   "tooling.render_measure.archive_target_met": ["圧縮率の目標を達成しました"],

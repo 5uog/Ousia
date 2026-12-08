@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { BUILD_DIRECTORY_REMOVAL, DEVELOPMENT_RESTART } from "../../build/config/paths.mjs";
@@ -26,12 +26,15 @@ import { STORAGE } from "../config/storage.mjs";
 import { appendBoundedLog, requireStorage } from "./storage.mjs";
 import { archiveSession, preflightArchive } from "./archive.mjs";
 import { launchBroker } from "./native/broker/launch.mjs";
+import { withWorkspaceLock } from "./workspace.mjs";
 
 /** @param {string[]} args */
 export async function launch(args) {
-  const configuredRoot = absolute(CAPTURE.directory);
-  mkdirSync(configuredRoot, { recursive: true });
-  const root = realpathSync(configuredRoot);
+  return withWorkspaceLock(absolute(CAPTURE.directory), (root) => launchWorkspace(root, args));
+}
+
+/** @param {string} root @param {string[]} args */
+async function launchWorkspace(root, args) {
   requireStorage(root);
   await preflightArchive(root);
   const automation = automationOptions(args);

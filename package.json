@@ -14,6 +14,7 @@
   },
   "scripts": {
     "measure:render": "node tooling/repository/scripts/dispatch.mjs measure:render",
+    "measure:clean": "node tooling/repository/scripts/dispatch.mjs measure:clean",
     "measure:native": "node tooling/repository/scripts/dispatch.mjs measure:native",
     "measure:analyze": "node tooling/repository/scripts/dispatch.mjs measure:analyze",
     "test:render-measure": "node tooling/quality/scripts/run.mjs test:render-measure",

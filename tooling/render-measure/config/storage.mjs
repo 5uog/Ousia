@@ -12,6 +12,7 @@ export const STORAGE = Object.freeze({
   decodedTraceBytes: 256 * mib,
   sessionBytes: 512 * mib,
   retainedBytes: 1024 * mib,
+  workspaceLock: "active.json",
   temporaryVariables: ["TEMP", "TMP", "TMPDIR"],
   metadataReserveBytes: 32 * mib,
   freeReserveBytes: 2048 * mib,

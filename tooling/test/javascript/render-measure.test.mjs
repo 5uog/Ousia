@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -17,6 +17,7 @@ import { ARCHIVE } from "../../render-measure/config/archive.mjs";
 import { archiveSession, preflightArchive, verifyArchive } from "../../render-measure/src/archive.mjs";
 import { openTraceWriter } from "../../render-measure/src/trace-capture.mjs";
 import { boundedBuffer, compressedPath, readCompressedJson, requireStorage, writeCompressedJson } from "../../render-measure/src/storage.mjs";
+import { cleanWorkspace, withWorkspaceLock } from "../../render-measure/src/workspace.mjs";
 import { captureScenario } from "../../render-measure/src/scenario.mjs";
 
 function fixture(abort, failStop = false) {
@@ -281,5 +282,28 @@ test("maximum compression is preflighted and the ratio uses the original decoded
     assert.equal(existsSync(archive.path), true);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test("workspace cleanup refuses an active measurement and preserves linked external files", async () => {
+  const parent = mkdtempSync(join(tmpdir(), "render-storage-"));
+  const root = join(parent, "workspace"), external = join(parent, "external");
+  mkdirSync(root);
+  mkdirSync(external);
+  writeFileSync(join(external, "keep"), "preserve");
+  writeFileSync(join(root, "artifact"), "remove");
+  symlinkSync(external, join(root, "dependency"), process.platform === "win32" ? "junction" : "dir");
+  try {
+    await withWorkspaceLock(root, async () => {
+      await assert.rejects(cleanWorkspace(root));
+      await assert.rejects(withWorkspaceLock(root, () => {}));
+      assert.equal(existsSync(join(root, "artifact")), true);
+    });
+    await cleanWorkspace(root);
+    assert.equal(existsSync(root), false);
+    assert.equal(readFileSync(join(external, "keep"), "utf8"), "preserve");
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
   }
 });
