@@ -70,6 +70,10 @@ function tracks(value: string, gapValue: string, alignment: string, start: numbe
   return { edges, start: start + offset, end: cursor - gap };
 }
 
+function emptyBounds(bounds: Bounds): boolean {
+  return bounds.right <= bounds.left || bounds.bottom <= bounds.top;
+}
+
 function clientBounds(element: HTMLElement): Bounds {
   const rect = element.getBoundingClientRect();
   const left = rect.left + element.clientLeft;
@@ -106,7 +110,17 @@ function createGridGeometry(viewport: Bounds) {
 
     const parent = element.parentElement;
     const inherited = parent ? clipping(parent) : viewport;
+    if (emptyBounds(inherited)) {
+      clips.set(element, inherited);
+      return inherited;
+    }
+
     const computed = style(element);
+    if (computed.overflowX === "visible" && computed.overflowY === "visible") {
+      clips.set(element, inherited);
+      return inherited;
+    }
+
     const own = client(element);
     const clip = { left: computed.overflowX === "visible" ? inherited.left : Math.max(inherited.left, own.left), right: computed.overflowX === "visible" ? inherited.right : Math.min(inherited.right, own.right), top: computed.overflowY === "visible" ? inherited.top : Math.max(inherited.top, own.top), bottom: computed.overflowY === "visible" ? inherited.bottom : Math.min(inherited.bottom, own.bottom) };
     clips.set(element, clip);
@@ -128,6 +142,9 @@ type GridDrawing = Readonly<{
 }>;
 
 function measureGrid(element: HTMLElement, style: CSSStyleDeclaration, geometry: ReturnType<typeof createGridGeometry>): GridDrawing | undefined {
+  const clip = geometry.clipping(element);
+  if (emptyBounds(clip)) return;
+
   const bounds = geometry.client(element);
   const left = bounds.left + pixels(style.paddingLeft) - element.scrollLeft;
   const top = bounds.top + pixels(style.paddingTop) - element.scrollTop;
@@ -141,9 +158,6 @@ function measureGrid(element: HTMLElement, style: CSSStyleDeclaration, geometry:
   const hasRows = rows && rows.edges.length > 2;
 
   if (!hasColumns && !hasRows) return;
-
-  const clip = geometry.clipping(element);
-  if (clip.right <= clip.left || clip.bottom <= clip.top) return;
 
   const lines: GridLine[] = [];
   for (const x of new Set(hasColumns ? columns.edges : [])) lines.push({ x1: x, y1: rows?.start ?? top, x2: x, y2: rows?.end ?? top + height });
