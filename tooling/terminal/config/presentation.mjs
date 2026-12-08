@@ -3,14 +3,17 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+const ANSI_ESCAPE = "\u001b";
+
 export const TERMINAL_SESSION = Object.freeze({ environment: "OUSIA_TERMINAL_SESSION", active: "1", failureExitCode: 1, signalExitBase: 128, signals: /** @type {readonly NodeJS.Signals[]} */ (Object.freeze(["SIGINT", "SIGTERM"])) });
 
 export const TERMINAL_OUTPUT = Object.freeze({
   encoding: "utf8",
   lineBreak: "\n",
 
-  ansi: Object.freeze({ success: "\u001b[32m", failure: "\u001b[31m", warning: "\u001b[33m", information: "\u001b[36m", reset: "\u001b[0m" }),
-  sgrPattern: /(\u001b\[[0-9;:]*m)/u,
+  ansiEscape: ANSI_ESCAPE,
+  ansi: Object.freeze({ success: `${ANSI_ESCAPE}[32m`, failure: `${ANSI_ESCAPE}[31m`, warning: `${ANSI_ESCAPE}[33m`, information: `${ANSI_ESCAPE}[36m`, reset: `${ANSI_ESCAPE}[0m` }),
+  sgrSuffixPattern: /\[[0-9;:]*m/gu,
   colorEnvironment: Object.freeze({ force: "FORCE_COLOR", disable: "NO_COLOR", npm: "npm_config_color", cargo: "CARGO_TERM_COLOR", enabled: "1", disabled: "0", forceFalse: "false", npmEnabled: "always", npmDisabled: "false", npmAuto: "true", cargoEnabled: "always", cargoDisabled: "never", cargoAuto: "auto", colorDepth: Object.freeze({ 4: "1", 8: "2", 24: "3" }) }),
 
   catalogueStatus: Object.freeze({ success: Object.freeze(["tooling.quality.step_passed", "tooling.verified", "tooling.quality.lint_css.log_03", "tooling.format.completed", "tooling.format.rewritten", "tooling.normalize_text_files.log_01", "tooling.verify.exporter", "tooling.verify.cargo", "tooling.png_to_svg.sync_completed", "tooling.png_to_svg.synced_asset", "tooling.build.update_signed", "exportWritten"]), failure: Object.freeze(["tooling.quality.step_failed", "tooling.quality.lint_css.log_01"]), warning: Object.freeze(["tooling.quality.step_deferred", "tooling.pending", "tooling.format.remaining", "tooling.build.update_unsigned"]), information: Object.freeze(["tooling.quality.report", "tooling.dev.launch", "tooling.dev.rebuild"]) }),

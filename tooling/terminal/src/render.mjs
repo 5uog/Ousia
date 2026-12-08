@@ -10,7 +10,27 @@ import { TERMINAL_OUTPUT } from "../config/presentation.mjs";
 import { paintTerminalText } from "./colors.mjs";
 import { classifyCatalogueLine, classifyExternalLine } from "./classify.mjs";
 
-const { sgrPattern, encoding, lineBreak } = TERMINAL_OUTPUT;
+const { ansiEscape, sgrSuffixPattern, encoding, lineBreak } = TERMINAL_OUTPUT;
+
+/** @param {string} value */
+function splitSgr(value) {
+  const segments = [];
+  let boundary = 0;
+
+  for (const match of value.matchAll(sgrSuffixPattern)) {
+    if (match.index === undefined) continue;
+    const start = match.index - ansiEscape.length;
+
+    if (start < boundary || value.slice(start, match.index) !== ansiEscape) continue;
+
+    const end = match.index + match[0].length;
+    segments.push(value.slice(boundary, start), value.slice(start, end));
+    boundary = end;
+  }
+
+  segments.push(value.slice(boundary));
+  return segments;
+}
 
 /** @param {(text: string) => void} output @param {(text: string) => void} diagnostic @param {{output: boolean, diagnostic: boolean}} colors */
 export function createTerminalRenderer(output, diagnostic, colors) {
@@ -22,7 +42,7 @@ export function createTerminalRenderer(output, diagnostic, colors) {
     const text = stripVTControlCharacters(value);
     const write = isDiagnostic ? diagnostic : output;
     const colored = isDiagnostic ? colors.diagnostic : colors.output;
-    const segments = colored ? value.split(sgrPattern) : [text];
+    const segments = colored ? splitSgr(value) : [text];
 
     if (!text.trim()) {
       // A style change on an empty line still belongs to the upstream output stream.
