@@ -14,6 +14,7 @@ import { FIXTURE_CONTEXT_ENV, FIXTURE_CONTEXT_FILE } from "../fixtures/quality/c
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../../../quality/config/paths.mjs";
 import { STAGES, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
+import { TERMINAL_SESSION } from "../../../terminal/config/presentation.mjs";
 import { GATES } from "../../../quality/config/gates.mjs";
 import { COMMANDS_PATH } from "../../../repository/config/commands.mjs";
 import languageConfig from "../../../messages/config/language.cjs";
@@ -44,7 +45,7 @@ function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "ousia-quality-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/quality/config", "tooling/quality/src/runner.mjs", runner, "tooling/messages", "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", "src/config/app/data", "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", "package.json"]) {
+  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/terminal", "tooling/quality/config", "tooling/quality/src/runner.mjs", runner, "tooling/messages", "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", "src/config/app/data", "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", "package.json"]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
@@ -110,6 +111,8 @@ function fixture(t) {
 
   updateContext();
   const environment = { ...process.env, npm_execpath: join(directory, "fixture.mjs"), [languageConfig.LANGUAGE_ENVIRONMENT]: "en", [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
+
+  delete environment[TERMINAL_SESSION.environment];
 
   function run(args) {
     const result = spawnSync(process.execPath, [runner, ...args], { cwd: directory, env: environment, encoding: "utf8" });

@@ -4,12 +4,13 @@
  */
 
 export const TOOLING_OWNERS = Object.freeze({
-  build: ["build", "repository", "messages"],
+  build: ["build", "repository", "messages", "terminal"],
   exporter: ["exporter", "repository", "messages"],
   "png-to-svg": ["png-to-svg", "repository", "messages"],
-  quality: ["quality", "repository", "build", "messages"],
-  repository: ["repository", "messages"],
-  messages: ["messages"]
+  quality: ["quality", "repository", "build", "messages", "terminal"],
+  repository: ["repository", "messages", "terminal"],
+  messages: ["messages"],
+  terminal: ["terminal", "messages"]
 });
 
 export const SCRIPT_CONFIG_DEPENDENCIES = Object.freeze({
