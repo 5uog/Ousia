@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
@@ -11,7 +11,6 @@ import { Readable } from "node:stream";
 import { BUILD_DIRECTORY_REMOVAL, DEVELOPMENT_RESTART } from "../../build/config/paths.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { absolute } from "../../repository/src/paths.mjs";
-import { run } from "../../repository/src/process.mjs";
 import { electronExecutable } from "../../build/src/electron.mjs";
 import { prepareDesktop } from "../../build/src/desktop.mjs";
 import messages from "../../messages/src/catalog.cjs";
@@ -25,6 +24,9 @@ import { AUTOMATION } from "../config/automation.mjs";
 import { automationOptions } from "./automation/plan.mjs";
 import { openTerminalControl } from "./control/terminal.mjs";
 import { buildDragHelper } from "./automation/native-build.mjs";
+import { STORAGE } from "../config/storage.mjs";
+import { appendBoundedLog, freeBytes, requireStorage } from "./storage.mjs";
+import { archiveSession } from "./archive.mjs";
 import { launchBroker } from "./native/broker/launch.mjs";
 
 /** @param {string[]} args */
@@ -34,6 +36,9 @@ export async function launch(args) {
   if (archiveProbe.status !== 0) throw new Error(messages.errorText("tooling.requirement", archiveCommand));
   const root = absolute(CAPTURE.directory);
   mkdirSync(root, { recursive: true });
+  if (process.platform !== "win32" && spawnSync("unzip", ["-v"], { stdio: "ignore" }).status !== 0) throw new Error(messages.errorText("tooling.requirement", "unzip"));
+  requireStorage(root);
+  if (freeBytes(tmpdir()) < BigInt(STORAGE.freeReserveBytes + STORAGE.sessionBytes)) throw new Error(messages.errorText("tooling.render_measure.storage_budget", tmpdir()));
   const automation = automationOptions(args);
   if (!automation) throw new Error(messages.errorText("tooling.render_measure.invalid", args.join(" ")));
   const presentMon = await configurePresentMon(root, automation.nativeArgs);
@@ -56,13 +61,14 @@ export async function launch(args) {
   writeJson(results, CAPTURE.manifest, measurementManifest);
 
   /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic>, brokerError?: ReturnType<typeof diagnostic> }} */
-  let outcome, broker, brokerStopped = true;
+  let outcome, broker, brokerStopped = true, status, archived = false;
   try {
     const nativeDrag = buildDragHelper(results);
     writeJson(results, CAPTURE.manifest, { ...measurementManifest, nativeDrag });
     prepareDesktop();
     const { application, verified } = stageApplication(PROJECT_ROOT, execution, results);
     writeJson(results, CAPTURE.startupDiagnostics, { state: "staged", application, execution, verified });
+    requireStorage(root, results, execution);
     brokerStopped = process.platform !== "win32";
     broker = await launchBroker(execution, results, presentMon);
     brokerStopped = true;
@@ -97,20 +103,29 @@ export async function launch(args) {
     } catch (error) {
       writeJson(results, CAPTURE.summary, { state: "failed", diagnostic: diagnostic(error) });
     }
-    const archive = `${directory}.zip`;
-    if (process.platform === "win32") run(archiveCommand, ["-a", "-cf", archive, "-C", results, "."]);
-    else run(archiveCommand, ["-r", archive, "."], { cwd: results });
-    console.log(messages.logText("tooling.render_measure.archive", archive));
+    status = JSON.parse(readFileSync(join(results, CAPTURE.status), "utf8"));
+    if (brokerStopped) {
+      try {
+        const archive = await archiveSession(results, directory);
+        archived = true;
+        console.log(messages.logText("tooling.render_measure.archive", archive));
+      } catch (error) {
+        console.error(messages.errorText("tooling.render_measure.unavailable", `${results}: ${diagnostic(error).message}`));
+      }
+    }
   }
-  const status = JSON.parse(readFileSync(join(results, CAPTURE.status), "utf8"));
-  return outcome?.code === 0 && brokerStopped && status.state === "completed-unverified" ? 0 : 1;
+  return outcome?.code === 0 && brokerStopped && archived && status?.state === "completed-unverified" ? 0 : 1;
 }
 
 /** @param {string} application @param {string} directory @param {string} execution @param {string} results @returns {Promise<{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }>} */
 async function runApplication(application, directory, execution, results) {
   const executable = electronExecutable();
+  const truncated = new Set();
+  const append = (name, data) => {
+    if (appendBoundedLog(join(results, name), data)) truncated.add(name);
+  };
   const control = await openTerminalControl(execution, Readable.from([]), (text) => {
-    appendFileSync(join(results, CONTROL.output), `${text}\n`);
+    append(CONTROL.output, `${text}\n`);
     console.log(text);
   });
   /** @type {NodeJS.ProcessEnv} */
@@ -127,8 +142,8 @@ async function runApplication(application, directory, execution, results) {
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: false
     });
-    child.stdout.on("data", (chunk) => appendFileSync(join(results, CAPTURE.childStdout), chunk));
-    child.stderr.on("data", (chunk) => appendFileSync(join(results, CAPTURE.childStderr), chunk));
+    child.stdout.on("data", (chunk) => append(CAPTURE.childStdout, chunk));
+    child.stderr.on("data", (chunk) => append(CAPTURE.childStderr, chunk));
     child.stdout.pipe(process.stdout, { end: false });
     child.stderr.pipe(process.stderr, { end: false });
     return await new Promise((resolve) => {
@@ -139,6 +154,9 @@ async function runApplication(application, directory, execution, results) {
     process.removeListener("SIGINT", control.cancel);
     process.removeListener("SIGTERM", control.cancel);
     await control.close();
-    writeJson(results, CONTROL.diagnostics, { events: control.events });
+    writeJson(results, CONTROL.diagnostics, {
+      events: control.events,
+      truncatedLogs: [...truncated]
+    });
   }
 }

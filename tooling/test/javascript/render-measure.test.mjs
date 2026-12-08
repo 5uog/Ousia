@@ -5,16 +5,49 @@
 
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import messages from "../../messages/src/catalog.cjs";
-import { CAPTURE } from "../../render-measure/config/contract.mjs";
+import { CAPTURE, CDP } from "../../render-measure/config/contract.mjs";
+import { randomBytes } from "node:crypto";
+import { STORAGE } from "../../render-measure/config/storage.mjs";
+import { archiveSession, verifyArchive } from "../../render-measure/src/archive.mjs";
+import { openTraceWriter } from "../../render-measure/src/trace-capture.mjs";
+import { boundedBuffer, compressedPath, readStoredJson, requireStorage } from "../../render-measure/src/storage.mjs";
 import { captureScenario } from "../../render-measure/src/scenario.mjs";
 
 function fixture(abort, failStop = false) {
+  let stops = 0, attached = false;
+  const debuggerApi = Object.assign(new EventEmitter(), {
+    attach: () => {
+      attached = true;
+    },
+    detach: () => {
+      attached = false;
+    },
+    isAttached: () => attached,
+    async sendCommand(method) {
+      if (method === CDP.traceStart) {
+        this.emit("message", {}, CDP.traceUsage, { percentFull: 0.1, eventCount: 1 });
+        abort.abort();
+      }
+      if (method === CDP.traceEnd) {
+        stops += 1;
+        if (failStop) throw new Error(messages.errorText("tooling.render_measure.unavailable", "synthetic stop"));
+        this.emit("message", {}, CDP.traceData, {
+          value: [
+          { name: "synthetic", ph: "I" }
+        ]
+        });
+        this.emit("message", {}, CDP.traceComplete, { dataLossOccurred: false });
+      }
+      return {};
+    }
+  });
   const contents = Object.assign(new EventEmitter(), {
+    debugger: debuggerApi,
     getZoomFactor: () => 1,
     isDestroyed: () => false,
     executeJavaScript: async () => ({})
@@ -30,7 +63,6 @@ function fixture(abort, failStop = false) {
     isFullScreen: () => false,
     isVisible: () => true
   });
-  let stops = 0;
   const electron = {
     app: {
     getAppMetrics: () => []
@@ -39,16 +71,8 @@ function fixture(abort, failStop = false) {
     getDisplayMatching: () => ({ id: 1, scaleFactor: 1 })
   },
     contentTracing: {
-    getCategories: async () => ["cc"],
-    startRecording: async () => abort.abort(),
-    getTraceBufferUsage: async () => ({ percentage: 0.1, value: 10 }),
-    stopRecording: async (path) => {
-    stops += 1;
-    if (failStop) throw new Error(messages.errorText("tooling.render_measure.unavailable", "synthetic stop"));
-    writeFileSync(path, '{"traceEvents":[]}');
-    return path;
-  }
-  }
+      getCategories: async () => ["cc"]
+    }
   };
   return {
     electron,
@@ -67,6 +91,9 @@ for (const failStop of [false, true]) test(`trace cancellation releases observer
     assert.equal(stops(), 1);
     assert.equal(window.listenerCount("resize"), 0);
     assert.equal(window.listenerCount("will-resize"), 0);
+    assert.equal(window.webContents.debugger.listenerCount("message"), 0);
+    assert.equal(window.webContents.debugger.isAttached(), false);
+    assert.equal(readStoredJson(join(directory, CAPTURE.trace)).metadata.dataLossOccurred, failStop);
     assert.equal(JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8")).coverage.chromium, failStop ? "failed" : "captured-unverified");
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -80,7 +107,12 @@ for (const failStart of [false, true]) test(`native failure preserves independen
   let clock = 0n;
   const step = BigInt(CAPTURE.durationMs + CAPTURE.actionMs) * BigInt(CAPTURE.nanosecondsPerMillisecond);
   context.mock.method(process.hrtime, "bigint", () => (clock += step));
-  electron.contentTracing.startRecording = async () => {};
+  const send = window.webContents.debugger.sendCommand.bind(window.webContents.debugger);
+  window.webContents.debugger.sendCommand = async (method) => {
+    if (method !== CDP.traceStart) return send(method);
+    window.webContents.debugger.emit("message", {}, CDP.traceUsage, { percentFull: 0.1, eventCount: 1 });
+    return {};
+  };
   const failure = { message: "synthetic native startup failure" };
   const records = [
     { pid: 1, status: "no-samples", stderr: "" }
@@ -115,5 +147,97 @@ for (const failStart of [false, true]) test(`native failure preserves independen
   } finally {
     context.mock.restoreAll();
     rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("trace data is compressed directly and oversized batches are marked incomplete before writing", () => {
+  const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
+  try {
+    const path = join(directory, CAPTURE.trace), target = compressedPath(path);
+    const writer = openTraceWriter(target, 1024);
+    writer.append([
+      { name: "first", ph: "I" }
+    ]);
+    writer.append([
+      { name: randomBytes(4096).toString("hex"), ph: "I" }
+    ]);
+    const result = writer.finish(false);
+    assert.equal(result.limited, true);
+    assert.equal(result.events, 1);
+    assert.ok(statSync(target).size <= 1024);
+    assert.equal(existsSync(path), false);
+    assert.deepEqual(readStoredJson(path), {
+      traceEvents: [
+      { name: "first", ph: "I" }
+    ],
+      metadata: { dataLossOccurred: true, storageLimited: true }
+    });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("trace members are concatenated into one valid JSON document", () => {
+  const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
+  try {
+    const path = join(directory, CAPTURE.trace);
+    const writer = openTraceWriter(compressedPath(path), 4096);
+    writer.append([
+      { name: "first" }
+    ]);
+    writer.append([
+      { name: "second" },
+      { name: "third" }
+    ]);
+    assert.equal(writer.finish(false).dataLoss, false);
+    assert.deepEqual(readStoredJson(path).traceEvents, [
+      { name: "first" },
+      { name: "second" },
+      { name: "third" }
+    ]);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("retention budget rejects an oversized existing session without deleting it", () => {
+  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
+  try {
+    const path = join(root, "old-session.zip");
+    writeFileSync(path, "");
+    truncateSync(path, STORAGE.retainedBytes);
+    assert.throws(() => requireStorage(root));
+    assert.equal(statSync(path).size, STORAGE.retainedBytes);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("native output buffer discards bytes beyond its fixed limit", () => {
+  const buffer = boundedBuffer(5);
+  buffer.push(Buffer.from("abc"));
+  buffer.push(Buffer.from("defg"));
+  buffer.push(Buffer.from("h"));
+  assert.equal(buffer.bytes().toString(), "abcde");
+  assert.equal(buffer.limited, true);
+});
+
+test("verified ZIP replaces only the newly archived results", async () => {
+  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
+  try {
+    const directory = join(root, "session-test"), results = join(directory, "results");
+    mkdirSync(join(results, "nested"), { recursive: true });
+    writeFileSync(join(results, "status.json"), "{}\n");
+    writeFileSync(join(results, "nested", "binary"), randomBytes(4096));
+    writeFileSync(join(root, "old-session.zip"), "preserve");
+    const archive = await archiveSession(results, directory);
+    assert.ok(existsSync(archive));
+    assert.equal(existsSync(results), false);
+    assert.equal(readFileSync(join(root, "old-session.zip"), "utf8"), "preserve");
+    mkdirSync(results);
+    writeFileSync(join(results, "status.json"), "different");
+    await assert.rejects(verifyArchive(archive, results));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

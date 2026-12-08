@@ -4,8 +4,8 @@
  */
 
 export const ANALYSIS = Object.freeze({
-  version: 2,
-  legacyCaptureContracts: [1, 2, 3, 4, 5, 6, 7, 8],
+  version: 3,
+  legacyCaptureContracts: [1, 2, 3, 4, 5, 6, 7, 8, 9],
   traceAnalysis: "trace-analysis.json",
   traceHistory: "trace-history.ndjson",
   comparison: "comparison.json",

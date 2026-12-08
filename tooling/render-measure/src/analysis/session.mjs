@@ -3,12 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { CAPTURE } from "../../config/contract.mjs";
 import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { AUTOMATION } from "../../config/automation.mjs";
 import { ANALYSIS } from "../../config/analysis.mjs";
+import { STORAGE } from "../../config/storage.mjs";
+import { compressedPath, directoryBytes, readStoredJson, writeCompressedJson } from "../storage.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { analyzeTrace } from "./trace.mjs";
 import { nativeSummary } from "./native.mjs";
@@ -18,7 +20,7 @@ import messages from "../../../messages/src/catalog.cjs";
 
 function read(directory, name) {
   const path = join(directory, name);
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+  return readStoredJson(path);
 }
 
 function attempt(operation) {
@@ -50,11 +52,15 @@ export function analyzeSession(directory) {
     const path = join(directory, entry.name);
     const status = attempt(() => read(path, CAPTURE.status));
     const observations = attempt(() => read(path, CAPTURE.observations));
-    const trace = existsSync(join(path, CAPTURE.trace)) ? attempt(() => {
-      const result = analyzeTrace(read(path, CAPTURE.trace), observations?.clocks, join(path, ANALYSIS.traceHistory));
-      writeJson(path, ANALYSIS.traceAnalysis, result);
+    const tracePath = join(path, CAPTURE.trace);
+    const compressed = existsSync(compressedPath(tracePath));
+    const trace = existsSync(tracePath) || compressed ? attempt(() => {
+      const result = analyzeTrace(read(path, CAPTURE.trace), observations?.clocks, compressed ? null : join(path, ANALYSIS.traceHistory));
+      const analysisPath = join(path, ANALYSIS.traceAnalysis);
+      if (compressed) writeCompressedJson(analysisPath, result, Math.min(STORAGE.analysisBytes, STORAGE.sessionBytes - directoryBytes(directory) - STORAGE.metadataReserveBytes));
+      else writeJson(path, ANALYSIS.traceAnalysis, result);
       const { clock, integrity, coverage, totalEvents, selectedEvents, durationScope } = result;
-      return { analysisFile: ANALYSIS.traceAnalysis, clock, integrity, coverage, totalEvents, selectedEvents, durationScope };
+      return { analysisFile: compressed ? `${ANALYSIS.traceAnalysis}${STORAGE.compressedSuffix}` : ANALYSIS.traceAnalysis, clock, integrity, coverage, totalEvents, selectedEvents, durationScope };
     }) : null;
     const native = attempt(() => nativeSummary(path, observations));
     const activity = status?.name ? attempt(() => scenarioActivity(status.name, observations, status.automation?.edge ?? (status.name === "manual-resize" ? AUTOMATION.edgeNames.slice().sort((left, right) => right.length - left.length).find((edge) => status.condition?.endsWith(`-${edge}`)) ?? null : null))) : null;
@@ -94,7 +100,7 @@ function metricIdentity(metric, trace) {
 
 function uniqueMetrics(trace) {
   const byIdentity = new Map();
-  for (const metric of trace.durations ?? []) {
+  for (const metric of trace?.durations ?? []) {
     const key = metricIdentity(metric, trace);
     if (key) byIdentity.set(key, byIdentity.has(key) ? null : metric.statistics);
   }

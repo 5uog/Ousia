@@ -55,7 +55,7 @@ function addDuration(groups, event, durationUs) {
   groups.get(key).values.push(durationUs / CAPTURE.traceMicrosecondsPerMillisecond);
 }
 
-/** @param {any} document @param {any[]} anchors @param {string} historyPath */
+/** @param {any} document @param {any[]} anchors @param {string | null} historyPath */
 export function analyzeTrace(document, anchors, historyPath) {
   const events = Array.isArray(document) ? document : document?.traceEvents;
   if (!Array.isArray(events)) throw new Error(messages.errorText("tooling.render_measure.invalid", "traceEvents"));
@@ -69,7 +69,7 @@ export function analyzeTrace(document, anchors, historyPath) {
   };
   const inventory = new Map(), groups = new Map(), stacks = new Map(), flows = new Map();
   let unmatchedEnds = 0, invalidDurations = 0, selectedEvents = 0;
-  const fd = openSync(historyPath, "w");
+  const fd = historyPath ? openSync(historyPath, "w") : null;
   try {
     for (const event of events) {
       if (!event || typeof event !== "object") continue;
@@ -96,7 +96,7 @@ export function analyzeTrace(document, anchors, historyPath) {
       }
       const ids = identifiers(event.args);
       if (ANALYSIS.framePattern.test(String(event.name)) || ANALYSIS.framePattern.test(String(event.cat)) || ids.length || ["s", "t", "f"].includes(event.ph)) {
-        writeSync(fd, `${JSON.stringify({ event, identifiers: ids })}\n`);
+        if (fd !== null) writeSync(fd, `${JSON.stringify({ event, identifiers: ids })}\n`);
         selectedEvents += 1;
       }
       if (["s", "t", "f"].includes(event.ph) && (event.id !== undefined || event.id2 !== undefined)) {
@@ -107,7 +107,7 @@ export function analyzeTrace(document, anchors, historyPath) {
       }
     }
   } finally {
-    closeSync(fd);
+    if (fd !== null) closeSync(fd);
   }
   const unmatchedBegins = [...stacks.values()].reduce((sum, stack) => sum + stack.length, 0);
   const dataLoss = document?.metadata?.dataLossOccurred ?? document?.dataLossOccurred ?? null;

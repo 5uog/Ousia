@@ -103,7 +103,7 @@ export async function record(directory, execution) {
       initialMetrics: app.getAppMetrics(),
       native: nativeCapabilities(presentMon),
       clock: { wallMs: Date.now(), monotonicNs: process.hrtime.bigint().toString() },
-      measurement: { durationMs: CAPTURE.durationMs, sampleMs: CAPTURE.sampleMs, traceBufferKb: CAPTURE.traceBufferKb, detailedTraceBufferKb: CAPTURE.detailedTraceBufferKb }
+      measurement: { traceBackend: "CDP ReportEvents", durationMs: CAPTURE.durationMs, sampleMs: CAPTURE.sampleMs, traceBufferKb: CAPTURE.traceBufferKb, detailedTraceBufferKb: CAPTURE.detailedTraceBufferKb }
     });
     abort.signal.throwIfAborted();
     control.report(messages.logText("tooling.render_measure.auto_ready", results));

@@ -17,5 +17,5 @@ export const PRESENTMON = Object.freeze({
   toolsDirectory: ["Tools", "PresentMon"],
   managedDirectory: ["tools", "PresentMon"],
   releaseUrl: "https://github.com/GameTechDev/PresentMon/releases",
-  flags: Object.freeze({ processId: "--process_id", sessionName: "--session_name", outputFile: "--output_file", qpcTime: "--qpc_time", noTrackInput: "--no_track_input", noConsoleStats: "--no_console_stats", timed: "--timed", terminateAfterTimed: "--terminate_after_timed", terminateExistingSession: "--terminate_existing_session" })
+  flags: Object.freeze({ processId: "--process_id", sessionName: "--session_name", outputStdout: "--output_stdout", qpcTime: "--qpc_time", noTrackInput: "--no_track_input", noConsoleStats: "--no_console_stats", timed: "--timed", terminateAfterTimed: "--terminate_after_timed", terminateExistingSession: "--terminate_existing_session" })
 });

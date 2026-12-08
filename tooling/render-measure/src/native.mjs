@@ -5,7 +5,7 @@
 
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { CAPTURE, NATIVE } from "../config/contract.mjs";
@@ -15,6 +15,8 @@ import { PRESENTMON } from "../config/presentmon.mjs";
 import { probe } from "./native/probe.mjs";
 import { classifyPresentMonRecord } from "./native/coverage.mjs";
 import { inspectPresentMonCsv } from "./native/csv.mjs";
+import { STORAGE } from "../config/storage.mjs";
+import { boundedBuffer } from "./storage.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 export function nativeCapabilities(presentMon = null) {
@@ -47,12 +49,12 @@ export async function startNative(directory, pids, path = null) {
   const captures = [...new Set(pids)].map((pid) => {
     const session = `ousia-${randomUUID()}`;
     const csv = join(output, `${pid}.csv`);
-    const args = [flags.processId, String(pid), flags.sessionName, session, flags.outputFile, csv, flags.qpcTime, flags.noTrackInput, flags.noConsoleStats, flags.timed, String(NATIVE.maximumSeconds), flags.terminateAfterTimed];
+    const args = [flags.processId, String(pid), flags.sessionName, session, flags.outputStdout, flags.qpcTime, flags.noTrackInput, flags.noConsoleStats, flags.timed, String(NATIVE.maximumSeconds), flags.terminateAfterTimed];
     const child = spawn(path, args, {
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"]
     });
-    const stdout = [], stderr = [];
+    const stdout = boundedBuffer(STORAGE.nativeCsvBytes), stderr = boundedBuffer(STORAGE.logBytes);
     child.stdout.on("data", (chunk) => stdout.push(chunk));
     child.stderr.on("data", (chunk) => stderr.push(chunk));
     /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> } | null} */
@@ -92,17 +94,18 @@ export async function startNative(directory, pids, path = null) {
         capture.child.kill();
         outcome = await Promise.race([capture.finished, delay(NATIVE.stopTimeoutMs, null, { ref: false })]);
       }
-      const stdout = Buffer.concat(capture.stdout), stderr = Buffer.concat(capture.stderr);
-      writeFileSync(join(output, `${capture.pid}.stdout.txt`), stdout);
+      const stdout = capture.stdout.bytes(), stderr = capture.stderr.bytes();
+      if (stdout.length) writeFileSync(capture.csv, stdout);
       writeFileSync(join(output, `${capture.pid}.stderr.txt`), stderr);
-      const csvExists = existsSync(capture.csv);
+      const csvExists = stdout.length > 0;
       let csv, csvError;
       try {
-        csv = inspectPresentMonCsv(csvExists ? readFileSync(capture.csv, "utf8") : null, capture.pid);
+        csv = inspectPresentMonCsv(csvExists ? stdout.toString("utf8") : null, capture.pid);
+        if (capture.stdout.limited) throw new Error(messages.errorText("tooling.render_measure.storage_budget", capture.csv));
       } catch (error) {
         csvError = diagnostic(error);
       }
-      const record = { pid: capture.pid, args: capture.args, outcome, stop, early, timedOut, csvExists, csv, csvError, hasRows: csv?.state === "samples", stdout: stdout.toString("utf8"), stderr: stderr.toString("utf8") };
+      const record = { pid: capture.pid, args: capture.args, outcome, stop, early, timedOut, csvExists, csv, csvError, hasRows: csv?.state === "samples", stdoutBytes: stdout.length, stdoutLimited: capture.stdout.limited, stderrLimited: capture.stderr.limited, stderr: stderr.toString("utf8") };
       records.push({ ...record, status: classifyPresentMonRecord(record) });
     }
     const after = qpcAnchor();
