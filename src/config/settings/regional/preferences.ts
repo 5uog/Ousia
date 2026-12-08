@@ -11,10 +11,14 @@ import type { SettingDefinition, StoredSetting } from "../definition";
 import type { SettingsSectionId } from "../../ui/navigation/settings-categories";
 
 export const REGIONAL_CATEGORY = "regional" as const;
+export const LOCAL_TIME_ZONE = "local";
+export const UTC_TIME_ZONE = "UTC";
+const TIME_ZONES = [LOCAL_TIME_ZONE, UTC_TIME_ZONE, ...Intl.supportedValuesOf("timeZone")];
 
 export const REGIONAL_FIELDS = {
   dateFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "slash", "iso"] },
-  timeFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "h12", "h24"] }
+  timeFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "h12", "h24"] },
+  timeZone: { section: "datetime", defaultValue: "local", options: TIME_ZONES }
 } as const;
 export type RegionalField = keyof typeof REGIONAL_FIELDS;
 export const REGIONAL_FIELD_IDS = Object.keys(REGIONAL_FIELDS) as RegionalField[];
@@ -24,6 +28,7 @@ export const regionalTarget = (field: RegionalField) => `regional-${field}`;
 export const regionalLabel = (field: RegionalField): RegionalLabel => `ui.regional.${field}`;
 export const regionalHelp = (field: RegionalField): RegionalLabel => `ui.regional.${field}.help`;
 export function regionalOptionLabel(field: RegionalField, value: string): RegionalLabel | null {
+  if (field === "timeZone" && value !== LOCAL_TIME_ZONE && value !== UTC_TIME_ZONE) return null;
   return `ui.regional.option.${field}.${value}` as RegionalLabel;
 }
 

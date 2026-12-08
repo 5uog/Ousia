@@ -556,5 +556,9 @@
   "ui.regional.timeFormat.help": "Selects the clock convention; seconds and stored timestamps are retained.",
   "ui.regional.option.timeFormat.locale": "Existing format",
   "ui.regional.option.timeFormat.h12": "12-hour",
-  "ui.regional.option.timeFormat.h24": "24-hour"
+  "ui.regional.option.timeFormat.h24": "24-hour",
+  "ui.regional.timeZone": "Time Zone",
+  "ui.regional.timeZone.help": "Sets the display time zone; calculation dates and original timestamps remain unchanged.",
+  "ui.regional.option.timeZone.local": "System local time",
+  "ui.regional.option.timeZone.UTC": "UTC"
 }

@@ -556,5 +556,9 @@
   "ui.regional.timeFormat.help": "秒表示及び保存済みタイムスタンプを維持したまま時刻表記を変更します。",
   "ui.regional.option.timeFormat.locale": "既定形式",
   "ui.regional.option.timeFormat.h12": "12時間制",
-  "ui.regional.option.timeFormat.h24": "24時間制"
+  "ui.regional.option.timeFormat.h24": "24時間制",
+  "ui.regional.timeZone": "タイムゾーン",
+  "ui.regional.timeZone.help": "表示用タイムゾーンを設定します。計算基準日及び原タイムスタンプは変更されません。",
+  "ui.regional.option.timeZone.local": "OSのローカル時刻",
+  "ui.regional.option.timeZone.UTC": "UTC"
 }
