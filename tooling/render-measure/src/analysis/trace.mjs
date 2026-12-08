@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { closeSync, openSync, writeSync } from "node:fs";
 import { ANALYSIS } from "../../config/analysis.mjs";
 import { CAPTURE, DOM } from "../../config/contract.mjs";
 import { statistics } from "./statistics.mjs";
@@ -55,9 +54,9 @@ function addDuration(groups, event, durationUs) {
   groups.get(key).values.push(durationUs / CAPTURE.traceMicrosecondsPerMillisecond);
 }
 
-/** @param {any} document @param {any[]} anchors @param {string | null} historyPath */
-export function analyzeTrace(document, anchors, historyPath) {
-  const events = Array.isArray(document) ? document : document?.traceEvents;
+/** @param {any} document @param {any[]} anchors */
+export function analyzeTrace(document, anchors) {
+  const events = document?.traceEvents;
   if (!Array.isArray(events)) throw new Error(messages.errorText("tooling.render_measure.invalid", "traceEvents"));
 
   const clock = traceClock(events, anchors);
@@ -69,48 +68,42 @@ export function analyzeTrace(document, anchors, historyPath) {
   };
   const inventory = new Map(), groups = new Map(), stacks = new Map(), flows = new Map();
   let unmatchedEnds = 0, invalidDurations = 0, selectedEvents = 0;
-  const fd = historyPath ? openSync(historyPath, "w") : null;
-  try {
-    for (const event of events) {
-      if (!event || typeof event !== "object") continue;
-      const inventoryKey = JSON.stringify([event.cat, event.name, event.ph]);
-      inventory.set(inventoryKey, (inventory.get(inventoryKey) ?? 0) + 1);
-      const thread = JSON.stringify([event.pid, event.tid]);
-      if (event.ph === "M" && typeof event.args?.name === "string") {
-        if (event.name === "process_name") roles.processes[String(event.pid)] = event.args.name;
-        if (event.name === "thread_name") roles.threads[thread] = event.args.name;
-      }
-      if (event.ph === "X") {
-        if (Number.isFinite(event.dur) && event.dur >= 0) {
-          if (inRange(event, event.dur)) addDuration(groups, event, event.dur);
-        } else invalidDurations += 1;
-      } else if (event.ph === "B") {
-        if (!stacks.has(thread)) stacks.set(thread, []);
-        stacks.get(thread).push(event);
-      } else if (event.ph === "E") {
-        const begin = stacks.get(thread)?.pop();
-        if (!begin || (event.name && event.name !== begin.name) || (event.cat && event.cat !== begin.cat)) unmatchedEnds += 1;
-        else if (Number.isFinite(event.ts) && Number.isFinite(begin.ts) && event.ts >= begin.ts) {
-          if (inRange(begin, event.ts - begin.ts)) addDuration(groups, begin, event.ts - begin.ts);
-        } else invalidDurations += 1;
-      }
-      const ids = identifiers(event.args);
-      if (ANALYSIS.framePattern.test(String(event.name)) || ANALYSIS.framePattern.test(String(event.cat)) || ids.length || ["s", "t", "f"].includes(event.ph)) {
-        if (fd !== null) writeSync(fd, `${JSON.stringify({ event, identifiers: ids })}\n`);
-        selectedEvents += 1;
-      }
-      if (["s", "t", "f"].includes(event.ph) && (event.id !== undefined || event.id2 !== undefined)) {
-        const scope = event.id2?.local !== undefined ? ["local", event.pid, event.id2.local] : event.id2?.global !== undefined ? ["global", event.id2.global] : ["legacy", event.pid, event.id];
-        const key = JSON.stringify([event.cat, event.scope ?? null, scope]);
-        if (!flows.has(key)) flows.set(key, []);
-        flows.get(key).push({ phase: event.ph, name: event.name, pid: event.pid, tid: event.tid, tsUs: event.ts });
-      }
+  for (const event of events) {
+    if (!event || typeof event !== "object") continue;
+    const inventoryKey = JSON.stringify([event.cat, event.name, event.ph]);
+    inventory.set(inventoryKey, (inventory.get(inventoryKey) ?? 0) + 1);
+    const thread = JSON.stringify([event.pid, event.tid]);
+    if (event.ph === "M" && typeof event.args?.name === "string") {
+      if (event.name === "process_name") roles.processes[String(event.pid)] = event.args.name;
+      if (event.name === "thread_name") roles.threads[thread] = event.args.name;
     }
-  } finally {
-    if (fd !== null) closeSync(fd);
+    if (event.ph === "X") {
+      if (Number.isFinite(event.dur) && event.dur >= 0) {
+        if (inRange(event, event.dur)) addDuration(groups, event, event.dur);
+      } else invalidDurations += 1;
+    } else if (event.ph === "B") {
+      if (!stacks.has(thread)) stacks.set(thread, []);
+      stacks.get(thread).push(event);
+    } else if (event.ph === "E") {
+      const begin = stacks.get(thread)?.pop();
+      if (!begin || (event.name && event.name !== begin.name) || (event.cat && event.cat !== begin.cat)) unmatchedEnds += 1;
+      else if (Number.isFinite(event.ts) && Number.isFinite(begin.ts) && event.ts >= begin.ts) {
+        if (inRange(begin, event.ts - begin.ts)) addDuration(groups, begin, event.ts - begin.ts);
+      } else invalidDurations += 1;
+    }
+    const ids = identifiers(event.args);
+    if (ANALYSIS.framePattern.test(String(event.name)) || ANALYSIS.framePattern.test(String(event.cat)) || ids.length || ["s", "t", "f"].includes(event.ph)) {
+      selectedEvents += 1;
+    }
+    if (["s", "t", "f"].includes(event.ph) && (event.id !== undefined || event.id2 !== undefined)) {
+      const scope = event.id2?.local !== undefined ? ["local", event.pid, event.id2.local] : event.id2?.global !== undefined ? ["global", event.id2.global] : ["process-id", event.pid, event.id];
+      const key = JSON.stringify([event.cat, event.scope ?? null, scope]);
+      if (!flows.has(key)) flows.set(key, []);
+      flows.get(key).push({ phase: event.ph, name: event.name, pid: event.pid, tid: event.tid, tsUs: event.ts });
+    }
   }
   const unmatchedBegins = [...stacks.values()].reduce((sum, stack) => sum + stack.length, 0);
-  const dataLoss = document?.metadata?.dataLossOccurred ?? document?.dataLossOccurred ?? null;
+  const dataLoss = document?.metadata?.dataLossOccurred ?? null;
   return {
     unit: "ms",
     roles,

@@ -45,8 +45,7 @@ export function compressedPath(path) {
 }
 
 /** @param {string} path */
-export function readStoredJson(path) {
-  if (existsSync(path)) return JSON.parse(readFileSync(path, "utf8"));
+export function readCompressedJson(path) {
   const compressed = compressedPath(path);
   return existsSync(compressed) ? JSON.parse(gunzipSync(readFileSync(compressed), { maxOutputLength: STORAGE.decodedTraceBytes }).toString("utf8")) : null;
 }

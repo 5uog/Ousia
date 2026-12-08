@@ -15,7 +15,7 @@ import { randomBytes } from "node:crypto";
 import { STORAGE } from "../../render-measure/config/storage.mjs";
 import { archiveSession, verifyArchive } from "../../render-measure/src/archive.mjs";
 import { openTraceWriter } from "../../render-measure/src/trace-capture.mjs";
-import { boundedBuffer, compressedPath, readStoredJson, requireStorage } from "../../render-measure/src/storage.mjs";
+import { boundedBuffer, compressedPath, readCompressedJson, requireStorage } from "../../render-measure/src/storage.mjs";
 import { captureScenario } from "../../render-measure/src/scenario.mjs";
 
 function fixture(abort, failStop = false) {
@@ -93,7 +93,7 @@ for (const failStop of [false, true]) test(`trace cancellation releases observer
     assert.equal(window.listenerCount("will-resize"), 0);
     assert.equal(window.webContents.debugger.listenerCount("message"), 0);
     assert.equal(window.webContents.debugger.isAttached(), false);
-    assert.equal(readStoredJson(join(directory, CAPTURE.trace)).metadata.dataLossOccurred, failStop);
+    assert.equal(readCompressedJson(join(directory, CAPTURE.trace)).metadata.dataLossOccurred, failStop);
     assert.equal(JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8")).coverage.chromium, failStop ? "failed" : "captured-unverified");
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -166,7 +166,7 @@ test("trace data is compressed directly and oversized batches are marked incompl
     assert.equal(result.events, 1);
     assert.ok(statSync(target).size <= 1024);
     assert.equal(existsSync(path), false);
-    assert.deepEqual(readStoredJson(path), {
+    assert.deepEqual(readCompressedJson(path), {
       traceEvents: [
       { name: "first", ph: "I" }
     ],
@@ -190,7 +190,7 @@ test("trace members are concatenated into one valid JSON document", () => {
       { name: "third" }
     ]);
     assert.equal(writer.finish(false).dataLoss, false);
-    assert.deepEqual(readStoredJson(path).traceEvents, [
+    assert.deepEqual(readCompressedJson(path).traceEvents, [
       { name: "first" },
       { name: "second" },
       { name: "third" }

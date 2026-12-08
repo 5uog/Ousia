@@ -8,12 +8,14 @@ import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { readCompressedJson, writeCompressedJson } from "../../render-measure/src/storage.mjs";
 import { statistics } from "../../render-measure/src/analysis/statistics.mjs";
 import { analyzeTrace } from "../../render-measure/src/analysis/trace.mjs";
 import { nativeSummary } from "../../render-measure/src/analysis/native.mjs";
 import { parseCsv } from "../../render-measure/src/native/csv.mjs";
 import { comparePixels } from "../../render-measure/src/analysis/pixels.mjs";
 import { CAPTURE, DOM } from "../../render-measure/config/contract.mjs";
+import { STORAGE } from "../../render-measure/config/storage.mjs";
 import { ANALYSIS } from "../../render-measure/config/analysis.mjs";
 import { AUTOMATION } from "../../render-measure/config/automation.mjs";
 import { analyzeSession } from "../../render-measure/src/analysis/session.mjs";
@@ -58,15 +60,25 @@ test("trace clock bracket and complete durations", () => {
       data: { frame_token: 31 }
     }
     }), event("Raster", "B", 2000), event("Raster", "E", 3500), event("Layout", "X", 5000, { dur: 1000 }), timing(end, 5500), event("Layout", "X", 5600, { dur: 1000 }), event("Present", "E", 6000)];
-    const history = join(directory, ANALYSIS.traceHistory);
-    const result = analyzeTrace({ traceEvents: events }, anchors, history);
+    const result = analyzeTrace({ traceEvents: events }, anchors);
     assert.deepEqual(result.clock.intervalUs, [500, 5500]);
     assert.deepEqual(result.clock.constantOffsetIntersectionUs, [500, 502]);
     assert.equal(result.durations.find((item) => item.name === "Layout").statistics.mean, 1);
     assert.equal(result.durations.find((item) => item.name === "Raster").statistics.mean, 1.5);
     assert.equal(result.integrity.unmatchedEnds, 1);
-    assert.ok(readFileSync(history, "utf8").includes('"frame_token"'));
-    assert.equal(analyzeTrace({ traceEvents: events }, [], history).clock.intervalUs, null);
+    assert.equal(analyzeTrace({
+      traceEvents: [
+      {
+      name: "other",
+      cat: "other",
+      ph: "I",
+      args: {
+      data: { frame_token: 31 }
+    }
+    }
+    ]
+    }, []).selectedEvents, 1);
+    assert.equal(analyzeTrace({ traceEvents: events }, []).clock.intervalUs, null);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -106,32 +118,37 @@ test("exact RGBA differences with independent pixel fixtures", () => {
 test("session analysis identifies missing execution and preserves trace data separately", () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-session-test-"));
   try {
-    const run = join(directory, "1-manual-resize");
+    const run = join(directory, "1-native-resize");
     mkdirSync(run);
-    writeFileSync(join(directory, CAPTURE.manifest), JSON.stringify({ contract: 1, product: "0.1.1-rc.6.1" }));
+    writeFileSync(join(directory, CAPTURE.manifest), JSON.stringify({ contract: CAPTURE.version, product: "0.1.1-rc.6.1" }));
     writeFileSync(join(directory, AUTOMATION.plan), JSON.stringify({
       entries: [
-      { index: 1, name: "manual-resize" },
+      { index: 1, name: "native-resize" },
       { index: 2, name: "scroll" }
     ]
     }));
-    writeFileSync(join(run, CAPTURE.status), JSON.stringify({ name: "manual-resize", condition: "theme-right", state: "captured-unverified" }));
+    writeFileSync(join(run, CAPTURE.status), JSON.stringify({
+      name: "native-resize",
+      condition: "theme-right",
+      automation: { edge: "right" },
+      state: "captured-unverified"
+    }));
     writeFileSync(join(run, CAPTURE.observations), JSON.stringify({
       measurementStartNs: "100",
       measurementEndNs: "200",
       main: []
     }));
-    writeFileSync(join(run, CAPTURE.trace), JSON.stringify({
+    writeCompressedJson(join(run, CAPTURE.trace), {
       traceEvents: []
-    }));
+    });
     const result = analyzeSession(directory);
     assert.equal(result.scenarios[0].activity.state, "insufficient-activity");
-    assert.equal(result.scenarios[0].trace.analysisFile, ANALYSIS.traceAnalysis);
-    assert.deepEqual(JSON.parse(readFileSync(join(run, ANALYSIS.traceAnalysis), "utf8")).inventory, []);
+    assert.equal(result.scenarios[0].trace.analysisFile, `${ANALYSIS.traceAnalysis}${STORAGE.compressedSuffix}`);
+    assert.deepEqual(readCompressedJson(join(run, ANALYSIS.traceAnalysis)).inventory, []);
     assert.deepEqual(result.unexecuted, [
       { index: 2, name: "scroll" }
     ]);
-    assert.equal(result.captureContract, 1);
+    assert.equal(result.captureContract, CAPTURE.version);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -164,6 +181,31 @@ test("native analysis retains empty and failed capture status", () => {
     ]
     }));
     assert.equal(nativeSummary(directory, null).state, "partial-capture");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("session analysis rejects superseded contracts before writing results", () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-session-contract-test-"));
+  try {
+    writeFileSync(join(directory, CAPTURE.manifest), JSON.stringify({ contract: CAPTURE.version - 1 }));
+    assert.throws(() => analyzeSession(directory));
+    assert.throws(() => readFileSync(join(directory, CAPTURE.summary)));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("uncompressed trace files are not accepted as current capture data", () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-session-format-test-"));
+  try {
+    const path = join(directory, CAPTURE.trace);
+    writeFileSync(path, JSON.stringify({
+      traceEvents: []
+    }));
+    assert.equal(readCompressedJson(path), null);
+    assert.throws(() => analyzeTrace([], []));
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

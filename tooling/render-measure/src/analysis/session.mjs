@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { CAPTURE } from "../../config/contract.mjs";
 import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { AUTOMATION } from "../../config/automation.mjs";
 import { ANALYSIS } from "../../config/analysis.mjs";
 import { STORAGE } from "../../config/storage.mjs";
-import { compressedPath, directoryBytes, readStoredJson, writeCompressedJson } from "../storage.mjs";
+import { compressedPath, directoryBytes, readCompressedJson, writeCompressedJson } from "../storage.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { analyzeTrace } from "./trace.mjs";
 import { nativeSummary } from "./native.mjs";
@@ -20,7 +20,7 @@ import messages from "../../../messages/src/catalog.cjs";
 
 function read(directory, name) {
   const path = join(directory, name);
-  return readStoredJson(path);
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
 }
 
 function attempt(operation) {
@@ -46,24 +46,22 @@ function processMemory(observations) {
 /** @param {string} directory */
 export function analyzeSession(directory) {
   const manifest = read(directory, CAPTURE.manifest);
-  if (!manifest || ![...ANALYSIS.legacyCaptureContracts, CAPTURE.version].includes(manifest.contract)) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
+  if (!manifest || manifest.contract !== CAPTURE.version) throw new Error(messages.errorText("tooling.render_measure.invalid", directory));
   const scenarios = [];
   for (const entry of readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isDirectory() && /^\d+-/u.test(entry.name)).sort((left, right) => left.name.localeCompare(right.name, undefined, { numeric: true }))) {
     const path = join(directory, entry.name);
     const status = attempt(() => read(path, CAPTURE.status));
     const observations = attempt(() => read(path, CAPTURE.observations));
     const tracePath = join(path, CAPTURE.trace);
-    const compressed = existsSync(compressedPath(tracePath));
-    const trace = existsSync(tracePath) || compressed ? attempt(() => {
-      const result = analyzeTrace(read(path, CAPTURE.trace), observations?.clocks, compressed ? null : join(path, ANALYSIS.traceHistory));
+    const trace = existsSync(compressedPath(tracePath)) ? attempt(() => {
+      const result = analyzeTrace(readCompressedJson(tracePath), observations?.clocks);
       const analysisPath = join(path, ANALYSIS.traceAnalysis);
-      if (compressed) writeCompressedJson(analysisPath, result, Math.min(STORAGE.analysisBytes, STORAGE.sessionBytes - directoryBytes(directory) - STORAGE.metadataReserveBytes));
-      else writeJson(path, ANALYSIS.traceAnalysis, result);
+      writeCompressedJson(analysisPath, result, Math.min(STORAGE.analysisBytes, STORAGE.sessionBytes - directoryBytes(directory) - STORAGE.metadataReserveBytes));
       const { clock, integrity, coverage, totalEvents, selectedEvents, durationScope } = result;
-      return { analysisFile: compressed ? `${ANALYSIS.traceAnalysis}${STORAGE.compressedSuffix}` : ANALYSIS.traceAnalysis, clock, integrity, coverage, totalEvents, selectedEvents, durationScope };
+      return { analysisFile: `${ANALYSIS.traceAnalysis}${STORAGE.compressedSuffix}`, clock, integrity, coverage, totalEvents, selectedEvents, durationScope };
     }) : null;
     const native = attempt(() => nativeSummary(path, observations));
-    const activity = status?.name ? attempt(() => scenarioActivity(status.name, observations, status.automation?.edge ?? (status.name === "manual-resize" ? AUTOMATION.edgeNames.slice().sort((left, right) => right.length - left.length).find((edge) => status.condition?.endsWith(`-${edge}`)) ?? null : null))) : null;
+    const activity = status?.name ? attempt(() => scenarioActivity(status.name, observations, status.automation?.edge ?? null)) : null;
     scenarios.push({ directory: entry.name, status, activity, trace, native, memory: processMemory(observations), dimensions: observations ? { initial: observations.initial, final: observations.final, mainEvents: observations.main?.length ?? null, rendererEvents: observations.renderer?.samples?.length ?? null } : null, pixel: observations?.pixelCapture ?? null });
   }
   const rawDirectory = join(directory, RAW_NATIVE.directory);
@@ -143,8 +141,8 @@ export function compareSessions(baselineDirectory, candidateDirectory) {
     const comparable = baseline.captureContract === candidate.captureContract && hardwareMatches && settingsMatch && capturesValid && categoriesMatch && activityValid && nativePolicyMatch;
     const metrics = [];
     if (comparable) {
-      const previous = uniqueMetrics(read(join(baselineDirectory, matching.directory), ANALYSIS.traceAnalysis));
-      for (const [key, metric] of uniqueMetrics(read(join(candidateDirectory, current.directory), ANALYSIS.traceAnalysis))) if (metric && previous.get(key)) metrics.push({ identity: JSON.parse(key), unit: "ms except n", changes: changes(previous.get(key), metric) });
+      const previous = uniqueMetrics(readCompressedJson(join(baselineDirectory, matching.directory, ANALYSIS.traceAnalysis)));
+      for (const [key, metric] of uniqueMetrics(readCompressedJson(join(candidateDirectory, current.directory, ANALYSIS.traceAnalysis)))) if (metric && previous.get(key)) metrics.push({ identity: JSON.parse(key), unit: "ms except n", changes: changes(previous.get(key), metric) });
     }
     const pixels = current.status?.name === "pixels" && baseline.captureContract === candidate.captureContract && hardwareMatches && settingsMatch ? attempt(() => comparePixels(join(baselineDirectory, matching.directory), join(candidateDirectory, current.directory))) : null;
     comparisons.push({ baseline: matching.directory, candidate: current.directory, condition: current.status?.condition, hardwareMatches, settingsMatch, categoriesMatch, capturesValid, activityValid, nativePolicyMatch, state: comparable ? "diagnostic-comparison" : "conditions-or-coverage-unverified", metrics, pixels, acceptance: "unverified" });
