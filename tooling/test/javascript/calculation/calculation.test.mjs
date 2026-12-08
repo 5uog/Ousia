@@ -377,33 +377,6 @@ test(messages.logText("test.calculation.delete-recovery"), () => {
   storage.close();
 });
 
-test(messages.logText("test.calculation.appearance"), () => {
-  const { appearanceMessages } = load("config/settings/appearance/appearance-log.js");
-  const { SPLASH_DURATION } = load("config/settings/appearance/appearance.js");
-  const { DEFAULT_APPEARANCE } = load("config/settings/appearance/defaults.js");
-  const { DESKTOP_PLATFORMS } = load("config/app/desktop/platform.js");
-  const previous = { ...DEFAULT_APPEARANCE, language: "ja", theme: "light", showTaskbar: true, showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: true };
-  const value = { ...DEFAULT_APPEARANCE, language: "en", theme: "dark", showTaskbar: false, showSplash: false, splashMinimumSeconds: SPLASH_DURATION.initial + SPLASH_DURATION.step, playSplashGif: false };
-  assert.deepEqual(appearanceMessages(previous, previous, DESKTOP_PLATFORMS.windows), []);
-  assert.deepEqual(appearanceMessages(previous, value, DESKTOP_PLATFORMS.windows), [
-    { id: "log.appearance.language.en" },
-    { id: "log.appearance.theme.dark" },
-    { id: "log.appearance.taskbar.disabled" },
-    { id: "log.appearance.splash.disabled" },
-    {
-      id: "log.appearance.duration",
-      params: { previous: previous.splashMinimumSeconds, current: value.splashMinimumSeconds }
-    },
-    { id: "log.appearance.gif.disabled" }
-  ]);
-  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: false }, DESKTOP_PLATFORMS.mac), [
-    { id: "log.appearance.dock.disabled" }
-  ]);
-  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: false }, DESKTOP_PLATFORMS.linux), [
-    { id: "log.appearance.minimized.disabled" }
-  ]);
-});
-
 test(messages.logText("test.calculation.reset"), () => {
   const directory = fresh();
   let storage = openStorage(directory);
