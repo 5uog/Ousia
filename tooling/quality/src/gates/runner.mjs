@@ -1,0 +1,54 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { reportRepositoryCommand } from "../../../repository/src/commands.mjs";
+import { GATES } from "../../config/gates.mjs";
+import { sectionBoundary } from "../../../terminal/src/render.mjs";
+import messages from "../../../messages/src/catalog.cjs";
+import languageConfig from "../../../messages/config/language.cjs";
+import { runStep } from "./step.mjs";
+import { createGateReport } from "./report.mjs";
+
+export function runGate(argv, directory) {
+  const { args, language, errors } = languageConfig.parseLanguageOptions(argv);
+  if (errors.length) throw new Error(errors.map(({ code, values }) => messages.formatExportDiagnostic(code, values, language)).join("\n"));
+
+  process.env[languageConfig.LANGUAGE_ENVIRONMENT] = language;
+  const [gate, ...forwarded] = args;
+
+  if (!Object.hasOwn(GATES, gate)) throw new RangeError(messages.errorText("tooling.invalid", gate));
+
+  const steps = GATES[gate];
+  const aggregate = steps.length !== 1 || steps[0].name !== gate;
+  const showOutput = !aggregate || gate === "format";
+
+  if (aggregate && forwarded.length) throw new RangeError(messages.errorText("tooling.invalid", forwarded.join(" ")));
+
+  const report = createGateReport(gate, steps, directory);
+
+  for (const step of steps) {
+    if (aggregate) reportRepositoryCommand(step.name);
+
+    const result = runStep(step, directory, forwarded, aggregate, showOutput);
+    report.record(result);
+
+    if (gate === "format" && result.status === "failed") break;
+  }
+
+  const { passed, failed, deferred, total, results } = report.finish();
+
+  if (!showOutput) {
+    sectionBoundary();
+    console.log(messages.logText("tooling.quality.summary", gate, passed, failed, deferred, total));
+    console.log(messages.logText("tooling.quality.report", report.path));
+  } else if (failed > 0) {
+    if (gate === "format" && results.length < steps.length) console.log(messages.logText("tooling.format.remaining", steps.length - results.length));
+
+    console.log(messages.logText("tooling.quality.report", report.path));
+  }
+
+  if (failed === 0) return 0;
+  return aggregate ? 1 : results[0].exitCode ?? 1;
+}
