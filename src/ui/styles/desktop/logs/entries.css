@@ -1,0 +1,87 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.log-entry {
+  display: grid;
+  min-width: 0;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding: var(--log-entry-padding);
+  border-bottom: var(--log-entry-border) solid var(--custom-border, var(--gray-19));
+}
+
+.log-entry:hover {
+  background: var(--mono-recessed-surface);
+}
+
+.log-time {
+  color: var(--custom-text-secondary, var(--gray-63));
+  white-space: nowrap;
+  user-select: none;
+}
+
+.log-level {
+  font-weight: var(--log-severity-weight);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.log-repeat {
+  color: var(--custom-text-secondary, var(--gray-8a));
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.log-source {
+  color: var(--custom-text-secondary, var(--gray-8a));
+  white-space: nowrap;
+  user-select: none;
+}
+
+.log-message {
+  min-width: 0;
+  font-family: var(--ui-selected-font, var(--font-family-monospace)), var(--ui-default-font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log-info .log-level,
+.log-info .log-message {
+  color: var(--ui-tone-105);
+}
+
+.log-warn .log-level,
+.log-warn .log-message {
+  color: var(--yellow);
+}
+
+.log-error .log-level,
+.log-error .log-message {
+  color: var(--red);
+}
+
+.diagnostic summary {
+  cursor: pointer;
+}
+
+.diagnostic pre {
+  color: var(--theme-text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diagnostic-warning {
+  color: var(--yellow);
+}
+
+.diagnostic-error {
+  color: var(--red);
+}
+
+.log-time,
+.log-repeat {
+  font-family: var(--ui-numeric-font, var(--font-family-monospace));
+}

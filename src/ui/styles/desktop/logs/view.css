@@ -1,0 +1,47 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+body[data-active-tab="logs"] .workspace {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.log-view {
+  width: 100%;
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding-block-start: var(--topbar-rendered-height);
+  scroll-padding-block-start: var(--topbar-rendered-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  background: var(--log-glass-surface);
+  font: var(--log-font-size)/var(--log-line-height) var(--font-family-monospace);
+}
+
+.log-view:has(> .log-entry) {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(var(--log-repeat-min-width), max-content) max-content minmax(var(--log-message-min-width), 1fr);
+  column-gap: var(--log-entry-gap);
+  align-content: start;
+}
+
+.log-view:has(> .log-empty) {
+  scrollbar-gutter: auto;
+}
+
+.log-empty {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: var(--log-empty-padding);
+  color: var(--theme-text-secondary);
+  font-family: var(--ui-font-family);
+  text-align: center;
+}

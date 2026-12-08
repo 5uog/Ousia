@@ -1,0 +1,81 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.log-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--log-actions-gap);
+}
+
+.log-icon-action {
+  display: inline-flex;
+  flex: 0 0 var(--log-action-size);
+  align-items: center;
+  justify-content: center;
+  width: var(--log-action-size);
+  height: var(--log-action-size);
+  padding: 0;
+
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.log-icon-action img {
+  pointer-events: none;
+}
+
+.log-toolbar {
+  display: flex;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+  gap: var(--log-toolbar-gap);
+}
+
+.log-level-filters {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--log-filter-gap);
+}
+
+.log-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--log-filter-label-gap);
+  color: var(--custom-text-secondary, var(--gray-71));
+  font: var(--log-filter-weight) var(--log-filter-font-size)/1 var(--font-family-monospace);
+  cursor: pointer;
+}
+
+.log-filter.info span {
+  color: var(--ui-tone-105);
+}
+
+.log-filter.warn span {
+  color: var(--yellow);
+}
+
+.log-filter.error span {
+  color: var(--red);
+}
+
+@media (max-width: 820px) {
+  .log-toolbar {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .log-level-filters {
+    flex: 0 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}

@@ -10,5 +10,6 @@
   --log-toolbar-gap: calc(14px * var(--ui-density-ratio));
   --log-filter-gap: calc(12px * var(--ui-density-ratio));
   --log-filter-label-gap: calc(7px * var(--ui-density-ratio));
+  --log-filter-weight: 600;
   --log-filter-font-size: 0.625rem;
 }
