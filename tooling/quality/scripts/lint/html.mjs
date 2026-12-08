@@ -10,7 +10,7 @@ import { HtmlValidate } from "html-validate";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { createDocuments } from "../../../build/src/documents.mjs";
+import { createDocuments } from "../../../build/src/desktop/documents.mjs";
 import { collectFiles } from "../../../repository/src/filesystem/files.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import messages from "../../../messages/src/catalog.cjs";

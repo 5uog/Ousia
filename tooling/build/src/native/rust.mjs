@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
+import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS, WORKER_LAYOUT } from "../../config/paths.mjs";
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
-import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
-import { run } from "../../repository/src/execution/process.mjs";
+import { absolute, requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import { run } from "../../../repository/src/execution/process.mjs";
 import { join } from "node:path";
-import { distribution } from "./distribution/distribution.mjs";
+import { distribution } from "../distribution/distribution.mjs";
 
 export function cargoCommand() {
   return process.env[WORKER_LAYOUT.cargoEnvironment] || WORKER_LAYOUT.cargoCommand;

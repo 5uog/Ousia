@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { spawn as nativeSpawn } from "node:child_process";
 import { statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
-import { NSIS_COMPILER } from "../config/nsis.mjs";
+import { NSIS_COMPILER } from "../../../config/nsis.mjs";
 
 export function compilerModuleUrl(delegateUrl) {
   const url = new URL(import.meta.url);

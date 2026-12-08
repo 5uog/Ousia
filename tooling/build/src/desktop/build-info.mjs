@@ -5,8 +5,8 @@
 
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
-import { GIT } from "../../repository/config/git.mjs";
-import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
+import { GIT } from "../../../repository/config/git.mjs";
+import { PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 
 export function buildMetadata() {
   const git = (args) => execFileSync(GIT.command, args, {

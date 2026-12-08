@@ -6,7 +6,7 @@
 import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { cargoMetadata } from "../../../build/src/rust.mjs";
+import { cargoMetadata } from "../../../build/src/native/rust.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { RUST_OWNERS } from "../../config/architecture.mjs";
 

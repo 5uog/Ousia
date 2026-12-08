@@ -5,6 +5,6 @@
 
 import "../../messages/src/cli-language.mjs";
 
-import { prepareDesktop } from "../src/desktop.mjs";
+import { prepareDesktop } from "../src/desktop/preparation.mjs";
 
 prepareDesktop();

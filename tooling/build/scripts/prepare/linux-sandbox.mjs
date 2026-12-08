@@ -8,7 +8,7 @@ import "../../../messages/src/cli-language.mjs";
 import { statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { LINUX_ELECTRON_SANDBOX } from "../../config/process.mjs";
-import { electronExecutable } from "../../src/electron.mjs";
+import { electronExecutable } from "../../src/desktop/electron.mjs";
 import { run } from "../../../repository/src/execution/process.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 

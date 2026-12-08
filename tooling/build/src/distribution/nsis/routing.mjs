@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import { findPackageJSON, registerHooks } from "node:module";
 import { dirname, isAbsolute, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { NSIS_COMPILER } from "../config/nsis.mjs";
-import { compilerModuleUrl } from "./nsis-spawn.mjs";
+import { NSIS_COMPILER } from "../../../config/nsis.mjs";
+import { compilerModuleUrl } from "./spawn.mjs";
 
 export function builderArguments(executable, args, platform = process.platform) {
   if (platform !== "win32") return [executable, ...args];

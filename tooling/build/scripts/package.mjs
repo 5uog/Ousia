@@ -14,7 +14,7 @@ import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { distribution } from "../src/distribution/distribution.mjs";
-import { builderArguments } from "../src/nsis.mjs";
+import { builderArguments } from "../src/distribution/nsis/routing.mjs";
 import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { run } from "../../repository/src/execution/process.mjs";

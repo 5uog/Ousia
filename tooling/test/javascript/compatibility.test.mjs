@@ -13,9 +13,9 @@ import { requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { temporaryDirectory } from "../../repository/src/filesystem/temporary.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
 
-import { waitForBuildIdle } from "../../build/src/availability.mjs";
-import { electronExecutable } from "../../build/src/electron.mjs";
-import { buildCompatibility } from "../../build/src/rust.mjs";
+import { waitForBuildIdle } from "../../build/src/processes/availability.mjs";
+import { electronExecutable } from "../../build/src/desktop/electron.mjs";
+import { buildCompatibility } from "../../build/src/native/rust.mjs";
 
 const executable = buildCompatibility();
 run(executable, ["math"]);

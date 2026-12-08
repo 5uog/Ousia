@@ -12,7 +12,7 @@ import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { DEPENDENCY_DIRECTORY, LOCK_PATH, MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { absolute } from "../../repository/src/filesystem/paths.mjs";
 import { BUILD_PATHS } from "../config/paths.mjs";
-import { cargoMetadata } from "../src/rust.mjs";
+import { cargoMetadata } from "../src/native/rust.mjs";
 
 const lock = readJson(LOCK_PATH);
 const manifest = readJson(MANIFEST_PATH);

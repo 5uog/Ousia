@@ -17,7 +17,7 @@ import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
-import { buildMetadata } from "../../build/src/build-info.mjs";
+import { buildMetadata } from "../../build/src/desktop/build-info.mjs";
 import { distribution } from "../../build/src/distribution/distribution.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-build-info-"));
@@ -187,7 +187,7 @@ test(messages.logText("test.build-info.archive"), async () => {
   git(["init", "--quiet"]);
   git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--quiet", "-m", "fixture"]);
 
-  const paths = ["tooling/build/src/build-info.mjs", "tooling/repository/config/paths.mjs", "tooling/repository/config/git.mjs"];
+  const paths = ["tooling/build/src/desktop/build-info.mjs", "tooling/repository/config/paths.mjs", "tooling/repository/config/git.mjs"];
   for (const relative of paths) {
     const destination = join(project, relative);
     mkdirSync(dirname(destination), { recursive: true });

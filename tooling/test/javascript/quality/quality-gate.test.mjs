@@ -248,7 +248,7 @@ function dependencyInstallationFixture(t) {
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
   const installer = "tooling/build/scripts/install-dependencies.mjs";
-  const availability = "tooling/build/src/availability.mjs";
+  const availability = "tooling/build/src/processes/availability.mjs";
   const npm = "npm-fixture.mjs";
   const calls = "calls.jsonl";
 
