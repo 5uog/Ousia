@@ -12,8 +12,9 @@ use std::thread::sleep;
 use std::time::{Duration, Instant};
 
 use crate::config::{
-  ARGUMENT_COUNT, DPI_PER_MONITOR_V2, EDGE_HITS, INPUT_MOUSE, KEY_DOWN, MOUSEEVENTF_LEFTDOWN,
-  MOUSEEVENTF_LEFTUP, RECORD_TEMP_SUFFIX, VK_LBUTTON,
+  ACTIVATION_FAILURE, ACTIVATION_INTERRUPTED, ANCHOR_BUTTON_HELD, ANCHOR_HIT_TEST_FAILURE,
+  ARGUMENT_COUNT, DPI_PER_MONITOR_V2, EDGE_HITS, HIT_TEST_FAILURE, INPUT_MOUSE, KEY_DOWN,
+  MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, RECORD_TEMP_SUFFIX, START_HIT_TEST_FAILURE, VK_LBUTTON,
 };
 
 mod hit_test;
@@ -164,6 +165,7 @@ impl Contract {
     }
     if !self.foreground() {
       unsafe { SetForegroundWindow(self.hwnd) };
+      sleep(self.settle);
     }
     Ok(())
   }
@@ -310,12 +312,7 @@ impl Drop for DragGuard {
   }
 }
 
-fn drag(
-  contract: &Contract,
-  anchor: Point,
-  guard: &mut DragGuard,
-  samples: &mut String,
-) -> Result<&'static str, Failure> {
+fn position_anchor(contract: &Contract, anchor: Point) -> Result<(), Failure> {
   move_cursor(anchor)?;
   let mut current = Point::default();
   check(unsafe { GetCursorPos(&mut current) != 0 }, "cursor-read")?;
@@ -324,16 +321,50 @@ fn drag(
     || current.y != anchor.y
     || contract.hit(current)? != Some(contract.edge.hit)
   {
-    return Err(Failure::state("native-resize-anchor-hit-test"));
+    return Err(Failure::state(ANCHOR_HIT_TEST_FAILURE));
   }
   if button_held() {
-    return Err(Failure::state("native-resize-anchor-button-held"));
+    return Err(Failure::state(ANCHOR_BUTTON_HELD));
+  }
+  Ok(())
+}
+
+fn activate_at(contract: &Contract, anchor: Point) -> Result<(), Failure> {
+  let mut guard = DragGuard::new()?;
+  position_anchor(contract, anchor)?;
+  if contract.stop.exists() {
+    return Err(Failure::state(ACTIVATION_INTERRUPTED));
+  }
+
+  // A verified non-client click requests normal Windows input activation without moving the window.
+  button(true)?;
+  guard.held = true;
+  sleep(contract.settle);
+  button(false)?;
+  guard.held = false;
+  sleep(contract.settle);
+  guard.finish()?;
+  if !contract.foreground() {
+    return Err(Failure::state(ACTIVATION_FAILURE));
+  }
+  Ok(())
+}
+
+fn drag(
+  contract: &Contract,
+  anchor: Point,
+  guard: &mut DragGuard,
+  samples: &mut String,
+) -> Result<&'static str, Failure> {
+  position_anchor(contract, anchor)?;
+  if !contract.foreground() {
+    return Err(Failure::state(ACTIVATION_FAILURE));
   }
   button(true)?;
   guard.held = true;
   sleep(contract.settle);
   if !contract.foreground() {
-    return Err(Failure::state("native-resize-activation-failed"));
+    return Err(Failure::state(ACTIVATION_FAILURE));
   }
 
   let started = Instant::now();
@@ -387,16 +418,21 @@ fn perform(
     "dpi-context",
   )?;
   contract.request_activation()?;
-  let rect = contract.bounds()?;
-  let mut evidence = HitEvidence::default();
-  let anchor = contract.anchor(rect, &mut evidence);
-  hit_evidence.push(evidence);
-  let anchor = anchor?.ok_or_else(|| Failure::state("native-resize-hit-test"))?;
+  let mut rect = contract.bounds()?;
+  let mut anchor = contract.find_anchor(rect, hit_evidence, HIT_TEST_FAILURE)?;
+  if !contract.foreground() {
+    activate_at(contract, anchor)?;
+    rect = contract.bounds()?;
+    anchor = contract.find_anchor(rect, hit_evidence, HIT_TEST_FAILURE)?;
+  }
+  if !contract.foreground() {
+    return Err(Failure::state(ACTIVATION_FAILURE));
+  }
   *anchor_record = Some(anchor);
   write_record(
     &contract.ready,
     &format!(
-      r#"{{"state":"ready","edge":"{}","anchor":{},"bounds":{},"qpc":"{}","frequency":"{frequency}"}}"#,
+      r#"{{"state":"ready","edge":"{}","anchor":{},"bounds":{},"qpc":"{}","frequency":"{frequency}","foreground":true}}"#,
       contract.edge.name,
       point_json(anchor, contract.edge),
       bounds_json(rect),
@@ -421,10 +457,10 @@ fn perform(
   if button_held() {
     return Err(Failure::state("native-resize-start-button-held"));
   }
-  let mut evidence = HitEvidence::default();
-  let anchor = contract.anchor(contract.bounds()?, &mut evidence);
-  hit_evidence.push(evidence);
-  let anchor = anchor?.ok_or_else(|| Failure::state("native-resize-start-hit-test"))?;
+  let anchor = contract.find_anchor(contract.bounds()?, hit_evidence, START_HIT_TEST_FAILURE)?;
+  if !contract.foreground() {
+    return Err(Failure::state(ACTIVATION_FAILURE));
+  }
   *anchor_record = Some(anchor);
   let mut guard = DragGuard::new()?;
   let outcome = drag(contract, anchor, &mut guard, samples);

@@ -131,6 +131,12 @@ export async function captureScenario(electron, window, directory, name, mode, c
     if (method.startsWith(CDP.layerEventPrefix)) observations.layers.push({ timeNs: process.hrtime.bigint().toString(), method, params });
   };
   try {
+    if (name === SCENARIO.nativeResize) {
+      status.coverage.nativeDrag = "startup-failed";
+      drag = await prepareNativeDrag(window, directory, automation?.edge, signal, nativeDragExecutable);
+      status.coverage.nativeDrag = "ready";
+    }
+
     observations.initial = { window: dimensions(window, screen), renderer: await rendererSnapshot(contents), metrics: app.getAppMetrics() };
     if (name === SCENARIO.pixels) {
       report(messages.logText("tooling.render_measure.auto_pixels"));
@@ -142,11 +148,6 @@ export async function captureScenario(electron, window, directory, name, mode, c
       return status;
     }
 
-    if (name === SCENARIO.nativeResize) {
-      status.coverage.nativeDrag = "startup-failed";
-      drag = await prepareNativeDrag(window, directory, automation?.edge, signal, nativeDragExecutable);
-      status.coverage.nativeDrag = "ready";
-    }
     const available = await contentTracing.getCategories();
     const advertised = new Set(available.flatMap((group) => group.split(",")));
     const requested = [...TRACE_CATEGORIES.low, ...(mode === MODE.detailed ? TRACE_CATEGORIES.detailed : [])];

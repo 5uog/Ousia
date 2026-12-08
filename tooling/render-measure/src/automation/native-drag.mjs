@@ -18,7 +18,7 @@ export class NativeDragCleanupError extends Error {}
 /** @param {{isDestroyed(): boolean, isFocused(): boolean, focus(): void, moveTop(): void}} window @param {AbortSignal} signal */
 export async function focusNativeWindow(window, signal) {
   signal.throwIfAborted();
-  if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "native-resize-window-destroyed"));
+  if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", NATIVE_DRAG.windowDestroyedStage));
   window.moveTop();
   if (!window.isFocused()) window.focus();
   const deadline = Date.now() + NATIVE_DRAG.focusTimeoutMs;
@@ -26,14 +26,60 @@ export async function focusNativeWindow(window, signal) {
     await delay(CAPTURE.startupPollMs, undefined, { signal });
   }
   signal.throwIfAborted();
-  if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "native-resize-window-destroyed"));
+  if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", NATIVE_DRAG.windowDestroyedStage));
+}
+
+/** @template {{stop: () => Promise<any>}} T @param {{isDestroyed(): boolean, isFocused(): boolean, focus(): void, moveTop(): void, isAlwaysOnTop(): boolean, setAlwaysOnTop(value: boolean): void}} window @param {AbortSignal} signal @param {() => Promise<T>} prepare @returns {Promise<T>} */
+export async function withNativeWindowExposure(window, signal, prepare) {
+  signal.throwIfAborted();
+  if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", NATIVE_DRAG.windowDestroyedStage));
+
+  const originalTopmost = window.isAlwaysOnTop();
+  let prepared, failure;
+  try {
+    if (!originalTopmost) window.setAlwaysOnTop(true);
+    await focusNativeWindow(window, signal);
+    prepared = await prepare();
+  } catch (error) {
+    failure = error;
+  }
+
+  // Restore the original z-order policy before returning a runnable drag to the collector.
+  try {
+    if (!window.isDestroyed() && !originalTopmost) {
+      window.setAlwaysOnTop(false);
+      await delay(AUTOMATION.settleMs);
+      await focusNativeWindow(window, signal);
+      if (window.isAlwaysOnTop()) throw new Error(messages.errorText("tooling.render_measure.unavailable", NATIVE_DRAG.windowRestoreStage));
+    }
+    signal.throwIfAborted();
+  } catch (error) {
+    failure = failure ? new AggregateError([failure, error], messages.errorText("tooling.render_measure.unavailable", NATIVE_DRAG.windowRestoreStage)) : error;
+  }
+
+  if (failure) {
+    if (prepared) {
+      try {
+        const cleanup = await prepared.stop();
+        if (!cleanup.outcome) throw new NativeDragCleanupError(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(cleanup)));
+      } catch (error) {
+        throw new NativeDragCleanupError(messages.errorText("tooling.render_measure.unavailable", JSON.stringify({ failure: diagnostic(failure), cleanup: diagnostic(error) })), { cause: error });
+      }
+    }
+    throw failure;
+  }
+  return prepared;
 }
 
 /** @param {Electron.BrowserWindow} window @param {string} directory @param {string} edge @param {AbortSignal} signal @param {string} executable @param {number} [durationMs] */
 export async function prepareNativeDrag(window, directory, edge, signal, executable, durationMs = CAPTURE.durationMs) {
   if (process.platform !== "win32" || !AUTOMATION.edgeNames.includes(edge)) throw new Error(messages.errorText("tooling.render_measure.unavailable", edge));
   if (!executable || !isAbsolute(executable) || !existsSync(executable)) throw new Error(messages.errorText("tooling.render_measure.unavailable", executable));
-  await focusNativeWindow(window, signal);
+  return withNativeWindowExposure(window, signal, () => startNativeDrag(window, directory, edge, signal, executable, durationMs));
+}
+
+/** @param {Electron.BrowserWindow} window @param {string} directory @param {string} edge @param {AbortSignal} signal @param {string} executable @param {number} durationMs */
+async function startNativeDrag(window, directory, edge, signal, executable, durationMs) {
   const handle = window.getNativeWindowHandle();
   const hwnd = (handle.length === BigUint64Array.BYTES_PER_ELEMENT ? handle.readBigUInt64LE() : BigInt(handle.readUInt32LE())).toString();
   const ready = join(directory, NATIVE_DRAG.nativeReady), go = join(directory, NATIVE_DRAG.nativeGo), stop = join(directory, NATIVE_DRAG.nativeStop), output = join(directory, NATIVE_DRAG.nativeOutput);
@@ -60,8 +106,7 @@ export async function prepareNativeDrag(window, directory, edge, signal, executa
   const stopDrag = async () => {
     writeFileSync(stop, "");
     const result = await Promise.race([finished, delay(NATIVE_DRAG.dragTimeoutMs, null, { ref: false })]);
-    // Never force-kill a helper that may own a pressed mouse button; its bounded loop releases it in finally.
-    if (!result && !existsSync(go)) child.kill();
+    // Activation can hold the mouse button before the go marker; never force-kill the helper.
     writeFileSync(join(directory, NATIVE_DRAG.nativeStderr), Buffer.concat(errors));
     const data = read();
     writeJson(directory, NATIVE_DRAG.nativeProcess, { executable, args, outcome: result, dataState: data?.state ?? null });
@@ -75,7 +120,7 @@ export async function prepareNativeDrag(window, directory, edge, signal, executa
       await delay(CAPTURE.startupPollMs, undefined, { signal });
     }
     const readiness = JSON.parse(readFileSync(ready, "utf8"));
-    if (readiness.state !== "ready" || readiness.edge !== edge || outcome) throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify({ edge, readiness, outcome })));
+    if (readiness.state !== "ready" || readiness.edge !== edge || readiness.foreground !== true || outcome) throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify({ edge, readiness, outcome })));
   } catch (error) {
     let cleanup;
     try {

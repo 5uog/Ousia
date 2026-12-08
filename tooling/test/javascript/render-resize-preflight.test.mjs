@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import messages from "../../messages/src/catalog.cjs";
-import { focusNativeWindow, NativeDragCleanupError } from "../../render-measure/src/automation/native-drag.mjs";
+import { focusNativeWindow, NativeDragCleanupError, withNativeWindowExposure } from "../../render-measure/src/automation/native-drag.mjs";
 import { runResizePreflights, verifyNativeResize } from "../../render-measure/src/automation/preflight.mjs";
 import { CAPTURE } from "../../render-measure/config/contract.mjs";
 import { AUTOMATION } from "../../render-measure/config/automation.mjs";
@@ -165,5 +165,41 @@ test("unconfirmed native helper cleanup prevents subsequent input operations", a
     assert.equal(JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8")).state, "failed");
   } finally {
     rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+
+test("native drag preparation raises an obscured window and restores its original topmost policy", async () => {
+  for (const fails of [false, true]) {
+    let topmost = false, focused = false;
+    const changes = [];
+    const window = {
+      isDestroyed: () => false,
+      isFocused: () => focused,
+      focus: () => {
+        focused = true;
+      },
+      moveTop: () => {},
+      isAlwaysOnTop: () => topmost,
+      setAlwaysOnTop: (value) => {
+        topmost = value;
+        changes.push(value);
+      }
+    };
+    const prepared = {
+      stop: async () => ({
+      outcome: { code: 0 }
+    })
+    };
+    const operation = withNativeWindowExposure(window, new AbortController().signal, async () => {
+      assert.equal(topmost, true);
+      assert.equal(focused, true);
+      if (fails) throw new Error(messages.errorText("tooling.render_measure.invalid", "fixture"));
+      return prepared;
+    });
+    if (fails) await assert.rejects(operation);
+    else assert.equal(await operation, prepared);
+    assert.equal(topmost, false);
+    assert.deepEqual(changes, [true, false]);
   }
 });

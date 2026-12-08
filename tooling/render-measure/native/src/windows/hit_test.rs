@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::io;
 use std::mem::size_of;
 
-use super::{Contract, Failure, Point, Rect, bounds_json};
+use super::{Contract, Failure, GetForegroundWindow, Point, Rect, bounds_json};
 use crate::config::{
   COORDINATE_BITS, COORDINATE_MASK, DWMWA_EXTENDED_FRAME_BOUNDS, GA_ROOT, HIT_TEST_INTERRUPTED,
   HIT_TEST_MESSAGE_FAILURE, HIT_TEST_TIMEOUT_MS, SM_CXPADDEDBORDER, SM_CXSIZEFRAME, SM_CYSIZEFRAME,
@@ -54,10 +54,13 @@ impl Contract {
   }
 
   pub(super) fn hit(&self, point: Point) -> Result<Option<isize>, Failure> {
-    if unsafe { GetAncestor(WindowFromPoint(point), GA_ROOT) } != self.hwnd {
+    if root_at(point) != self.hwnd {
       return Ok(None);
     }
+    self.target_hit(point).map(Some)
+  }
 
+  fn target_hit(&self, point: Point) -> Result<isize, Failure> {
     let mut hit = 0;
     let packed = (((point.y as u32 & COORDINATE_MASK) << COORDINATE_BITS)
       | (point.x as u32 & COORDINATE_MASK)) as i32 as isize;
@@ -81,14 +84,22 @@ impl Contract {
         Failure::os(HIT_TEST_MESSAGE_FAILURE, error)
       });
     }
-    Ok(Some(hit as isize))
+    Ok(hit as isize)
   }
 
-  pub(super) fn anchor(
+  pub(super) fn find_anchor(
     &self,
     rect: Rect,
-    evidence: &mut HitEvidence,
-  ) -> Result<Option<Point>, Failure> {
+    history: &mut Vec<HitEvidence>,
+    stage: &'static str,
+  ) -> Result<Point, Failure> {
+    let mut evidence = HitEvidence::default();
+    let result = self.anchor(rect, &mut evidence);
+    history.push(evidence);
+    result?.ok_or_else(|| Failure::state(stage))
+  }
+
+  fn anchor(&self, rect: Rect, evidence: &mut HitEvidence) -> Result<Option<Point>, Failure> {
     let visible = self.visible_bounds();
     let dpi = unsafe { GetDpiForWindow(self.hwnd) };
     let (frame_x, frame_y) = if dpi == 0 {
@@ -121,6 +132,8 @@ impl Contract {
     evidence.dpi = dpi;
     evidence.scan = (x_scan, y_scan);
     evidence.foreground = self.foreground();
+    evidence.target_window = self.hwnd;
+    evidence.foreground_window = unsafe { GetForegroundWindow() };
 
     let x_depth = if horizontal == 0 { 0 } else { x_scan };
     let y_depth = if vertical == 0 { 0 } else { y_scan };
@@ -138,14 +151,16 @@ impl Contract {
               y: y - vertical * dy,
             };
             evidence.attempts += 1;
-            match self.hit(point)? {
-              Some(hit) => {
-                *evidence.codes.entry(hit).or_default() += 1;
-                if hit == self.edge.hit {
-                  return Ok(Some(point));
-                }
-              }
-              None => evidence.other_window += 1,
+            let root = root_at(point);
+            if root != self.hwnd {
+              evidence.other_window += 1;
+              *evidence.other_windows.entry(root).or_default() += 1;
+              continue;
+            }
+            let hit = self.target_hit(point)?;
+            *evidence.codes.entry(hit).or_default() += 1;
+            if hit == self.edge.hit {
+              return Ok(Some(point));
             }
           }
         }
@@ -153,6 +168,10 @@ impl Contract {
     }
     Ok(None)
   }
+}
+
+fn root_at(point: Point) -> isize {
+  unsafe { GetAncestor(WindowFromPoint(point), GA_ROOT) }
 }
 
 fn axis_anchors(start: i32, end: i32, direction: i32) -> Vec<i32> {
@@ -171,8 +190,11 @@ pub(super) struct HitEvidence {
   dpi: u32,
   scan: (i32, i32),
   foreground: bool,
+  target_window: isize,
+  foreground_window: isize,
   attempts: usize,
   other_window: usize,
+  other_windows: BTreeMap<isize, usize>,
   codes: BTreeMap<isize, usize>,
 }
 
@@ -186,9 +208,22 @@ impl HitEvidence {
       .map(|(code, count)| format!(r#""{code}":{count}"#))
       .collect::<Vec<_>>()
       .join(",");
+    let other_windows = self
+      .other_windows
+      .iter()
+      .map(|(handle, count)| format!(r#""{handle}":{count}"#))
+      .collect::<Vec<_>>()
+      .join(",");
     format!(
-      r#"{{"windowBoundsPx":{bounds},"visibleBoundsPx":{visible},"dpi":{},"scanPx":[{},{}],"foreground":{},"attempts":{},"otherWindow":{},"hitCodes":{{{codes}}}}}"#,
-      self.dpi, self.scan.0, self.scan.1, self.foreground, self.attempts, self.other_window
+      r#"{{"windowBoundsPx":{bounds},"visibleBoundsPx":{visible},"dpi":{},"scanPx":[{},{}],"foreground":{},"targetWindow":"{}","foregroundWindow":"{}","attempts":{},"otherWindow":{},"otherWindows":{{{other_windows}}},"hitCodes":{{{codes}}}}}"#,
+      self.dpi,
+      self.scan.0,
+      self.scan.1,
+      self.foreground,
+      self.target_window,
+      self.foreground_window,
+      self.attempts,
+      self.other_window
     )
   }
 }

@@ -31,4 +31,10 @@ pub const EDGE_HITS: [(&str, i32, i32, isize); 8] = [
 ];
 pub const HIT_TEST_MESSAGE_FAILURE: &str = "native-resize-hit-test-message";
 pub const HIT_TEST_INTERRUPTED: &str = "native-resize-hit-test-interrupted";
+pub const HIT_TEST_FAILURE: &str = "native-resize-hit-test";
+pub const START_HIT_TEST_FAILURE: &str = "native-resize-start-hit-test";
+pub const ANCHOR_HIT_TEST_FAILURE: &str = "native-resize-anchor-hit-test";
+pub const ANCHOR_BUTTON_HELD: &str = "native-resize-anchor-button-held";
+pub const ACTIVATION_FAILURE: &str = "native-resize-activation-failed";
+pub const ACTIVATION_INTERRUPTED: &str = "native-resize-activation-interrupted";
 pub const RECORD_TEMP_SUFFIX: &str = ".tmp";
