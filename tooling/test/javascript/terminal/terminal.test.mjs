@@ -16,7 +16,8 @@ import languageConfig from "../../../messages/config/language.cjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 const require = createRequire(import.meta.url);
-const { ansi, colorEnvironment } = TERMINAL_OUTPUT;
+const { colorEnvironment } = TERMINAL_OUTPUT;
+const ansi = Object.freeze({ success: "\u001b[32m", failure: "\u001b[31m", warning: "\u001b[33m", reset: "\u001b[0m" });
 const plain = { output: false, diagnostic: false };
 const colored = { output: true, diagnostic: true };
 
