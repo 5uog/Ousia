@@ -54,6 +54,7 @@ export function createRuntime(executable: string) {
 
       child.once("error", () => fail(new ApplicationFailure({ id: "error.runtime.process" })));
       child.stdin.on("error", () => fail(new ApplicationFailure({ id: "error.runtime.process" })));
+
       child.stderr.resume();
       child.stdout.setEncoding("utf8");
 
@@ -115,6 +116,7 @@ export function createRuntime(executable: string) {
     execute,
     async close() {
       closed = true;
+
       const handles = [...active.entries()];
       for (const [cancel] of handles) cancel();
       await Promise.allSettled(handles.map(([, promise]) => promise));

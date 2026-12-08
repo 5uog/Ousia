@@ -130,13 +130,16 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     if (job.state === "queued") {
       const result = store.transition(id, job.state, "cancelled");
       record({ id: "log.job.cancelled" });
+
       notify();
       return result;
     }
 
     if (job.state === "running") {
       const result = store.transition(id, job.state, "cancel_requested");
+
       if (active?.id === id) active.execution.cancel();
+
       notify();
       return result;
     }
