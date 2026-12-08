@@ -7,19 +7,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { createTerminalRenderer, terminalColors } from "../../../terminal/src/render.mjs";
-import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../../terminal/config/presentation.mjs";
-import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
-import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
-import { readJson } from "../../../repository/src/metadata/manifest.mjs";
-import languageConfig from "../../../messages/config/language.cjs";
-import messages from "../../../messages/src/catalog.cjs";
+import { createTerminalRenderer, terminalColors } from "../../terminal/src/render.mjs";
+import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../terminal/config/presentation.mjs";
+import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
+import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
+import { readJson } from "../../repository/src/metadata/manifest.mjs";
+import languageConfig from "../../messages/config/language.cjs";
+import messages from "../../messages/src/catalog.cjs";
+import { ansi, plain, colored } from "./fixtures/config/terminal.fixture.mjs";
 
 const require = createRequire(import.meta.url);
 const { colorEnvironment } = TERMINAL_OUTPUT;
-const ansi = Object.freeze({ success: "\u001b[32m", failure: "\u001b[31m", warning: "\u001b[33m", reset: "\u001b[0m" });
-const plain = { output: false, diagnostic: false };
-const colored = { output: true, diagnostic: true };
 
 function rendered(colors = plain) {
   const lines = [];
@@ -76,7 +74,7 @@ function runFixture(language, forceColor, failure = "") {
   delete env[colorEnvironment.disable];
   env[colorEnvironment.force] = forceColor ? "1" : "0";
 
-  const fixture = require.resolve("../fixtures/terminal/command.fixture.mjs");
+  const fixture = require.resolve("./fixtures/terminal-command.fixture.mjs");
   const result = spawnSync(process.execPath, [fixture, language, failure], { cwd: PROJECT_ROOT, env, encoding: "utf8" });
   assert.ifError(result.error);
   return result;

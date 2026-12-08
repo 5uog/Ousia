@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { runTerminalSession } from "../../../../terminal/src/session.mjs";
-import { sectionBoundary } from "../../../../terminal/src/render.mjs";
-import { reportRepositoryCommand } from "../../../../repository/src/execution/commands.mjs";
-import { PRODUCT_NAME } from "../../../../repository/config/manifest.mjs";
-import languageConfig from "../../../../messages/config/language.cjs";
-import messages from "../../../../messages/src/catalog.cjs";
+import { runTerminalSession } from "../../../terminal/src/session.mjs";
+import { sectionBoundary } from "../../../terminal/src/render.mjs";
+import { reportRepositoryCommand } from "../../../repository/src/execution/commands.mjs";
+import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
+import languageConfig from "../../../messages/config/language.cjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 const status = await runTerminalSession();
 

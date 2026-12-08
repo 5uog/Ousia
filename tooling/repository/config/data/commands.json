@@ -119,7 +119,7 @@
   "verify:repository": [
     ["node", "tooling/quality/scripts/verify/repository.mjs"],
     ["node", "tooling/test/javascript/quality/layout.test.mjs"],
-    ["node", "tooling/test/javascript/terminal/terminal.test.mjs"]
+    ["node", "tooling/test/javascript/terminal.test.mjs"]
   ],
   "verify:architecture": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
