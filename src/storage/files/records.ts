@@ -20,6 +20,7 @@ export function pendingOf(row: Row): PendingFile {
   const file = recordOf(row);
   const stage = row.stage;
   const temporary_path = row.temporary_path;
+
   if ((stage !== "prepared" && stage !== "moved") || stage !== file.state || temporary_path !== stagingPath(file.id)) invalidFile(file.id);
   return { ...file, temporary_path, stage };
 }

@@ -17,6 +17,7 @@ export function restoreBackup(source: string, parent: string): string {
   const backup = inspectBackup(source);
   return withCandidate(parent, STORAGE_PATHS.restorePrefix, (candidate, destination) => {
     checkCapacity(candidate, backup.records.reduce((total, record) => total + BigInt(record.size_bytes), BigInt(backup.fingerprint.size)));
+
     const path = join(candidate, STORAGE_PATHS.database);
     copyFileSync(backup.path, path, constants.COPYFILE_EXCL);
     const fingerprint = hashFile(path);

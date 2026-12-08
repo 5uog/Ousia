@@ -34,11 +34,13 @@ export function inspectBackup(source: string) {
 
   const fingerprint = hashFile(path);
   if (fingerprint.size !== manifest.database.size || fingerprint.sha256 !== manifest.database.sha256) invalid();
+
   const files = layout(join(root, STORAGE_PATHS.files), false);
   const database = new DatabaseSync(path, { readOnly: true });
   try {
     inspectDatabase(database);
     const records = createCatalog(database, () => files).list();
+
     for (const record of records) verify(join(files, record.relative_path), record);
     return { path, fingerprint, files, records };
   } finally {

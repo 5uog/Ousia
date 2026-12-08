@@ -20,9 +20,11 @@ export function withCandidate(parent: string, prefix: string, operation: (candid
   const base = directory(parent, true);
   const candidate = mkdtempSync(join(base, `${STORAGE_PATHS.backupPendingPrefix}${prefix}`));
   const destination = join(base, basename(candidate).slice(STORAGE_PATHS.backupPendingPrefix.length));
+
   try {
     operation(candidate, destination);
     flushDirectory(candidate);
+
     renameSync(candidate, destination);
     flushDirectory(base);
     return destination;

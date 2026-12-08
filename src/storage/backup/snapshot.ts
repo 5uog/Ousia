@@ -17,15 +17,18 @@ import { copyRecords, withCandidate } from "./staging";
 export function createBackup(database: DatabaseSync, catalog: Catalog, root: string, parent: string): string {
   catalog.recover();
   inspectDatabase(database);
+
   const records = catalog.list();
   return withCandidate(parent, STORAGE_PATHS.backupPrefix, (candidate) => {
     checkCapacity(candidate, records.reduce((total, record) => total + BigInt(record.size_bytes), 0n));
+
     const path = join(candidate, STORAGE_PATHS.database);
     database.prepare(queries.snapshotDatabase).run(path);
     flushPath(path);
 
     const files = layout(join(candidate, STORAGE_PATHS.files), true);
     copyRecords(records, root, files);
+
     const fingerprint = hashFile(path);
     writeFileSync(join(candidate, STORAGE_PATHS.backupManifest), JSON.stringify({ schema: BACKUP_SCHEMA, database: fingerprint }), { flag: "wx", flush: true });
     inspectBackup(candidate);

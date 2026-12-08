@@ -49,6 +49,7 @@ export function createSettings(database: DatabaseSync) {
     readTyped<T>(definition: SettingCodec<T>, fallback: T = definition.defaultValue): T {
       const raw = read(definition.key);
       const restored = raw === undefined ? { ok: true as const, value: fallback } : definition.restore(raw);
+
       if (!restored.ok || !definition.validate(restored.value)) throw new ApplicationFailure({ id: "error.storage.settings" });
       return restored.value;
     },

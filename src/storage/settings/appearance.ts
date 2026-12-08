@@ -24,6 +24,7 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
     const result = new Map<string, string>();
     if (value.splashBackgroundImage !== null) result.set(SPLASH_BACKGROUND_ROLE, value.splashBackgroundImage);
     if (value.splashImage !== null) result.set(SPLASH_IMAGE_ROLE, value.splashImage);
+
     if (value.backgroundImage !== null) result.set(activeRole, value.backgroundImage);
     for (const preset of value.themePresets.entries) if (preset.definition.backgroundImage !== null) result.set(preset.id, preset.definition.backgroundImage);
     return result;
@@ -77,6 +78,7 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
     read(id: string): ArrayBuffer {
       const references = settings.references(key);
       if (![...references.values()].includes(id)) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
+
       requireBackground(id, references.get(SPLASH_IMAGE_ROLE) === id);
       return files.readArrayBuffer(id);
     }

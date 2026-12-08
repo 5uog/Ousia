@@ -99,6 +99,7 @@ export function createIconSettings(settings: Settings, files: Catalog) {
         const { name, frame, crop, playSidebar, data } = preview.animation;
         animation = { name, frame, crop, playSidebar };
         if (!isAnimationSettings(animation)) invalid();
+
         references.set(ICON_FILES.gifRole, files.commit({ kind: ICON_FILES.gifKind, origin: ICON_FILES.origin, data: new Uint8Array(data) }).id);
       }
     }

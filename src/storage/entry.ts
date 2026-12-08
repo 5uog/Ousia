@@ -38,6 +38,7 @@ export function openStorage(directory: string, options: {
       files.recover();
       appearance.recover();
       jobs.recover();
+
       if (settings.read(SETTING_KEYS.resetPending) === true) {
         const destination = layout(join(directory, STORAGE_PATHS.files), true);
         transaction(database, () => {
@@ -78,8 +79,10 @@ export function openStorage(directory: string, options: {
         // A reset can remove a registered object even if its contents are corrupt.
         transaction(database, () => {
           const records = [...files.list(), ...files.pending()];
+
           database.prepare(queries.resetJobs).run();
           database.prepare(queries.resetSettings).run(SETTING_KEYS.fileRoot);
+
           for (const file of records) files.scheduleDeletion(file);
           settings.write(SETTING_KEYS.resetPending, true);
         });

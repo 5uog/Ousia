@@ -49,6 +49,7 @@ export function createJobStore(database: DatabaseSync, files: Catalog, root: () 
   function next(): JobRecord | null {
     const row = database.prepare(queries.nextJob).get();
     if (!row) return null;
+
     if (!isJobId(row.id)) invalidJob();
     return get(row.id);
   }

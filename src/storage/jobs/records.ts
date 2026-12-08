@@ -22,6 +22,7 @@ export function jobOf(row: Record<string, SQLOutputValue>): JobRecord {
 
   const requestId = isJobId(rawRequestId) ? rawRequestId : rawRequestId === null ? null : invalidJob();
   const error = isErrorId(rawError) ? rawError : rawError === null ? null : invalidJob();
+
   const manifest: unknown = JSON.parse(raw);
   if (!isJobManifest(manifest) || manifest.jobId !== id || manifest.createdAt !== row.created_at) invalidJob();
 

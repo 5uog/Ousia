@@ -25,8 +25,10 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     const base = root();
     const temporary = join(base, file.temporary_path);
     const destination = join(base, file.relative_path);
+
     if (!matches(destination, file)) {
       if (existsSync(destination) || !matches(temporary, file)) invalidFile(file.id);
+
       renameSync(temporary, destination);
       flushDirectory(join(base, STORAGE_PATHS.objects));
       flushDirectory(join(base, STORAGE_PATHS.staging));
@@ -52,6 +54,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     for (const path of [file.temporary_path, file.relative_path]) rmSync(join(base, path), { force: true });
     flushDirectory(join(base, STORAGE_PATHS.objects));
     flushDirectory(join(base, STORAGE_PATHS.staging));
+
     transaction(database, () => {
       exactChange(database.prepare(queries.deletePending).run(file.id).changes, file.id);
       exactChange(database.prepare(queries.abortFile).run(file.id).changes, file.id);
@@ -68,6 +71,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
         rmSync(join(root(), stagingPath(id)), { force: true });
         flushDirectory(join(root(), STORAGE_PATHS.objects));
         flushDirectory(join(root(), STORAGE_PATHS.staging));
+
         exactChange(database.prepare(queries.deleteFileDeletion).run(id).changes, id);
       } catch (error) {
         if (error instanceof ApplicationFailure) throw error;
@@ -99,6 +103,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     for (const entry of readdirSync(staging, { withFileTypes: true })) {
       if (entry.isFile() && FILE_ID_PATTERN.test(entry.name)) rmSync(join(staging, entry.name));
     }
+
     for (const file of list()) verify(join(root(), file.relative_path), file);
   }
 
@@ -110,10 +115,12 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     const relative_path = objectPath(id);
     const temporary_path = stagingPath(id);
     const temporary = join(base, temporary_path);
+
     if ("sourcePath" in input && !isAbsolute(input.sourcePath)) invalidFile(input.sourcePath);
 
     const fingerprint = "data" in input ? { size: input.data.byteLength, sha256: hashBytes(input.data) } : hashFile(input.sourcePath);
     const { size: size_bytes, sha256 } = fingerprint;
+
     const existing = database.prepare(queries.findCommittedFile).get(input.kind, input.origin, size_bytes, sha256);
     if (existing) {
       const file = recordOf(existing);
@@ -153,6 +160,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
   function locate(id: string): string {
     const file = get(id);
     const path = join(root(), file.relative_path);
+
     verify(path, file);
     return path;
   }
@@ -160,6 +168,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
   function read(id: string): Buffer {
     const file = get(id);
     const bytes = readFileSync(locate(id));
+
     if (bytes.length !== file.size_bytes || hashBytes(bytes) !== file.sha256) invalidFile(id);
     return bytes;
   }

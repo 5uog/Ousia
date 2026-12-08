@@ -112,7 +112,9 @@ export function flushDirectory(path: string): void {
 
 export function verifiedCopy(source: string, destination: string, record: FileRecord): void {
   verify(source, record);
+
   copyFileSync(source, destination, constants.COPYFILE_EXCL);
   flushPath(destination);
+
   verify(destination, record);
 }

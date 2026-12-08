@@ -29,8 +29,10 @@ export function relocateFiles(files: Catalog, root: string, selectedParent: stri
     const required = records.reduce((sum, file) => sum + BigInt(file.size_bytes), 0n);
 
     checkCapacity(parent, required);
+
     candidate = mkdtempSync(join(parent, STORAGE_PATHS.relocationPrefix));
     const destination = layout(candidate, true);
+
     for (const file of records) verifiedCopy(join(root, file.relative_path), join(destination, file.relative_path), file);
 
     flushDirectory(join(destination, STORAGE_PATHS.objects));
