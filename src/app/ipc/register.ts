@@ -43,6 +43,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   let resetPending = false;
   let disposed = false;
   let rendererReady = false;
+  let rendererGeneration = 0;
   const contents = window.webContents;
   const confirmation = createConfirmationBroker({
     style: () => {
@@ -89,6 +90,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   }
 
   function rendererUnavailable() {
+    rendererGeneration++;
     rendererReady = false;
     confirmation.invalidate();
     clearTransfers();
@@ -99,6 +101,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   contents.on("render-process-gone", rendererUnavailable);
   contents.on("destroyed", rendererUnavailable);
   contents.on("did-navigate", rendererUnavailable);
+
+  function currentRendererRequest(generation: number): boolean {
+    return generation === rendererGeneration && !disposed && !window.isDestroyed();
+  }
 
   function rejectTransfer(operation: Operation, request: unknown) {
     if (!isRecord(request) || !isRecord(request.input)) return;
@@ -176,8 +182,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("updateRevealDownload", application.revealUpdateDownload);
   bind("updateCancelApply", application.cancelUpdateApplication);
   bind("updateRestoreBackup", async () => {
+    const generation = rendererGeneration;
     const accepted = await confirm("restoreUpdateBackup");
-    if (disposed || window.isDestroyed()) return false;
+    if (!currentRendererRequest(generation)) return false;
     if (!accepted) {
       application.log({ id: "log.updates.restore.cancelled" });
       return false;
@@ -185,7 +192,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const selected = await dialog.showOpenDialog(window, {
       properties: ["openDirectory"]
     });
-    if (disposed || window.isDestroyed() || resetPending) return false;
+    if (!currentRendererRequest(generation) || resetPending) return false;
     if (selected.canceled || !selected.filePaths[0]) {
       application.log({ id: "log.updates.restore.cancelled" });
       return false;
@@ -193,7 +200,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const target = await dialog.showOpenDialog(window, {
       properties: ["openDirectory", "createDirectory"]
     });
-    if (disposed || window.isDestroyed() || resetPending) return false;
+    if (!currentRendererRequest(generation) || resetPending) return false;
     if (target.canceled || !target.filePaths[0]) {
       application.log({ id: "log.updates.restore.cancelled" });
       return false;
@@ -228,11 +235,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("storageRoot", storage.fileRoot);
 
   bind("relocateStorage", async () => {
+    const generation = rendererGeneration;
     const selected = await dialog.showOpenDialog(window, {
       properties: ["openDirectory", "createDirectory"]
     });
 
-    if (disposed || window.isDestroyed()) return storage.fileRoot();
+    if (!currentRendererRequest(generation)) return storage.fileRoot();
     if (resetPending) throw new ApplicationFailure({ id: "error.debug.reset.pending" });
 
     const destination = selected.filePaths[0];
@@ -415,7 +423,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("iconUpload", iconTransfer.upload);
   bind("iconRead", iconTransfer.read);
   bind("navigate", application.navigate);
-  bind("exportLogs", () => exportLogs(window, application, dialog, () => !disposed && !resetPending && !window.isDestroyed()));
+  bind("exportLogs", () => {
+    const generation = rendererGeneration;
+    return exportLogs(window, application, dialog, () => currentRendererRequest(generation) && !resetPending);
+  });
   bind("reportRendererOperation", (action) => {
     application.log({ id: RENDERER_OPERATIONS[action] }, undefined, undefined, "renderer");
     return true;

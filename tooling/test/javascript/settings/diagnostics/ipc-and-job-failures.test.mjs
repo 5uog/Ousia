@@ -103,9 +103,10 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   });
   const url = pathToFileURL(join(root, MANIFEST_PATH)).href;
   const frame = { url };
+  const listeners = new Map();
   const webContents = {
-    on: () => undefined,
-    removeListener: () => undefined,
+    on: (event, listener) => listeners.set(event, listener),
+    removeListener: (event) => listeners.delete(event),
     mainFrame: frame,
     isDestroyed: () => false,
     isCrashed: () => false,
@@ -386,6 +387,18 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(iconFailure.source, "renderer");
 
     storage.fileRoot = () => backgroundDirectory;
+    const previousRenderer = invoke("relocateStorage", null);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.ok(resolveFolder);
+    listeners.get("did-navigate")();
+    const beforeReloadResponse = application.snapshot().logs;
+    resolveFolder({
+      canceled: false,
+      filePaths: [join(backgroundDirectory, "other")]
+    });
+    assert.equal((await previousRenderer).value, backgroundDirectory);
+    assert.deepEqual(application.snapshot().logs, beforeReloadResponse);
+
     const relocation = invoke("relocateStorage", null);
     await new Promise((resolve) => setImmediate(resolve));
     assert.ok(resolveFolder);
