@@ -12,7 +12,7 @@ import { compiledSettingsSources } from "./fixtures/settings.fixture.mjs";
 
 const root = compiledSettingsSources(["config", "storage", "app/startup/settings", "ui/client/navigation"]);
 const load = createRequire(import.meta.url);
-const { SEARCH_FIELDS, SEARCH_FIELD_IDS, searchPreferences, isSearchChange } = load(join(root, "src/config/settings/operation/search.js"));
+const { SEARCH_PREFERENCES, SEARCH_FIELDS, SEARCH_FIELD_IDS, searchPreferences, isSearchChange } = load(join(root, "src/config/settings/operation/search.js"));
 const { createSearchSettings } = load(join(root, "src/app/startup/settings/search.js"));
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
@@ -24,6 +24,10 @@ const { matchingCandidates } = load(join(root, "src/ui/client/navigation/search-
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { CONTRACT_VERSION } = load(join(root, "src/config/ipc/channels.js"));
 const { LANGUAGES } = load(join(root, "src/config/settings/appearance/appearance.js"));
+
+function historyRequest(service, query) {
+  return { expectedRevision: service.snapshot().historyEpoch, query };
+}
 
 function request(service, change) {
   const snapshot = service.snapshot();
@@ -55,6 +59,45 @@ test(messages.logText("test.settings.search.scope"), () => {
     assert.deepEqual(matches.map(({ target }) => target), [jobSearchTarget(id)]);
     service.change(request(service, { scopes: [] }));
     assert.deepEqual(matchingCandidates(candidates, "history", service.snapshot().value), []);
+  } finally {
+    database.close();
+  }
+});
+
+test(messages.logText("test.settings.search.history"), () => {
+  const path = join(root, "search-history.sqlite3");
+  let database = openDatabase(path);
+  try {
+    let service = createSearchSettings(createSettings(database));
+    const initial = service.snapshot();
+    assert.equal(service.history(historyRequest(service, "private")), false);
+    assert.deepEqual(service.snapshot().value.history, []);
+    service.change(request(service, { saveHistory: true }));
+    const first = historyRequest(service, "first");
+    const second = historyRequest(service, "second");
+    assert.equal(service.history(first), true);
+    assert.equal(service.history(second), true);
+    assert.equal(service.history(first), true);
+    assert.deepEqual(service.snapshot().value.history, ["first", "second"]);
+    assert.equal(service.observe(initial.preferencesRevision), false);
+    assert.equal(service.observe(service.snapshot().preferencesRevision), true);
+    assert.equal(service.observe(service.snapshot().preferencesRevision), false);
+    database.close();
+    database = openDatabase(path);
+    service = createSearchSettings(createSettings(database));
+    assert.deepEqual(service.snapshot().value.history, ["first", "second"]);
+    const late = historyRequest(service, "late");
+    assert.equal(service.history(historyRequest(service, null)), true);
+    assert.equal(service.history(late), false);
+    assert.deepEqual(service.snapshot().value.history, []);
+    assert.equal(service.history(historyRequest(service, "another")), true);
+    const previous = historyRequest(service, "previous");
+    service.change(request(service, { saveHistory: false }));
+    service.change(request(service, { saveHistory: true }));
+    assert.equal(service.history(previous), false);
+    assert.deepEqual(service.snapshot().value.history, []);
+    assert.equal(isRequest("searchHistory", { version: CONTRACT_VERSION, input: historyRequest(service, " ") }), false);
+    assert.equal(SEARCH_PREFERENCES.validate({ ...service.snapshot().value, saveHistory: false, history: ["private"] }), false);
   } finally {
     database.close();
   }
