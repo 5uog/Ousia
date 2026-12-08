@@ -164,3 +164,38 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
   assert.equal(await broker.request(content), false);
   assert.equal(broker.respond({ id: requests.at(-1).id, accepted: true }), false);
 });
+
+test(messages.logText("test.settings.confirmation-invalidated-queue"), async () => {
+  const { confirmationContent, createConfirmationBroker } = load(join(root, "src/app/ipc/services/dialogs/confirmation.js"));
+  /** @type {((accepted: boolean) => void) | undefined} */
+  let resolveNative;
+  let nativeRequests = 0;
+  const broker = createConfirmationBroker({
+    style: () => "system",
+    native: () => {
+      nativeRequests++;
+      return new Promise((resolve) => {
+        resolveNative = resolve;
+      });
+    },
+    send: () => assert.fail()
+  });
+  const content = confirmationContent(DEFAULT_APPEARANCE.language, "quit");
+  const active = broker.request(content);
+  const queued = broker.request(content);
+  const rejected = Promise.all([assert.rejects(active, errorId("error.app.confirmation.unavailable")), assert.rejects(queued, errorId("error.app.confirmation.unavailable"))]);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(nativeRequests, 1);
+  assert.ok(resolveNative);
+  broker.invalidate();
+  resolveNative(true);
+  await rejected;
+  assert.equal(nativeRequests, 1);
+  const current = broker.request(content);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(nativeRequests, 2);
+  assert.ok(resolveNative);
+  resolveNative(true);
+  assert.equal(await current, true);
+  broker.dispose();
+});

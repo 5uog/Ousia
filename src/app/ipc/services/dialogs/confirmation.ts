@@ -39,6 +39,7 @@ interface ConfirmationPresentation {
 
 export function createConfirmationBroker({ style, native, send }: ConfirmationPresentation) {
   let sequence = 0;
+  let generation = 0;
   let disposed = false;
   let pending: {
     id: number;
@@ -48,11 +49,17 @@ export function createConfirmationBroker({ style, native, send }: ConfirmationPr
   let tail = Promise.resolve();
 
   function request(content: ConfirmationContent): Promise<boolean> {
+    const requestedGeneration = generation;
     const result = tail.then(async () => {
       if (disposed) return false;
+      if (requestedGeneration !== generation) throw unavailableConfirmation();
+
       if (style() === "system") {
         const accepted = await native(content);
-        return !disposed && accepted;
+        if (disposed) return false;
+        if (requestedGeneration !== generation) throw unavailableConfirmation();
+
+        return accepted;
       }
 
       const id = ++sequence;
@@ -87,6 +94,7 @@ export function createConfirmationBroker({ style, native, send }: ConfirmationPr
   }
 
   function invalidate() {
+    generation++;
     const request = pending;
     pending = null;
     request?.reject(unavailableConfirmation());

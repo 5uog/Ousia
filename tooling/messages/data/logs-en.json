@@ -164,6 +164,7 @@
   "test.settings.exit-confirmation-cancel": ["exit confirmation serializes requests and preserves the session on cancellation"],
   "test.settings.exit-confirmation-stale": ["exit confirmation discards a late response after shutdown and reports dialog failure"],
   "test.settings.confirmation-dialog": ["Confirmation dialogs retain bilingual content, correlate replies and distinguish presentation modes."],
+  "test.settings.confirmation-invalidated-queue": ["Invalidated native confirmations and queued requests cannot authorize operations."],
   "test.settings.update-notes-document": ["Extract the installed release document title and preserve its Markdown body"],
   "test.settings.update-notes-rendering": ["Render release notes as safe Markdown with a separate close action"],
   "test.settings.update-backup": ["Back up and restore consistent local data without replacing the source"],

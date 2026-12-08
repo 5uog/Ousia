@@ -164,6 +164,7 @@
   "test.settings.exit-confirmation-cancel": ["終了確認の逐次処理及び取消時のセッション保全"],
   "test.settings.exit-confirmation-stale": ["終了後の旧応答の排除及び確認ダイアログの失敗記録"],
   "test.settings.confirmation-dialog": ["確認ダイアログは日英文言と要求応答の対応関係を維持し、表示方式を区別します。"],
+  "test.settings.confirmation-invalidated-queue": ["無効化されたネイティブ確認及び待機中の確認要求は操作を確定できません。"],
   "test.settings.update-notes-document": ["実行版のリリース文書タイトルを抽出しMarkdown本文を保持する"],
   "test.settings.update-notes-rendering": ["リリースノートを安全なMarkdownとして描画し閉じる操作を分離する"],
   "test.settings.update-backup": ["現行データを保持した整合バックアップと復元"],
