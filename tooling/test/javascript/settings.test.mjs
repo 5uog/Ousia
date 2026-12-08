@@ -3004,8 +3004,8 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
       return [
         slots[index],
         (value) => {
-        slots[index] = value;
-      }
+          slots[index] = value;
+        }
       ];
     },
     useEffect(effect, dependencies) {
@@ -3056,8 +3056,8 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
         return {
           ok: true,
           value: {
-          bitmap: {}
-        }
+            bitmap: {}
+          }
         };
       },
       closeImageSource() {}
@@ -3106,15 +3106,17 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
   assert.equal(reads, 1);
   assert.equal(chunks, 1);
 
+  /** @type {(() => void) | undefined} */
   let finishDecode;
   deferredDecode = new Promise((resolve) => {
-    finishDecode = resolve;
+    finishDecode = () => resolve(undefined);
   });
   assert.equal(render(id, first), null);
   await flush();
   id = "second";
   assert.equal(render(id, second), null);
   await flush();
+  assert.ok(finishDecode);
   finishDecode();
   deferredDecode = undefined;
   await flush();
