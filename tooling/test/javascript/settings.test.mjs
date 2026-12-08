@@ -521,6 +521,49 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
   }
 });
 
+test(messages.logText("test.settings.compositing"), () => {
+  const { CHROMIUM_FEATURE_SWITCH, CHROMIUM_COMPOSITING } = load(join(root, "src/config/app/desktop/compositing.js"));
+  const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
+  const { configureCompositing } = load(join(root, "src/app/startup/compositing.js"));
+  const { enabled, disabled } = CHROMIUM_FEATURE_SWITCH;
+  const { reuseRenderPasses } = CHROMIUM_COMPOSITING;
+  const existing = "ExistingFeature<Trial:parameter/value";
+  const values = new Map([
+    [enabled, existing]
+  ]);
+  const writes = [];
+  const commandLine = {
+    getSwitchValue: (name) => values.get(name) ?? "",
+    appendSwitch(name, value) {
+      values.set(name, value);
+      writes.push([name, value]);
+    }
+  };
+
+  configureCompositing(commandLine, DESKTOP_PLATFORMS.mac);
+  assert.deepEqual(writes, []);
+  configureCompositing(commandLine, DESKTOP_PLATFORMS.windows);
+  assert.deepEqual(writes, [
+    [enabled, `${existing},${reuseRenderPasses}`]
+  ]);
+  configureCompositing(commandLine, DESKTOP_PLATFORMS.windows);
+  assert.equal(writes.length, 1);
+
+  values.set(enabled, existing);
+  values.set(disabled, reuseRenderPasses);
+  configureCompositing(commandLine, DESKTOP_PLATFORMS.linux);
+  assert.equal(writes.length, 1);
+
+  values.delete(disabled);
+  values.set(enabled, `${existing},${reuseRenderPasses}<Trial:parameter/value`);
+  configureCompositing(commandLine, DESKTOP_PLATFORMS.linux);
+  assert.equal(writes.length, 1);
+
+  values.set(enabled, "");
+  configureCompositing(commandLine, DESKTOP_PLATFORMS.linux);
+  assert.equal(values.get(enabled), reuseRenderPasses);
+});
+
 test(messages.logText("test.settings.geometry"), () => {
   const primary = {
     id: 1,

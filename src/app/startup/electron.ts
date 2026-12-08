@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
 import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
+import { configureCompositing } from "./compositing";
 import { setDockVisibility } from "../lifecycle/windows/presentation/presence";
 import { createJobs } from "../../jobs/entry";
 import type { Jobs } from "../../jobs/entry";
@@ -55,6 +56,7 @@ function fail(error: unknown) {
 }
 
 async function bootstrap() {
+  configureCompositing(app.commandLine, process.platform);
   app.setName(PRODUCT.name);
   const userData = join(app.getPath("appData"), PRODUCT.userDataDirectory);
   mkdirSync(userData, { recursive: true });

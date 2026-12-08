@@ -64,6 +64,7 @@
   "test.settings.sqlite": ["SQLiteの旧版復元及び版付き保存"],
   "test.settings.application-state": ["設定の保存結果と実効状態の識別"],
   "test.settings.desktop-storage": ["デスクトップ設定の独立保存と入力検証"],
+  "test.settings.compositing": ["Chromium描画機構の有効化及び明示的な起動引数の保全"],
   "test.settings.geometry": ["記憶済みウィンドウ座標及び表示先の復元"],
   "test.settings.linux-login": ["Linuxログイン項目の所有権及び無効状態"],
   "test.settings.startup-state": ["起動時ウィンドウ状態の確定"],

@@ -64,6 +64,7 @@
   "test.settings.sqlite": ["SQLite legacy restore, versioned write, conflict, failed write and reopening"],
   "test.settings.application-state": ["application distinguishes accepted persisted values from effective values and failures"],
   "test.settings.desktop-storage": ["desktop preferences persist independently and reject stale or invalid changes"],
+  "test.settings.compositing": ["Chromium compositing features preserve explicit command-line overrides"],
   "test.settings.geometry": ["window geometry constrains remembered coordinates and falls back from removed displays"],
   "test.settings.linux-login": ["Linux login registration reconciles owned executable paths and respects disabled entries"],
   "test.settings.startup-state": ["startup state waits for native fullscreen completion and handles destruction"],
