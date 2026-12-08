@@ -32,18 +32,18 @@ function fixture(abort, failStop = false) {
     isAttached: () => attached,
     async sendCommand(method) {
       if (method === CDP.traceStart) {
-        this.emit("message", {}, CDP.traceUsage, { percentFull: 0.1, eventCount: 1 });
+        debuggerApi.emit("message", {}, CDP.traceUsage, { percentFull: 0.1, eventCount: 1 });
         abort.abort();
       }
       if (method === CDP.traceEnd) {
         stops += 1;
         if (failStop) throw new Error(messages.errorText("tooling.render_measure.unavailable", "synthetic stop"));
-        this.emit("message", {}, CDP.traceData, {
+        debuggerApi.emit("message", {}, CDP.traceData, {
           value: [
           { name: "synthetic", ph: "I" }
         ]
         });
-        this.emit("message", {}, CDP.traceComplete, { dataLossOccurred: false });
+        debuggerApi.emit("message", {}, CDP.traceComplete, { dataLossOccurred: false });
       }
       return {};
     }
