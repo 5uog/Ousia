@@ -4,7 +4,7 @@
  */
 
 import assert from "node:assert/strict";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../../messages/src/catalog.cjs";
 import { randomUUID, createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, copyFileSync, rmSync, renameSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,10 +14,10 @@ import { after, test } from "node:test";
 import { setImmediate as immediate } from "node:timers/promises";
 import { DatabaseSync } from "node:sqlite";
 import ts from "typescript";
-import { buildWorker, cargoCommand } from "../../build/src/native/rust.mjs";
-import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { requirePath } from "../../repository/src/filesystem/paths.mjs";
-import { run } from "../../repository/src/execution/process.mjs";
+import { buildWorker, cargoCommand } from "../../../build/src/native/rust.mjs";
+import { BUILD_PATHS } from "../../../build/config/paths.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import { run } from "../../../repository/src/execution/process.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-calculation-"));
 after(() => rmSync(root, { recursive: true, force: true }));

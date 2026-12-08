@@ -4,7 +4,7 @@
  */
 
 import assert from "node:assert/strict";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../../messages/src/catalog.cjs";
 import { test, after } from "node:test";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,10 +15,10 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
-import { requirePath } from "../../repository/src/filesystem/paths.mjs";
-import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
-import { buildMetadata } from "../../build/src/desktop/build-info.mjs";
-import { distribution } from "../../build/src/distribution/distribution.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
+import { buildMetadata } from "../../../build/src/desktop/build-info.mjs";
+import { distribution } from "../../../build/src/distribution/distribution.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-build-info-"));
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -90,7 +90,7 @@ function diagnostics(packaged, metadata, identity, versions) {
   const require = (name) => name === "electron" ? { app, clipboard } : entryRequire(name);
   compileFunction(source, ["exports", "require", "__dirname", "process"])(exports, require, directory, runtimeProcess);
 
-  const service = /** @type {{ createBuildInfo: (identity: () => string) => { read: () => Promise<import("../../../src/config/app/build-info.js").BuildInfo>, copy: (language: string) => Promise<boolean> } }} */ (exports).createBuildInfo(identity);
+  const service = /** @type {{ createBuildInfo: (identity: () => string) => { read: () => Promise<import("../../../../src/config/app/build-info.js").BuildInfo>, copy: (language: string) => Promise<boolean> } }} */ (exports).createBuildInfo(identity);
   return {
     ...service,
     clipboard: () => copied

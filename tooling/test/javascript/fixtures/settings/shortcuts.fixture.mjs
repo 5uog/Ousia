@@ -5,7 +5,7 @@
 
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { compiledSettingsSources } from "./settings.fixture.mjs";
+import { compiledSettingsSources } from "./compilation.fixture.mjs";
 
 const root = compiledSettingsSources(["config", "storage", "app/startup/settings", "ui/client"]);
 const load = createRequire(import.meta.url);

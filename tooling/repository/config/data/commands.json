@@ -163,19 +163,19 @@
     ["node", "tooling/test/javascript/settings/appearance/splash.test.mjs"],
     ["node", "tooling/test/javascript/settings/dialogs/confirmation.test.mjs"],
     ["node", "tooling/test/javascript/settings/diagnostics/log-export.test.mjs"],
-    ["node", "tooling/test/javascript/shortcuts.test.mjs"],
-    ["node", "tooling/test/javascript/search.test.mjs"],
-    ["node", "tooling/test/javascript/updates.test.mjs"],
+    ["node", "tooling/test/javascript/settings/operation/shortcuts.test.mjs"],
+    ["node", "tooling/test/javascript/settings/navigation/search.test.mjs"],
+    ["node", "tooling/test/javascript/settings/updates/updates.test.mjs"],
     ["node", "tooling/test/javascript/distribution/update-signature.test.mjs"]
   ],
   "test:build-info": [
-    ["node", "tooling/test/javascript/build-info.test.mjs"]
+    ["node", "tooling/test/javascript/build/build-info.test.mjs"]
   ],
   "test:calculation": [
-    ["node", "tooling/test/javascript/calculation.test.mjs"]
+    ["node", "tooling/test/javascript/calculation/calculation.test.mjs"]
   ],
   "test:compatibility": [
-    ["node", "tooling/test/javascript/compatibility.test.mjs"]
+    ["node", "tooling/test/javascript/build/compatibility.test.mjs"]
   ],
   "check": [
     ["node", "tooling/quality/scripts/run.mjs", "check"]

@@ -4,18 +4,18 @@
  */
 
 import { readFileSync, rmSync } from "node:fs";
-import { distribution } from "../../build/src/distribution/distribution.mjs";
+import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { MSI_SCRIPT_PATHS } from "../../build/config/packaging.mjs";
-import { BUILD_PATHS, WORKER_LAYOUT } from "../../build/config/paths.mjs";
-import { requirePath } from "../../repository/src/filesystem/paths.mjs";
-import { temporaryDirectory } from "../../repository/src/filesystem/temporary.mjs";
-import { run } from "../../repository/src/execution/process.mjs";
+import { MSI_SCRIPT_PATHS } from "../../../build/config/packaging.mjs";
+import { BUILD_PATHS, WORKER_LAYOUT } from "../../../build/config/paths.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import { temporaryDirectory } from "../../../repository/src/filesystem/temporary.mjs";
+import { run } from "../../../repository/src/execution/process.mjs";
 
-import { waitForBuildIdle } from "../../build/src/processes/availability.mjs";
-import { electronExecutable } from "../../build/src/desktop/electron.mjs";
-import { buildCompatibility } from "../../build/src/native/rust.mjs";
+import { waitForBuildIdle } from "../../../build/src/processes/availability.mjs";
+import { electronExecutable } from "../../../build/src/desktop/electron.mjs";
+import { buildCompatibility } from "../../../build/src/native/rust.mjs";
 
 const executable = buildCompatibility();
 run(executable, ["math"]);

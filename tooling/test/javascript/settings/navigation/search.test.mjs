@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import messages from "../../messages/src/catalog.cjs";
-import { compiledSettingsSources } from "./fixtures/settings.fixture.mjs";
+import messages from "../../../../messages/src/catalog.cjs";
+import { compiledSettingsSources } from "../../fixtures/settings/compilation.fixture.mjs";
 
 const root = compiledSettingsSources(["config", "storage", "app/startup/settings", "ui/client/navigation"]);
 const load = createRequire(import.meta.url);
