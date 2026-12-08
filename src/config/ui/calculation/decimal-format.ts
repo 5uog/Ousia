@@ -7,3 +7,5 @@ export const DECIMAL_DISPLAY = Object.freeze({ minusSign: "−", decimalSeparato
 
 export const MONEY_DISPLAY_UNITS = Object.freeze({ tenThousands: 4, millions: 6 });
 export const YEN_CURRENCY = "JPY";
+
+export const SCIENTIFIC_DISPLAY = Object.freeze({ upperExponent: 9, lowerExponent: -6, fractionDigits: 5, marker: "e" });

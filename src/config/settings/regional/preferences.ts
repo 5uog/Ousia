@@ -28,7 +28,8 @@ export const REGIONAL_FIELDS = {
   currencyFormat: { section: "currency", defaultValue: "code", options: ["code", "symbol", "name"] },
   negativeFormat: { section: "numbers", defaultValue: "minus", options: ["minus", "parentheses", "triangle"] },
   positiveSign: { section: "numbers", defaultValue: "hidden", options: ["hidden", "shown"] },
-  zeroFormat: { section: "numbers", defaultValue: "precision", options: ["precision", "integer", "fixed", "dash"] }
+  zeroFormat: { section: "numbers", defaultValue: "precision", options: ["precision", "integer", "fixed", "dash"] },
+  scientific: { section: "numbers", defaultValue: "never", options: ["never", "auto", "always"] }
 } as const;
 export type RegionalField = keyof typeof REGIONAL_FIELDS;
 export const REGIONAL_FIELD_IDS = Object.keys(REGIONAL_FIELDS) as RegionalField[];
