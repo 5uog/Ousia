@@ -79,7 +79,6 @@
   "tooling.architecture.unreachable_tool": ["到達不能な開発支援モジュール: ", ""],
   "tooling.architecture.source_missing": ["製品ソースが存在しません"],
   "tooling.architecture.source_name": ["ソースパスがケバブケースの命名規約に違反しています: ", ""],
-  "tooling.architecture.singleton": ["単一ファイルのみのソースディレクトリ: ", ""],
   "tooling.architecture.mixed_config": ["設定データと実装が混在しています: ", ""],
   "tooling.architecture.mixed_tsx": ["TypeScriptとJSXソースが混在しています: ", ""],
   "tooling.architecture.misplaced_sql": ["SQLの配置が不正です: ", ""],

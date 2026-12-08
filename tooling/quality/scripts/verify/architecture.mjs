@@ -174,21 +174,21 @@ for (const [name, expected] of Object.entries(CANONICAL_DEFINITIONS)) {
 if (CURRENT_STAGE < STAGES.desktop) {
   pending(messages.logText("tooling.pending.architecture"));
 } else {
-  /** @param {string} directory @param {boolean} enforceSingleton */
-  function verifyLayout(directory, enforceSingleton) {
+  /** @param {string} directory */
+  function verifyLayout(directory) {
     const entries = readdirSync(directory, { withFileTypes: true });
     const files = entries.filter((entry) => entry.isFile());
     const folders = entries.filter((entry) => entry.isDirectory() && !DEFAULT_EXCLUDED_DIRECTORY_NAMES.includes(entry.name));
 
-    const failure = directoryLayoutError(files.map(({ name }) => name), folders.length > 0, enforceSingleton);
+    const failure = directoryLayoutError(files.map(({ name }) => name));
     if (failure) assert.fail(messages.errorText(failure, relativeToProject(directory)));
 
-    for (const folder of folders) verifyLayout(resolve(directory, folder.name), enforceSingleton);
+    for (const folder of folders) verifyLayout(resolve(directory, folder.name));
   }
 
   assert.ok(existsSync(root), messages.errorText("tooling.architecture.source_missing"));
-  verifyLayout(root, true);
-  for (const directory of SOURCE_ROOTS.filter((path) => path !== BUILD_PATHS.source && !SOURCE_PATTERN.test(path))) verifyLayout(absolute(directory), false);
+  verifyLayout(root);
+  for (const directory of SOURCE_ROOTS.filter((path) => path !== BUILD_PATHS.source && !SOURCE_PATTERN.test(path))) verifyLayout(absolute(directory));
 
   reachable.clear();
   for (const entry of [BUILD_PATHS.main, BUILD_PATHS.preload, BUILD_PATHS.splashPreload, BUILD_PATHS.renderer, BUILD_PATHS.splashRenderer, BUILD_PATHS.document]) {

@@ -13,15 +13,14 @@ import { shouldExcludeDirectory } from "../../../repository/src/filesystem/file-
 import messages from "../../../messages/src/catalog.cjs";
 
 test(messages.logText("test.repository.layout"), () => {
-  assert.equal(directoryLayoutError(["commands.mjs", "commands.json"], false, false), "tooling.architecture.mixed_config");
-  assert.equal(directoryLayoutError(["build.mjs", "inventory.ps1"], false, false), "tooling.repository.mixed_languages");
-  assert.equal(directoryLayoutError(["build.mjs", "build.sh"], false, false), "tooling.repository.mixed_languages");
-  assert.equal(directoryLayoutError(["settings.ts", "settings.tsx"], false, true), "tooling.architecture.mixed_tsx");
-  assert.equal(directoryLayoutError(["source.ts"], false, true), "tooling.architecture.singleton");
-  assert.equal(directoryLayoutError(["source.ts"], true, true), null);
-  assert.equal(directoryLayoutError(["commands.json"], false, false), null);
-  assert.equal(directoryLayoutError(["inventory.ps1"], false, false), null);
-  assert.equal(directoryLayoutError(["query.ps1", "install.ps1"], false, true), null);
+  assert.equal(directoryLayoutError(["commands.mjs", "commands.json"]), "tooling.architecture.mixed_config");
+  assert.equal(directoryLayoutError(["build.mjs", "inventory.ps1"]), "tooling.repository.mixed_languages");
+  assert.equal(directoryLayoutError(["build.mjs", "build.sh"]), "tooling.repository.mixed_languages");
+  assert.equal(directoryLayoutError(["settings.ts", "settings.tsx"]), "tooling.architecture.mixed_tsx");
+  assert.equal(directoryLayoutError(["source.ts"]), null);
+  assert.equal(directoryLayoutError(["commands.json"]), null);
+  assert.equal(directoryLayoutError(["inventory.ps1"]), null);
+  assert.equal(directoryLayoutError(["query.ps1", "install.ps1"]), null);
 });
 
 test(messages.logText("test.repository.fixture-layout"), () => {
