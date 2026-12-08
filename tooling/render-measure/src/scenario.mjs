@@ -10,7 +10,6 @@ import { CAPTURE, CDP, DOM, TRACE_CATEGORIES, SCENARIO, MODE } from "../config/c
 import { STORAGE } from "../config/storage.mjs";
 import { compressedPath } from "./storage.mjs";
 import { startTrace } from "./trace-capture.mjs";
-import { AUTOMATION } from "../config/automation.mjs";
 import { scenarioActivity } from "./automation/activity.mjs";
 import { focusNativeWindow, NativeDragCleanupError, prepareNativeDrag } from "./automation/native-drag.mjs";
 import { searchAndFocus } from "./automation/interaction.mjs";

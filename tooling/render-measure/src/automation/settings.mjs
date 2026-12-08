@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-/* global window, document, File, DataTransfer, Event, getComputedStyle */
+/* global window, document, DataTransfer, getComputedStyle */
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

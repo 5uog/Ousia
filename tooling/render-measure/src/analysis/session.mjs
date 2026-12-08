@@ -87,7 +87,7 @@ function hardware(environment) {
 }
 
 function same(left, right) {
-  return left != null && right != null && JSON.stringify(left) === JSON.stringify(right);
+  return left !== null && left !== undefined && right !== null && right !== undefined && JSON.stringify(left) === JSON.stringify(right);
 }
 
 function metricIdentity(metric, trace) {

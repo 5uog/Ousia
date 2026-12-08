@@ -64,9 +64,9 @@ export async function launchBroker(execution, results, presentMon) {
     try {
       await stop();
     } catch (cleanup) {
-      writeJson(results, BROKER.diagnostics, { ...details, ready, cleanup: diagnostic(cleanup) });
+      writeJson(results, BROKER.diagnostics, { ...details, ready, startup: diagnostic(error), cleanup: diagnostic(cleanup) });
       // Leave the helper control directory available until the elevated process has exited.
-      throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(diagnostic(cleanup))), { cause: error });
+      throw new Error(messages.errorText("tooling.render_measure.unavailable", JSON.stringify(diagnostic(cleanup))), { cause: cleanup });
     }
     throw error;
   }
