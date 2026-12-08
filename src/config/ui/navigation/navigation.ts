@@ -35,10 +35,6 @@ export function settingsCategoryTarget(category: SettingsCategory): string {
 
 export const SEARCH_TARGETS = [
   { page: "jobs", label: "ui.jobs", target: UI_TARGETS.jobs },
-  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.scope", target: SEARCH_TARGET_IDS.scope },
-  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.history", target: SEARCH_TARGET_IDS.history },
-  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.limit", target: SEARCH_TARGET_IDS.limit },
-  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.mode", target: SEARCH_TARGET_IDS.mode },
   { page: "settings", category: "general", label: "ui.language", target: UI_TARGETS.language },
   { page: "settings", category: "theme", label: "ui.theme", target: UI_TARGETS.theme },
   { page: "settings", category: "window", label: "ui.show_taskbar", target: UI_TARGETS.showTaskbar },
@@ -73,7 +69,11 @@ export const SEARCH_TARGETS = [
   ...INTERFACE_FIELDS.map((key) => ({ page: "settings" as const, category: INTERFACE_LOCATION.category, label: INTERFACE_LABELS[key], target: key })),
   ...THEME_VISUAL_KEYS.map((key) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.visual.${key}` as const, target: key })),
   ...THEME_COLOR_ROLES.map((role) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.color.${role}` as const, target: themeColorTarget(role) })),
-  ...DESKTOP_SETTING_IDS.map((key) => ({ page: "settings" as const, category: DESKTOP_SETTINGS[key].location.category, label: DESKTOP_SETTINGS[key].label, target: desktopSettingTarget(key) }))
+  ...DESKTOP_SETTING_IDS.map((key) => ({ page: "settings" as const, category: DESKTOP_SETTINGS[key].location.category, label: DESKTOP_SETTINGS[key].label, target: desktopSettingTarget(key) })),
+  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.scope", target: SEARCH_TARGET_IDS.scope },
+  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.history", target: SEARCH_TARGET_IDS.history },
+  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.limit", target: SEARCH_TARGET_IDS.limit },
+  { page: "settings", category: SEARCH_LOCATION.category, label: "ui.search.mode", target: SEARCH_TARGET_IDS.mode }
 ] as const satisfies readonly {
   page: Page;
   category?: SettingsCategory;
