@@ -72,6 +72,7 @@ export type IconClientFailure = Extract<ErrorId, "error.splash.background.invali
 export type Input = {
   searchChange: SearchChange;
   searchHistory: SearchHistoryChange;
+  searchObserved: number;
   shortcutChange: ShortcutChange;
   globalShortcutChange: GlobalShortcutChange;
   shortcutObserved: number;
@@ -132,6 +133,7 @@ export type Input = {
 export type Output = {
   searchChange: Snapshot;
   searchHistory: Snapshot;
+  searchObserved: Snapshot;
   shortcutChange: Snapshot;
   globalShortcutChange: Snapshot;
   shortcutObserved: Snapshot;
@@ -206,6 +208,7 @@ export interface DesktopApi {
   changeGlobalShortcut(value: GlobalShortcutChange): Promise<Result<Snapshot>>;
   changeSearch(value: SearchChange): Promise<Result<Snapshot>>;
   changeSearchHistory(value: SearchHistoryChange): Promise<Result<Snapshot>>;
+  observeSearch(revision: number): Promise<Result<Snapshot>>;
   changeShortcut(value: ShortcutChange): Promise<Result<Snapshot>>;
   observeShortcuts(revision: number): Promise<Result<Snapshot>>;
   setUpdatePreferences(value: UpdatePreferenceChange): Promise<Result<Snapshot>>;

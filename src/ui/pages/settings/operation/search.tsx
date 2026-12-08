@@ -12,7 +12,7 @@ import { SettingTiming } from "../../../components/settings/setting-timing";
 type Props = Pick<SettingsProps, "search" | "changeSearch" | "changeSearchHistory" | "text" | "busy">;
 
 export function SearchSettings({ search, changeSearch, changeSearchHistory, text, busy }: Props) {
-  const { revision } = search;
+  const revision = search.preferencesRevision;
   const value = searchPreferences(search.value);
 
   return (<SettingsSection {...SEARCH_PREFERENCES.location} text={text}>
@@ -33,7 +33,7 @@ export function SearchSettings({ search, changeSearch, changeSearchHistory, text
         <button id={SEARCH_TARGET_IDS.history} type="button" role="switch" className="setting-switch" aria-checked={value.saveHistory} disabled={busy} onClick={() => void changeSearch({ expectedRevision: revision, value: { ...value, saveHistory: !value.saveHistory } })}>
           <span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: value.saveHistory ? "ui.enabled" : "ui.disabled" })}</span>
         </button>
-        <button className="quiet-button" type="button" disabled={busy || !search.value.history.length} onClick={() => void changeSearchHistory({ expectedRevision: revision, query: null })}>{text({ id: "ui.search.history.clear" })}</button>
+        <button className="quiet-button" type="button" disabled={busy || !search.value.history.length} onClick={() => void changeSearchHistory({ expectedRevision: search.historyEpoch, query: null })}>{text({ id: "ui.search.history.clear" })}</button>
       </div>
     </div>
     <SearchLimit key={String(value.limit)} {...{ search, changeSearch, text, busy }} />

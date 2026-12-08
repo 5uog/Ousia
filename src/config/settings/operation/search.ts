@@ -24,7 +24,11 @@ export type SearchPreferences = Readonly<{
   mode: SearchMode
 }>;
 export type SearchStoredValue = SearchPreferences & Readonly<{ history: readonly string[] }>;
-export type SearchSnapshot = StoredSetting<SearchStoredValue>;
+export type SearchSnapshot = StoredSetting<SearchStoredValue> & Readonly<{
+  preferencesRevision: number;
+  historyEpoch: number;
+  effectiveRevision: number | null
+}>;
 export type SearchHistoryChange = Readonly<{ expectedRevision: number; query: string | null }>;
 
 export type SearchChange = Readonly<{
@@ -91,4 +95,4 @@ export const SEARCH_PREFERENCES: SettingDefinition<SearchStoredValue> = Object.f
   }
 });
 
-export const INITIAL_SEARCH_PREFERENCES: SearchSnapshot = Object.freeze({ version: SEARCH_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: SEARCH_PREFERENCES.defaultValue });
+export const INITIAL_SEARCH_PREFERENCES: SearchSnapshot = Object.freeze({ version: SEARCH_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: SEARCH_PREFERENCES.defaultValue, preferencesRevision: INITIAL_SETTING_REVISION, historyEpoch: INITIAL_SETTING_REVISION, effectiveRevision: null });

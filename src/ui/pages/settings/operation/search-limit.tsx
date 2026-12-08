@@ -18,7 +18,7 @@ export function SearchLimit({ search, changeSearch, text, busy }: Props) {
   const valid = !invalidInput && isSearchLimit(limit);
 
   function apply() {
-    if (!busy && valid && limit !== value.limit) void changeSearch({ expectedRevision: search.revision, value: { ...value, limit } });
+    if (!busy && valid && limit !== value.limit) void changeSearch({ expectedRevision: search.preferencesRevision, value: { ...value, limit } });
   }
 
   return (<div className="field">

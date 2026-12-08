@@ -182,6 +182,12 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   return {
     snapshot,
     updatesChanged: publish,
+    observeSearch(revision: number) {
+      if (!search?.observe(revision)) return snapshot();
+
+      if (revision !== INITIAL_SETTING_REVISION) append({ id: "log.search.preferences.applied" });
+      return publish();
+    },
     changeSearchHistory(change: SearchHistoryChange) {
       if (!search) throw new ApplicationFailure({ id: "error.request.failed" });
       if (!search.history(change)) return snapshot();

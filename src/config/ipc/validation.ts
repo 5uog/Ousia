@@ -51,6 +51,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "globalShortcutChange": return isGlobalShortcutChange(value.input);
     case "searchChange": return isSearchChange(value.input);
     case "searchHistory": return isSearchHistoryChange(value.input);
+    case "searchObserved": return isNonnegativeInteger(value.input);
     case "shortcutChange": return isShortcutChange(value.input);
     case "shortcutObserved": return isNonnegativeInteger(value.input);
     case "updateAcknowledgeNotes": return isReleaseVersion(value.input);

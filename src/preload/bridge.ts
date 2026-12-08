@@ -29,6 +29,7 @@ const api: DesktopApi = {
   changeGlobalShortcut: (value) => invoke("globalShortcutChange", value),
   changeSearch: (value) => invoke("searchChange", value),
   changeSearchHistory: (value) => invoke("searchHistory", value),
+  observeSearch: (revision) => invoke("searchObserved", revision),
   changeShortcut: (value) => invoke("shortcutChange", value),
   observeShortcuts: (revision) => invoke("shortcutObserved", revision),
   setUpdatePreferences: (value) => invoke("updatePreferences", value),

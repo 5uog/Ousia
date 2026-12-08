@@ -10,6 +10,7 @@ export const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Messag
   globalShortcutChange: "ui.log.operation.globalShortcut",
   searchChange: "ui.log.operation.search",
   searchHistory: "ui.log.operation.searchHistory",
+  searchObserved: "ui.log.operation.search",
   shortcutChange: "ui.log.operation.shortcut",
   appearance: "ui.log.operation.appearance",
   appearanceApplied: "ui.log.operation.appearance",

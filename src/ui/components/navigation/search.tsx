@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { desktop, reportClientFailure } from "../../client/state/transport";
+import { useEffect } from "react";
 import { matchingCandidates, normalizeSearch } from "../../client/navigation/search-matching";
 import type { KeyboardEvent } from "react";
 import { SEARCH_RESULT_BUTTON_SELECTOR } from "../../../config/ui/navigation/search-interaction";
@@ -42,8 +44,14 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
   const showingHistory = !normalized && preferences.saveHistory && preferences.history.length > 0;
   const open = focused && (normalized.length > 0 || showingHistory);
 
+  useEffect(() => {
+    if (search.effectiveRevision === search.preferencesRevision) return;
+
+    void desktop.observeSearch(search.preferencesRevision).catch(reportClientFailure);
+  }, [search.preferencesRevision, search.effectiveRevision]);
+
   function remember() {
-    if (preferences.saveHistory && normalized) void changeSearchHistory({ expectedRevision: search.revision, query: query.trim() });
+    if (preferences.saveHistory && normalized) void changeSearchHistory({ expectedRevision: search.historyEpoch, query: query.trim() });
   }
 
   function moveFocus(event: KeyboardEvent<HTMLDivElement>) {

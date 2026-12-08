@@ -365,5 +365,6 @@
   "log.search.limit.unlimited": "Removed the search suggestion limit.",
   "log.search.mode.exact": "Set global search to exact matching.",
   "log.search.mode.partial": "Set global search to partial matching.",
-  "log.search.mode.fuzzy": "Set global search to fuzzy matching."
+  "log.search.mode.fuzzy": "Set global search to fuzzy matching.",
+  "log.search.preferences.applied": "Applied the saved global search preferences."
 }
