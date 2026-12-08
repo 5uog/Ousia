@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isGlobalShortcutChange } from "../settings/operation/global-shortcut";
 import { isShortcutChange } from "../settings/operation/shortcuts";
 import { isReleaseVersion } from "../settings/updates/release";
 import { isUpdatePreferenceChange } from "../settings/updates/preferences";
@@ -46,6 +47,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
   if (!exactRecord(value, ["version", "input"]) || value.version !== CONTRACT_VERSION) return false;
 
   switch (operation) {
+    case "globalShortcutChange": return isGlobalShortcutChange(value.input);
     case "shortcutChange": return isShortcutChange(value.input);
     case "shortcutObserved": return isNonnegativeInteger(value.input);
     case "updateAcknowledgeNotes": return isReleaseVersion(value.input);

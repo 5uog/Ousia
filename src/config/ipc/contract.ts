@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { GlobalShortcutSnapshot } from "../settings/operation/global-shortcut";
+import type { GlobalShortcutChange, GlobalShortcutSnapshot } from "../settings/operation/global-shortcut";
 import type { ShortcutChange, ShortcutSnapshot } from "../settings/operation/shortcuts";
 import type { UpdatePreferenceChange } from "../settings/updates/preferences";
 import type { UpdateSnapshot } from "../settings/updates/state";
@@ -69,6 +69,7 @@ export type IconClientFailure = Extract<ErrorId, "error.splash.background.invali
 
 export type Input = {
   shortcutChange: ShortcutChange;
+  globalShortcutChange: GlobalShortcutChange;
   shortcutObserved: number;
   updatePreferences: UpdatePreferenceChange;
   updateCancelDownload: null;
@@ -126,6 +127,7 @@ export type Input = {
 
 export type Output = {
   shortcutChange: Snapshot;
+  globalShortcutChange: Snapshot;
   shortcutObserved: Snapshot;
   updatePreferences: Snapshot;
   updateCancelDownload: boolean;
@@ -195,6 +197,7 @@ export type ConfirmationEvent = {
 };
 
 export interface DesktopApi {
+  changeGlobalShortcut(value: GlobalShortcutChange): Promise<Result<Snapshot>>;
   changeShortcut(value: ShortcutChange): Promise<Result<Snapshot>>;
   observeShortcuts(revision: number): Promise<Result<Snapshot>>;
   setUpdatePreferences(value: UpdatePreferenceChange): Promise<Result<Snapshot>>;

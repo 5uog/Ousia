@@ -4,6 +4,7 @@
  */
 
 import { INITIAL_GLOBAL_SHORTCUT_SNAPSHOT, hasGlobalShortcutConflict } from "../../config/settings/operation/global-shortcut";
+import type { GlobalShortcutChange } from "../../config/settings/operation/global-shortcut";
 import type { GlobalShortcutSettings } from "./settings/global-shortcut";
 import { INITIAL_SHORTCUT_SNAPSHOT, hasShortcutConflict } from "../../config/settings/operation/shortcuts";
 import type { ShortcutChange } from "../../config/settings/operation/shortcuts";
@@ -204,6 +205,14 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       }
 
       publish();
+    },
+    changeGlobalShortcut(change: GlobalShortcutChange) {
+      if (!globalShortcut) throw new ApplicationFailure({ id: "error.shortcuts.global.registration" });
+
+      const messages = globalShortcut.change(change);
+      if (!messages.length) return snapshot();
+      for (const message of messages) append(message);
+      return publish();
     },
     disposeGlobalShortcut() {
       globalShortcut?.dispose();

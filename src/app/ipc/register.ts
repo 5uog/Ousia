@@ -168,6 +168,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     registered.push(channel);
   }
 
+  bind("globalShortcutChange", application.changeGlobalShortcut);
   bind("shortcutChange", application.changeShortcut);
   bind("shortcutObserved", application.observeShortcuts);
   bind("updateShowNotes", application.showReleaseNotes);
