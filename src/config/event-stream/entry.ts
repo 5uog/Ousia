@@ -31,3 +31,5 @@ export type LogEntry = Readonly<{
 }>;
 
 export const DEFAULT_LOG_SOURCE: LogSource = "main";
+
+export type LogAppender = (message: Message<LogId | ErrorId>, level?: Level, diagnostic?: LogDiagnostic, source?: LogSource) => void;
