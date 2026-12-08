@@ -5,8 +5,8 @@
 
 import { useId, useState } from "react";
 import { formatDecimal } from "../../client/calculation/decimal-format";
-import { scaledInteger } from "../../../config/runtime/decimal-conversion";
-import { PROJECTION_CHART, gainTone } from "../../../config/ui/projection";
+import { projectionGeometry, principalAt } from "../../client/calculation/chart-geometry";
+import { PROJECTION_CHART, PERCENT_FACTOR, gainTone } from "../../../config/ui/projection";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
@@ -41,23 +41,6 @@ export function EmptyProjectionResult({ loading, text }: {
   </>);
 }
 
-function principalAt(input: ProjectionInput, month: number): string {
-  const digits = String(scaledInteger(input.initial, input.scale) + scaledInteger(input.contribution, input.scale) * BigInt(month)).padStart(input.scale + 1, "0");
-  return input.scale ? `${digits.slice(0, -input.scale)}.${digits.slice(-input.scale)}` : digits;
-}
-
-function closestPoint(points: Result["points"], month: number): number {
-  let low = 0, high = points.length - 1;
-
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-    if (points[middle]!.month < month) low = middle + 1;
-    else high = middle;
-  }
-
-  return low > 0 && month - points[low - 1]!.month <= points[low]!.month - month ? low - 1 : low;
-}
-
 export function ProjectionResult({ input, result, language, text }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
@@ -67,24 +50,13 @@ export function ProjectionResult({ input, result, language, text }: Props) {
 
   if (!final) return null;
 
-  const assetValues = result.points.map((point) => Number(point.amount));
-  const principalValues = result.points.map((point) => Number(input.initial) + Number(input.contribution) * point.month);
-  const maximum = Math.max(...assetValues, ...principalValues) || 1;
-
-  const chartX = (month: number) => month / input.months * PROJECTION_CHART.width;
-  const chartY = (amount: number) => PROJECTION_CHART.bottom - amount / maximum * PROJECTION_CHART.plotHeight;
-  const plot = (values: readonly number[]) => result.points.map((point, index) => `${chartX(point.month)},${chartY(values[index] ?? 0)}`).join(" ");
+  const { chartX, chartY, plot, assetValues, principalValues, maximum, pointAt } = projectionGeometry(input, result);
   const tick = new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: PROJECTION_CHART.tickPrecision }).format(maximum);
 
   const selected = pinned ?? active;
   const point = selected === null ? undefined : result.points[selected];
-  const position = point ? point.month / input.months * 100 : 0;
+  const position = point ? point.month / input.months * PERCENT_FACTOR : 0;
   const legacy = result.points.length !== input.months + 1;
-
-  function pointAt(clientX: number, surface: HTMLDivElement): number | null {
-    const rect = surface.getBoundingClientRect();
-    return rect.width > 0 ? closestPoint(result.points, Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * input.months) : null;
-  }
 
   function togglePin(index: number) {
     setActive(index);
@@ -115,10 +87,10 @@ export function ProjectionResult({ input, result, language, text }: Props) {
         <div className="calculation-plot-surface" tabIndex={0} role="group" aria-label={text({ id: "ui.jobs.trajectory" })} aria-describedby={point ? tooltip : undefined} onPointerMove={(event) => {
           if (pinned !== null) return;
 
-          const index = pointAt(event.clientX, event.currentTarget);
+          const index = pointAt(event.clientX, event.currentTarget.getBoundingClientRect());
           if (index !== null) setActive(index);
         }} onClick={(event) => {
-          const index = pointAt(event.clientX, event.currentTarget);
+          const index = pointAt(event.clientX, event.currentTarget.getBoundingClientRect());
           if (index !== null) togglePin(index);
         }} onPointerLeave={() => setActive(null)} onFocus={() => setActive((current) => current ?? 0)} onBlur={() => setActive(null)} onKeyDown={(event) => {
           const last = result.points.length - 1;
@@ -144,7 +116,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
             {point && <line className="calculation-crosshair" x1={chartX(point.month)} x2={chartX(point.month)} y1={PROJECTION_CHART.top} y2={PROJECTION_CHART.bottom} vectorEffect="non-scaling-stroke" />}
           </svg>
           {point && <>
-            <span className="calculation-point-marker" aria-hidden="true" style={{ left: `${position}%`, top: `${chartY(Number(point.amount)) / PROJECTION_CHART.height * 100}%` }} />
+            <span className="calculation-point-marker" aria-hidden="true" style={{ left: `${position}%`, top: `${chartY(Number(point.amount)) / PROJECTION_CHART.height * PERCENT_FACTOR}%` }} />
             <div className="calculation-chart-tooltip" id={tooltip} role="tooltip" data-side={point.month < input.months / 2 ? "end" : "start"}>
               <strong>{text({ id: "ui.jobs.elapsed_months" })}{": "}<span className="calculation-number">{point.month}</span></strong>
               <span>{text({ id: "ui.jobs.balance" })}{": "}<span className="calculation-number">{formatDecimal(point.amount, language)}</span>{` ${result.currency}`}</span>
