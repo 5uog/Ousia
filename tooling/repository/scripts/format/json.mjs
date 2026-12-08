@@ -22,6 +22,7 @@ function tokenize(text) {
     tokenPattern.lastIndex = offset;
     const match = tokenPattern.exec(text);
     if (!match) throw new SyntaxError(messages.errorText("tooling.format.json.token", offset));
+
     offset = tokenPattern.lastIndex;
     if (!/^[\t\r\n ]/u.test(match[0])) tokens.push(match[0]);
   }

@@ -33,6 +33,7 @@ function cliPath(name) {
   const directory = join(DEPENDENCY_DIRECTORY, name);
   const manifest = readJson(join(directory, MANIFEST_PATH));
   const bin = typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.[name];
+
   if (manifest.version !== devDependencies[name] || typeof bin !== "string") throw new Error(messages.errorText("tooling.dependencies.incomplete", name));
   return requirePath(join(directory, bin));
 }
@@ -66,6 +67,7 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
       const [nested, ...rest] = args;
       reportRepositoryCommand(nested);
       const status = executeCommand(nested, rest, options, skipDependencyCheck, onCommand, [...ancestors, name]);
+
       if (status !== 0) return status;
       continue;
     }
@@ -79,6 +81,7 @@ export function executeCommand(name, forwarded = [], options = {}, skipDependenc
 
     onCommand([process.execPath, ...args]);
     const result = spawnCommand(process.execPath, args, options);
+
     if (result.error || result.status === null) throw new CommandLaunchError(command, result);
     if (result.status !== 0) return result.status;
   }
@@ -91,6 +94,7 @@ export function runRepositoryCommand(name, quality = false) {
 
   if (quality) {
     const result = spawnCommand(process.execPath, [GATE_RUNNER, name]);
+
     if (result.error || result.status === null) throw new CommandLaunchError(name, result);
     if (result.status !== 0) throw new Error(messages.errorText("tooling.command", name, result.status));
     return;
