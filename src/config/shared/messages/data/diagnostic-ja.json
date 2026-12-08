@@ -340,5 +340,9 @@
   "diagnostic.updates.msi.registration": "実行ファイルに対応する一意のMSI登録がありません。",
   "diagnostic.updates.msi.registrationChanged": "MSIの登録情報が変更されました。",
   "diagnostic.updates.msi.digest": "更新ファイルのダイジェストが変更されました。",
-  "diagnostic.updates.msi.identity": "MSIパッケージの識別情報がインストール済みの製品と一致しません。"
+  "diagnostic.updates.msi.identity": "MSIパッケージの識別情報がインストール済みの製品と一致しません。",
+  "error.shortcuts.conflict": "キーの組合せが予約済みか、既に割り当てられています。",
+  "log.shortcuts.saved": "{action}のショートカットを{key}に保存しました。",
+  "log.shortcuts.cleared": "{action}のショートカットを既定値に戻しました。",
+  "log.shortcuts.applied": "キーボードショートカットの割当てを適用しました。"
 }

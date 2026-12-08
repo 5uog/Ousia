@@ -513,5 +513,14 @@
   "ui.updates.apply.cancel": "更新予約を取り消す",
   "ui.updates.restore": "バックアップの復元コピー",
   "ui.updates.restore.help": "バックアップフォルダーと出力先を選択します。現在のデータを置き換えず、検証済みの復元コピーを作成します。",
-  "ui.updates.restore.confirm": "選択したバックアップから独立した復元コピーを作成しますか？現在のデータは保持されます。"
+  "ui.updates.restore.confirm": "選択したバックアップから独立した復元コピーを作成しますか？現在のデータは保持されます。",
+  "ui.shortcuts.edit": "キーボードショートカットの編集",
+  "ui.shortcuts.search": "グローバル検索へのフォーカス",
+  "ui.shortcuts.help": "Control・Alt・Shift・Superを組み合わせて入力するか、キー操作を記録してください。Tab、Shift+Tab、Return、Space、Escapeは通常の移動・操作に使用するため予約されています。キーは現在のキーボード配列に従います。文字入力中及びモーダルダイアログの表示中は動作しません。グローバル検索にはサイドバーの展開が必要です。",
+  "ui.shortcuts.unassigned": "未割当て",
+  "ui.shortcuts.conflict": "このキーの組合せは予約済みか、既に割り当てられています。",
+  "ui.shortcuts.calculate": "計算の実行",
+  "ui.shortcuts.capture": "キーを記録",
+  "ui.shortcuts.invalid": "対応するキーの組合せを入力してください。",
+  "ui.log.operation.shortcut": "キーボードショートカットの割当て"
 }

@@ -340,5 +340,9 @@
   "diagnostic.updates.msi.registration": "The running executable has no unique MSI registration.",
   "diagnostic.updates.msi.registrationChanged": "The MSI registration changed.",
   "diagnostic.updates.msi.digest": "The update digest changed.",
-  "diagnostic.updates.msi.identity": "The MSI package identity does not match the installation."
+  "diagnostic.updates.msi.identity": "The MSI package identity does not match the installation.",
+  "error.shortcuts.conflict": "The key combination is reserved or already assigned.",
+  "log.shortcuts.saved": "Saved the shortcut {key} for {action}.",
+  "log.shortcuts.cleared": "Restored the default shortcut for {action}.",
+  "log.shortcuts.applied": "Applied the keyboard shortcut assignments."
 }

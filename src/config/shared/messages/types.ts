@@ -82,7 +82,11 @@ export type InterfaceValueReference = SidebarItemReference | {
   }
 };
 
-export type LocalizedParameter = InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
+type ShortcutActionReference = SidebarItemReference | {
+  id: Extract<MessageId, "ui.shortcuts.search" | "ui.shortcuts.calculate">
+};
+
+export type LocalizedParameter = ShortcutActionReference | InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
 
 type DesktopSavedParameters = {
   setting: DesktopLabelReference;
@@ -207,6 +211,13 @@ type Parameters = {
   };
   "log.desktop.change.failed": {
     setting: DesktopLabelReference
+  };
+  "log.shortcuts.saved": {
+    action: ShortcutActionReference;
+    key: string
+  };
+  "log.shortcuts.cleared": {
+    action: ShortcutActionReference
   };
   "log.settings.operation.failed": {
     operation: OperationLabelReference
