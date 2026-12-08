@@ -11,7 +11,7 @@ import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_APPEARANCE, LANGUAGES } from "../../fixtures/settings/appearance.fixture.mjs";
 import { translate, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 
-test("exit confirmation serializes requests and preserves the session on cancellation", async () => {
+test(messages.logText("test.settings.exit-confirmation-cancel"), async () => {
   const { createExitConfirmation } = load(join(root, "src/app/lifecycle/exit-confirmation.js"));
   let enabled = false;
   let stopping = false;
@@ -49,7 +49,7 @@ test("exit confirmation serializes requests and preserves the session on cancell
   assert.deepEqual(errors, []);
 });
 
-test("exit confirmation discards a late response after shutdown and reports dialog failure", async () => {
+test(messages.logText("test.settings.exit-confirmation-stale"), async () => {
   const { createExitConfirmation } = load(join(root, "src/app/lifecycle/exit-confirmation.js"));
   let stopping = false;
   let rejectDialog = false;

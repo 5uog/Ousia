@@ -161,6 +161,8 @@
   "test.settings.motion-scale": ["アニメーション時間は速度及び全体の切替に従う。"],
   "test.settings.native-fade": ["ネイティブ不透明度補間の完了及び取消と失敗を確認する。"],
   "test.settings.splash-contract": ["スプラッシュ寸法・フレーム時間・反復回数・互換読込み及びログ契約"],
+  "test.settings.exit-confirmation-cancel": ["終了確認の逐次処理及び取消時のセッション保全"],
+  "test.settings.exit-confirmation-stale": ["終了後の旧応答の排除及び確認ダイアログの失敗記録"],
   "test.settings.confirmation-dialog": ["確認ダイアログは日英文言と要求応答の対応関係を維持し、表示方式を区別します。"],
   "test.settings.update-notes-document": ["実行版のリリース文書タイトルを抽出しMarkdown本文を保持する"],
   "test.settings.update-notes-rendering": ["リリースノートを安全なMarkdownとして描画し閉じる操作を分離する"],
