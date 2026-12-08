@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 import messages from "../../../../messages/src/catalog.cjs";
 import { compileSources } from "../../fixtures/compile.fixture.mjs";
 
-const root = compileSources(["config", "storage", "app/startup/settings", "ui/client/navigation"]);
+const root = compileSources(["config", "storage", "app/startup/settings", "ui/client/navigation", "ui/client/calculation"]);
 const load = createRequire(import.meta.url);
 const { SEARCH_PREFERENCES, SEARCH_FIELDS, SEARCH_FIELD_IDS, searchPreferences, isSearchChange } = load(join(root, "src/config/settings/operation/search.js"));
 const { createSearchSettings } = load(join(root, "src/app/startup/settings/search.js"));
@@ -25,6 +25,7 @@ const { matchingCandidates, normalizeSearch } = load(join(root, "src/ui/client/n
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { CONTRACT_VERSION } = load(join(root, "src/config/ipc/channels.js"));
 const { LANGUAGES } = load(join(root, "src/config/settings/appearance/appearance.js"));
+const { formatHistoryTimestamp } = load(join(root, "src/ui/client/calculation/history-timestamp.js"));
 
 function candidate(target, term, scope = "pages") {
   return {
@@ -50,6 +51,7 @@ function request(service, change) {
 
 test(messages.logText("test.settings.search.scope"), () => {
   const database = openDatabase(join(root, "search-scope.sqlite3"));
+
   try {
     const service = createSearchSettings(createSettings(database));
     assert.deepEqual(service.snapshot().value.scopes, ["pages", "settings"]);
@@ -80,15 +82,29 @@ test(messages.logText("test.settings.search.scope"), () => {
     assert.equal(jobSearchId(jobSearchTarget(id)), id);
     assert.equal(jobSearchId(jobSearchTarget("invalid")), null);
 
+    const timestamp = new Date("2026-12-31T23:59:58").toISOString();
     const jobs = [
       {
         id,
         manifest: {
-          createdAt: "2026-12-08T09:00:00.000Z",
+          createdAt: timestamp,
           input: { kind: "projection" }
         }
       }
     ];
+    const expectedDates = { en: "12/31/2026, 11:59:58 PM", ja: "2026/12/31 23:59:58" };
+
+    for (const language of LANGUAGES) {
+      const expected = expectedDates[language];
+      const history = searchCandidates(jobs, language, (message) => translate(language, message)).find(({ scope }) => scope === "history");
+
+      assert.equal(formatHistoryTimestamp(timestamp, language), expected);
+      assert.ok(history);
+      assert.ok(history.label.includes(expected));
+      assert.ok(history.terms.includes(expected));
+      assert.ok(history.terms.includes(timestamp));
+    }
+
     const candidates = searchCandidates(jobs, "en", (message) => translate("en", message));
     const matches = matchingCandidates(candidates, translate("en", { id: "ui.jobs.history" }), service.snapshot().value);
     assert.deepEqual(matches.map(({ target }) => target), [jobSearchTarget(id)]);
@@ -105,6 +121,7 @@ test(messages.logText("test.settings.search.scope"), () => {
 test(messages.logText("test.settings.search.history"), () => {
   const path = join(root, "search-history.sqlite3");
   let database = openDatabase(path);
+
   try {
     let service = createSearchSettings(createSettings(database));
     const initial = service.snapshot();
@@ -126,6 +143,7 @@ test(messages.logText("test.settings.search.history"), () => {
     assert.equal(service.clearObservation(), true);
     assert.deepEqual(service.observe(service.snapshot().preferencesRevision), { changed: true, applied: false });
     database.close();
+
     database = openDatabase(path);
     service = createSearchSettings(createSettings(database));
     assert.deepEqual(service.snapshot().value.history, ["first", "second"]);
@@ -134,6 +152,7 @@ test(messages.logText("test.settings.search.history"), () => {
     assert.equal(service.history(historyRequest(service, null)), true);
     assert.equal(service.history(late), false);
     assert.deepEqual(service.snapshot().value.history, []);
+
     assert.equal(service.history(historyRequest(service, "another")), true);
     const previous = historyRequest(service, "previous");
     service.change(request(service, { saveHistory: false }));
@@ -153,16 +172,20 @@ test(messages.logText("test.settings.search.history"), () => {
 
 test(messages.logText("test.settings.search.limit"), () => {
   const database = openDatabase(join(root, "search-limit.sqlite3"));
+
   try {
     const service = createSearchSettings(createSettings(database));
     assert.equal(service.snapshot().value.limit, null);
+
     for (const limit of [0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1, "2"]) assert.equal(isSearchChange(request(service, { limit })), false);
+
     const all = Array.from({ length: 40 }, (_, index) => index);
     assert.equal(displayedSuggestions(all, null), all);
     assert.deepEqual(displayedSuggestions(all, 1), [0]);
     assert.equal(displayedSuggestions(all, 7).length, 7);
     assert.deepEqual(displayedSuggestions(all, Number.MAX_SAFE_INTEGER), all);
     assert.equal(all.length, 40);
+
     assert.deepEqual(service.change(request(service, { limit: 7 })), [
       {
         id: "log.search.limit.saved",
@@ -179,6 +202,7 @@ test(messages.logText("test.settings.search.matching"), () => {
   const defaults = searchPreferences(SEARCH_PREFERENCES.defaultValue);
   const candidates = [candidate("partial", "Open settings"), candidate("exact", "Settings"), candidate("same", "SETTINGS"), candidate("japanese", "カタカナ検索"), candidate("excluded", "Settings", "history")];
   const targets = (query, mode) => matchingCandidates(candidates, query, { ...defaults, mode }).map(({ target }) => target);
+
   assert.deepEqual(targets("ＳＥＴＴＩＮＧＳ", "exact"), ["exact", "same"]);
   assert.deepEqual(targets("setting", "partial"), ["partial", "exact", "same"]);
   assert.deepEqual(targets("settings", "fuzzy"), ["exact", "same", "partial"]);
