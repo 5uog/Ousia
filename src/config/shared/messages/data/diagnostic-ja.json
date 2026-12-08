@@ -357,5 +357,8 @@
   "log.search.scope.settings.enabled": "グローバル検索の対象として設定を有効に設定しました。",
   "log.search.scope.settings.disabled": "グローバル検索の対象として設定を無効に設定しました。",
   "log.search.scope.history.enabled": "グローバル検索の対象として計算履歴を有効に設定しました。",
-  "log.search.scope.history.disabled": "グローバル検索の対象として計算履歴を無効に設定しました。"
+  "log.search.scope.history.disabled": "グローバル検索の対象として計算履歴を無効に設定しました。",
+  "log.search.history.enabled": "検索履歴の保存を有効にしました。",
+  "log.search.history.disabled": "検索履歴の保存を無効にし、保存済みの検索語を消去しました。",
+  "log.search.history.cleared": "検索履歴を消去しました。"
 }

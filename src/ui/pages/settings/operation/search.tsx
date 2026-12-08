@@ -3,15 +3,16 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SEARCH_PREFERENCES, SEARCH_SCOPES, SEARCH_SCOPE_LABELS, SEARCH_TARGET_IDS } from "../../../../config/settings/operation/search";
+import { SEARCH_PREFERENCES, SEARCH_SCOPES, SEARCH_SCOPE_LABELS, SEARCH_TARGET_IDS, searchPreferences } from "../../../../config/settings/operation/search";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
 import { SettingTiming } from "../../../components/settings/setting-timing";
 
-type Props = Pick<SettingsProps, "search" | "changeSearch" | "text" | "busy">;
+type Props = Pick<SettingsProps, "search" | "changeSearch" | "changeSearchHistory" | "text" | "busy">;
 
-export function SearchSettings({ search, changeSearch, text, busy }: Props) {
-  const { value, revision } = search;
+export function SearchSettings({ search, changeSearch, changeSearchHistory, text, busy }: Props) {
+  const { revision } = search;
+  const value = searchPreferences(search.value);
 
   return (<SettingsSection {...SEARCH_PREFERENCES.location} text={text}>
     <div className="field" id={SEARCH_TARGET_IDS.scope} tabIndex={-1}>
@@ -23,6 +24,15 @@ export function SearchSettings({ search, changeSearch, text, busy }: Props) {
             <span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: SEARCH_SCOPE_LABELS[scope] })}</span>
           </button>);
         })}
+      </div>
+    </div>
+    <div className="field">
+      <span className="contextual-help-anchor"><label htmlFor={SEARCH_TARGET_IDS.history}>{text({ id: "ui.search.history" })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: "ui.search.history.help" }} /></span>
+      <div className="settings-paired-fields">
+        <button id={SEARCH_TARGET_IDS.history} type="button" role="switch" className="setting-switch" aria-checked={value.saveHistory} disabled={busy} onClick={() => void changeSearch({ expectedRevision: revision, value: { ...value, saveHistory: !value.saveHistory } })}>
+          <span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: value.saveHistory ? "ui.enabled" : "ui.disabled" })}</span>
+        </button>
+        <button className="quiet-button" type="button" disabled={busy || !search.value.history.length} onClick={() => void changeSearchHistory({ expectedRevision: revision, query: null })}>{text({ id: "ui.search.history.clear" })}</button>
       </div>
     </div>
   </SettingsSection>);

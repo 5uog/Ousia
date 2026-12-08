@@ -4,8 +4,8 @@
  */
 
 import type { Storage } from "../../../storage/entry";
-import { SEARCH_PREFERENCES, SEARCH_SCOPES, isSearchChange } from "../../../config/settings/operation/search";
-import type { SearchChange } from "../../../config/settings/operation/search";
+import { SEARCH_PREFERENCES, SEARCH_SCOPES, isSearchChange, isSearchHistoryChange } from "../../../config/settings/operation/search";
+import type { SearchChange, SearchHistoryChange } from "../../../config/settings/operation/search";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import type { LogId, Message } from "../../../config/shared/messages/types";
 
@@ -23,10 +23,26 @@ export function createSearchSettings(settings: Storage["settings"]) {
       for (const scope of SEARCH_SCOPES) {
         if (scopes.includes(scope) !== record.value.scopes.includes(scope)) messages.push({ id: scopes.includes(scope) ? `log.search.scope.${scope}.enabled` : `log.search.scope.${scope}.disabled` });
       }
+      if (change.value.saveHistory !== record.value.saveHistory) messages.push({ id: change.value.saveHistory ? "log.search.history.enabled" : "log.search.history.disabled" });
       if (!messages.length) return messages;
 
-      record = settings.writeVersioned(SEARCH_PREFERENCES, record.revision, { ...change.value, scopes });
+      record = settings.writeVersioned(SEARCH_PREFERENCES, record.revision, { ...change.value, scopes, history: change.value.saveHistory ? record.value.history : [] });
       return messages;
+    },
+    history(change: SearchHistoryChange): boolean {
+      if (!isSearchHistoryChange(change)) throw new ApplicationFailure({ id: "error.invalid.request" });
+      if (change.expectedRevision !== record.revision) {
+        if (change.query !== null) return false;
+        throw new ApplicationFailure({ id: "error.settings.conflict" });
+      }
+      if (change.query !== null && !record.value.saveHistory) return false;
+
+      const query = change.query?.trim();
+      const history = query === undefined ? [] : [query, ...record.value.history.filter((entry) => entry !== query)];
+      if (history.length === record.value.history.length && history.every((entry, index) => entry === record.value.history[index])) return false;
+
+      record = settings.writeVersioned(SEARCH_PREFERENCES, record.revision, { ...record.value, history });
+      return true;
     }
   };
 }

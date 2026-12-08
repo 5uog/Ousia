@@ -4,7 +4,7 @@
  */
 
 import { INITIAL_SEARCH_PREFERENCES } from "../../config/settings/operation/search";
-import type { SearchChange } from "../../config/settings/operation/search";
+import type { SearchChange, SearchHistoryChange } from "../../config/settings/operation/search";
 import type { SearchSettings } from "./settings/search";
 import { INITIAL_GLOBAL_SHORTCUT_SNAPSHOT, hasGlobalShortcutConflict } from "../../config/settings/operation/global-shortcut";
 import type { GlobalShortcutChange } from "../../config/settings/operation/global-shortcut";
@@ -182,6 +182,13 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   return {
     snapshot,
     updatesChanged: publish,
+    changeSearchHistory(change: SearchHistoryChange) {
+      if (!search) throw new ApplicationFailure({ id: "error.request.failed" });
+      if (!search.history(change)) return snapshot();
+
+      if (change.query === null) append({ id: "log.search.history.cleared" });
+      return publish();
+    },
     changeSearch(change: SearchChange) {
       if (!search) throw new ApplicationFailure({ id: "error.request.failed" });
 

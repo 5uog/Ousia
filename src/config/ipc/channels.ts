@@ -10,6 +10,7 @@ export const IPC = Object.freeze({
   snapshot: channel("snapshot"),
   globalShortcutChange: channel("shortcuts:global-change"),
   searchChange: channel("search:change"),
+  searchHistory: channel("search:history"),
   shortcutChange: channel("shortcuts:change"),
   shortcutObserved: channel("shortcuts:observed"),
   updatePreferences: channel("updates:preferences"),

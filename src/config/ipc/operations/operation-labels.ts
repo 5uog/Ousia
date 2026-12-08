@@ -9,6 +9,7 @@ import type { Message } from "../../shared/messages/types";
 export const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({
   globalShortcutChange: "ui.log.operation.globalShortcut",
   searchChange: "ui.log.operation.search",
+  searchHistory: "ui.log.operation.searchHistory",
   shortcutChange: "ui.log.operation.shortcut",
   appearance: "ui.log.operation.appearance",
   appearanceApplied: "ui.log.operation.appearance",

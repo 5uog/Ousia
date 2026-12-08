@@ -170,6 +170,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
 
   bind("globalShortcutChange", application.changeGlobalShortcut);
   bind("searchChange", application.changeSearch);
+  bind("searchHistory", application.changeSearchHistory);
   bind("shortcutChange", application.changeShortcut);
   bind("shortcutObserved", application.observeShortcuts);
   bind("updateShowNotes", application.showReleaseNotes);

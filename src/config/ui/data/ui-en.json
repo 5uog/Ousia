@@ -532,5 +532,10 @@
   "ui.search.scope.settings": "Settings",
   "ui.search.scope.history": "Calculation history",
   "ui.log.operation.search": "change the search settings",
-  "ui.search.job": "{kind} — {date}"
+  "ui.search.job": "{kind} — {date}",
+  "ui.search.history": "Save search history",
+  "ui.search.history.help": "Save search terms only when a result is selected or a search is submitted. Disabling this setting immediately clears saved search terms.",
+  "ui.search.history.clear": "Clear search history",
+  "ui.search.history.recent": "Recent searches",
+  "ui.log.operation.searchHistory": "update the search history"
 }

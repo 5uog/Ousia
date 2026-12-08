@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { SearchChange, SearchPreferences } from "../settings/operation/search";
-import type { StoredSetting } from "../settings/definition";
+import type { SearchChange, SearchHistoryChange, SearchSnapshot } from "../settings/operation/search";
 import type { GlobalShortcutChange, GlobalShortcutSnapshot } from "../settings/operation/global-shortcut";
 import type { ShortcutChange, ShortcutSnapshot } from "../settings/operation/shortcuts";
 import type { UpdatePreferenceChange } from "../settings/updates/preferences";
@@ -34,7 +33,7 @@ import type { ConfirmationRequest, ConfirmationResponse, RendererConfirmationAct
 import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
-  search: StoredSetting<SearchPreferences>;
+  search: SearchSnapshot;
   shortcuts: ShortcutSnapshot;
   globalShortcut: GlobalShortcutSnapshot;
   updates: UpdateSnapshot;
@@ -72,6 +71,7 @@ export type IconClientFailure = Extract<ErrorId, "error.splash.background.invali
 
 export type Input = {
   searchChange: SearchChange;
+  searchHistory: SearchHistoryChange;
   shortcutChange: ShortcutChange;
   globalShortcutChange: GlobalShortcutChange;
   shortcutObserved: number;
@@ -131,6 +131,7 @@ export type Input = {
 
 export type Output = {
   searchChange: Snapshot;
+  searchHistory: Snapshot;
   shortcutChange: Snapshot;
   globalShortcutChange: Snapshot;
   shortcutObserved: Snapshot;
@@ -204,6 +205,7 @@ export type ConfirmationEvent = {
 export interface DesktopApi {
   changeGlobalShortcut(value: GlobalShortcutChange): Promise<Result<Snapshot>>;
   changeSearch(value: SearchChange): Promise<Result<Snapshot>>;
+  changeSearchHistory(value: SearchHistoryChange): Promise<Result<Snapshot>>;
   changeShortcut(value: ShortcutChange): Promise<Result<Snapshot>>;
   observeShortcuts(revision: number): Promise<Result<Snapshot>>;
   setUpdatePreferences(value: UpdatePreferenceChange): Promise<Result<Snapshot>>;

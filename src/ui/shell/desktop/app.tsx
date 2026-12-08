@@ -4,7 +4,7 @@
  */
 
 import { jobSearchId } from "../../../config/ui/navigation/search-history";
-import type { SearchChange } from "../../../config/settings/operation/search";
+import type { SearchChange, SearchHistoryChange } from "../../../config/settings/operation/search";
 import { useShortcuts } from "../../client/presentation/shortcuts";
 import type { GlobalShortcutChange } from "../../../config/settings/operation/global-shortcut";
 import type { ShortcutChange } from "../../../config/settings/operation/shortcuts";
@@ -502,6 +502,16 @@ export function App() {
     }
   }, [busy, acceptSnapshot]);
 
+  const changeSearchHistory = useCallback(async (change: SearchHistoryChange) => {
+    try {
+      const result = await desktop.changeSearchHistory(change);
+      if (result.ok) acceptSnapshot(result.value);
+      return result.ok;
+    } catch {
+      reportClientFailure();
+      return false;
+    }
+  }, [acceptSnapshot]);
   const changeSearch = useCallback((change: SearchChange) => commitShortcut(() => desktop.changeSearch(change)), [commitShortcut]);
   const changeShortcut = useCallback((change: ShortcutChange) => commitShortcut(() => desktop.changeShortcut(change)), [commitShortcut]);
   const changeGlobalShortcut = useCallback((change: GlobalShortcutChange) => commitShortcut(() => desktop.changeGlobalShortcut(change)), [commitShortcut]);
@@ -547,7 +557,7 @@ export function App() {
     </section>
   </main>);
 
-  const sidebar = (<Sidebar language={language} jobRevision={snapshot.jobRevision} search={snapshot.search.value} logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={navigate} quit={quit} quitting={busy} />);
+  const sidebar = (<Sidebar changeSearchHistory={changeSearchHistory} language={language} jobRevision={snapshot.jobRevision} search={snapshot.search} logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={navigate} quit={quit} quitting={busy} />);
 
   return (<PresentationContext.Provider value={presentationContext}>
     <MotionContext.Provider value={motionContext}>
@@ -563,7 +573,7 @@ export function App() {
         </header>
 
         <main className="workspace">
-          {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
+          {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
         </main>
         {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
         {appearance.sidebar.placement === "right" && sidebar}
