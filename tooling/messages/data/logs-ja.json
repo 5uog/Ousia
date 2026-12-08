@@ -72,6 +72,7 @@
   "test.settings.tray": ["トレイの購読解除と再生成及び言語切替"],
   "test.settings.normal-bounds": ["通常状態のウィンドウ寸法の保存"],
   "test.settings.default-size": ["既定寸法の即時適用と記憶済み寸法の優先"],
+  "test.settings.log-export": ["ログ出力の書込み確定及び取消並びに旧要求の排除"],
   "test.settings.desktop-logs": ["設定の保存及び適用結果の記録"],
   "test.settings.log-localization": ["設定ログの日英表示と連続集約"],
   "test.settings.application-failure": ["デスクトップ設定の適用失敗の記録"],

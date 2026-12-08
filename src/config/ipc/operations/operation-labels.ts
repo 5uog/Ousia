@@ -36,6 +36,7 @@ export const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Messag
   quit: "ui.log.value.quit",
   reportRendererOperation: "ui.log.operation.report",
 
+  exportLogs: "ui.log.operation.logExport",
   storageRoot: "ui.log.operation.storageRoot",
   relocateStorage: "ui.log.operation.relocate",
   clearCache: "ui.log.operation.cache",

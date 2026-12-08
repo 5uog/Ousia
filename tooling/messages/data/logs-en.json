@@ -72,6 +72,7 @@
   "test.settings.tray": ["tray controller disposes subscriptions and supports recreation and localized menus"],
   "test.settings.normal-bounds": ["normal bounds are persisted independently of maximized bounds"],
   "test.settings.default-size": ["explicit window dimensions resize immediately and remembered manual dimensions take precedence at restart"],
+  "test.settings.log-export": ["log export records completed writes and explicit cancellation without recording obsolete requests"],
   "test.settings.desktop-logs": ["desktop operation logs distinguish persistence, pending application and confirmed outcomes"],
   "test.settings.log-localization": ["desktop logs localize setting values and preserve consecutive event aggregation"],
   "test.settings.application-failure": ["desktop application failures enter the application event stream without a renderer request"],

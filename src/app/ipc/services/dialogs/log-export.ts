@@ -3,27 +3,32 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { dialog } from "electron";
 import type { BrowserWindow } from "electron";
 import { writeFile } from "node:fs/promises";
 import type { Application } from "../../../startup/composition";
+import { LOG_EXPORT } from "../../../../config/event-stream/log-export";
 import { translate } from "../../../../config/shared/messages/catalog";
 
-export async function exportLogs(window: BrowserWindow, application: Application): Promise<boolean> {
+export async function exportLogs(window: BrowserWindow, application: Application, dialog: typeof import("electron").dialog, active: () => boolean): Promise<boolean> {
   const snapshot = application.snapshot();
   const result = await dialog.showSaveDialog(window, {
     title: translate(snapshot.appearance.language, { id: "ui.log.export" }),
-    defaultPath: `${snapshot.product}-logs.json`,
+    defaultPath: `${snapshot.product}${LOG_EXPORT.fileSuffix}`,
     filters: [
       {
         name: translate(snapshot.appearance.language, { id: "ui.file.json" }),
-        extensions: ["json"]
+        extensions: [LOG_EXPORT.extension]
       }
     ]
   });
-  if (result.canceled || !result.filePath) return false;
+  if (!active()) return false;
+  if (result.canceled || !result.filePath) {
+    application.log({ id: "log.logs.export_cancelled" });
+    return false;
+  }
 
-  await writeFile(result.filePath, `${JSON.stringify(snapshot.logs, null, 2)}\n`, "utf8");
+  await writeFile(result.filePath, `${JSON.stringify(snapshot.logs, null, LOG_EXPORT.indentation)}\n`, LOG_EXPORT.encoding);
+  application.log({ id: "log.logs.exported" });
 
   return true;
 }

@@ -413,7 +413,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("iconUpload", iconTransfer.upload);
   bind("iconRead", iconTransfer.read);
   bind("navigate", application.navigate);
-  bind("exportLogs", () => exportLogs(window, application));
+  bind("exportLogs", () => exportLogs(window, application, dialog, () => !disposed && !resetPending && !window.isDestroyed()));
   bind("reportRendererOperation", (action) => {
     application.log({ id: RENDERER_OPERATIONS[action] }, undefined, undefined, "renderer");
     return true;
