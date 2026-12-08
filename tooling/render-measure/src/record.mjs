@@ -116,6 +116,7 @@ export async function record(directory, execution) {
   } catch (error) {
     writeJson(results, CAPTURE.status, { state: abort.signal.aborted && !control.failure ? "cancelled" : "failed", outcome, error: diagnostic(error) });
     console.error(messages.errorText("tooling.render_measure.unavailable", error instanceof Error ? error.stack : error));
+    if (error instanceof Error && error.cause) console.error(error.cause);
     process.exitCode = 1;
   } finally {
     finishStartup?.(abort.signal.aborted && !control.failure ? "cancelled" : "failed");

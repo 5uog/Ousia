@@ -79,6 +79,7 @@ async function launchWorkspace(root, args) {
   } catch (error) {
     outcome = { error: diagnostic(error) };
     console.error(messages.errorText("tooling.render_measure.unavailable", outcome.error.stack ?? outcome.error.message));
+    if (error instanceof Error && error.cause) console.error(error.cause);
   } finally {
     for (const [name, value] of previousEnvironment) {
       if (value === undefined) delete process.env[name];
@@ -153,12 +154,14 @@ async function runApplication(application, directory, execution, results) {
     });
     child.stdout.on("data", (chunk) => append(CAPTURE.childStdout, chunk));
     child.stderr.on("data", (chunk) => append(CAPTURE.childStderr, chunk));
-    child.stdout.pipe(process.stdout, { end: false });
-    child.stderr.pipe(process.stderr, { end: false });
-    return await new Promise((resolve) => {
+    /** @type {{ code?: number | null, signal?: NodeJS.Signals | null, error?: ReturnType<typeof diagnostic> }} */
+    const outcome = await new Promise((resolve) => {
       child.once("error", (error) => resolve({ error: diagnostic(error) }));
       child.once("close", (code, signal) => resolve({ code, signal }));
     });
+    const stderr = join(results, CAPTURE.childStderr);
+    if (existsSync(stderr)) process.stderr.write(readFileSync(stderr));
+    return outcome;
   } finally {
     process.removeListener("SIGINT", control.cancel);
     process.removeListener("SIGTERM", control.cancel);

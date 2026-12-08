@@ -127,7 +127,9 @@ export async function runRequiredScenarios(plan, results, signal, report, captur
     const status = await capture(entry, directory);
     counts[status.state] = (counts[status.state] ?? 0) + 1;
     if (status.state !== "captured-unverified" && (entry.supported || status.state !== "unsupported-platform")) {
-      throw new Error(messages.errorText("tooling.render_measure.invalid", join(directory, CAPTURE.status)));
+      throw new Error(messages.errorText("tooling.render_measure.invalid", join(directory, CAPTURE.status)), {
+        cause: { state: status.state, coverage: status.coverage, diagnostic: status.diagnostic, diagnostics: status.diagnostics, traceStorage: status.traceStorage }
+      });
     }
     signal.throwIfAborted();
     report(messages.logText("tooling.render_measure.finished", status.state));

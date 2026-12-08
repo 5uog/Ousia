@@ -82,7 +82,7 @@ test("preflight reports the actual preparation failure before any resize event",
   try {
     await assert.rejects(verifyNativeResize(/** @type {any} */ (window), /** @type {any} */ (screen), directory, "fixture", "left", new AbortController().signal, async () => {
       throw failure;
-    }), (error) => error instanceof Error && error.cause === failure && error.message.includes(failure.message));
+    }), (error) => error instanceof Error && error.cause === failure && error.message.includes(join(directory, CAPTURE.status)));
     const status = JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8"));
     assert.equal(status.stage, "prepare");
     assert.equal(status.outcome, null);

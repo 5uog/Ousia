@@ -52,8 +52,8 @@ export async function verifyNativeResize(window, screen, directory, executable, 
   const evidence = { edge, stage, activity, outcome: outcome ?? null, diagnostic: failure ? diagnostic(failure) : null, cleanupDiagnostic: cleanupFailure ? diagnostic(cleanupFailure) : null, cleanupUnconfirmed };
   writeJson(directory, CAPTURE.observations, observation);
   writeJson(directory, CAPTURE.status, { state: success ? "observed" : "failed", ...evidence });
-  if (cleanupUnconfirmed) throw new NativeDragCleanupError(messages.errorText("tooling.render_measure.invalid", JSON.stringify(evidence)), { cause: cleanupFailure ?? failure });
-  if (!success) throw new Error(messages.errorText("tooling.render_measure.invalid", JSON.stringify(evidence)), { cause: failure });
+  if (cleanupUnconfirmed) throw new NativeDragCleanupError(messages.errorText("tooling.render_measure.invalid", join(directory, CAPTURE.status)), { cause: cleanupFailure ?? failure });
+  if (!success) throw new Error(messages.errorText("tooling.render_measure.invalid", join(directory, CAPTURE.status)), { cause: failure });
   return activity;
 }
 
