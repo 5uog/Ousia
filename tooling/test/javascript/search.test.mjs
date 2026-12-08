@@ -20,6 +20,7 @@ const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 const { SEARCH_TARGETS } = load(join(root, "src/config/ui/navigation/navigation.js"));
 const { jobSearchId, jobSearchTarget } = load(join(root, "src/config/ui/navigation/search-history.js"));
 const { searchCandidates } = load(join(root, "src/ui/client/navigation/search-candidates.js"));
+const { displayedSuggestions } = load(join(root, "src/ui/client/navigation/search-limit.js"));
 const { matchingCandidates } = load(join(root, "src/ui/client/navigation/search-matching.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { CONTRACT_VERSION } = load(join(root, "src/config/ipc/channels.js"));
@@ -98,6 +99,25 @@ test(messages.logText("test.settings.search.history"), () => {
     assert.deepEqual(service.snapshot().value.history, []);
     assert.equal(isRequest("searchHistory", { version: CONTRACT_VERSION, input: historyRequest(service, " ") }), false);
     assert.equal(SEARCH_PREFERENCES.validate({ ...service.snapshot().value, saveHistory: false, history: ["private"] }), false);
+  } finally {
+    database.close();
+  }
+});
+
+test(messages.logText("test.settings.search.limit"), () => {
+  const database = openDatabase(join(root, "search-limit.sqlite3"));
+  try {
+    const service = createSearchSettings(createSettings(database));
+    assert.equal(service.snapshot().value.limit, null);
+    for (const limit of [0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1, "2"]) assert.equal(isSearchChange(request(service, { limit })), false);
+    const all = Array.from({ length: 40 }, (_, index) => index);
+    assert.equal(displayedSuggestions(all, null), all);
+    assert.deepEqual(displayedSuggestions(all, 1), [0]);
+    assert.equal(displayedSuggestions(all, 7).length, 7);
+    assert.deepEqual(displayedSuggestions(all, Number.MAX_SAFE_INTEGER), all);
+    assert.equal(all.length, 40);
+    assert.deepEqual(service.change(request(service, { limit: 7 })), [{ id: "log.search.limit.saved", params: { count: 7 } }]);
+    assert.equal(createSearchSettings(createSettings(database)).snapshot().value.limit, 7);
   } finally {
     database.close();
   }
