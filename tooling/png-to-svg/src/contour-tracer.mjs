@@ -20,6 +20,7 @@ function edgeKey(x1, y1, x2, y2) {
 function directionIndex(x1, y1, x2, y2) {
   const dx = x2 - x1;
   const dy = y2 - y1;
+
   if (dx === 1 && dy === 0) return CONTOUR.east;
   if (dx === 0 && dy === 1) return CONTOUR.south;
   if (dx === -1 && dy === 0) return CONTOUR.west;
@@ -56,6 +57,7 @@ function removeCollinear(points) {
     const previous = points[(index - 1 + points.length) % points.length];
     const current = points[index];
     const next = points[(index + 1) % points.length];
+
     const sameX = previous[0] === current[0] && current[0] === next[0];
     const sameY = previous[1] === current[1] && current[1] === next[1];
     if (!sameX && !sameY) result.push(current);
@@ -92,6 +94,7 @@ export function representativeColor(image, mask, minimumDominantColorRatio) {
     const green = image.pixels[offset + 1];
     const blue = image.pixels[offset + 2];
     const alpha = image.pixels[offset + PNG_SAMPLE.alphaIndex];
+
     const key = `${red >> PNG_SAMPLE.histogramQuantizationShift},${green >> PNG_SAMPLE.histogramQuantizationShift},${blue >> PNG_SAMPLE.histogramQuantizationShift}`;
     const bucket = buckets.get(key) || { count: 0, weight: 0, red: 0, green: 0, blue: 0 };
 
@@ -126,6 +129,7 @@ export function traceMask(mask, width, height) {
   function addEdge(x1, y1, x2, y2) {
     const key = edgeKey(x1, y1, x2, y2);
     remaining.add(key);
+
     const startKey = pointKey(x1, y1);
     const list = outgoing.get(startKey) || [];
     list.push([x2, y2]);
@@ -135,6 +139,7 @@ export function traceMask(mask, width, height) {
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       if (!filled(x, y)) continue;
+
       if (!filled(x, y - 1)) addEdge(x, y, x + 1, y);
       if (!filled(x + 1, y)) addEdge(x + 1, y, x + 1, y + 1);
       if (!filled(x, y + 1)) addEdge(x + 1, y + 1, x, y + 1);

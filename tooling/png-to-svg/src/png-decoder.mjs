@@ -25,6 +25,7 @@ function parseChunks(bytes) {
 
   while (offset < bytes.length) {
     assertPng(offset + PNG_STRUCTURE.chunkOverhead <= bytes.length, "tooling.png_to_svg.png.chunk_header");
+
     const length = bytes.readUInt32BE(offset);
     const type = bytes.toString("ascii", offset + PNG_STRUCTURE.chunk.lengthBytes, offset + PNG_STRUCTURE.chunkHeaderBytes);
     const dataStart = offset + PNG_STRUCTURE.chunkHeaderBytes;
@@ -45,6 +46,7 @@ function paethPredictor(left, above, upperLeft) {
   const leftDistance = Math.abs(prediction - left);
   const aboveDistance = Math.abs(prediction - above);
   const upperLeftDistance = Math.abs(prediction - upperLeft);
+
   if (leftDistance <= aboveDistance && leftDistance <= upperLeftDistance) return left;
   if (aboveDistance <= upperLeftDistance) return above;
   return upperLeft;
@@ -54,6 +56,7 @@ function unfilterScanlines(raw, width, height, channels, bitDepth) {
   const rowBytes = Math.ceil((width * channels * bitDepth) / PNG_SAMPLE.bitsPerByte);
   const bytesPerPixel = Math.max(1, Math.ceil((channels * bitDepth) / PNG_SAMPLE.bitsPerByte));
   const expectedBytes = height * (rowBytes + 1);
+
   assertPng(raw.length === expectedBytes, "tooling.png_to_svg.png.length", raw.length, expectedBytes);
 
   const rows = [];
@@ -65,12 +68,14 @@ function unfilterScanlines(raw, width, height, channels, bitDepth) {
     sourceOffset += 1;
     const filtered = raw.subarray(sourceOffset, sourceOffset + rowBytes);
     sourceOffset += rowBytes;
+
     const current = Buffer.allocUnsafe(rowBytes);
 
     for (let x = 0; x < rowBytes; x += 1) {
       const left = x >= bytesPerPixel ? current[x - bytesPerPixel] : 0;
       const above = previous[x];
       const upperLeft = x >= bytesPerPixel ? previous[x - bytesPerPixel] : 0;
+
       let predictor;
       if (filter === PNG_FILTER.none) predictor = 0;
       else if (filter === PNG_FILTER.sub) predictor = left;
@@ -151,6 +156,7 @@ export function decodePng(bytes) {
   const transparencyChunk = chunks.find((chunk) => chunk.type === PNG_STRUCTURE.types.transparency)?.data || null;
   const transparent = transparentSample(transparencyChunk, colorType);
   let palette = null;
+
   if (colorType === PNG_COLOR.indexed) {
     assertPng(paletteChunk && paletteChunk.length > 0 && paletteChunk.length % PNG_SAMPLE.paletteChannels === 0, "tooling.png_to_svg.png.plte");
     palette = [];
@@ -180,6 +186,7 @@ export function decodePng(bytes) {
         const redSample = sampleAt(row, base, bitDepth);
         const greenSample = sampleAt(row, base + 1, bitDepth);
         const blueSample = sampleAt(row, base + 2, bitDepth);
+
         red = toByte(redSample, bitDepth);
         green = toByte(greenSample, bitDepth);
         blue = toByte(blueSample, bitDepth);

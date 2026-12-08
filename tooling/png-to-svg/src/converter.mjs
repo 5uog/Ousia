@@ -47,7 +47,9 @@ export function generateSvgAssets(sourceRoot) {
     const mask = alphaMask(image, PNG_TO_SVG_PROFILE.alphaThreshold);
     const fill = representativeColor(image, mask, PNG_TO_SVG_PROFILE.minimumDominantColorRatio);
     const loops = traceMask(mask, image.width, image.height);
+
     const svg = renderSvg({ loops, fill, targetSize: PNG_TO_SVG_PROFILE.targetSize, maxExtent: PNG_TO_SVG_PROFILE.maxExtent });
+
     if (/data:image|<image\b/iu.test(svg))
       throw new Error(errorText("tooling.png_to_svg.embedded_raster_forbidden", () => sourceName));
     return Object.freeze({ sourceName, outputName: outputNameFor(sourceName), svg, width: image.width, height: image.height, contourCount: loops.length });
