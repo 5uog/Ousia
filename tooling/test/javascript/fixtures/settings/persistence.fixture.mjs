@@ -7,15 +7,12 @@ import { join } from "node:path";
 import { root, load } from "./runtime.fixture.mjs";
 
 const { openDatabase } = load(join(root, "src/storage/database/connection.js"));
-
 const { createSettings } = load(join(root, "src/storage/settings/values.js"));
 
 const MEMORY_DATABASE = ":memory:";
-
 const READ_ONLY_FIXTURE_SQL = "PRAGMA query_only = ON";
 
 const fixtureKey = "test-setting";
-
 const fixtureSchema = 1;
 
 /** @param {unknown} value @returns {value is boolean} */

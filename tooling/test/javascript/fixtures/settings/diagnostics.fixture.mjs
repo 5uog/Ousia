@@ -9,11 +9,9 @@ import { root, load } from "./runtime.fixture.mjs";
 import { LANGUAGES } from "./appearance.fixture.mjs";
 
 const { ApplicationFailure, diagnosticOf } = /** @type {typeof import("../../../../../src/config/shared/messages/failure.js")} */ (load(join(root, "src/config/shared/messages/failure.js")));
-
 const { failureDiagnostic, translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 
 const diagnosticCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/shared/messages/data/diagnostic-${language}.json`))]));
-
 const uiCatalogs = Object.fromEntries(LANGUAGES.map((language) => [language, load(join(root, `src/config/ui/data/ui-${language}.json`))]));
 
 const forbiddenLogSyntax = /[{}"「」『』“”：:]|\b(?:true|false|revision|next-startup|defaultSize|alwaysOnTop)\b|版/u;
@@ -35,7 +33,6 @@ function assertFixedLog(message, expectedId) {
 }
 
 const { createEventStream } = load(join(root, "src/event-stream/stream.js"));
-
 const { DIAGNOSTIC_LIMIT } = load(join(root, "src/config/event-stream/logging.js"));
 
 const { desktopLogSubject, desktopLogValue, desktopValueMessage } = load(join(root, "src/config/settings/desktop/desktop-label.js"));

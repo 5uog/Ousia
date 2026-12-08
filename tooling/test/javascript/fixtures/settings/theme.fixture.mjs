@@ -10,21 +10,15 @@ import { ICON_CROP, GIF_STRUCTURE } from "./appearance.fixture.mjs";
 const { gainTone } = load(join(root, "src/ui/client/calculation/gain-tone.js"));
 
 const { THEME_COLOR_ROLES, isThemeColors, themeContrast } = load(join(root, "src/config/settings/theme/theme-colors.js"));
-
 const { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme } = load(join(root, "src/config/settings/theme/custom-theme.js"));
-
 const { DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme } = load(join(root, "src/config/settings/theme/theme-schedule.js"));
-
 const { resolveTheme } = load(join(root, "src/config/settings/theme/theme.js"));
-
 const { THEME_VISUALS, THEME_VISUAL_KEYS, isThemeVisuals, isThemeVisualValue } = load(join(root, "src/config/settings/theme/theme-visuals.js"));
-
 const { activeThemeColors, effectiveThemeVisuals, effectiveThemeBackground, sameAppearanceProjection } = load(join(root, "src/config/settings/theme/theme.js"));
 
 const { BACKGROUND_MODES, decodeBackgroundAsset, encodeBackgroundGif, themeImageDimensions } = load(join(root, "src/config/settings/theme/theme-background.js"));
 
 const { themeDefinition, isThemePresetLibrary } = load(join(root, "src/config/settings/theme/theme-presets.js"));
-
 const { THEME_TRANSFER, isThemeTransfer, themeTransferImage } = load(join(root, "src/config/settings/theme/theme-transfer.js"));
 
 function observeTheme(snapshot) {
@@ -40,7 +34,6 @@ function updateTheme(application, value) {
 }
 
 const backgroundGifFixture = "R0lGODlhIAAYAIEAANwUHgAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAMgAAACwAAAAAIAAYAAAILwABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJjQEBACH5BAEyAAEALAAAAAAgABgAgRTSKAAAAAAAAAAAAAgvAAEIHEiwoMGDCBMqXMiwocOHECNKnEixosWLGDNq3Mixo8ePIEOKHEmypMmNAQEAOw==";
-
 const singleFrameGifFixture = "R0lGODdhIAAYAIEAANwUHgAAAAAAAAAAACwAAAAAIAAYAEAILwABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJjQEBADs=";
 
 function backgroundGifBytes(fixture = backgroundGifFixture) {

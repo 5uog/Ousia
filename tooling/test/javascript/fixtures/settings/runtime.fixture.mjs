@@ -10,7 +10,6 @@ import { compileFunction } from "node:vm";
 import { compiledSettingsSources } from "../settings.fixture.mjs";
 
 const root = compiledSettingsSources(["config", "event-stream", "storage", "app/startup", "app/lifecycle", "app/ipc", "jobs", "ui/client", "preload"]);
-
 const load = createRequire(import.meta.url);
 
 /** @param {string} relative @param {Record<string, unknown>} substitutions */
@@ -19,6 +18,7 @@ function injected(relative, substitutions) {
   const require = createRequire(filename);
   const moduleExports = {};
   compileFunction(readFileSync(filename, "utf8"), ["exports", "require", "__dirname"])(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), dirname(filename));
+
   return /** @type {ReturnType<typeof load>} */ (moduleExports);
 }
 

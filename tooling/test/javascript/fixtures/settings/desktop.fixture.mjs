@@ -7,27 +7,19 @@ import { join } from "node:path";
 import { root, load } from "./runtime.fixture.mjs";
 
 const { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } = load(join(root, "src/config/settings/desktop/desktop.js"));
-
 const { createDesktopSettings } = load(join(root, "src/app/startup/settings/desktop-settings.js"));
 
 const { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay } = load(join(root, "src/config/settings/desktop/window-geometry.js"));
-
 const { WINDOW, TOPMOST_CONFIRMATION, SPLASH } = load(join(root, "src/config/app/desktop/window.js"));
-
 const { WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, opacityFraction } = load(join(root, "src/config/app/desktop/window.js"));
-
 const { createWindowOpacity, connectWindowOpacity } = load(join(root, "src/app/lifecycle/windows/presentation/opacity.js"));
-
 const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/state/topmost.js"));
-
 const { createWindowSizeLock } = load(join(root, "src/app/lifecycle/windows/state/size-lock.js"));
 
 const { createLinuxLogin } = load(join(root, "src/app/lifecycle/login/linux-login.js"));
-
 const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/desktop/login.js"));
 
 const { PRODUCT } = load(join(root, "src/config/app/paths.js"));
-
 const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
 
 const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/state/startup-state.js"));

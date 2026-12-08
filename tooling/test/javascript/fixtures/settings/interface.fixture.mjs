@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { root, load } from "./runtime.fixture.mjs";
 
 const { DEFAULT_SIDEBAR, SIDEBAR_WIDTH, isSidebarValues, restoreSidebar } = load(join(root, "src/config/settings/interface/sidebar.js"));
-
 const { DEFAULT_PRESENTATION, isPresentationValues } = load(join(root, "src/config/settings/interface/presentation.js"));
 
 const sidebarObserved = { width: SIDEBAR_WIDTH.initial, placement: true, mode: true, autoCollapse: true, order: true, hidden: true, favorites: true };

@@ -11,9 +11,7 @@ import { root } from "./runtime.fixture.mjs";
 import { DEFAULT_ICON } from "./appearance.fixture.mjs";
 
 const composition = join(root, "src/app/startup/composition.js");
-
 const compositionRequire = createRequire(composition);
-
 const exports = {};
 
 const iconFixture = {
