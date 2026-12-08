@@ -55,6 +55,9 @@ export function analyzeSession(directory) {
     const tracePath = join(path, CAPTURE.trace);
     const trace = existsSync(compressedPath(tracePath)) ? attempt(() => {
       const result = analyzeTrace(readCompressedJson(tracePath), observations?.clocks);
+      const protocolLoss = status?.traceStorage?.dataLoss;
+      if (protocolLoss === true || result.integrity.dataLoss === true) result.integrity.dataLoss = true;
+      else if (protocolLoss === false && result.integrity.dataLoss === null) result.integrity.dataLoss = false;
       const analysisPath = join(path, ANALYSIS.traceAnalysis);
       writeCompressedJson(analysisPath, result);
       const { clock, integrity, coverage, totalEvents, selectedEvents, durationScope } = result;

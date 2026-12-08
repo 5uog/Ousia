@@ -7,23 +7,50 @@ import assert from "node:assert/strict";
 import { EventEmitter, once } from "node:events";
 import { fork, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import messages from "../../messages/src/catalog.cjs";
 import { CAPTURE, CDP } from "../../render-measure/config/contract.mjs";
 import { randomBytes } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { STORAGE } from "../../render-measure/config/storage.mjs";
 import { BROKER } from "../../render-measure/config/native-broker.mjs";
 import { ARCHIVE } from "../../render-measure/config/archive.mjs";
 import { archiveSession, preflightArchive, verifyArchive } from "../../render-measure/src/archive.mjs";
-import { openTraceWriter, startTrace } from "../../render-measure/src/trace-capture.mjs";
+import { saveTraceStream, startTrace } from "../../render-measure/src/trace-capture.mjs";
 import { compressedPath, readCompressedJson, writeCompressedJson } from "../../render-measure/src/storage.mjs";
 import { cleanWorkspace, retirePreviousMeasurements, withWorkspaceLock } from "../../render-measure/src/workspace.mjs";
 import { captureScenario } from "../../render-measure/src/scenario.mjs";
 
+/** @param {any} document @param {{dataLossOccurred?: boolean}} [completion] */
+function streamFixture(document, completion = { dataLossOccurred: false }) {
+  const data = gzipSync(JSON.stringify(document));
+  const handle = "synthetic-stream";
+  let offset = 0, closed = false;
+  return {
+    data,
+    completion: { ...completion, stream: handle, traceFormat: CDP.traceFormat, streamCompression: CDP.traceCompression },
+    read() {
+      const next = Math.min(data.length, offset + Math.max(1, Math.floor(data.length / 3)));
+      const chunk = data.subarray(offset, next);
+      offset = next;
+      return { data: chunk.toString("base64"), base64Encoded: true, eof: offset === data.length };
+    },
+    close() {
+      closed = true;
+    },
+    closed: () => closed
+  };
+}
+
 function fixture(abort, failStop = false) {
+  const stream = streamFixture({
+    traceEvents: [
+      { name: "synthetic", ph: "I" }
+    ]
+  });
   let stops = 0, attached = false;
   const debuggerApi = Object.assign(new EventEmitter(), {
     attach: () => {
@@ -41,13 +68,10 @@ function fixture(abort, failStop = false) {
       if (method === CDP.traceEnd) {
         stops += 1;
         if (failStop) throw new Error(messages.errorText("tooling.render_measure.unavailable", "synthetic stop"));
-        debuggerApi.emit("message", {}, CDP.traceData, {
-          value: [
-            { name: "synthetic", ph: "I" }
-          ]
-        });
-        debuggerApi.emit("message", {}, CDP.traceComplete, { dataLossOccurred: false });
+        debuggerApi.emit("message", {}, CDP.traceComplete, stream.completion);
       }
+      if (method === CDP.streamRead) return stream.read();
+      if (method === CDP.streamClose) stream.close();
       return {};
     }
   });
@@ -98,7 +122,9 @@ for (const failStop of [false, true]) test(`trace cancellation releases observer
     assert.equal(window.listenerCount("will-resize"), 0);
     assert.equal(window.webContents.debugger.listenerCount("message"), 0);
     assert.equal(window.webContents.debugger.isAttached(), false);
-    assert.equal(readCompressedJson(join(directory, CAPTURE.trace)).metadata.dataLossOccurred, failStop);
+    assert.equal(status.traceStorage.dataLoss, failStop);
+    if (failStop) assert.equal(readCompressedJson(join(directory, CAPTURE.trace)), null);
+    else assert.equal(readCompressedJson(join(directory, CAPTURE.trace)).traceEvents.length, 1);
     assert.equal(JSON.parse(readFileSync(join(directory, CAPTURE.status), "utf8")).coverage.chromium, failStop ? "failed" : "captured-unverified");
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -202,51 +228,59 @@ for (const rawFails of [false, true]) test(`required detailed native capture sta
   }
 });
 
-test("trace data is compressed directly without dropping large batches", () => {
+test("large Chromium streams retain every byte and close the native handle", async () => {
   const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
   try {
+    const document = {
+      traceEvents: [
+        { name: randomBytes(1024 * 1024).toString("hex") }
+      ]
+    };
+    const stream = streamFixture(document);
     const path = join(directory, CAPTURE.trace), target = compressedPath(path);
-    const writer = openTraceWriter(target);
-    writer.append([
-      { name: "first", ph: "I" }
-    ]);
-    writer.append([
-      { name: randomBytes(4096).toString("hex"), ph: "I" }
-    ]);
-    const result = writer.finish(false);
-    assert.equal(result.dataLoss, false);
-    assert.equal(result.events, 2);
-    assert.ok(statSync(target).size > 1024);
+    const api = {
+      async sendCommand(method) {
+        if (method === CDP.streamRead) return stream.read();
+        if (method === CDP.streamClose) stream.close();
+        return {};
+      }
+    };
+    const result = await saveTraceStream(/** @type {any} */ (api), stream.completion.stream, target);
+    assert.equal(result.failure, null);
+    assert.equal(result.eof, true);
+    assert.equal(result.bytes, stream.data.length);
+    assert.equal(stream.closed(), true);
+    assert.deepEqual(readFileSync(target), stream.data);
+    assert.deepEqual(readCompressedJson(path), document);
     assert.equal(existsSync(path), false);
-    const document = readCompressedJson(path);
-    assert.equal(document.traceEvents.length, 2);
-    assert.equal(document.metadata.dataLossOccurred, false);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test("Chromium loss and missing completion fields invalidate a trace even below the storage limit", async () => {
+test("Chromium loss and missing completion fields invalidate a fully transferred trace", async () => {
   for (const completion of [
     { dataLossOccurred: true },
     {},
     { dataLossOccurred: false }
   ]) {
     const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
+    const stream = streamFixture({
+      traceEvents: [
+        { name: "synthetic" }
+      ]
+    }, completion);
     const debuggerApi = Object.assign(new EventEmitter(), {
       async sendCommand(method, parameters) {
         if (method === CDP.traceStart) {
           assert.equal(parameters.traceConfig.traceBufferSizeInKb, CAPTURE.detailedTraceBufferKb);
           assert.equal(parameters.traceConfig.recordMode, CDP.traceRecordMode);
+          assert.equal(parameters.transferMode, CDP.traceTransfer);
+          assert.equal(parameters.streamCompression, CDP.traceCompression);
         }
-        if (method === CDP.traceEnd) {
-          debuggerApi.emit("message", {}, CDP.traceData, {
-            value: [
-              { name: "synthetic" }
-            ]
-          });
-          debuggerApi.emit("message", {}, CDP.traceComplete, completion);
-        }
+        if (method === CDP.traceEnd) debuggerApi.emit("message", {}, CDP.traceComplete, stream.completion);
+        if (method === CDP.streamRead) return stream.read();
+        if (method === CDP.streamClose) stream.close();
         return {};
       }
     });
@@ -256,9 +290,10 @@ test("Chromium loss and missing completion fields invalidate a trace even below 
       const result = await stop();
       assert.equal(result.dataLoss, completion.dataLossOccurred !== false);
       assert.equal(result.complete, completion.dataLossOccurred === false);
-      assert.deepEqual(result.protocolCompletion, completion);
+      assert.deepEqual(result.protocolCompletion, stream.completion);
       assert.equal(Boolean(result.failure), completion.dataLossOccurred !== false);
       assert.equal(readCompressedJson(path).traceEvents.length, 1);
+      assert.equal(stream.closed(), true);
       assert.equal(debuggerApi.listenerCount("message"), 0);
     } finally {
       rmSync(directory, { recursive: true, force: true });
@@ -266,24 +301,32 @@ test("Chromium loss and missing completion fields invalidate a trace even below 
   }
 });
 
-test("trace members are concatenated into one valid JSON document", () => {
+test("partial stream failures preserve the bytes received and close the handle", async () => {
   const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
   try {
-    const path = join(directory, CAPTURE.trace);
-    const writer = openTraceWriter(compressedPath(path));
-    writer.append([
-      { name: "first" }
-    ]);
-    writer.append([
-      { name: "second" },
-      { name: "third" }
-    ]);
-    assert.equal(writer.finish(false).dataLoss, false);
-    assert.deepEqual(readCompressedJson(path).traceEvents, [
-      { name: "first" },
-      { name: "second" },
-      { name: "third" }
-    ]);
+    const stream = streamFixture({
+      traceEvents: [
+        { name: "synthetic" }
+      ]
+    });
+    let reads = 0;
+    const api = {
+      async sendCommand(method) {
+        if (method === CDP.streamClose) {
+          stream.close();
+          return {};
+        }
+        if (reads++ === 0) return stream.read();
+        throw new Error(messages.errorText("tooling.render_measure.unavailable", CDP.streamRead));
+      }
+    };
+    const target = compressedPath(join(directory, CAPTURE.trace));
+    const result = await saveTraceStream(/** @type {any} */ (api), stream.completion.stream, target);
+    assert.equal(result.eof, false);
+    assert.ok(result.failure);
+    assert.ok(result.bytes > 0);
+    assert.deepEqual(readFileSync(target), stream.data.subarray(0, result.bytes));
+    assert.equal(stream.closed(), true);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

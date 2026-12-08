@@ -188,8 +188,8 @@ test("native drag preparation raises an obscured window and restores its origina
     };
     const prepared = {
       stop: async () => ({
-      outcome: { code: 0 }
-    })
+        outcome: { code: 0 }
+      })
     };
     const operation = withNativeWindowExposure(window, new AbortController().signal, async () => {
       assert.equal(topmost, true);
