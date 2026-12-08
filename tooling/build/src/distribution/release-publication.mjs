@@ -25,6 +25,7 @@ function releaseTagRevision(tag, execute) {
   const reference = `refs/tags/${tag}`;
   const peeled = `${reference}^{}`;
   const remote = execute("git", ["ls-remote", "--tags", "origin", reference, peeled], capture).stdout.trim();
+
   const refs = new Map(remote.split(/\r?\n/u).filter(Boolean).map((line) => {
     const [sha, name] = line.split("\t");
     return [name, sha];
@@ -60,6 +61,7 @@ function releaseContext(environment) {
 
   const tag = `${RELEASE_SOURCE.tagPrefix}${version}`;
   const releaseId = environment[RELEASE_WORKFLOW.eventVariable] === "release" ? environment[RELEASE_WORKFLOW.releaseIdVariable] : undefined;
+
   if (environment[RELEASE_WORKFLOW.eventVariable] === "release" && (!releaseId || !/^[1-9]\d*$/u.test(releaseId) || environment[RELEASE_WORKFLOW.refVariable] !== `refs/tags/${tag}`)) throw new Error(messages.errorText("tooling.build.release_context"));
   return { version, revision, tag, releaseId };
 }
@@ -75,6 +77,7 @@ export function validateReleaseTrigger(environment = process.env, execute = run)
   if (!branch) throw new Error(messages.errorText("tooling.build.release_context"));
   const resolved = execute("git", ["rev-parse", "--verify", `refs/tags/${tag}^{commit}`], capture).stdout.trim();
   if (resolved !== revision) throw new Error(messages.errorText("tooling.build.release_tag", tag));
+
   execute("git", ["merge-base", "--is-ancestor", revision, `refs/remotes/origin/${branch}`]);
 
   findRelease(tag, execute, releaseId);
@@ -89,13 +92,14 @@ export function validateReleaseTrigger(environment = process.env, execute = run)
 export async function publishRelease(files, environment = process.env, execute = run) {
   const { version, revision, tag, releaseId } = releaseContext(environment);
   const existing = findRelease(tag, execute, releaseId);
-
   const remote = releaseTagRevision(tag, execute);
   const args = ["--target", revision];
+
   if (remote || existing) {
     if (remote !== revision) throw new Error(messages.errorText("tooling.build.release_tag", tag));
     args.push("--verify-tag");
   }
+
   if (existing) {
     const assets = releaseAssets(existing.id, execute);
     const missing = [];
@@ -110,6 +114,7 @@ export async function publishRelease(files, environment = process.env, execute =
       const { size, sha256 } = await artifactFingerprint(file);
       if (asset.state !== "uploaded" || asset.size !== size || asset.digest !== `sha256:${sha256}`) throw new Error(messages.errorText("tooling.build.release_asset_conflict", name));
     }
+
     if (missing.length) execute("gh", ["release", "upload", tag, ...missing, "--repo", repository]);
     return;
   }
@@ -117,6 +122,7 @@ export async function publishRelease(files, environment = process.env, execute =
   const document = readFileSync(requirePath(RELEASE_NOTES_PATH), "utf8");
   const end = document.indexOf("\n");
   const title = (end === -1 ? document : document.slice(0, end)).trimEnd();
+
   if (!title.startsWith(`# [${tag}] `)) throw new Error(messages.errorText("tooling.build.release_heading", tag));
 
   if (version.includes("-rc.")) args.push("--prerelease", "--latest=false");

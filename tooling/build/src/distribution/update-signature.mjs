@@ -68,6 +68,7 @@ export async function signArtifacts(version, files, signer, recordedFiles = null
     const signatureFile = `${file}${RELEASE_SOURCE.signatureSuffix}`;
     const destination = absolute(signatureFile);
     const document = signer(version, file, fingerprint);
+
     if (existsSync(destination)) {
       if (readFileSync(destination, "utf8") !== document) throw new Error(messages.errorText("tooling.build.update_signature_exists", destination));
       completed.push(signatureFile);

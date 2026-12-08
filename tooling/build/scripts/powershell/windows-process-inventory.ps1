@@ -3,4 +3,5 @@
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+
 ConvertTo-Json -InputObject @(Get-CimInstance -ClassName Win32_Process | Select-Object Name, ExecutablePath) -Compress

@@ -21,6 +21,7 @@ try {
   const { readJson } = await import("../../repository/src/manifest.mjs");
   const { engines } = readJson(MANIFEST_PATH);
   const node = process.versions.node;
+
   if (node !== engines.node) throw new Error(messages.errorText("tooling.dependencies.node_version_mismatch", engines.node, node));
 
   const npm = npmVersion();

@@ -20,19 +20,23 @@ const signer = updateSigner();
 const { version } = readJson(MANIFEST_PATH);
 const requested = process.argv.slice(2);
 let files;
+
 if (requested.length) {
   const allowed = new Set(releaseTargets().flatMap((target) => target.installers.map((file) => basename(file))));
   const targets = requested.map((file) => resolve(file));
   if (new Set(targets.map((file) => basename(file))).size !== targets.length || targets.some((file) => !allowed.has(basename(file)))) throw new Error(messages.errorText("tooling.invalid", requested.join(", ")));
+
   files = await signArtifacts(version, targets, signer);
 } else {
   const report = readJson(BUILD_PATHS.distributionReport);
   files = await signDistribution(version, distribution(), report, signer);
+
   for (const file of files) {
     const fingerprint = await artifactFingerprint(file);
     report.files = report.files.filter((entry) => entry.file !== file);
     report.files.push(fingerprint);
   }
+
   writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify(report, null, 2)}\n`);
 }
 

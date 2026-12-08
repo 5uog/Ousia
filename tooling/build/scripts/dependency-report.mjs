@@ -32,5 +32,6 @@ const unresolved = [...npm.filter(({ license }) => !license), ...cargo.filter(({
 const output = absolute(`${BUILD_PATHS.compatibilityOutput}/dependencies.json`);
 mkdirSync(dirname(output), { recursive: true });
 writeFileSync(output, `${JSON.stringify({ npm, cargo, unresolved }, null, 2)}\n`);
+
 assert.deepEqual(unresolved.filter((entry) => "path" in entry && direct.has(entry.name) && entry.path === `${DEPENDENCY_DIRECTORY}/${entry.name}`), [], output);
 assert.deepEqual(cargo.filter(({ license, licenseFile }) => !license && !licenseFile), [], output);

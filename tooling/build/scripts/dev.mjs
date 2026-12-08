@@ -22,9 +22,11 @@ if (process.argv[2] === sessionArgument) {
   if (process.argv[3] === restartArgument) await waitForBuildIdle();
 
   prepareDesktop();
+
   const executable = electronExecutable();
   console.log(messages.logText("tooling.dev.launch", PRODUCT_NAME));
   const result = run(executable, [PROJECT_ROOT, launchArgument], { windowsHide: false }, acceptedStatuses);
+
   process.exitCode = result.status === exitCode ? exitCode : 0;
 } else {
   const script = fileURLToPath(import.meta.url);

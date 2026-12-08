@@ -19,6 +19,7 @@ const main = requirePath(BUILD_PATHS.main);
 const preload = requirePath(BUILD_PATHS.preload);
 const splashPreload = requirePath(BUILD_PATHS.splashPreload);
 const files = readJson(BUILD_PATHS.desktopFiles);
+
 runRepositoryCommand("verify:assets:svg");
 runRepositoryCommand("typecheck", true);
 
@@ -57,6 +58,7 @@ for (const [file, markup] of Object.entries(await createDocuments())) {
 
 cpSync(requirePath(BUILD_PATHS.styles), join(input, files.styleDirectory), { recursive: true });
 cpSync(requirePath(BUILD_PATHS.styleDefinitions), join(input, files.styleDirectory, files.styleDefinitionsDirectory), { recursive: true });
+
 cpSync(requirePath(BUILD_PATHS.assets), join(input, files.assets), { recursive: true });
 copyFileSync(requirePath(ICON), join(input, files.brand));
 

@@ -25,9 +25,12 @@ const manifest = readJson(MANIFEST_PATH);
 const png = readFileSync(requirePath(ICON));
 assert.ok(png.subarray(0, PNG_STRUCTURE.signature.length).equals(Buffer.from(PNG_STRUCTURE.signature)));
 assert.ok(png.readUInt32BE(PNG_STRUCTURE.signature.length + PNG_STRUCTURE.chunkHeaderBytes + PNG_STRUCTURE.header.widthOffset) >= MIN_ICON_SIZE && png.readUInt32BE(PNG_STRUCTURE.signature.length + PNG_STRUCTURE.chunkHeaderBytes + PNG_STRUCTURE.header.heightOffset) >= MIN_ICON_SIZE, ICON);
+
 assert.equal(typeof manifest.version, "string");
 assert.match(manifest.version, PRODUCT_VERSION_PATTERN);
+
 assert.equal(createPublicKey(RELEASE_SOURCE.signaturePublicKey).asymmetricKeyType, "ed25519");
+
 assert.equal(BUILD_CONFIG.productName, manifest.productName);
 assert.equal(manifest.main, BUILD_PATHS.mainOutput);
 assert.equal(BUILD_CONFIG.appId, readJson(BUILD_PATHS.identity).appId);
@@ -35,9 +38,11 @@ assert.equal(manifest.desktopName, BUILD_CONFIG.appId);
 assert.equal(BUILD_CONFIG.nsis.shortcutName, PRODUCT_NAME);
 assert.equal(BUILD_CONFIG.publish, null);
 assert.deepEqual(BUILD_CONFIG.fileOptions.files, [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, RELEASE_NOTES_PATH, ...MSI_SCRIPT_PATHS]);
+
 for (const script of MSI_SCRIPT_PATHS) requirePath(script);
 requirePath(BUILD_PROCESS_POLICY.queryScript);
 assert.ok(readFileSync(requirePath(RELEASE_NOTES_PATH), "utf8").startsWith(`# [${RELEASE_SOURCE.tagPrefix}${manifest.version}] `), RELEASE_NOTES_PATH);
+
 assert.deepEqual(BUILD_CONFIG.fileOptions.extraResources, [
   {
     from: BUILD_PATHS.workerOutput,
@@ -46,13 +51,16 @@ assert.deepEqual(BUILD_CONFIG.fileOptions.extraResources, [
   }
 ]);
 for (const key of ["files", "extraResources", "extraFiles"]) assert.ok(!Object.hasOwn(BUILD_CONFIG, key), key);
+
 assert.equal(BUILD_CONFIG.asar, true);
 assert.equal(BUILD_CONFIG.win.icon, ICON);
+
 assert.equal(BUILD_CONFIG.electronFuses.runAsNode, false);
 assert.equal(BUILD_CONFIG.electronFuses.enableNodeOptionsEnvironmentVariable, false);
 assert.equal(BUILD_CONFIG.electronFuses.enableNodeCliInspectArguments, false);
 assert.equal(BUILD_CONFIG.electronFuses.enableEmbeddedAsarIntegrityValidation, true);
 assert.equal(BUILD_CONFIG.electronFuses.onlyLoadAppFromAsar, true);
+
 assert.deepEqual(BUILD_CONFIG.win.target, [
   {
     target: "nsis",
@@ -63,12 +71,14 @@ assert.deepEqual(BUILD_CONFIG.win.target, [
     arch: ["x64"]
   }
 ]);
+
 assert.deepEqual(BUILD_CONFIG.mac.target, [
   {
     target: "dmg",
     arch: ["x64", "arm64"]
   }
 ]);
+
 assert.deepEqual(BUILD_CONFIG.linux.target, [
   {
     target: "AppImage",

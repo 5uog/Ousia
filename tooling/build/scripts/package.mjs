@@ -24,6 +24,7 @@ import messages from "../../messages/src/catalog.cjs";
 const target = distribution();
 const signingPath = signingKeyPath();
 const signer = signingPath ? updateSigner(signingPath) : null;
+
 const { main } = readJson(MANIFEST_PATH);
 if (typeof main !== "string" || !main.startsWith(`${BUILD_PATHS.appOutput}/`)) throw new Error(messages.errorText("tooling.requirement", "package.json main"));
 requirePath(main);
@@ -32,8 +33,10 @@ const builderPath = findPackageJSON("electron-builder", import.meta.url);
 assert.ok(builderPath);
 const builder = JSON.parse(readFileSync(builderPath, "utf8"));
 assert.equal(builder.name, "electron-builder");
+
 const bin = typeof builder.bin === "string" ? builder.bin : builder.bin?.[builder.name];
 if (typeof bin !== "string") throw new Error(messages.errorText("tooling.requirement", "electron-builder bin"));
+
 const executable = requirePath(join(dirname(builderPath), bin));
 
 const path = absolute(BUILD_PATHS.builderConfiguration);
