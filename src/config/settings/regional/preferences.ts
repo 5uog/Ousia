@@ -14,30 +14,67 @@ import { DECIMAL } from "../../runtime/contract";
 export const REGIONAL_CATEGORY = "regional" as const;
 export const LOCAL_TIME_ZONE = "local";
 export const UTC_TIME_ZONE = "UTC";
-const TIME_ZONES = [...new Set([LOCAL_TIME_ZONE, UTC_TIME_ZONE, ...Intl.supportedValuesOf("timeZone")])];
+const TIME_ZONES = Object.freeze([...new Set([LOCAL_TIME_ZONE, UTC_TIME_ZONE, ...Intl.supportedValuesOf("timeZone")])]);
 const PRECISIONS = ["source", ...Array.from({ length: DECIMAL.maximumScale + 1 }, (_, index) => String(index))];
 
 export const REGIONAL_FIELDS = {
-  dateFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "slash", "iso"] },
-  timeFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "h12", "h24"] },
+  dateFormat: {
+    section: "datetime",
+    defaultValue: "locale",
+    options: ["locale", "slash", "iso"]
+  },
+  timeFormat: {
+    section: "datetime",
+    defaultValue: "locale",
+    options: ["locale", "h12", "h24"]
+  },
   timeZone: { section: "datetime", defaultValue: "local", options: TIME_ZONES },
-  grouping: { section: "numbers", defaultValue: "comma", options: ["comma", "space", "none"] },
+  grouping: {
+    section: "numbers",
+    defaultValue: "comma",
+    options: ["comma", "space", "none"]
+  },
   moneyPrecision: { section: "numbers", defaultValue: "source", options: PRECISIONS },
   percentPrecision: { section: "numbers", defaultValue: "source", options: PRECISIONS },
-  moneyUnit: { section: "currency", defaultValue: "base", options: ["base", "tenThousands", "millions", "auto"] },
-  currencyFormat: { section: "currency", defaultValue: "code", options: ["code", "symbol", "name"] },
-  negativeFormat: { section: "numbers", defaultValue: "minus", options: ["minus", "parentheses", "triangle"] },
-  positiveSign: { section: "numbers", defaultValue: "hidden", options: ["hidden", "shown"] },
-  zeroFormat: { section: "numbers", defaultValue: "precision", options: ["precision", "integer", "fixed", "dash"] },
-  scientific: { section: "numbers", defaultValue: "never", options: ["never", "auto", "always"] }
+  moneyUnit: {
+    section: "currency",
+    defaultValue: "base",
+    options: ["base", "tenThousands", "millions", "auto"]
+  },
+  currencyFormat: {
+    section: "currency",
+    defaultValue: "code",
+    options: ["code", "symbol", "name"]
+  },
+  negativeFormat: {
+    section: "numbers",
+    defaultValue: "minus",
+    options: ["minus", "parentheses", "triangle"]
+  },
+  positiveSign: {
+    section: "numbers",
+    defaultValue: "hidden",
+    options: ["hidden", "shown"]
+  },
+  zeroFormat: {
+    section: "numbers",
+    defaultValue: "precision",
+    options: ["precision", "integer", "fixed", "dash"]
+  },
+  scientific: {
+    section: "numbers",
+    defaultValue: "never",
+    options: ["never", "auto", "always"]
+  }
 } as const;
 export type RegionalField = keyof typeof REGIONAL_FIELDS;
-export const REGIONAL_FIELD_IDS = Object.keys(REGIONAL_FIELDS) as RegionalField[];
+export const REGIONAL_FIELD_IDS = Object.freeze(Object.keys(REGIONAL_FIELDS) as RegionalField[]);
 export type RegionalValues = Readonly<Record<RegionalField, string>>;
 export type RegionalLabel = Extract<ParameterlessMessageId, `ui.regional.${string}`>;
 export const regionalTarget = (field: RegionalField) => `regional-${field}`;
 export const regionalLabel = (field: RegionalField): RegionalLabel => `ui.regional.${field}`;
 export const regionalHelp = (field: RegionalField): RegionalLabel => `ui.regional.${field}.help`;
+
 export function regionalOptionLabel(field: RegionalField, value: string): RegionalLabel | null {
   if (field === "timeZone" && value !== LOCAL_TIME_ZONE && value !== UTC_TIME_ZONE) return null;
   if (field === "moneyPrecision" && value !== "source") return null;
@@ -74,28 +111,48 @@ export function regionalOptions(field: RegionalField, selected: string): readonl
   return options.includes(selected) ? options : [...options, selected];
 }
 
-function isRegionalValues(value: unknown): value is RegionalValues {
-  return exactRecord(value, REGIONAL_FIELD_IDS) && REGIONAL_FIELD_IDS.every((field) => isRegionalOption(field, value[field]));
-}
+export type RegionalChange = Readonly<{
+  expectedRevision: number;
+  field: RegionalField;
+  value: string
+}>;
 
-export type RegionalChange = Readonly<{ expectedRevision: number; field: RegionalField; value: string }>;
 export function isRegionalChange(value: unknown): value is RegionalChange {
   return exactRecord(value, ["expectedRevision", "field", "value"]) && isNonnegativeInteger(value.expectedRevision) && isRegionalField(value.field) && isRegionalOption(value.field, value.value);
 }
 
-export const REGIONAL_PREFERENCES: SettingDefinition<RegionalValues> = Object.freeze<SettingDefinition<RegionalValues>>({
-  key: SETTING_KEYS.regionalPreferences,
-  defaultValue: DEFAULT_REGIONAL,
-  version: 1,
-  location: { category: REGIONAL_CATEGORY, section: "datetime" },
-  timing: "immediate",
-  earlyStartup: false,
-  importable: true,
-  resettable: true,
-  validate: isRegionalValues,
-  restore: (value) => isRegionalValues(value) ? { ok: true, value } : { ok: false },
-  migrate: () => ({ ok: false })
-});
+function regionalDefinition(field: RegionalField): SettingDefinition<string> {
+  const definition = REGIONAL_FIELDS[field];
+  const validate = (value: unknown): value is string => isRegionalOption(field, value);
 
-export type RegionalSnapshot = Readonly<{ record: StoredSetting<RegionalValues>; effectiveRevision: number | null }>;
-export const INITIAL_REGIONAL: RegionalSnapshot = Object.freeze({ record: { version: REGIONAL_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_REGIONAL }, effectiveRevision: null });
+  return Object.freeze<SettingDefinition<string>>({
+    key: `${SETTING_KEYS.regionalPreferencePrefix}-${field}`,
+    defaultValue: definition.defaultValue,
+    version: 1,
+    location: { category: REGIONAL_CATEGORY, section: definition.section },
+    timing: "immediate",
+    earlyStartup: false,
+    importable: true,
+    resettable: true,
+    validate,
+    restore: (value) => validate(value) ? { ok: true, value } : { ok: false },
+    migrate: () => ({ ok: false })
+  });
+}
+
+export const REGIONAL_DEFINITIONS = Object.freeze(Object.fromEntries(REGIONAL_FIELD_IDS.map((field) => [field, regionalDefinition(field)])) as Record<RegionalField, SettingDefinition<string>>);
+export type RegionalRecords = Readonly<Record<RegionalField, StoredSetting<string>>>;
+export type RegionalSnapshot = Readonly<{
+  records: RegionalRecords;
+  revision: number;
+  effectiveRevision: number | null
+}>;
+
+export function regionalValues(records: RegionalRecords): RegionalValues {
+  return Object.freeze(Object.fromEntries(REGIONAL_FIELD_IDS.map((field) => [field, records[field].value])) as RegionalValues);
+}
+
+export const INITIAL_REGIONAL: RegionalSnapshot = Object.freeze({ records: Object.freeze(Object.fromEntries(REGIONAL_FIELD_IDS.map((field) => [
+    field,
+    { version: REGIONAL_DEFINITIONS[field].version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_REGIONAL[field] }
+  ])) as RegionalRecords), revision: INITIAL_SETTING_REVISION, effectiveRevision: null });

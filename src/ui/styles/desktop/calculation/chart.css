@@ -14,7 +14,7 @@
 
 .calculation-plot {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  grid-template-columns: fit-content(var(--calculation-axis-max-width)) minmax(0, 1fr);
   gap: var(--calculation-plot-gap);
   align-items: stretch;
 }
@@ -90,6 +90,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding-block: var(--calculation-axis-padding);
+  min-width: 0;
   text-align: end;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;

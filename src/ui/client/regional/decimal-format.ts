@@ -10,7 +10,11 @@ import type { RegionalValues } from "../../../config/settings/regional/preferenc
 import { DECIMAL_DISPLAY, DISPLAY_DECIMAL_PATTERN, FINITE_EXPONENT, SCIENTIFIC_DISPLAY } from "../../../config/ui/regional/decimal-format";
 import type { Language } from "../../../config/settings/appearance/appearance";
 
-type DecimalParts = Readonly<{ negative: boolean; whole: string; fraction: string }>;
+type DecimalParts = Readonly<{
+  negative: boolean;
+  whole: string;
+  fraction: string
+}>;
 
 function decimalParts(value: string | null, shift: number): DecimalParts | null {
   if (value === null) return null;
@@ -45,7 +49,10 @@ function roundedMagnitude(whole: string, fraction: string, precision: number): s
   return rounded.toString().padStart(precision + 1, "0");
 }
 
-function scientificMagnitude(whole: string, fraction: string, mode: string): { mantissa: string; exponent: number } | null {
+function scientificMagnitude(whole: string, fraction: string, mode: string): {
+  mantissa: string;
+  exponent: number
+} | null {
   if (mode === "never") return null;
 
   const digits = whole + fraction;

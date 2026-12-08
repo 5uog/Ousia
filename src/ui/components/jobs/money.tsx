@@ -8,7 +8,12 @@ import { RegionalContext } from "../../client/regional/context";
 import { formatMoney } from "../../client/regional/money-format";
 import type { Language } from "../../../config/settings/appearance/appearance";
 
-type Props = { value: string; currency: string; language: Language; metric?: boolean };
+type Props = {
+  value: string;
+  currency: string;
+  language: Language;
+  metric?: boolean
+};
 
 export function Money({ value, currency, language, metric = false }: Props) {
   const regional = useContext(RegionalContext);

@@ -11,6 +11,7 @@
   --calculation-tooltip-inset: 8px;
   --calculation-tooltip-gap: 4px;
   --calculation-axis-padding: 4px;
+  --calculation-axis-max-width: 35%;
   --calculation-grid-stroke: 1px;
   --calculation-series-stroke: 2px;
   --calculation-legend-swatch-width: 14px;

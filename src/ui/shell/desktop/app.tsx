@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DEFAULT_REGIONAL, regionalValues } from "../../../config/settings/regional/preferences";
 import { RegionalContext } from "../../client/regional/context";
 import { jobSearchId } from "../../../config/ui/navigation/search-history";
 import { useShortcuts } from "../../client/interaction/shortcut-subscription";
@@ -171,7 +172,9 @@ export function App() {
     };
   }, [focusReady, page, settingsCategory, target, motionEnabled]);
 
-  const regionalRevision = snapshot?.regional.record.revision;
+  const regionalRevision = snapshot?.regional.revision;
+  const regionalRecords = snapshot?.regional.records;
+  const regionalDisplay = useMemo(() => regionalRecords ? regionalValues(regionalRecords) : DEFAULT_REGIONAL, [regionalRecords]);
   const effectiveRegionalRevision = snapshot?.regional.effectiveRevision;
 
   useLayoutEffect(() => {
@@ -236,7 +239,8 @@ export function App() {
 
   const sidebar = (<Sidebar changeSearchHistory={changeSearchHistory} language={language} jobRevision={snapshot.jobRevision} search={snapshot.search} logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={navigate} quit={quit} quitting={busy} />);
 
-  return (<RegionalContext.Provider value={snapshot.regional.record.value}><PresentationContext.Provider value={presentationContext}>
+  return (<PresentationContext.Provider value={presentationContext}>
+    <RegionalContext.Provider value={regionalDisplay}>
     <MotionContext.Provider value={motionContext}>
       <div className="titlebar-drag-region" aria-hidden="true" />
       <div className="app-shell" data-context-help={appearance.presentation.contextHelp} data-tooltips={appearance.presentation.tooltips} data-tooltip-delay={appearance.presentation.tooltipDelay} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
@@ -270,5 +274,6 @@ export function App() {
         void desktop.respondToConfirmation({ id: confirmation.id, accepted }).catch(reportClientFailure);
       }} />}
     </MotionContext.Provider>
-  </PresentationContext.Provider></RegionalContext.Provider>);
+    </RegionalContext.Provider>
+  </PresentationContext.Provider>);
 }
