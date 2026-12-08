@@ -15,11 +15,11 @@ export async function sendBinary<T, Target extends string>(data: ArrayBuffer, ta
   const transferId = ++transferSequence;
   try {
     const begin = await upload({ action: "begin", target, revision, transferId, byteLength: data.byteLength });
-    if (!begin.ok) return begin;
+    if (begin.ok === false) return begin;
 
     for (let offset = 0; offset < data.byteLength; offset += IMAGE_TRANSFER_CHUNK_BYTES) {
       const chunk = await upload({ action: "append", transferId, offset, data: data.slice(offset, offset + IMAGE_TRANSFER_CHUNK_BYTES) });
-      if (!chunk.ok) return chunk;
+      if (chunk.ok === false) return chunk;
     }
 
     return await commit({ transferId, byteLength: data.byteLength });

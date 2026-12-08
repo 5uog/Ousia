@@ -115,7 +115,7 @@ export type BackgroundFileResult = Readonly<{
 
 export async function prepareBackgroundFile(file: File, playback = DEFAULT_BACKGROUND_GIF_PLAYBACK): Promise<BackgroundFileResult> {
   const decoded = await loadImageSource(file);
-  if (!decoded.ok) return decoded;
+  if (decoded.ok === false) return decoded;
 
   try {
     const { bitmap, gif } = decoded.value;
@@ -186,8 +186,8 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
         field,
         bytes,
         cancel: () => {
-        active = false;
-      }
+          active = false;
+        }
       };
       const forget = () => {
         if (input.current === acquired) input.current = null;
