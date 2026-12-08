@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useContext } from "react";
+import { RegionalContext } from "../../client/regional/context";
+import { formatHistoryTimestamp } from "../../client/calculation/history-timestamp";
 import { LOG_LEVEL_CLASS, LOG_REPEAT_PREFIX, LOG_TIME_OPTIONS } from "../../../config/ui/logs";
 import type { LogEntry as Entry } from "../../../config/event-stream/entry";
 import type { Language } from "../../../config/settings/appearance/appearance";
@@ -16,9 +19,11 @@ type Props = {
 };
 
 export function LogEntry({ entry, language, text }: Props) {
+  const regional = useContext(RegionalContext);
+
   return (<div className={`log-entry log-${LOG_LEVEL_CLASS[entry.level]}`}>
     <time className="log-time" dateTime={new Date(entry.timestamp).toISOString()}>
-      {new Date(entry.timestamp).toLocaleTimeString(language, LOG_TIME_OPTIONS)}
+      {regional.dateFormat === "locale" ? new Date(entry.timestamp).toLocaleTimeString(language, LOG_TIME_OPTIONS) : formatHistoryTimestamp(new Date(entry.timestamp).toISOString(), language, regional)}
     </time>
     <span className="log-level">{text({ id: `ui.level.${entry.level}` })}</span>
     <span className="log-repeat">{entry.count > 1 ? `${LOG_REPEAT_PREFIX}${entry.count}` : ""}</span>

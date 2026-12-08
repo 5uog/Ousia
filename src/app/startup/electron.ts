@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createRegionalSettings } from "./settings/regional";
 import { createSearchSettings } from "./settings/search";
 import { app, dialog, globalShortcut, nativeTheme, powerMonitor, session, shell } from "electron";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -223,7 +224,7 @@ async function bootstrap() {
       updates.dispose();
     });
 
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings));
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings));
     const currentApplication = application;
 
     const refreshTheme = () => currentApplication.refreshTheme();

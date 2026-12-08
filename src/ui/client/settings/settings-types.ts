@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { RegionalChange, RegionalSnapshot } from "../../../config/settings/regional/preferences";
 import type { SearchChange, SearchHistoryChange, SearchSnapshot } from "../../../config/settings/operation/search";
 import type { GlobalShortcutChange, GlobalShortcutSnapshot } from "../../../config/settings/operation/global-shortcut";
 import type { ShortcutChange, ShortcutSnapshot } from "../../../config/settings/operation/shortcuts";
@@ -26,6 +27,8 @@ import type { IconAsset } from "../icons/preview";
 
 export type SettingsProps = {
   category: SettingsCategory;
+  regional: RegionalSnapshot;
+  changeRegional: (change: RegionalChange) => Promise<boolean>;
   search: SearchSnapshot;
   changeSearch: (change: SearchChange) => Promise<boolean>;
   changeSearchHistory: (change: SearchHistoryChange) => Promise<boolean>;

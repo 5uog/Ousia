@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { INITIAL_REGIONAL } from "../../config/settings/regional/preferences";
+import type { RegionalChange } from "../../config/settings/regional/preferences";
+import type { RegionalSettings } from "./settings/regional";
 import { INITIAL_SEARCH_PREFERENCES } from "../../config/settings/operation/search";
 import type { SearchChange, SearchHistoryChange } from "../../config/settings/operation/search";
 import type { SearchSettings } from "./settings/search";
@@ -44,7 +47,7 @@ import type { UpdateService } from "./updates/service";
 import { createEventStream } from "../../event-stream/stream";
 import { createAppearanceSettings } from "./settings/appearance/settings";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings, search?: SearchSettings) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings, search?: SearchSettings, regional?: RegionalSettings) {
   let displays: readonly DisplayOption[] = [];
   const startupPreference = desktopSettings?.snapshot().startupPage.record;
   const restorePreference = desktopSettings?.snapshot().restorePage.record;
@@ -72,6 +75,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     displays,
     applicationIcon: icons.snapshot(),
 
+    regional: regional?.snapshot() ?? INITIAL_REGIONAL,
     search: search?.snapshot() ?? INITIAL_SEARCH_PREFERENCES,
     globalShortcut: globalShortcut?.snapshot() ?? INITIAL_GLOBAL_SHORTCUT_SNAPSHOT,
     shortcuts: shortcuts?.snapshot() ?? INITIAL_SHORTCUT_SNAPSHOT,
@@ -116,6 +120,25 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   return {
     snapshot,
     updatesChanged: publish,
+    clearRegionalObservation() {
+      if (regional?.clearObservation()) publish();
+    },
+    observeRegional(revision: number) {
+      const messages = regional?.observe(revision);
+      if (!messages) return snapshot();
+
+      for (const message of messages) append(message);
+      return publish();
+    },
+    changeRegional(change: RegionalChange) {
+      if (!regional) throw new ApplicationFailure({ id: "error.request.failed" });
+
+      const message = regional.change(change);
+      if (!message) return snapshot();
+
+      append(message);
+      return publish();
+    },
     clearSearchObservation() {
       if (search?.clearObservation()) publish();
     },

@@ -1,0 +1,64 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { SETTING_KEYS } from "../../storage/paths";
+import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
+import type { ParameterlessMessageId } from "../../shared/messages/types";
+import { INITIAL_SETTING_REVISION } from "../definition";
+import type { SettingDefinition, StoredSetting } from "../definition";
+import type { SettingsSectionId } from "../../ui/navigation/settings-categories";
+
+export const REGIONAL_CATEGORY = "regional" as const;
+
+export const REGIONAL_FIELDS = {
+  dateFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "slash", "iso"] }
+} as const;
+export type RegionalField = keyof typeof REGIONAL_FIELDS;
+export const REGIONAL_FIELD_IDS = Object.keys(REGIONAL_FIELDS) as RegionalField[];
+export type RegionalValues = Readonly<Record<RegionalField, string>>;
+export type RegionalLabel = Extract<ParameterlessMessageId, `ui.regional.${string}`>;
+export const regionalTarget = (field: RegionalField) => `regional-${field}`;
+export const regionalLabel = (field: RegionalField): RegionalLabel => `ui.regional.${field}`;
+export const regionalHelp = (field: RegionalField): RegionalLabel => `ui.regional.${field}.help`;
+export function regionalOptionLabel(field: RegionalField, value: string): RegionalLabel | null {
+  return `ui.regional.option.${field}.${value}` as RegionalLabel;
+}
+
+export const REGIONAL_SECTIONS = [...new Set(REGIONAL_FIELD_IDS.map((field): SettingsSectionId<typeof REGIONAL_CATEGORY> => REGIONAL_FIELDS[field].section))];
+export const DEFAULT_REGIONAL = Object.freeze(Object.fromEntries(REGIONAL_FIELD_IDS.map((field) => [field, REGIONAL_FIELDS[field].defaultValue])) as RegionalValues);
+
+export function isRegionalField(value: unknown): value is RegionalField {
+  return REGIONAL_FIELD_IDS.some((field) => field === value);
+}
+
+export function isRegionalOption(field: RegionalField, value: unknown): value is string {
+  return typeof value === "string" && (REGIONAL_FIELDS[field].options as readonly string[]).includes(value);
+}
+
+function isRegionalValues(value: unknown): value is RegionalValues {
+  return exactRecord(value, REGIONAL_FIELD_IDS) && REGIONAL_FIELD_IDS.every((field) => isRegionalOption(field, value[field]));
+}
+
+export type RegionalChange = Readonly<{ expectedRevision: number; field: RegionalField; value: string }>;
+export function isRegionalChange(value: unknown): value is RegionalChange {
+  return exactRecord(value, ["expectedRevision", "field", "value"]) && isNonnegativeInteger(value.expectedRevision) && isRegionalField(value.field) && isRegionalOption(value.field, value.value);
+}
+
+export const REGIONAL_PREFERENCES: SettingDefinition<RegionalValues> = Object.freeze<SettingDefinition<RegionalValues>>({
+  key: SETTING_KEYS.regionalPreferences,
+  defaultValue: DEFAULT_REGIONAL,
+  version: 1,
+  location: { category: REGIONAL_CATEGORY, section: "datetime" },
+  timing: "immediate",
+  earlyStartup: false,
+  importable: true,
+  resettable: true,
+  validate: isRegionalValues,
+  restore: (value) => isRegionalValues(value) ? { ok: true, value } : { ok: false },
+  migrate: () => ({ ok: false })
+});
+
+export type RegionalSnapshot = Readonly<{ record: StoredSetting<RegionalValues>; effectiveRevision: number | null }>;
+export const INITIAL_REGIONAL: RegionalSnapshot = Object.freeze({ record: { version: REGIONAL_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_REGIONAL }, effectiveRevision: null });

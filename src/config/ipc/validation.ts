@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isRegionalChange } from "../settings/regional/preferences";
 import { isSearchChange, isSearchHistoryChange } from "../settings/operation/search";
 import { isGlobalShortcutChange } from "../settings/operation/global-shortcut";
 import { isShortcutChange } from "../settings/operation/shortcuts";
@@ -50,6 +51,8 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
 
   switch (operation) {
     case "globalShortcutChange": return isGlobalShortcutChange(value.input);
+    case "regionalChange": return isRegionalChange(value.input);
+    case "regionalObserved": return isNonnegativeInteger(value.input);
     case "searchChange": return isSearchChange(value.input);
     case "searchHistory": return isSearchHistoryChange(value.input);
     case "searchObserved": return isNonnegativeInteger(value.input);

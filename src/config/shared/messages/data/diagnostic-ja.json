@@ -372,5 +372,7 @@
   "log.search.mode.exact": "グローバル検索を完全一致に設定しました。",
   "log.search.mode.partial": "グローバル検索を部分一致に設定しました。",
   "log.search.mode.fuzzy": "グローバル検索を曖昧検索に設定しました。",
-  "log.search.preferences.applied": "保存済みのグローバル検索設定を適用しました。"
+  "log.search.preferences.applied": "保存済みのグローバル検索設定を適用しました。",
+  "log.regional.saved": "{setting}を{value}に設定しました。",
+  "log.regional.applied": "{setting}に{value}を適用しました。"
 }

@@ -372,5 +372,7 @@
   "log.search.mode.exact": "Set global search to exact matching.",
   "log.search.mode.partial": "Set global search to partial matching.",
   "log.search.mode.fuzzy": "Set global search to fuzzy matching.",
-  "log.search.preferences.applied": "Applied the saved global search preferences."
+  "log.search.preferences.applied": "Applied the saved global search preferences.",
+  "log.regional.saved": "Saved {setting} as {value}.",
+  "log.regional.applied": "Applied {setting} as {value}."
 }

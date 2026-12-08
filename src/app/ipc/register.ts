@@ -97,6 +97,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     clearTransfers();
     application.clearShortcutObservation();
     application.clearSearchObservation();
+    application.clearRegionalObservation();
   }
 
   contents.on("render-process-gone", rendererUnavailable);
@@ -173,6 +174,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   }
 
   bind("globalShortcutChange", application.changeGlobalShortcut);
+  bind("regionalChange", application.changeRegional);
+  bind("regionalObserved", application.observeRegional);
   bind("searchChange", application.changeSearch);
   bind("searchHistory", application.changeSearchHistory);
   bind("searchObserved", application.observeSearch);
@@ -509,6 +512,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     clearTransfers();
     application.clearShortcutObservation();
     application.clearSearchObservation();
+    application.clearRegionalObservation();
 
     for (const channel of registered) ipcMain.removeHandler(channel);
   }

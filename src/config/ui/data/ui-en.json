@@ -545,5 +545,11 @@
   "ui.search.mode.help": "Exact matching compares whole terms; partial matching compares substrings. Fuzzy matching also admits approximate substrings and orders exact, partial and approximate results by edit distance. Short queries use partial matching. Full-width forms, letter case and kana forms are normalized.",
   "ui.search.mode.exact": "Exact match",
   "ui.search.mode.partial": "Partial match",
-  "ui.search.mode.fuzzy": "Fuzzy search"
+  "ui.search.mode.fuzzy": "Fuzzy search",
+  "ui.regional.dateFormat": "Date Format",
+  "ui.regional.dateFormat.help": "Changes display dates without changing stored timestamps or calendar dates.",
+  "ui.regional.option.dateFormat.locale": "Language default",
+  "ui.regional.option.dateFormat.slash": "YYYY/MM/DD",
+  "ui.regional.option.dateFormat.iso": "YYYY-MM-DD",
+  "ui.log.operation.regional": "change regional display preferences"
 }

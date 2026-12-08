@@ -545,5 +545,11 @@
   "ui.search.mode.help": "完全一致は検索語と対象語全体を照合し、部分一致は部分文字列を照合します。曖昧検索では近似部分文字列も対象とし、完全一致、部分一致、編集距離の順で候補を並べます。短い検索語には部分一致を適用します。全角・半角及び英字の大小、仮名の表記を正規化します。",
   "ui.search.mode.exact": "完全一致",
   "ui.search.mode.partial": "部分一致",
-  "ui.search.mode.fuzzy": "曖昧検索"
+  "ui.search.mode.fuzzy": "曖昧検索",
+  "ui.regional.dateFormat": "日付表示形式",
+  "ui.regional.dateFormat.help": "保存された日時及び暦日を保持したまま日付の表示形式を変更します。",
+  "ui.regional.option.dateFormat.locale": "表示言語の既定形式",
+  "ui.regional.option.dateFormat.slash": "YYYY/MM/DD",
+  "ui.regional.option.dateFormat.iso": "YYYY-MM-DD",
+  "ui.log.operation.regional": "地域・表示形式設定の変更"
 }

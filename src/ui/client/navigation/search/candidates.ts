@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DEFAULT_REGIONAL } from "../../../../config/settings/regional/preferences";
+import type { RegionalValues } from "../../../../config/settings/regional/preferences";
 import { formatHistoryTimestamp } from "../../calculation/history-timestamp";
 import { SEARCH_TARGETS } from "../../../../config/ui/navigation/navigation";
 import type { Page } from "../../../../config/ui/navigation/navigation";
@@ -22,7 +24,7 @@ export type SearchCandidate = Readonly<{
   terms: readonly string[]
 }>;
 
-export function searchCandidates(jobs: readonly JobRecord[], language: Language, text: (message: Message) => string): SearchCandidate[] {
+export function searchCandidates(jobs: readonly JobRecord[], language: Language, text: (message: Message) => string, regional: RegionalValues = DEFAULT_REGIONAL): SearchCandidate[] {
   const targets: SearchCandidate[] = SEARCH_TARGETS.map((target) => {
     const label = text({ id: target.label });
 
@@ -36,7 +38,7 @@ export function searchCandidates(jobs: readonly JobRecord[], language: Language,
 
   for (const job of jobs) {
     const kind = text({ id: `ui.jobs.kind.${job.manifest.input.kind}` });
-    const date = formatHistoryTimestamp(job.manifest.createdAt, language);
+    const date = formatHistoryTimestamp(job.manifest.createdAt, language, regional);
     const label = text({
       id: "ui.search.job",
       params: { kind, date }

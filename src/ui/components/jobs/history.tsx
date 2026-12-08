@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useContext } from "react";
+import { RegionalContext } from "../../client/regional/context";
 import { jobSearchTarget } from "../../../config/ui/navigation/search-history";
 import { TooltipTarget } from "../overlays/contextual-help";
 import { isActiveJob } from "../../../config/jobs/contract";
@@ -25,6 +27,7 @@ type Props = {
 };
 
 export function JobHistory({ jobs, selected, language, text, select, removing, removalError, remove }: Props) {
+  const regional = useContext(RegionalContext);
   const records = jobs.filter((job) => !isActiveJob(job.state));
 
   return (<section className="settings-section calculation-panel">
@@ -36,7 +39,7 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
 
       return (<div className="calculation-history-entry" key={job.id}>
         <button id={jobSearchTarget(job.id)} className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
-          <time dateTime={job.manifest.createdAt}>{formatHistoryTimestamp(job.manifest.createdAt, language)}</time>
+          <time dateTime={job.manifest.createdAt}>{formatHistoryTimestamp(job.manifest.createdAt, language, regional)}</time>
           {input.kind === "projection" ? <span className="calculation-history-conditions">
             <TooltipTarget description={text({ id: "ui.jobs.initial" })}><span><span className="calculation-number">{formatDecimal(input.initial, language)}</span>{` ${input.currency}`}</span></TooltipTarget>
             <TooltipTarget description={text({ id: "ui.jobs.contribution" })}><span><span className="calculation-number">{formatDecimal(input.contribution, language)}</span>{` ${input.currency} / `}{text({ id: "ui.jobs.month_unit" })}</span></TooltipTarget>

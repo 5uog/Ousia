@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { RegionalChange } from "../../../config/settings/regional/preferences";
 import type { SearchChange, SearchHistoryChange } from "../../../config/settings/operation/search";
 import type { GlobalShortcutChange } from "../../../config/settings/operation/global-shortcut";
 import type { ShortcutChange } from "../../../config/settings/operation/shortcuts";
@@ -232,6 +233,7 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
       return false;
     }
   }, [acceptSnapshot]);
+  const changeRegional = useCallback((change: RegionalChange) => commitSetting(() => desktop.changeRegional(change)), [commitSetting]);
   const changeSearch = useCallback((change: SearchChange) => commitSetting(() => desktop.changeSearch(change)), [commitSetting]);
   const changeShortcut = useCallback((change: ShortcutChange) => commitSetting(() => desktop.changeShortcut(change)), [commitSetting]);
   const changeGlobalShortcut = useCallback((change: GlobalShortcutChange) => commitSetting(() => desktop.changeGlobalShortcut(change)), [commitSetting]);
@@ -255,5 +257,5 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
   const quit = useCallback(() => void exit(false), [exit]);
   const restart = useCallback(() => void exit(true), [exit]);
 
-  return { storage, maintenance, busy, change, changeSplashImage, changeBackground, changePreset, transferTheme, changeDesktop, changeIcon, changeSearchHistory, changeSearch, changeShortcut, changeGlobalShortcut, quit, restart };
+  return { storage, maintenance, busy, change, changeSplashImage, changeBackground, changePreset, transferTheme, changeDesktop, changeIcon, changeRegional, changeSearchHistory, changeSearch, changeShortcut, changeGlobalShortcut, quit, restart };
 }

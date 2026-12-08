@@ -8,6 +8,8 @@ import type { Message } from "../../shared/messages/types";
 
 export const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Message<"log.settings.operation.failed">["params"]["operation"]["id"]>>> = Object.freeze({
   globalShortcutChange: "ui.log.operation.globalShortcut",
+  regionalChange: "ui.log.operation.regional",
+  regionalObserved: "ui.log.operation.regional",
   searchChange: "ui.log.operation.search",
   searchHistory: "ui.log.operation.searchHistory",
   searchObserved: "ui.log.operation.search",

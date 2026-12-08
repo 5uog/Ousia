@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { RegionalContext } from "../../client/regional/context";
 import { displayedSuggestions } from "../../client/navigation/search/limit";
 import { matchingCandidates, normalizeSearch } from "../../client/navigation/search/matching";
 import type { KeyboardEvent } from "react";
@@ -12,7 +13,7 @@ import { searchCandidates } from "../../client/navigation/search/candidates";
 import type { SearchCandidate } from "../../client/navigation/search/candidates";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { SearchSnapshot, SearchHistoryChange } from "../../../config/settings/operation/search";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { PAGES, UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
 import type { Message } from "../../../config/shared/messages/types";
@@ -30,6 +31,7 @@ type Props = {
 };
 
 export function GlobalSearch({ product, text, navigate, search, changeSearchHistory, language, jobRevision }: Props) {
+  const regional = useContext(RegionalContext);
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -37,7 +39,7 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
   const preferences = search.value;
   const jobs = useSearchHistoryJobs(preferences.scopes.includes("history"), jobRevision);
   const normalized = normalizeSearch(query);
-  const matches = normalized ? matchingCandidates(searchCandidates(jobs, language, text), query, preferences) : [];
+  const matches = normalized ? matchingCandidates(searchCandidates(jobs, language, text, regional), query, preferences) : [];
   const results = displayedSuggestions(matches, preferences.limit);
   const showingHistory = !normalized && preferences.saveHistory && preferences.history.length > 0;
   const open = focused && (normalized.length > 0 || showingHistory);

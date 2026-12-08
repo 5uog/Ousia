@@ -86,7 +86,9 @@ type ShortcutActionReference = SidebarItemReference | {
   id: Extract<MessageId, "ui.shortcuts.search" | "ui.shortcuts.calculate">
 };
 
-export type LocalizedParameter = ShortcutActionReference | InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
+type RegionalReference = { id: Extract<ParameterlessMessageId, `ui.regional.${string}`> };
+
+export type LocalizedParameter = RegionalReference | ShortcutActionReference | InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
 
 type DesktopSavedParameters = {
   setting: DesktopLabelReference;
@@ -103,6 +105,8 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "log.regional.saved": { setting: RegionalReference; value: RegionalReference | string };
+  "log.regional.applied": { setting: RegionalReference; value: RegionalReference | string };
   "log.search.limit.saved": {
     count: number
   };
