@@ -82,6 +82,7 @@ export function createGlobalShortcut(settings: Storage["settings"], registration
     snapshot(): GlobalShortcutSnapshot {
       const state = { stored: record.value, timing: GLOBAL_SHORTCUT.timing };
       const active = effective?.value ?? null;
+
       if (failure) return {
         record,
         application: { ...state, status: "failed", effective: active, error: failure }
@@ -117,6 +118,7 @@ export function createGlobalShortcut(settings: Storage["settings"], registration
 
       const next = change.value;
       const original = record.value;
+
       let previous = effective;
       if (previous) {
         try {

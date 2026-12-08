@@ -46,6 +46,7 @@ export function createInterfaceObservation(append: LogAppender, revision: () => 
     }
 
     for (const message of interfaceApplicationMessages(expected, observed, projectedInterface)) append(message);
+
     const presentation = appearance.presentation;
     for (const key of PRESENTATION_FIELDS) {
       if (observed.presentation[key] === presentation[key]) continue;
@@ -82,6 +83,7 @@ export function createInterfaceObservation(append: LogAppender, revision: () => 
     for (const field of SIDEBAR_FIELDS) {
       if (observed.sidebar[field] !== false && observed.sidebar[field] !== null) appliedSidebar = { ...appliedSidebar, [field]: sidebar[field] };
     }
+
     requestedSidebar = sidebar;
     projectedInterface = observed;
     requestedInterface = expected;

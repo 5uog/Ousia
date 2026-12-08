@@ -47,11 +47,13 @@ export function createAppearanceSettings(initial: Appearance, persistAppearance:
   function setAppearance({ expectedRevision, value }: AppearanceChange, operation?: Message<LogId>) {
     if (!isNonnegativeInteger(expectedRevision) || !isAppearance(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
     if (expectedRevision !== appearanceRevision || appearanceRevision === Number.MAX_SAFE_INTEGER) throw new ApplicationFailure({ id: "error.settings.conflict" });
+
     const selected = value.themePresets.entries.find(({ id }) => id === value.themePresets.selected);
     if (selected && !sameThemeDefinition(selected.definition, themeDefinition(value))) value = {
       ...value,
       themePresets: { ...value.themePresets, selected: null }
     };
+
     if (sameAppearance(value, appearance)) return snapshot();
     if (appearance.showTaskbar && !value.showTaskbar && desktopSettings && (!desktopSettings.get("tray") || desktopSettings.snapshot().tray.application.effective !== true)) throw new ApplicationFailure({ id: "error.desktop.recovery" });
 
@@ -59,10 +61,12 @@ export function createAppearanceSettings(initial: Appearance, persistAppearance:
     const changes = [...appearanceMessages(appearance, value, process.platform, gif), ...interfaceMessages(appearance.typography, value.typography), ...sidebarMessages(appearance.sidebar, value.sidebar), ...presentationMessages(appearance.presentation, value.presentation)];
 
     persistAppearance?.(value);
+
     appearance = { ...value };
     appearanceRevision += 1;
     projectionRevision += 1;
     resolvedTheme = resolveTheme(appearance, systemDark(), clock());
+
     for (const message of changes) append(message);
     if (operation) append(operation);
 
@@ -77,6 +81,7 @@ export function createAppearanceSettings(initial: Appearance, persistAppearance:
     const library = appearance.themePresets;
     const selected = "id" in command ? library.entries.find(({ id }) => id === command.id) : undefined;
     if (action !== "save" && !selected) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
+
     let next: Appearance;
     if (action === "save" || action === "duplicate") {
       const preset = { id: randomUUID(), name: command.name, definition: structuredClone(selected?.definition ?? themeDefinition(appearance)) };
@@ -111,6 +116,7 @@ export function createAppearanceSettings(initial: Appearance, persistAppearance:
   function importThemePreset(expectedRevision: number, id: string | null, name: string, definition: ThemeDefinition) {
     if (expectedRevision !== appearanceRevision) throw new ApplicationFailure({ id: "error.settings.conflict" });
     if (!isPresetName(name) || !isThemeDefinition(definition)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
+
     const library = appearance.themePresets;
     if (id !== null && !library.entries.some((preset) => preset.id === id)) throw new ApplicationFailure({ id: "error.theme.preset.missing" });
 
@@ -120,6 +126,7 @@ export function createAppearanceSettings(initial: Appearance, persistAppearance:
       ...appearance,
       themePresets: { ...library, entries }
     };
+
     if (sameAppearance(next, appearance)) return log({ id: "log.theme.transfer.unchanged" });
     return setAppearance({ expectedRevision, value: next }, { id: id === null ? "log.theme.transfer.imported" : "log.theme.transfer.replaced" });
   }

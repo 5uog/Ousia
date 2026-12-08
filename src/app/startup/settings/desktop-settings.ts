@@ -95,8 +95,10 @@ export function createDesktopSettings(settings: Storage["settings"]) {
   async function apply(key: DesktopSettingId, value: DesktopValue) {
     const { record, application } = states[key];
     const revision = record.revision;
+
     const attempt = Symbol();
     applications.set(key, attempt);
+
     states[key] = {
       record,
       application: { stored: value, timing: DESKTOP_SETTINGS[key].timing, status: "pending", effective: application.effective }
@@ -143,6 +145,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
     get<K extends DesktopSettingId>(key: K): DesktopValues[K] {
       const value = states[key].record.value;
       const definition: SettingDefinition<DesktopValues[K]> = DESKTOP_SETTINGS[key];
+
       if (!definition.validate(value)) throw new ApplicationFailure({ id: "error.storage.settings" });
       return value;
     },
@@ -178,6 +181,7 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       try {
         const { key, expectedRevision, value } = change;
         guard(change);
+
         const previous = states[key];
         const definition: SettingDefinition<DesktopValue> = DESKTOP_SETTINGS[key];
 

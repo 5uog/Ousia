@@ -39,6 +39,7 @@ export function createSearchSettings(settings: Storage["settings"]) {
 
       const scopes = SEARCH_SCOPES.filter((scope) => change.value.scopes.includes(scope));
       const messages: Message<LogId>[] = [];
+
       for (const scope of SEARCH_SCOPES) {
         if (scopes.includes(scope) !== record.value.scopes.includes(scope)) messages.push({ id: scopes.includes(scope) ? SEARCH_SCOPE_LOGS[scope].enabled : SEARCH_SCOPE_LOGS[scope].disabled });
       }
@@ -48,10 +49,12 @@ export function createSearchSettings(settings: Storage["settings"]) {
         params: { count: change.value.limit }
       });
       if (change.value.mode !== record.value.mode) messages.push({ id: SEARCH_MODE_LOGS[change.value.mode] });
+
       if (!messages.length) return messages;
 
       const policyChanged = change.value.saveHistory !== record.value.saveHistory;
       record = settings.writeVersioned(SEARCH_PREFERENCES, record.revision, { ...change.value, scopes, history: change.value.saveHistory ? record.value.history : [] });
+
       preferencesRevision = record.revision;
       pendingRevision = preferencesRevision;
       if (policyChanged) historyEpoch = record.revision;

@@ -31,29 +31,35 @@ export function createThemeObservation(append: LogAppender, readBackgroundGif?: 
     const expectedColors = activeThemeColors(appearance, resolvedTheme);
     const expectedVisuals = effectiveThemeVisuals(appearance);
     const expectedBackground = effectiveThemeBackground(appearance);
+
     if (observed.highContrast !== appearance.highContrast || observed.language !== language || observed.theme !== resolvedTheme || !sameThemeColors(observed.colors, expectedColors) || !sameThemeVisuals(observed.visuals, expectedVisuals) || observed.backgroundImage !== expectedBackground || observed.backgroundMode !== appearance.backgroundMode) {
       const detail: string[] = [];
       const difference = (expected: string, actual: string) => translate(language, {
         id: "diagnostic.appearance.projection",
         params: { expected, observed: actual }
       });
+
       if (observed.language !== language) detail.push(difference(translate(language, { id: `ui.language.${language}` }), translate(language, { id: `ui.language.${observed.language}` })));
       if (observed.theme !== resolvedTheme) detail.push(difference(translate(language, { id: `ui.theme.${resolvedTheme}` }), translate(language, { id: `ui.theme.${observed.theme}` })));
       if (observed.highContrast !== appearance.highContrast) detail.push(translate(language, { id: "diagnostic.theme.contrast.mismatch" }));
+
       for (const role of THEME_COLOR_ROLES) {
         if (expectedColors[role]?.toLowerCase() === observed.colors[role]?.toLowerCase()) continue;
         const label = translate(language, { id: `ui.theme.color.${role}` });
         const inherited = translate(language, { id: "ui.theme.color.inherit" });
         detail.push(difference(`${label} ${expectedColors[role] ?? inherited}`, `${label} ${observed.colors[role] ?? inherited}`));
       }
+
       for (const key of THEME_VISUAL_KEYS) {
         if (observed.visuals[key] === expectedVisuals[key]) continue;
         const label = translate(language, { id: `ui.theme.visual.${key}` });
         detail.push(difference(`${label} ${expectedVisuals[key]}%`, `${label} ${observed.visuals[key]}%`));
       }
+
       if (observed.backgroundImage !== expectedBackground) detail.push(translate(language, { id: "diagnostic.theme.background.mismatch" }));
       if (observed.backgroundMode === null) detail.push(translate(language, { id: "diagnostic.theme.background.mode.unobserved" }));
       else if (observed.backgroundMode !== appearance.backgroundMode) detail.push(difference(translate(language, { id: `ui.theme.background.mode.${appearance.backgroundMode}` }), translate(language, { id: `ui.theme.background.mode.${observed.backgroundMode}` })));
+
       throw new ApplicationFailure({ id: "error.appearance.projection" }, detail.join("\n"));
     }
     if (projectedAppearance?.revision === projectionRevision) return false;
@@ -63,11 +69,8 @@ export function createThemeObservation(append: LogAppender, readBackgroundGif?: 
 
     if (projectedAppearance?.language !== language) append({ id: `log.appearance.language.applied.${language}` });
     if (projectedAppearance?.theme !== resolvedTheme || (projectedMode !== appearance.theme && (appearance.theme === "dark" || appearance.theme === "light"))) append({ id: `log.appearance.theme.applied.${resolvedTheme}` });
-
     if (appearance.theme === "system" && projectedMode !== "system") append({ id: "log.appearance.theme.system.applied" });
-
     if (appearance.theme === "scheduled" && (projectedMode !== "scheduled" || !projectedSchedule || !sameThemeSchedule(projectedSchedule, appearance.themeSchedule))) append({ id: "log.appearance.theme.scheduled.applied" });
-
     if (appearance.theme === "custom" && projectedMode !== "custom") append({ id: "log.appearance.theme.custom.applied" });
 
     if (appearance.theme === "custom" && !appearance.highContrast) {
@@ -86,6 +89,7 @@ export function createThemeObservation(append: LogAppender, readBackgroundGif?: 
     }
 
     if (appearance.themePresets.selected !== null && appearance.themePresets.selected !== projectedPreset) append({ id: "log.theme.preset.applied" });
+
     projectedPreset = appearance.themePresets.selected;
     projectedSchedule = appearance.theme === "scheduled" ? appearance.themeSchedule : null;
     projectedMode = appearance.theme;
