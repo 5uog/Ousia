@@ -57,6 +57,7 @@ function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps &
   function showImmediately() {
     window.clearTimeout(timer.current);
     window.dispatchEvent(new CustomEvent(HELP_LAYOUT.event, { detail: id }));
+
     shown.current = true;
     setOpen(true);
   }
@@ -105,7 +106,6 @@ function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps &
   useEffect(() => {
     const element = anchor?.current;
     if (!element) return;
-
     if (!automatic) return;
 
     element.addEventListener("mouseenter", show);
@@ -164,6 +164,7 @@ function HelpPopup({ label, description, anchor, automatic, delay }: HelpProps &
       observation.disconnect();
       return;
     }
+
     window.addEventListener("keydown", key);
     window.addEventListener("pointerdown", outside);
 

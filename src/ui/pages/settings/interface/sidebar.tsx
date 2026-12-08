@@ -182,6 +182,7 @@ function ReorderList<T extends string>({ items, label, commit, action, target, b
 
       row.style.transition = "none";
       row.style.removeProperty("transform");
+
       const offset = previous - row.getBoundingClientRect().top;
       row.style.transform = `translateY(${offset}px)`;
       moving.push(row);
@@ -210,6 +211,7 @@ function ReorderList<T extends string>({ items, label, commit, action, target, b
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
     container.setPointerCapture(event.pointerId);
+
     drag.current = { item, pointer: event.pointerId, offset: event.clientY - row.getBoundingClientRect().top, y: event.clientY, order: items };
     setSource(item);
   }
@@ -252,6 +254,7 @@ function ReorderList<T extends string>({ items, label, commit, action, target, b
     rememberPositions();
     drag.current = null;
     setSource(null);
+
     if (list.current?.hasPointerCapture(event.pointerId)) list.current.releasePointerCapture(event.pointerId);
 
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -283,6 +286,7 @@ function ReorderList<T extends string>({ items, label, commit, action, target, b
     drag.current = null;
     setSource(null);
     setPreview(null);
+
     if (list.current?.hasPointerCapture(active.pointer)) list.current.releasePointerCapture(active.pointer);
   }}>
     {displayed.map((item, index) => {

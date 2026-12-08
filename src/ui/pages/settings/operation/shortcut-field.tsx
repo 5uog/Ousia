@@ -53,6 +53,7 @@ export function ShortcutField({ id, label, value, defaultValue, timing, help, bu
     if (event.key === NAMED_KEYS.Escape && !modified) {
       event.preventDefault();
       event.stopPropagation();
+
       setCapturing(false);
       return;
     }

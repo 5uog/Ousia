@@ -107,6 +107,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
           } else if (key === "Home" || key === "End" || key === "ArrowLeft" || key === "ArrowRight") {
             event.preventDefault();
             const next = key === "Home" ? 0 : key === "End" ? last : Math.max(0, Math.min(last, (selected ?? 0) + (key === "ArrowLeft" ? -1 : 1)));
+
             setActive(next);
             if (pinned !== null) setPinned(next);
           }

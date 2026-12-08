@@ -93,6 +93,7 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
     const job = resolvedList.success ? jobs.find((record) => record.id === searchTarget && !isActiveJob(record.state)) : undefined;
     if (job) {
       selectHistory(job.id);
+
       const element = document.getElementById(jobSearchTarget(job.id));
       element?.scrollIntoView({ block: "center" });
       element?.focus();

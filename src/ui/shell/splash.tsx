@@ -43,8 +43,10 @@ async function stillGif(buffer: ArrayBuffer, index = 0): Promise<Blob> {
       const canvas = document.createElement("canvas");
       canvas.width = frame.width;
       canvas.height = frame.height;
+
       const context = canvas.getContext("2d");
       if (!context) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+
       context.drawImage(frame, 0, 0);
       const still = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, PNG_MIME));
       if (!still) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
@@ -66,10 +68,12 @@ async function renderBackground(background: SplashLogo["background"]) {
     const buffer = await readBinaryChunks(background.byteLength, (offset) => splash.readBackground(offset));
     if (!buffer) throw new ApplicationFailure({ id: "error.splash.background.invalid" });
     const blob = background.mime === GIF_MIME ? await stillGif(buffer) : new Blob([buffer], { type: background.mime });
+
     url = URL.createObjectURL(blob);
     const image = new Image();
     image.src = url;
     await image.decode();
+
     document.body.style.backgroundImage = `url("${url}")`;
     const source = url;
     window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });
@@ -84,6 +88,7 @@ function renderStatic(logo: string, size: number, result: SplashResult = SPLASH_
   image.className = "splash-logo";
   image.alt = "";
   image.src = logo;
+
   void image.decode().then(() => {
     root?.replaceChildren(image);
     ready(result);
@@ -100,13 +105,16 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
     try {
       const buffer = await readBinaryChunks(dedicated.byteLength, (offset) => splash.read(offset));
       if (!buffer) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+
       if (dedicated.animated) {
         const playback = await prepareSplashGif(buffer, speed, repetition, splash, syncReducedMotion, dedicated.crop ? { crop: dedicated.crop, target: dedicated.target, output: splashRasterSize() } : undefined);
+
         playback.canvas.className = dedicated.crop ? "splash-dedicated splash-dedicated--cropped" : "splash-dedicated";
         root?.replaceChildren(playback.canvas);
         ready(SPLASH_PRESENTATION.animated);
         return;
       }
+
       const blob = dedicated.mime === GIF_MIME ? await stillGif(buffer, dedicated.frame) : new Blob([buffer], { type: dedicated.mime });
       if (dedicated.crop) {
         const bitmap = await createImageBitmap(blob);
@@ -116,6 +124,7 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
           canvas.width = raster.width;
           canvas.height = raster.height;
           if (!drawIconCrop(canvas, bitmap, dedicated.crop, dedicated.target)) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+
           canvas.className = "splash-dedicated splash-dedicated--cropped";
           root?.replaceChildren(canvas);
           ready(SPLASH_PRESENTATION.static);
@@ -124,14 +133,17 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
           bitmap.close();
         }
       }
+
       const source = URL.createObjectURL(blob);
       url = source;
       const image = new Image();
       image.src = source;
       await image.decode();
+
       window.addEventListener("pagehide", () => URL.revokeObjectURL(source), { once: true });
       image.className = "splash-dedicated";
       image.alt = "";
+
       root?.replaceChildren(image);
       ready(SPLASH_PRESENTATION.static);
     } catch {
@@ -153,11 +165,14 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
     const playback = await prepareSplashGif(buffer, speed, repetition, splash, syncReducedMotion);
     const { width, height } = cropGeometry(animation.metadata, animation.crop);
     const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
+
     const stage = document.createElement("div");
     stage.className = "splash-animation splash-logo";
     const style = { width: percent(width), height: percent(height), left: percent(ICON_CROP.size / 2 + animation.crop.offsetX), top: percent(ICON_CROP.size / 2 + animation.crop.offsetY), transform: `translate(-50%, -50%) rotate(${animation.crop.rotation}deg)` };
+
     Object.assign(playback.canvas.style, style);
     stage.append(playback.canvas);
+
     root?.replaceChildren(stage);
     ready(SPLASH_PRESENTATION.animated);
   } catch {

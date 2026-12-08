@@ -39,6 +39,7 @@ export const SplashSettings = memo(function SplashSettings({ appearance, icon, i
             <input key={appearance.splashMinimumSeconds} id={UI_TARGETS.splashMinimumSeconds} type="number" min={SPLASH_DURATION.minimum} max={SPLASH_DURATION.maximum} step={SPLASH_DURATION.step} defaultValue={appearance.splashMinimumSeconds} disabled={busy || !appearance.showSplash} onBlur={(event) => {
               const entered = event.currentTarget.valueAsNumber;
               const seconds = normalizeSplashMinimumSeconds(entered, appearance.splashMinimumSeconds);
+
               event.currentTarget.value = String(appearance.splashMinimumSeconds);
               if (seconds !== appearance.splashMinimumSeconds) change({ ...appearance, splashMinimumSeconds: seconds });
             }} onKeyDown={(event) => {

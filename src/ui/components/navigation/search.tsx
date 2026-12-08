@@ -54,6 +54,7 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
 
     const current = buttons.findIndex((button) => button === document.activeElement);
     const next = event.key === SEARCH_KEYS.next ? Math.min(current + 1, buttons.length - 1) : current <= 0 ? -1 : current - 1;
+
     event.preventDefault();
     if (next < 0) document.getElementById(UI_TARGETS.globalSearch)?.focus();
     else buttons[next]?.focus();
@@ -61,8 +62,10 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
 
   function select(target: SearchCandidate) {
     remember();
+
     setQuery("");
     setFocused(false);
+
     navigate(target.category !== undefined ? { page: "settings", category: target.category } : target.page, target.target);
   }
 

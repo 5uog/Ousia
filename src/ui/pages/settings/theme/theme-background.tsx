@@ -107,6 +107,7 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
     setMode(appearance.backgroundMode);
     setBrightness(String(appearance.visuals.backgroundBrightness));
     setBlur(String(appearance.visuals.backgroundBlur));
+
     reportRendererOperation(RENDERER_OPERATION.backgroundCancelled);
   }
 

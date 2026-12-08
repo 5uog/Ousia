@@ -67,6 +67,7 @@ export function App() {
     confirmationRef.current = request.id;
     setConfirmation(request);
   }), []);
+
   const [debugOutline, setDebugOutline] = useState(false);
   const [debugGrid, setDebugGrid] = useState(false);
   const previousDebugOutline = useRef(false);
@@ -77,8 +78,10 @@ export function App() {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, readReducedMotion);
   const ambientMotionAllowed = !motionSuppressed(appearance.presentation, active, reducedMotion);
   const motionEnabled = appearance.presentation.uiAnimations && ambientMotionAllowed;
+
   const iconPreview = useApplicationIconPreview(icon.customRevision);
   const page = snapshot?.page ?? DEFAULT_PAGE;
+
   useLayoutEffect(() => observeFieldFocus(document.documentElement), []);
 
   const { localFonts, themeDefaults, setThemePreview, loadedBackground } = useAppearanceProjection(snapshot, appearance, page, active, reducedMotion);

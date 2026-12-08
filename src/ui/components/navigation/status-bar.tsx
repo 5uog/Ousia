@@ -23,8 +23,10 @@ export function StatusBar({ revision, text }: {
       setCount(result.ok ? result.value.filter((job) => isActiveJob(job.state)).length : null);
     }).catch(() => {
       if (!active) return;
+
       setFailed(true);
       setCount(null);
+
       reportClientFailure();
     });
 

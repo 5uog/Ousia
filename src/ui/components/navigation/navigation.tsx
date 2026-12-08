@@ -65,6 +65,7 @@ export const Sidebar = memo(function Sidebar({ search, changeSearchHistory, lang
     const root = document.documentElement;
     const update = () => setProjectedCompact(root.dataset.sidebarCollapsed === "true");
     const observer = new MutationObserver(update);
+
     observer.observe(root, {
       attributes: true,
       attributeFilter: [SIDEBAR_PROJECTION.collapsedAttribute]
@@ -148,11 +149,13 @@ export const Sidebar = memo(function Sidebar({ search, changeSearchHistory, lang
             {preferences.favorites.map((id) => {
               const destination = FAVORITE_DESTINATIONS.find((item) => item.id === id)!;
               const active = typeof destination.intent === "string" ? page === destination.intent : page === "settings" && category === destination.intent.category;
+
               const showBadge = id === LOG_PAGE && preferences.hidden.includes(LOG_PAGE);
               const label = showBadge && unread > 0 ? text({
                 id: "ui.sidebar.logs.unread",
                 params: { count: unread }
               }) : text({ id: destination.label });
+
               return (<NavigationButton key={id} compact={compact} className={`nav-link${active ? " active" : ""}`} type="button" data-sidebar-favorite={id} data-tab={id === LOG_PAGE ? LOG_PAGE : undefined} label={label} aria-current={active ? "page" : undefined} onClick={() => navigate(destination.intent)}>
                 <span className="nav-icon-anchor"><img className="nav-icon" src={iconUrl(destination.icon)} alt="" aria-hidden="true" />
                   {showBadge && unread > 0 && <span className="nav-log-dot" aria-hidden="true" />}
