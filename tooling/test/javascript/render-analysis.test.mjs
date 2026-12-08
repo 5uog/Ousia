@@ -42,23 +42,23 @@ test("trace clock bracket and complete durations", () => {
     const event = (name, ph, ts, extra = {}) => ({ name, ph, ts, pid: 1, tid: 2, cat: "cc", ...extra });
     const anchors = [
       {
-      marker: start,
-      beforeNs: "1000000",
-      afterNs: "1002000",
-      renderer: { nowMs: 1, timeOriginMs: 0 }
-    },
+        marker: start,
+        beforeNs: "1000000",
+        afterNs: "1002000",
+        renderer: { nowMs: 1, timeOriginMs: 0 }
+      },
       {
-      marker: end,
-      beforeNs: "6000000",
-      afterNs: "6002000",
-      renderer: { nowMs: 6, timeOriginMs: 0 }
-    }
+        marker: end,
+        beforeNs: "6000000",
+        afterNs: "6002000",
+        renderer: { nowMs: 6, timeOriginMs: 0 }
+      }
     ];
     const events = [timing(start, 500), event("Layout", "X", 800, {
       dur: 1000,
       args: {
-      data: { frame_token: 31 }
-    }
+        data: { frame_token: 31 }
+      }
     }), event("Raster", "B", 2000), event("Raster", "E", 3500), event("Layout", "X", 5000, { dur: 1000 }), timing(end, 5500), event("Layout", "X", 5600, { dur: 1000 }), event("Present", "E", 6000)];
     const result = analyzeTrace({ traceEvents: events }, anchors);
     assert.deepEqual(result.clock.intervalUs, [500, 5500]);
@@ -68,15 +68,15 @@ test("trace clock bracket and complete durations", () => {
     assert.equal(result.integrity.unmatchedEnds, 1);
     assert.equal(analyzeTrace({
       traceEvents: [
-      {
-      name: "other",
-      cat: "other",
-      ph: "I",
-      args: {
-      data: { frame_token: 31 }
-    }
-    }
-    ]
+        {
+          name: "other",
+          cat: "other",
+          ph: "I",
+          args: {
+            data: { frame_token: 31 }
+          }
+        }
+      ]
     }, []).selectedEvents, 1);
     assert.equal(analyzeTrace({ traceEvents: events }, []).clock.intervalUs, null);
   } finally {
@@ -87,9 +87,9 @@ test("trace clock bracket and complete durations", () => {
 test("native CSV preserves quoted values", () => {
   assert.deepEqual(parseCsv('A,B\r\n"a,b","a""b"\r\n'), {
     rows: [
-    ["A", "B"],
-    ["a,b", 'a"b']
-  ],
+      ["A", "B"],
+      ["a,b", 'a"b']
+    ],
     unterminatedQuote: false
   });
   assert.equal(parseCsv('"a').unterminatedQuote, true);
@@ -123,9 +123,9 @@ test("session analysis identifies missing execution and preserves trace data sep
     writeFileSync(join(directory, CAPTURE.manifest), JSON.stringify({ contract: CAPTURE.version, product: "0.1.1-rc.6.1" }));
     writeFileSync(join(directory, AUTOMATION.plan), JSON.stringify({
       entries: [
-      { index: 1, name: "native-resize" },
-      { index: 2, name: "scroll" }
-    ]
+        { index: 1, name: "native-resize" },
+        { index: 2, name: "scroll" }
+      ]
     }));
     writeFileSync(join(run, CAPTURE.status), JSON.stringify({
       name: "native-resize",
@@ -164,8 +164,8 @@ test("native analysis retains empty and failed capture status", () => {
     writeFileSync(path, header);
     const save = (status) => writeFileSync(join(output, CAPTURE.status), JSON.stringify({
       records: [
-      { pid: 42, status }
-    ]
+        { pid: 42, status }
+      ]
     }));
     save("no-samples");
     assert.equal(nativeSummary(directory, null).state, "no-samples");
@@ -176,9 +176,9 @@ test("native analysis retains empty and failed capture status", () => {
     assert.equal(nativeSummary(directory, null).state, "captured-unverified");
     writeFileSync(join(output, CAPTURE.status), JSON.stringify({
       records: [
-      { pid: 42, status: "captured-unverified" },
-      { pid: 43, status: "failed-or-incomplete" }
-    ]
+        { pid: 42, status: "captured-unverified" },
+        { pid: 43, status: "failed-or-incomplete" }
+      ]
     }));
     assert.equal(nativeSummary(directory, null).state, "partial-capture");
   } finally {

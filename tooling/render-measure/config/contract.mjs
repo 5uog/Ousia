@@ -29,12 +29,8 @@ export const DOM = Object.freeze({
 });
 const traceSharedMemoryBytes = 32 * 1024 * 1024;
 
-export const TRACE_TRANSPORT = Object.freeze({
-  sharedMemoryBytes: traceSharedMemoryBytes,
-  featureSwitch: "enable-features",
-  // Chromium 152 initializes the producer from kPerfettoSharedMemorySizeBytes, a feature parameter in tracing_features.cc.
-  featureArgument: `kPerfettoBackendParams:shared_memory_size_bytes/${traceSharedMemoryBytes}`
-});
+// Chromium 152 initializes the producer from kPerfettoSharedMemorySizeBytes, a feature parameter in tracing_features.cc.
+export const TRACE_TRANSPORT = Object.freeze({ sharedMemoryBytes: traceSharedMemoryBytes, featureSwitch: "enable-features", featureArgument: `kPerfettoBackendParams:shared_memory_size_bytes/${traceSharedMemoryBytes}` });
 
 export const CDP = Object.freeze({
   traceStart: "Tracing.start",

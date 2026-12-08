@@ -217,8 +217,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
         status.coverage.nativeDrag = "execution-failed";
         observations.nativeDrag = await drag.run();
         status.coverage.nativeDrag = "completed";
-      }
-      else await actionLoop(window, screen, name, signal, observations.actions);
+      } else await actionLoop(window, screen, name, signal, observations.actions);
     } finally {
       observations.measurementEndNs = process.hrtime.bigint().toString();
       sampling.abort();

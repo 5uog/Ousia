@@ -35,12 +35,12 @@ function stopRequest() {
   return {
     pending,
     dispose: () => {
-    timer.abort();
-    input.close();
-    process.stdin.pause();
-    process.removeListener("SIGINT", stop);
-    process.removeListener("SIGTERM", stop);
-  }
+      timer.abort();
+      input.close();
+      process.stdin.pause();
+      process.removeListener("SIGINT", stop);
+      process.removeListener("SIGTERM", stop);
+    }
   };
 }
 
@@ -148,8 +148,7 @@ export async function captureRawNative(directory) {
         request.dispose();
         result = { ...compressWindowsEtw(output, stop()), reason };
       }
-    }
-    else if (process.platform === "darwin") result = await macCapture(output);
+    } else if (process.platform === "darwin") result = await macCapture(output);
     else if (process.platform === "linux") result = await linuxCapture(output);
     else result = { state: "unavailable" };
   } catch (error) {

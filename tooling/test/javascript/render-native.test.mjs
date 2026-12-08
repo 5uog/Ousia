@@ -24,8 +24,8 @@ test("incomplete raw native coverage is not counted as a successful capture", ()
   const initial = { native: "started", rawNative: "failed-or-partial" };
   const result = resolveNativeCoverage(initial, {
     records: [
-    { status: "captured-unverified" }
-  ],
+      { status: "captured-unverified" }
+    ],
     raw: { state: "failed-or-partial" },
     reason: "scenario-finished"
   }, true);
@@ -103,9 +103,9 @@ test("native coverage preserves successful raw ETL and missing PresentMon indepe
   }, true).complete, true);
   assert.equal(resolveNativeCoverage(initial, {
     records: [
-    good,
-    { pid: 1, status: "failed-or-incomplete" }
-  ],
+      good,
+      { pid: 1, status: "failed-or-incomplete" }
+    ],
     raw,
     reason: "scenario-finished"
   }, true).native, "partial-capture");

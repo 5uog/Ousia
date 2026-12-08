@@ -53,9 +53,8 @@ test("broker result directory rejects traversal and linked child directories", (
 
 test("PowerShell arguments preserve spaces and literal apostrophes", () => {
   const value = elevatedProcessCommand("C:\\Program Files\\node.exe", '"C:\\Ousia\'s directory\\file.txt"');
-  assert.equal(value, `$ErrorActionPreference = 'Stop'; $process = Start-Process -FilePath 'C:\\Program Files\\node.exe' -ArgumentList '"C:\\Ousia''s directory\\file.txt"' -Verb RunAs -WindowStyle Hidden -PassThru; $process.Id`);
+  assert.equal(value, "$ErrorActionPreference = 'Stop'; $process = Start-Process -FilePath 'C:\\Program Files\\node.exe' -ArgumentList '\"C:\\Ousia''s directory\\file.txt\"' -Verb RunAs -WindowStyle Hidden -PassThru; $process.Id");
 });
-
 
 test("native acquisition starts with active resize and preserves configured and fallback policies", () => {
   const plan = createPlan("win32");
@@ -70,21 +69,21 @@ test("native acquisition starts with active resize and preserves configured and 
   const empty = {
     reason: "scenario-finished",
     records: [
-    { status: "no-samples" }
-  ]
+      { status: "no-samples" }
+    ]
   };
   assert.equal(rawFallbackTrigger(detailed, initial, empty), null);
   assert.equal(rawFallbackTrigger(plan[0], initial, empty)?.native, "no-samples");
   assert.equal(rawFallbackTrigger(plan[0], initial, {
     ...empty,
     records: [
-    { status: "captured-unverified" }
-  ]
+      { status: "captured-unverified" }
+    ]
   }), null);
   assert.equal(rawFallbackTrigger(plan[0], initial, {
     ...empty,
     records: [
-    { status: "failed-or-incomplete" }
-  ]
+      { status: "failed-or-incomplete" }
+    ]
   })?.native, "failed-or-missing");
 });

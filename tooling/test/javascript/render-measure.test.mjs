@@ -43,8 +43,8 @@ function fixture(abort, failStop = false) {
         if (failStop) throw new Error(messages.errorText("tooling.render_measure.unavailable", "synthetic stop"));
         debuggerApi.emit("message", {}, CDP.traceData, {
           value: [
-          { name: "synthetic", ph: "I" }
-        ]
+            { name: "synthetic", ph: "I" }
+          ]
         });
         debuggerApi.emit("message", {}, CDP.traceComplete, { dataLossOccurred: false });
       }
@@ -70,11 +70,11 @@ function fixture(abort, failStop = false) {
   });
   const electron = {
     app: {
-    getAppMetrics: () => []
-  },
+      getAppMetrics: () => []
+    },
     screen: {
-    getDisplayMatching: () => ({ id: 1, scaleFactor: 1 })
-  },
+      getDisplayMatching: () => ({ id: 1, scaleFactor: 1 })
+    },
     contentTracing: {
       getCategories: async () => ["cc"]
     }
@@ -220,8 +220,8 @@ test("trace data is compressed directly and oversized batches are marked incompl
     assert.equal(existsSync(path), false);
     assert.deepEqual(readCompressedJson(path), {
       traceEvents: [
-      { name: "first", ph: "I" }
-    ],
+        { name: "first", ph: "I" }
+      ],
       metadata: { dataLossOccurred: true, storageLimited: true }
     });
   } finally {
@@ -230,7 +230,11 @@ test("trace data is compressed directly and oversized batches are marked incompl
 });
 
 test("Chromium loss and missing completion fields invalidate a trace even below the storage limit", async () => {
-  for (const completion of [{ dataLossOccurred: true }, {}, { dataLossOccurred: false }]) {
+  for (const completion of [
+    { dataLossOccurred: true },
+    {},
+    { dataLossOccurred: false }
+  ]) {
     const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
     const debuggerApi = Object.assign(new EventEmitter(), {
       async sendCommand(method, parameters) {
@@ -333,7 +337,6 @@ test("verified XZ archive replaces only the newly archived results", async () =>
   }
 });
 
-
 test("workspace storage is charged once within the retained root", () => {
   const root = mkdtempSync(join(tmpdir(), "render-storage-"));
   try {
@@ -350,7 +353,6 @@ test("workspace storage is charged once within the retained root", () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
-
 
 test("maximum compression is preflighted and the ratio uses the original decoded trace bytes", async () => {
   const root = mkdtempSync(join(tmpdir(), "render-storage-"));
@@ -371,7 +373,6 @@ test("maximum compression is preflighted and the ratio uses the original decoded
     rmSync(root, { recursive: true, force: true });
   }
 });
-
 
 test("workspace cleanup refuses an active measurement and preserves linked external files", async () => {
   const parent = mkdtempSync(join(tmpdir(), "render-storage-"));
@@ -394,7 +395,6 @@ test("workspace cleanup refuses an active measurement and preserves linked exter
     rmSync(parent, { recursive: true, force: true });
   }
 });
-
 
 test("normal launch recovers a lock left by a terminated owner without deleting retained data", async () => {
   const root = mkdtempSync(join(tmpdir(), "render-storage-"));

@@ -103,9 +103,9 @@ test("native window preparation requests focus only if necessary and respects ca
       raised += 1;
     },
     focus: () => {
-    calls += 1;
-    focused = true;
-  }
+      calls += 1;
+      focused = true;
+    }
   };
   const abort = new AbortController();
   await focusNativeWindow(window, abort.signal);

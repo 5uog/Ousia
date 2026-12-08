@@ -61,14 +61,7 @@ export function startWindowsEtw(directory, command, run = runLogged) {
     const cleanupConfirmed = Boolean(succeeded(afterStop) && bytes?.length && !bytes.includes(Buffer.from(instance)) && !bytes.includes(Buffer.from(instance, "utf16le")));
     const stat = existsSync(output) ? lstatSync(output) : null;
     const size = stat?.isFile() && !stat.isSymbolicLink() ? stat.size : 0;
-    const integrity = {
-      started: succeeded(start) && afterStart !== null && succeeded(afterStart),
-      activeBeforeStop: succeeded(beforeStop),
-      stopped: succeeded(stopped),
-      cleanupConfirmed,
-      filePresent: size > 0,
-      belowFileLimit: size < WINDOWS_ETW.maximumBytes
-    };
+    const integrity = { started: succeeded(start) && afterStart !== null && succeeded(afterStart), activeBeforeStop: succeeded(beforeStop), stopped: succeeded(stopped), cleanupConfirmed, filePresent: size > 0, belowFileLimit: size < WINDOWS_ETW.maximumBytes };
     const state = Object.values(integrity).every(Boolean) ? "captured-unverified" : "failed-or-partial";
     /** @type {string | null} */
     const rawEtl = size ? WINDOWS_ETW.output : null;
@@ -112,7 +105,11 @@ export function compressWindowsEtw(directory, result) {
     }
     const decoded = gunzipSync(readFileSync(target), { maxOutputLength: original.length });
     if (!decoded.equals(original)) throw new Error(messages.errorText("tooling.render_measure.invalid", target));
-    updated = { ...result, rawEtl: basename(target), compression: { originalBytes: original.length, storedBytes: compressed.length, sha256 } };
+    updated = {
+      ...result,
+      rawEtl: basename(target),
+      compression: { originalBytes: original.length, storedBytes: compressed.length, sha256 }
+    };
     // Commit the verified replacement to the status before relinquishing the raw file.
     writeJson(directory, CAPTURE.status, updated);
     rmSync(source);
@@ -121,7 +118,10 @@ export function compressWindowsEtw(directory, result) {
     // If removal succeeded, the verified compressed file is the sole surviving original.
     if (!existsSync(source) && created) return updated;
     if (created) rmSync(target, { force: true });
-    const failure = { ...result, compression: { diagnostic: diagnostic(error) } };
+    const failure = {
+      ...result,
+      compression: { diagnostic: diagnostic(error) }
+    };
     writeJson(directory, CAPTURE.status, failure);
     return failure;
   }

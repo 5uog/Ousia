@@ -332,7 +332,11 @@ fn button(down: bool) -> Result<(), Failure> {
   let input = Input {
     kind: INPUT_MOUSE,
     mouse: MouseInput {
-      flags: if down { MOUSEEVENTF_LEFTDOWN } else { MOUSEEVENTF_LEFTUP },
+      flags: if down {
+        MOUSEEVENTF_LEFTDOWN
+      } else {
+        MOUSEEVENTF_LEFTUP
+      },
       ..MouseInput::default()
     },
   };
@@ -351,10 +355,7 @@ struct DragGuard {
 impl DragGuard {
   fn new() -> Result<Self, Failure> {
     let mut original = Point::default();
-    check(
-      unsafe { GetCursorPos(&mut original) != 0 },
-      "cursor-read",
-    )?;
+    check(unsafe { GetCursorPos(&mut original) != 0 }, "cursor-read")?;
     Ok(Self {
       original,
       held: false,
@@ -516,9 +517,15 @@ pub fn run() -> ExitCode {
     }),
   };
   let frequency = frequency.map_or_else(|_| "null".to_string(), |value| format!(r#""{value}""#));
-  let anchor = anchor.map_or_else(|| "null".to_string(), |point| point_json(point, contract.edge));
+  let anchor = anchor.map_or_else(
+    || "null".to_string(),
+    |point| point_json(point, contract.edge),
+  );
   let state = result.as_ref().copied().unwrap_or("failed");
-  let error = result.as_ref().err().map_or_else(|| "null".to_string(), Failure::json);
+  let error = result
+    .as_ref()
+    .err()
+    .map_or_else(|| "null".to_string(), Failure::json);
   let output = format!(
     r#"{{"state":"{state}","edge":"{}","error":{error},"anchor":{anchor},"frequency":{frequency},"samples":[{samples}]}}"#,
     contract.edge.name

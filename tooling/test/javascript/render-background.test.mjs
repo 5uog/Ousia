@@ -79,7 +79,6 @@ test("background removal requires both persisted and projected absence", async (
   assert.equal((await inspect({ variant: "none", stored: null, projected: fixture, expectedId: null })).state, "mismatch");
 });
 
-
 function debuggerFixture({ failEnable = false, initiallyAttached = false, failDisable = false } = {}) {
   let attached = initiallyAttached;
   const calls = [];
@@ -99,9 +98,9 @@ function debuggerFixture({ failEnable = false, initiallyAttached = false, failDi
   });
   return {
     contents: {
-    debugger: client,
-    isDestroyed: () => false
-  },
+      debugger: client,
+      isDestroyed: () => false
+    },
     client,
     calls
   };

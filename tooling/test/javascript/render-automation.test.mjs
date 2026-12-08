@@ -62,15 +62,15 @@ test("unperformed resize is invalid, and outside-interval operations cannot vali
 test("native resize requires both directions, matching will-resize edge, and completed input", () => {
   const events = [900, 920, 900].flatMap((width, index) => [
     {
-    type: "will-resize",
-    timeNs: String(110 + index),
-    details: { edge: "right" }
-  },
+      type: "will-resize",
+      timeNs: String(110 + index),
+      details: { edge: "right" }
+    },
     {
-    type: "resize",
-    timeNs: String(120 + index),
-    boundsDip: { width, height: 700 }
-  }
+      type: "resize",
+      timeNs: String(120 + index),
+      boundsDip: { width, height: 700 }
+    }
   ]);
   assert.equal(scenarioActivity("native-resize", observations(events, { state: "completed", edge: "right" }), "right").state, "observed");
   assert.equal(scenarioActivity("native-resize", observations(events, { state: "completed", edge: "left" }), "left").state, "insufficient-activity");
@@ -82,21 +82,21 @@ test("scroll requires actual bidirectional movement and a renderer scroll event"
   const data = {
     ...observations([]),
     actions: [0, 40, 0].map((top, index) => ({
-    timeNs: String(120 + index),
-    result: { top }
-  })),
+      timeNs: String(120 + index),
+      result: { top }
+    })),
     renderer: {
-    samples: [
-    { type: "scroll" }
-  ]
-  }
+      samples: [
+        { type: "scroll" }
+      ]
+    }
   };
   assert.equal(scenarioActivity("scroll", data).state, "observed");
   assert.equal(scenarioActivity("scroll", {
     ...data,
     renderer: {
-    samples: []
-  }
+      samples: []
+    }
   }).state, "insufficient-activity");
 });
 

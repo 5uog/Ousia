@@ -49,7 +49,7 @@ export function openCollectorControl(endpoint, token, abort) {
     },
     close: async () => {
       disposed = true;
-        reader.close();
+      reader.close();
       if (socket.destroyed) return;
       await new Promise((resolve) => {
         socket.once("close", resolve);
