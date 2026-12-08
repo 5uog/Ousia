@@ -7,12 +7,12 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSy
 import { join, dirname } from "node:path";
 import { after } from "node:test";
 import ts from "typescript";
-import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
-import { MANIFEST_PATH } from "../../../../repository/config/paths.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 
-import { temporaryDirectory } from "../../../../repository/src/filesystem/temporary.mjs";
-import { BUILD_PATHS } from "../../../../build/config/paths.mjs";
-import { COMPILATION_FIXTURE, compilerOptions } from "./config/options.fixture.mjs";
+import { temporaryDirectory } from "../../../repository/src/filesystem/temporary.mjs";
+import { BUILD_PATHS } from "../../../build/config/paths.mjs";
+import { COMPILATION_FIXTURE, compilerOptions } from "./config/compilation.fixture.mjs";
 
 /** @param {readonly string[]} owners @param {string} [destination] */
 export function compileSources(owners, destination) {

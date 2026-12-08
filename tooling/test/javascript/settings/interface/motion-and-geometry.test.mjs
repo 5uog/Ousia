@@ -12,7 +12,7 @@ import { compileFunction } from "node:vm";
 import ts from "typescript";
 import messages from "../../../../messages/src/catalog.cjs";
 import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
-import { compilerOptions } from "../../fixtures/compilation/config/options.fixture.mjs";
+import { compilerOptions } from "../../fixtures/config/compilation.fixture.mjs";
 import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, APPEARANCE_STORAGE } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings } from "../../fixtures/settings/persistence.fixture.mjs";

@@ -17,7 +17,7 @@ import { buildWorker, cargoCommand } from "../../build/src/native/rust.mjs";
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
-import { compileSources } from "./fixtures/compilation/compile.fixture.mjs";
+import { compileSources } from "./fixtures/compile.fixture.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-calculation-"));
 after(() => rmSync(root, { recursive: true, force: true }));

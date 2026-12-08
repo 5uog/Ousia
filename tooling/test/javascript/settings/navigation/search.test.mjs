@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import messages from "../../../../messages/src/catalog.cjs";
-import { compileSources } from "../../fixtures/compilation/compile.fixture.mjs";
+import { compileSources } from "../../fixtures/compile.fixture.mjs";
 
 const root = compileSources(["config", "storage", "app/startup/settings", "ui/client/navigation"]);
 const load = createRequire(import.meta.url);

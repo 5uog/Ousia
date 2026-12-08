@@ -18,8 +18,8 @@ import ts from "typescript";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { buildMetadata } from "../../../build/src/desktop/build-info.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
-import { compileSources } from "../fixtures/compilation/compile.fixture.mjs";
-import { compilerOptions } from "../fixtures/compilation/config/options.fixture.mjs";
+import { compileSources } from "../fixtures/compile.fixture.mjs";
+import { compilerOptions } from "../fixtures/config/compilation.fixture.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-build-info-"));
 after(() => rmSync(root, { recursive: true, force: true }));
