@@ -236,7 +236,7 @@ body::after {
   z-index: var(--theme-background-layer);
   pointer-events: none;
   content: none;
-  filter: brightness(var(--theme-background-brightness)) blur(var(--theme-background-blur-radius));
+  filter: brightness(var(--theme-background-brightness)) if(style(--background-blur: 0): ; else: blur(var(--theme-background-blur-radius)));
   background-image: var(--theme-background-image);
   background-position: center;
   background-repeat: var(--theme-background-repeat);
