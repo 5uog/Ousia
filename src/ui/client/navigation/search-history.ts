@@ -9,7 +9,10 @@ import type { JobRecord } from "../../../config/jobs/contract";
 import { desktop, reportClientFailure } from "../state/transport";
 
 export function useSearchHistoryJobs(enabled: boolean, revision: number) {
-  const [loaded, setLoaded] = useState<{ revision: number; jobs: readonly JobRecord[] } | null>(null);
+  const [loaded, setLoaded] = useState<{
+    revision: number;
+    jobs: readonly JobRecord[]
+  } | null>(null);
 
   useEffect(() => {
     setLoaded(null);

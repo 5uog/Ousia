@@ -21,7 +21,10 @@ export function SearchSettings({ search, changeSearch, changeSearchHistory, text
       <div className="settings-paired-fields">
         {SEARCH_SCOPES.map((scope) => {
           const checked = value.scopes.includes(scope);
-          return (<button key={scope} className="setting-switch" type="button" role="switch" aria-checked={checked} disabled={busy} onClick={() => void changeSearch({ expectedRevision: revision, value: { ...value, scopes: checked ? value.scopes.filter((item) => item !== scope) : [...value.scopes, scope] } })}>
+          return (<button key={scope} className="setting-switch" type="button" role="switch" aria-checked={checked} disabled={busy} onClick={() => void changeSearch({
+            expectedRevision: revision,
+            value: { ...value, scopes: checked ? value.scopes.filter((item) => item !== scope) : [...value.scopes, scope] }
+          })}>
             <span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: SEARCH_SCOPE_LABELS[scope] })}</span>
           </button>);
         })}
@@ -30,7 +33,10 @@ export function SearchSettings({ search, changeSearch, changeSearchHistory, text
     <div className="field">
       <span className="contextual-help-anchor"><label htmlFor={SEARCH_FIELDS.history.target}>{text({ id: SEARCH_FIELDS.history.label })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: SEARCH_FIELDS.history.help }} /></span>
       <div className="settings-paired-fields">
-        <button id={SEARCH_FIELDS.history.target} type="button" role="switch" className="setting-switch" aria-checked={value.saveHistory} disabled={busy} onClick={() => void changeSearch({ expectedRevision: revision, value: { ...value, saveHistory: !value.saveHistory } })}>
+        <button id={SEARCH_FIELDS.history.target} type="button" role="switch" className="setting-switch" aria-checked={value.saveHistory} disabled={busy} onClick={() => void changeSearch({
+          expectedRevision: revision,
+          value: { ...value, saveHistory: !value.saveHistory }
+        })}>
           <span className="setting-switch-track" aria-hidden="true" /><span>{text({ id: value.saveHistory ? "ui.enabled" : "ui.disabled" })}</span>
         </button>
         <button className="quiet-button" type="button" disabled={busy || !search.value.history.length} onClick={() => void changeSearchHistory({ expectedRevision: search.historyEpoch, query: null })}>{text({ id: "ui.search.history.clear" })}</button>
@@ -41,7 +47,10 @@ export function SearchSettings({ search, changeSearch, changeSearchHistory, text
       <span className="contextual-help-anchor"><label htmlFor={SEARCH_FIELDS.mode.target}>{text({ id: SEARCH_FIELDS.mode.label })}</label><SettingTiming timing={SEARCH_PREFERENCES.timing} text={text} description={{ id: SEARCH_FIELDS.mode.help }} /></span>
       <select id={SEARCH_FIELDS.mode.target} value={value.mode} disabled={busy} onChange={(event) => {
         const mode = SEARCH_MODES.find((candidate) => candidate === event.currentTarget.value);
-        if (mode) void changeSearch({ expectedRevision: revision, value: { ...value, mode } });
+        if (mode) void changeSearch({
+          expectedRevision: revision,
+          value: { ...value, mode }
+        });
       }}>
         {SEARCH_MODES.map((mode) => (<option key={mode} value={mode}>{text({ id: SEARCH_MODE_LABELS[mode] })}</option>))}
       </select>

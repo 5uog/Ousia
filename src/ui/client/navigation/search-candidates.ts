@@ -24,14 +24,28 @@ export type SearchCandidate = Readonly<{
 export function searchCandidates(jobs: readonly JobRecord[], language: Language, text: (message: Message) => string): SearchCandidate[] {
   const targets: SearchCandidate[] = SEARCH_TARGETS.map((target) => {
     const label = text({ id: target.label });
-    return { ...target, scope: "category" in target ? "settings" : "pages", label, terms: [label] };
+    return {
+      ...target,
+      scope: "category" in target ? "settings" : "pages",
+      label,
+      terms: [label]
+    };
   });
 
   for (const job of jobs) {
     const kind = text({ id: `ui.jobs.kind.${job.manifest.input.kind}` });
     const date = new Date(job.manifest.createdAt).toLocaleString(language);
-    const label = text({ id: "ui.search.job", params: { kind, date } });
-    targets.push({ page: "jobs", target: jobSearchTarget(job.id), scope: "history", label, terms: [label, kind, date, job.manifest.createdAt, job.id, text({ id: "ui.jobs.history" })] });
+    const label = text({
+      id: "ui.search.job",
+      params: { kind, date }
+    });
+    targets.push({
+      page: "jobs",
+      target: jobSearchTarget(job.id),
+      scope: "history",
+      label,
+      terms: [label, kind, date, job.manifest.createdAt, job.id, text({ id: "ui.jobs.history" })]
+    });
   }
 
   return targets;

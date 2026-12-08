@@ -27,7 +27,13 @@ const { CONTRACT_VERSION } = load(join(root, "src/config/ipc/channels.js"));
 const { LANGUAGES } = load(join(root, "src/config/settings/appearance/appearance.js"));
 
 function candidate(target, term, scope = "pages") {
-  return { page: "jobs", scope, target, label: term, terms: [term] };
+  return {
+    page: "jobs",
+    scope,
+    target,
+    label: term,
+    terms: [term]
+  };
 }
 
 function historyRequest(service, query) {
@@ -36,7 +42,10 @@ function historyRequest(service, query) {
 
 function request(service, change) {
   const snapshot = service.snapshot();
-  return { expectedRevision: snapshot.preferencesRevision, value: { ...searchPreferences(snapshot.value), ...change } };
+  return {
+    expectedRevision: snapshot.preferencesRevision,
+    value: { ...searchPreferences(snapshot.value), ...change }
+  };
 }
 
 test(messages.logText("test.settings.search.scope"), () => {
@@ -44,10 +53,18 @@ test(messages.logText("test.settings.search.scope"), () => {
   try {
     const service = createSearchSettings(createSettings(database));
     assert.deepEqual(service.snapshot().value.scopes, ["pages", "settings"]);
-    assert.equal(isSearchChange(request(service, { scopes: ["history", "history"] })), false);
-    assert.equal(isSearchChange(request(service, { scopes: ["unknown"] })), false);
-    assert.equal(isRequest("searchChange", { version: CONTRACT_VERSION, input: request(service, { scopes: [] }) }), true);
-    const logs = service.change(request(service, { scopes: ["history"] }));
+    assert.equal(isSearchChange(request(service, {
+      scopes: ["history", "history"]
+    })), false);
+    assert.equal(isSearchChange(request(service, {
+      scopes: ["unknown"]
+    })), false);
+    assert.equal(isRequest("searchChange", { version: CONTRACT_VERSION, input: request(service, {
+      scopes: []
+    }) }), true);
+    const logs = service.change(request(service, {
+      scopes: ["history"]
+    }));
     assert.deepEqual(logs.map(({ id }) => id), ["log.search.scope.pages.disabled", "log.search.scope.settings.disabled", "log.search.scope.history.enabled"]);
     for (const language of LANGUAGES) {
       for (const log of logs) assert.notEqual(translate(language, log), translate(language, { id: "ui.unknown" }));
@@ -58,11 +75,21 @@ test(messages.logText("test.settings.search.scope"), () => {
     const id = "12345678-1234-1234-1234-123456789abc";
     assert.equal(jobSearchId(jobSearchTarget(id)), id);
     assert.equal(jobSearchId(jobSearchTarget("invalid")), null);
-    const jobs = [{ id, manifest: { createdAt: "2026-12-08T09:00:00.000Z", input: { kind: "projection" } } }];
+    const jobs = [
+      {
+      id,
+      manifest: {
+      createdAt: "2026-12-08T09:00:00.000Z",
+      input: { kind: "projection" }
+    }
+    }
+    ];
     const candidates = searchCandidates(jobs, "en", (message) => translate("en", message));
     const matches = matchingCandidates(candidates, translate("en", { id: "ui.jobs.history" }), service.snapshot().value);
     assert.deepEqual(matches.map(({ target }) => target), [jobSearchTarget(id)]);
-    service.change(request(service, { scopes: [] }));
+    service.change(request(service, {
+      scopes: []
+    }));
     assert.deepEqual(matchingCandidates(candidates, "history", service.snapshot().value), []);
   } finally {
     database.close();
@@ -102,7 +129,11 @@ test(messages.logText("test.settings.search.history"), () => {
     assert.equal(service.history(previous), false);
     assert.deepEqual(service.snapshot().value.history, []);
     assert.equal(isRequest("searchHistory", { version: CONTRACT_VERSION, input: historyRequest(service, " ") }), false);
-    assert.equal(SEARCH_PREFERENCES.validate({ ...service.snapshot().value, saveHistory: false, history: ["private"] }), false);
+    assert.equal(SEARCH_PREFERENCES.validate({
+      ...service.snapshot().value,
+      saveHistory: false,
+      history: ["private"]
+    }), false);
   } finally {
     database.close();
   }
@@ -120,7 +151,12 @@ test(messages.logText("test.settings.search.limit"), () => {
     assert.equal(displayedSuggestions(all, 7).length, 7);
     assert.deepEqual(displayedSuggestions(all, Number.MAX_SAFE_INTEGER), all);
     assert.equal(all.length, 40);
-    assert.deepEqual(service.change(request(service, { limit: 7 })), [{ id: "log.search.limit.saved", params: { count: 7 } }]);
+    assert.deepEqual(service.change(request(service, { limit: 7 })), [
+      {
+      id: "log.search.limit.saved",
+      params: { count: 7 }
+    }
+    ]);
     assert.equal(createSearchSettings(createSettings(database)).snapshot().value.limit, 7);
   } finally {
     database.close();
@@ -141,5 +177,8 @@ test(messages.logText("test.settings.search.matching"), () => {
   assert.deepEqual(targets("zz", "fuzzy"), []);
   assert.deepEqual(targets("　", "fuzzy"), []);
   assert.equal(normalizeSearch(" ＡＢＣ "), "abc");
-  assert.equal(isSearchChange({ expectedRevision: 0, value: { ...defaults, mode: "unknown" } }), false);
+  assert.equal(isSearchChange({
+    expectedRevision: 0,
+    value: { ...defaults, mode: "unknown" }
+  }), false);
 });

@@ -103,7 +103,9 @@ type VisualParameters = {
 };
 
 type Parameters = {
-  "log.search.limit.saved": { count: number };
+  "log.search.limit.saved": {
+    count: number
+  };
   "ui.search.job": {
     kind: string;
     date: string

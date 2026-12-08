@@ -29,13 +29,18 @@ export type SearchPreferences = Readonly<{
   limit: number | null;
   mode: SearchMode
 }>;
-export type SearchStoredValue = SearchPreferences & Readonly<{ history: readonly string[] }>;
+export type SearchStoredValue = SearchPreferences & Readonly<{
+  history: readonly string[]
+}>;
 export type SearchSnapshot = StoredSetting<SearchStoredValue> & Readonly<{
   preferencesRevision: number;
   historyEpoch: number;
   effectiveRevision: number | null
 }>;
-export type SearchHistoryChange = Readonly<{ expectedRevision: number; query: string | null }>;
+export type SearchHistoryChange = Readonly<{
+  expectedRevision: number;
+  query: string | null
+}>;
 
 export type SearchChange = Readonly<{
   expectedRevision: number;
@@ -76,7 +81,13 @@ export function searchPreferences(value: SearchStoredValue): SearchPreferences {
   return preferences;
 }
 
-export const DEFAULT_SEARCH_PREFERENCES: SearchStoredValue = Object.freeze({ scopes: ["pages", "settings"] as const, saveHistory: false, history: [], limit: null, mode: "partial" });
+export const DEFAULT_SEARCH_PREFERENCES: SearchStoredValue = Object.freeze({
+  scopes: ["pages", "settings"] as const,
+  saveHistory: false,
+  history: [],
+  limit: null,
+  mode: "partial"
+});
 
 export const SEARCH_PREFERENCES: SettingDefinition<SearchStoredValue> = Object.freeze<SettingDefinition<SearchStoredValue>>({
   key: SETTING_KEYS.searchPreferences,
@@ -90,7 +101,10 @@ export const SEARCH_PREFERENCES: SettingDefinition<SearchStoredValue> = Object.f
   validate: isSearchStoredValue,
   restore: (value) => isSearchStoredValue(value) ? { ok: true, value } : { ok: false },
   migrate: (version, value) => {
-    if (version === 1 && exactRecord(value, ["scopes"]) && isSearchScopes(value.scopes)) return { ok: true, value: { ...DEFAULT_SEARCH_PREFERENCES, scopes: value.scopes } };
+    if (version === 1 && exactRecord(value, ["scopes"]) && isSearchScopes(value.scopes)) return {
+      ok: true,
+      value: { ...DEFAULT_SEARCH_PREFERENCES, scopes: value.scopes }
+    };
     if (version === 2 && exactRecord(value, ["scopes", "saveHistory", "history"])) {
       const migrated = { ...value, limit: DEFAULT_SEARCH_PREFERENCES.limit, mode: DEFAULT_SEARCH_PREFERENCES.mode };
       if (isSearchStoredValue(migrated)) return { ok: true, value: migrated };

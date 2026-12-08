@@ -60,6 +60,8 @@ export function matchingCandidates(candidates: readonly SearchCandidate[], rawQu
     const scores = candidate.terms.map((term) => searchScore(query, normalizeSearch(term), preferences.mode)).filter((score): score is number => score !== null);
     if (!scores.length) return [];
 
-    return [{ candidate, index, score: Math.min(...scores) }];
+    return [
+      { candidate, index, score: Math.min(...scores) }
+    ];
   }).sort((left, right) => (preferences.mode === "fuzzy" ? left.score - right.score : 0) || left.index - right.index).map(({ candidate }) => candidate);
 }
