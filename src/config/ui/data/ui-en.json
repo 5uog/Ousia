@@ -560,5 +560,10 @@
   "ui.regional.timeZone": "Time Zone",
   "ui.regional.timeZone.help": "Sets the display time zone; calculation dates and original timestamps remain unchanged.",
   "ui.regional.option.timeZone.local": "System local time",
-  "ui.regional.option.timeZone.UTC": "UTC"
+  "ui.regional.option.timeZone.UTC": "UTC",
+  "ui.regional.grouping": "Digit Grouping",
+  "ui.regional.grouping.help": "Controls digit separators in displayed numbers. Input and persisted values retain their original representation.",
+  "ui.regional.option.grouping.comma": "Comma",
+  "ui.regional.option.grouping.space": "Space",
+  "ui.regional.option.grouping.none": "None"
 }

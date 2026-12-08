@@ -560,5 +560,10 @@
   "ui.regional.timeZone": "タイムゾーン",
   "ui.regional.timeZone.help": "表示用タイムゾーンを設定します。計算基準日及び原タイムスタンプは変更されません。",
   "ui.regional.option.timeZone.local": "OSのローカル時刻",
-  "ui.regional.option.timeZone.UTC": "UTC"
+  "ui.regional.option.timeZone.UTC": "UTC",
+  "ui.regional.grouping": "数値の桁区切り",
+  "ui.regional.grouping.help": "表示数値の桁区切りを変更します。入力及び保存値の表記は維持されます。",
+  "ui.regional.option.grouping.comma": "カンマ",
+  "ui.regional.option.grouping.space": "空白",
+  "ui.regional.option.grouping.none": "なし"
 }

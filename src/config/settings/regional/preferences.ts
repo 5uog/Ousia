@@ -18,7 +18,8 @@ const TIME_ZONES = [LOCAL_TIME_ZONE, UTC_TIME_ZONE, ...Intl.supportedValuesOf("t
 export const REGIONAL_FIELDS = {
   dateFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "slash", "iso"] },
   timeFormat: { section: "datetime", defaultValue: "locale", options: ["locale", "h12", "h24"] },
-  timeZone: { section: "datetime", defaultValue: "local", options: TIME_ZONES }
+  timeZone: { section: "datetime", defaultValue: "local", options: TIME_ZONES },
+  grouping: { section: "numbers", defaultValue: "comma", options: ["comma", "space", "none"] }
 } as const;
 export type RegionalField = keyof typeof REGIONAL_FIELDS;
 export const REGIONAL_FIELD_IDS = Object.keys(REGIONAL_FIELDS) as RegionalField[];

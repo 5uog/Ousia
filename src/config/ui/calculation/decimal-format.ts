@@ -3,4 +3,4 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const DECIMAL_DISPLAY = Object.freeze({ minusSign: "−", decimalSeparator: "." });
+export const DECIMAL_DISPLAY = Object.freeze({ minusSign: "−", decimalSeparator: ".", groupSeparator: ",", spaceSeparator: " " });

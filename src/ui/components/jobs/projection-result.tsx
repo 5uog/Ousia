@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useContext } from "react";
+import { RegionalContext } from "../../client/regional/context";
 import { useId, useState } from "react";
 import { formatDecimal } from "../../client/calculation/decimal-format";
 import { projectionGeometry, principalAt } from "../../client/calculation/chart-geometry";
@@ -44,6 +46,7 @@ export function EmptyProjectionResult({ loading, text }: {
 }
 
 export function ProjectionResult({ input, result, language, text }: Props) {
+  const regional = useContext(RegionalContext);
   const [active, setActive] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
   const tooltip = useId();
@@ -69,15 +72,15 @@ export function ProjectionResult({ input, result, language, text }: Props) {
     <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary">
         <dt>{text({ id: "ui.jobs.final_balance" })}</dt>
-        <dd><span className="calculation-number">{formatDecimal(final.amount, language)}</span><small>{result.currency}</small></dd>
+        <dd><span className="calculation-number">{formatDecimal(final.amount, language, regional)}</span><small>{result.currency}</small></dd>
       </div>
       <div className="calculation-metric">
         <dt>{text({ id: "ui.jobs.principal" })}</dt>
-        <dd><span className="calculation-number">{formatDecimal(result.contributed, language)}</span><small>{result.currency}</small></dd>
+        <dd><span className="calculation-number">{formatDecimal(result.contributed, language, regional)}</span><small>{result.currency}</small></dd>
       </div>
       <div className="calculation-metric">
         <dt>{text({ id: "ui.jobs.gain" })}</dt>
-        <dd data-gain={gainTone(result.gain)}><span className="calculation-number">{formatDecimal(result.gain, language)}</span><small>{result.currency}</small></dd>
+        <dd data-gain={gainTone(result.gain)}><span className="calculation-number">{formatDecimal(result.gain, language, regional)}</span><small>{result.currency}</small></dd>
       </div>
     </dl>
     <figure className="calculation-figure">
@@ -121,16 +124,16 @@ export function ProjectionResult({ input, result, language, text }: Props) {
           {point && <>
             <span className="calculation-point-marker" aria-hidden="true" style={{ left: `${position}%`, top: `${chartY(Number(point.amount)) / PROJECTION_CHART.height * PERCENT_FACTOR}%` }} />
             <div className="calculation-chart-tooltip" id={tooltip} role="tooltip" data-side={point.month < input.months / 2 ? "end" : "start"}>
-              <strong>{text({ id: "ui.jobs.elapsed_months" })}{": "}<span className="calculation-number">{point.month}</span></strong>
-              <span>{text({ id: "ui.jobs.balance" })}{": "}<span className="calculation-number">{formatDecimal(point.amount, language)}</span>{` ${result.currency}`}</span>
-              <span>{text({ id: "ui.jobs.principal" })}{": "}<span className="calculation-number">{formatDecimal(principalAt(input, point.month), language)}</span>{` ${result.currency}`}</span>
+              <strong>{text({ id: "ui.jobs.elapsed_months" })}{": "}<span className="calculation-number">{formatDecimal(String(point.month), language, regional)}</span></strong>
+              <span>{text({ id: "ui.jobs.balance" })}{": "}<span className="calculation-number">{formatDecimal(point.amount, language, regional)}</span>{` ${result.currency}`}</span>
+              <span>{text({ id: "ui.jobs.principal" })}{": "}<span className="calculation-number">{formatDecimal(principalAt(input, point.month), language, regional)}</span>{` ${result.currency}`}</span>
               {legacy && <span className="calculation-chart-note">{text({ id: "ui.jobs.legacy_checkpoints" })}</span>}
             </div>
           </>}
         </div>
         <div className="calculation-axis-time">
           <span className="calculation-number">{"0"}</span>
-          <span><span className="calculation-number">{input.months}</span>{" "}{text({ id: "ui.jobs.month_unit" })}</span>
+          <span><span className="calculation-number">{formatDecimal(String(input.months), language, regional)}</span>{" "}{text({ id: "ui.jobs.month_unit" })}</span>
         </div>
       </div>
       <figcaption className="calculation-legend">

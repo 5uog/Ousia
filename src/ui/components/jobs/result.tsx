@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useContext } from "react";
+import { RegionalContext } from "../../client/regional/context";
 import { useEffect, useState } from "react";
 import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobArtifact, JobRecord } from "../../../config/jobs/contract";
@@ -20,6 +22,7 @@ type Props = {
 };
 
 export function JobResult({ job, language, text }: Props) {
+  const regional = useContext(RegionalContext);
   const [artifact, setArtifact] = useState<JobArtifact | null>(null);
   const [error, setError] = useState<Message | null>(null);
   const [reload, setReload] = useState(0);
@@ -61,7 +64,7 @@ export function JobResult({ job, language, text }: Props) {
     {result?.kind === "money" && <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary">
         <dt>{text({ id: "ui.jobs.result" })}</dt>
-        <dd><span className="calculation-number">{formatDecimal(result.amount, language)}</span><small>{result.currency}</small></dd>
+        <dd><span className="calculation-number">{formatDecimal(result.amount, language, regional)}</span><small>{result.currency}</small></dd>
       </div>
     </dl>}
     {result?.kind === "reference" && <dl className="calculation-input-summary">
