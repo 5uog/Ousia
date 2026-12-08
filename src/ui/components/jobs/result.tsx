@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useContext } from "react";
+import { RegionalContext } from "../../client/regional/context";
+import { formatDecimal } from "../../client/regional/decimal-format";
 import { Money } from "./money";
 import { useEffect, useState } from "react";
 import { isActiveJob } from "../../../config/jobs/contract";
@@ -20,6 +23,7 @@ type Props = {
 };
 
 export function JobResult({ job, language, text }: Props) {
+  const regional = useContext(RegionalContext);
   const [artifact, setArtifact] = useState<JobArtifact | null>(null);
   const [error, setError] = useState<Message | null>(null);
   const [reload, setReload] = useState(0);
@@ -67,11 +71,11 @@ export function JobResult({ job, language, text }: Props) {
     {result?.kind === "reference" && <dl className="calculation-input-summary">
       <div>
         <dt className="contextual-help-anchor">{text({ id: "ui.jobs.expected_price" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.reference" })} required /></dt>
-        <dd><span className="calculation-number">{result.expectedPrice}</span></dd>
+        <dd><span className="calculation-number">{formatDecimal(result.expectedPrice, language, regional)}</span></dd>
       </div>
       <div>
         <dt>{text({ id: "ui.jobs.variance" })}</dt>
-        <dd><span className="calculation-number">{result.thirdPeriodVariance}</span></dd>
+        <dd><span className="calculation-number">{formatDecimal(result.thirdPeriodVariance, language, regional)}</span></dd>
       </div>
     </dl>}
   </>);

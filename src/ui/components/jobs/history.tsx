@@ -13,7 +13,7 @@ import type { JobRecord } from "../../../config/jobs/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 import { iconUrl } from "../../../config/ui/assets";
-import { formatDecimal } from "../../client/calculation/decimal-format";
+import { formatDecimal } from "../../client/regional/decimal-format";
 import { formatTimestamp } from "../../client/regional/datetime";
 
 type Props = {

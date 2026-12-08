@@ -10,9 +10,9 @@ import { createRequire } from "node:module";
 import messages from "../../../../messages/src/catalog.cjs";
 import { compileSources } from "../../fixtures/compile.fixture.mjs";
 
-const root = compileSources(["config", "ui/client/calculation"]);
+const root = compileSources(["config", "ui/client/regional"]);
 const load = createRequire(import.meta.url);
-const { formatDecimal } = load(join(root, "src/ui/client/calculation/decimal-format.js"));
+const { formatDecimal } = load(join(root, "src/ui/client/regional/decimal-format.js"));
 const { LANGUAGES } = load(join(root, "src/config/settings/appearance/appearance.js"));
 
 test(messages.logText("test.settings.regional.decimal-display"), () => {

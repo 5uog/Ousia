@@ -4,8 +4,6 @@
  */
 
 export const DECIMAL_DISPLAY = Object.freeze({ minusSign: "−", decimalSeparator: ".", groupSeparator: ",", spaceSeparator: " ", negativeTriangle: "△", plusSign: "+", zeroDash: "–", fixedZero: "0.00" });
-
-export const MONEY_DISPLAY_UNITS = Object.freeze({ tenThousands: 4, millions: 6 });
-export const YEN_CURRENCY = "JPY";
-
+export const DISPLAY_DECIMAL_PATTERN = /^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/u;
+export const FINITE_EXPONENT = Object.freeze({ minimum: Math.floor(Math.log10(Number.MIN_VALUE)), maximum: Math.floor(Math.log10(Number.MAX_VALUE)) });
 export const SCIENTIFIC_DISPLAY = Object.freeze({ upperExponent: 9, lowerExponent: -6, fractionDigits: 5, marker: "e" });

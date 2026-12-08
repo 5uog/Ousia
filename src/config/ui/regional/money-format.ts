@@ -1,0 +1,7 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+export const MONEY_DISPLAY_UNITS = Object.freeze({ tenThousands: 4, millions: 6 });
+export const YEN_CURRENCY = "JPY";

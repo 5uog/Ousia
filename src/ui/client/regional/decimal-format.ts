@@ -7,8 +7,29 @@ import { translate } from "../../../config/shared/messages/catalog";
 import { DECIMAL } from "../../../config/runtime/contract";
 import { DEFAULT_REGIONAL } from "../../../config/settings/regional/preferences";
 import type { RegionalValues } from "../../../config/settings/regional/preferences";
-import { DECIMAL_DISPLAY, MONEY_DISPLAY_UNITS, SCIENTIFIC_DISPLAY, YEN_CURRENCY } from "../../../config/ui/calculation/decimal-format";
+import { DECIMAL_DISPLAY, DISPLAY_DECIMAL_PATTERN, FINITE_EXPONENT, SCIENTIFIC_DISPLAY } from "../../../config/ui/regional/decimal-format";
 import type { Language } from "../../../config/settings/appearance/appearance";
+
+type DecimalParts = Readonly<{ negative: boolean; whole: string; fraction: string }>;
+
+function decimalParts(value: string | null, shift: number): DecimalParts | null {
+  if (value === null) return null;
+
+  const match = DISPLAY_DECIMAL_PATTERN.exec(value);
+  if (!match) return null;
+
+  const whole = match[2]!;
+  const fraction = match[3] ?? "";
+  const exponent = Number(match[4] ?? 0);
+  if (!Number.isSafeInteger(exponent) || exponent < FINITE_EXPONENT.minimum || exponent > FINITE_EXPONENT.maximum || (match[4] !== undefined && !Number.isFinite(Number(value)))) return null;
+
+  const digits = whole + fraction;
+  const boundary = whole.length + exponent - shift;
+  if (boundary <= 0) return { negative: match[1] === "-", whole: "0", fraction: "0".repeat(-boundary) + digits };
+  if (boundary >= digits.length) return { negative: match[1] === "-", whole: digits.padEnd(boundary, "0"), fraction: "" };
+
+  return { negative: match[1] === "-", whole: digits.slice(0, boundary), fraction: digits.slice(boundary) };
+}
 
 function roundedMagnitude(whole: string, fraction: string, precision: number): string {
   const digits = whole + fraction;
@@ -52,21 +73,23 @@ function signedMagnitude(magnitude: string, negative: boolean, regional: Regiona
   return `${regional.negativeFormat === "triangle" ? DECIMAL_DISPLAY.negativeTriangle : DECIMAL_DISPLAY.minusSign}${magnitude}`;
 }
 
-export function formatDecimal(value: string, language: Language, regional: RegionalValues = DEFAULT_REGIONAL, precision = "source", shift = 0): string {
-  const [wholeDigits = "0", fractionDigits = ""] = value.replace(/^-/, "").split(".");
-  const shifted = (wholeDigits + fractionDigits).padStart(fractionDigits.length + shift + 1, "0");
-  const scale = fractionDigits.length + shift;
-  const originalWhole = scale === 0 ? shifted : shifted.slice(0, -scale);
-  const originalFraction = scale === 0 ? "" : shifted.slice(-scale);
-  const scientific = scientificMagnitude(originalWhole, originalFraction, regional.scientific);
-  if (scientific) return signedMagnitude(`${scientific.mantissa}${SCIENTIFIC_DISPLAY.marker}${scientific.exponent}`, value.startsWith("-"), regional);
+export function formatGroupedInteger(value: bigint, language: Language, regional: RegionalValues = DEFAULT_REGIONAL): string {
+  const grouped = new Intl.NumberFormat(language, { useGrouping: regional.grouping !== "none" }).format(value);
+  return regional.grouping === "space" ? grouped.replaceAll(DECIMAL_DISPLAY.groupSeparator, DECIMAL_DISPLAY.spaceSeparator) : grouped;
+}
 
-  const places = precision === "source" ? originalFraction.length : Number(precision);
-  const digits = roundedMagnitude(originalWhole, originalFraction, places);
+export function formatDecimal(value: string | null, language: Language, regional: RegionalValues = DEFAULT_REGIONAL, precision = "source", shift = 0): string {
+  const parts = decimalParts(value, shift);
+  if (!parts) return translate(language, { id: "ui.jobs.unavailable_value" });
+
+  const scientific = scientificMagnitude(parts.whole, parts.fraction, regional.scientific);
+  if (scientific) return signedMagnitude(`${scientific.mantissa}${SCIENTIFIC_DISPLAY.marker}${scientific.exponent}`, parts.negative, regional);
+
+  const places = precision === "source" ? parts.fraction.length : Number(precision);
+  const digits = roundedMagnitude(parts.whole, parts.fraction, places);
   const whole = places === 0 ? digits : digits.slice(0, -places);
   const fraction = places === 0 ? undefined : digits.slice(-places);
-  const grouped = new Intl.NumberFormat(language, { useGrouping: regional.grouping !== "none" }).format(BigInt(whole));
-  const number = regional.grouping === "space" ? grouped.replaceAll(DECIMAL_DISPLAY.groupSeparator, DECIMAL_DISPLAY.spaceSeparator) : grouped;
+  const number = formatGroupedInteger(BigInt(whole), language, regional);
 
   const magnitude = `${number}${fraction === undefined ? "" : `${DECIMAL_DISPLAY.decimalSeparator}${fraction}`}`;
   if (BigInt(digits) === 0n) {
@@ -74,22 +97,6 @@ export function formatDecimal(value: string, language: Language, regional: Regio
     if (regional.zeroFormat === "fixed") return DECIMAL_DISPLAY.fixedZero;
     return regional.zeroFormat === "integer" ? "0" : magnitude;
   }
-  return signedMagnitude(magnitude, value.startsWith("-"), regional);
-}
 
-export function currencyLabel(currency: string, language: Language, regional: RegionalValues): string {
-  if (regional.currencyFormat === "code") return currency;
-
-  const label = regional.currencyFormat === "name" ? new Intl.DisplayNames([language], { type: "currency" }).of(currency) : new Intl.NumberFormat(language, { style: "currency", currency }).formatToParts(0).find(({ type }) => type === "currency")?.value;
-  return !label || label === currency ? currency : `${label} (${currency})`;
-}
-
-export function formatMoney(value: string, currency: string, language: Language, regional: RegionalValues) {
-  const whole = BigInt(value.replace(/^-/, "").split(".")[0] ?? "0");
-  const unit = currency !== YEN_CURRENCY ? "base" : regional.moneyUnit === "auto" ? whole >= DECIMAL.radix ** BigInt(MONEY_DISPLAY_UNITS.millions) ? "millions" : whole >= DECIMAL.radix ** BigInt(MONEY_DISPLAY_UNITS.tenThousands) ? "tenThousands" : "base" : regional.moneyUnit;
-  const shift = unit === "millions" || unit === "tenThousands" ? MONEY_DISPLAY_UNITS[unit] : 0;
-  const label = currencyLabel(currency, language, regional);
-  const suffix = unit === "millions" || unit === "tenThousands" ? `${translate(language, { id: `ui.regional.unit.${unit}` })} ${label}` : label;
-
-  return { amount: formatDecimal(value, language, regional, regional.moneyPrecision, shift), unit: suffix };
+  return signedMagnitude(magnitude, parts.negative, regional);
 }

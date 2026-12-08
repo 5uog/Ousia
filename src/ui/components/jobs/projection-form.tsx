@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useContext } from "react";
+import { RegionalContext } from "../../client/regional/context";
+import { formatGroupedInteger } from "../../client/regional/decimal-format";
 import { useState } from "react";
 import { PROJECTION } from "../../../config/runtime/contract";
 import type { CalculationInput, ProjectionInput } from "../../../config/runtime/contract";
@@ -22,6 +25,7 @@ type Props = {
 };
 
 export function ProjectionForm({ text, language, busy, restored, submit }: Props) {
+  const regional = useContext(RegionalContext);
   const [currency, setCurrency] = useState(restored?.currency ?? PROJECTION_DEFAULTS.currency);
   const [initial, setInitial] = useState(restored?.initial ?? PROJECTION_DEFAULTS.initial);
   const [contribution, setContribution] = useState(restored?.contribution ?? PROJECTION_DEFAULTS.contribution);
@@ -38,7 +42,7 @@ export function ProjectionForm({ text, language, busy, restored, submit }: Props
     }) },
     { id: UI_TARGETS.projectionMonths, label: "ui.jobs.months", value: months, change: setMonths, help: text({
       id: "ui.jobs.help.months",
-      params: { minimum: String(PROJECTION.minimumMonths), maximum: new Intl.NumberFormat(language).format(PROJECTION.maximumMonths) }
+      params: { minimum: String(PROJECTION.minimumMonths), maximum: formatGroupedInteger(BigInt(PROJECTION.maximumMonths), language, regional) }
     }) },
     {
       id: UI_TARGETS.projectionCurrency,

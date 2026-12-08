@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { formatGroupedInteger } from "../../client/regional/decimal-format";
 import { useContext } from "react";
 import { RegionalContext } from "../../client/regional/context";
 import { formatTimestamp } from "../../client/regional/datetime";
@@ -26,7 +27,7 @@ export function LogEntry({ entry, language, text }: Props) {
       {formatTimestamp(entry.timestamp, language, regional, true)}
     </time>
     <span className="log-level">{text({ id: `ui.level.${entry.level}` })}</span>
-    <span className="log-repeat">{entry.count > 1 ? `${LOG_REPEAT_PREFIX}${entry.count}` : ""}</span>
+    <span className="log-repeat">{entry.count > 1 ? `${LOG_REPEAT_PREFIX}${formatGroupedInteger(BigInt(entry.count), language, regional)}` : ""}</span>
     <span className="log-source">{text({ id: `ui.log.source.${entry.source}` })}</span>
     <div className="log-message">
       {entry.diagnostic && entry.diagnosticParts ? (<details className="diagnostic">
