@@ -57,6 +57,7 @@ export async function prepareSplashGif(buffer: ArrayBuffer, speed: number, repet
     if (closed) return;
     closed = true;
     cancelTimer();
+
     unsubscribe?.();
     unsubscribeMotion?.();
     window.removeEventListener("pagehide", close);
@@ -133,10 +134,12 @@ export async function prepareSplashGif(buffer: ArrayBuffer, speed: number, repet
     if (firstDelay === null) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
     pendingDelay = firstDelay;
+
     if (syncReducedMotion) unsubscribeMotion = subscribeReducedMotion(() => {
       if (paused()) cancelTimer();
       else schedule(pendingDelay);
     });
+
     unsubscribe = api.onStart(() => {
       if (closed || started) return;
       started = true;

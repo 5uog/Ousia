@@ -43,6 +43,7 @@ export async function loadImageSource(file: File, frame = 0, stored = false): Pr
     if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > ICON_CROP.maxSourcePixels) return { ok: false, reason: "source_too_large" };
 
     const value = { bitmap, gif };
+
     bitmap = null;
     gif = null;
     return { ok: true, value };

@@ -123,6 +123,7 @@ function createGridGeometry(viewport: Bounds) {
 
     const own = client(element);
     const clip = { left: computed.overflowX === "visible" ? inherited.left : Math.max(inherited.left, own.left), right: computed.overflowX === "visible" ? inherited.right : Math.min(inherited.right, own.right), top: computed.overflowY === "visible" ? inherited.top : Math.max(inherited.top, own.top), bottom: computed.overflowY === "visible" ? inherited.bottom : Math.min(inherited.bottom, own.bottom) };
+
     clips.set(element, clip);
     return clip;
   }
@@ -150,6 +151,7 @@ function measureGrid(element: HTMLElement, style: CSSStyleDeclaration, geometry:
   const top = bounds.top + pixels(style.paddingTop) - element.scrollTop;
   const width = element.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
   const height = element.clientHeight - pixels(style.paddingTop) - pixels(style.paddingBottom);
+
   if (width <= 0 || height <= 0) return;
 
   const columns = tracks(style.gridTemplateColumns, style.columnGap, style.justifyContent, left, width);
@@ -170,6 +172,7 @@ function drawGrid(context: CanvasRenderingContext2D, { clip, lines }: GridDrawin
   context.beginPath();
   context.rect(clip.left, clip.top, clip.right - clip.left, clip.bottom - clip.top);
   context.clip();
+
   context.beginPath();
 
   for (const line of lines) {
@@ -249,6 +252,7 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): (() => void) | unde
         resize.observe(element);
         observed.add(element);
       }
+
       const drawing = measureGrid(element, style, geometry);
       if (drawing) drawings.push(drawing);
     }
@@ -262,8 +266,10 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): (() => void) | unde
 
     if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
     if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
+
     context.strokeStyle = strokeStyle;
     context.lineWidth = lineWidth;
     for (const drawing of drawings) drawGrid(context, drawing);
@@ -280,6 +286,7 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): (() => void) | unde
     attributes: true,
     attributeFilter: ["class", "style", "hidden", "open", "data-theme", "data-active-tab", "lang"]
   });
+
   window.addEventListener("resize", schedule);
   window.addEventListener("scroll", schedule, true);
   document.fonts.addEventListener("loadingdone", schedule);
@@ -290,8 +297,10 @@ export function attachLayoutGrid(canvas: HTMLCanvasElement): (() => void) | unde
 
     resize.disconnect();
     mutations.disconnect();
+
     candidates.clear();
     observed.clear();
+
     window.removeEventListener("resize", schedule);
     window.removeEventListener("scroll", schedule, true);
     document.fonts.removeEventListener("loadingdone", schedule);

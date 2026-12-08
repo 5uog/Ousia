@@ -8,7 +8,6 @@ import { ApplicationFailure } from "../../../config/shared/messages/failure";
 
 export async function readBinaryChunks(byteLength: number, read: (offset: number) => Promise<ArrayBuffer | null>, active: () => boolean = () => true): Promise<ArrayBuffer | null> {
   if (!Number.isSafeInteger(byteLength) || byteLength <= 0) throw new ApplicationFailure({ id: "error.invalid.request" });
-
   if (!active()) return null;
 
   let bytes: Uint8Array<ArrayBuffer> | undefined;

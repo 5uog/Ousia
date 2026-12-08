@@ -12,6 +12,7 @@ import type { PresentationValues, PresentationObservation } from "../../../confi
 
 export function projectPresentation(root: HTMLElement, values: PresentationValues, active: boolean, reducedMotion: boolean) {
   const suppressed = motionSuppressed(values, active, reducedMotion);
+
   projectAttribute(root, "data-page-transition", values.pageTransition);
   projectAttribute(root, "data-animation-speed", String(values.animationSpeed));
   projectAttribute(root, "data-ui-animations", String(values.uiAnimations));
@@ -19,6 +20,7 @@ export function projectPresentation(root: HTMLElement, values: PresentationValue
   projectAttribute(root, "data-sync-reduced-motion", String(values.syncReducedMotion));
   projectAttribute(root, "data-motion-enabled", String(values.uiAnimations && !suppressed));
   projectStyleProperty(root.style, PRESENTATION_PROJECTION.motionScale, String(motionScale(values, suppressed)));
+
   projectAttribute(root, "data-scrollbars", values.scrollbars);
 }
 
@@ -86,15 +88,18 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
         relevant = true;
         continue;
       }
+
       if (target === document.body && attribute === "data-active-tab") {
         scrollbarsApplied = undefined;
         relevant = true;
         continue;
       }
+
       if (target === shell && (attribute === "data-context-help" || attribute === "data-tooltips" || attribute === "data-tooltip-delay")) {
         relevant = true;
         continue;
       }
+
       if (attribute === "class") {
         if (markElement(target, (record.oldValue ?? "").split(/\s+/u))) relevant = true;
       } else if (attribute === "data-panel") {
@@ -153,25 +158,30 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
     read(measurements: GeometryMeasurements): PresentationObservation {
       update(mutations.takeRecords());
       refreshStructure();
+
       const style = measurements.style(root);
       if (effects) {
         if (effectsInvalidated) effects.refresh(root, true);
         else for (const target of changedEffects) effects.refresh(target);
       }
+
       effectsInvalidated = false;
       changedEffects.clear();
 
       const contextHelp = shell?.dataset.contextHelp;
       const tooltips = shell?.dataset.tooltips;
       const delay = Number(shell?.dataset.tooltipDelay);
+
       const scrollbars = root.dataset.scrollbars;
       scrollbarsApplied ??= isScrollbarMode(scrollbars) && regions.length > 0 && regions.every((region) => measurements.style(region).overflowY === (scrollbars === "always" ? "scroll" : "auto"));
+
       const motion = Number(style.getPropertyValue(PRESENTATION_PROJECTION.motionScale));
       const uiAnimations = root.dataset.uiAnimations;
       const speed = Number(root.dataset.animationSpeed);
       const effectsSettled = motionEnabled || (style.transitionProperty === "none" && !effects?.some(() => true));
       const ambientSettled = !suppressed || !logo;
       const matchesMotion = effectsSettled && ambientSettled && isAnimationSpeed(speed) && uiAnimations === String(values.uiAnimations) && root.dataset.motionEnabled === String(motionEnabled) && motion === motionScale(values, suppressed);
+
       const transition = root.dataset.pageTransition;
       if (animationName === undefined) animationName = panel ? measurements.style(panel).animationName : null;
       const expectedAnimation = isPageTransition(transition) && motionEnabled ? PRESENTATION_PROJECTION.pageAnimations[transition] : PRESENTATION_PROJECTION.pageAnimations.none;
@@ -181,6 +191,7 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
     disconnect() {
       mutations.disconnect();
       effects?.disconnect();
+
       changedEffects.clear();
       regions = [];
       shell = null;

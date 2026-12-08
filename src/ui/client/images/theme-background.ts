@@ -38,6 +38,7 @@ export async function backgroundFrameBlob(bitmap: ImageBitmap): Promise<Blob | n
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
+
   const context = canvas.getContext("2d");
   if (!context) return null;
 
@@ -84,6 +85,7 @@ export async function createBackgroundPreview(data: ArrayBuffer, field?: SplashI
   const dedicated = field === "splashImage";
   const splashSource = dedicated ? decodeSplashImage(data) : null;
   const source = dedicated ? splashSource : decodeBackgroundAsset(data);
+
   if (!source) return null;
 
   let blob: Blob | null;
@@ -95,6 +97,7 @@ export async function createBackgroundPreview(data: ArrayBuffer, field?: SplashI
       const canvas = document.createElement("canvas");
       canvas.width = target.width;
       canvas.height = target.height;
+
       if (!drawIconCrop(canvas, decoded.value.bitmap, splashSource.crop, target)) return null;
       blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, PNG_MIME));
     } finally {
@@ -120,6 +123,7 @@ export async function prepareBackgroundFile(file: File, playback = DEFAULT_BACKG
   try {
     const { bitmap, gif } = decoded.value;
     const animated = gif !== null && playback && gif.metadata.frameCount > 1;
+
     const blob = animated ? new Blob([file], { type: GIF_MIME }) : await backgroundFrameBlob(bitmap);
     if (!blob) return { ok: false, reason: "decode_failed" };
 
@@ -181,6 +185,7 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
           return chunk.ok ? chunk.value : null;
         }, () => active);
       });
+
       const acquired = {
         id,
         field,
@@ -189,9 +194,11 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
           active = false;
         }
       };
+
       const forget = () => {
         if (input.current === acquired) input.current = null;
       };
+
       void bytes.then((value) => {
         if (!value) forget();
       }, forget);

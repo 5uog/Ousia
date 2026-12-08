@@ -44,6 +44,7 @@ export function observePopup(anchor: HTMLElement, element: HTMLElement, read: (m
     attributes: true,
     attributeFilter: ["class", "hidden", "lang"]
   });
+
   const settings = new MutationObserver(() => {
     const next = layoutDependencies();
     if (next.every((value, index) => value === dependencies[index])) return;
@@ -55,10 +56,13 @@ export function observePopup(anchor: HTMLElement, element: HTMLElement, read: (m
     attributes: true,
     attributeFilter: ["style", "lang", "data-density", "data-scrollbars"]
   });
+
   document.fonts.addEventListener("loadingdone", invalidate);
   document.fonts.addEventListener("loadingerror", invalidate);
+
   observation.observe(anchor);
   observation.observe(element);
+
   observation.run();
 
   return {
@@ -66,6 +70,7 @@ export function observePopup(anchor: HTMLElement, element: HTMLElement, read: (m
     disconnect() {
       content.disconnect();
       settings.disconnect();
+
       document.fonts.removeEventListener("loadingdone", invalidate);
       document.fonts.removeEventListener("loadingerror", invalidate);
       observation.disconnect();

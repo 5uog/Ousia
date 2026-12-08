@@ -55,6 +55,7 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
     const root = document.documentElement;
     const typography = { uiScale, fontFamily, fontSize, numericFont, density };
     let projectedTypography: ReturnType<typeof projectInterface> | null = null;
+
     if (appearanceRevision !== undefined) {
       try {
         projectedTypography = projectInterface(root, typography, localFonts.families);
@@ -65,16 +66,21 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
 
     projectTheme(root, activeThemePreview?.colors ?? activeThemeColors(appearance, resolvedTheme));
     projectThemeVisuals(root, effectiveThemeVisuals(appearance));
+
     projectAttribute(root, "lang", appearance.language);
     projectAttribute(root, "data-theme", activeThemePreview?.base ?? resolvedTheme);
     projectAttribute(root, "data-high-contrast", String(appearance.highContrast));
+
     projectAttribute(document.body, "data-sidebar-placement", appearance.sidebar.placement);
     projectAttribute(document.body, "data-active-tab", page);
+
     if (appearanceRevision !== undefined) {
       projectInterfaceAttributes(root, typography);
       projectPresentation(root, appearance.presentation, active, reducedMotion);
     }
+
     projectBackground(root, background, appearance.backgroundMode);
+
     let appearanceObserved = false;
 
     function observe(sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements, presentation?: ReturnType<typeof observePresentation>) {
@@ -84,7 +90,9 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
           const observation = observeTheme(style);
           const visuals = observeThemeVisuals(style);
           const backgroundProjection = observeBackground(root, background);
+
           const projected: AppearanceProjection = { revision: projectionRevision, language: root.lang as Appearance["language"], theme: observation.theme, colors: observation.colors, visuals, highContrast: readHighContrast(style), ...backgroundProjection };
+
           appearanceObserved = true;
           if (!lastAppearanceReport.current || !sameAppearanceProjection(lastAppearanceReport.current, projected)) {
             lastAppearanceReport.current = projected;
@@ -120,6 +128,7 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
     const root = document.documentElement;
     const presentation = observePresentation(root, appearance.presentation, active, reducedMotion, (): void => observation.schedule());
     const observation = observeSidebar(root, appearance.sidebar, (sidebar, measurements) => projectionObservation.current?.(sidebar, measurements, presentation));
+
     refreshObservation.current = () => {
       presentation.refresh();
       observation.refresh();

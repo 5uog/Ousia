@@ -32,6 +32,7 @@ export function observeCssEffects(root: HTMLElement, accepts: (target: Element, 
 
       animations.set(animation, target);
       if (animation.playState === "finished" || animation.playState === "idle") continue;
+
       const completion = animation.finished;
       if (watched.get(animation) === completion) continue;
 
@@ -64,6 +65,7 @@ export function observeCssEffects(root: HTMLElement, accepts: (target: Element, 
     some(predicate: (animation: CSSAnimation | CSSTransition) => boolean) {
       prune();
       for (const target of Array.from(pending)) refresh(target);
+
       for (const animation of animations.keys()) {
         if (animation.playState === "idle") animations.delete(animation);
         else if (predicate(animation)) return true;
@@ -74,6 +76,7 @@ export function observeCssEffects(root: HTMLElement, accepts: (target: Element, 
       disposed = true;
       animations.clear();
       pending.clear();
+
       for (const name of CSS_EFFECT_EVENTS) root.removeEventListener(name, event, true);
     }
   };

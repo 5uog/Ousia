@@ -15,10 +15,12 @@ export function drawIconCrop(canvas: HTMLCanvasElement, bitmap: ImageBitmap | nu
 
   const { angle, width, height } = cropGeometry(bitmap, crop, target);
   const { offsetX, offsetY } = constrainCrop(bitmap, crop, target);
+
   context.save();
   context.scale(canvas.width / target.width, canvas.height / target.height);
   context.translate(target.width / 2 + offsetX, target.height / 2 + offsetY);
   context.rotate(angle);
+
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = "high";
   context.drawImage(bitmap, -width / 2, -height / 2, width, height);

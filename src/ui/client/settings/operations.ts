@@ -58,6 +58,7 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
     try {
       const expectedRevision = appearanceRevision;
       const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, field, expectedRevision, desktop.uploadSplashImage, (reference) => desktop.saveSplashImage({ field, expectedRevision, data: reference }));
+
       if (result.ok) acceptSnapshot(result.value);
       return result.ok;
     } catch {
@@ -118,6 +119,7 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
         const result = await desktop.exportTheme(command);
         return result.ok && result.value;
       }
+
       const result = await desktop.importTheme(command);
       if (result.ok) acceptSnapshot(result.value);
       return result.ok;
@@ -160,7 +162,9 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
         const accepted = await confirmAction("tray");
         if (accepted === false) reportRendererOperation(RENDERER_OPERATION.trayCancelled);
         if (!accepted) return;
+
         if (!accept(await desktop.snapshot())) return;
+
         reconcileTray = true;
       }
 

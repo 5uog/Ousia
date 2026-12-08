@@ -18,6 +18,7 @@ export function normalizeSearch(value: string): string {
 function substringDistance(query: string, term: string): number {
   const source = Array.from(query);
   const destination = Array.from(term);
+
   let previous = destination.map(() => 0);
   let beforePrevious: number[] | null = null;
   previous.unshift(0);
@@ -29,6 +30,7 @@ function substringDistance(query: string, term: string): number {
       if (beforePrevious && column > 0 && character === destination[column - 1] && source[index - 1] === candidate) distance = Math.min(distance, beforePrevious[column - 1]! + SEARCH_MATCHING.editCost);
       current.push(distance);
     }
+
     beforePrevious = previous;
     previous = current;
   }

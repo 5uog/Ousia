@@ -16,6 +16,7 @@ function menuEndPadding(element: HTMLElement, bounds: DOMRect, measurements: Geo
 
   const row = measurements.rect(item);
   const style = measurements.style(element);
+
   const scale = bounds.width / Number.parseFloat(style.width);
   const padding = settingsMenuEndPadding(Number.parseFloat(style.paddingInlineEnd), scale, row.left - bounds.left, bounds.right - row.right);
   return padding === null || element.style.getPropertyValue("padding-inline-end") === `${padding}px` ? null : padding;

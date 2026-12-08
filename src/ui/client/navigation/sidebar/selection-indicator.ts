@@ -31,7 +31,9 @@ export function observeNavigationSelection(section: HTMLElement): () => void {
     for (const target of targets) if (!next.has(target)) observation.unobserve(target);
     for (const target of next) if (!targets.has(target)) observation.observe(target);
     targets.clear();
+
     for (const target of next) targets.add(target);
+
     observation.run();
   }
 

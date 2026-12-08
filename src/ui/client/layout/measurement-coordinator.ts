@@ -86,6 +86,7 @@ class GeometryCoordinator {
       targets.set(element, owners);
       this.observers.get(box)?.observe(element, { box });
     }
+
     owners.add(registration);
     registration.targets.set(element, box);
   }
@@ -96,6 +97,7 @@ class GeometryCoordinator {
 
     const targets = this.targets.get(box);
     const owners = targets?.get(element);
+
     registration.targets.delete(element);
     owners?.delete(registration);
     if (owners?.size) return;
@@ -112,6 +114,7 @@ class GeometryCoordinator {
   private disconnect(registration: Registration) {
     registration.active = false;
     for (const element of registration.targets.keys()) this.unobserve(registration, element);
+
     this.registrations.delete(registration);
     this.pending.delete(registration);
     this.immediate.delete(registration);
@@ -132,11 +135,13 @@ class GeometryCoordinator {
       this.immediate.add(registration);
       return;
     }
+
     this.pending.add(registration);
     if (this.frame !== undefined) return;
 
     this.frame = window.requestAnimationFrame(() => {
       this.frame = undefined;
+
       for (const owner of this.pending) this.immediate.add(owner);
       this.pending.clear();
       this.flush();
@@ -201,6 +206,7 @@ class GeometryCoordinator {
             borderBox: (element) => borderBoxes.get(element),
             viewport: { width: window.innerWidth, height: window.innerHeight }
           };
+
           const writes = new Map<Registration, GeometryWrite>();
           for (const [owner, read] of reads) {
             if (!owner.active) continue;
@@ -213,7 +219,9 @@ class GeometryCoordinator {
               owner.options.failure();
             }
           }
+
           reads = new Map();
+
           for (const [owner, write] of writes) {
             if (!owner.active) continue;
 

@@ -62,6 +62,7 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
 
       const { pngDataUrl, animation } = result.value;
       const data = atob(pngDataUrl.slice(PNG_DATA_URL_PREFIX.length));
+
       const bytes = new Uint8Array(data.length);
       for (let index = 0; index < data.length; index++) bytes[index] = data.charCodeAt(index);
 

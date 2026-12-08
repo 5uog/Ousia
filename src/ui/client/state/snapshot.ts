@@ -20,6 +20,7 @@ function shareDesktopSettings(current: DesktopSettingsSnapshot, next: DesktopSet
     const incoming = next[key];
     const record = previous.record.version === incoming.record.version && previous.record.revision === incoming.record.revision ? previous.record : incoming.record;
     const application = sameDesktopApplication(previous.application, incoming.application) ? previous.application : incoming.application;
+
     if (record === previous.record && application === previous.application) shared[key] = previous;
     else {
       changed = true;

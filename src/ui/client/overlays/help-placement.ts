@@ -41,6 +41,7 @@ export function observeHelp(anchor: HTMLElement, element: HTMLElement, close: ()
           const size = finalStage.rect(element);
           measured = { width: size.width, height: size.height, scrollHeight: element.scrollHeight };
         }
+
         const left = Math.max(margin, Math.min(rect.left + (rect.width - measured.width) / 2, viewport.width - margin - measured.width));
         const top = Math.max(margin, upwards ? rect.top - measured.height - gap : rect.bottom + gap);
         return () => {

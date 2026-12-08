@@ -63,8 +63,10 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
 
   useLayoutEffect(() => () => {
     loading.current += 1;
+
     for (const bitmap of bitmaps.current) bitmap.close();
     for (const decoder of decoders.current) decoder.close();
+
     bitmaps.current.clear();
     decoders.current.clear();
     pendingSource.current = null;
@@ -73,6 +75,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
   function replaceSource(next: EditorSource | null) {
     if (next) bitmaps.current.add(next.bitmap);
     if (next?.gif) decoders.current.add(next.gif.decoder);
+
     pendingSource.current = next;
     setSource(next);
   }
@@ -110,6 +113,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(synchronize);
     });
+
     observer.observe(layout, { box: "border-box" });
     observer.observe(column, { box: "border-box" });
 
@@ -137,6 +141,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
       }
 
       const { bitmap, gif } = result.value;
+
       drag.current = null;
       replaceSource({ file, bitmap, name: file.name, gif, frame });
       setPlaySidebar(registered?.playSidebar ?? DEFAULT_SIDEBAR_ANIMATION);
@@ -192,6 +197,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - previous.x) * target.width / Math.max(1, bounds.width);
     const y = (event.clientY - previous.y) * target.height / Math.max(1, bounds.height);
+
     drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
     setCrop((current) => constrainCrop(source.bitmap, { ...current, offsetX: current.offsetX + x, offsetY: current.offsetY + y }, target));
   }
@@ -238,6 +244,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
   function reset() {
     loading.current += 1;
     drag.current = null;
+
     replaceSource(null);
     setDecoding(false);
   }

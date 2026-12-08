@@ -28,8 +28,10 @@ export async function openGifBuffer(data: ArrayBuffer): Promise<GifDecoder | nul
       type: GIF_MIME,
       preferAnimation: true
     });
+
     await decoder.tracks.ready;
     await decoder.completed;
+
     if (decoder.tracks.selectedTrack?.frameCount !== metadata.frameCount) {
       decoder.close();
       return null;

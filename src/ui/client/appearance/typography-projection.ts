@@ -39,6 +39,7 @@ function projectNumericFont(root: HTMLElement, requested: string, families: read
   }
 
   const font = family !== null ? `${quotedFamily(family)}, var(${INTERFACE_PROPERTIES.defaultFont})` : requested === "monospace" ? `var(${INTERFACE_PROPERTIES.monospaceFont})` : `var(${INTERFACE_PROPERTIES.defaultFont})`;
+
   projectStyleProperty(root.style, INTERFACE_PROPERTIES.numericFont, font);
   projectStyleProperty(root.style, INTERFACE_PROPERTIES.numericVariant, requested === "proportional" ? NUMERIC_FONT_VARIANTS.proportional : NUMERIC_FONT_VARIANTS.tabular);
   return requested;
@@ -59,6 +60,7 @@ export function projectInterface(root: HTMLElement, values: InterfaceValues, fam
   }
 
   projectStyleProperty(root.style, INTERFACE_PROPERTIES.fontSize, `${values.fontSize}px`);
+
   const font = projectFont(root, values.fontFamily, families);
   const numeric = projectNumericFont(root, values.numericFont, families);
   return { uiScale, font, numeric };
@@ -71,6 +73,7 @@ export function projectInterfaceAttributes(root: HTMLElement, values: InterfaceV
 export function observeInterface(style: CSSStyleDeclaration, { uiScale, font, numeric }: InterfaceProjection): InterfaceObservation["values"] {
   const size = Number.parseFloat(style.fontSize);
   const density = style.getPropertyValue(INTERFACE_PROPERTIES.density).trim();
+
   const fontFamily = font === null || font === DEFAULT_FONT ? font : style.fontFamily.startsWith(quotedFamily(font)) || style.fontFamily.startsWith(`${font},`) ? font : null;
   const numericFont = numeric === null || numeric === DEFAULT_NUMERIC_FONT ? numeric : style.getPropertyValue(INTERFACE_PROPERTIES.numericFont).trim() ? numeric : null;
   return { uiScale, fontFamily, fontSize: isBaseFontSize(size) ? size : null, numericFont, density: isUiDensity(density) ? density : null };

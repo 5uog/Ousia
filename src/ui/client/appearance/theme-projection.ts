@@ -14,6 +14,7 @@ function defaultHex(value: unknown): string | undefined {
   if (isThemeColor(value)) return value.toLowerCase();
   if (typeof value !== "string") return undefined;
   if (/^#[0-9a-f]{3}$/iu.test(value)) return `#${[...value.slice(1)].map((character) => character.repeat(RGB_FORMAT.channelLength)).join("")}`.toLowerCase();
+
   const channels = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/iu.exec(value)?.slice(1, 1 + RGB_FORMAT.channels).map(Number);
   if (!channels || channels.length !== RGB_FORMAT.channels || channels.some((channel) => channel > RGB_FORMAT.channelMax)) return undefined;
 
@@ -30,6 +31,7 @@ export function readThemeDefaults(root: HTMLElement): Readonly<Record<Theme, The
     function read(base: Theme): ThemeColors {
       projectAttribute(sample, "data-theme", base);
       const style = getComputedStyle(sample);
+
       const defaults: Partial<Record<ThemeColorRole, string>> = {};
       for (const role of THEME_COLOR_ROLES) {
         const fallback = defaultHex(style.getPropertyValue(themeColorProperty(role, "theme-default")).trim());

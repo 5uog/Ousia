@@ -53,8 +53,10 @@ function readGeometry(values: SidebarValues, sidebar: HTMLElement, shell: HTMLEl
   const bounds = measurements.rect(sidebar);
   const columns = measurements.style(shell).gridTemplateColumns.split(/\s+/u).map(Number.parseFloat);
   const shellBounds = measurements.rect(shell);
+
   const right = values.placement === "right";
   const placement = shell.dataset.sidebarPlacement === values.placement && (right ? Math.abs(bounds.right - shellBounds.right) : Math.abs(bounds.left - shellBounds.left)) <= SIDEBAR_PROJECTION.tolerance;
+
   const column = columns[right ? columns.length - 1 : 0];
   const width = column !== undefined && bounds.width > 0 && Math.abs(bounds.width - column) <= SIDEBAR_PROJECTION.tolerance && bounds.width < shellBounds.width ? Math.round(bounds.width) : false as const;
   return { width, placement };
@@ -116,13 +118,16 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
       if (structure.sidebar !== next.sidebar || structure.shell !== next.shell) {
         unbind(structure);
         bind(next);
+
         motionInvalidated = true;
         invalidateGeometry();
       }
+
       if (structure.labels !== next.labels) labelsRendered = undefined;
       if (structure.motionTargets !== next.motionTargets) {
         for (const target of next.motionTargets) if (!structure.motionTargets.includes(target)) changedMotionTargets.add(target);
       }
+
       structure = next;
       structureChanged = false;
       dirty.clear();
@@ -133,8 +138,10 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
     const widthChanged = widthProjection !== root.style.getPropertyValue(SIDEBAR_PROJECTION.width);
     const viewportChanged = viewportWidth !== measurements.viewport.width;
     const refreshWidth = motionInvalidated || modeChanged || widthChanged || viewportChanged;
+
     if (modeChanged || widthChanged || viewportChanged) invalidateGeometry();
     if (modeChanged) labelsRendered = undefined;
+
     effective = nextMode;
     viewportWidth = measurements.viewport.width;
 
@@ -148,8 +155,10 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
           if (modeChanged) for (const target of structure.motionTargets) changedMotionTargets.add(target);
           for (const target of changedMotionTargets) effects.refresh(target);
         }
+
         changedMotionTargets.clear();
         motionInvalidated = false;
+
         observe(readProjection(stage), stage);
       };
     };
@@ -201,6 +210,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
   function bind({ sidebar, shell }: SidebarStructure) {
     if (sidebar) observation.observe(sidebar, "border-box");
     if (shell) observation.observe(shell, "border-box");
+
     sidebar?.addEventListener("pointerenter", enter);
     sidebar?.addEventListener("pointerleave", leave);
     sidebar?.addEventListener("pointercancel", leave);
@@ -215,6 +225,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
       inlineSizes.delete(shell);
       observation.unobserve(shell);
     }
+
     sidebar?.removeEventListener("pointerenter", enter);
     sidebar?.removeEventListener("pointerleave", leave);
     sidebar?.removeEventListener("pointercancel", leave);
@@ -226,20 +237,25 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
       if (record.type === "attributes") {
         if (!(record.target instanceof Element)) continue;
         const target = record.target;
+
         if (record.attributeName === "class" && (target === structure.shell || target === structure.sidebar || target.matches(SIDEBAR_PROJECTION.shell) || target.matches(SIDEBAR_PROJECTION.selector))) {
           structureChanged = true;
           relevant = true;
         }
+
         if (target === structure.shell || target === root) {
           if (record.attributeName === "style" && target === root && widthProjection === root.style.getPropertyValue(SIDEBAR_PROJECTION.width)) continue;
+
           invalidateGeometry();
           labelsRendered = undefined;
           motionInvalidated = record.attributeName === "data-motion-enabled" || motionInvalidated;
           relevant = true;
           continue;
         }
+
         if (!structure.sidebar?.contains(target)) continue;
         relevant = true;
+
         if (record.attributeName === "data-sidebar-page") dirty.add("visible");
         if (record.attributeName === "data-sidebar-favorite") dirty.add("pinned");
         if (record.attributeName === "class") {
@@ -251,22 +267,26 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
           // Search result transitions depend on the search container's class.
           for (const element of structure.motionTargets) if (target === element || target.contains(element)) changedMotionTargets.add(element);
         }
+
         if (record.attributeName === "data-search-exiting") {
           if (structure.search) changedMotionTargets.add(structure.search);
           labelsRendered = undefined;
         }
+
         if (record.attributeName === "style" || record.attributeName === "hidden" || record.attributeName === "class") {
           labelsRendered = undefined;
           invalidateGeometry();
         }
         continue;
       }
+
       const changed = [...record.addedNodes, ...record.removedNodes];
       if (changed.some((node) => touches(node, SIDEBAR_PROJECTION.selector) || touches(node, SIDEBAR_PROJECTION.shell))) {
         structureChanged = true;
         relevant = true;
         continue;
       }
+
       if (!structure.sidebar?.contains(record.target)) continue;
       relevant = true;
       for (const field of structureFields) if (changed.some((node) => touches(node, SIDEBAR_STRUCTURE_SELECTORS[field]))) dirty.add(field);
@@ -285,6 +305,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
     attributeOldValue: true,
     attributeFilter: [SIDEBAR_PROJECTION.expandedAttribute, "data-sidebar-page", "data-sidebar-favorite", "data-sidebar-placement", "data-sidebar-mode", "data-sidebar-auto", SIDEBAR_PROJECTION.collapsedAttribute, "data-motion-enabled", "data-density", "data-search-exiting", "class", "style", "hidden"]
   });
+
   bind(structure);
   window.addEventListener("blur", leave);
   window.addEventListener("focusin", schedule);
@@ -297,6 +318,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
       invalidateGeometry();
       labelsRendered = undefined;
       motionInvalidated = true;
+
       observation.run();
     },
     disconnect() {
@@ -304,6 +326,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
       observation.disconnect();
       effects.disconnect();
       mutations.disconnect();
+
       window.removeEventListener("blur", leave);
       window.removeEventListener("focusin", schedule);
       window.removeEventListener("focusout", schedule);
