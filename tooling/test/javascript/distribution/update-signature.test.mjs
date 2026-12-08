@@ -13,7 +13,7 @@ import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
-import { artifactFingerprint } from "../../../build/src/distribution/artifact-fingerprint.mjs";
+import { referenceFingerprint } from "../fixtures/distribution/fingerprint.fixture.mjs";
 import { signArtifacts, signDistribution, signingKeyPath, updateSigner } from "../../../build/src/distribution/update-signature.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
@@ -42,7 +42,7 @@ test(messages.logText("test.distribution.update-signatures"), async () => {
     target.installers = target.installers.map((file) => join(directory, basename(file)));
     for (const file of target.installers) writeFileSync(file, basename(file));
 
-    const report = { version, platform: target.platform, arch: target.arch, files: await Promise.all(target.installers.map(artifactFingerprint)) };
+    const report = { version, platform: target.platform, arch: target.arch, files: target.installers.map(referenceFingerprint) };
     const signatures = target.installers.map((file) => `${file}${RELEASE_SOURCE.signatureSuffix}`);
     await assert.rejects(() => signDistribution(version, target, { ...report, version: "0.0.0" }, signer));
     const changed = target.installers[1];

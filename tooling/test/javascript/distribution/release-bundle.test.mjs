@@ -11,7 +11,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { releaseTargets } from "../../../build/src/distribution/distribution.mjs";
-import { artifactFingerprint } from "../../../build/src/distribution/artifact-fingerprint.mjs";
+import { referenceFingerprint } from "../fixtures/distribution/fingerprint.fixture.mjs";
 import { collectReleaseTarget, releaseAssetNames, signReleaseBundle, verifyReleaseBundle } from "../../../build/src/distribution/release-bundle.mjs";
 import { publishRelease, validateReleaseTrigger } from "../../../build/src/distribution/release-publication.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../../build/src/distribution/update-signature.mjs";
@@ -44,7 +44,7 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
         const name = basename(installer);
         const artifact = join(path, name);
         writeFileSync(artifact, name);
-        const { size, sha256 } = await artifactFingerprint(artifact);
+        const { size, sha256 } = referenceFingerprint(artifact);
         expected.set(name, { version, name, size, sha256 });
         files.push({ file: target.platform === "win32" ? installer.replaceAll("/", "\\") : installer.replaceAll("\\", "/"), size, sha256 });
       }
@@ -69,7 +69,7 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
       const { payload, signature } = readJson(join(output, `${name}${RELEASE_SOURCE.signatureSuffix}`));
       assert.deepEqual(JSON.parse(payload), record);
       assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, "base64")), true);
-      const { size, sha256 } = await artifactFingerprint(join(output, name));
+      const { size, sha256 } = referenceFingerprint(join(output, name));
       assert.deepEqual({ size, sha256 }, { size: record.size, sha256: record.sha256 });
     }
     const trust = publicKey.export({ format: "pem", type: "spki" }).toString();
@@ -93,7 +93,7 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     const collection = join(directory, "collection");
     const report = join(directory, reportName);
     const nativeTarget = { ...target, installers: target.installers.map((installer) => join(path, basename(installer))) };
-    const files = await Promise.all(nativeTarget.installers.map(artifactFingerprint));
+    const files = nativeTarget.installers.map(referenceFingerprint);
     writeFileSync(report, JSON.stringify({ version, platform: target.platform, arch: target.arch, files }));
     await collectReleaseTarget(collection, nativeTarget, report);
     assert.deepEqual(readdirSync(collection).sort(), [reportName, ...nativeTarget.installers.map((file) => basename(file))].sort());
@@ -191,10 +191,10 @@ test(messages.logText("test.distribution.publication"), async () => {
   try {
     const local = files.map((name) => join(directory, name));
     for (const file of local) writeFileSync(file, basename(file));
-    const records = await Promise.all(local.map(async (file) => {
-      const { size, sha256 } = await artifactFingerprint(file);
+    const records = local.map((file) => {
+      const { size, sha256 } = referenceFingerprint(file);
       return { name: basename(file), state: "uploaded", size, digest: `sha256:${sha256}` };
-    }));
+    });
     tags = `${"b".repeat(40)}\trefs/tags/${tag}\n${revision}\trefs/tags/${tag}^{}\n`;
     assets = JSON.stringify(records[0]);
     await publishRelease(local, environment, execute);
