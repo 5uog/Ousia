@@ -76,6 +76,7 @@ export function App() {
 
   const [target, setTarget] = useState<{
     id: string;
+    request: number;
     revision: number;
     page: Snapshot["page"];
     category: Snapshot["settingsCategory"]
@@ -264,7 +265,7 @@ export function App() {
     return observeTitleBar(windowControlsOverlay);
   }, [ready]);
 
-  const searchHandled = useCallback((id: string) => setTarget((current) => current && jobSearchId(current.id) === id ? null : current), []);
+  const searchHandled = useCallback((request: number) => setTarget((current) => current?.request === request ? null : current), []);
   const focusReady = target !== null && snapshot !== null && snapshot.revision >= target.revision;
   const settingsCategory = snapshot?.settingsCategory;
 
@@ -486,7 +487,7 @@ export function App() {
 
       acceptSnapshot(result.value);
 
-      if (request === navigationRequest.current && focusTarget) setTarget({ id: focusTarget, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
+      if (request === navigationRequest.current && focusTarget) setTarget({ id: focusTarget, request, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
     } catch {
       reportClientFailure();
     }
@@ -584,7 +585,7 @@ export function App() {
         </header>
 
         <main className="workspace">
-          {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
+          {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchRequest={focusReady ? target?.request ?? null : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
         </main>
         {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
         {appearance.sidebar.placement === "right" && sidebar}

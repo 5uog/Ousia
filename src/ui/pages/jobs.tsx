@@ -17,9 +17,10 @@ import { EmptyProjectionResult } from "../components/jobs/projection-result";
 import { JobResult } from "../components/jobs/result";
 import { JobHistory } from "../components/jobs/history";
 
-export const JobsPage = memo(function JobsPage({ revision, language, text, searchTarget, searchHandled }: {
+export const JobsPage = memo(function JobsPage({ revision, language, text, searchTarget, searchRequest, searchHandled }: {
   searchTarget: string | null;
-  searchHandled: (id: string) => void;
+  searchRequest: number | null;
+  searchHandled: (request: number) => void;
   revision: number;
   language: Language;
   text: (message: Message) => string
@@ -40,12 +41,17 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
 
   const [error, setError] = useState<Message | null>(null);
   const [loadError, setLoadError] = useState<Message | null>(null);
-  const [loadedRevision, setLoadedRevision] = useState<number | null>(null);
+  const [resolvedList, setResolvedList] = useState<{
+    revision: number;
+    reload: number;
+    success: boolean
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
     void desktop.jobList().then((result) => {
       if (!active) return;
 
@@ -54,13 +60,14 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
         setSelection((current) => result.value.some((job) => job.id === current) ? current : result.value[0]?.id ?? null);
         setLoadError(null);
       } else setLoadError(result.error);
+      setResolvedList({ revision, reload, success: result.ok });
     }).catch(() => {
-      if (active) setLoadError({ id: "error.request.failed" });
+      if (!active) return;
+
+      setLoadError({ id: "error.request.failed" });
+      setResolvedList({ revision, reload, success: false });
     }).finally(() => {
-      if (active) {
-        setLoadedRevision(revision);
-        setLoading(false);
-      }
+      if (active) setLoading(false);
     });
 
     return () => {
@@ -82,17 +89,17 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
   }, [jobs]);
 
   useEffect(() => {
-    if (!searchTarget || loading || loadedRevision !== revision) return;
+    if (!searchTarget || searchRequest === null || loading || resolvedList?.revision !== revision || resolvedList.reload !== reload) return;
 
-    const job = jobs.find((record) => record.id === searchTarget && !isActiveJob(record.state));
+    const job = resolvedList.success ? jobs.find((record) => record.id === searchTarget && !isActiveJob(record.state)) : undefined;
     if (job) {
       selectHistory(job.id);
       const element = document.getElementById(jobSearchTarget(job.id));
       element?.scrollIntoView({ block: "center" });
       element?.focus();
     }
-    searchHandled(searchTarget);
-  }, [searchTarget, loading, loadedRevision, revision, jobs, searchHandled, selectHistory]);
+    searchHandled(searchRequest);
+  }, [searchTarget, searchRequest, loading, resolvedList, revision, reload, jobs, searchHandled, selectHistory]);
 
   const selected = jobs.find((job) => job.id === selection);
 
