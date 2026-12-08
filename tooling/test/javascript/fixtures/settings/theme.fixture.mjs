@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { root, load } from "./runtime.fixture.mjs";
 import { ICON_CROP, GIF_STRUCTURE } from "./appearance.fixture.mjs";
 
-const { gainTone } = load(join(root, "src/config/ui/projection.js"));
+const { gainTone } = load(join(root, "src/ui/client/calculation/gain-tone.js"));
 
 const { THEME_COLOR_ROLES, isThemeColors, themeContrast } = load(join(root, "src/config/settings/theme/theme-colors.js"));
 

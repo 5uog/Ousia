@@ -5,7 +5,7 @@
 
 import { scaledInteger } from "../../../config/runtime/decimal-conversion";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
-import { PROJECTION_CHART } from "../../../config/ui/projection";
+import { PROJECTION_CHART } from "../../../config/ui/calculation/chart";
 
 export function principalAt(input: ProjectionInput, month: number): string {
   const digits = String(scaledInteger(input.initial, input.scale) + scaledInteger(input.contribution, input.scale) * BigInt(month)).padStart(input.scale + 1, "0");

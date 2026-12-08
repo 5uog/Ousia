@@ -6,7 +6,9 @@
 import { useId, useState } from "react";
 import { formatDecimal } from "../../client/calculation/decimal-format";
 import { projectionGeometry, principalAt } from "../../client/calculation/chart-geometry";
-import { PROJECTION_CHART, PERCENT_FACTOR, gainTone } from "../../../config/ui/projection";
+import { gainTone } from "../../client/calculation/gain-tone";
+import { PROJECTION_CHART } from "../../../config/ui/calculation/chart";
+import { PERCENT_FACTOR } from "../../../config/ui/calculation/percentage";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
