@@ -14,7 +14,7 @@ export function observeStartup(app, results) {
   const events = [];
   const disposers = [];
   const paths = { application: app.getAppPath(), appData: app.getPath("appData"), userData: app.getPath("userData"), sessionData: app.getPath("sessionData") };
-  const persist = (state) => writeJson(results, CAPTURE.startupDiagnostics, { ...staging, state, paths, events });
+  const persist = (state) => writeJson(results, CAPTURE.startupDiagnostics, { ...staging, state, browserPid: process.pid, paths, events });
   const add = (kind, detail) => {
     events.push({ kind, timeNs: process.hrtime.bigint().toString(), detail });
     persist("starting");

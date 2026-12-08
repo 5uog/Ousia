@@ -4,8 +4,10 @@
  */
 
 import assert from "node:assert/strict";
-import { EventEmitter } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import { EventEmitter, once } from "node:events";
+import { fork, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -13,6 +15,7 @@ import messages from "../../messages/src/catalog.cjs";
 import { CAPTURE, CDP } from "../../render-measure/config/contract.mjs";
 import { randomBytes } from "node:crypto";
 import { STORAGE } from "../../render-measure/config/storage.mjs";
+import { BROKER } from "../../render-measure/config/native-broker.mjs";
 import { ARCHIVE } from "../../render-measure/config/archive.mjs";
 import { archiveSession, preflightArchive, verifyArchive } from "../../render-measure/src/archive.mjs";
 import { openTraceWriter } from "../../render-measure/src/trace-capture.mjs";
@@ -305,5 +308,89 @@ test("workspace cleanup refuses an active measurement and preserves linked exter
     assert.equal(readFileSync(join(external, "keep"), "utf8"), "preserve");
   } finally {
     rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+
+test("normal launch recovers a lock left by a terminated owner without deleting retained data", async () => {
+  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
+  const lock = join(root, STORAGE.workspaceLock);
+  try {
+    const child = spawnSync(process.execPath, ["--version"]);
+    assert.equal(child.status, 0);
+    writeFileSync(lock, JSON.stringify({ pid: child.pid }));
+    const artifact = join(root, "artifact");
+    writeFileSync(artifact, "preserve");
+    await withWorkspaceLock(root, () => {
+      assert.equal(JSON.parse(readFileSync(lock, "utf8")).pid, process.pid);
+      assert.equal(readFileSync(artifact, "utf8"), "preserve");
+    });
+    assert.deepEqual(readdirSync(root), ["artifact"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a terminated lock owner can be recovered without admitting a concurrent operation", { timeout: 10000 }, async () => {
+  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
+  const lock = join(root, STORAGE.workspaceLock);
+  const require = createRequire(import.meta.url);
+  const child = fork(require.resolve("./fixtures/render-workspace.fixture.mjs"), [root], {
+    stdio: ["ignore", "ignore", "ignore", "ipc"]
+  });
+  const closed = once(child, "close");
+  try {
+    const [pid] = await Promise.race([once(child, "message"), closed.then(() => [null])]);
+    assert.equal(pid, child.pid);
+    assert.equal(JSON.parse(readFileSync(lock, "utf8")).pid, child.pid);
+    assert.ok(readdirSync(root).some((entry) => STORAGE.workspaceClaimPattern.test(entry)));
+    await assert.rejects(withWorkspaceLock(root, () => assert.fail()));
+    await assert.rejects(cleanWorkspace(root));
+    child.kill();
+    await closed;
+    await withWorkspaceLock(root, () => {
+      assert.equal(JSON.parse(readFileSync(lock, "utf8")).pid, process.pid);
+    });
+    assert.deepEqual(readdirSync(root), []);
+  } finally {
+    child.kill();
+    await closed;
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("live owners and recorded orphan processes prevent both launch and cleanup", async () => {
+  const root = mkdtempSync(join(tmpdir(), "render-storage-"));
+  const lock = join(root, STORAGE.workspaceLock);
+  const session = join(root, `${CAPTURE.sessionPrefix}test`);
+  const results = join(session, CAPTURE.results);
+  const broker = join(session, CAPTURE.execution, BROKER.directory);
+  const forbidEntry = () => assert.fail();
+  try {
+    writeFileSync(lock, JSON.stringify({ pid: process.pid }));
+    await assert.rejects(withWorkspaceLock(root, forbidEntry));
+    await assert.rejects(cleanWorkspace(root));
+    assert.equal(JSON.parse(readFileSync(lock, "utf8")).pid, process.pid);
+
+    const child = spawnSync(process.execPath, ["--version"]);
+    assert.equal(child.status, 0);
+    writeFileSync(lock, JSON.stringify({ pid: child.pid }));
+    mkdirSync(results, { recursive: true });
+    mkdirSync(broker, { recursive: true });
+    writeFileSync(join(results, CAPTURE.startupDiagnostics), JSON.stringify({ browserPid: process.pid }));
+    await assert.rejects(withWorkspaceLock(root, forbidEntry));
+    await assert.rejects(cleanWorkspace(root));
+    assert.equal(JSON.parse(readFileSync(lock, "utf8")).pid, child.pid);
+
+    writeFileSync(join(results, CAPTURE.processExit), JSON.stringify({ code: 0 }));
+    writeFileSync(join(broker, BROKER.ready), JSON.stringify({ pid: process.pid }));
+    await assert.rejects(withWorkspaceLock(root, forbidEntry));
+    await assert.rejects(cleanWorkspace(root));
+    assert.equal(existsSync(session), true);
+    writeFileSync(join(broker, BROKER.stopped), JSON.stringify({ state: "stopped" }));
+    await cleanWorkspace(root);
+    assert.equal(existsSync(root), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
