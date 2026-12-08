@@ -15,7 +15,7 @@ import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mj
 import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../../../quality/config/paths.mjs";
 import { STAGES, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
 import { GATES } from "../../../quality/config/gates.mjs";
-import { COMMANDS_PATH } from "../../../repository/config/commands.mjs";
+import { COMMANDS_PATH, DEPENDENCY_CHECK, DISPATCHER, GATE_RUNNER } from "../../../repository/config/commands.mjs";
 import languageConfig from "../../../messages/config/language.cjs";
 import messages from "../../../messages/src/catalog.cjs";
 
@@ -29,8 +29,8 @@ function copyFixture(directory, target, source) {
   cpSync(contextSource, join(dirname(destination), "context.fixture.mjs"));
 }
 
-const runner = "tooling/quality/scripts/run.mjs";
-const dependencyCheck = "tooling/repository/scripts/check-dependencies.mjs";
+const runner = GATE_RUNNER;
+const dependencyCheck = DEPENDENCY_CHECK;
 
 const outputMarker = "quality-fixture-stdout";
 const errorMarker = "quality-fixture-stderr";
@@ -44,7 +44,7 @@ function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "ousia-quality-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/quality/config", "tooling/quality/src/runner.mjs", runner, "tooling/messages", "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", "src/config/app/data", "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", "package.json"]) {
+  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/quality/config", "tooling/quality/src/runner.mjs", runner, DISPATCHER, "tooling/messages", "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", "src/config/app/data", "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", "package.json"]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
@@ -110,13 +110,10 @@ function fixture(t) {
   updateContext();
   const environment = { ...process.env, npm_execpath: join(directory, "fixture.mjs"), [languageConfig.LANGUAGE_ENVIRONMENT]: "en", [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
 
-  function run(args) {
-    const result = spawnSync(process.execPath, [runner, ...args], { cwd: directory, env: environment, encoding: "utf8" });
+  function run(args, entry = runner) {
+    const result = spawnSync(process.execPath, [entry, ...args], { cwd: directory, env: environment, encoding: "utf8", maxBuffer: context.payloadBytes * 2 });
 
     assert.ifError(result.error);
-
-    const hidden = args[0] === "format" ? errorMarker : `${outputMarker}|${errorMarker}`;
-    assert.doesNotMatch(result.stdout + result.stderr, new RegExp(`${hidden}|Error:|\\n\\s+at `));
 
     const root = join(directory, QUALITY_LOG_PATH);
     const entries = readdirSync(root).sort();
@@ -148,6 +145,8 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   const log = readFileSync(failed.log, "utf8");
   assert.ok(log.includes(outputMarker) && log.includes(errorMarker));
   assert.ok(log.length > 2 * 1024 * 1024);
+  assert.ok(result.stderr.includes(log));
+  assert.ok(!result.stdout.includes(errorMarker));
 
   const nested = readFileSync(join(latest, "format-line-endings-check.log"), "utf8");
   assert.ok(nested.includes("nested") && !nested.includes(dependencyCheck));
@@ -157,12 +156,16 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
     ["node", "fixture.mjs"]
   ];
   write(COMMANDS_PATH, JSON.stringify(commands));
-  assert.equal(run(["ci"]).result.status, 0);
+  const success = run(["ci"]).result;
+  assert.equal(success.status, 0);
+  assert.equal(success.stderr, "");
+  assert.ok(!success.stdout.includes(outputMarker));
 
   rmSync(join(directory, calculationTest));
   const missing = run(["test:calculation"]);
   assert.equal(missing.result.status, 1);
   assert.ok(readFileSync(join(missing.latest, "test-calculation.log"), "utf8").includes(calculationTest));
+  assert.ok(missing.result.stderr.includes(calculationTest));
 
   copyFixture(directory, "tooling/repository/config/stage.mjs", require.resolve("../fixtures/quality/stage.fixture.mjs"));
   updateContext({
@@ -177,21 +180,38 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
 });
 
 test(messages.logText("test.quality-gate.diagnostics"), (t) => {
-  const { run, write } = fixture(t);
+  const { run, write, commands } = fixture(t);
 
   const direct = run([failedStep]);
   assert.equal(direct.result.status, 7);
+  assert.ok(direct.result.stderr.includes(outputMarker));
+  assert.ok(direct.result.stderr.includes(errorMarker));
+  const directLog = readFileSync(join(direct.latest, "lint-js.log"), "utf8");
+  assert.ok(direct.result.stderr.includes(directLog));
 
   const missing = run(["deps:check"]);
   assert.equal(missing.result.status, 9);
+  assert.ok(missing.result.stderr.includes(errorMarker));
 
   const invalid = run(["ci", "--lang", "invalid"]);
   assert.equal(invalid.result.status, 1);
+  assert.match(invalid.result.stderr, /invalid/u);
   assert.match(readFileSync(join(invalid.latest, QUALITY_REPORT.initializationLog), "utf8"), /invalid/u);
+
+  commands["fixture-nested-gate"] = [
+    ["node", runner, failedStep]
+  ];
+  write(COMMANDS_PATH, JSON.stringify(commands));
+  const nested = run(["fixture-nested-gate"], DISPATCHER);
+  assert.equal(nested.result.status, 7);
+  assert.ok(nested.result.stderr.includes(outputMarker));
+  assert.ok(nested.result.stderr.includes(errorMarker));
+  assert.equal(nested.result.stderr.split(errorMarker).length, 2);
 
   write(COMMANDS_PATH, "{");
   const broken = run(["ci"]);
   assert.equal(broken.result.status, 1);
+  assert.match(broken.result.stderr, /SyntaxError/u);
   assert.match(readFileSync(join(broken.latest, QUALITY_REPORT.initializationLog), "utf8"), /SyntaxError/u);
 });
 
@@ -231,6 +251,8 @@ test(messages.logText("test.quality-gate.format"), (t) => {
   assert.equal(incomplete.results.at(-1).exitCode, 7);
   assert.ok(readFileSync(incomplete.results.at(-1).log, "utf8").includes(errorMarker));
   assert.ok(!failure.result.stdout.includes(`${outputMarker}x`));
+  assert.ok(failure.result.stderr.includes(errorMarker));
+  assert.ok(failure.result.stderr.includes(`${outputMarker}x`));
 });
 
 function dependencyInstallationFixture(t) {

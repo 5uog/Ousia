@@ -15,13 +15,14 @@ const failureLog = join(directory, QUALITY_REPORT.initializationLog);
 try {
   mkdirSync(directory, { recursive: true });
   const { runGate } = await import("../src/runner.mjs");
-  process.exitCode = runGate(argv, directory);
+  process.exitCode = await runGate(argv, directory);
 } catch (error) {
   try {
     writeFileSync(failureLog, `${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
   } catch {
-    // The log destination itself is unavailable; do not disclose the exception on the terminal.
+    // The log destination itself is unavailable.
   }
+  console.error(error);
   console.error(failureLog);
   process.exitCode = 1;
 }

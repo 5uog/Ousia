@@ -6,6 +6,7 @@
 import { closeSync, mkdirSync, openSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { QUALITY_REPORT, qualityRunDirectory, qualityRunLabel } from "../config/paths.mjs";
+import { replayCommandOutput } from "../src/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import languageConfig from "../../messages/config/language.cjs";
 
@@ -49,6 +50,7 @@ async function runLoggedCommand() {
         logAvailable = false;
       }
     }
+    if (!logAvailable) console.error(error);
   } finally {
     if (fd !== undefined) {
       try {
@@ -64,7 +66,10 @@ async function runLoggedCommand() {
     return 1;
   }
 
-  if (status !== 0) console.error(messages.logText("tooling.quality.step_failed", name, path));
+  if (status !== 0) {
+    await replayCommandOutput(path);
+    console.error(messages.logText("tooling.quality.step_failed", name, path));
+  }
 
   return status;
 }
