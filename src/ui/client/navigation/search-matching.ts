@@ -23,23 +23,23 @@ function substringDistance(query: string, term: string): number {
   previous.unshift(0);
 
   for (const [index, character] of source.entries()) {
-    const current = [index + 1];
+    const current = [(index + 1) * SEARCH_MATCHING.editCost];
     for (const [column, candidate] of destination.entries()) {
-      let distance = Math.min(previous[column + 1]! + 1, current[column]! + 1, previous[column]! + (character === candidate ? 0 : 1));
-      if (beforePrevious && column > 0 && character === destination[column - 1] && source[index - 1] === candidate) distance = Math.min(distance, beforePrevious[column - 1]! + 1);
+      let distance = Math.min(previous[column + 1]! + SEARCH_MATCHING.editCost, current[column]! + SEARCH_MATCHING.editCost, previous[column]! + (character === candidate ? 0 : SEARCH_MATCHING.editCost));
+      if (beforePrevious && column > 0 && character === destination[column - 1] && source[index - 1] === candidate) distance = Math.min(distance, beforePrevious[column - 1]! + SEARCH_MATCHING.editCost);
       current.push(distance);
     }
     beforePrevious = previous;
     previous = current;
   }
 
-  return previous.reduce((minimum, distance) => Math.min(minimum, distance), source.length);
+  return previous.reduce((minimum, distance) => Math.min(minimum, distance), source.length * SEARCH_MATCHING.editCost);
 }
 
 function searchScore(query: string, term: string, mode: SearchMode): number | null {
-  if (query === term) return 0;
+  if (query === term) return SEARCH_MATCHING.exactRank;
   if (mode === "exact") return null;
-  if (term.includes(query)) return 1;
+  if (term.includes(query)) return SEARCH_MATCHING.substringRank;
   if (mode !== "fuzzy") return null;
 
   const length = Array.from(query).length;
@@ -47,7 +47,7 @@ function searchScore(query: string, term: string, mode: SearchMode): number | nu
 
   const distance = substringDistance(query, term);
   const budget = Math.max(SEARCH_MATCHING.minimumEditBudget, Math.floor(length * SEARCH_MATCHING.editLengthRatio));
-  return distance <= budget ? 1 + distance : null;
+  return distance <= budget ? SEARCH_MATCHING.substringRank + distance : null;
 }
 
 export function matchingCandidates(candidates: readonly SearchCandidate[], rawQuery: string, preferences: SearchPreferences): SearchCandidate[] {
