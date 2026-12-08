@@ -3093,10 +3093,15 @@ test(messages.logText("test.settings.interface-scaling"), () => {
   });
   const bridge = exposed.bridge;
   assert.ok(bridge);
+  assert.equal(bridge.projectUiScale(UI_SCALE.initial), UI_SCALE.initial);
+  assert.deepEqual(zoomWrites, []);
   assert.equal(bridge.projectUiScale(125), 125);
   assert.equal(bridge.projectUiScale(125), 125);
   assert.deepEqual(zoomWrites, [1.25]);
   effective = 1.25;
+  assert.equal(bridge.projectUiScale(125), 125);
+  assert.deepEqual(zoomWrites, [1.25]);
+  effective = 1;
   assert.equal(bridge.projectUiScale(125), 125);
   assert.deepEqual(zoomWrites, [1.25, 1.25]);
   assert.equal(bridge.projectUiScale(133), 133);

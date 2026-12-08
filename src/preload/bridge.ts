@@ -57,8 +57,10 @@ const api: DesktopApi = {
     let effective = webFrame.getZoomFactor();
     if (appliedZoom?.requested !== factor || appliedZoom.effective !== effective) {
       appliedZoom = null;
-      webFrame.setZoomFactor(factor);
-      effective = webFrame.getZoomFactor();
+      if (effective !== factor) {
+        webFrame.setZoomFactor(factor);
+        effective = webFrame.getZoomFactor();
+      }
       appliedZoom = { requested: factor, effective };
     }
 
