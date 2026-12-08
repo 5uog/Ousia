@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SHORTCUTS, SHORTCUTS_TARGET } from "../../settings/operation/shortcuts";
 import type { ParameterlessMessageId } from "../../shared/messages/types";
 import { exactRecord } from "../../shared/validation";
 import { SETTINGS_CATEGORIES, isSettingsCategory } from "./settings-categories";
@@ -57,6 +58,7 @@ export const SEARCH_TARGETS = [
   { page: "settings", category: "theme", label: "ui.theme.background.mode", target: UI_TARGETS.themeBackgroundMode },
   { page: "settings", category: "theme", label: "ui.theme.contrast", target: UI_TARGETS.highContrast },
   { page: "settings", label: "ui.settings", target: UI_TARGETS.settings },
+  { page: "settings", category: SHORTCUTS.location.category, label: "ui.shortcuts.edit", target: SHORTCUTS_TARGET },
   ...UPDATE_SETTING_IDS.map((key) => ({ page: "settings" as const, category: "updates" as const, label: UPDATE_SETTINGS[key].label, target: updateTarget(key) })),
   ...SETTINGS_CATEGORIES.map(({ id, label }) => ({ page: "settings" as const, category: id, label, target: settingsCategoryTarget(id) })),
   ...SIDEBAR_FIELDS.map((key) => ({ page: "settings" as const, category: SIDEBAR_LOCATION.category, label: SIDEBAR_LABELS[key], target: sidebarTarget(key) })),

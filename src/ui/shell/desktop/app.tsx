@@ -4,6 +4,7 @@
  */
 
 import { useShortcuts } from "../../client/presentation/shortcuts";
+import type { ShortcutChange } from "../../../config/settings/operation/shortcuts";
 import { projectAttribute } from "../../client/presentation/style-projection";
 import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -478,6 +479,25 @@ export function App() {
 
   useShortcuts(snapshot?.shortcuts, navigate);
 
+  const changeShortcut = useCallback(async (change: ShortcutChange) => {
+    if (busyRef.current || busy) return false;
+
+    busyRef.current = true;
+    setBusy(true);
+
+    try {
+      const result = await desktop.changeShortcut(change);
+      if (result.ok) acceptSnapshot(result.value);
+      return result.ok;
+    } catch {
+      reportClientFailure();
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }, [busy, acceptSnapshot]);
+
   const exit = useCallback(async (restart: boolean) => {
     if (busyRef.current) return;
 
@@ -535,7 +555,7 @@ export function App() {
         </header>
 
         <main className="workspace">
-          {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
+          {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
         </main>
         {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
         {appearance.sidebar.placement === "right" && sidebar}
