@@ -11,19 +11,13 @@ use std::process::ExitCode;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-const DPI_PER_MONITOR_V2: isize = -4;
-const GA_ROOT: u32 = 2;
-const WM_NCHITTEST: u32 = 0x0084;
-const SMTO_ABORTIFHUNG: u32 = 2;
-const HIT_TEST_TIMEOUT_MS: u32 = 250;
-const VK_LBUTTON: i32 = 1;
-const KEY_DOWN: u16 = 0x8000;
-const INPUT_MOUSE: u32 = 0;
-const MOUSEEVENTF_LEFTDOWN: u32 = 0x0002;
-const MOUSEEVENTF_LEFTUP: u32 = 0x0004;
-const COORDINATE_MASK: u32 = 0xffff;
-const COORDINATE_BITS: u32 = 16;
-const ARGUMENT_COUNT: usize = 14;
+use crate::config::{
+  ARGUMENT_COUNT, DPI_PER_MONITOR_V2, EDGE_HITS, INPUT_MOUSE, KEY_DOWN, MOUSEEVENTF_LEFTDOWN,
+  MOUSEEVENTF_LEFTUP, RECORD_TEMP_SUFFIX, VK_LBUTTON,
+};
+
+mod hit_test;
+use hit_test::HitEvidence;
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -66,20 +60,9 @@ unsafe extern "system" {
   fn GetWindowThreadProcessId(hwnd: isize, pid: *mut u32) -> u32;
   fn GetForegroundWindow() -> isize;
   fn SetForegroundWindow(hwnd: isize) -> i32;
-  fn WindowFromPoint(point: Point) -> isize;
-  fn GetAncestor(hwnd: isize, flags: u32) -> isize;
   fn SetCursorPos(x: i32, y: i32) -> i32;
   fn GetCursorPos(point: *mut Point) -> i32;
   fn GetAsyncKeyState(key: i32) -> i16;
-  fn SendMessageTimeoutW(
-    hwnd: isize,
-    message: u32,
-    wparam: usize,
-    lparam: isize,
-    flags: u32,
-    timeout: u32,
-    result: *mut usize,
-  ) -> isize;
   fn SendInput(count: u32, input: *const Input, size: i32) -> u32;
 }
 
@@ -94,22 +77,15 @@ struct Edge {
   name: &'static str,
   horizontal: i32,
   vertical: i32,
-  hit: usize,
+  hit: isize,
 }
 
 impl Edge {
   fn parse(value: &str) -> Option<Self> {
-    let (name, horizontal, vertical, hit) = match value {
-      "left" => ("left", -1, 0, 10),
-      "right" => ("right", 1, 0, 11),
-      "top" => ("top", 0, -1, 12),
-      "top-left" => ("top-left", -1, -1, 13),
-      "top-right" => ("top-right", 1, -1, 14),
-      "bottom" => ("bottom", 0, 1, 15),
-      "bottom-left" => ("bottom-left", -1, 1, 16),
-      "bottom-right" => ("bottom-right", 1, 1, 17),
-      _ => return None,
-    };
+    let (name, horizontal, vertical, hit) = EDGE_HITS
+      .iter()
+      .copied()
+      .find(|(name, _, _, _)| *name == value)?;
     Some(Self {
       name,
       horizontal,
@@ -200,54 +176,6 @@ impl Contract {
     )?;
     Ok(rect)
   }
-
-  fn hit(&self, point: Point) -> bool {
-    let mut hit = 0;
-    let packed = (((point.y as u32 & COORDINATE_MASK) << COORDINATE_BITS)
-      | (point.x as u32 & COORDINATE_MASK)) as i32 as isize;
-    unsafe {
-      GetAncestor(WindowFromPoint(point), GA_ROOT) == self.hwnd
-        && SendMessageTimeoutW(
-          self.hwnd,
-          WM_NCHITTEST,
-          0,
-          packed,
-          SMTO_ABORTIFHUNG,
-          HIT_TEST_TIMEOUT_MS,
-          &mut hit,
-        ) != 0
-        && hit == self.edge.hit
-    }
-  }
-
-  fn anchor(&self, rect: Rect) -> Option<Point> {
-    let horizontal = self.edge.horizontal;
-    let vertical = self.edge.vertical;
-    let x = match horizontal {
-      -1 => rect.left,
-      1 => rect.right - 1,
-      _ => rect.left + (rect.right - rect.left) / 2,
-    };
-    let y = match vertical {
-      -1 => rect.top,
-      1 => rect.bottom - 1,
-      _ => rect.top + (rect.bottom - rect.top) / 2,
-    };
-    let x_scan = if horizontal == 0 { 0 } else { self.scan };
-    let y_scan = if vertical == 0 { 0 } else { self.scan };
-    for dy in 0..=y_scan {
-      for dx in 0..=x_scan {
-        let point = Point {
-          x: x - horizontal * dx,
-          y: y - vertical * dy,
-        };
-        if self.hit(point) {
-          return Some(point);
-        }
-      }
-    }
-    None
-  }
 }
 
 #[derive(Debug)]
@@ -310,7 +238,7 @@ fn point_json(point: Point, edge: Edge) -> String {
 
 fn write_record(path: &Path, value: &str) -> Result<(), Failure> {
   let mut name = path.as_os_str().to_owned();
-  name.push(".tmp");
+  name.push(RECORD_TEMP_SUFFIX);
   let temporary = PathBuf::from(name);
   fs::write(&temporary, value)
     .and_then(|()| fs::rename(&temporary, path))
@@ -394,7 +322,7 @@ fn drag(
   if !contract.owns_window()
     || current.x != anchor.x
     || current.y != anchor.y
-    || !contract.hit(current)
+    || contract.hit(current)? != Some(contract.edge.hit)
   {
     return Err(Failure::state("native-resize-anchor-hit-test"));
   }
@@ -452,6 +380,7 @@ fn perform(
   frequency: i64,
   samples: &mut String,
   anchor_record: &mut Option<Point>,
+  hit_evidence: &mut Vec<HitEvidence>,
 ) -> Result<&'static str, Failure> {
   check(
     unsafe { SetThreadDpiAwarenessContext(DPI_PER_MONITOR_V2) != 0 },
@@ -459,9 +388,10 @@ fn perform(
   )?;
   contract.request_activation()?;
   let rect = contract.bounds()?;
-  let anchor = contract
-    .anchor(rect)
-    .ok_or_else(|| Failure::state("native-resize-hit-test"))?;
+  let mut evidence = HitEvidence::default();
+  let anchor = contract.anchor(rect, &mut evidence);
+  hit_evidence.push(evidence);
+  let anchor = anchor?.ok_or_else(|| Failure::state("native-resize-hit-test"))?;
   *anchor_record = Some(anchor);
   write_record(
     &contract.ready,
@@ -491,9 +421,10 @@ fn perform(
   if button_held() {
     return Err(Failure::state("native-resize-start-button-held"));
   }
-  let anchor = contract
-    .anchor(contract.bounds()?)
-    .ok_or_else(|| Failure::state("native-resize-start-hit-test"))?;
+  let mut evidence = HitEvidence::default();
+  let anchor = contract.anchor(contract.bounds()?, &mut evidence);
+  hit_evidence.push(evidence);
+  let anchor = anchor?.ok_or_else(|| Failure::state("native-resize-start-hit-test"))?;
   *anchor_record = Some(anchor);
   let mut guard = DragGuard::new()?;
   let outcome = drag(contract, anchor, &mut guard, samples);
@@ -508,9 +439,16 @@ pub fn run() -> ExitCode {
   };
   let mut samples = String::new();
   let mut anchor = None;
+  let mut hit_evidence = Vec::new();
   let frequency = qpc(true);
   let result = match frequency.as_ref() {
-    Ok(value) => perform(&contract, *value, &mut samples, &mut anchor),
+    Ok(value) => perform(
+      &contract,
+      *value,
+      &mut samples,
+      &mut anchor,
+      &mut hit_evidence,
+    ),
     Err(error) => Err(Failure {
       stage: error.stage,
       code: error.code,
@@ -526,8 +464,13 @@ pub fn run() -> ExitCode {
     .as_ref()
     .err()
     .map_or_else(|| "null".to_string(), Failure::json);
+  let hit_evidence = hit_evidence
+    .iter()
+    .map(HitEvidence::json)
+    .collect::<Vec<_>>()
+    .join(",");
   let output = format!(
-    r#"{{"state":"{state}","edge":"{}","error":{error},"anchor":{anchor},"frequency":{frequency},"samples":[{samples}]}}"#,
+    r#"{{"state":"{state}","edge":"{}","error":{error},"anchor":{anchor},"frequency":{frequency},"samples":[{samples}],"hitEvidence":[{hit_evidence}]}}"#,
     contract.edge.name
   );
   if let Err(failure) = write_record(&contract.output, &output) {

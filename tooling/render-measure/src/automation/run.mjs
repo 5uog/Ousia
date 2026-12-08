@@ -17,20 +17,17 @@ import { runResizePreflights, verifyNativeResize } from "./preflight.mjs";
 import { createSettingsDriver } from "./settings.mjs";
 import { clearInteraction, openSearch } from "./interaction.mjs";
 import { createPlan } from "./plan.mjs";
+import { measurementWindowBounds } from "./window-geometry.mjs";
 import { openBroker } from "../native/broker/client.mjs";
 
-/** @param {Electron.BrowserWindow} window @param {Electron.Display} display @param {AbortSignal} signal */
-async function normalizeWindow(window, display, signal) {
+/** @param {Electron.BrowserWindow} window @param {Electron.Display} display @param {AbortSignal} signal @param {string | null} [edge] */
+async function normalizeWindow(window, display, signal, edge = null) {
   if (window.isFullScreen()) window.setFullScreen(false);
   if (window.isMaximized()) window.unmaximize();
   if (window.isMinimized()) window.restore();
   window.show();
   window.focus();
-  const area = display.workArea;
-  const [minWidth, minHeight] = window.getMinimumSize();
-  const width = Math.max(minWidth, Math.floor(area.width * AUTOMATION.windowFraction));
-  const height = Math.max(minHeight, Math.floor(area.height * AUTOMATION.windowFraction));
-  const target = { x: area.x + Math.floor((area.width - width) / 2), y: area.y + Math.floor((area.height - height) / 2), width, height };
+  const target = measurementWindowBounds(display.workArea, window.getMinimumSize(), display.scaleFactor, edge);
   window.setBounds(target);
   await delay(AUTOMATION.settleMs, undefined, { signal });
   return { requestedDip: target, actualDip: window.getBounds(), display: display.id, scaleFactor: display.scaleFactor };
@@ -80,7 +77,8 @@ export async function runAutomation(electron, window, results, execution, manife
     report(messages.logText("tooling.render_measure.preflight_resize"));
     resizePreflight = await runResizePreflights(directory, signal, async (edge, target) => {
       if (window.isDestroyed()) throw new Error(messages.errorText("tooling.render_measure.unavailable", "desktop"));
-      await normalizeWindow(window, primary, signal);
+      const geometry = await normalizeWindow(window, primary, signal, edge);
+      writeJson(target, AUTOMATION.preparation, { edge, geometry });
       return verifyNativeResize(window, screen, target, executable, edge, signal);
     });
   }
@@ -97,7 +95,7 @@ export async function runAutomation(electron, window, results, execution, manife
         if (!display) throw new Error(messages.errorText("tooling.render_measure.unavailable", "display"));
         await normalizeWindow(window, display, signal);
         const applied = await prepare(entry.settings);
-        const geometry = await normalizeWindow(window, display, signal);
+        const geometry = await normalizeWindow(window, display, signal, entry.edge);
         await clearInteraction(window.webContents);
         if (screen.getDisplayMatching(window.getBounds()).id !== display.id) throw new Error(messages.errorText("tooling.render_measure.invalid", "display projection"));
         if (entry.popup) await openSearch(window.webContents, signal);

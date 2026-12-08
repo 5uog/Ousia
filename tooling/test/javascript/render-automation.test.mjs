@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { AUTOMATION } from "../../render-measure/config/automation.mjs";
 import { createPlan, automationOptions } from "../../render-measure/src/automation/plan.mjs";
 import { runRequiredScenarios } from "../../render-measure/src/automation/run.mjs";
+import { measurementWindowBounds } from "../../render-measure/src/automation/window-geometry.mjs";
 import { scenarioActivity } from "../../render-measure/src/automation/activity.mjs";
 
 const displays = [
@@ -109,4 +110,26 @@ for (const state of ["preparation-failed", "failed", "invalid-trace", "invalid-a
   }));
   assert.deepEqual(attempted, plan.slice(0, 2).map(({ index }) => index));
   assert.equal(reports.length, 3);
+});
+
+test("native resize positions preserve minimum dimensions and expose each requested edge on an undersized high-DPI display", () => {
+  const area = { x: -800, y: -100, width: 800, height: 600 };
+  const minimum = [1120, 960];
+  for (const edge of AUTOMATION.edgeNames) {
+    const bounds = measurementWindowBounds(area, minimum, 2, edge);
+    assert.equal(bounds.width, minimum[0]);
+    assert.equal(bounds.height, minimum[1]);
+    if (edge.includes("left")) assert.equal(bounds.x, -746);
+    if (edge.includes("right")) assert.equal(bounds.x + bounds.width, -54);
+    if (edge.includes("top")) assert.equal(bounds.y, -46);
+    if (edge.includes("bottom")) assert.equal(bounds.y + bounds.height, 446);
+  }
+  assert.deepEqual(measurementWindowBounds(area, minimum, 2), { x: -960, y: -280, width: 1120, height: 960 });
+});
+
+test("native resize preserves centered geometry when the requested edge has sufficient space", () => {
+  const area = { x: 0, y: 0, width: 1920, height: 1080 };
+  const minimum = [1120, 700];
+  const centered = measurementWindowBounds(area, minimum, 1);
+  for (const edge of AUTOMATION.edgeNames) assert.deepEqual(measurementWindowBounds(area, minimum, 1, edge), centered);
 });
