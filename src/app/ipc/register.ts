@@ -25,7 +25,7 @@ import { SETTING_OPERATION_LABELS } from "../../config/ipc/operations/operation-
 import { RENDERER_OPERATIONS } from "../../config/ipc/operations/renderer-operation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { exactRecord, isNonnegativeInteger, isRecord } from "../../config/shared/validation";
-import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../config/shared/messages/failure";
+import { ApplicationFailure, failureDetailOf } from "../../config/shared/messages/failure";
 import type { Message, ErrorId } from "../../config/shared/messages/types";
 import { desktopLogSubject } from "../../config/settings/desktop/desktop-label";
 import type { Jobs } from "../../jobs/entry";
@@ -161,7 +161,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
             operation: { id: label }
           }
         }, "error", diagnostic, "ipc");
-        else application.log(message, "error", diagnosticOf(error), "ipc");
+        else application.log(message, "error", failureDetailOf(error), "ipc");
 
         return failure(message);
       }
