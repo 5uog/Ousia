@@ -1,0 +1,45 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.theme-preset-fields {
+  margin-top: var(--settings-field-row-gap);
+}
+
+.theme-background-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--settings-field-column-gap);
+  min-width: 0;
+}
+
+.theme-background-preview-column {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.theme-background-stage {
+  content-visibility: auto;
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: var(--application-icon-choice-width);
+}
+
+.theme-background-picker img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.theme-background-editor > .settings-category-fields > .quiet-button {
+  min-width: 0;
+}
+
+.theme-background-fields {
+  grid-row: auto;
+  grid-template-rows: none;
+}

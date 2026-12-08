@@ -1,0 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.debug-outline :is(header, main, aside, nav, section, form, div, label, button, input, select):not(:focus-visible) {
+  outline: var(--debug-line-width) solid var(--debug-outline-color);
+  outline-offset: calc(-1 * var(--debug-line-width));
+}

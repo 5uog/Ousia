@@ -38,3 +38,8 @@
   align-items: center;
   gap: var(--settings-action-gap);
 }
+
+.settings-independent-frame {
+  grid-row: auto;
+  grid-template-rows: none;
+}

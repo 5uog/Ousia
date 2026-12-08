@@ -1,0 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.splash-background-group {
+  padding-block-start: var(--settings-field-row-gap);
+  border-block-start: var(--surface-border-width) solid var(--custom-border, var(--settings-glass-edge));
+}
