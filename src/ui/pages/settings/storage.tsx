@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { memo } from "react";
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { ContextualHelp } from "../../components/overlays/contextual-help";
 import { SettingsSection } from "../../components/settings/settings-section";
@@ -24,11 +25,11 @@ function FileStorageSettings({ text, busy, storage }: Pick<SettingsProps, "text"
   </SettingsSection>);
 }
 
-export function StorageSettings({ text, busy, storage, maintenance }: Pick<SettingsProps, "text" | "busy" | "storage" | "maintenance">) {
+export const StorageSettings = memo(function StorageSettings({ text, busy, storage, maintenance }: Pick<SettingsProps, "text" | "busy" | "storage" | "maintenance">) {
   return (<>
     <FileStorageSettings text={text} busy={busy} storage={storage} />
     <SettingsSection category="storage" section="cache" text={text}>
       <button className="quiet-button" type="button" disabled={busy} onClick={() => void maintenance.clearCache()}>{text({ id: "ui.debug.cache" })}</button>
     </SettingsSection>
   </>);
-}
+});

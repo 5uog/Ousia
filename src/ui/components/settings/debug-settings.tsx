@@ -5,7 +5,7 @@
 
 import { SettingsSection } from "./settings-section";
 import type { MaintenanceState } from "../../client/settings/maintenance";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { buildInfoRows } from "../../../config/app/build-info";
 import type { BuildInfo } from "../../../config/app/build-info";
 import { desktop, reportClientFailure } from "../../client/state/transport";
@@ -21,7 +21,7 @@ type Props = {
   toggleGrid: () => void
 };
 
-export function DebugSettings({ text, busy, maintenance, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
+export const DebugSettings = memo(function DebugSettings({ text, busy, maintenance, debugOutline, debugGrid, toggleOutline, toggleGrid }: Props) {
   const [info, setInfo] = useState<BuildInfo | null>(null);
   const [infoLoading, setInfoLoading] = useState(true);
   const disabled = busy;
@@ -65,4 +65,4 @@ export function DebugSettings({ text, busy, maintenance, debugOutline, debugGrid
       </div>
     </SettingsSection>
   </>);
-}
+});

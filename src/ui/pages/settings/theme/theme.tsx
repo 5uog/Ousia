@@ -7,7 +7,7 @@ import { TooltipTarget } from "../../../components/overlays/contextual-help";
 import { ThemePresetSettings } from "./theme-presets";
 import { ThemeBackgroundSettings } from "./theme-background";
 import { ThemeVisualSettings } from "./theme-visuals";
-import { useLayoutEffect, useState } from "react";
+import { memo, useLayoutEffect, useState } from "react";
 import { isThemeSchedule, sameThemeSchedule } from "../../../../config/settings/theme/theme-schedule";
 import { isThemeColor, THEME_COLOR_ROLES, THEME_CONTRAST, themeColorTarget, themeContrast } from "../../../../config/settings/theme/theme-colors";
 import type { ThemeColorRole } from "../../../../config/settings/theme/theme-colors";
@@ -24,9 +24,9 @@ import type { SettingsProps } from "../../../client/settings/settings-types";
 
 type ThemeProps = Pick<SettingsProps, "appearance" | "transferTheme" | "changePreset" | "changeBackground" | "backgroundPreview" | "previewTheme" | "themeDefaults" | "text" | "change" | "busy">;
 
-export function ThemeSettings(props: ThemeProps) {
+export const ThemeSettings = memo(function ThemeSettings(props: ThemeProps) {
   return <ThemeFields key={`${props.appearance.theme}-${JSON.stringify(props.appearance.customTheme)}`} {...props} />;
-}
+});
 
 function ThemeFields({ appearance, transferTheme, changePreset, changeBackground, backgroundPreview, previewTheme, themeDefaults, text, change, busy }: ThemeProps) {
   const [draft, setDraft] = useState(appearance.customTheme);

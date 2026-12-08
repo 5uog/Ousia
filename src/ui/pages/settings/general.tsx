@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { memo } from "react";
 import { LANGUAGES } from "../../../config/settings/appearance/appearance";
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
@@ -14,7 +15,7 @@ import type { DesktopControlProps } from "../../components/settings/desktop-sett
 import { SettingsSection } from "../../components/settings/settings-section";
 import type { SettingsProps } from "../../client/settings/settings-types";
 
-export function GeneralSettings(props: Pick<SettingsProps, "appearance" | "change" | "restart"> & DesktopControlProps) {
+export const GeneralSettings = memo(function GeneralSettings(props: Pick<SettingsProps, "appearance" | "change" | "restart"> & DesktopControlProps) {
   const { appearance, text, change, busy, restart } = props;
   return (<>
     <SettingsSection category="general" section="language" text={text}>
@@ -43,4 +44,4 @@ export function GeneralSettings(props: Pick<SettingsProps, "appearance" | "chang
       </div>
     </SettingsSection>
   </>);
-}
+});

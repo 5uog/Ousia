@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { memo } from "react";
 import { desktop, reportClientFailure } from "../../../client/state/transport";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
@@ -12,7 +13,7 @@ import type { UpdatePreferences } from "../../../../config/settings/updates/pref
 import { UpdateSelect, UpdateSettingLabel, UpdateSwitch } from "./controls";
 import { ContextualHelp } from "../../../components/overlays/contextual-help";
 
-export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "updates" | "busy" | "text">) {
+export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "updates" | "busy" | "text">) {
   const { preferences } = updates;
   const change = (value: UpdatePreferences) => void desktop.setUpdatePreferences({ expectedRevision: preferences.revision, value }).catch(reportClientFailure);
   const reserved = updates.application.phase !== "idle";
@@ -89,4 +90,4 @@ export function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "upd
       </div>
     </div>
   </SettingsSection></>);
-}
+});

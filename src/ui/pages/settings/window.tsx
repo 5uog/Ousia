@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { memo } from "react";
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { APPEARANCE_SETTINGS } from "../../../config/settings/appearance/appearance-definition";
 import { SettingTiming } from "../../components/settings/setting-timing";
@@ -15,7 +16,7 @@ import type { DesktopControlProps } from "../../components/settings/desktop-sett
 import { SettingsSection } from "../../components/settings/settings-section";
 import type { SettingsProps } from "../../client/settings/settings-types";
 
-export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change" | "displays"> & DesktopControlProps) {
+export const WindowSettings = memo(function WindowSettings(props: Pick<SettingsProps, "appearance" | "change" | "displays"> & DesktopControlProps) {
   const { appearance, text, change, busy } = props;
   const { minimum, maximum } = WINDOW_OPACITY_PERCENT;
   const opacityChoices = Array.from({ length: maximum - minimum + 1 }, (_, index) => {
@@ -68,4 +69,4 @@ export function WindowSettings(props: Pick<SettingsProps, "appearance" | "change
       <DesktopSelect {...props} setting="closeBehavior" choices={CLOSE_BEHAVIORS.map((value) => ({ value, label: text({ id: `ui.desktop.closeBehavior.${value}` }) }))} />
     </SettingsSection>
   </>);
-}
+});

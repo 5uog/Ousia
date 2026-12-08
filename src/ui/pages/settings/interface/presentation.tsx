@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { PAGE_TRANSITIONS, isPageTransition, ANIMATION_SPEEDS, isAnimationSpeed, SCROLLBAR_MODES, isScrollbarMode, TOOLTIP_DELAY, isTooltipDelay, PRESENTATION_LABELS, presentationTarget } from "../../../../config/settings/interface/presentation";
 import type { PresentationField, PresentationValues } from "../../../../config/settings/interface/presentation";
 import { APPEARANCE_SETTINGS } from "../../../../config/settings/appearance/appearance-definition";
@@ -117,7 +117,7 @@ function PageTransitionField({ appearance, text, change, busy }: Props) {
   </div>);
 }
 
-export function PresentationSettings(props: Props) {
+export const PresentationSettings = memo(function PresentationSettings(props: Props) {
   return (<>
     <SettingsSection category="interface" section="auxiliary" text={props.text}>
       <div className="settings-paired-fields settings-aligned-fields">
@@ -144,4 +144,4 @@ export function PresentationSettings(props: Props) {
       </div>
     </SettingsSection>
   </>);
-}
+});

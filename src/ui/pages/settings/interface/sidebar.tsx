@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 import { PAGES } from "../../../../config/ui/navigation/navigation-pages";
 import { FAVORITE_DESTINATIONS, isFavoriteId, isHideablePage, moveSidebarItem, sameSidebarItems } from "../../../../config/settings/interface/sidebar";
 import type { SidebarField, SidebarValues } from "../../../../config/settings/interface/sidebar";
@@ -356,7 +356,7 @@ function FavoritesField(props: Props) {
   </div>);
 }
 
-export function SidebarSettings(props: Props) {
+export const SidebarSettings = memo(function SidebarSettings(props: Props) {
   return (<SettingsSection {...SIDEBAR_LOCATION} text={props.text}>
     <div className="settings-paired-fields settings-paired-fields--sidebar">
       <div className="sidebar-settings-column">
@@ -373,4 +373,4 @@ export function SidebarSettings(props: Props) {
       </div>
     </div>
   </SettingsSection>);
-}
+});

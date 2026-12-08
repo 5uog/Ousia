@@ -7,7 +7,7 @@ import { splashCropTarget } from "../../../../config/settings/splash/splash";
 import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
 import { reportRendererOperation } from "../../../client/state/transport";
 import { useThemeBackground } from "../../../client/images/theme-background";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { isWindowSize } from "../../../../config/settings/desktop/window-geometry";
 import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../../config/settings/appearance/appearance";
 import { UI_TARGETS } from "../../../../config/ui/navigation/navigation";
@@ -18,7 +18,7 @@ import { SplashBackgroundEditor } from "./splash-image";
 import { SettingsSection } from "../../../components/settings/settings-section";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 
-export function SplashSettings({ appearance, icon, iconPreview, text, change, busy, changeSplashImage }: Pick<SettingsProps, "appearance" | "icon" | "iconPreview" | "text" | "change" | "busy" | "changeSplashImage">) {
+export const SplashSettings = memo(function SplashSettings({ appearance, icon, iconPreview, text, change, busy, changeSplashImage }: Pick<SettingsProps, "appearance" | "icon" | "iconPreview" | "text" | "change" | "busy" | "changeSplashImage">) {
   const target = splashCropTarget(appearance.splashSize);
   const dedicated = useThemeBackground(appearance.splashImage, "splashImage", target);
   const background = useThemeBackground(appearance.splashBackgroundImage, "splashBackgroundImage");
@@ -56,7 +56,7 @@ export function SplashSettings({ appearance, icon, iconPreview, text, change, bu
       </div>
     </SettingsSection>
   </>);
-}
+});
 
 function SplashSizeFields({ appearance, text, change, busy }: Pick<SettingsProps, "appearance" | "text" | "change" | "busy">) {
   const [width, setWidth] = useState(String(appearance.splashSize.width));

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { desktop, reportClientFailure } from "../state/transport";
 
 export function useStorageSettings() {
@@ -29,7 +29,7 @@ export function useStorageSettings() {
     };
   }, []);
 
-  async function relocate() {
+  const relocate = useCallback(async () => {
     if (pending.current) return;
 
     pending.current = true;
@@ -44,9 +44,9 @@ export function useStorageSettings() {
       pending.current = false;
       setChanging(false);
     }
-  }
+  }, []);
 
-  return { root, loading, changing, relocate };
+  return useMemo(() => ({ root, loading, changing, relocate }), [root, loading, changing, relocate]);
 }
 
 export type StorageSettingsState = ReturnType<typeof useStorageSettings>;

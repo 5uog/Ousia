@@ -290,33 +290,35 @@ export function App() {
     };
   }, [focusReady, page, settingsCategory, target, motionEnabled]);
 
-  async function change(value: Appearance) {
-    if (busyRef.current || !snapshot || busy) return;
+  const acceptSnapshot = state.accept;
+  const desktopSettings = snapshot?.desktopSettings;
+  const change = useCallback(async (value: Appearance) => {
+    if (busyRef.current || appearanceRevision === undefined || busy) return;
 
     busyRef.current = true;
     setBusy(true);
 
     try {
-      const result = await desktop.setAppearance({ expectedRevision: snapshot.appearanceRevision, value });
-      if (result.ok) state.accept(result.value);
+      const result = await desktop.setAppearance({ expectedRevision: appearanceRevision, value });
+      if (result.ok) acceptSnapshot(result.value);
     } catch {
       reportClientFailure();
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
-  }
+  }, [appearanceRevision, busy, acceptSnapshot]);
 
-  async function changeSplashImage(field: SplashImageField, data: ArrayBuffer | null): Promise<boolean> {
-    if (busyRef.current || !snapshot || busy) return false;
+  const changeSplashImage = useCallback(async (field: SplashImageField, data: ArrayBuffer | null): Promise<boolean> => {
+    if (busyRef.current || appearanceRevision === undefined || busy) return false;
 
     busyRef.current = true;
     setBusy(true);
 
     try {
-      const expectedRevision = snapshot.appearanceRevision;
+      const expectedRevision = appearanceRevision;
       const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, field, expectedRevision, desktop.uploadSplashImage, (reference) => desktop.saveSplashImage({ field, expectedRevision, data: reference }));
-      if (result.ok) state.accept(result.value);
+      if (result.ok) acceptSnapshot(result.value);
       return result.ok;
     } catch {
       reportClientFailure();
@@ -325,18 +327,18 @@ export function App() {
       busyRef.current = false;
       setBusy(false);
     }
-  }
+  }, [appearanceRevision, busy, acceptSnapshot]);
 
-  async function changeBackground(edit: ThemeBackgroundEdit): Promise<boolean> {
-    if (busyRef.current || !snapshot || busy) return false;
+  const changeBackground = useCallback(async (edit: ThemeBackgroundEdit): Promise<boolean> => {
+    if (busyRef.current || appearanceRevision === undefined || busy) return false;
 
     busyRef.current = true;
     setBusy(true);
 
     try {
-      const result = await sendThemeBackground(snapshot.appearanceRevision, edit);
+      const result = await sendThemeBackground(appearanceRevision, edit);
 
-      if (result.ok) state.accept(result.value);
+      if (result.ok) acceptSnapshot(result.value);
       return result.ok;
     } catch {
       reportClientFailure();
@@ -345,16 +347,16 @@ export function App() {
       busyRef.current = false;
       setBusy(false);
     }
-  }
+  }, [appearanceRevision, busy, acceptSnapshot]);
 
-  async function changePreset(action: ThemePresetAction): Promise<boolean> {
-    if (busyRef.current || !snapshot || busy) return false;
+  const changePreset = useCallback(async (action: ThemePresetAction): Promise<boolean> => {
+    if (busyRef.current || appearanceRevision === undefined || busy) return false;
 
     busyRef.current = true;
     setBusy(true);
     try {
-      const result = await desktop.changeThemePreset({ expectedRevision: snapshot.appearanceRevision, ...action });
-      if (result.ok) state.accept(result.value);
+      const result = await desktop.changeThemePreset({ expectedRevision: appearanceRevision, ...action });
+      if (result.ok) acceptSnapshot(result.value);
       return result.ok;
     } catch {
       reportClientFailure();
@@ -363,21 +365,21 @@ export function App() {
       busyRef.current = false;
       setBusy(false);
     }
-  }
+  }, [appearanceRevision, busy, acceptSnapshot]);
 
-  async function transferTheme(action: "import" | "export", id: string | null): Promise<boolean> {
-    if (busyRef.current || !snapshot || busy) return false;
+  const transferTheme = useCallback(async (action: "import" | "export", id: string | null): Promise<boolean> => {
+    if (busyRef.current || appearanceRevision === undefined || busy) return false;
 
     busyRef.current = true;
     setBusy(true);
     try {
-      const command = { expectedRevision: snapshot.appearanceRevision, id };
+      const command = { expectedRevision: appearanceRevision, id };
       if (action === "export") {
         const result = await desktop.exportTheme(command);
         return result.ok && result.value;
       }
       const result = await desktop.importTheme(command);
-      if (result.ok) state.accept(result.value);
+      if (result.ok) acceptSnapshot(result.value);
       return result.ok;
     } catch {
       reportClientFailure();
@@ -386,23 +388,23 @@ export function App() {
       busyRef.current = false;
       setBusy(false);
     }
-  }
+  }, [appearanceRevision, busy, acceptSnapshot]);
 
-  async function changeDesktop<K extends DesktopSettingId>(key: K, value: DesktopValues[K]) {
-    if (busyRef.current || !snapshot || busy) return;
+  const changeDesktop = useCallback(async <K extends DesktopSettingId,>(key: K, value: DesktopValues[K]) => {
+    if (busyRef.current || appearanceRevision === undefined || !desktopSettings || busy) return;
 
     const hidingTray = key === "tray" && value === false;
     let reconcileTray = false;
 
     busyRef.current = true;
     setBusy(true);
-    let current = snapshot;
+    let current = { appearance, appearanceRevision, desktopSettings };
 
     function accept(result: Result<Snapshot>) {
       if (!result.ok) return false;
 
       current = result.value;
-      state.accept(current);
+      acceptSnapshot(result.value);
       return true;
     }
 
@@ -438,9 +440,9 @@ export function App() {
       busyRef.current = false;
       setBusy(false);
     }
-  }
+  }, [appearance, appearanceRevision, desktopSettings, busy, acceptSnapshot]);
 
-  async function changeIcon(command: IconCommand): Promise<void> {
+  const changeIcon = useCallback(async (command: IconCommand): Promise<void> => {
     if (busyRef.current) return;
 
     busyRef.current = true;
@@ -448,16 +450,15 @@ export function App() {
 
     try {
       const result = await sendApplicationIcon(command, icon.customRevision);
-      if (result.ok) state.accept(result.value);
+      if (result.ok) acceptSnapshot(result.value);
     } catch {
       reportClientFailure();
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
-  }
+  }, [icon.customRevision, acceptSnapshot]);
 
-  const acceptSnapshot = state.accept;
   const navigate = useCallback(async (next: NavigationIntent, focusTarget?: string) => {
     const request = ++navigationRequest.current;
     setTarget(null);
@@ -491,6 +492,9 @@ export function App() {
   }, []);
 
   const quit = useCallback(() => void exit(false), [exit]);
+  const restart = useCallback(() => void exit(true), [exit]);
+  const toggleOutline = useCallback(() => setDebugOutline((value) => !value), []);
+  const toggleGrid = useCallback(() => setDebugGrid((value) => !value), []);
   const clearLogs = logView.clear;
   const logRevision = snapshot?.logRevision;
   const clear = useCallback(() => {
@@ -528,7 +532,7 @@ export function App() {
         </header>
 
         <main className="workspace">
-          {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={(key, value) => void changeDesktop(key, value)} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={(value) => void change(value)} busy={busy} restart={() => void exit(true)} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={() => setDebugOutline((value) => !value)} toggleGrid={() => setDebugGrid((value) => !value)} />)}
+          {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
         </main>
         {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
         {appearance.sidebar.placement === "right" && sidebar}

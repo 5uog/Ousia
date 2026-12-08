@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { desktop, reportClientFailure } from "../state/transport";
 
 export function useMaintenance() {
   const pending = useRef(false);
   const [working, setWorking] = useState(false);
 
-  async function run(operation: () => ReturnType<typeof desktop.clearCache>, restartOnSuccess = false) {
+  const run = useCallback(async (operation: () => ReturnType<typeof desktop.clearCache>, restartOnSuccess = false) => {
     if (pending.current) return;
 
     pending.current = true;
@@ -28,14 +28,14 @@ export function useMaintenance() {
         setWorking(false);
       }
     }
-  }
+  }, []);
 
-  return {
+  return useMemo(() => ({
     working,
     clearCache: () => run(desktop.clearCache),
     copyInfo: () => run(desktop.copyBuildInfo),
     resetLocalData: () => run(desktop.resetLocalData, true)
-  };
+  }), [working, run]);
 }
 
 export type MaintenanceState = ReturnType<typeof useMaintenance>;

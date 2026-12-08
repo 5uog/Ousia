@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fontDiscoveryError, isFontFamily, DEFAULT_FONT } from "../../../config/settings/interface/interface";
 import { desktop, reportClientFailure } from "../state/transport";
 
@@ -58,5 +58,5 @@ export function useLocalFonts(required: boolean) {
     return () => document.removeEventListener("visibilitychange", discover);
   }, [required, refresh]);
 
-  return { families, loading, refresh };
+  return useMemo(() => ({ families, loading, refresh }), [families, loading, refresh]);
 }

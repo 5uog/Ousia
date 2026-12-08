@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { memo } from "react";
 import { UI_TARGETS, settingsCategoryTarget } from "../../config/ui/navigation/navigation";
 import { ApplicationIcon } from "../components/icons/editor";
 import { DebugSettings } from "../components/settings/debug-settings";
@@ -18,24 +19,28 @@ import { StorageSettings } from "./settings/storage";
 import type { SettingsProps } from "../client/settings/settings-types";
 
 function CategoryContent(props: SettingsProps) {
+  const { appearance, text, change, busy } = props;
+  const controls = { appearance, text, change, busy };
+  const desktopControls = { desktopSettings: props.desktopSettings, changeDesktop: props.changeDesktop };
+
   switch (props.category) {
-    case "general": return <GeneralSettings {...props} />;
-    case "window": return <WindowSettings {...props} />;
-    case "interface": return <><InterfaceSettings {...props} /><SidebarSettings {...props} /><PresentationSettings {...props} /></>;
-    case "theme": return <ThemeSettings {...props} />;
-    case "application-icon": return <ApplicationIcon icon={props.icon} preview={props.iconPreview} text={props.text} change={props.changeIcon} busy={props.busy} />;
-    case "splash": return <SplashSettings {...props} />;
-    case "updates": return <UpdateSettings {...props} />;
-    case "storage": return <StorageSettings {...props} />;
-    case "debug": return <DebugSettings {...props} />;
-    default: return (<div className="settings-section"><p role="status">{props.text({ id: "ui.settings.category.empty" })}</p></div>);
+    case "general": return <GeneralSettings {...controls} {...desktopControls} restart={props.restart} />;
+    case "window": return <WindowSettings {...controls} {...desktopControls} displays={props.displays} />;
+    case "interface": return <><InterfaceSettings {...controls} localFonts={props.localFonts} /><SidebarSettings {...controls} /><PresentationSettings {...controls} {...desktopControls} /></>;
+    case "theme": return <ThemeSettings {...controls} transferTheme={props.transferTheme} changePreset={props.changePreset} changeBackground={props.changeBackground} backgroundPreview={props.backgroundPreview} previewTheme={props.previewTheme} themeDefaults={props.themeDefaults} />;
+    case "application-icon": return <ApplicationIcon icon={props.icon} preview={props.iconPreview} text={text} change={props.changeIcon} busy={busy} />;
+    case "splash": return <SplashSettings {...controls} icon={props.icon} iconPreview={props.iconPreview} changeSplashImage={props.changeSplashImage} />;
+    case "updates": return <UpdateSettings updates={props.updates} busy={busy} text={text} />;
+    case "storage": return <StorageSettings storage={props.storage} maintenance={props.maintenance} busy={busy} text={text} />;
+    case "debug": return <DebugSettings maintenance={props.maintenance} debugOutline={props.debugOutline} debugGrid={props.debugGrid} toggleOutline={props.toggleOutline} toggleGrid={props.toggleGrid} text={text} busy={busy} />;
+    default: return (<div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>);
   }
 }
 
-export function Settings(props: SettingsProps) {
+export const Settings = memo(function Settings(props: SettingsProps) {
   return (<section id={UI_TARGETS.settings} tabIndex={-1} className="tab-panel application-panel" data-panel="settings">
     <div key={props.category} id={settingsCategoryTarget(props.category)} tabIndex={-1} className="settings-form">
       <CategoryContent {...props} />
     </div>
   </section>);
-}
+});

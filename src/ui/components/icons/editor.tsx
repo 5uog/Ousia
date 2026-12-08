@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Kento Konishi
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
+import { memo } from "react";
 import { ICON_CHOICES, ICON_CROP } from "../../../config/settings/image/application-icon";
 import type { ApplicationIconState, IconCommand } from "../../../config/settings/image/application-icon";
 import { LOGO_URL } from "../../../config/ui/assets";
@@ -21,7 +22,7 @@ type Props = {
   busy: boolean
 };
 
-export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
+export const ApplicationIcon = memo(function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
   const { input, canvas, editor, controls, source, crop, disabled, registered, fileName, frameCount, frameNumber, canSelectFrame, sidebarAnimated, load, selectFrame, adjust, beginDrag, move, finish, apply, save, toggleSidebar } = useIconEditor(preview, change, busy);
 
   return (<>
@@ -98,4 +99,4 @@ export function ApplicationIcon({ icon, preview, text, change, busy }: Props) {
       </div>
     </section>
   </>);
-}
+});

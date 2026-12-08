@@ -4,7 +4,7 @@
  */
 
 import { TooltipTarget } from "../../../components/overlays/contextual-help";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { INTERFACE_LOCATION, INTERFACE_LABELS, UI_SCALE, isUiScale, DEFAULT_FONT, BASE_FONT_SIZE, isBaseFontSize, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, DEFAULT_NUMERIC_FONT, numericFontFamily, UI_DENSITIES, isUiDensity } from "../../../../config/settings/interface/interface";
 import type { InterfaceField } from "../../../../config/settings/interface/interface";
 import { iconUrl } from "../../../../config/ui/assets";
@@ -142,7 +142,7 @@ function ResetFonts({ appearance, text, change, busy }: Props) {
   })}>{reset}</button>);
 }
 
-export function InterfaceSettings(props: Props) {
+export const InterfaceSettings = memo(function InterfaceSettings(props: Props) {
   return (<SettingsSection {...INTERFACE_LOCATION} text={props.text}>
     <div className="settings-paired-fields settings-aligned-fields settings-typography-fields">
       <div className="settings-unframed-column settings-unframed-column--two-rows">
@@ -159,4 +159,4 @@ export function InterfaceSettings(props: Props) {
       </div>
     </div>
   </SettingsSection>);
-}
+});
