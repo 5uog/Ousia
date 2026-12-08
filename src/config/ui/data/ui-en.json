@@ -516,7 +516,7 @@
   "ui.updates.restore.confirm": "Create an independent recovery copy of a selected backup? Current data will be preserved.",
   "ui.shortcuts.edit": "Keyboard shortcut editing",
   "ui.shortcuts.search": "Global search focus",
-  "ui.shortcuts.help": "Enter a key combination using Control, Alt, Shift or Super, or record it by pressing the keys. Tab, Shift+Tab, Return, Space and Escape remain reserved for ordinary navigation and activation. Keys follow the active keyboard layout. Shortcuts are inactive during text editing and modal dialogs. Global search requires an expanded sidebar.",
+  "ui.shortcuts.help": "Type the shortcut in the input field, or click Record keys and press the desired key or key combination. You can assign a single key (e.g. A or F5) or combine it with Ctrl, Alt, Shift or Super (e.g. Ctrl+K). Tab, Shift+Tab, Return, Space and Escape cannot be assigned because they are reserved for ordinary navigation and activation. Keys follow the active keyboard layout. Shortcuts are inactive during text editing and modal dialogs. Global search requires an expanded sidebar.",
   "ui.shortcuts.unassigned": "Unassigned",
   "ui.shortcuts.conflict": "This key combination is reserved or already assigned.",
   "ui.shortcuts.calculate": "Calculation submission",

@@ -516,7 +516,7 @@
   "ui.updates.restore.confirm": "選択したバックアップから独立した復元コピーを作成しますか？現在のデータは保持されます。",
   "ui.shortcuts.edit": "キーボードショートカットの編集",
   "ui.shortcuts.search": "グローバル検索へのフォーカス",
-  "ui.shortcuts.help": "Control・Alt・Shift・Superを組み合わせて入力するか、キー操作を記録してください。Tab、Shift+Tab、Return、Space、Escapeは通常の移動・操作に使用するため予約されています。キーは現在のキーボード配列に従います。文字入力中及びモーダルダイアログの表示中は動作しません。グローバル検索にはサイドバーの展開が必要です。",
+  "ui.shortcuts.help": "入力欄にキー名を直接入力するか、「キーを記録」を押して割り当てたいキーを押してください。キーは単独（A、F5など）でも指定でき、必要に応じてCtrl・Alt・Shift・Superと組み合わせられます（例：Ctrl+K）。Tab、Shift+Tab、Return、Space、Escapeは通常の移動・操作に使用するため割り当てられません。キーは現在のキーボード配列に従います。文字入力中及びモーダルダイアログの表示中は動作しません。グローバル検索にはサイドバーの展開が必要です。",
   "ui.shortcuts.unassigned": "未割当て",
   "ui.shortcuts.conflict": "このキーの組合せは予約済みか、既に割り当てられています。",
   "ui.shortcuts.calculate": "計算の実行",
