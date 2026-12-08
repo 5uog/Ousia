@@ -10,12 +10,12 @@ import { WORKER } from "../config/runtime/contract";
 import type { CalculationInput, CalculationResult } from "../config/runtime/contract";
 import { isCalculationInput } from "../config/runtime/validation";
 import { ApplicationFailure, failureDetailOf } from "../config/shared/messages/failure";
-import type { ErrorId } from "../config/shared/messages/types";
+import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
 import type { Runtime } from "../runtime/entry";
 import type { Storage } from "../storage/entry";
 import { failureId } from "./failure";
 
-export function createJobs(storage: Storage, runtime: Runtime, notify: () => void, report: (id: ErrorId, detail?: string) => void) {
+export function createJobs(storage: Storage, runtime: Runtime, notify: () => void, report: (id: ErrorId, detail?: string) => void, record: (message: Message<LogId>) => void) {
   const store = storage.jobs;
   let active: {
     id: string;
@@ -37,12 +37,14 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     const job = store.get(id);
     if (job.state === "cancel_requested") {
       store.transition(id, job.state, "cancelled");
+      record({ id: "log.job.cancelled" });
       notify();
     } else if (job.state === "running") {
       try {
         if (result === null) throw error;
 
         store.commitResult(id, result);
+        record({ id: "log.job.completed" });
         notify();
       } catch (failure) {
         failed(store.get(id), failure);
@@ -117,6 +119,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     };
     const job = store.insert(manifest);
 
+    record({ id: "log.job.submitted" });
     notify();
     schedule();
     return job;
@@ -126,6 +129,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
     const job = store.get(id);
     if (job.state === "queued") {
       const result = store.transition(id, job.state, "cancelled");
+      record({ id: "log.job.cancelled" });
       notify();
       return result;
     }

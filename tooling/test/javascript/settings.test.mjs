@@ -1882,7 +1882,7 @@ test(messages.logText("test.settings.job-details"), async () => {
   const application = createApplication(fixtureVersion);
   const jobs = createJobs(storage, runtime, () => undefined, (id, detail) => {
     application.log({ id: "log.job.failed" }, "error", failureDiagnostic(DEFAULT_APPEARANCE.language, { id }, detail), "native");
-  });
+  }, (message) => application.log(message));
 
   jobs.start();
   await new Promise((resolve) => setImmediate(resolve));

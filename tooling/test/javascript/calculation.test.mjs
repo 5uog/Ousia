@@ -186,7 +186,8 @@ test(messages.logText("test.calculation.queue-cancel"), async () => {
     async close() {}
   };
 
-  const jobs = createJobs(storage, runtime, () => {}, (id) => errors.push(id));
+  const operations = [];
+  const jobs = createJobs(storage, runtime, () => {}, (id) => errors.push(id), (message) => operations.push(message.id));
   const a = jobs.submit(input);
   const b = jobs.submit(input);
   const c = jobs.submit(input);
@@ -207,6 +208,7 @@ test(messages.logText("test.calculation.queue-cancel"), async () => {
   assert.equal(storage.jobs.get(c.id).state, "completed");
   assert.deepEqual(jobs.result(c.id).result, result);
   assert.deepEqual(errors, ["error.runtime.process"]);
+  assert.deepEqual(operations, ["log.job.submitted", "log.job.submitted", "log.job.submitted", "log.job.cancelled", "log.job.completed"]);
   await jobs.close();
   storage.close();
 });

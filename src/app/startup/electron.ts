@@ -228,7 +228,7 @@ async function bootstrap() {
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id, detail) => {
       const diagnostic = failureDiagnostic(currentApplication.snapshot().appearance.language, { id }, detail);
       currentApplication.log({ id: "log.job.failed" }, "error", diagnostic, "native");
-    });
+    }, (message) => currentApplication.log(message));
     application.log({ id: "log.started" });
 
     app.removeListener("second-instance", requestStartupReveal);
