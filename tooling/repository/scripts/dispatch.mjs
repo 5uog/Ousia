@@ -5,7 +5,8 @@
 
 import { closeSync, mkdirSync, openSync, writeSync } from "node:fs";
 import { join } from "node:path";
-import { QUALITY_REPORT, qualityRunDirectory, qualityRunLabel } from "../config/paths.mjs";
+import { COMMAND_LOG } from "../config/logging.mjs";
+import { commandRunDirectory, commandRunLabel } from "../src/logging/run-directory.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { runTerminalSession } from "../../terminal/src/session.mjs";
 import languageConfig from "../../messages/config/language.cjs";
@@ -15,8 +16,8 @@ async function runLoggedCommand() {
   const [name, ...forwarded] = args;
   process.env[languageConfig.LANGUAGE_ENVIRONMENT] = language;
 
-  const directory = qualityRunDirectory(name);
-  const path = join(directory, `${qualityRunLabel(name)}${QUALITY_REPORT.stepLogExtension}`);
+  const directory = commandRunDirectory(name);
+  const path = join(directory, `${commandRunLabel(name)}${COMMAND_LOG.extension}`);
   let fd;
   let status = 1;
   let logAvailable = false;

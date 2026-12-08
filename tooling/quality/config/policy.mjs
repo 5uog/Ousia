@@ -4,8 +4,9 @@
  */
 
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, QUALITY_LOG_PATH, TEST_ROOT } from "../../repository/config/paths.mjs";
+import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, TEST_ROOT } from "../../repository/config/paths.mjs";
 
+import { TOOLING_LOG_ROOT } from "../../repository/config/logging.mjs";
 import { RELOCATED_STORAGE_DIRECTORY } from "../../repository/config/exclusions.mjs";
 
 export const SOURCE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
@@ -49,7 +50,7 @@ export const SOURCE_LOCATIONS = Object.freeze([
 ]);
 export const REQUIRED_FILES = Object.freeze([MANIFEST_PATH, LOCK_PATH, ".editorconfig", ".gitattributes", ".gitignore", ".npmrc", ".nvmrc", ".prettierrc", ".prettierignore", "eslint.config.mjs", ".stylelintrc.json", ".htmlvalidate.json", ".markdownlint.jsonc", ".markdownlint-cli2.jsonc", "cspell.json", ".vscode/extensions.json", ".vscode/settings.json", ".vscode/tasks.json", ".vscode/launch.json", ".github/dependabot.yml", ".github/workflows/ci.yml", "tsconfig.json", ...TYPESCRIPT_PROJECTS, "vite.config.ts", BUILD_PATHS.desktopFiles, BUILD_PATHS.native, BUILD_PATHS.nativeLock, "rust-toolchain.toml", "rustfmt.toml", "README.md", "SECURITY.md", ".github/VULNERABILITY_REPORT.yml"]);
 export const STORAGE_REQUIRED_FILES = Object.freeze(["src/config/storage/data/migrations.json", "src/config/storage/data/queries.json", "src/storage/entry.ts", "src/storage/database/connection.ts", "src/storage/database/transaction.ts", "src/storage/files/filesystem.ts", "src/storage/files/records.ts", "src/storage/files/catalog.ts", "src/storage/settings/values.ts", "src/storage/settings/icons.ts", "src/storage/files/relocation.ts"]);
-export const FORBIDDEN_TRACKED = new RegExp(String.raw`^${QUALITY_LOG_PATH}(?:\/|$)|(?:^|\/)(?:node_modules|dist|build-artifacts|runtime-data|target|${RELOCATED_STORAGE_DIRECTORY.source.slice(1)}[^/]*|local-data|market-data|backups|\.env(?:\..*)?)(?:\/|$)|(?:^|\/).*\.(?:key|pem|pfx|sqlite3?|db|parquet|duckdb)(?:-wal|-shm|\.wal)?$`, "u");
+export const FORBIDDEN_TRACKED = new RegExp(String.raw`^${TOOLING_LOG_ROOT}(?:\/|$)|(?:^|\/)(?:node_modules|dist|build-artifacts|runtime-data|target|${RELOCATED_STORAGE_DIRECTORY.source.slice(1)}[^/]*|local-data|market-data|backups|\.env(?:\..*)?)(?:\/|$)|(?:^|\/).*\.(?:key|pem|pfx|sqlite3?|db|parquet|duckdb)(?:-wal|-shm|\.wal)?$`, "u");
 
 export const DIAGNOSTIC_POLICY = Object.freeze({
   exceptions: ["Error", "TypeError", "RangeError", "SyntaxError", "ReferenceError", "AggregateError"],

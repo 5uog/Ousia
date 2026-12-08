@@ -6,7 +6,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { directoryLayoutError, validTestPlacement } from "../../../quality/src/layout.mjs";
-import { JAVASCRIPT_FIXTURE_ROOT, TEST_ROOT, QUALITY_LOG_PATH } from "../../../repository/config/paths.mjs";
+import { JAVASCRIPT_FIXTURE_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
+import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
 import { FORBIDDEN_TRACKED } from "../../../quality/config/policy.mjs";
 import { shouldExcludeDirectory } from "../../../repository/src/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
@@ -39,10 +40,10 @@ test(messages.logText("test.repository.log-placement"), () => {
     includeHidden: true,
     excludeRules: []
   };
-  const source = `src/ui/components/${QUALITY_LOG_PATH}`;
+  const source = `src/ui/components/${TOOLING_LOG_ROOT}`;
 
-  assert.equal(shouldExcludeDirectory(QUALITY_LOG_PATH, QUALITY_LOG_PATH, policy), true);
-  assert.equal(shouldExcludeDirectory(QUALITY_LOG_PATH, source, policy), false);
-  assert.match(`${QUALITY_LOG_PATH}/run/summary.json`, FORBIDDEN_TRACKED);
+  assert.equal(shouldExcludeDirectory(TOOLING_LOG_ROOT, TOOLING_LOG_ROOT, policy), true);
+  assert.equal(shouldExcludeDirectory(TOOLING_LOG_ROOT, source, policy), false);
+  assert.match(`${TOOLING_LOG_ROOT}/run/summary.json`, FORBIDDEN_TRACKED);
   assert.doesNotMatch(`${source}/entry.tsx`, FORBIDDEN_TRACKED);
 });

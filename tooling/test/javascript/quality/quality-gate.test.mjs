@@ -12,7 +12,8 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { FIXTURE_CONTEXT_ENV, FIXTURE_CONTEXT_FILE } from "../fixtures/quality/context.fixture.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
-import { QUALITY_LOG_PATH, QUALITY_REPORT } from "../../../quality/config/paths.mjs";
+import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
+import { QUALITY_REPORT } from "../../../quality/config/report.mjs";
 import { STAGES, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
 import { TERMINAL_SESSION } from "../../../terminal/config/presentation.mjs";
 import { GATES } from "../../../quality/config/gates.mjs";
@@ -122,7 +123,7 @@ function fixture(t) {
     const hidden = args[0] === "format" ? errorMarker : `${outputMarker}|${errorMarker}`;
     assert.doesNotMatch(result.stdout + result.stderr, new RegExp(`${hidden}|Error:|\\n\\s+at `));
 
-    const root = join(directory, QUALITY_LOG_PATH);
+    const root = join(directory, TOOLING_LOG_ROOT);
     const entries = readdirSync(root).sort();
     const latest = join(root, entries.at(-1));
 

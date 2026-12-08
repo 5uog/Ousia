@@ -8,7 +8,9 @@ import { join } from "node:path";
 import { absolute } from "../../repository/src/paths.mjs";
 import { executeCommand, CommandLaunchError, reportRepositoryCommand } from "../../repository/src/commands.mjs";
 import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../repository/config/stage.mjs";
-import { QUALITY_REPORT } from "../config/paths.mjs";
+import { COMMAND_LOG } from "../../repository/config/logging.mjs";
+import { commandRunLabel } from "../../repository/src/logging/run-directory.mjs";
+import { QUALITY_REPORT } from "../config/report.mjs";
 import { GATES } from "../config/gates.mjs";
 import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
@@ -32,7 +34,7 @@ function copyOutput(source, destination, visible) {
 
 function runStep(step, directory, forwarded, aggregate, showOutput) {
   const { name, target, requiredFrom } = step;
-  const path = join(directory, `${name.replaceAll(":", "-")}${QUALITY_REPORT.stepLogExtension}`);
+  const path = join(directory, `${commandRunLabel(name)}${COMMAND_LOG.extension}`);
 
   if (target && !existsSync(absolute(target))) {
     if (CURRENT_STAGE < requiredFrom) {

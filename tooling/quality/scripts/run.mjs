@@ -5,13 +5,14 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { qualityRunDirectory } from "../../repository/config/paths.mjs";
-import { QUALITY_REPORT } from "../config/paths.mjs";
+import { commandRunDirectory, commandRunLabel } from "../../repository/src/logging/run-directory.mjs";
+import { QUALITY_REPORT } from "../config/report.mjs";
 import { runTerminalSession } from "../../terminal/src/session.mjs";
+import messages from "../../messages/src/catalog.cjs";
 
 async function runLoggedGate() {
   const argv = process.argv.slice(2);
-  const directory = qualityRunDirectory(argv[0]);
+  const directory = commandRunDirectory(argv[0]);
   const failureLog = join(directory, QUALITY_REPORT.initializationLog);
 
   try {
@@ -19,12 +20,13 @@ async function runLoggedGate() {
     const { runGate } = await import("../src/runner.mjs");
     return runGate(argv, directory);
   } catch (error) {
+    const label = commandRunLabel(argv[0]);
     try {
       writeFileSync(failureLog, `${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+      console.error(messages.logText("tooling.quality.step_failed", label, failureLog));
     } catch {
-      // The log destination itself is unavailable; do not disclose the exception on the terminal.
+      console.error(messages.errorText("tooling.command.log_unavailable", label, failureLog));
     }
-    console.error(failureLog);
     return 1;
   }
 }
