@@ -579,5 +579,10 @@
   "ui.regional.option.moneyUnit.millions": "Million yen",
   "ui.regional.option.moneyUnit.auto": "Automatic",
   "ui.regional.unit.tenThousands": "×10,000",
-  "ui.regional.unit.millions": "×1,000,000"
+  "ui.regional.unit.millions": "×1,000,000",
+  "ui.regional.currencyFormat": "Currency Format",
+  "ui.regional.currencyFormat.help": "Selects ISO currency codes, symbols or names. Codes remain visible with symbols or names to distinguish currencies.",
+  "ui.regional.option.currencyFormat.code": "ISO code",
+  "ui.regional.option.currencyFormat.symbol": "Symbol and code",
+  "ui.regional.option.currencyFormat.name": "Name and code"
 }

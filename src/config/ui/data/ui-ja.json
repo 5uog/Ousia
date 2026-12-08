@@ -579,5 +579,10 @@
   "ui.regional.option.moneyUnit.millions": "百万円",
   "ui.regional.option.moneyUnit.auto": "自動",
   "ui.regional.unit.tenThousands": "万",
-  "ui.regional.unit.millions": "百万"
+  "ui.regional.unit.millions": "百万",
+  "ui.regional.currencyFormat": "通貨の表示形式",
+  "ui.regional.currencyFormat.help": "通貨コード・記号・名称を選択します。記号及び名称を選択した場合も通貨コードを併記します。",
+  "ui.regional.option.currencyFormat.code": "ISO通貨コード",
+  "ui.regional.option.currencyFormat.symbol": "記号及び通貨コード",
+  "ui.regional.option.currencyFormat.name": "名称及び通貨コード"
 }

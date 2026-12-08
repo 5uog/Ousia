@@ -7,7 +7,7 @@ import { Money } from "./money";
 import { useContext } from "react";
 import { RegionalContext } from "../../client/regional/context";
 import { useId, useState } from "react";
-import { formatDecimal } from "../../client/calculation/decimal-format";
+import { formatDecimal, currencyLabel } from "../../client/calculation/decimal-format";
 import { projectionGeometry, principalAt } from "../../client/calculation/chart-geometry";
 import { gainTone } from "../../client/calculation/gain-tone";
 import { PROJECTION_CHART } from "../../../config/ui/calculation/chart";
@@ -140,7 +140,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
       <figcaption className="calculation-legend">
         <span className="calculation-legend-balance">{text({ id: "ui.jobs.balance" })}</span>
         <span className="calculation-legend-principal">{text({ id: "ui.jobs.principal" })}</span>
-        <span>{result.currency}{" · "}{text({ id: "ui.jobs.nominal_gross" })}</span>
+        <span>{currencyLabel(result.currency, language, regional)}{" · "}{text({ id: "ui.jobs.nominal_gross" })}</span>
       </figcaption>
     </figure>
   </>);

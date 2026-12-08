@@ -40,11 +40,19 @@ export function formatDecimal(value: string, language: Language, regional: Regio
   return `${value.startsWith("-") ? DECIMAL_DISPLAY.minusSign : ""}${number}${fraction === undefined ? "" : `${DECIMAL_DISPLAY.decimalSeparator}${fraction}`}`;
 }
 
+export function currencyLabel(currency: string, language: Language, regional: RegionalValues): string {
+  if (regional.currencyFormat === "code") return currency;
+
+  const label = regional.currencyFormat === "name" ? new Intl.DisplayNames([language], { type: "currency" }).of(currency) : new Intl.NumberFormat(language, { style: "currency", currency }).formatToParts(0).find(({ type }) => type === "currency")?.value;
+  return !label || label === currency ? currency : `${label} (${currency})`;
+}
+
 export function formatMoney(value: string, currency: string, language: Language, regional: RegionalValues) {
   const whole = BigInt(value.replace(/^-/, "").split(".")[0] ?? "0");
   const unit = currency !== YEN_CURRENCY ? "base" : regional.moneyUnit === "auto" ? whole >= DECIMAL.radix ** BigInt(MONEY_DISPLAY_UNITS.millions) ? "millions" : whole >= DECIMAL.radix ** BigInt(MONEY_DISPLAY_UNITS.tenThousands) ? "tenThousands" : "base" : regional.moneyUnit;
   const shift = unit === "millions" || unit === "tenThousands" ? MONEY_DISPLAY_UNITS[unit] : 0;
-  const suffix = unit === "millions" || unit === "tenThousands" ? `${translate(language, { id: `ui.regional.unit.${unit}` })} ${currency}` : currency;
+  const label = currencyLabel(currency, language, regional);
+  const suffix = unit === "millions" || unit === "tenThousands" ? `${translate(language, { id: `ui.regional.unit.${unit}` })} ${label}` : label;
 
   return { amount: formatDecimal(value, language, regional, regional.moneyPrecision, shift), unit: suffix };
 }
