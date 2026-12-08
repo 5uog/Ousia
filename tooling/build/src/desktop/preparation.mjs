@@ -8,7 +8,7 @@ import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { runRepositoryCommand } from "../../../repository/src/execution/commands.mjs";
 import { sectionBoundary } from "../../../terminal/src/render.mjs";
-import { buildWorker } from "../native/rust.mjs";
+import { buildWorker } from "../rust.mjs";
 import { requireBuildIdle } from "../processes/availability.mjs";
 
 export function prepareDesktop() {

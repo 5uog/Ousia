@@ -15,7 +15,7 @@ import { run } from "../../../repository/src/execution/process.mjs";
 
 import { waitForBuildIdle } from "../../../build/src/processes/availability.mjs";
 import { electronExecutable } from "../../../build/src/desktop/electron.mjs";
-import { buildCompatibility } from "../../../build/src/native/rust.mjs";
+import { buildCompatibility } from "../../../build/src/rust.mjs";
 
 const executable = buildCompatibility();
 run(executable, ["math"]);

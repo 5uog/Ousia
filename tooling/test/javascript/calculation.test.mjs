@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { after, test } from "node:test";
 import { setImmediate as immediate } from "node:timers/promises";
 import { DatabaseSync } from "node:sqlite";
-import { buildWorker, cargoCommand } from "../../build/src/native/rust.mjs";
+import { buildWorker, cargoCommand } from "../../build/src/rust.mjs";
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
