@@ -2811,6 +2811,9 @@ test(messages.logText("test.settings.theme-managed-background"), () => {
     const id = storage.appearance.commit(image);
     const value = { ...DEFAULT_APPEARANCE, backgroundImage: id };
     storage.appearance.save(value);
+    const loaded = storage.appearance.read(id);
+    assert.deepEqual(loaded, image);
+    new Uint8Array(loaded).fill(0);
     assert.deepEqual(storage.appearance.read(id), image);
     storage.close();
     storage = openStorage(directory);

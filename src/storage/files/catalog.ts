@@ -164,7 +164,15 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     return bytes;
   }
 
-  return { recover, recoverDeletions, scheduleDeletion, commit, get, locate, read, list, pending };
+  function readArrayBuffer(id: string): ArrayBuffer {
+    const bytes = read(id);
+    const buffer = bytes.buffer;
+    if (buffer instanceof ArrayBuffer && bytes.byteOffset === 0 && bytes.byteLength === buffer.byteLength) return buffer;
+
+    return Uint8Array.from(bytes).buffer;
+  }
+
+  return { recover, recoverDeletions, scheduleDeletion, commit, get, locate, read, readArrayBuffer, list, pending };
 }
 
 export type Catalog = ReturnType<typeof createCatalog>;

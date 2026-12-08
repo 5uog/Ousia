@@ -69,7 +69,7 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
       requireBackground(id);
       if (files.get(id).kind !== gifKind) return null;
 
-      const source = decodeBackgroundAsset(Uint8Array.from(files.read(id)).buffer);
+      const source = decodeBackgroundAsset(files.readArrayBuffer(id));
       if (source?.mime !== GIF_MIME) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
 
       return { frame: source.frame, animated: source.animated };
@@ -78,7 +78,7 @@ export function createAppearanceSettings(database: DatabaseSync, settings: Setti
       const references = settings.references(key);
       if (![...references.values()].includes(id)) throw new ApplicationFailure({ id: "error.theme.background.invalid" });
       requireBackground(id, references.get(SPLASH_IMAGE_ROLE) === id);
-      return Uint8Array.from(files.read(id)).buffer;
+      return files.readArrayBuffer(id);
     }
   };
 }
