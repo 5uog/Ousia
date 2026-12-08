@@ -17,7 +17,7 @@ const { createWindowTopmost } = load(join(root, "src/app/lifecycle/windows/state
 const { createWindowSizeLock } = load(join(root, "src/app/lifecycle/windows/state/size-lock.js"));
 
 const { createLinuxLogin } = load(join(root, "src/app/lifecycle/login/linux-login.js"));
-const { LOGIN_ENTRY, loginEntry, desktopEntryExec } = load(join(root, "src/config/app/desktop/login.js"));
+const { LOGIN_ENTRY, desktopEntryExec } = load(join(root, "src/config/app/desktop/login.js"));
 
 const { PRODUCT } = load(join(root, "src/config/app/paths.js"));
 const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
@@ -79,4 +79,4 @@ function topmostFixture() {
   };
 }
 
-export { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget, createDesktopSettings, WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay, WINDOW, createLinuxLogin, LOGIN_ENTRY, loginEntry, desktopEntryExec, PRODUCT, DESKTOP_PLATFORMS, applyStartupWindowState, SPLASH, WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, TOPMOST_CONFIRMATION, createWindowTopmost, topmostFixture, opacityFraction, createWindowOpacity, connectWindowOpacity, createWindowSizeLock };
+export { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget, createDesktopSettings, WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay, WINDOW, createLinuxLogin, LOGIN_ENTRY, desktopEntryExec, PRODUCT, DESKTOP_PLATFORMS, applyStartupWindowState, SPLASH, WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, TOPMOST_CONFIRMATION, createWindowTopmost, topmostFixture, opacityFraction, createWindowOpacity, connectWindowOpacity, createWindowSizeLock };

@@ -11,24 +11,34 @@ import { join } from "node:path";
 import messages from "../../../../messages/src/catalog.cjs";
 import { root, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
-import { createLinuxLogin, LOGIN_ENTRY, loginEntry, desktopEntryExec, PRODUCT, DESKTOP_PLATFORMS, applyStartupWindowState } from "../../fixtures/settings/desktop.fixture.mjs";
+import { createLinuxLogin, LOGIN_ENTRY, desktopEntryExec, PRODUCT, DESKTOP_PLATFORMS, applyStartupWindowState } from "../../fixtures/settings/desktop.fixture.mjs";
 
 test(messages.logText("test.settings.linux-login"), () => {
   const home = join(root, "login-home");
-  const oldPath = join(home, `Old ${PRODUCT.name}.AppImage`);
-  const newPath = join(home, `New ${PRODUCT.name}.AppImage`);
+  const oldPath = `/opt/Old ${PRODUCT.name}.AppImage`;
+  const newPath = `/opt/New ${PRODUCT.name}.AppImage`;
   const directory = join(home, LOGIN_ENTRY.defaultConfigDirectory, LOGIN_ENTRY.autostartDirectory);
   const file = join(directory, LOGIN_ENTRY.file);
   const system = join(home, "system");
+
+  function verifyEntry(executable, hidden) {
+    const [group, ...entries] = readFileSync(file, "utf8").trimEnd().split(/\r?\n/u);
+    assert.equal(group, "[Desktop Entry]");
+    assert.equal(entries.length, 5);
+    assert.deepEqual(new Set(entries), new Set(["Type=Application", `Name=${PRODUCT.name}`, `Exec="${executable}"`, `Hidden=${hidden}`, `X-Ousia-Managed=${PRODUCT.appId}`]));
+  }
+
   const previous = createLinuxLogin(home, undefined, oldPath, system);
   assert.equal(previous.read(), false);
   assert.equal(previous.write(true), true);
-  assert.equal(readFileSync(file, "utf8"), loginEntry(oldPath, true));
+  verifyEntry(oldPath, false);
+  assert.equal(previous.read(), true);
   const relocated = createLinuxLogin(home, undefined, newPath, system);
   assert.equal(relocated.read(), null);
   assert.equal(relocated.reconcile(true), true);
-  assert.equal(readFileSync(file, "utf8"), loginEntry(newPath, true));
+  verifyEntry(newPath, false);
   assert.equal(relocated.write(false), false);
+  verifyEntry(newPath, true);
   assert.equal(relocated.reconcile(true), false);
   const foreign = "[Desktop Entry]\nType=Application\n";
   writeFileSync(file, foreign);
