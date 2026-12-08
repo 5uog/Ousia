@@ -16,6 +16,7 @@ export function configureCompositing(commandLine: CommandLine, platform: string)
   const enabled = commandLine.getSwitchValue(CHROMIUM_FEATURE_SWITCH.enabled);
   const disabled = commandLine.getSwitchValue(CHROMIUM_FEATURE_SWITCH.disabled);
   const explicit = new Set([...featureNames(enabled), ...featureNames(disabled)]);
+
   const required = compositingFeatures(platform).filter((feature) => !explicit.has(feature));
   if (!required.length) return;
 

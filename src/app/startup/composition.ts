@@ -138,6 +138,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
       const messages = search.change(change);
       if (!messages.length) return snapshot();
+
       for (const message of messages) append(message);
       return publish();
     },
@@ -148,6 +149,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
       const message = shortcuts.change(change);
       if (!message) return snapshot();
+
       append(message);
       return publish();
     },
@@ -174,6 +176,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
       const messages = globalShortcut.change(change);
       if (!messages.length) return snapshot();
+
       for (const message of messages) append(message);
       return publish();
     },
@@ -255,6 +258,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (!matches) throw new ApplicationFailure({ id: "error.desktop.apply" });
 
       startupConfirmed = true;
+
       if (!restorePage || lastNavigation === null) desktopSettings?.recordEffective("startupPage", startupPreference?.value ?? navigationDestination(observed), undefined, startupPreference?.revision);
       desktopSettings?.recordEffective("restorePage", restorePage, undefined, restorePreference?.revision);
       publish();

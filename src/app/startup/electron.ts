@@ -61,6 +61,7 @@ function fail(error: unknown) {
 async function bootstrap() {
   configureCompositing(app.commandLine, process.platform);
   app.setName(PRODUCT.name);
+
   const userData = join(app.getPath("appData"), PRODUCT.userDataDirectory);
   mkdirSync(userData, { recursive: true });
   app.setPath("userData", userData);
@@ -77,6 +78,7 @@ async function bootstrap() {
   };
   app.on("second-instance", requestStartupReveal);
   app.on("window-all-closed", () => {});
+
   app.on("child-process-gone", (_event, details) => {
     if (details.type !== "GPU" || details.reason === "clean-exit") return;
 
@@ -93,8 +95,10 @@ async function bootstrap() {
 
   language = app.getLocale().startsWith("ja") ? "ja" : DEFAULT_APPEARANCE.language;
   const storage = openStorage(userData, { deferRecovery: true });
+
   const workerName = `${WORKER.executable}${process.platform === DESKTOP_PLATFORMS.windows ? ".exe" : ""}`;
   const runtime = createRuntime(join(app.isPackaged ? process.resourcesPath : join(__dirname, ".."), WORKER.directory, workerName));
+
   let jobs: Jobs | undefined;
   let shutdownStarted = false;
   let shutdownComplete = false;
@@ -109,12 +113,14 @@ async function bootstrap() {
 
     shutdownStarted = true;
     restartAfterUpdate = application?.snapshot().updates.application.phase === "applying";
+
     try {
       application?.beginUpdateShutdown(storage.settings.read(SETTING_KEYS.resetPending) !== true);
     } catch (error) {
       shutdownFailure = error;
       application?.log({ id: "error.updates.apply" }, "error", diagnosticOf(error));
     }
+
     void (jobs ? jobs.close() : runtime.close()).catch((error: unknown) => {
       shutdownFailure = error;
       application?.log({ id: "error.runtime.process" }, "error", diagnosticOf(error), "native");
@@ -168,6 +174,7 @@ async function bootstrap() {
     if (appearance.showSplash && !desktopSettings.get("background")) {
       const png = storage.icons.selectedPng();
       const animation = png && appearance.playSplashGif ? storage.icons.load().preview?.animation ?? null : null;
+
       const { display } = geometry.initialOptions();
       splash = await showSplash(png ? decodePng(png) : defaultApplicationIcon(), appearance.splashMinimumSeconds, display.workArea, animation, nativeMotionScale(appearance.presentation), appearance.splashSize, appearance, storage.appearance.read);
       await splash.shown;
@@ -175,6 +182,7 @@ async function bootstrap() {
 
     storage.recover();
     storage.appearance.save(appearance);
+
     const updates = createUpdateService({
       current: app.getVersion(),
       platform: process.platform,
@@ -208,13 +216,16 @@ async function bootstrap() {
       changed: () => application?.updatesChanged(),
       log: (message, level, diagnostic) => application?.log(message, level, diagnostic)
     });
+
     powerMonitor.on("resume", updates.resume);
     app.once("will-quit", () => {
       powerMonitor.removeListener("resume", updates.resume);
       updates.dispose();
     });
+
     application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings));
     const currentApplication = application;
+
     const refreshTheme = () => currentApplication.refreshTheme();
     nativeTheme.on("updated", refreshTheme);
     refreshTheme();
@@ -225,14 +236,17 @@ async function bootstrap() {
       powerMonitor.removeListener("resume", refreshTheme);
       clearInterval(themeClock);
     });
+
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id, detail) => {
       const diagnostic = failureDiagnostic(currentApplication.snapshot().appearance.language, { id }, detail);
       currentApplication.log({ id: "log.job.failed" }, "error", diagnostic, "native");
     }, (message) => currentApplication.log(message));
+
     application.log({ id: "log.started" });
 
     app.removeListener("second-instance", requestStartupReveal);
     await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, geometry, startupRevealRequested);
+
     jobs.start();
     updates.start();
   } finally {
