@@ -6,6 +6,7 @@
 export const LOG_LIMIT = 500;
 export const DIAGNOSTIC_LIMIT = 65536;
 export const DIAGNOSTIC_DIGEST = "sha256";
+export const DIAGNOSTIC_DIGEST_ENCODING = "hex";
 export const LEVELS = ["info", "warning", "error"] as const;
 
 export type Level = (typeof LEVELS)[number];
