@@ -7,17 +7,9 @@ import { writeSync } from "node:fs";
 import { StringDecoder } from "node:string_decoder";
 import { stripVTControlCharacters } from "node:util";
 import { TERMINAL_OUTPUT } from "../config/presentation.mjs";
-import { classifyLine } from "./classify.mjs";
+import { classifyCatalogueLine, classifyExternalLine } from "./classify.mjs";
 
-const { ansi, encoding, lineBreak, colorEnvironment } = TERMINAL_OUTPUT;
-
-/** @param {NodeJS.ProcessEnv} environment @param {boolean} interactive */
-export function terminalColors(environment, interactive) {
-  if (Object.hasOwn(environment, colorEnvironment.disable)) return false;
-  const force = environment[colorEnvironment.force];
-  if (force !== undefined) return force !== "0" && force !== "false";
-  return interactive;
-}
+const { ansi, encoding, lineBreak } = TERMINAL_OUTPUT;
 
 /** @param {(text: string) => void} output @param {(text: string) => void} diagnostic @param {{output: boolean, diagnostic: boolean}} colors */
 export function createTerminalRenderer(output, diagnostic, colors) {
@@ -27,18 +19,31 @@ export function createTerminalRenderer(output, diagnostic, colors) {
   /** @param {string} value @param {boolean} isDiagnostic */
   function line(value, isDiagnostic) {
     const text = stripVTControlCharacters(value);
+    const write = isDiagnostic ? diagnostic : output;
+    const colored = isDiagnostic ? colors.diagnostic : colors.output;
+    const segments = colored ? value.split(ansi.sgrPattern) : [text];
+
     if (!text.trim()) {
+      // A style change on an empty line still belongs to the upstream output stream.
+      if (segments.length > 1) write(segments.filter((_, index) => index % 2).join(""));
       pendingBoundary = hasOutput;
       return;
     }
 
-    const write = isDiagnostic ? diagnostic : output;
-    const status = classifyLine(text, isDiagnostic);
-    const colored = isDiagnostic ? colors.diagnostic : colors.output;
-    const color = colored && status ? ansi[status] : null;
+    let content = text;
+    if (colored) {
+      const owned = classifyCatalogueLine(text);
+
+      if (segments.length > 1 && !owned) {
+        content = segments.map((segment, index) => index % 2 ? segment : stripVTControlCharacters(segment)).join("");
+      } else {
+        const status = owned ?? classifyExternalLine(text, isDiagnostic);
+        if (status) content = `${ansi[status]}${text}${ansi.reset}`;
+      }
+    }
 
     if (pendingBoundary) write(lineBreak);
-    write(`${color ? `${color}${text}${ansi.reset}` : text}${lineBreak}`);
+    write(`${content}${lineBreak}`);
 
     hasOutput = true;
     pendingBoundary = false;

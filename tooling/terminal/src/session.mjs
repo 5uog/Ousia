@@ -6,7 +6,8 @@
 import { spawn } from "node:child_process";
 import { constants } from "node:os";
 import { TERMINAL_SESSION } from "../config/presentation.mjs";
-import { createTerminalRenderer, terminalColors } from "./render.mjs";
+import { createTerminalRenderer } from "./render.mjs";
+import { terminalColors, terminalChildEnvironment } from "./colors.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 /** @returns {Promise<number | null>} */
@@ -22,8 +23,12 @@ export async function runTerminalSession() {
   }, colors);
   const stdout = renderer.stream(false);
   const stderr = renderer.stream(true);
+  const colored = colors.output || colors.diagnostic;
+  const terminal = process.stdout.isTTY ? process.stdout : process.stderr.isTTY ? process.stderr : undefined;
+  const depth = colored ? terminal?.getColorDepth() : undefined;
+  const env = terminalChildEnvironment(process.env, colored, depth);
   const child = spawn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], {
-    env: { ...process.env, [environment]: active },
+    env: { ...env, [environment]: active },
     stdio: ["inherit", "pipe", "pipe"],
     windowsHide: true
   });

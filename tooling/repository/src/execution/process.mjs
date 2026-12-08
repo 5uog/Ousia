@@ -4,6 +4,8 @@
  */
 
 import { spawnSync } from "node:child_process";
+import { TERMINAL_SESSION } from "../../../terminal/config/presentation.mjs";
+import { terminalChildEnvironment } from "../../../terminal/src/colors.mjs";
 import { PROJECT_ROOT } from "../../config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
@@ -13,7 +15,13 @@ import messages from "../../../messages/src/catalog.cjs";
  * @param {import("node:child_process").SpawnSyncOptions} [options]
  */
 export function spawnCommand(command, args, options = {}) {
-  return spawnSync(command, args, { cwd: PROJECT_ROOT, windowsHide: true, stdio: "inherit", ...options });
+  const stdio = options.stdio ?? "inherit";
+  const stdout = Array.isArray(stdio) ? stdio[1] ?? "pipe" : stdio;
+  const env = options.env ?? process.env;
+  const captured = stdout === "pipe" || stdout === "overlapped";
+  const commandEnvironment = captured && env[TERMINAL_SESSION.environment] === TERMINAL_SESSION.active ? terminalChildEnvironment(env, false) : env;
+
+  return spawnSync(command, args, { cwd: PROJECT_ROOT, windowsHide: true, stdio, ...options, env: commandEnvironment });
 }
 
 /**

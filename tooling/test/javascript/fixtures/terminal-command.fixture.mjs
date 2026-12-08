@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { run } from "../../../repository/src/execution/process.mjs";
+import { nativeColor } from "./config/terminal.fixture.mjs";
 import { runTerminalSession } from "../../../terminal/src/session.mjs";
 import { sectionBoundary } from "../../../terminal/src/render.mjs";
 import { reportRepositoryCommand } from "../../../repository/src/execution/commands.mjs";
@@ -14,12 +16,16 @@ const status = await runTerminalSession();
 
 if (status !== null) process.exitCode = status;
 else {
-  const [language, failure] = process.argv.slice(2);
+  const [language, failure, mode] = process.argv.slice(2);
   process.env[languageConfig.LANGUAGE_ENVIRONMENT] = language;
   const catalog = messages.forLanguage(language);
   const step = "build:compile";
 
-  if (failure) {
+  if (mode === nativeColor.argument) {
+    run(process.execPath, [...nativeColor.command]);
+    const captured = run(process.execPath, [...nativeColor.command], { encoding: "utf8", stdio: "pipe" });
+    process.stdout.write(captured.stdout);
+  } else if (failure) {
     process.stdout.write(`\n\n${catalog.logText("tooling.quality.step_failed", step, failure)}\n\n`);
     process.stderr.write(`${catalog.errorText("tooling.invalid", failure)}\n`);
     process.exitCode = 7;

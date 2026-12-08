@@ -203,5 +203,6 @@
   "test.repository.log-placement": ["リポジトリ直下のツールログだけを除外し、ログ画面のソースを保持する。"],
   "test.terminal.spacing": ["分割受信したターミナル出力を正規化し、処理境界の空行を一行に保つ。"],
   "test.terminal.colors": ["成功、失敗、警告を設定済みのターミナル配色で表示する。"],
-  "test.terminal.session": ["両言語のターミナル出力で子プロセスの終了状態と処理区分を保つ。"]
+  "test.terminal.session": ["両言語のターミナル出力で子プロセスの終了状態と処理区分を保つ。"],
+  "test.terminal.native_colors": ["外部ツールの配色を保全し、解析用のコマンド出力には配色を混入させない。"]
 }

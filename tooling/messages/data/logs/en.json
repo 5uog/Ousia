@@ -203,5 +203,6 @@
   "test.repository.log-placement": ["Exclude only repository-root tooling logs without excluding log UI source directories."],
   "test.terminal.spacing": ["Normalize fragmented terminal output while retaining exactly one semantic blank line."],
   "test.terminal.colors": ["Render success, failure and warning statuses with the configured terminal colors."],
-  "test.terminal.session": ["Preserve child-process status and command phase boundaries in both terminal languages."]
+  "test.terminal.session": ["Preserve child-process status and command phase boundaries in both terminal languages."],
+  "test.terminal.native_colors": ["Preserve upstream terminal colors and keep captured command data uncolored."]
 }

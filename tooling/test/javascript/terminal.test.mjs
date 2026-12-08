@@ -7,14 +7,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { createTerminalRenderer, terminalColors } from "../../terminal/src/render.mjs";
+import { createTerminalRenderer } from "../../terminal/src/render.mjs";
+import { terminalColors, terminalChildEnvironment } from "../../terminal/src/colors.mjs";
 import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../terminal/config/presentation.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import languageConfig from "../../messages/config/language.cjs";
 import messages from "../../messages/src/catalog.cjs";
-import { ansi, plain, colored } from "./fixtures/config/terminal.fixture.mjs";
+import { ansi, plain, colored, nativeColor } from "./fixtures/config/terminal.fixture.mjs";
 
 const require = createRequire(import.meta.url);
 const { colorEnvironment } = TERMINAL_OUTPUT;
@@ -68,14 +69,14 @@ test(messages.logText("test.terminal.colors"), () => {
   assert.equal(terminalColors({ [colorEnvironment.force]: "0" }, true), false);
 });
 
-function runFixture(language, forceColor, failure = "") {
+function runFixture(language, forceColor, failure = "", mode = "") {
   const env = { ...process.env };
   delete env[TERMINAL_SESSION.environment];
   delete env[colorEnvironment.disable];
   env[colorEnvironment.force] = forceColor ? "1" : "0";
 
   const fixture = require.resolve("./fixtures/terminal-command.fixture.mjs");
-  const result = spawnSync(process.execPath, [fixture, language, failure], { cwd: PROJECT_ROOT, env, encoding: "utf8" });
+  const result = spawnSync(process.execPath, [fixture, language, failure, mode], { cwd: PROJECT_ROOT, env, encoding: "utf8" });
   assert.ifError(result.error);
   return result;
 }
@@ -105,4 +106,30 @@ test(messages.logText("test.terminal.session"), () => {
     assert.equal(failed.stdout.trim(), `${ansi.failure}${catalog.logText("tooling.quality.step_failed", step, failure)}${ansi.reset}`);
     assert.equal(failed.stderr.trim(), `${ansi.failure}${catalog.errorText("tooling.invalid", failure)}${ansi.reset}`);
   }
+});
+
+test(messages.logText("test.terminal.native_colors"), () => {
+  const { lines, stdout } = rendered(colored);
+  const original = "\u001b[36m  • electron-builder\u001b[39m  \u001b[90mversion=\u001b[39m27.0.0-alpha.15";
+  const bytes = Buffer.from(`${original}\n\n\n${nativeColor.expected}\n`);
+
+  for (const byte of bytes) stdout.write(Buffer.from([byte]));
+  stdout.end();
+  assert.equal(lines.join(""), `${original}\n\n${nativeColor.expected}\n`);
+
+  const visible = runFixture("en", true, "", nativeColor.argument);
+  assert.equal(visible.status, 0);
+  assert.equal(visible.stdout, `${nativeColor.expected}\n${nativeColor.text}\n`);
+  assert.equal(visible.stderr, "");
+
+  const redirected = runFixture("en", false, "", nativeColor.argument);
+  assert.equal(redirected.status, 0);
+  assert.equal(redirected.stdout, `${nativeColor.text}\n${nativeColor.text}\n`);
+  assert.equal(redirected.stderr, "");
+
+  const inherited = terminalChildEnvironment({ [colorEnvironment.npm]: "true" }, true, 24);
+  assert.equal(inherited[colorEnvironment.force], "3");
+  assert.equal(inherited[colorEnvironment.npm], "always");
+  assert.equal(terminalChildEnvironment({ [colorEnvironment.force]: "2" }, true)[colorEnvironment.force], "2");
+  assert.equal(terminalChildEnvironment({ [colorEnvironment.disable]: "", [colorEnvironment.force]: "2" }, false)[colorEnvironment.force], undefined);
 });
