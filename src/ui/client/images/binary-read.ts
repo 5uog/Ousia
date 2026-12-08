@@ -11,15 +11,18 @@ export async function readBinaryChunks(byteLength: number, read: (offset: number
 
   if (!active()) return null;
 
-  const bytes = new Uint8Array(byteLength);
+  let bytes: Uint8Array<ArrayBuffer> | undefined;
 
   for (let offset = 0; offset < byteLength; offset += IMAGE_TRANSFER_CHUNK_BYTES) {
     const chunk = await read(offset);
     if (!active() || chunk === null) return null;
     if (!(chunk instanceof ArrayBuffer) || chunk.byteLength !== Math.min(IMAGE_TRANSFER_CHUNK_BYTES, byteLength - offset)) throw new ApplicationFailure({ id: "error.invalid.request" });
 
+    if (chunk.byteLength === byteLength) return chunk;
+
+    bytes ??= new Uint8Array(byteLength);
     bytes.set(new Uint8Array(chunk), offset);
   }
 
-  return bytes.buffer;
+  return bytes?.buffer ?? null;
 }

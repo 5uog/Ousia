@@ -879,6 +879,17 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     mkdirSync(dirname(readPath), { recursive: true });
     writeFileSync(readPath, ts.transpileModule(readFileSync(requirePath(readModule), "utf8"), { compilerOptions }).outputText);
     const { readBinaryChunks } = load(readPath);
+    const singleChunk = backgroundGifBytes();
+    assert.ok(singleChunk.byteLength <= IMAGE_TRANSFER_CHUNK_BYTES);
+    assert.equal(await readBinaryChunks(singleChunk.byteLength, async (offset) => {
+      assert.equal(offset, 0);
+      return singleChunk;
+    }), singleChunk);
+    let reading = true;
+    assert.equal(await readBinaryChunks(singleChunk.byteLength, async () => {
+      reading = false;
+      return singleChunk;
+    }, () => reading), null);
 
     for (const data of [backgroundGifBytes(), largeBackgroundGif()]) {
       const metadata = inspectGif(new Uint8Array(data));
