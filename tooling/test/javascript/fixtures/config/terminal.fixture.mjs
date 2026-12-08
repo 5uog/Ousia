@@ -3,8 +3,27 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const ansi = Object.freeze({ success: "\u001b[32m", failure: "\u001b[31m", warning: "\u001b[33m", reset: "\u001b[0m" });
+export const ansi = Object.freeze({ success: "\u001b[32m", failure: "\u001b[31m", warning: "\u001b[33m", information: "\u001b[36m", reset: "\u001b[0m" });
 export const plain = { output: false, diagnostic: false };
 export const colored = { output: true, diagnostic: true };
 
 export const nativeColor = Object.freeze({ text: "native output", expected: "\u001b[35mnative output\u001b[39m", command: Object.freeze(["--input-type=module", "-e", 'import { styleText } from "node:util"; process.stdout.write(styleText("magenta", "native output") + "\\n");']), argument: "native-color" });
+
+export const externalColors = Object.freeze([
+  ["✓ built in 1.06s", "success"],
+  ["  • signing skipped  path=dist/Ousia.exe reason=no code signing certificate configured", "warning"],
+  ["  • duplicate dependency references  dependencies=[]", "warning"],
+  ["  • installer copy for electron-updater's differential download cache is skipped, so an app that sets updateConfigPath elsewhere will download updates in full", "warning"],
+  ["  • building        target=MSI arch=x64 file=dist/Ousia.msi", "information"],
+  ["vite v7.3.8 building client environment for production...", "information"],
+  ["transforming...", "information"],
+  ["ℹ pass 2", "success"],
+  ["ℹ fail 1", "failure"],
+  ["ℹ fail 0", null],
+  ["ℹ skipped 1", "warning"],
+  ["found 0 vulnerabilities", "success"],
+  ["found 2 vulnerabilities", "warning"],
+  ["npm error fixture", "failure"],
+  ["warning: fixture", "warning"],
+  ["ordinary diagnostic detail", null]
+]);

@@ -7,9 +7,10 @@ import { writeSync } from "node:fs";
 import { StringDecoder } from "node:string_decoder";
 import { stripVTControlCharacters } from "node:util";
 import { TERMINAL_OUTPUT } from "../config/presentation.mjs";
+import { paintTerminalText } from "./colors.mjs";
 import { classifyCatalogueLine, classifyExternalLine } from "./classify.mjs";
 
-const { ansi, encoding, lineBreak } = TERMINAL_OUTPUT;
+const { sgrPattern, encoding, lineBreak } = TERMINAL_OUTPUT;
 
 /** @param {(text: string) => void} output @param {(text: string) => void} diagnostic @param {{output: boolean, diagnostic: boolean}} colors */
 export function createTerminalRenderer(output, diagnostic, colors) {
@@ -21,7 +22,7 @@ export function createTerminalRenderer(output, diagnostic, colors) {
     const text = stripVTControlCharacters(value);
     const write = isDiagnostic ? diagnostic : output;
     const colored = isDiagnostic ? colors.diagnostic : colors.output;
-    const segments = colored ? value.split(ansi.sgrPattern) : [text];
+    const segments = colored ? value.split(sgrPattern) : [text];
 
     if (!text.trim()) {
       // A style change on an empty line still belongs to the upstream output stream.
@@ -38,7 +39,7 @@ export function createTerminalRenderer(output, diagnostic, colors) {
         content = segments.map((segment, index) => index % 2 ? segment : stripVTControlCharacters(segment)).join("");
       } else {
         const status = owned ?? classifyExternalLine(text, isDiagnostic);
-        if (status) content = `${ansi[status]}${text}${ansi.reset}`;
+        if (status) content = paintTerminalText(text, status);
       }
     }
 

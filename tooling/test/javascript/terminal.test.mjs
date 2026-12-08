@@ -15,7 +15,7 @@ import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import languageConfig from "../../messages/config/language.cjs";
 import messages from "../../messages/src/catalog.cjs";
-import { ansi, plain, colored, nativeColor } from "./fixtures/config/terminal.fixture.mjs";
+import { ansi, plain, colored, nativeColor, externalColors } from "./fixtures/config/terminal.fixture.mjs";
 
 const require = createRequire(import.meta.url);
 const { colorEnvironment } = TERMINAL_OUTPUT;
@@ -98,7 +98,7 @@ test(messages.logText("test.terminal.session"), () => {
 
     const color = runFixture(language, true);
     assert.equal(color.status, 0);
-    assert.equal(color.stdout, `${header}\n\n${ansi.success}${passed}${ansi.reset}\n\n${launch}\n`);
+    assert.equal(color.stdout, `${header}\n\n${ansi.success}${passed}${ansi.reset}\n\n${ansi.information}${launch}${ansi.reset}\n`);
 
     const failure = "fixture.log";
     const failed = runFixture(language, true, failure);
@@ -132,4 +132,29 @@ test(messages.logText("test.terminal.native_colors"), () => {
   assert.equal(inherited[colorEnvironment.npm], "always");
   assert.equal(terminalChildEnvironment({ [colorEnvironment.force]: "2" }, true)[colorEnvironment.force], "2");
   assert.equal(terminalChildEnvironment({ [colorEnvironment.disable]: "", [colorEnvironment.force]: "2" }, false)[colorEnvironment.force], undefined);
+});
+
+test(messages.logText("test.terminal.semantic_colors"), () => {
+  const { lines, renderer } = rendered(colored);
+
+  for (const language of languageConfig.LANGUAGES) {
+    const catalog = messages.forLanguage(language);
+    const signed = catalog.logText("tooling.build.update_signed", "dist/Ousia.exe.update.json");
+    const unsigned = catalog.logText("tooling.build.update_unsigned");
+    const report = catalog.logText("tooling.quality.report", "logs/summary.json");
+    const launch = catalog.logText("tooling.dev.launch", PRODUCT_NAME);
+
+    renderer.line(signed, false);
+    renderer.line(unsigned, true);
+    renderer.line(report, false);
+    renderer.line(launch, false);
+    assert.deepEqual(lines.splice(0), [`${ansi.success}${signed}${ansi.reset}\n`, `${ansi.warning}${unsigned}${ansi.reset}\n`, `${ansi.information}${report}${ansi.reset}\n`, `${ansi.information}${launch}${ansi.reset}\n`]);
+  }
+
+  for (const [text, status] of externalColors) {
+    renderer.line(text, false);
+    renderer.line(text, true);
+    const expected = status ? `${ansi[status]}${text}${ansi.reset}\n` : `${text}\n`;
+    assert.deepEqual(lines.splice(0), [expected, expected]);
+  }
 });
