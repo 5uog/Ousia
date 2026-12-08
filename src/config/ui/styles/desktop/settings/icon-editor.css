@@ -1,0 +1,28 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root,
+.theme-default-sample {
+  --application-icon-choice-width: 112px;
+  --application-icon-choice-padding: 10px;
+  --application-icon-choice-label-height: 1.125rem;
+  --application-icon-pick-width: 40px;
+  --application-icon-pick-gap: 4px;
+  --application-icon-crop-radius: calc(14px * var(--corner-ratio));
+  --application-icon-checker-size: 18px;
+  --application-icon-checker-offset: 9px;
+}
+
+:root {
+  --icon-controls-medium-field-gap: 5px;
+  --icon-controls-narrow-gap: 6px;
+  --icon-controls-narrow-field-gap: 4px;
+  --icon-choice-gap: 7px;
+  --icon-choice-font-size: 0.6875rem;
+  --icon-detail-font-size: 0.625rem;
+  --icon-file-name-font-size: 0.6875rem;
+  --icon-empty-padding: 20px;
+  --icon-empty-focus-offset: -3px;
+}

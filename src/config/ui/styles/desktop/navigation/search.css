@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+:root,
+.theme-default-sample {
+  --compact-search-width: 260px;
+}
+
 :root {
   --search-control-duration: calc(150ms * var(--ui-motion-scale));
   --search-icon-opacity: 0.72;

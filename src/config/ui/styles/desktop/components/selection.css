@@ -1,0 +1,26 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root,
+.theme-default-sample {
+  --switch-track-width: 36px;
+  --switch-track-height: 20px;
+  --switch-thumb-size: 14px;
+  --switch-thumb-inset: 2px;
+}
+
+:root {
+  --checkbox-size: 16px;
+  --checkbox-radius: calc(5px * var(--corner-ratio));
+  --checkbox-check-width: 7px;
+  --checkbox-check-height: 4px;
+  --checkbox-check-stroke: 2px;
+  --checkbox-check-offset: -1px;
+  --select-end-padding: 1.875rem;
+  --select-arrow-size: 5px;
+  --select-arrow-near: 12px;
+  --select-arrow-far: 17px;
+  --switch-transition: calc(150ms * var(--ui-motion-scale));
+}

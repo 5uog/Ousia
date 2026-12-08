@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+:root,
+.theme-default-sample {
+  --topbar-height: 76px;
+}
+
 @property --workspace-transition-opacity {
   syntax: "<number>";
   inherits: true;

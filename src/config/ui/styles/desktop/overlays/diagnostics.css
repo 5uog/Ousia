@@ -1,0 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root,
+.theme-default-sample {
+  --debug-line-width: 1px;
+  --debug-grid-layer: 101;
+}

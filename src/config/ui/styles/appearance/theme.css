@@ -48,23 +48,10 @@
   --glass-blur-strength: var(--theme-percent-standard);
   --glass-transparency-ratio: calc(var(--glass-transparency) / var(--theme-percent-standard));
   --glass-blur-ratio: calc(var(--glass-blur-strength) / var(--theme-percent-standard));
-  --font-family-monospace: ui-monospace, "SFMono-Regular", "Consolas", monospace;
 
   --ui-density-profile: standard;
   --ui-density-ratio: 1;
-  --ui-control-min-height: 2rem;
-  --panel-padding: calc(20px * var(--ui-density-ratio));
   --surface-border-width: 1px;
-  --field-inline-padding: calc(10px * var(--ui-density-ratio));
-  --field-label-gap: calc(7px * var(--ui-density-ratio));
-  --field-label-font-size: 0.6875rem;
-  --field-label-font-weight: 600;
-  --popup-content-padding: 7px 9px;
-  --popup-content-font-size: 0.6875rem;
-  --focus-outline-offset: 2px;
-  --focus-outline-width: 2px;
-  --compact-focus-outline-width: 1px;
-  --disabled-control-opacity: 0.45;
 
   --glass-wallpaper: radial-gradient(ellipse at 8% 10%, rgb(77 77 77 / 82%), transparent 55%), radial-gradient(ellipse at 95% 24%, rgb(58 58 58 / 76%), transparent 54%), radial-gradient(ellipse at 76% 100%, rgb(88 88 88 / 68%), transparent 60%), #111111;
 
@@ -76,7 +63,6 @@
 
   --settings-glass-edge: rgb(255 255 255 / 17%);
   --settings-glass-reflection: -6px -6px 18px var(--relief-highlight), 8px 8px 24px var(--relief-shadow), inset 0 1px 0 var(--relief-highlight);
-  --settings-glass-radius: calc(18px * var(--corner-ratio));
 
   --popup-edge: rgb(255 255 255 / 25%);
   --popup-blur: if(style(--glass-blur-strength: 0): ; else: blur(calc(24px * var(--glass-blur-ratio)))) saturate(150%);
@@ -87,38 +73,13 @@
 
   --debug-outline-color: var(--yellow);
   --debug-grid-color: #65c8ff;
-  --debug-line-width: 1px;
-  --debug-grid-layer: 101;
 
-  --log-actions-gap: calc(8px * var(--ui-density-ratio));
-  --log-action-size: 38px;
-  --log-toolbar-gap: calc(14px * var(--ui-density-ratio));
-  --log-filter-gap: calc(12px * var(--ui-density-ratio));
-  --log-filter-label-gap: calc(7px * var(--ui-density-ratio));
-  --log-filter-font-size: 0.625rem;
-  --log-font-size: 0.75rem;
-  --log-line-height: 1.55;
-  --log-empty-padding: 24px;
-  --log-repeat-min-width: 2ch;
-  --log-message-min-width: 12ch;
-  --log-entry-gap: calc(10px * var(--ui-density-ratio));
-  --log-entry-padding: calc(6px * var(--ui-density-ratio)) calc(10px * var(--ui-density-ratio));
-  --log-entry-border: 1px;
-
-  --topbar-height: 76px;
-
-  --nav-link-icon-column: 2.625rem;
-  --nav-link-gap: 12px;
-  --nav-link-border-width: 1px;
-  --nav-link-radius: calc(10px * var(--corner-ratio));
-  --nav-overflow-glyph-size: 16px;
   --nav-hover-subtle: rgb(255 255 255 / 5%);
   --nav-selected-edge: rgb(255 255 255 / 21%);
   --nav-quit-hover-background: #1a1416;
   --nav-quit-hover-text: #f1b0b0;
 
   --field-edge: rgb(255 255 255 / 19%);
-  --field-radius: calc(9px * var(--corner-ratio));
 
   --search-glass: rgb(255 255 255 / calc(100% - (100% - 8%) * var(--glass-transparency-ratio)));
   --search-glass-active: rgb(255 255 255 / calc(100% - (100% - 13%) * var(--glass-transparency-ratio)));
@@ -129,49 +90,8 @@
   --control-raised-shadow: -2px -2px 5px var(--relief-highlight), 3px 3px 7px var(--relief-shadow), inset 0 1px 0 var(--relief-highlight);
   --button-hover-glass: rgb(255 255 255 / 10%);
   --control-edge: rgb(255 255 255 / 19%);
-  --control-radius: calc(11px * var(--corner-ratio));
-  --control-height: max(var(--ui-control-min-height), calc(2.375rem * var(--ui-density-ratio)));
 
-  --scrollbar-size: 9px;
-  --scrollbar-thumb-inset: 2px;
-  --scrollbar-min-thumb-height: 34px;
-
-  --compact-search-width: 260px;
-  --disabled-action-opacity: 0.35;
-  --quiet-button-width: 110px;
-
-  --settings-field-min-width: 180px;
-  --settings-field-column-gap: calc(14px * var(--ui-density-ratio));
-  --settings-field-row-gap: calc(18px * var(--ui-density-ratio));
-  --settings-action-gap: calc(8px * var(--ui-density-ratio));
-  --settings-group-padding: calc(10px * var(--ui-density-ratio));
-  --settings-group-border-width: 1px;
-  --settings-menu-layer: 102;
-  --settings-menu-padding: calc(4px * var(--ui-density-ratio));
-  --settings-menu-item-padding: calc(6px * var(--ui-density-ratio)) calc(8px * var(--ui-density-ratio));
-  --settings-menu-item-radius: calc(6px * var(--corner-ratio));
-  --settings-menu-font-size: 0.75rem;
-  --settings-menu-check-width: 8px;
-  --settings-menu-check-height: 5px;
-  --settings-menu-check-stroke: 2px;
-  --help-trigger-size: 0.875rem;
-  --help-icon-size: 12px;
-  --help-popup-radius: calc(8px * var(--corner-ratio));
-  --switch-track-width: 36px;
-  --switch-track-height: 20px;
-  --switch-thumb-size: 14px;
-  --switch-thumb-inset: 2px;
   --switch-thumb-shadow: -1px -1px 2px var(--relief-highlight), 1px 2px 3px var(--relief-shadow);
-  --application-icon-choice-width: 112px;
-  --application-icon-choice-padding: 10px;
-  --application-icon-choice-label-height: 1.125rem;
-  --application-icon-pick-width: 40px;
-  --application-icon-pick-gap: 4px;
-  --settings-undo-size: 24px;
-  --settings-undo-glyph-size: 16px;
-  --application-icon-crop-radius: calc(14px * var(--corner-ratio));
-  --application-icon-checker-size: 18px;
-  --application-icon-checker-offset: 9px;
 
   --mono-accent: #d0d0d0;
   --custom-accent: initial;

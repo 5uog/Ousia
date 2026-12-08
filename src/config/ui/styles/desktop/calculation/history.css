@@ -1,0 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root {
+  --calculation-history-gap: calc(3px * var(--ui-density-ratio));
+  --calculation-history-radius: calc(6px * var(--corner-ratio));
+  --calculation-history-padding: calc(4px * var(--ui-density-ratio)) calc(9px * var(--ui-density-ratio));
+}

@@ -1,0 +1,18 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root {
+  --calculation-plot-height: 180px;
+  --calculation-figure-gap: calc(5px * var(--ui-density-ratio));
+  --calculation-plot-gap: calc(8px * var(--ui-density-ratio));
+  --calculation-marker-size: 7px;
+  --calculation-tooltip-inset: 8px;
+  --calculation-tooltip-gap: 4px;
+  --calculation-axis-padding: 4px;
+  --calculation-grid-stroke: 1px;
+  --calculation-series-stroke: 2px;
+  --calculation-legend-swatch-width: 14px;
+  --calculation-legend-gap: calc(5px * var(--ui-density-ratio));
+}

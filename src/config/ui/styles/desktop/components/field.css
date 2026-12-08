@@ -1,0 +1,18 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root,
+.theme-default-sample {
+  --ui-control-min-height: 2rem;
+  --field-inline-padding: calc(10px * var(--ui-density-ratio));
+  --field-label-gap: calc(7px * var(--ui-density-ratio));
+  --field-label-font-size: 0.6875rem;
+  --field-label-font-weight: 600;
+  --field-radius: calc(9px * var(--corner-ratio));
+  --focus-outline-offset: 2px;
+  --focus-outline-width: 2px;
+  --compact-focus-outline-width: 1px;
+  --disabled-control-opacity: 0.45;
+}

@@ -1,0 +1,19 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root,
+.theme-default-sample {
+  --control-radius: calc(11px * var(--corner-ratio));
+  --control-height: max(var(--ui-control-min-height), calc(2.375rem * var(--ui-density-ratio)));
+  --disabled-action-opacity: 0.35;
+  --quiet-button-width: 110px;
+  --settings-undo-size: 24px;
+  --settings-undo-glyph-size: 16px;
+}
+
+:root {
+  --quiet-button-padding: 0.875rem;
+  --settings-undo-hover-opacity: 0.7;
+}

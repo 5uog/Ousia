@@ -1,0 +1,14 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root,
+.theme-default-sample {
+  --log-actions-gap: calc(8px * var(--ui-density-ratio));
+  --log-action-size: 38px;
+  --log-toolbar-gap: calc(14px * var(--ui-density-ratio));
+  --log-filter-gap: calc(12px * var(--ui-density-ratio));
+  --log-filter-label-gap: calc(7px * var(--ui-density-ratio));
+  --log-filter-font-size: 0.625rem;
+}

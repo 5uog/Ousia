@@ -1,0 +1,23 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+:root,
+.theme-default-sample {
+  --panel-padding: calc(20px * var(--ui-density-ratio));
+  --settings-field-min-width: 180px;
+  --settings-field-column-gap: calc(14px * var(--ui-density-ratio));
+  --settings-field-row-gap: calc(18px * var(--ui-density-ratio));
+  --settings-action-gap: calc(8px * var(--ui-density-ratio));
+  --settings-group-padding: calc(10px * var(--ui-density-ratio));
+  --settings-group-border-width: 1px;
+  --settings-glass-radius: calc(18px * var(--corner-ratio));
+}
+
+:root {
+  --settings-form-gap: calc(14px * var(--ui-density-ratio));
+  --settings-section-blur: if(style(--glass-blur-strength: 0): ; else: blur(calc(26px * var(--glass-blur-ratio)))) saturate(120%);
+  --settings-title-spacing: calc(16px * var(--ui-density-ratio));
+  --settings-leading-group-inset: calc(var(--settings-group-padding) + var(--settings-group-border-width));
+}
