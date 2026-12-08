@@ -106,6 +106,7 @@
   "test.settings.theme-projection-observation": ["外観観測の意味的同一性及び冪等性"],
   "test.settings.theme-visual-projection": ["視覚効果の保存及び版付き反映確認"],
   "test.settings.theme-preset-lifecycle": ["テーマプリセットの識別子及び操作契約"],
+  "test.settings.background-preview-reuse": ["画像入力の保持及び寸法別プレビューの更新"],
   "test.settings.theme-background-gif": ["管理背景GIFの再生設定・静止フレーム選択・永続化及び反映ログ"],
   "test.settings.theme-managed-background": ["管理背景画像の永続化及び保存先移動"],
   "test.settings.theme-transfer-validation": ["テーマ移送のスキーマ検証"],

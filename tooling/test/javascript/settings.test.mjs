@@ -2974,6 +2974,173 @@ test(messages.logText("test.settings.theme-managed-background"), () => {
   }
 });
 
+test(messages.logText("test.settings.background-preview-reuse"), async () => {
+  const { encodeSplashImage } = load(join(root, "src/config/settings/splash/splash-image.js"));
+  const { INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
+  const png = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aAxoAAAAASUVORK5CYII=", "base64")).buffer;
+  const bytes = encodeSplashImage(png, { name: "fixture.png", crop: INITIAL_CROP });
+  assert.ok(bytes);
+
+  const slots = [];
+  const pending = [];
+  const drawn = [];
+  const revoked = [];
+  const failures = [];
+  let cursor = 0;
+  let id = "first";
+  let reads = 0;
+  let chunks = 0;
+  let rejectRead = false;
+  let nextUrl = 0;
+  let deferredDecode;
+  const react = {
+    useRef(initial) {
+      const index = cursor++;
+      return slots[index] ??= { current: initial };
+    },
+    useState(initial) {
+      const index = cursor++;
+      if (!(index in slots)) slots[index] = initial;
+      return [
+        slots[index],
+        (value) => {
+        slots[index] = value;
+      }
+      ];
+    },
+    useEffect(effect, dependencies) {
+      const index = cursor++;
+      const previous = slots[index];
+      if (previous && dependencies.every((value, offset) => Object.is(value, previous.dependencies[offset]))) return;
+      pending.push({ index, effect, dependencies });
+    }
+  };
+  const relative = "src/ui/client/images/theme-background.js";
+  const filename = join(root, relative);
+  const require = createRequire(filename);
+  const moduleExports = {};
+  const substitutions = {
+    react,
+    "./binary-transfer": {
+      sendBinary: () => undefined
+    },
+    "../state/transport": {
+      desktop: {
+        async readSplashImage() {
+          reads += 1;
+          if (rejectRead) throw new ApplicationFailure({ id: "error.splash.image.invalid" });
+          return {
+            ok: true,
+            value: { id, byteLength: bytes.byteLength }
+          };
+        },
+        async readSplashImageChunk() {
+          chunks += 1;
+          return { ok: true, value: bytes.slice(0) };
+        },
+        async reportClientFailure(failure) {
+          failures.push(failure);
+        }
+      }
+    },
+    "../icons/crop": {
+      drawIconCrop(canvas, _bitmap, _crop, target) {
+        assert.equal(canvas.width, target.width);
+        assert.equal(canvas.height, target.height);
+        drawn.push(target);
+        return true;
+      }
+    },
+    "./image-source": {
+      async loadImageSource() {
+        return {
+          ok: true,
+          value: {
+          bitmap: {}
+        }
+        };
+      },
+      closeImageSource() {}
+    }
+  };
+
+  class Image {
+    async decode() {
+      if (deferredDecode) await deferredDecode;
+    }
+  }
+
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "require", "document", "Image", "URL"])(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), {
+    createElement: () => ({
+      toBlob: (complete) => complete(new Blob([png]))
+    })
+  }, Image, {
+    createObjectURL: () => `blob:fixture/${++nextUrl}`,
+    revokeObjectURL: (url) => revoked.push(url)
+  });
+  const { useThemeBackground } = /** @type {typeof import("../../../src/ui/client/images/theme-background.js")} */ (moduleExports);
+
+  function render(assetId, target) {
+    cursor = 0;
+    const result = useThemeBackground(assetId, "splashImage", target);
+    const effects = pending.splice(0);
+    for (const { index } of effects) slots[index]?.cleanup?.();
+    for (const { index, effect, dependencies } of effects) slots[index] = { dependencies, cleanup: effect() };
+    return result;
+  }
+
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+  const first = { width: 128, height: 256 };
+  const second = { width: 256, height: 128 };
+  assert.equal(render(id, first), null);
+  await flush();
+  const original = render(id, first);
+  assert.ok(original);
+  assert.equal(render(id, second), null);
+  await flush();
+  const resized = render(id, second);
+  assert.ok(resized);
+  assert.notEqual(resized.url, original.url);
+  assert.deepEqual(drawn, [first, second]);
+  assert.deepEqual(revoked, [original.url]);
+  assert.equal(reads, 1);
+  assert.equal(chunks, 1);
+
+  let finishDecode;
+  deferredDecode = new Promise((resolve) => {
+    finishDecode = resolve;
+  });
+  assert.equal(render(id, first), null);
+  await flush();
+  id = "second";
+  assert.equal(render(id, second), null);
+  await flush();
+  finishDecode();
+  deferredDecode = undefined;
+  await flush();
+  const replacement = render(id, second);
+  assert.ok(replacement);
+  assert.equal(replacement.id, id);
+  assert.equal(reads, 2);
+  assert.equal(chunks, 2);
+  assert.equal(revoked.length, 3);
+
+  id = "third";
+  rejectRead = true;
+  assert.equal(render(id, first), null);
+  await flush();
+  assert.equal(render(id, first), null);
+  assert.deepEqual(failures, ["error.splash.image.invalid"]);
+  rejectRead = false;
+  assert.equal(render(id, second), null);
+  await flush();
+  assert.ok(render(id, second));
+  assert.equal(reads, 4);
+  assert.equal(chunks, 3);
+  assert.equal(render(null, second), null);
+  assert.equal(revoked.length, 5);
+});
+
 const backgroundGifFixture = "R0lGODlhIAAYAIEAANwUHgAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAMgAAACwAAAAAIAAYAAAILwABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJjQEBACH5BAEyAAEALAAAAAAgABgAgRTSKAAAAAAAAAAAAAgvAAEIHEiwoMGDCBMqXMiwocOHECNKnEixosWLGDNq3Mixo8ePIEOKHEmypMmNAQEAOw==";
 const singleFrameGifFixture = "R0lGODdhIAAYAIEAANwUHgAAAAAAAAAAACwAAAAAIAAYAEAILwABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJjQEBADs=";
 

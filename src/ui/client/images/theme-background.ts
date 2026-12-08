@@ -9,7 +9,7 @@ import { drawIconCrop } from "../icons/crop";
 import type { ImageDimensions } from "../../../config/settings/image/icon-crop";
 import type { SplashImageSource } from "../../../config/settings/splash/splash-image";
 import type { SplashImageField } from "../../../config/settings/splash/splash";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GIF_MIME, PNG_MIME } from "../../../config/settings/image/application-icon";
 import { BACKGROUND_MODE_LAYOUTS, BACKGROUND_MODE_PROPERTIES, BACKGROUND_MODES, BACKGROUND_PSEUDO_ELEMENT, decodeBackgroundAsset, DEFAULT_BACKGROUND_GIF_PLAYBACK, encodeBackgroundGif, THEME_BACKGROUND_ATTRIBUTE, THEME_BACKGROUND_PROPERTY } from "../../../config/settings/theme/theme-background";
 import type { ThemeBackground, ThemeBackgroundEdit, BackgroundMode, BackgroundImageSource } from "../../../config/settings/theme/theme-background";
@@ -142,36 +142,88 @@ export function sendThemeBackground(expectedRevision: number, edit: ThemeBackgro
   return sendBinary(data, "themeBackground", expectedRevision, desktop.uploadThemeBackground, (reference) => desktop.saveThemeBackground({ expectedRevision, data: reference, ...settings }));
 }
 
+type BackgroundInput = {
+  id: string;
+  field: SplashImageField | undefined;
+  bytes: Promise<ArrayBuffer | null>;
+  cancel: () => void
+};
+
+type ProjectedBackground = Readonly<{
+  input: BackgroundInput;
+  width: number | undefined;
+  height: number | undefined;
+  asset: BackgroundProjection
+}>;
+
 export function useThemeBackground(id: ThemeBackground, field?: SplashImageField, target?: ImageDimensions): BackgroundProjection | null {
-  const [asset, setAsset] = useState<BackgroundProjection | null>(null);
+  const input = useRef<BackgroundInput | null>(null);
+  const [projection, setProjection] = useState<ProjectedBackground | null>(null);
+  const width = target?.width;
+  const height = target?.height;
+
+  useEffect(() => () => {
+    input.current?.cancel();
+    input.current = null;
+  }, [id, field]);
 
   useEffect(() => {
-    setAsset(null);
+    setProjection(null);
     if (id === null) return;
 
+    function acquire(id: string): BackgroundInput {
+      let active = true;
+      const bytes = (field ? desktop.readSplashImage(field) : desktop.readThemeBackground()).then(async (result) => {
+        if (!active || !result.ok || result.value?.id !== id) return null;
+
+        return readBinaryChunks(result.value.byteLength, async (offset) => {
+          const chunk = await (field ? desktop.readSplashImageChunk({ field, id, offset }) : desktop.readThemeBackgroundChunk({ id, offset }));
+          return chunk.ok ? chunk.value : null;
+        }, () => active);
+      });
+      const acquired = {
+        id,
+        field,
+        bytes,
+        cancel: () => {
+        active = false;
+      }
+      };
+      const forget = () => {
+        if (input.current === acquired) input.current = null;
+      };
+      void bytes.then((value) => {
+        if (!value) forget();
+      }, forget);
+      return acquired;
+    }
+
+    const current = input.current ?? acquire(id);
+    input.current = current;
+
     let active = true;
+    let preview: BackgroundPreview | null = null;
     const reportFailure = () => {
       if (field) void desktop.reportClientFailure(field === "splashImage" ? "error.splash.image.invalid" : "error.splash.background.invalid").catch(() => {});
       else reportBackgroundFailure();
     };
-    let preview: BackgroundPreview | null = null;
 
-    void (field ? desktop.readSplashImage(field) : desktop.readThemeBackground()).then(async (result) => {
-      if (!active || !result.ok || result.value?.id !== id) return;
-
-      const bytes = await readBinaryChunks(result.value.byteLength, async (offset) => {
-        const chunk = await (field ? desktop.readSplashImageChunk({ field, id, offset }) : desktop.readThemeBackgroundChunk({ id, offset }));
-        return chunk.ok ? chunk.value : null;
-      }, () => active);
+    void current.bytes.then(async (bytes) => {
       if (!bytes || !active) return;
 
-      preview = await createBackgroundPreview(bytes, field, target);
+      const dimensions = width !== undefined && height !== undefined ? { width, height } : undefined;
+      preview = await createBackgroundPreview(bytes, field, dimensions);
       if (!active) {
         if (preview) URL.revokeObjectURL(preview.url);
         return;
       }
 
-      if (preview) setAsset({ ...preview, id });
+      if (preview) setProjection({
+        input: current,
+        width,
+        height,
+        asset: { ...preview, id: current.id }
+      });
       else reportFailure();
     }).catch(() => {
       if (active) reportFailure();
@@ -181,9 +233,9 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
       active = false;
       if (preview) URL.revokeObjectURL(preview.url);
     };
-  }, [id, field, target?.width, target?.height]);
+  }, [id, field, width, height]);
 
-  return asset?.id === id ? asset : null;
+  return projection && projection.input.id === id && projection.input.field === field && projection.width === width && projection.height === height ? projection.asset : null;
 }
 
 export function projectBackground(root: HTMLElement, asset: BackgroundProjection | null, mode: BackgroundMode) {
