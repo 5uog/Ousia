@@ -21,8 +21,8 @@ import ts from "typescript";
 const toolingCatalogues = new Map();
 
 for (const kind of ["errors", "logs"]) {
-  const base = readJson(`tooling/messages/data/${kind}-en.json`),
-    translated = readJson(`tooling/messages/data/${kind}-ja.json`);
+  const base = readJson(`tooling/messages/data/${kind}/en.json`),
+    translated = readJson(`tooling/messages/data/${kind}/ja.json`);
   toolingCatalogues.set(kind, base);
   assert.deepEqual(Object.keys(base).sort(), Object.keys(translated).sort());
 
@@ -33,8 +33,8 @@ for (const kind of ["errors", "logs"]) {
   }
 }
 
-const helpEn = readJson("tooling/messages/data/help-en.json");
-const helpJa = readJson("tooling/messages/data/help-ja.json");
+const helpEn = readJson("tooling/messages/data/help/en.json");
+const helpJa = readJson("tooling/messages/data/help/ja.json");
 
 assert.deepEqual(Object.keys(helpEn).sort(), Object.keys(helpJa).sort());
 for (const key of ["labels", "targetDescriptions"]) {

@@ -37,13 +37,13 @@ function createMessageCatalog({ errors, logs }) {
   };
 }
 
-const CATALOGS = Object.freeze({ en: createMessageCatalog({ errors: require("../data/errors-en.json"), logs: require("../data/logs-en.json") }), ja: createMessageCatalog({ errors: require("../data/errors-ja.json"), logs: require("../data/logs-ja.json") }) });
+const CATALOGS = Object.freeze({ en: createMessageCatalog({ errors: require("../data/errors/en.json"), logs: require("../data/logs/en.json") }), ja: createMessageCatalog({ errors: require("../data/errors/ja.json"), logs: require("../data/logs/ja.json") }) });
 
 function freezeHelpMessages(messages) {
   return Object.freeze({ title: messages.title, labels: Object.freeze({ ...messages.labels }), usage: Object.freeze([...messages.usage]), targetDescriptions: Object.freeze({ ...messages.targetDescriptions }), options: Object.freeze([...messages.options]), examples: Object.freeze([...messages.examples]) });
 }
 
-const HELP_MESSAGES = Object.freeze({ en: freezeHelpMessages(require("../data/help-en.json")), ja: freezeHelpMessages(require("../data/help-ja.json")) });
+const HELP_MESSAGES = Object.freeze({ en: freezeHelpMessages(require("../data/help/en.json")), ja: freezeHelpMessages(require("../data/help/ja.json")) });
 
 function formatExportDiagnostic(code, values = [], language = currentLanguage()) {
   const catalog = forLanguage(language);
