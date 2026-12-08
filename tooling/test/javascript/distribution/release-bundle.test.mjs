@@ -11,7 +11,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { releaseTargets } from "../../../build/src/distribution/distribution.mjs";
-import { referenceFingerprint } from "../fixtures/distribution/fingerprint.fixture.mjs";
+import { referenceFingerprint } from "../fixtures/fingerprint.fixture.mjs";
 import { collectReleaseTarget, releaseAssetNames, signReleaseBundle, verifyReleaseBundle } from "../../../build/src/distribution/release-bundle.mjs";
 import { publishRelease, validateReleaseTrigger } from "../../../build/src/distribution/release-publication.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../../build/src/distribution/update-signature.mjs";

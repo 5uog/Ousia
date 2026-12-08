@@ -13,7 +13,7 @@ import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
-import { referenceFingerprint } from "../fixtures/distribution/fingerprint.fixture.mjs";
+import { referenceFingerprint } from "../fixtures/fingerprint.fixture.mjs";
 import { signArtifacts, signDistribution, signingKeyPath, updateSigner } from "../../../build/src/distribution/update-signature.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
