@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { KeyboardEvent } from "react";
+import { SEARCH_RESULT_BUTTON_SELECTOR } from "../../../config/ui/navigation/search-interaction";
+import { useRef } from "react";
 import { useSearchHistoryJobs } from "../../client/navigation/search-history";
 import { searchCandidates } from "../../client/navigation/search-candidates";
 import type { SearchCandidate } from "../../client/navigation/search-candidates";
@@ -26,6 +29,7 @@ type Props = {
 };
 
 export function GlobalSearch({ product, text, navigate, search, changeSearchHistory, language, jobRevision }: Props) {
+  const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
 
@@ -41,6 +45,19 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
     if (preferences.saveHistory && normalized) void changeSearchHistory({ expectedRevision: search.revision, query: query.trim() });
   }
 
+  function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+    if (!open || event.nativeEvent.isComposing || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+
+    const buttons = Array.from(list.current?.querySelectorAll<HTMLButtonElement>(SEARCH_RESULT_BUTTON_SELECTOR) ?? []);
+    if (!buttons.length) return;
+
+    const current = buttons.findIndex((button) => button === document.activeElement);
+    const next = event.key === "ArrowDown" ? Math.min(current + 1, buttons.length - 1) : current <= 0 ? -1 : current - 1;
+    event.preventDefault();
+    if (next < 0) document.getElementById(UI_TARGETS.globalSearch)?.focus();
+    else buttons[next]?.focus();
+  }
+
   function select(target: SearchCandidate) {
     remember();
     setQuery("");
@@ -50,7 +67,13 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
 
   return (<div className={`global-search${open ? " is-open" : ""}`} onBlur={(event) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-  }} onFocus={() => setFocused(true)}>
+  }} onFocus={() => setFocused(true)} onKeyDown={(event) => {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") {
+      document.getElementById(UI_TARGETS.globalSearch)?.focus();
+      setFocused(false);
+    } else moveFocus(event);
+  }}>
     <SearchField id={UI_TARGETS.globalSearch} label={text({
       id: "ui.global.search",
       params: { product }
@@ -60,14 +83,13 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
     }} onKeyDown={(event) => {
       if (event.nativeEvent.isComposing) return;
 
-      if (event.key === "Escape") setFocused(false);
       if (event.key === "Enter" && open && normalized) {
         event.preventDefault();
         if (results[0]) select(results[0]);
         else remember();
       }
     }} />
-    <div id={UI_TARGETS.globalResults} className="global-search-results" aria-label={text({ id: "ui.search.results" })} aria-hidden={!open}>
+    <div ref={list} id={UI_TARGETS.globalResults} className="global-search-results" aria-label={text({ id: "ui.search.results" })} aria-hidden={!open}>
       {showingHistory ? (<div className="global-search-list">
         <div className="global-search-status">{text({ id: "ui.search.history.recent" })}</div>
         {(preferences.limit === null ? preferences.history : preferences.history.slice(0, preferences.limit)).map((entry) => (<button key={entry} type="button" className="search-result-button" tabIndex={open ? 0 : -1} onClick={() => setQuery(entry)}>{entry}</button>))}
