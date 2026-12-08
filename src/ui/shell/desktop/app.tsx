@@ -259,8 +259,11 @@ export function App() {
     return observeTitleBar(windowControlsOverlay);
   }, [ready]);
 
+  const focusReady = target !== null && snapshot !== null && snapshot.revision >= target.revision;
+  const settingsCategory = snapshot?.settingsCategory;
+
   useLayoutEffect(() => {
-    if (!target || !snapshot || snapshot.revision < target.revision) return;
+    if (!target || !focusReady) return;
 
     let active = true;
     const panel = document.querySelector<HTMLElement>(PRESENTATION_PROJECTION.pagePanel);
@@ -268,10 +271,10 @@ export function App() {
     const request = navigationRequest.current;
 
     function focus() {
-      if (!active || request !== navigationRequest.current || !target || !snapshot) return;
+      if (!active || request !== navigationRequest.current || !target) return;
 
       const element = document.getElementById(target.id);
-      if (element && snapshot.page === target.page && snapshot.settingsCategory === target.category) {
+      if (element && page === target.page && settingsCategory === target.category) {
         element.scrollIntoView({ block: "center" });
         element.focus();
       }
@@ -285,7 +288,7 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [snapshot, target, motionEnabled]);
+  }, [focusReady, page, settingsCategory, target, motionEnabled]);
 
   async function change(value: Appearance) {
     if (busyRef.current || !snapshot || busy) return;
