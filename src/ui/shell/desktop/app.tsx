@@ -264,7 +264,7 @@ export function App() {
     return observeTitleBar(windowControlsOverlay);
   }, [ready]);
 
-  const searchHandled = useCallback(() => setTarget(null), []);
+  const searchHandled = useCallback((id: string) => setTarget((current) => current && jobSearchId(current.id) === id ? null : current), []);
   const focusReady = target !== null && snapshot !== null && snapshot.revision >= target.revision;
   const settingsCategory = snapshot?.settingsCategory;
 

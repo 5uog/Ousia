@@ -93,7 +93,10 @@ export function GlobalSearch({ product, text, navigate, search, changeSearchHist
     <div ref={list} id={UI_TARGETS.globalResults} className="global-search-results" aria-label={text({ id: "ui.search.results" })} aria-hidden={!open}>
       {showingHistory ? (<div className="global-search-list">
         <div className="global-search-status">{text({ id: "ui.search.history.recent" })}</div>
-        {(preferences.limit === null ? preferences.history : preferences.history.slice(0, preferences.limit)).map((entry) => (<button key={entry} type="button" className="search-result-button" tabIndex={open ? 0 : -1} onClick={() => setQuery(entry)}>{entry}</button>))}
+        {(preferences.limit === null ? preferences.history : preferences.history.slice(0, preferences.limit)).map((entry) => (<button key={entry} type="button" className="search-result-button" tabIndex={open ? 0 : -1} onClick={() => {
+          document.getElementById(UI_TARGETS.globalSearch)?.focus();
+          setQuery(entry);
+        }}>{entry}</button>))}
       </div>) : results.length === 0 ? (<div className="global-search-status">{text({ id: "ui.search.none" })}</div>) : (<div className="global-search-list">
         {results.map((target) => (<button className="search-result-button" type="button" key={target.target} tabIndex={open ? 0 : -1} onClick={() => select(target)}>
           <span className="search-result-label">{target.label}</span>

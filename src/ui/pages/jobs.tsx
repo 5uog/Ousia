@@ -19,7 +19,7 @@ import { JobHistory } from "../components/jobs/history";
 
 export const JobsPage = memo(function JobsPage({ revision, language, text, searchTarget, searchHandled }: {
   searchTarget: string | null;
-  searchHandled: () => void;
+  searchHandled: (id: string) => void;
   revision: number;
   language: Language;
   text: (message: Message) => string
@@ -40,6 +40,7 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
 
   const [error, setError] = useState<Message | null>(null);
   const [loadError, setLoadError] = useState<Message | null>(null);
+  const [loadedRevision, setLoadedRevision] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
 
@@ -56,7 +57,10 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
     }).catch(() => {
       if (active) setLoadError({ id: "error.request.failed" });
     }).finally(() => {
-      if (active) setLoading(false);
+      if (active) {
+        setLoadedRevision(revision);
+        setLoading(false);
+      }
     });
 
     return () => {
@@ -78,7 +82,7 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
   }, [jobs]);
 
   useEffect(() => {
-    if (!searchTarget || loading) return;
+    if (!searchTarget || loading || loadedRevision !== revision) return;
 
     const job = jobs.find((record) => record.id === searchTarget && !isActiveJob(record.state));
     if (job) {
@@ -87,8 +91,8 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
       element?.scrollIntoView({ block: "center" });
       element?.focus();
     }
-    searchHandled();
-  }, [searchTarget, loading, jobs, searchHandled, selectHistory]);
+    searchHandled(searchTarget);
+  }, [searchTarget, loading, loadedRevision, revision, jobs, searchHandled, selectHistory]);
 
   const selected = jobs.find((job) => job.id === selection);
 
