@@ -11,7 +11,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { BUILD_PROCESS_POLICY } from "../../build/config/process.mjs";
 import { CAPTURE, NATIVE } from "../config/contract.mjs";
 import { diagnostic, writeJson } from "./files.mjs";
-import { RAW_NATIVE } from "../config/native-raw.mjs";
+import { WINDOWS_ETW } from "../config/windows-etw.mjs";
 import { PRESENTMON } from "../config/presentmon.mjs";
 import { probe } from "./native/probe.mjs";
 import { classifyPresentMonRecord } from "./native/coverage.mjs";
@@ -23,7 +23,7 @@ import messages from "../../messages/src/catalog.cjs";
 export function nativeCapabilities(presentMon = null) {
   if (process.platform === "win32") return {
     presentMon,
-    wpr: { state: RAW_NATIVE.windowsState }
+    etw: { provider: WINDOWS_ETW.provider, maximumBytes: WINDOWS_ETW.maximumBytes, providers: WINDOWS_ETW.providers }
   };
   if (process.platform === "darwin") return { xctrace: probe("xcrun", ["xctrace", "list", "templates"]) };
   return { perfetto: probe("perfetto", ["--version"]) };

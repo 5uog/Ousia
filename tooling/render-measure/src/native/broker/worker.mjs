@@ -4,7 +4,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { CAPTURE, NATIVE, SCENARIO } from "../../../config/contract.mjs";
@@ -16,6 +16,9 @@ import { absolute } from "../../../../repository/src/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 import { diagnostic } from "../../files.mjs";
 import { startNative } from "../../native.mjs";
+import { startWindowsEtw, windowsEtwExecutable } from "../windows-etw.mjs";
+import { requireStorage } from "../../storage.mjs";
+import { WINDOWS_ETW } from "../../../config/windows-etw.mjs";
 import { rawCapturePolicy, rawFallbackTrigger } from "./policy.mjs";
 import { readMessage, requestName, responseName, safeChildDirectory, writeAtomic } from "./protocol.mjs";
 
@@ -47,23 +50,30 @@ function verifiedPresentMon(path, hash) {
 
 /** @param {string} directory @param {string} results @param {number} parentPid @param {string} path @param {string} hash */
 export async function runBroker(directory, results, parentPid, path, hash) {
-  let sequence = 1, priorStop, failure;
+  let sequence = 1, priorStop, failure, rawCleanupFailure;
   /** @type {ReturnType<typeof rawFallbackTrigger>} */
   let fallback = null;
-  /** @type {{scenario: string, entry: any, rawPolicy: string, presentMonRequested: boolean, deadline: number, presentMon: Awaited<ReturnType<typeof startNative>>, presentMonError?: ReturnType<typeof diagnostic>} | undefined} */
+  /** @type {{scenario: string, entry: any, rawPolicy: string, presentMonRequested: boolean, deadline: number, presentMon: Awaited<ReturnType<typeof startNative>>, presentMonError?: ReturnType<typeof diagnostic>, raw: ReturnType<typeof startWindowsEtw> | null, rawError?: ReturnType<typeof diagnostic>} | undefined} */
   let active;
   const stopActive = async (reason) => {
     if (!active) return null;
     const current = active;
     active = undefined;
+    let raw = null, rawError = current.rawError;
+    try {
+      raw = current.raw ? current.raw() : null;
+      if (raw && !raw.cleanupConfirmed) rawCleanupFailure = { scenario: current.scenario, raw };
+    } catch (error) {
+      rawError = diagnostic(error);
+      rawCleanupFailure = { scenario: current.scenario, rawError };
+    }
     let records, presentMonError = current.presentMonError;
     try {
       records = current.presentMon ? await current.presentMon() : null;
     } catch (error) {
       presentMonError = diagnostic(error);
     }
-    const raw = current.rawPolicy === "not-requested" ? null : { provider: "WPR GPU", state: RAW_NATIVE.windowsState };
-    const result = { scenario: current.scenario, records, raw, presentMonError, reason, rawPolicy: current.rawPolicy };
+    const result = { scenario: current.scenario, records, raw, presentMonError, rawError, reason, rawPolicy: current.rawPolicy };
     const initial = { native: current.presentMonRequested ? current.presentMonError ? "startup-failed" : "started" : "not-requested", rawNative: raw?.state ?? "not-requested" };
     fallback ??= rawFallbackTrigger(current.entry, initial, result);
     return { ...result, rawFallback: fallback };
@@ -79,6 +89,7 @@ export async function runBroker(directory, results, parentPid, path, hash) {
     const temporary = safeChildDirectory(execution, CAPTURE.temporary);
     for (const name of STORAGE.temporaryVariables) process.env[name] = temporary;
     const presentMon = verifiedPresentMon(path, hash);
+    const etw = windowsEtwExecutable();
     writeAtomic(directory, BROKER.ready, { state: "ready", pid: process.pid, presentMon: presentMon !== null });
     while (!existsSync(join(directory, BROKER.shutdown)) && parentExists(parentPid)) {
       if (active && Date.now() >= active.deadline) priorStop = await stopActive("time-limit");
@@ -94,18 +105,29 @@ export async function runBroker(directory, results, parentPid, path, hash) {
         if (!entry) throw new Error(messages.errorText("tooling.render_measure.invalid", requestName(sequence)));
         let value;
         if (request.operation === BROKER.requests.start) {
-          if (active) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
+          if (active || rawCleanupFailure) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
           const scenario = safeChildDirectory(results, request.scenario);
           if (existsSync(join(scenario, CAPTURE.native))) throw new Error(messages.errorText("tooling.render_measure.invalid", request.scenario));
           const rawPolicy = rawCapturePolicy(entry, fallback !== null || presentMon === null);
-          active = { scenario: request.scenario, entry, rawPolicy, presentMonRequested: presentMon !== null, deadline: Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond, presentMon: null };
+          active = { scenario: request.scenario, entry, rawPolicy, presentMonRequested: presentMon !== null, deadline: Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond, presentMon: null, raw: null };
           try {
             active.presentMon = await startNative(scenario, request.pids, presentMon);
           } catch (error) {
             active.presentMonError = diagnostic(error);
           }
+          if (!active.presentMonError && rawPolicy !== "not-requested") {
+            try {
+              requireStorage(root, results, execution, WINDOWS_ETW.maximumBytes);
+              const output = join(scenario, RAW_NATIVE.directory);
+              mkdirSync(output);
+              active.raw = startWindowsEtw(output, etw);
+            } catch (error) {
+              active.rawError = diagnostic(error);
+              if (error instanceof Error && error.cause && typeof error.cause === "object" && "cleanupConfirmed" in error.cause && error.cause.cleanupConfirmed === false) rawCleanupFailure = { scenario: active.scenario, rawError: active.rawError, raw: error.cause };
+            }
+          }
           active.deadline = Date.now() + NATIVE.maximumSeconds * CAPTURE.millisecondsPerSecond;
-          value = { presentMon: active.presentMonError ? "startup-failed" : active.presentMon ? "started" : "not-requested", presentMonError: active.presentMonError ?? null, raw: rawPolicy === "not-requested" ? "not-requested" : RAW_NATIVE.windowsState, rawError: null, rawPolicy, rawFallback: fallback };
+          value = { presentMon: active.presentMonError ? "startup-failed" : active.presentMon ? "started" : "not-requested", presentMonError: active.presentMonError ?? null, raw: rawPolicy === "not-requested" ? "not-requested" : active.raw ? "started" : "startup-failed", rawError: active.rawError ?? null, rawPolicy, rawFallback: fallback };
           priorStop = null;
         } else {
           if (active?.scenario === request.scenario) priorStop = await stopActive("scenario-finished");
@@ -124,6 +146,6 @@ export async function runBroker(directory, results, parentPid, path, hash) {
     if (!existsSync(join(directory, BROKER.ready))) writeAtomic(directory, BROKER.ready, { state: "failed", error: failure });
   } finally {
     const cleanup = await stopActive("broker-shutdown");
-    writeAtomic(directory, BROKER.stopped, { state: failure ? "failed" : "stopped", failure, cleanup, sequence });
+    writeAtomic(directory, BROKER.stopped, { state: failure || rawCleanupFailure ? "failed" : "stopped", failure, cleanup, rawCleanupFailure, sequence });
   }
 }

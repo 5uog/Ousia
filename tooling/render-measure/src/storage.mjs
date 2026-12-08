@@ -26,13 +26,13 @@ export function freeBytes(path) {
   return stat.bsize * stat.bavail;
 }
 
-/** @param {string} root @param {string} [results] @param {string} [execution] */
-export function requireStorage(root, results, execution) {
+/** @param {string} root @param {string} [results] @param {string} [execution] @param {number} [additionalReserve] */
+export function requireStorage(root, results, execution, additionalReserve = 0) {
   const retained = directoryBytes(root);
   const session = results ? directoryBytes(results) : 0;
   const executionBytes = execution ? directoryBytes(execution) : 0;
   const remaining = Math.min(STORAGE.sessionBytes - session - executionBytes, STORAGE.retainedBytes - retained);
-  const reserve = STORAGE.metadataReserveBytes;
+  const reserve = STORAGE.metadataReserveBytes + additionalReserve;
   const free = freeBytes(root);
   if (remaining <= reserve || free < BigInt(STORAGE.freeReserveBytes + reserve + Math.max(0, session))) throw new Error(messages.errorText("tooling.render_measure.storage_budget", JSON.stringify({ retained, session, executionBytes, remaining, freeBytes: free.toString(), root })));
   if (execution && freeBytes(execution) < BigInt(STORAGE.freeReserveBytes + reserve)) throw new Error(messages.errorText("tooling.render_measure.storage_budget", execution));

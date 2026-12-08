@@ -7,7 +7,8 @@ import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { AUTOMATION } from "../../config/automation.mjs";
 import { NATIVE_DRAG } from "../../config/native-drag.mjs";
-import { CAPTURE } from "../../config/contract.mjs";
+import { CAPTURE, MODE } from "../../config/contract.mjs";
+import { WINDOWS_ETW } from "../../config/windows-etw.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { requireStorage } from "../storage.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
@@ -84,7 +85,7 @@ export async function runAutomation(electron, window, results, execution, manife
     });
   }
   const counts = await runRequiredScenarios(plan, results, signal, report, async (entry, directory) => {
-    const traceLimit = requireStorage(root, results, execution);
+    const traceLimit = requireStorage(root, results, execution, process.platform === "win32" && entry.mode === MODE.detailed ? WINDOWS_ETW.maximumBytes : 0);
     let status;
     if (!entry.supported) {
       status = { contract: CAPTURE.version, ...entry, state: "unsupported-platform" };
@@ -128,7 +129,7 @@ export async function runRequiredScenarios(plan, results, signal, report, captur
     counts[status.state] = (counts[status.state] ?? 0) + 1;
     if (status.state !== "captured-unverified" && (entry.supported || status.state !== "unsupported-platform")) {
       throw new Error(messages.errorText("tooling.render_measure.invalid", join(directory, CAPTURE.status)), {
-        cause: { state: status.state, coverage: status.coverage, diagnostic: status.diagnostic, diagnostics: status.diagnostics, traceStorage: status.traceStorage }
+        cause: { state: status.state, coverage: status.coverage, diagnostic: status.diagnostic, diagnostics: status.diagnostics, native: status.native, traceStorage: status.traceStorage }
       });
     }
     signal.throwIfAborted();

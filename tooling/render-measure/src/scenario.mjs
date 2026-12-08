@@ -190,7 +190,7 @@ export async function captureScenario(electron, window, directory, name, mode, c
         status.coverage.native = stopNative ? "started" : "unavailable";
       }
     } catch (error) {
-      status.coverage.native = "startup-failed";
+      if (!status.native?.initial || status.native.initial.presentMon !== "started") status.coverage.native = "startup-failed";
       issue("native-start", error);
       throw error;
     }
@@ -258,6 +258,10 @@ export async function captureScenario(electron, window, directory, name, mode, c
     if (stopNative || (broker && name !== SCENARIO.pixels)) {
       const result = stopNative ? await attempt("native-stop", stopNative) : null;
       const native = resolveNativeCoverage(status.coverage, result, Boolean(broker));
+      if (observations.measurementStartNs === null && status.coverage.native === "started") {
+        native.native = "not-measured";
+        native.complete = false;
+      }
       status.coverage.native = native.native;
       if (broker) status.coverage.rawNative = native.rawNative;
       status.native = { ...status.native, final: native };

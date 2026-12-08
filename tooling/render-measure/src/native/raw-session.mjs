@@ -16,6 +16,9 @@ import { RAW_NATIVE } from "../../config/native-raw.mjs";
 import { diagnostic, writeJson } from "../files.mjs";
 import { linuxTraceConfig } from "./raw-commands.mjs";
 import { runLogged, stamp } from "./command-log.mjs";
+import { WINDOWS_ETW } from "../../config/windows-etw.mjs";
+import { startWindowsEtw, windowsEtwExecutable } from "./windows-etw.mjs";
+import { requireStorage } from "../storage.mjs";
 
 function stopRequest() {
   const input = createInterface({ input: process.stdin, terminal: false });
@@ -133,7 +136,19 @@ export async function captureRawNative(directory) {
   let result;
   try {
     console.log(messages.logText("tooling.render_measure.raw_path", output));
-    if (process.platform === "win32") result = { provider: "WPR GPU", state: RAW_NATIVE.windowsState };
+    if (process.platform === "win32") {
+      requireStorage(root, results, undefined, WINDOWS_ETW.maximumBytes);
+      const stop = startWindowsEtw(output, windowsEtwExecutable());
+      const request = stopRequest();
+      let reason;
+      try {
+        console.log(messages.logText("tooling.render_measure.raw_pending", NATIVE.maximumSeconds));
+        reason = await request.pending;
+      } finally {
+        request.dispose();
+        result = { ...stop(), reason };
+      }
+    }
     else if (process.platform === "darwin") result = await macCapture(output);
     else if (process.platform === "linux") result = await linuxCapture(output);
     else result = { state: "unavailable" };

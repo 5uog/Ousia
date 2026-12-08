@@ -155,6 +155,48 @@ for (const failStart of [false, true]) test(`native failure prevents capture at 
   }
 });
 
+for (const rawFails of [false, true]) test(`required detailed native capture starts only after raw ETW is ready (${rawFails})`, async (context) => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-native-ready-test-"));
+  const abort = new AbortController();
+  const { electron, window, stops } = fixture(abort);
+  let clock = 0n, nativeStops = 0;
+  const step = BigInt(CAPTURE.durationMs + CAPTURE.actionMs) * BigInt(CAPTURE.nanosecondsPerMillisecond);
+  context.mock.method(process.hrtime, "bigint", () => (clock += step));
+  const send = window.webContents.debugger.sendCommand.bind(window.webContents.debugger);
+  window.webContents.debugger.sendCommand = async (method) => {
+    if (method !== CDP.traceStart) return send(method);
+    window.webContents.debugger.emit("message", {}, CDP.traceUsage, { percentFull: 0.1, eventCount: 1 });
+    return {};
+  };
+  const records = [
+    { pid: 1, status: "captured-unverified" }
+  ];
+  const raw = { state: rawFails ? "failed-or-partial" : "captured-unverified", rawEtl: "gpu.etl" };
+  const broker = {
+    async start() {
+      return {
+        initial: { presentMon: "started", raw: rawFails ? "startup-failed" : "started" },
+        async stop() {
+          nativeStops += 1;
+          return { records, raw, reason: "scenario-finished" };
+        }
+      };
+    }
+  };
+  try {
+    const status = await captureScenario(/** @type {typeof import("electron")} */ (/** @type {unknown} */ (electron)), /** @type {Electron.BrowserWindow} */ (/** @type {unknown} */ (window)), directory, "idle", "detailed", "synthetic", abort.signal, null, () => {}, {}, broker);
+    assert.equal(status.state, rawFails ? "failed" : "captured-unverified");
+    assert.equal(status.coverage.native, rawFails ? "not-measured" : "captured-unverified");
+    assert.equal(status.coverage.chromium, rawFails ? "not-started" : "captured-unverified");
+    assert.equal(status.native.final.complete, !rawFails);
+    assert.equal(stops(), rawFails ? 0 : 1);
+    assert.equal(nativeStops, 1);
+  } finally {
+    context.mock.restoreAll();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test("trace data is compressed directly and oversized batches are marked incomplete before writing", () => {
   const directory = mkdtempSync(join(tmpdir(), "render-storage-"));
   try {

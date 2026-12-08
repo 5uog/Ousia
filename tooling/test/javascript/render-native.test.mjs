@@ -5,21 +5,28 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { mkdtempSync, rmSync, truncateSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { WINDOWS_ETW } from "../../render-measure/config/windows-etw.mjs";
+import { RAW_NATIVE } from "../../render-measure/config/native-raw.mjs";
+import { startWindowsEtw } from "../../render-measure/src/native/windows-etw.mjs";
+import { stamp } from "../../render-measure/src/native/command-log.mjs";
 import { linuxTraceConfig } from "../../render-measure/src/native/raw-commands.mjs";
 import { inspectPresentMonCsv } from "../../render-measure/src/native/csv.mjs";
 import { classifyPresentMonRecord, resolveNativeCoverage } from "../../render-measure/src/native/coverage.mjs";
 
-test("disabled raw native coverage is not counted as a successful capture", () => {
-  const initial = { native: "started", rawNative: "disabled-storage-safety" };
+test("incomplete raw native coverage is not counted as a successful capture", () => {
+  const initial = { native: "started", rawNative: "failed-or-partial" };
   const result = resolveNativeCoverage(initial, {
     records: [
     { status: "captured-unverified" }
   ],
-    raw: { state: "disabled-storage-safety" },
+    raw: { state: "failed-or-partial" },
     reason: "scenario-finished"
   }, true);
   assert.equal(result.native, "captured-unverified");
-  assert.equal(result.rawNative, "disabled-storage-safety");
+  assert.equal(result.rawNative, "failed-or-partial");
   assert.equal(result.complete, false);
 });
 
@@ -104,4 +111,55 @@ test("native coverage preserves successful raw ETL and missing PresentMon indepe
     reason: "scenario-finished"
   }, true).complete, false);
   assert.equal(resolveNativeCoverage(initial, null, true).complete, false);
+});
+
+test("Windows ETW uses a bounded sequential file and confirms owned session removal", () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-etw-test-"));
+  try {
+    const calls = [];
+    const run = (path, label, command, args) => {
+      calls.push({ label, args });
+      if (label === WINDOWS_ETW.logs.start) writeFileSync(join(path, WINDOWS_ETW.output), "test ETL");
+      if (label === WINDOWS_ETW.logs.afterStop) writeFileSync(join(path, `${label}${RAW_NATIVE.stdoutSuffix}`), "unrelated session");
+      return { command, args, before: stamp(), after: stamp(), status: 0, signal: null, error: null };
+    };
+    const stop = startWindowsEtw(directory, join(directory, WINDOWS_ETW.command), run);
+    const result = stop();
+    assert.equal(result.state, "captured-unverified");
+    assert.equal(result.cleanupConfirmed, true);
+    const args = calls[0].args;
+    assert.equal(args[args.indexOf(WINDOWS_ETW.flags.maximum) + 1], String(WINDOWS_ETW.maximumMiB));
+    assert.equal(args[args.indexOf(WINDOWS_ETW.flags.format) + 1], WINDOWS_ETW.format);
+    assert.equal(args[args.indexOf(WINDOWS_ETW.flags.output) + 1], join(directory, WINDOWS_ETW.output));
+    assert.deepEqual(calls.map(({ label }) => label), Object.values(WINDOWS_ETW.logs));
+    assert.ok(WINDOWS_ETW.providers.every(({ keywordMask }) => keywordMask !== "0x0"));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("Windows ETW rejects exhausted file limits, failed stop, and an unconfirmed cleanup", () => {
+  for (const failure of ["limit", "stop", "query", "running", "startup"]) {
+    const directory = mkdtempSync(join(tmpdir(), "ousia-etw-test-"));
+    let stopped = false, instance;
+    try {
+      const run = (path, label, command, args) => {
+        if (label === WINDOWS_ETW.logs.start) {
+          instance = args[2];
+          const output = join(path, WINDOWS_ETW.output);
+          writeFileSync(output, "test ETL");
+          if (failure === "limit") truncateSync(output, WINDOWS_ETW.maximumBytes);
+        }
+        if (label === WINDOWS_ETW.logs.stop) stopped = true;
+        if (label === WINDOWS_ETW.logs.afterStop) writeFileSync(join(path, `${label}${RAW_NATIVE.stdoutSuffix}`), failure === "running" ? instance : "unrelated session");
+        const failed = (failure === "startup" && label === WINDOWS_ETW.logs.start) || (failure === "stop" && label === WINDOWS_ETW.logs.stop) || (failure === "query" && label === WINDOWS_ETW.logs.afterStop);
+        return { command, args, before: stamp(), after: stamp(), status: failed ? 1 : 0, signal: null, error: null };
+      };
+      if (failure === "startup") assert.throws(() => startWindowsEtw(directory, join(directory, WINDOWS_ETW.command), run));
+      else assert.equal(startWindowsEtw(directory, join(directory, WINDOWS_ETW.command), run)().state, "failed-or-partial");
+      assert.equal(stopped, true);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
 });
