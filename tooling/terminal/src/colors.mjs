@@ -11,7 +11,7 @@ const { ansi, colorEnvironment } = TERMINAL_OUTPUT;
 export function terminalColors(environment, interactive) {
   if (Object.hasOwn(environment, colorEnvironment.disable)) return false;
   const force = environment[colorEnvironment.force];
-  if (force !== undefined) return force !== colorEnvironment.disabled && force !== colorEnvironment.npmDisabled;
+  if (force !== undefined) return force !== colorEnvironment.disabled && force !== colorEnvironment.forceFalse;
   return interactive;
 }
 
@@ -19,12 +19,16 @@ export function terminalColors(environment, interactive) {
 export function terminalChildEnvironment(environment, colored, depth) {
   const child = { ...environment };
 
-  if (Object.hasOwn(child, colorEnvironment.disable)) delete child[colorEnvironment.force];
-  else if (!colored) child[colorEnvironment.force] = colorEnvironment.disabled;
-  else child[colorEnvironment.force] ??= colorEnvironment.colorDepth[depth] ?? colorEnvironment.enabled;
-
-  if (!colored) child[colorEnvironment.npm] = colorEnvironment.npmDisabled;
-  else if (child[colorEnvironment.npm] === undefined || child[colorEnvironment.npm] === colorEnvironment.npmAuto) child[colorEnvironment.npm] = colorEnvironment.npmEnabled;
+  if (!colored || Object.hasOwn(child, colorEnvironment.disable)) {
+    delete child[colorEnvironment.force];
+    child[colorEnvironment.disable] = colorEnvironment.enabled;
+    child[colorEnvironment.npm] = colorEnvironment.npmDisabled;
+    child[colorEnvironment.cargo] = colorEnvironment.cargoDisabled;
+  } else {
+    child[colorEnvironment.force] ??= colorEnvironment.colorDepth[depth] ?? colorEnvironment.enabled;
+    if (child[colorEnvironment.npm] === undefined || child[colorEnvironment.npm] === colorEnvironment.npmAuto) child[colorEnvironment.npm] = colorEnvironment.npmEnabled;
+    if (child[colorEnvironment.cargo] === undefined || child[colorEnvironment.cargo] === colorEnvironment.cargoAuto) child[colorEnvironment.cargo] = colorEnvironment.cargoEnabled;
+  }
 
   return child;
 }

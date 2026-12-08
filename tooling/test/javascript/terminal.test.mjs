@@ -130,6 +130,13 @@ test(messages.logText("test.terminal.native_colors"), () => {
   const inherited = terminalChildEnvironment({ [colorEnvironment.npm]: "true" }, true, 24);
   assert.equal(inherited[colorEnvironment.force], "3");
   assert.equal(inherited[colorEnvironment.npm], "always");
+  assert.equal(inherited[colorEnvironment.cargo], "always");
+  assert.equal(terminalChildEnvironment({ [colorEnvironment.cargo]: "never" }, true)[colorEnvironment.cargo], "never");
+  const disabled = terminalChildEnvironment({ [colorEnvironment.force]: "3" }, false);
+  assert.equal(disabled[colorEnvironment.force], undefined);
+  assert.equal(disabled[colorEnvironment.disable], "1");
+  assert.equal(disabled[colorEnvironment.npm], "false");
+  assert.equal(disabled[colorEnvironment.cargo], "never");
   assert.equal(terminalChildEnvironment({ [colorEnvironment.force]: "2" }, true)[colorEnvironment.force], "2");
   assert.equal(terminalChildEnvironment({ [colorEnvironment.disable]: "", [colorEnvironment.force]: "2" }, false)[colorEnvironment.force], undefined);
 });
