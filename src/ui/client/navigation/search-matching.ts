@@ -19,20 +19,24 @@ function substringDistance(query: string, term: string): number {
   const source = Array.from(query);
   const destination = Array.from(term);
   let previous = destination.map(() => 0);
+  let beforePrevious: number[] | null = null;
   previous.unshift(0);
 
   for (const [index, character] of source.entries()) {
     const current = [index + 1];
     for (const [column, candidate] of destination.entries()) {
-      current.push(Math.min(previous[column + 1]! + 1, current[column]! + 1, previous[column]! + (character === candidate ? 0 : 1)));
+      let distance = Math.min(previous[column + 1]! + 1, current[column]! + 1, previous[column]! + (character === candidate ? 0 : 1));
+      if (beforePrevious && column > 0 && character === destination[column - 1] && source[index - 1] === candidate) distance = Math.min(distance, beforePrevious[column - 1]! + 1);
+      current.push(distance);
     }
+    beforePrevious = previous;
     previous = current;
   }
 
   return previous.reduce((minimum, distance) => Math.min(minimum, distance), source.length);
 }
 
-export function searchScore(query: string, term: string, mode: SearchMode): number | null {
+function searchScore(query: string, term: string, mode: SearchMode): number | null {
   if (query === term) return 0;
   if (mode === "exact") return null;
   if (term.includes(query)) return 1;
@@ -42,7 +46,8 @@ export function searchScore(query: string, term: string, mode: SearchMode): numb
   if (length < SEARCH_MATCHING.minimumFuzzyLength) return null;
 
   const distance = substringDistance(query, term);
-  return distance <= Math.floor(length * SEARCH_MATCHING.editLengthRatio) || distance === 1 ? 1 + distance : null;
+  const budget = Math.max(SEARCH_MATCHING.minimumEditBudget, Math.floor(length * SEARCH_MATCHING.editLengthRatio));
+  return distance <= budget ? 1 + distance : null;
 }
 
 export function matchingCandidates(candidates: readonly SearchCandidate[], rawQuery: string, preferences: SearchPreferences): SearchCandidate[] {
