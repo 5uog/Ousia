@@ -18,9 +18,11 @@ async function getAsset(request: typeof fetch, asset: ReleaseFile, signal: Abort
     if (url.username || url.password || (url.origin !== RELEASE_SOURCE.webOrigin && !RELEASE_SOURCE.assetOrigins.includes(url.origin))) throw new ApplicationFailure({ id: "error.updates.download.redirect" });
 
     const response = await request(url, { signal, redirect: "manual" });
+
     if (REDIRECT_STATUSES.some((status) => status === response.status)) {
       const location = response.headers.get("location");
       await response.body?.cancel();
+
       if (!location) throw new ApplicationFailure({ id: "error.updates.download.redirect" });
       url = new URL(location, url);
       continue;
@@ -37,6 +39,7 @@ async function getAsset(request: typeof fetch, asset: ReleaseFile, signal: Abort
 export async function downloadAsset(request: typeof fetch, asset: ReleaseFile, root: string, signal: AbortSignal, progress: (received: number) => void, verifying: () => void): Promise<string> {
   if (!asset.digest) throw new ApplicationFailure({ id: "error.updates.download.digest" });
   signal.throwIfAborted();
+
   await mkdir(root, { recursive: true });
   checkCapacity(root, BigInt(asset.size));
 

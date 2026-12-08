@@ -40,6 +40,7 @@ export function installedMsi(executable: string, systemRoot: string, run: Update
   try {
     const value: unknown = JSON.parse(run(powerShell(systemRoot), command(appRoot, { name: PRODUCT.name, executable }, "query", language)));
     if (!isRecord(value) || typeof value.productCode !== "string" || !MSI_UPDATE.guid.test(value.productCode) || typeof value.upgradeCode !== "string" || !MSI_UPDATE.guid.test(value.upgradeCode)) return null;
+
     const context = MSI_UPDATE.contexts.find((candidate) => candidate === value.context);
     if (context === undefined) return null;
 

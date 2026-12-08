@@ -82,6 +82,7 @@ export function createUpdateService(dependencies: Dependencies) {
     const requestedGeneration = generation;
     const requestedChannel = state.preferences.value.channel;
     change({ status: "checking", candidate: null, lastAttempt: Date.now() });
+
     pending = (async () => {
       try {
         const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(RELEASE_SOURCE.timeoutMs)]);
@@ -89,16 +90,20 @@ export function createUpdateService(dependencies: Dependencies) {
         if (stopped || requestedGeneration !== generation) return;
 
         const candidate = selectRelease(releases, dependencies.current, requestedChannel, dependencies.platform, dependencies.arch);
+
         if (downloaded.some((update) => update.version !== candidate?.version)) downloaded = [];
         pruneUpdateCache(dependencies.downloadRoot(), dependencies.current, candidate?.version ?? null);
         if (!candidate) {
           downloaded = [];
           change({ download: INITIAL_DOWNLOAD_STATE, application: INITIAL_UPDATE_APPLY });
         }
+
         change({ status: candidate ? "available" : "upToDate", candidate, lastSuccess: Date.now() });
         retryAt = 0;
+
         if (manual || (candidate && candidate.version !== announcedVersion && candidate.version !== state.preferences.value.deferredVersion)) dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
         announcedVersion = candidate?.version ?? null;
+
         if (candidate && (manual || cancelledVersion !== candidate.version)) {
           if (manual) {
             cancelledVersion = null;
@@ -140,6 +145,7 @@ export function createUpdateService(dependencies: Dependencies) {
     const elapsed = attemptedAt === null ? 0 : Math.max(performance.now() - attemptedAt, attemptedWallTime === null ? 0 : Date.now() - attemptedWallTime);
     const remaining = attemptedAt === null ? 0 : Math.max(0, (interval ?? 0) - elapsed);
     const delay = Math.max(remaining, retryAt - performance.now());
+
     if (delay <= 0) void check(false);
     else timer = setTimeout(schedule, Math.min(delay, UPDATE_BACKOFF_MS));
   }
@@ -175,11 +181,13 @@ export function createUpdateService(dependencies: Dependencies) {
   function setPreferences({ expectedRevision, value }: UpdatePreferenceChange) {
     if (stopped || state.application.phase === "applying") throw new ApplicationFailure({ id: "error.updates.unavailable" });
     if (expectedRevision !== state.preferences.revision) throw new ApplicationFailure({ id: "error.settings.conflict" });
+
     const previous = state.preferences.value;
     if (UPDATE_SETTING_IDS.every((key) => value[key] === previous[key])) return;
     if (value.deferredVersion !== previous.deferredVersion && value.deferredVersion !== null && value.deferredVersion !== state.candidate?.version) throw new ApplicationFailure({ id: "error.invalid.request" });
 
     const preferences = dependencies.settings.writeVersioned(UPDATE_PREFERENCES, expectedRevision, value);
+
     if (value.channel !== previous.channel) {
       if (reservations.isReserved()) cancelApplication(false);
       generation += 1;
@@ -187,16 +195,19 @@ export function createUpdateService(dependencies: Dependencies) {
         transfer.abort();
         dependencies.log({ id: "log.updates.download.cancelled" });
       }
+
       downloaded = [];
       cancelledVersion = null;
       reservationAttempt = null;
       attemptedAt = null;
       announcedVersion = null;
+
       change({ preferences, candidate: null, status: "idle", download: INITIAL_DOWNLOAD_STATE, application: INITIAL_UPDATE_APPLY });
     } else {
       if (reservations.isReserved() && !value.automaticInstall) cancelApplication(false);
       change({ preferences });
     }
+
     if (value.automaticCheck !== previous.automaticCheck) dependencies.log({ id: value.automaticCheck ? "log.updates.automaticCheck.enabled" : "log.updates.automaticCheck.disabled" });
     if (value.deferredVersion !== previous.deferredVersion) {
       if (announcedVersion === previous.deferredVersion) announcedVersion = null;
@@ -221,6 +232,7 @@ export function createUpdateService(dependencies: Dependencies) {
       if (!value.automaticNotes && state.notes) acknowledgeNotes(state.notes.version);
     }
     if (value.automaticCheck && !previous.automaticCheck) attemptedAt = null;
+
     autoReserve();
     schedule();
   }
@@ -228,21 +240,26 @@ export function createUpdateService(dependencies: Dependencies) {
   function acquire(candidate: ReleaseCandidate): Promise<void> {
     if (downloading) return downloading;
     if (stopped || reservations.isReserved()) return Promise.resolve();
+
     const assets = candidate.assets.filter((asset) => asset.digest !== null);
     if (assets.length !== candidate.assets.length) dependencies.log({ id: "error.updates.download.digest" }, "warning");
 
     const total = assets.reduce((sum, asset) => sum + asset.size, 0);
+
     const requestedGeneration = generation;
     const controller = new AbortController();
     const signal = AbortSignal.any([lifetime.signal, controller.signal]);
     transfer = controller;
+
     const previous = downloaded;
     downloaded = [];
     const valid = () => !stopped && requestedGeneration === generation && !signal.aborted;
+
     change({
       application: INITIAL_UPDATE_APPLY,
       download: { status: "downloading", name: null, received: 0, total }
     });
+
     downloading = (async () => {
       try {
         const files = await acquireReleaseFiles({
@@ -285,6 +302,7 @@ export function createUpdateService(dependencies: Dependencies) {
           cancelledVersion = candidate.version;
           downloaded = [];
           change({ download: INITIAL_DOWNLOAD_STATE });
+
           dependencies.log({ id: "log.updates.download.cancelled" });
         } else {
           change({
@@ -295,6 +313,7 @@ export function createUpdateService(dependencies: Dependencies) {
       } finally {
         transfer = null;
         downloading = null;
+
         autoReserve();
         schedule();
       }
@@ -311,6 +330,7 @@ export function createUpdateService(dependencies: Dependencies) {
   async function revealDownload() {
     if (state.preferences.value.automaticInstall || !downloaded.length || stopped || state.candidate?.version !== downloaded[0]?.version) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     for (const update of downloaded) verifyDownloadedAsset(update.path, update.asset);
+
     await dependencies.revealDownload(dirname(downloaded[0]!.path));
     dependencies.log({ id: "log.updates.download.revealed" });
     return true;
@@ -318,15 +338,18 @@ export function createUpdateService(dependencies: Dependencies) {
 
   function autoReserve() {
     if (stopped || pending || downloading || reservations.isReserved() || !state.preferences.value.automaticInstall || state.application.phase !== "idle" || !state.candidate || cancelledVersion === state.candidate.version || state.download.status !== "ready") return;
+
     const update = reservations.preferredUpdate(downloaded);
     const attempt = `${state.candidate.version}:${update?.asset.name ?? "unavailable"}:${update?.asset.digest ?? ""}`;
     if (reservationAttempt === attempt) return;
+
     reservationAttempt = attempt;
     if (!update) {
       change({ application: INITIAL_UPDATE_APPLY });
       if (!downloaded.some((item) => item.signature)) dependencies.log({ id: "error.updates.signature.missing" }, "warning");
       return;
     }
+
     try {
       reservations.reserveApplication(update);
       clearTimeout(timer);
@@ -347,6 +370,7 @@ export function createUpdateService(dependencies: Dependencies) {
 
     cancelledVersion = version;
     change({ application: INITIAL_UPDATE_APPLY });
+
     dependencies.log({ id: "log.updates.apply.cancelled" });
     if (reschedule) schedule();
     return true;
@@ -363,6 +387,7 @@ export function createUpdateService(dependencies: Dependencies) {
 
   function beginShutdown(allowUpdate: boolean) {
     if (allowUpdate && state.preferences.value.automaticInstall && state.preferences.value.applyTiming === "restart") beginRestart();
+
     stopped = true;
     clearTimeout(timer);
     lifetime.abort();

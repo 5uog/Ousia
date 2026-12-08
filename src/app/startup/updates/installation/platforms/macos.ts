@@ -51,28 +51,35 @@ export function installMacUpdate(update: InstallableUpdate, bundle: string, run:
     authenticate();
     run(MAC_UPDATE.image.command, [...MAC_UPDATE.image.attach, mount, update.path]);
     mounted = true;
+
     const source = join(mount, `${PRODUCT.name}${MAC_UPDATE.bundleExtension}`);
     if (bundleInfo(source, run).version !== update.version) throw new ApplicationFailure({ id: "error.updates.apply" });
     run(MAC_UPDATE.copy, [source, staged]);
+
     const info = bundleInfo(staged, run);
     if (info.version !== update.version) throw new ApplicationFailure({ id: "error.updates.apply" });
     run(MAC_UPDATE.signature.command, [...MAC_UPDATE.signature.args, staged]);
+
     run(MAC_UPDATE.image.command, [MAC_UPDATE.image.detach, mount]);
     mounted = false;
     flushDirectory(directory);
+
     renameSync(bundle, previous);
     moved = true;
     renameSync(staged, bundle);
     replaced = true;
+
     flushDirectory(dirname(bundle));
     flushDirectory(directory);
     if (restart) relaunch(join(bundle, MAC_UPDATE.contents, MAC_UPDATE.executables, PRODUCT.name));
   } catch (error) {
     if (replaced) renameSync(bundle, staged);
     if (moved) renameSync(previous, bundle);
+
     if (mounted) {
       run(MAC_UPDATE.image.command, [MAC_UPDATE.image.detach, mount]);
     }
+
     rmSync(directory, { recursive: true, force: true });
     throw error;
   }

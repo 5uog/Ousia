@@ -47,9 +47,11 @@ export function createUpdateReservation(dependencies: Dependencies) {
   function restoreApplication(preferences: UpdatePreferences): Partial<UpdateSnapshot> | undefined {
     const attempt = dependencies.settings.read(SETTING_KEYS.updateAttempt);
     const saved = dependencies.settings.read(SETTING_KEYS.updateReservation);
+
     if (isRecord(attempt) && isReleaseVersion(attempt.version)) {
       if ((compareProductVersions(dependencies.current, attempt.version) ?? -1) >= 0) {
         dependencies.log({ id: "log.updates.applied" });
+
         dependencies.settings.write(SETTING_KEYS.updateAttempt, null);
         dependencies.settings.write(SETTING_KEYS.updateReservation, null);
         dependencies.installer.cleanReservations();
@@ -60,6 +62,7 @@ export function createUpdateReservation(dependencies: Dependencies) {
       failedVersion = attempt.version;
       failedNames = Array.isArray(attempt.names) ? attempt.names.filter((name): name is string => typeof name === "string") : dependencies.installer.artifactNames(attempt.version);
       dependencies.log({ id: "error.updates.apply" }, "warning", typeof attempt.failure === "string" ? attempt.failure : undefined);
+
       if (saved !== undefined && saved !== null) {
         // The prior installer may still be using its staged file. Retain it until
         // success or a new reservation; never fetch it again merely on startup.
@@ -67,10 +70,12 @@ export function createUpdateReservation(dependencies: Dependencies) {
       }
       return;
     }
+
     if (saved === undefined || saved === null) {
       dependencies.installer.cleanReservations();
       return;
     }
+
     try {
       const update = dependencies.installer.restore(saved);
       if (!preferences.automaticInstall || !acceptsReleaseChannel(preferences.channel, update.version)) {
@@ -78,6 +83,7 @@ export function createUpdateReservation(dependencies: Dependencies) {
         dependencies.installer.discard(saved as UpdateReservation);
         return;
       }
+
       const restored = saved as UpdateReservation;
       dependencies.installer.cleanReservations(restored.directory);
       reservation = restored;
@@ -114,6 +120,7 @@ export function createUpdateReservation(dependencies: Dependencies) {
     const previous = reservation;
     dependencies.settings.write(SETTING_KEYS.updateReservation, null);
     reservation = null;
+
     try {
       dependencies.installer.discard(previous);
     } catch (error) {
@@ -130,7 +137,9 @@ export function createUpdateReservation(dependencies: Dependencies) {
       if (shutdownFailure !== undefined) throw shutdownFailure;
 
       const update = dependencies.installer.restore(reservation);
+
       backupBeforeApply(backupEnabled);
+
       const names = [...new Set([...(failedVersion === version ? failedNames : []), update.asset.name])];
       dependencies.settings.write(SETTING_KEYS.updateAttempt, { version, names, failure: null });
       // Keep the reservation until the running version confirms installation.
