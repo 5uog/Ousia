@@ -9,12 +9,12 @@ import { copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path";
 import { ICON } from "../config/packaging.mjs";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
-import { absolute, requirePath } from "../../repository/src/paths.mjs";
-import { readJson } from "../../repository/src/manifest.mjs";
+import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
+import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { createDocuments } from "../src/documents.mjs";
 import { buildMetadata } from "../src/build-info.mjs";
 import { sectionBoundary } from "../../terminal/src/render.mjs";
-import { runRepositoryCommand } from "../../repository/src/commands.mjs";
+import { runRepositoryCommand } from "../../repository/src/execution/commands.mjs";
 
 const main = requirePath(BUILD_PATHS.main);
 const preload = requirePath(BUILD_PATHS.preload);

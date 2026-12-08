@@ -11,8 +11,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { TextDecoder } from "node:util";
-import { collectFiles, PROJECT_ROOT, relativeToProject } from "../src/files.mjs";
-import { isBinaryFile, shouldExcludeFile, shouldExcludeDirectory } from "../src/file-policy.mjs";
+import { collectFiles, PROJECT_ROOT, relativeToProject } from "../src/filesystem/files.mjs";
+import { isBinaryFile, shouldExcludeFile, shouldExcludeDirectory } from "../src/filesystem/file-policy.mjs";
 import { GENERATED_EXPORT_FILE_NAMES } from "../../exporter/config/options.mjs";
 
 const require = createRequire(import.meta.url);

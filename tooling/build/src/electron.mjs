@@ -7,9 +7,9 @@ import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { ELECTRON_DEPENDENCY } from "../config/paths.mjs";
-import { readJson } from "../../repository/src/manifest.mjs";
-import { requirePath } from "../../repository/src/paths.mjs";
-import { run } from "../../repository/src/process.mjs";
+import { readJson } from "../../repository/src/metadata/manifest.mjs";
+import { requirePath } from "../../repository/src/filesystem/paths.mjs";
+import { run } from "../../repository/src/execution/process.mjs";
 import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
 

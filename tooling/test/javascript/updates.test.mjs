@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
 import ts from "typescript";
 import messages from "../../messages/src/catalog.cjs";
-import { requirePath } from "../../repository/src/paths.mjs";
+import { requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { compiledSettingsSources, compilerOptions } from "./fixtures/settings.fixture.mjs";
 
 const root = compiledSettingsSources(["config", "storage", "app/startup/updates"]);

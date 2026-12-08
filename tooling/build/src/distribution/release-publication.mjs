@@ -11,10 +11,10 @@ import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_NOTES_PATH } from "../../config/packaging.mjs";
 import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
-import { requirePath } from "../../../repository/src/paths.mjs";
-import { run } from "../../../repository/src/process.mjs";
-import { temporaryDirectory } from "../../../repository/src/temporary.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import { run } from "../../../repository/src/execution/process.mjs";
+import { temporaryDirectory } from "../../../repository/src/filesystem/temporary.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
@@ -66,7 +66,7 @@ function releaseContext(environment) {
   return { version, revision, tag, releaseId };
 }
 
-/** @param {NodeJS.ProcessEnv} environment @param {typeof import("../../../repository/src/process.mjs").run} execute */
+/** @param {NodeJS.ProcessEnv} environment @param {typeof import("../../../repository/src/execution/process.mjs").run} execute */
 export function validateReleaseTrigger(environment = process.env, execute = run) {
   const { revision, tag, releaseId } = releaseContext(environment);
   const remote = releaseTagRevision(tag, execute);
@@ -88,7 +88,7 @@ export function validateReleaseTrigger(environment = process.env, execute = run)
   });
 }
 
-/** @param {string[]} files @param {NodeJS.ProcessEnv} environment @param {typeof import("../../../repository/src/process.mjs").run} execute */
+/** @param {string[]} files @param {NodeJS.ProcessEnv} environment @param {typeof import("../../../repository/src/execution/process.mjs").run} execute */
 export async function publishRelease(files, environment = process.env, execute = run) {
   const { version, revision, tag, releaseId } = releaseContext(environment);
   const existing = findRelease(tag, execute, releaseId);

@@ -11,7 +11,7 @@ import { createTerminalRenderer, terminalColors } from "../../../terminal/src/re
 import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../../terminal/config/presentation.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import languageConfig from "../../../messages/config/language.cjs";
 import messages from "../../../messages/src/catalog.cjs";
 

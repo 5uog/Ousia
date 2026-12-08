@@ -4,13 +4,13 @@
  */
 
 import { join } from "node:path";
-import { COMMANDS, DEPENDENCY_CHECK, DISPATCHER, GATE_RUNNER } from "../config/commands.mjs";
-import { readJson } from "./manifest.mjs";
-import { requirePath } from "./paths.mjs";
+import { COMMANDS, DEPENDENCY_CHECK, DISPATCHER, GATE_RUNNER } from "../../config/commands.mjs";
+import { readJson } from "../metadata/manifest.mjs";
+import { requirePath } from "../filesystem/paths.mjs";
 import { spawnCommand } from "./process.mjs";
-import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../config/paths.mjs";
-import { sectionBoundary } from "../../terminal/src/render.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../../config/paths.mjs";
+import { sectionBoundary } from "../../../terminal/src/render.mjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 export function commandEntrypoints() {
   return [DISPATCHER, ...new Set(Object.values(COMMANDS).flatMap((steps) => steps.filter(([command]) => command === "node").map(([, entry]) => entry)))];

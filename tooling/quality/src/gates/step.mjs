@@ -5,8 +5,8 @@
 
 import { existsSync, openSync, closeSync, readSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
-import { absolute } from "../../../repository/src/paths.mjs";
-import { executeCommand, CommandLaunchError } from "../../../repository/src/commands.mjs";
+import { absolute } from "../../../repository/src/filesystem/paths.mjs";
+import { executeCommand, CommandLaunchError } from "../../../repository/src/execution/commands.mjs";
 import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
 import { COMMAND_LOG } from "../../../repository/config/logging.mjs";
 import { commandRunLabel } from "../../../repository/src/logging/run-directory.mjs";

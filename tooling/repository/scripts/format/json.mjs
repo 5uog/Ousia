@@ -7,8 +7,8 @@ import "../../../messages/src/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { TextDecoder } from "node:util";
-import { collectFiles, relativeToProject } from "../../src/files.mjs";
-import { tokenPattern } from "../../config/json-format.mjs";
+import { collectFiles, relativeToProject } from "../../src/filesystem/files.mjs";
+import { tokenPattern } from "../../config/format/json.mjs";
 import { LOCK_PATH } from "../../config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 

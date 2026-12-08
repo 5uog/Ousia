@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { reportRepositoryCommand } from "../../../repository/src/commands.mjs";
+import { reportRepositoryCommand } from "../../../repository/src/execution/commands.mjs";
 import { GATES } from "../../config/gates.mjs";
 import { sectionBoundary } from "../../../terminal/src/render.mjs";
 import messages from "../../../messages/src/catalog.cjs";

@@ -8,9 +8,9 @@ import "../../messages/src/cli-language.mjs";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import assert from "node:assert/strict";
-import { readJson } from "../../repository/src/manifest.mjs";
+import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { DEPENDENCY_DIRECTORY, LOCK_PATH, MANIFEST_PATH } from "../../repository/config/paths.mjs";
-import { absolute } from "../../repository/src/paths.mjs";
+import { absolute } from "../../repository/src/filesystem/paths.mjs";
 import { BUILD_PATHS } from "../config/paths.mjs";
 import { cargoMetadata } from "../src/rust.mjs";
 

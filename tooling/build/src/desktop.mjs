@@ -4,9 +4,9 @@
  */
 
 import { BUILD_PATHS } from "../config/paths.mjs";
-import { requirePath } from "../../repository/src/paths.mjs";
-import { readJson } from "../../repository/src/manifest.mjs";
-import { runRepositoryCommand } from "../../repository/src/commands.mjs";
+import { requirePath } from "../../repository/src/filesystem/paths.mjs";
+import { readJson } from "../../repository/src/metadata/manifest.mjs";
+import { runRepositoryCommand } from "../../repository/src/execution/commands.mjs";
 import { sectionBoundary } from "../../terminal/src/render.mjs";
 import { buildWorker } from "./rust.mjs";
 import { requireBuildIdle } from "./availability.mjs";

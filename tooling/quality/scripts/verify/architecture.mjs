@@ -12,15 +12,15 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, relative, sep, dirname } from "node:path";
 import { createRequire, isBuiltin } from "node:module";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { absolute } from "../../../repository/src/paths.mjs";
+import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
 import { PUBLIC_ENTRY, SOURCE_PATTERN, SOURCE_NAME_PATTERN, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/policy.mjs";
 import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
-import { collectFiles, relativeToProject } from "../../../repository/src/files.mjs";
+import { collectFiles, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
 import messages from "../../../messages/src/catalog.cjs";
-import { commandEntrypoints } from "../../../repository/src/commands.mjs";
+import { commandEntrypoints } from "../../../repository/src/execution/commands.mjs";
 import { MANIFEST_PATH, SOURCE_ROOTS, TEST_ROOT } from "../../../repository/config/paths.mjs";
 
 const ts = (await import("typescript")).default;

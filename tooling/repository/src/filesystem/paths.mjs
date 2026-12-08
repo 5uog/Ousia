@@ -5,8 +5,8 @@
 
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { PROJECT_ROOT } from "../config/paths.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import { PROJECT_ROOT } from "../../config/paths.mjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 export function absolute(path) {
   return resolve(PROJECT_ROOT, path);

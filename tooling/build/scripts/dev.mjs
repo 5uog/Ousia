@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { DEVELOPMENT_RESTART } from "../config/paths.mjs";
 import { waitForBuildIdle } from "../src/availability.mjs";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
-import { run } from "../../repository/src/process.mjs";
+import { run } from "../../repository/src/execution/process.mjs";
 import { prepareDesktop } from "../src/desktop.mjs";
 import { electronExecutable } from "../src/electron.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";

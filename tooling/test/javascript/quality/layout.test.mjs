@@ -9,7 +9,7 @@ import { directoryLayoutError, validTestPlacement } from "../../../quality/src/l
 import { JAVASCRIPT_FIXTURE_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
 import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
 import { FORBIDDEN_TRACKED } from "../../../quality/config/policy.mjs";
-import { shouldExcludeDirectory } from "../../../repository/src/file-policy.mjs";
+import { shouldExcludeDirectory } from "../../../repository/src/filesystem/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 test(messages.logText("test.repository.layout"), () => {

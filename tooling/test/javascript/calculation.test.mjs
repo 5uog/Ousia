@@ -16,8 +16,8 @@ import { DatabaseSync } from "node:sqlite";
 import ts from "typescript";
 import { buildWorker, cargoCommand } from "../../build/src/rust.mjs";
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { requirePath } from "../../repository/src/paths.mjs";
-import { run } from "../../repository/src/process.mjs";
+import { requirePath } from "../../repository/src/filesystem/paths.mjs";
+import { run } from "../../repository/src/execution/process.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-calculation-"));
 after(() => rmSync(root, { recursive: true, force: true }));

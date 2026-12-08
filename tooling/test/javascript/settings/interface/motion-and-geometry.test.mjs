@@ -11,7 +11,7 @@ import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
 import ts from "typescript";
 import messages from "../../../../messages/src/catalog.cjs";
-import { requirePath } from "../../../../repository/src/paths.mjs";
+import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import { compilerOptions } from "../../fixtures/settings.fixture.mjs";
 import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, APPEARANCE_STORAGE } from "../../fixtures/settings/appearance.fixture.mjs";

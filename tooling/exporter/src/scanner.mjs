@@ -9,7 +9,7 @@ import { formatExportDiagnostic } from "./help.mjs";
 import { readExportSource } from "./source-file.mjs";
 import { containsSecret } from "../../repository/src/secrets.mjs";
 import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
-import { normalizePath, shouldExcludeDirectory, shouldExcludeFile } from "../../repository/src/file-policy.mjs";
+import { normalizePath, shouldExcludeDirectory, shouldExcludeFile } from "../../repository/src/filesystem/file-policy.mjs";
 
 export function scanExportFiles(root, targetDirectory, options) {
   const policy = { ...options, excludedFileNames: GENERATED_EXPORT_FILE_NAMES };

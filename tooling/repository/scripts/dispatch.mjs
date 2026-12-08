@@ -31,7 +31,7 @@ async function runLoggedCommand() {
       for (const { code, values } of errors) writeSync(fd, `${messages.formatExportDiagnostic(code, values, language)}\n`);
       status = 2;
     } else {
-      const { executeCommand } = await import("../src/commands.mjs");
+      const { executeCommand } = await import("../src/execution/commands.mjs");
       status = executeCommand(name, forwarded, {
         stdio: ["inherit", "inherit", fd]
       });

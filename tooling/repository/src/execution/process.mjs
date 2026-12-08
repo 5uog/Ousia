@@ -4,8 +4,8 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { PROJECT_ROOT } from "../config/paths.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import { PROJECT_ROOT } from "../../config/paths.mjs";
+import messages from "../../../messages/src/catalog.cjs";
 
 /**
  * @param {string} command

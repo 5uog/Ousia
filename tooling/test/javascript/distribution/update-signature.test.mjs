@@ -11,7 +11,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { artifactFingerprint } from "../../../build/src/distribution/artifact-fingerprint.mjs";
 import { signArtifacts, signDistribution, signingKeyPath, updateSigner } from "../../../build/src/distribution/update-signature.mjs";

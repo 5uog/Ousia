@@ -15,13 +15,13 @@ import { readExportSource } from "../src/source-file.mjs";
 import { containsSecret } from "../../repository/src/secrets.mjs";
 import { basename, join } from "node:path";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
-import { collectFiles, relativeToProject } from "../../repository/src/files.mjs";
-import { shouldExcludeFile } from "../../repository/src/file-policy.mjs";
+import { collectFiles, relativeToProject } from "../../repository/src/filesystem/files.mjs";
+import { shouldExcludeFile } from "../../repository/src/filesystem/file-policy.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
-import { run } from "../../repository/src/process.mjs";
+import { run } from "../../repository/src/execution/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
-import { temporaryDirectory } from "../../repository/src/temporary.mjs";
+import { temporaryDirectory } from "../../repository/src/filesystem/temporary.mjs";
 
 const temp = temporaryDirectory("export");
 const output = join(temp, "root.md");

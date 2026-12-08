@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { join } from "node:path";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { dependencyExecutables, hasActiveApplication, hasActivePosixApplication } from "../../../build/src/availability.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 

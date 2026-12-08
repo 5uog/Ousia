@@ -6,7 +6,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PRODUCT_NAME } from "../config/manifest.mjs";
+import { PRODUCT_NAME } from "../../config/manifest.mjs";
 
 export function temporaryDirectory(scope) {
   return mkdtempSync(join(tmpdir(), `${PRODUCT_NAME.toLowerCase()}-${scope}-`));

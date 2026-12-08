@@ -6,7 +6,7 @@
 import { join } from "node:path";
 import { WORKER_LAYOUT } from "../../config/paths.mjs";
 import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS } from "../../config/packaging.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";

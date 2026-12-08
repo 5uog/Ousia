@@ -10,8 +10,8 @@ import { BUILD_PROCESS_POLICY } from "../config/process.mjs";
 import { distribution } from "./distribution/distribution.mjs";
 import { DEPENDENCY_DIRECTORY } from "../../repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
-import { absolute, requirePath } from "../../repository/src/paths.mjs";
-import { run } from "../../repository/src/process.mjs";
+import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
+import { run } from "../../repository/src/execution/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const windowsPath = (path) => win32.normalize(path).toLowerCase();

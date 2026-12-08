@@ -4,7 +4,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { absolute } from "./paths.mjs";
+import { absolute } from "../filesystem/paths.mjs";
 
 export function readJson(path) {
   return JSON.parse(readFileSync(absolute(path), "utf8"));

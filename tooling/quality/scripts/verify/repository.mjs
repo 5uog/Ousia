@@ -13,14 +13,14 @@ import { TextDecoder } from "node:util";
 import { containsSecret } from "../../../repository/src/secrets.mjs";
 import { ASSET_PATHS, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 import { PNG_ASSET_EXTENSION } from "../../../repository/config/image-formats.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
-import { absolute, requirePath } from "../../../repository/src/paths.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
+import { absolute, requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS, SPDX_HEADER_SPACING } from "../../config/policy.mjs";
 import { validTestPlacement } from "../../src/layout.mjs";
-import { isBinaryFile } from "../../../repository/src/file-policy.mjs";
+import { isBinaryFile } from "../../../repository/src/filesystem/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 for (const path of REQUIRED_FILES) requirePath(path);

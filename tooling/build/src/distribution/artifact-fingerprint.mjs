@@ -5,7 +5,7 @@
 
 import { createHash } from "node:crypto";
 import { createReadStream, statSync } from "node:fs";
-import { requirePath } from "../../../repository/src/paths.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 export async function artifactFingerprint(file) {

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { after } from "node:test";
 import ts from "typescript";
-import { requirePath } from "../../../repository/src/paths.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 
 export const compilerOptions = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true };

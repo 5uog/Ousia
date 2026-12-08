@@ -17,7 +17,7 @@ import { publishRelease, validateReleaseTrigger } from "../../../build/src/distr
 import { updateSigner, workflowUpdateSigner } from "../../../build/src/distribution/update-signature.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 const { version } = readJson(MANIFEST_PATH);
@@ -113,7 +113,7 @@ test(messages.logText("test.distribution.publication"), async () => {
   let tags = "";
   let notes = "";
   let resolved = revision;
-  const execute = /** @type {typeof import("../../../repository/src/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
+  const execute = /** @type {typeof import("../../../repository/src/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
     calls.push([command, ...args]);
     if (args[0] === "api") return { stdout: args.some((arg) => arg.includes("/assets?")) ? assets : releases };
     if (args[0] === "release" && args[1] === "upload") return { stdout: "" };

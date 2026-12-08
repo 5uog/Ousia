@@ -6,8 +6,8 @@
 import "../../../messages/src/cli-language.mjs";
 
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
-import { requirePath } from "../../../repository/src/paths.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { verified } from "../../../messages/src/report.mjs";
 import { verifySvgAssets } from "../../src/svg-assets.mjs";
 

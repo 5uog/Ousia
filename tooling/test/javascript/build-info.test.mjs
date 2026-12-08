@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
-import { requirePath } from "../../repository/src/paths.mjs";
+import { requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { buildMetadata } from "../../build/src/build-info.mjs";
 import { distribution } from "../../build/src/distribution/distribution.mjs";

@@ -7,8 +7,8 @@ import "../../../messages/src/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
-import { K, listOwners, expressionOwners, opening, blockOwners, collectionKinds, compositeKinds, tightLeft, tightRight } from "../../config/javascript-format.mjs";
-import { collectFiles, relativeToProject } from "../../src/files.mjs";
+import { K, listOwners, expressionOwners, opening, blockOwners, collectionKinds, compositeKinds, tightLeft, tightRight } from "../../config/format/javascript.mjs";
+import { collectFiles, relativeToProject } from "../../src/filesystem/files.mjs";
 import { SOURCE_ROOTS } from "../../config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 

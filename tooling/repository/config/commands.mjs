@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readJson } from "../src/manifest.mjs";
+import { readJson } from "../src/metadata/manifest.mjs";
 
 export const COMMANDS_PATH = "tooling/repository/config/data/commands.json";
 export const COMMANDS = readJson(COMMANDS_PATH);

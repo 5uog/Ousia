@@ -6,15 +6,15 @@
 import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { readJson } from "../../../repository/src/manifest.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { moduleSpecifiers } from "../../src/modules.mjs";
 import { existsSync } from "node:fs";
 import { createRequire, isBuiltin } from "node:module";
-import { absolute } from "../../../repository/src/paths.mjs";
-import { collectFiles, relativeToProject } from "../../../repository/src/files.mjs";
+import { absolute } from "../../../repository/src/filesystem/paths.mjs";
+import { collectFiles, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
 import { SOURCE_PATTERN } from "../../config/policy.mjs";
 import { verified } from "../../../messages/src/report.mjs";
-import { npmCommand } from "../../../repository/src/process.mjs";
+import { npmCommand } from "../../../repository/src/execution/process.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { DEPENDENCY_DIRECTORY, MANIFEST_PATH, LOCK_PATH, SOURCE_ROOTS } from "../../../repository/config/paths.mjs";
 

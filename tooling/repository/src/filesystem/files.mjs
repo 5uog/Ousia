@@ -5,8 +5,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { PROJECT_ROOT } from "../config/paths.mjs";
-import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, RELOCATED_STORAGE_DIRECTORY, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../config/exclusions.mjs";
+import { PROJECT_ROOT } from "../../config/paths.mjs";
+import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, RELOCATED_STORAGE_DIRECTORY, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../config/exclusions.mjs";
 
 export { PROJECT_ROOT };
 

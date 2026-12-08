@@ -6,8 +6,8 @@
 import "../../../messages/src/cli-language.mjs";
 
 import { BUILD_PATHS, WORKER_LAYOUT } from "../../../build/config/paths.mjs";
-import { run } from "../../src/process.mjs";
-import { requirePath } from "../../src/paths.mjs";
+import { run } from "../../src/execution/process.mjs";
+import { requirePath } from "../../src/filesystem/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 const [language, mode] = process.argv.slice(2);

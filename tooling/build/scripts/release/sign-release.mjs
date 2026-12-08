@@ -8,11 +8,11 @@ import "../../../messages/src/cli-language.mjs";
 import { writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { artifactFingerprint } from "../../src/distribution/artifact-fingerprint.mjs";
-import { absolute } from "../../../repository/src/paths.mjs";
+import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { BUILD_PATHS } from "../../config/paths.mjs";
 import { distribution, releaseTargets } from "../../src/distribution/distribution.mjs";
 import { signArtifacts, signDistribution, updateSigner } from "../../src/distribution/update-signature.mjs";
-import { readJson } from "../../../repository/src/manifest.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
