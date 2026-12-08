@@ -29,7 +29,7 @@ import type { Message } from "../../../config/shared/messages/types";
 import { useDesktopActions } from "../../client/settings/operations";
 import { useDesktop } from "../../client/state/desktop-state";
 import { desktop, reportClientFailure, reportRendererOperation } from "../../client/state/transport";
-import { useLogView } from "../../client/state/log-state";
+import { useLogView } from "../../client/logs/view";
 import { SettingsCategorySelect } from "../../components/navigation/settings-category";
 import { Sidebar } from "../../components/navigation/navigation";
 import { ReleaseNotesDialog } from "../../components/overlays/release-notes";
@@ -38,7 +38,8 @@ import type { ConfirmationRequest } from "../../../config/app/desktop/dialog";
 import { LayoutGridOverlay } from "../../components/overlays/layout-grid-overlay";
 import { JobsPage } from "../../pages/jobs";
 import { Settings } from "../../pages/settings";
-import { Logs, LogToolbar } from "../../pages/logs";
+import { Logs } from "../../pages/logs";
+import { LogToolbar } from "../../components/logs/toolbar";
 
 export function App() {
   const state = useDesktop();

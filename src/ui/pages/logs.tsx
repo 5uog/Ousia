@@ -3,44 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { TooltipTarget } from "../components/overlays/contextual-help";
 import { memo, useLayoutEffect, useRef } from "react";
-import { UI_TARGETS } from "../../config/ui/navigation/navigation";
-import { LEVELS } from "../../config/event-stream/logging";
-import { LOG_LEVEL_CLASS, SCROLL_TAIL_TOLERANCE } from "../../config/ui/logs";
+import { SCROLL_TAIL_TOLERANCE } from "../../config/ui/logs";
 import type { Snapshot } from "../../config/ipc/contract";
 import type { Message } from "../../config/shared/messages/types";
-import { iconUrl } from "../../config/ui/assets";
-import { SearchField } from "../components/navigation/search-field";
-import { diagnosticLines } from "../client/state/log-state";
-import type { LogView } from "../client/state/log-state";
-
-type ToolbarProps = {
-  view: LogView;
-  text: (message: Message) => string;
-  clear: () => void;
-  exportLogs: () => void;
-};
-
-export const LogToolbar = memo(function LogToolbar({ view, text, clear, exportLogs }: ToolbarProps) {
-  return (<div className="log-toolbar">
-    <div className="log-level-filters">
-      {LEVELS.map((level) => (<label key={level} className={`log-filter ${LOG_LEVEL_CLASS[level]}`}>
-        <input type="checkbox" checked={view.levels.includes(level)} onChange={(event) => view.toggle(level, event.target.checked)} />
-        <span>{text({ id: `ui.level.${level}` })}</span>
-      </label>))}
-    </div>
-    <SearchField id={UI_TARGETS.logs} label={text({ id: "ui.search" })} value={view.query} onChange={view.setQuery} compact />
-    <div className="log-actions">
-      <TooltipTarget description={text({ id: "ui.log.export" })}><button className="log-icon-action" type="button" aria-label={text({ id: "ui.log.export" })} onClick={exportLogs}>
-        <img src={iconUrl("export")} alt="" aria-hidden="true" />
-      </button></TooltipTarget>
-      <TooltipTarget description={text({ id: "ui.log.clear" })}><button className="log-icon-action" type="button" aria-label={text({ id: "ui.log.clear" })} onClick={clear}>
-        <img src={iconUrl("clear")} alt="" aria-hidden="true" />
-      </button></TooltipTarget>
-    </div>
-  </div>);
-});
+import type { LogView } from "../client/logs/view";
+import { LogEntry } from "../components/logs/entry";
 
 type LogsProps = {
   logs: Snapshot["logs"];
@@ -67,23 +35,6 @@ export const Logs = memo(function Logs({ logs, logRevision, language, view, text
     {visible.length === 0 && (<div className="log-empty" role="status">
       {text({ id: view.filtered ? "ui.empty.filtered" : "ui.empty.logs" })}
     </div>)}
-    {visible.map((entry) => (<div key={entry.id} className={`log-entry log-${LOG_LEVEL_CLASS[entry.level]}`}>
-      <time className="log-time" dateTime={new Date(entry.timestamp).toISOString()}>
-        {new Date(entry.timestamp).toLocaleTimeString(language, { hour12: false })}
-      </time>
-      <span className="log-level">{text({ id: `ui.level.${entry.level}` })}</span>
-      <span className="log-repeat">{entry.count > 1 ? `×${entry.count}` : ""}</span>
-      <span className="log-source">{text({ id: `ui.log.source.${entry.source}` })}</span>
-      <div className="log-message">
-        {entry.diagnostic && entry.diagnosticParts ? (<details className="diagnostic">
-          <summary>{text(entry.message)}</summary>
-          <pre>
-            {diagnosticLines(entry.diagnosticParts).map((line, index) => (<span key={index} className={`diagnostic-${line.level}`}>
-              {line.text}
-            </span>))}
-          </pre>
-        </details>) : (text(entry.message))}
-      </div>
-    </div>))}
+    {visible.map((entry) => <LogEntry key={entry.id} entry={entry} language={language} text={text} />)}
   </section>);
 });

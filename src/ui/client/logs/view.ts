@@ -4,8 +4,7 @@
  */
 
 import { useCallback, useMemo, useState } from "react";
-import { DEFAULT_LOG_LEVEL, highestLevel, LEVELS } from "../../../config/event-stream/logging";
-import type { DiagnosticPart } from "../../../config/event-stream/entry";
+import { LEVELS } from "../../../config/event-stream/logging";
 import type { Level } from "../../../config/event-stream/logging";
 import type { Snapshot } from "../../../config/ipc/contract";
 import type { Message } from "../../../config/shared/messages/types";
@@ -28,30 +27,3 @@ export function useLogView() {
 }
 
 export type LogView = ReturnType<typeof useLogView>;
-
-export function diagnosticLines(parts: readonly DiagnosticPart[]): DiagnosticPart[] {
-  const lines: DiagnosticPart[] = [];
-  let line = "";
-  let level: Level = DEFAULT_LOG_LEVEL;
-
-  for (const part of parts) {
-    const fragments = part.text.split(/(?<=\n)/u);
-
-    for (const fragment of fragments) {
-      if (!fragment) continue;
-
-      line += fragment;
-      if (fragment !== "\n" && fragment !== "\r\n") level = highestLevel(level, part.level);
-
-      if (fragment.endsWith("\n")) {
-        lines.push({ text: line, level });
-        line = "";
-        level = DEFAULT_LOG_LEVEL;
-      }
-    }
-  }
-
-  if (line) lines.push({ text: line, level });
-
-  return lines;
-}
