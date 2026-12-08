@@ -522,5 +522,8 @@
   "ui.shortcuts.calculate": "計算の実行",
   "ui.shortcuts.capture": "キーを記録",
   "ui.shortcuts.invalid": "対応するキーの組合せを入力してください。",
-  "ui.log.operation.shortcut": "キーボードショートカットの割当て"
+  "ui.log.operation.shortcut": "キーボードショートカットの割当て",
+  "ui.shortcuts.global": "グローバルショートカット",
+  "ui.shortcuts.global.help": "他のアプリケーションがフォーカスを取得している間もOusiaを表示するキーの組合せを指定します。割当てを消去すると無効になります。登録の可否はOS及び現在のキーボード配列に依存します。グローバル割当ては他のアプリケーションの通常入力を妨げる場合があるため、適切な組合せを選択してください。登録が拒否された場合は従前の割当てを保持します。起動時の登録に失敗した場合は再度適用できます。",
+  "ui.log.operation.globalShortcut": "グローバルショートカットの割当て"
 }

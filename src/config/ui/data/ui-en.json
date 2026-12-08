@@ -522,5 +522,8 @@
   "ui.shortcuts.calculate": "Calculation submission",
   "ui.shortcuts.capture": "Record keys",
   "ui.shortcuts.invalid": "Enter a supported key combination.",
-  "ui.log.operation.shortcut": "assign the keyboard shortcut"
+  "ui.log.operation.shortcut": "assign the keyboard shortcut",
+  "ui.shortcuts.global": "Global shortcut",
+  "ui.shortcuts.global.help": "Assign a key combination to reveal Ousia while another application has focus. Clear the assignment to disable it. Registration depends on the operating system and active keyboard layout. Global assignments may intercept ordinary input in other applications; choose an appropriate key combination. A registration refusal retains the previous assignment. Apply again to retry a failed startup registration.",
+  "ui.log.operation.globalShortcut": "assign the global shortcut"
 }

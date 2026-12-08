@@ -212,6 +212,12 @@ type Parameters = {
   "log.desktop.change.failed": {
     setting: DesktopLabelReference
   };
+  "log.shortcuts.global.saved": {
+    key: string
+  };
+  "log.shortcuts.global.applied": {
+    key: string
+  };
   "log.shortcuts.saved": {
     action: ShortcutActionReference;
     key: string

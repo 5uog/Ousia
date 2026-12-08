@@ -344,5 +344,12 @@
   "error.shortcuts.conflict": "The key combination is reserved or already assigned.",
   "log.shortcuts.saved": "Saved the shortcut {key} for {action}.",
   "log.shortcuts.cleared": "Restored the default shortcut for {action}.",
-  "log.shortcuts.applied": "Applied the keyboard shortcut assignments."
+  "log.shortcuts.applied": "Applied the keyboard shortcut assignments.",
+  "error.shortcuts.global.registration": "The operating system did not register the requested global shortcut.",
+  "log.shortcuts.global.failed": "Could not restore the global shortcut.",
+  "log.shortcuts.global.saved": "Saved the global shortcut {key}.",
+  "log.shortcuts.global.cleared": "Cleared the global shortcut assignment.",
+  "log.shortcuts.global.applied": "Applied the global shortcut {key}.",
+  "log.shortcuts.global.disabled": "Disabled the global shortcut.",
+  "error.shortcuts.global.release": "The operating system did not release the global shortcut."
 }

@@ -344,5 +344,12 @@
   "error.shortcuts.conflict": "キーの組合せが予約済みか、既に割り当てられています。",
   "log.shortcuts.saved": "{action}のショートカットを{key}に保存しました。",
   "log.shortcuts.cleared": "{action}のショートカットを既定値に戻しました。",
-  "log.shortcuts.applied": "キーボードショートカットの割当てを適用しました。"
+  "log.shortcuts.applied": "キーボードショートカットの割当てを適用しました。",
+  "error.shortcuts.global.registration": "OSでグローバルショートカットを登録できませんでした。",
+  "log.shortcuts.global.failed": "グローバルショートカットを復元できませんでした。",
+  "log.shortcuts.global.saved": "グローバルショートカットを{key}に設定しました。",
+  "log.shortcuts.global.cleared": "グローバルショートカットの割当てを解除しました。",
+  "log.shortcuts.global.applied": "グローバルショートカットを{key}に適用しました。",
+  "log.shortcuts.global.disabled": "グローバルショートカットを無効化しました。",
+  "error.shortcuts.global.release": "OSでグローバルショートカットを解除できませんでした。"
 }
