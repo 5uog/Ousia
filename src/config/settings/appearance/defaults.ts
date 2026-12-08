@@ -22,9 +22,9 @@ export const DEFAULT_APPEARANCE: Appearance = { presentation: DEFAULT_PRESENTATI
 export function restoreAppearance(value: unknown): Appearance | null {
   if (isAppearance(value)) return value;
   if (!isRecord(value)) return null;
+
   const missing = APPEARANCE_FIELDS.filter((field) => !Object.hasOwn(value, field));
   if (missing.some((field) => field !== "splashSize" && field !== "splashImage" && field !== "splashBackgroundMode" && field !== "splashBackgroundColor" && field !== "splashBackgroundImage" && field !== "splashGifSpeed" && field !== "splashGifRepetition" && field !== "presentation" && field !== "sidebar" && field !== "typography" && field !== "playSplashGif" && field !== "themeSchedule" && field !== "customTheme" && field !== "visuals" && field !== "backgroundImage" && field !== "backgroundMode" && field !== "themePresets" && field !== "highContrast") || !exactRecord(value, APPEARANCE_FIELDS.filter((field) => !missing.includes(field)))) return null;
-
   if ((value.theme === "scheduled" && missing.includes("themeSchedule")) || (value.theme === "custom" && missing.includes("customTheme"))) return null;
 
   const customTheme = exactRecord(value.customTheme, ["base"]) ? { ...value.customTheme, colors: DEFAULT_CUSTOM_THEME.colors } : value.customTheme;
@@ -32,6 +32,7 @@ export function restoreAppearance(value: unknown): Appearance | null {
   const typography = Object.hasOwn(value, "typography") ? restoreInterface(value.typography) : DEFAULT_INTERFACE;
   const presentation = Object.hasOwn(value, "presentation") ? restorePresentation(value.presentation) : DEFAULT_PRESENTATION;
   const sidebar = Object.hasOwn(value, "sidebar") ? restoreSidebar(value.sidebar) : DEFAULT_SIDEBAR;
+
   const restored = { splashGifRepetition: DEFAULT_SPLASH_PREFERENCES.splashGifRepetition, splashGifSpeed: DEFAULT_SPLASH_PREFERENCES.splashGifSpeed, splashBackgroundImage: DEFAULT_SPLASH_PREFERENCES.splashBackgroundImage, splashBackgroundColor: DEFAULT_SPLASH_PREFERENCES.splashBackgroundColor, splashBackgroundMode: DEFAULT_SPLASH_PREFERENCES.splashBackgroundMode, splashImage: DEFAULT_SPLASH_PREFERENCES.splashImage, splashSize: DEFAULT_SPLASH_PREFERENCES.splashSize, playSplashGif: DEFAULT_SPLASH_PREFERENCES.playSplashGif, themeSchedule: DEFAULT_THEME_SCHEDULE, customTheme: DEFAULT_CUSTOM_THEME, backgroundImage: null, backgroundMode: DEFAULT_BACKGROUND_MODE, themePresets: EMPTY_THEME_PRESETS, highContrast: false, ...value, visuals, typography, sidebar, presentation, ...(Object.hasOwn(value, "customTheme") ? { customTheme } : {}) };
   return isAppearance(restored) ? restored : null;
 }

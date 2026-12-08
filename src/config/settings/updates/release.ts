@@ -46,6 +46,7 @@ export function legacyArtifact(filename: string): {
 } | null {
   const complete = filename.endsWith(source.partialSuffix) ? filename.slice(0, -source.partialSuffix.length) : filename;
   const name = complete.endsWith(source.signatureSuffix) ? complete.slice(0, -source.signatureSuffix.length) : complete;
+
   const version = new RegExp(`^${escapeRegExp(manifest.productName)}-(${source.versionPattern.slice(1, -1)})-`, "u").exec(name)?.[1];
   return version && isReleaseVersion(version) ? { name, version } : null;
 }
@@ -133,6 +134,7 @@ export function selectRelease(releases: readonly unknown[], current: string, cha
 
     const version = release.tag_name.slice(RELEASE_TAG_PREFIX.length);
     const parsed = parseVersion(version);
+
     if (!parsed || release.prerelease !== Boolean(parsed.rc.length) || !acceptsReleaseChannel(channel, version) || (compareProductVersions(version, current) ?? 0) <= 0) continue;
     if (selected && (compareProductVersions(version, selected.version) ?? 0) <= 0) continue;
 

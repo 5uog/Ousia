@@ -77,8 +77,10 @@ export const WINDOW_GEOMETRY: SettingCodec<WindowGeometry> = Object.freeze({
 export function fitWindowGeometry(area: WindowRectangle, size: WindowSize, position: WindowPosition | null) {
   const minWidth = Math.min(WINDOW.minWidth, area.width);
   const minHeight = Math.min(WINDOW.minHeight, area.height);
+
   const width = Math.max(minWidth, Math.min(size.width, area.width));
   const height = Math.max(minHeight, Math.min(size.height, area.height));
+
   const x = position ? Math.max(area.x, Math.min(position.x, area.x + area.width - width)) : area.x + Math.floor((area.width - width) / 2);
   const y = position ? Math.max(area.y, Math.min(position.y, area.y + area.height - height)) : area.y + Math.floor((area.height - height) / 2);
   return { x, y, width, height, minWidth, minHeight };

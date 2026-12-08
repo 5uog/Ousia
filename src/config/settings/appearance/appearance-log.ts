@@ -16,6 +16,7 @@ import { DESKTOP_PLATFORMS } from "../../app/desktop/platform";
 export function appearanceMessages(previous: Appearance, value: Appearance, platform: string, gif: BackgroundGifSelection | null = null): Message<LogId>[] {
   const messages: Message<LogId>[] = [];
   if (previous.language !== value.language) messages.push({ id: `log.appearance.language.${value.language}` });
+
   if (previous.theme !== value.theme) messages.push({ id: `log.appearance.theme.${value.theme}` });
   messages.push(...themeColorMessages(previous.customTheme.colors, value.customTheme.colors, "saved"));
   if (previous.customTheme.base !== value.customTheme.base) messages.push({ id: `log.appearance.custom.base.${value.customTheme.base}` });
@@ -34,6 +35,7 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
     params: { value: value.splashBackgroundColor }
   });
   if (previous.splashBackgroundImage !== value.splashBackgroundImage) messages.push({ id: value.splashBackgroundImage === null ? "log.splash.background.image.removed" : "log.splash.background.asset.saved" });
+
   if (previous.splashGifSpeed !== value.splashGifSpeed) messages.push({
     id: "log.splash.gif.speed.saved",
     params: { value: value.splashGifSpeed }
@@ -42,6 +44,7 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
     id: "log.splash.gif.repetition.count.saved",
     params: { count: value.splashGifRepetition }
   } : { id: `log.splash.gif.repetition.${value.splashGifRepetition}.saved` });
+
   if (previous.showSplash !== value.showSplash) messages.push({ id: `log.appearance.splash.${value.showSplash ? "enabled" : "disabled"}` });
   if (previous.splashMinimumSeconds !== value.splashMinimumSeconds) messages.push({
     id: "log.appearance.duration",
@@ -51,8 +54,10 @@ export function appearanceMessages(previous: Appearance, value: Appearance, plat
 
   if (previous.backgroundImage !== value.backgroundImage) messages.push(value.backgroundImage === null ? { id: "log.appearance.background.removed" } : backgroundImageMessage(gif, "saved"));
   if (previous.backgroundMode !== value.backgroundMode) messages.push({ id: `log.appearance.background.mode.${value.backgroundMode}.saved` });
+
   if (previous.highContrast !== value.highContrast) messages.push({ id: `log.appearance.contrast.${value.highContrast ? "enabled" : "disabled"}.saved` });
   messages.push(...themeVisualMessages(previous.visuals, value.visuals, "saved"));
+
   return messages;
 }
 

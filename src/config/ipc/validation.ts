@@ -40,6 +40,7 @@ function isIconCommand(input: unknown): boolean {
   const animation = input.animation;
   if (animation === null) return true;
   if (!exactRecord(animation, ["transferId", "byteLength", "name", "frame", "crop", "playSidebar"])) return false;
+
   const { transferId, ...descriptor } = animation;
   return isNonnegativeInteger(transferId) && isAnimationDescriptor(descriptor);
 }

@@ -55,6 +55,7 @@ export function matchesCalculationResult(input: CalculationInput, result: Calcul
   const { points, contributed, gain } = result;
   const interval = points.length === input.months + 1 ? 1 : PROJECTION.legacyCheckpointInterval;
   const months = Array.from({ length: Math.ceil(input.months / interval) + 1 }, (_, index) => Math.min(index * interval, input.months));
+
   const first = points[0], last = points.at(-1);
   if (!first || !last || points.length !== months.length || points.some((point, index) => point.month !== months[index] || decimalScale(point.amount) !== input.scale) || decimalScale(contributed) !== input.scale || decimalScale(gain) !== input.scale) return false;
 

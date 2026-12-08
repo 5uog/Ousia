@@ -20,6 +20,7 @@ export function cropGeometry(bitmap: ImageDimensions, crop: Readonly<Crop>, targ
   const angle = crop.rotation * Math.PI / 180;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
+
   const extent = target.width * Math.abs(cos) + target.height * Math.abs(sin);
   const extentY = target.width * Math.abs(sin) + target.height * Math.abs(cos);
   const scale = Math.max(extent / bitmap.width, extentY / bitmap.height) * crop.zoom;
