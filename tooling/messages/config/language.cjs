@@ -21,6 +21,7 @@ function parseLanguageOptions(argv, inherited = process.env[LANGUAGE_ENVIRONMENT
   let language = inherited ?? DEFAULT_LANGUAGE;
   const args = [];
   const errors = [];
+
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--") {

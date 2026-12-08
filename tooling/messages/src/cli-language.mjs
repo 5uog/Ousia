@@ -11,5 +11,6 @@ if (errors.length) {
   for (const { code, values } of errors) console.error(messages.formatExportDiagnostic(code, values, language));
   process.exit(2);
 }
+
 process.env[languageConfig.LANGUAGE_ENVIRONMENT] = language;
 process.argv.splice(2, process.argv.length - 2, ...args);
