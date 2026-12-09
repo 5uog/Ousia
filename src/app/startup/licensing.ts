@@ -16,9 +16,11 @@ import type { Settings } from "../../storage/entry";
 
 export function readInstallerReceipt(userData: string, platform: string, systemRoot: string | undefined, run: (executable: string, args: string[]) => string): string | null {
   const { receipt } = LICENSING;
+
   try {
     if (platform === DESKTOP_PLATFORMS.windows && systemRoot && win32.isAbsolute(systemRoot)) {
       const output = run(win32.join(systemRoot, ...receipt.registryTool), ["query", `HKCU\\${receipt.registryKey}`, "/v", receipt.registryValue, `/reg:${receipt.registryView}`]);
+
       for (const line of output.split(/\r?\n/u)) {
         const [name, kind, value, ...rest] = line.trim().split(/\s+/u);
         if (name === receipt.registryValue && kind === "REG_SZ" && value && rest.length === 0) return value;
@@ -27,6 +29,7 @@ export function readInstallerReceipt(userData: string, platform: string, systemR
   } catch {
     return null;
   }
+
   return null;
 }
 
@@ -37,6 +40,7 @@ export function createLicenceAcceptance(settings: Settings, resources: string, v
     try {
       const bytes = readFileSync(path(language));
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+
       if (!text.trim()) throw new ApplicationFailure({ id: "error.licence.document" });
 
       return { text, digest: createHash(STORAGE_DIGEST.algorithm).update(bytes).digest(STORAGE_DIGEST.encoding) };
@@ -49,6 +53,7 @@ export function createLicenceAcceptance(settings: Settings, resources: string, v
   const documents = { en: read("en"), ja: read("ja") };
   const digests = { en: documents.en.digest, ja: documents.ja.digest };
   const identity = { revision: LICENSING.revision, digests };
+
   const record = settings.readTyped(LICENCE_STORAGE);
   const installerAccepted = () => installerReceiptMatches(identity, nativeReceipt());
   let pending = !installerAccepted() && (record === null || !sameLicence(record, identity));

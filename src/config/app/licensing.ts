@@ -42,6 +42,7 @@ export function sameLicence(first: LicenceIdentity, second: LicenceIdentity): bo
 
 export function installerReceiptMatches(identity: LicenceIdentity, receipt: string | null): boolean {
   const fields = [identity.revision, ...LANGUAGES.map((language) => identity.digests[language])];
+
   return LANGUAGES.some((language) => [...fields, language].join(LICENSING.receipt.separator) === receipt);
 }
 
