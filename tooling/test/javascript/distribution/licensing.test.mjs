@@ -23,7 +23,7 @@ import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 test(messages.logText("test.distribution.licence-documents"), () => {
-  assert.equal(encodeAgreementRtf("A{\\}\n日😀"), "{\\rtf1\\ansi\\ansicpg1252\\uc1 A\\{\\\\\\}\\par\n\\u26085?\\u-10179?\\u-8704?}\n");
+  assert.equal(encodeAgreementRtf("A{\\}\n日\u{20BB7}"), "{\\rtf1\\ansi\\ansicpg1252\\uc1 A\\{\\\\\\}\\par\n\\u26085?\\u-10174?\\u-8265?}\n");
 
   prepareLicenceResources();
   const en = readFileSync(absolute("LICENSES/EULA.en.txt"), "utf8");
