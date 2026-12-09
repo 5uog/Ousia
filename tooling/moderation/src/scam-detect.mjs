@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
+import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { SCAM_RULES, SCAM_FINDINGS } from "../config/scam.mjs";
 
 /** @param {string} value */
@@ -12,8 +12,14 @@ export function officialReleaseUrl(value) {
     const url = new URL(value);
     if (url.origin !== RELEASE_SOURCE.webOrigin || url.username || url.password || SCAM_RULES.encodedSeparator.test(url.pathname)) return false;
 
-    const [owner, repository, section] = url.pathname.split("/").filter(Boolean);
-    return owner?.toLowerCase() === RELEASE_SOURCE.owner.toLowerCase() && repository?.toLowerCase() === RELEASE_SOURCE.repo.toLowerCase() && section === "releases";
+    const [owner, repository, section, ...route] = url.pathname.replace(/^\//u, "").replace(/\/$/u, "").split("/");
+    if (owner?.toLowerCase() !== RELEASE_SOURCE.owner.toLowerCase() || repository?.toLowerCase() !== RELEASE_SOURCE.repo.toLowerCase() || section !== "releases") return false;
+
+    const validTag = (tag) => typeof tag === "string" && tag.startsWith(RELEASE_SOURCE.tagPrefix) && PRODUCT_VERSION_PATTERN.test(tag.slice(RELEASE_SOURCE.tagPrefix.length));
+    if (!route.length || route.length === 1 && route[0] === "latest") return true;
+    if (route.length === 2 && route[0] === "tag") return validTag(route[1]);
+    if (route.length === 3 && route[2] && route[2] !== "." && route[2] !== "..") return route[0] === "download" && validTag(route[1]) || route[0] === "latest" && route[1] === "download";
+    return false;
   } catch {
     return false;
   }

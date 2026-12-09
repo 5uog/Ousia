@@ -79,7 +79,10 @@ export async function guardScams(event, environment, request = fetch) {
 
   const comments = await api.comments(number);
   const previous = comments.filter((entry) => entry.user?.login === SCAM_GUARD.bot && typeof entry.body === "string");
-  const candidates = [{ kind: "issue", id: issue.id, user: issue.user, body: `${issue.title ?? ""}\n${issue.body ?? ""}` }, ...comments.map((entry) => ({ kind: "comment", id: entry.id, user: entry.user, body: entry.body }))];
+  const candidates = [
+    { kind: "issue", id: issue.id, user: issue.user, body: `${issue.title ?? ""}\n${issue.body ?? ""}` },
+    ...comments.map((entry) => ({ kind: "comment", id: entry.id, user: entry.user, body: entry.body }))
+  ];
   const pending = [];
 
   for (const post of candidates) {
@@ -95,7 +98,9 @@ export async function guardScams(event, environment, request = fetch) {
   if (!pending.length) return [];
 
   await api.ensureLabel();
-  await api.call(`/issues/${number}/labels`, "POST", { labels: [SCAM_GUARD.label] });
+  await api.call(`/issues/${number}/labels`, "POST", {
+    labels: [SCAM_GUARD.label]
+  });
 
   const reviewed = [];
   for (const { id, kind, identity, findings } of pending) {
