@@ -10,6 +10,7 @@
   "redirectLimit": 5,
   "partialSuffix": ".partial",
   "notesDirectory": "docs/releases",
+  "notesExtension": ".md",
   "versionPattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-rc\\.([1-9]\\d*)(?:\\.([1-9]\\d*))?)?$",
   "tagPrefix": "v",
   "artifactNameTemplate": "${productName}-${version}-${label}-${arch}.${ext}",

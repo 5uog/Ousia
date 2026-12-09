@@ -29,7 +29,7 @@ const macSigning = !process.env.CSC_LINK && !process.env.CSC_NAME ? {
 
 const appId = readJson(BUILD_PATHS.identity).appId;
 const releaseVersion = readJson(MANIFEST_PATH).version;
-export const RELEASE_NOTES_PATH = `${RELEASE_SOURCE.notesDirectory}/${RELEASE_SOURCE.tagPrefix}${releaseVersion}.md`;
+export const RELEASE_NOTES_PATH = `${RELEASE_SOURCE.notesDirectory}/${RELEASE_SOURCE.tagPrefix}${releaseVersion}${RELEASE_SOURCE.notesExtension}`;
 
 const { directory: msiScriptDirectory, ...msiScriptNames } = RELEASE_SOURCE.msiScripts;
 export const MSI_SCRIPT_PATHS = Object.freeze(Object.values(msiScriptNames).map((name) => `${msiScriptDirectory}/${name}`));

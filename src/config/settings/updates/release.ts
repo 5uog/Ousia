@@ -95,7 +95,7 @@ export function isReleaseVersion(value: unknown): value is string {
 }
 
 export function releaseNotesPath(version: string): string {
-  return `${RELEASE_SOURCE.notesDirectory}/${RELEASE_TAG_PREFIX}${version}.md`;
+  return `${RELEASE_SOURCE.notesDirectory}/${RELEASE_TAG_PREFIX}${version}${RELEASE_SOURCE.notesExtension}`;
 }
 
 export function releaseNotesDocument(source: string): {
