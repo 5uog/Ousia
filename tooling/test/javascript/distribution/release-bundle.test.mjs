@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
+import { artifactFingerprint } from "../../../build/src/distribution/artifact-fingerprint.mjs";
 import { verifySbom } from "../../../build/src/distribution/sbom/contract.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { releaseTargets } from "../../../build/src/distribution/distribution.mjs";
@@ -272,4 +273,15 @@ test(messages.logText("test.distribution.workflow-signing"), () => {
   const { payload, signature } = JSON.parse(signer(version, "installer", { size: 1, sha256: "a".repeat(64) }));
   assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, releaseFixture.signatureEncoding)), true);
   assert.throws(() => workflowUpdateSigner(environment, trust));
+});
+
+test(messages.logText("test.distribution.empty-resource-fingerprint"), async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.bundle));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+
+  const file = join(directory, releaseFixture.emptyFile);
+  writeFileSync(file, Buffer.alloc(0));
+  await assert.rejects(() => artifactFingerprint(file));
+  assert.deepEqual(await artifactFingerprint(file, { allowEmpty: true }), { file, size: 0, sha256: releaseFixture.emptyDigest });
+  await assert.rejects(() => artifactFingerprint(directory, { allowEmpty: true }));
 });

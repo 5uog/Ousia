@@ -230,5 +230,6 @@
   "tooling.moderation.notice": ["@", ": Scam Guard has identified a post requiring human review (", " ID ", "). This classification does not establish misconduct."],
   "tooling.moderation.complete": ["New posts referred for review: ", "."],
   "test.moderation.detection": ["Distinguish suspicious solicitation and deceptive release URLs from legitimate reports."],
-  "test.moderation.events": ["Verify trusted event processing, review classification and notification deduplication."]
+  "test.moderation.events": ["Verify trusted event processing, review classification and notification deduplication."],
+  "test.distribution.empty-resource-fingerprint": ["Reject empty installers while retaining an exact fingerprint for an empty packaged resource."]
 }
