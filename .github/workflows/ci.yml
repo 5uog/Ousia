@@ -78,7 +78,7 @@ jobs:
         if: runner.os == 'Linux' && hashFiles('src/ui/shell/document.tsx') != ''
         run: xvfb-run -a npm run test:compatibility -- --packaged
 
-      - name: Collect native installers and their build report
+      - name: Collect native installers, inventory and build report
         if: inputs.release-build
         run: node tooling/build/scripts/release/release-bundle.mjs collect build-artifacts/release-input
 

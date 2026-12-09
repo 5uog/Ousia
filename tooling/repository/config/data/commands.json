@@ -99,7 +99,7 @@
     ["cli", "markdownlint-cli2"]
   ],
   "lint:spell": [
-    ["cli", "cspell", "--no-progress", "--no-summary", "README.md", "SECURITY.md", "TRADEMARK.md", "SUPPORT.md", "PRIVACY.md", "GOVERNANCE.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/calculation_discrepancy.yml", ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/feature_request.yml", ".github/ISSUE_TEMPLATE/install_problem.yml", ".github/ISSUE_TEMPLATE/localization_issue.yml", ".github/ISSUE_TEMPLATE/update_problem.yml", ".github/VULNERABILITY_REPORT.yml"]
+    ["cli", "cspell", "--no-progress", "--no-summary", "README.md", "SECURITY.md", "TRADEMARK.md", "SUPPORT.md", "PRIVACY.md", "GOVERNANCE.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/calculation_discrepancy.yml", ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/feature_request.yml", ".github/ISSUE_TEMPLATE/install_problem.yml", ".github/ISSUE_TEMPLATE/localization_issue.yml", ".github/ISSUE_TEMPLATE/update_problem.yml", ".github/VULNERABILITY_REPORT.yml", "docs/security/threat-model.md", "docs/security/update-authentication.md", "docs/security/key-management.md"]
   ],
   "lint:rust": [
     ["node", "tooling/quality/scripts/lint/workers.mjs", "rust"]
