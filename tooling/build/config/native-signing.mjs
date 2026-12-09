@@ -39,7 +39,7 @@ export const NATIVE_SIGNING = Object.freeze({
       command: "codesign",
       verify: ["--verify", "--strict"],
       deep: "--deep",
-      requirement: 'anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = ',
+      requirement: "anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = ",
       subject: "certificate leaf[subject.CN] = "
     },
     installer: {
