@@ -8,9 +8,7 @@ on:
     - cron: "41 4 * * 1"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  security-events: write
+permissions: {}
 
 concurrency:
   group: codeql-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref || github.run_id }}
@@ -20,6 +18,9 @@ jobs:
   analyze:
     name: Analyze ${{ matrix.language }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     strategy:
       fail-fast: false
       matrix:
