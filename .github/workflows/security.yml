@@ -27,9 +27,6 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
-      - name: Select the pinned npm release
-        run: npm install --global $(node -p "require('./package.json').packageManager")
-
       - run: npm run security:audit
 
   rust:

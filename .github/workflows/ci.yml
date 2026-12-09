@@ -55,11 +55,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - &select-npm
-        name: Select the pinned npm release
-        shell: bash
-        run: npm install --global $(node -p "require('./package.json').packageManager")
-
       - &dependencies
         run: npm run deps:ci
       - &linux-sandbox
@@ -131,7 +126,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - *select-npm
       - *dependencies
       - *linux-sandbox
       - *rust-toolchain
