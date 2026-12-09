@@ -71,6 +71,7 @@ export const REQUIRED_FILES = Object.freeze([
   ".vscode/launch.json",
   ".github/dependabot.yml",
   ".github/rulesets/main-protection.json",
+  ".github/rulesets/main-contribution.json",
   ".github/rulesets/release-tags.json",
   ".github/workflows/ci.yml",
   ".github/workflows/release.yml",
