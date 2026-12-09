@@ -138,8 +138,12 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
 test(messages.logText("test.distribution.licence-nsis"), () => {
   const identity = licenceIdentity();
   const script = nsisLicenceInclude(identity, { en: "en.rtf", ja: "ja.rtf" });
-  assert.ok(script.includes('!insertmacro MUI_PAGE_LICENSE "en.rtf"'));
-  assert.ok(script.includes('!insertmacro MUI_PAGE_LICENSE "ja.rtf"'));
+  const pages = [...script.matchAll(/^  !insertmacro MUI_PAGE_INIT\n  !insertmacro MUI_SET MUI_UNIQUEID (\w+)\n  !insertmacro MUI_PAGEDECLARATION_LICENSE "([^"\n]+)"$/gmu)];
+  assert.deepEqual(pages.map((match) => match.slice(1)), [
+    ["OusiaLicenceEnglish", "en.rtf"],
+    ["OusiaLicenceJapanese", "ja.rtf"]
+  ]);
+  assert.doesNotMatch(script, /^\s*!insertmacro MUI_PAGE_LICENSE\s/mu);
   assert.ok(script.includes("LangDLL::LangDialog"));
   assert.ok(script.includes("WriteRegStr HKCU"));
   assert.ok(script.includes(installerReceipt(identity, "en")));

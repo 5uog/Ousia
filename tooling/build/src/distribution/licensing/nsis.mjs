@@ -31,7 +31,8 @@ export function nsisLicenceInclude(identity, paths) {
   lines.push("  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE OusiaLicenceChoose", "  !insertmacro MUI_PAGE_WELCOME");
   for (const [language, name] of pages) {
     const labels = LICENCE_LABELS[language];
-    lines.push(`  !define MUI_PAGE_CUSTOMFUNCTION_PRE OusiaLicence${name}Pre`, `  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE OusiaLicence${name}Leave`, `  !define MUI_LICENSEPAGE_TEXT_TOP ${quote(labels["ui.licence.installer.read"])}`, `  !define MUI_LICENSEPAGE_TEXT_BOTTOM ${quote(labels["ui.licence.confirm"])}`, `  !define MUI_LICENSEPAGE_BUTTON ${quote(labels["ui.licence.accept"])}`, `  !insertmacro MUI_PAGE_LICENSE ${quote(paths[language])}`);
+    // MUI2 derives its callback suffix from the expansion line, which is shared inside customWelcomePage.
+    lines.push(`  !define MUI_PAGE_CUSTOMFUNCTION_PRE OusiaLicence${name}Pre`, `  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE OusiaLicence${name}Leave`, `  !define MUI_LICENSEPAGE_TEXT_TOP ${quote(labels["ui.licence.installer.read"])}`, `  !define MUI_LICENSEPAGE_TEXT_BOTTOM ${quote(labels["ui.licence.confirm"])}`, `  !define MUI_LICENSEPAGE_BUTTON ${quote(labels["ui.licence.accept"])}`, "  !insertmacro MUI_PAGE_INIT", `  !insertmacro MUI_SET MUI_UNIQUEID OusiaLicence${name}`, `  !insertmacro MUI_PAGEDECLARATION_LICENSE ${quote(paths[language])}`);
   }
 
   lines.push("!macroend", "!macro customInit", "  Call OusiaLicenceRead", "  ${If} ${Silent}", '  ${AndIf} $OusiaLicenceAccepted != "1"', "    SetErrorLevel 1", "    Quit", "  ${EndIf}", "!macroend", "!endif");
