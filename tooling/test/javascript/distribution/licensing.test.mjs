@@ -83,6 +83,9 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
   assert.ok(transformed.includes('SourceFile="C:\\A&amp;B\\EULA.ja.rtf"'));
   assert.match(transformed, /<Dialog Id="OusiaLicenceLanguageDlg"/u);
   assert.match(transformed, /<Dialog Id="OusiaJapaneseLicenceDlg"/u);
+  assert.match(transformed, /<Control\b[^>]*\bType="CheckBox"[^>]*\bCheckBoxPropertyRef="LicenseAccepted"[^>]*\/>/u);
+  assert.doesNotMatch(transformed, /<Control\b[^>]*\bType="CheckBox"[^>]*\b(?:CheckBoxValue|Property)=/u);
+  assert.equal([...transformed.matchAll(/<Control Id="(?:English|Japanese)"[^>]*><Publish Property="LicenseAccepted" Value="\{\}" Order="1">1<\/Publish><Publish Property="OUSIA_LICENCE_ACCEPTED" Value="\{\}" Order="2">1<\/Publish>/gu)].length, 2);
   assert.match(transformed, /Dialog="LicenseAgreementDlg" Control="Back" Event="NewDialog" Value="OusiaLicenceLanguageDlg"/u);
   assert.match(transformed, /Action="OusiaRequireLicence" Before="InstallInitialize"/u);
   assert.ok(transformed.includes(installerReceipt(identity, "en")));

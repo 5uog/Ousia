@@ -44,7 +44,7 @@ function japaneseDialog(path) {
     <Control Id="Title" Type="Text" X="15" Y="6" Width="340" Height="15" Transparent="yes" NoPrefix="yes" Text="${escape(labels["ui.licence.title"])}"/>
     <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="${escape(labels["ui.licence.installer.read"])}"/>
     <Control Id="LicenseText" Type="ScrollableText" X="20" Y="60" Width="330" Height="140" Sunken="yes" TabSkip="no"><Text SourceFile="${escape(path)}"/></Control>
-    <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" X="20" Y="207" Width="330" Height="18" CheckBoxValue="1" Property="LicenseAccepted" Text="${escape(labels["ui.licence.accept"])}"/>
+    <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" X="20" Y="207" Width="330" Height="18" CheckBoxPropertyRef="LicenseAccepted" Text="${escape(labels["ui.licence.accept"])}"/>
     ${button("Back", 180, labels["ui.licence.installer.back"], "OusiaLicenceLanguageDlg")}
     <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="${escape(labels["ui.licence.installer.next"])}"><Condition Action="disable"><![CDATA[LicenseAccepted <> "1"]]></Condition><Condition Action="enable">LicenseAccepted = "1"</Condition></Control>
     ${button("Cancel", 304, labels["ui.licence.installer.cancel"], "CancelDlg")}
