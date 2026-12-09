@@ -146,6 +146,23 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   };
   const { dispose } = registerIpc(window, url, application, () => undefined, () => undefined, () => undefined, storage, jobs, {}, () => null);
   try {
+    const snapshot = application.snapshot;
+    application.snapshot = () => ({ ...snapshot(), licenceRequired: true });
+
+    for (const [operation, input] of [
+      ["restart", null],
+      ["resetLocalData", null],
+      ["jobRemove", "00000000-0000-0000-0000-000000000001"]
+    ]) {
+      const result = await invoke(operation, input);
+      assert.equal(result.ok, false);
+      assert.equal(result.error.id, "error.licence.required");
+    }
+    assert.equal((await invoke("snapshot", null)).value.licenceRequired, true);
+    assert.equal(confirmationRequests.length, 0);
+    assert.deepEqual(removedJobs, []);
+    application.snapshot = snapshot;
+
     const initialNavigation = application.snapshot();
     const ready = await invoke("ready", { page: initialNavigation.page, category: initialNavigation.settingsCategory });
     assert.equal(ready.ok, true);
