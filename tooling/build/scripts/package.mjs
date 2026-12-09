@@ -16,7 +16,7 @@ import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { distribution } from "../src/distribution/distribution.mjs";
 import { LICENCE_RESOURCES } from "../config/licensing.mjs";
 import { prepareRuntimeNotices } from "../src/distribution/licensing/notices.mjs";
-import { prepareLicenceResources } from "../src/distribution/licensing/documents.mjs";
+import { licenceIdentity, prepareLicenceResources } from "../src/distribution/licensing/documents.mjs";
 import { builderArguments } from "../src/distribution/nsis/routing.mjs";
 import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
@@ -76,7 +76,7 @@ for (const [source, destination] of [
   files.push(actual);
 }
 
-const report = { version: manifest.version, platform: target.platform, arch: target.arch, files };
+const report = { version: manifest.version, platform: target.platform, arch: target.arch, licence: licenceIdentity(), files };
 
 sectionBoundary();
 if (signer) {

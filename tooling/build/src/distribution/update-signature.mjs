@@ -11,6 +11,7 @@ import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
+import { licenceIdentity } from "./licensing/documents.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 export function signingKeyPath(environment = process.env, home = homedir()) {
@@ -42,14 +43,14 @@ function signerFromKey(pem, publicKey) {
   if (key.asymmetricKeyType !== "ed25519" || !createPublicKey(key).equals(expected)) throw new Error(messages.errorText("tooling.build.update_signing_key"));
 
   return (version, artifact, fingerprint) => {
-    const payload = JSON.stringify({ version, name: basename(artifact), size: fingerprint.size, sha256: fingerprint.sha256 });
+    const payload = JSON.stringify({ version, name: basename(artifact), size: fingerprint.size, sha256: fingerprint.sha256, licence: licenceIdentity() });
     const signature = sign(null, Buffer.from(payload), key).toString("base64");
     return JSON.stringify({ payload, signature });
   };
 }
 
 export async function signDistribution(version, target, report, signer) {
-  if (report.version !== version || report.platform !== target.platform || report.arch !== target.arch || !Array.isArray(report.files)) throw new Error(messages.errorText("tooling.build.update_signing_report"));
+  if (report.version !== version || report.platform !== target.platform || report.arch !== target.arch || !Array.isArray(report.files) || JSON.stringify(report.licence) !== JSON.stringify(licenceIdentity())) throw new Error(messages.errorText("tooling.build.update_signing_report"));
 
   return signArtifacts(version, target.installers, signer, report.files);
 }

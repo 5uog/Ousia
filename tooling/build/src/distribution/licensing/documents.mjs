@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createHash } from "node:crypto";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { LICENCE_RESOURCES, RTF } from "../../../config/licensing.mjs";
 import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
@@ -22,6 +23,11 @@ export function encodeAgreementRtf(text) {
   }
 
   return `${encoded}${RTF.footer}\n`;
+}
+
+export function licenceIdentity() {
+  const digests = Object.fromEntries(Object.entries(LICENCE_RESOURCES.documents).map(([language, file]) => [language, createHash("sha256").update(readFileSync(requirePath(file))).digest("hex")]));
+  return { revision: LICENCE_RESOURCES.revision, digests };
 }
 
 export function prepareLicenceResources() {

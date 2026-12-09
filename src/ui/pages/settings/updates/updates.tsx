@@ -69,7 +69,7 @@ export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text
         <progress className="update-transfer-progress" id={UI_TARGETS.updateDownloadProgress} value={progress} max={DOWNLOAD_PERCENT.maximum} />
         <button className="quiet-button" type="button" disabled={busy} onClick={() => void desktop.cancelUpdateDownload().catch(reportClientFailure)}>{text({ id: "ui.cancel" })}</button>
       </div>}
-      {!preferences.value.automaticInstall && updates.download.status === "ready" && <div className="field">
+      {(!preferences.value.automaticInstall || updates.application.capability === "none") && updates.download.status === "ready" && <div className="field">
         <span>{updates.candidate?.version}</span>
         <button className="quiet-button" type="button" disabled={busy || updates.status === "checking" || !updates.candidate} onClick={() => void desktop.revealUpdateDownload().catch(reportClientFailure)}>{text({ id: "ui.updates.download.reveal" })}</button>
       </div>}

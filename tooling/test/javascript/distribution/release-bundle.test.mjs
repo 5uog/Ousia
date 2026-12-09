@@ -21,6 +21,8 @@ import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 const { version } = readJson(MANIFEST_PATH);
+const licenceContract = readJson("src/config/app/data/licensing.json");
+const licence = { revision: licenceContract.revision, digests: Object.fromEntries(Object.entries(licenceContract.documents).map(([language, file]) => [language, referenceFingerprint(`${licenceContract.directory}/${file}`).sha256])) };
 const reportName = basename(BUILD_PATHS.distributionReport);
 
 test(messages.logText("test.distribution.release-bundle"), async () => {
@@ -45,10 +47,10 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
         const artifact = join(path, name);
         writeFileSync(artifact, name);
         const { size, sha256 } = referenceFingerprint(artifact);
-        expected.set(name, { version, name, size, sha256 });
+        expected.set(name, { version, name, size, sha256, licence });
         files.push({ file: target.platform === "win32" ? installer.replaceAll("/", "\\") : installer.replaceAll("\\", "/"), size, sha256 });
       }
-      writeFileSync(join(path, reportName), JSON.stringify({ version, platform: target.platform, arch: target.arch, files }));
+      writeFileSync(join(path, reportName), JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, files }));
     }
     assert.equal(expected.size, 6);
     const [target] = targets;
@@ -94,7 +96,7 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     const report = join(directory, reportName);
     const nativeTarget = { ...target, installers: target.installers.map((installer) => join(path, basename(installer))) };
     const files = nativeTarget.installers.map(referenceFingerprint);
-    writeFileSync(report, JSON.stringify({ version, platform: target.platform, arch: target.arch, files }));
+    writeFileSync(report, JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, files }));
     await collectReleaseTarget(collection, nativeTarget, report);
     assert.deepEqual(readdirSync(collection).sort(), [reportName, ...nativeTarget.installers.map((file) => basename(file))].sort());
   } finally {

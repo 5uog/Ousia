@@ -214,6 +214,7 @@ async function bootstrap() {
         appImage: process.env[RELEASE_SOURCE.appImageEnvironment],
         root: join(userData, RELEASE_SOURCE.updateDirectory),
         publicKey: RELEASE_SOURCE.signaturePublicKey,
+        acceptedLicence: () => licence?.acceptedIdentity() ?? null,
         runTool: runUpdateTool,
         systemRoot: process.env.SystemRoot,
         appRoot: app.getAppPath(),

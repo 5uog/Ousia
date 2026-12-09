@@ -333,6 +333,7 @@
   "log.updates.backup.enabled": "Enabled backups before updates.",
   "log.updates.backup.disabled": "Disabled backups before updates.",
   "log.updates.backup.created": "Created and verified a backup before updating.",
+  "error.updates.licence": "The update requires renewed license assent. Run its installer manually.",
   "error.updates.apply": "The update could not be applied or its installation could not be confirmed.",
   "error.updates.reserved": "An update is reserved for the next restart.",
   "log.updates.applyTiming.manual": "Set update application to an in-app restart.",

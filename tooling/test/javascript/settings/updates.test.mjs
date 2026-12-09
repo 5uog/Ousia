@@ -278,13 +278,18 @@ test(messages.logText("test.settings.update-preferences-migration"), () => {
   }
 });
 
-function signedUpdateFixture(platform = "win32", extension = platform === "win32" ? "exe" : platform === "darwin" ? "dmg" : "AppImage") {
+const fixtureLicence = {
+  revision: "fixture",
+  digests: { en: "a".repeat(64), ja: "b".repeat(64) }
+};
+
+function signedUpdateFixture(platform = "win32", extension = platform === "win32" ? "exe" : platform === "darwin" ? "dmg" : "AppImage", licence = fixtureLicence) {
   const version = "0.1.1-rc.5";
   const name = artifactNames(platform, "x64", version).find((entry) => entry.endsWith(`.${extension}`));
   assert.ok(name);
   const asset = { name, size: 3, digest: fixtureDigest, url: `${RELEASE_WEB}/download/v${version}/${name}` };
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
-  const payload = JSON.stringify({ version, name, size: asset.size, sha256: asset.digest });
+  const payload = JSON.stringify({ version, name, size: asset.size, sha256: asset.digest, licence });
   const proof = JSON.stringify({ payload, signature: sign(null, Buffer.from(payload), privateKey).toString("base64") });
   const signature = { name: `${name}${RELEASE_SOURCE.signatureSuffix}`, size: Buffer.byteLength(proof), digest: createHash("sha256").update(proof).digest("hex"), url: `${asset.url}${RELEASE_SOURCE.signatureSuffix}` };
   const release = { tag_name: `v${version}`, draft: false, prerelease: true, assets: [asset, signature].map((file) => ({ name: file.name, state: "uploaded", size: file.size, digest: `sha256:${file.digest}`, browser_download_url: file.url })) };
@@ -297,6 +302,31 @@ test(messages.logText("test.settings.update-authentication"), () => {
   assert.throws(() => verifyReleaseSignature("0.1.1-rc.6", fixture.asset, fixture.proof, fixture.publicKey));
   assert.throws(() => verifyReleaseSignature(fixture.version, { ...fixture.asset, digest: "0".repeat(64) }, fixture.proof, fixture.publicKey));
   assert.throws(() => verifyReleaseSignature(fixture.version, fixture.asset, fixture.proof, signedUpdateFixture().publicKey));
+  for (const licence of [
+    { ...fixtureLicence, revision: "revised" },
+    {
+    ...fixtureLicence,
+    digests: { ...fixtureLicence.digests, ja: "c".repeat(64) }
+  }
+  ]) {
+    const revised = signedUpdateFixture("win32", "exe", licence);
+    const installer = createUpdateInstaller({
+      platform: "win32",
+      arch: "x64",
+      current: "0.1.1-rc.4.13",
+      executable: "unused",
+      appImage: undefined,
+      root: "unused",
+      publicKey: revised.publicKey,
+      acceptedLicence: () => fixtureLicence,
+      relaunch: () => assert.fail()
+    });
+    const update = { version: revised.version, asset: revised.asset, signature: revised.proof, path: "unused" };
+    assert.deepEqual(verifyReleaseSignature(revised.version, revised.asset, revised.proof, revised.publicKey), licence);
+    assert.equal(installer.licenceCompatible(update), false);
+    assert.throws(() => installer.reserve(update), (error) => error instanceof ApplicationFailure && error.error.id === "error.updates.licence");
+    assert.throws(() => installer.launch(update), (error) => error instanceof ApplicationFailure && error.error.id === "error.updates.licence");
+  }
   const candidate = selectRelease([fixture.release], "0.1.1-rc.4.13", "rc", "win32", "x64");
   assert.deepEqual(candidate.assets[0].signature, fixture.signature);
 });
@@ -424,6 +454,7 @@ test(messages.logText("test.settings.update-deferral"), async () => {
       executable: join(directory, "Ousia.exe"),
       root: join(directory, "staged"),
       publicKey: signedUpdateFixture().publicKey,
+      acceptedLicence: () => fixtureLicence,
       relaunch: () => undefined
     }),
     openRelease: async () => undefined,
@@ -513,6 +544,7 @@ test(messages.logText("test.settings.update-application"), async () => {
     executable,
     root: join(directory, "staged"),
     publicKey: fixture.publicKey,
+    acceptedLicence: () => fixtureLicence,
     relaunch: (path, args) => {
       assert.equal(readFileSync(path, "utf8"), "abc");
       calls.push(args);
@@ -683,6 +715,7 @@ test(messages.logText("test.settings.update-appimage"), () => {
       appImage,
       root: join(directory, "staged"),
       publicKey: fixture.publicKey,
+      acceptedLicence: () => fixtureLicence,
       relaunch: (file) => {
         assert.equal(file, appImage);
         relaunches += 1;
@@ -736,6 +769,7 @@ test(messages.logText("test.settings.update-dmg"), () => {
       appImage: undefined,
       root: join(directory, "staged"),
       publicKey: fixture.publicKey,
+      acceptedLicence: () => fixtureLicence,
       runTool: (tool, args, input) => {
         assert.equal(input, tool === "/usr/bin/hdiutil" && args[0] === "attach" ? "Y\n" : undefined);
         if (tool === "/usr/bin/plutil") return readFileSync(args[4], "utf8");
@@ -819,6 +853,7 @@ test(messages.logText("test.settings.update-msi"), () => {
       appImage: undefined,
       root: join(directory, "staged"),
       publicKey: fixture.publicKey,
+      acceptedLicence: () => fixtureLicence,
       systemRoot: "C:\\Windows",
       appRoot: requirePath("."),
       language: () => "en",

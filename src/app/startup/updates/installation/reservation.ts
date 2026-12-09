@@ -34,7 +34,7 @@ export function createUpdateReservation(dependencies: Dependencies) {
   }
 
   function preferredUpdate(downloaded: readonly InstallableUpdate[]): InstallableUpdate | undefined {
-    return downloaded.find((item) => item.signature && dependencies.installer.canInstall(item.asset) && (failedVersion !== item.version || !failedNames.includes(item.asset.name)));
+    return downloaded.find((item) => item.signature && dependencies.installer.licenceCompatible(item) && dependencies.installer.canInstall(item.asset) && (failedVersion !== item.version || !failedNames.includes(item.asset.name)));
   }
 
   function backupBeforeApply(enabled: boolean) {

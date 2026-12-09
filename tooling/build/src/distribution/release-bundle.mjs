@@ -10,6 +10,7 @@ import { BUILD_PATHS } from "../../config/paths.mjs";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { distribution, releaseTargets } from "./distribution.mjs";
+import { licenceIdentity } from "./licensing/documents.mjs";
 import { signArtifacts } from "./update-signature.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
@@ -25,7 +26,7 @@ function invalidReport() {
 }
 
 async function verifyTarget(target, report, directory = null) {
-  if (report.version !== version || report.platform !== target.platform || report.arch !== target.arch || !Array.isArray(report.files)) invalidReport();
+  if (report.version !== version || report.platform !== target.platform || report.arch !== target.arch || !Array.isArray(report.files) || JSON.stringify(report.licence) !== JSON.stringify(licenceIdentity())) invalidReport();
 
   const files = [];
   for (const installer of target.installers) {
@@ -112,7 +113,7 @@ export async function verifyReleaseBundle(input, publicKey = RELEASE_SOURCE.sign
     const path = join(root, `${name}${RELEASE_SOURCE.signatureSuffix}`);
     if (lstatSync(path).size > RELEASE_SOURCE.signatureMaxBytes) invalidReport();
     const { payload, signature } = readJson(path);
-    if (payload !== JSON.stringify({ version, name, size, sha256 }) || typeof signature !== "string" || !verify(null, Buffer.from(payload), key, Buffer.from(signature, "base64"))) invalidReport();
+    if (payload !== JSON.stringify({ version, name, size, sha256, licence: licenceIdentity() }) || typeof signature !== "string" || !verify(null, Buffer.from(payload), key, Buffer.from(signature, "base64"))) invalidReport();
   }
   return expected.map((name) => join(root, name));
 }

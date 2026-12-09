@@ -328,7 +328,7 @@ export function createUpdateService(dependencies: Dependencies) {
   }
 
   async function revealDownload() {
-    if (state.preferences.value.automaticInstall || !downloaded.length || stopped || state.candidate?.version !== downloaded[0]?.version) throw new ApplicationFailure({ id: "error.updates.unavailable" });
+    if ((state.preferences.value.automaticInstall && state.application.capability !== "none") || !downloaded.length || stopped || state.candidate?.version !== downloaded[0]?.version) throw new ApplicationFailure({ id: "error.updates.unavailable" });
     for (const update of downloaded) verifyDownloadedAsset(update.path, update.asset);
 
     await dependencies.revealDownload(dirname(downloaded[0]!.path));
@@ -347,6 +347,7 @@ export function createUpdateService(dependencies: Dependencies) {
     if (!update) {
       change({ application: INITIAL_UPDATE_APPLY });
       if (!downloaded.some((item) => item.signature)) dependencies.log({ id: "error.updates.signature.missing" }, "warning");
+      else if (!downloaded.some((item) => dependencies.installer.licenceCompatible(item))) dependencies.log({ id: "error.updates.licence" }, "warning");
       return;
     }
 

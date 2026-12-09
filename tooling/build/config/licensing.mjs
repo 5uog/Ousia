@@ -12,6 +12,7 @@ const directory = posix.join(BUILD_PATHS.artifacts, contract.directory);
 
 export const LICENCE_RESOURCES = Object.freeze({
   directory,
+  revision: contract.revision,
   documents: Object.fromEntries(Object.entries(contract.documents).map(([language, file]) => [language, posix.join(contract.directory, file)])),
   rtf: posix.join(directory, "agreement.rtf"),
   plain: posix.join(directory, "agreement.txt"),

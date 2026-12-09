@@ -18,6 +18,8 @@ import { signArtifacts, signDistribution, signingKeyPath, updateSigner } from ".
 import messages from "../../../messages/src/catalog.cjs";
 
 const { version } = readJson(MANIFEST_PATH);
+const licenceContract = readJson("src/config/app/data/licensing.json");
+const licence = { revision: licenceContract.revision, digests: Object.fromEntries(Object.entries(licenceContract.documents).map(([language, file]) => [language, referenceFingerprint(`${licenceContract.directory}/${file}`).sha256])) };
 
 test(messages.logText("test.distribution.update-public-key"), () => {
   assert.equal(createPublicKey(RELEASE_SOURCE.signaturePublicKey).asymmetricKeyType, "ed25519");
@@ -42,7 +44,7 @@ test(messages.logText("test.distribution.update-signatures"), async () => {
     target.installers = target.installers.map((file) => join(directory, basename(file)));
     for (const file of target.installers) writeFileSync(file, basename(file));
 
-    const report = { version, platform: target.platform, arch: target.arch, files: target.installers.map(referenceFingerprint) };
+    const report = { version, platform: target.platform, arch: target.arch, licence, files: target.installers.map(referenceFingerprint) };
     const signatures = target.installers.map((file) => `${file}${RELEASE_SOURCE.signatureSuffix}`);
     await assert.rejects(() => signDistribution(version, target, { ...report, version: "0.0.0" }, signer));
     const changed = target.installers[1];
@@ -56,7 +58,7 @@ test(messages.logText("test.distribution.update-signatures"), async () => {
       const { payload, signature } = JSON.parse(readFileSync(file, "utf8"));
       assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, "base64")), true);
       const { file: artifact, size, sha256 } = report.files[index];
-      assert.deepEqual(JSON.parse(payload), { version, name: basename(artifact), size, sha256 });
+      assert.deepEqual(JSON.parse(payload), { version, name: basename(artifact), size, sha256, licence });
     }
     assert.deepEqual(await signDistribution(version, target, report, signer), signatures);
     const foreign = [...distribution("darwin", "arm64").installers, ...distribution("linux", "x64").installers].map((file) => join(directory, basename(file)));

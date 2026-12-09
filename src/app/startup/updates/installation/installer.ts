@@ -5,6 +5,8 @@
 
 import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
+import { sameLicence } from "../../../../config/app/licensing";
+import type { LicenceIdentity } from "../../../../config/app/licensing";
 import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
 import { RELEASE_SOURCE, artifactNames, compareProductVersions, isReleaseVersion, releaseAssetUrl } from "../../../../config/settings/updates/release";
 import { MAC_UPDATE } from "../../../../config/settings/updates/platforms/macos";
@@ -44,6 +46,7 @@ type Dependencies = {
   appImage: string | undefined;
   root: string;
   publicKey: string;
+  acceptedLicence: () => LicenceIdentity | null;
   runTool?: UpdateSystemTool;
   systemRoot?: string | undefined;
   appRoot?: string;
@@ -81,13 +84,19 @@ export function createUpdateInstaller(dependencies: Dependencies) {
   }
 
   function verifySignature(version: string, asset: ReleaseAsset, signature: string) {
-    verifyReleaseSignature(version, asset, signature, publicKey);
+    return verifyReleaseSignature(version, asset, signature, publicKey);
+  }
+
+  function licenceCompatible(update: InstallableUpdate): boolean {
+    if (!update.signature) return false;
+    const accepted = dependencies.acceptedLicence();
+    return accepted !== null && sameLicence(accepted, verifySignature(update.version, update.asset, update.signature));
   }
 
   function authenticate(update: InstallableUpdate) {
     if (!publicKey || !update.signature || (compareProductVersions(update.version, current) ?? 0) <= 0 || !artifactNames(platform, arch, update.version).includes(update.asset.name)) unavailable();
 
-    verifySignature(update.version, update.asset, update.signature);
+    if (!licenceCompatible(update)) throw new ApplicationFailure({ id: "error.updates.licence" });
     verifyDownloadedAsset(update.path, update.asset);
   }
 
@@ -169,6 +178,7 @@ export function createUpdateInstaller(dependencies: Dependencies) {
     hasTrustKey: Boolean(publicKey),
     verifySignature,
     canInstall,
+    licenceCompatible,
     reserve,
     restore,
     discard,

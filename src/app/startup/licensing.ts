@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { LICENSING, LICENCE_STORAGE } from "../../config/app/licensing";
+import { LICENSING, LICENCE_STORAGE, sameLicence } from "../../config/app/licensing";
 import { LANGUAGES } from "../../config/settings/appearance/appearance";
 import type { Language } from "../../config/settings/appearance/appearance";
 import { STORAGE_DIGEST } from "../../config/storage/contract";
@@ -31,18 +31,20 @@ export function createLicenceAcceptance(settings: Settings, resources: string, v
 
   const documents = { en: read("en"), ja: read("ja") };
   const digests = { en: documents.en.digest, ja: documents.ja.digest };
+  const identity = { revision: LICENSING.revision, digests };
   const record = settings.readTyped(LICENCE_STORAGE);
-  let pending = record === null || record.revision !== LICENSING.revision || !LANGUAGES.every((language) => record.digests[language] === digests[language]);
+  let pending = record === null || !sameLicence(record, identity);
 
   return {
     pending: () => pending,
+    acceptedIdentity: () => pending ? null : identity,
     document: (language: Language) => documents[language].text,
     path,
     accept(language: Language) {
       if (!pending) return;
       if (!LANGUAGES.every((item) => read(item).digest === digests[item])) throw new ApplicationFailure({ id: "error.licence.document" });
 
-      settings.writeTyped(LICENCE_STORAGE, { revision: LICENSING.revision, digests, language, acceptedAt: new Date().toISOString(), applicationVersion: version });
+      settings.writeTyped(LICENCE_STORAGE, { ...identity, language, acceptedAt: new Date().toISOString(), applicationVersion: version });
       pending = false;
     }
   };

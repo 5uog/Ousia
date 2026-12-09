@@ -13,16 +13,19 @@ import { exactRecord } from "../shared/validation";
 
 export const LICENSING = Object.freeze(contract);
 
-export type LicenceRecord = Readonly<{
+export type LicenceIdentity = Readonly<{
   revision: string;
-  digests: Record<Language, string>;
+  digests: Record<Language, string>
+}>;
+
+export type LicenceRecord = LicenceIdentity & Readonly<{
   language: Language;
   acceptedAt: string;
   applicationVersion: string
 }>;
 
-function isLicenceRecord(value: unknown): value is LicenceRecord {
-  if (!exactRecord(value, ["revision", "digests", "language", "acceptedAt", "applicationVersion"]) || !exactRecord(value.digests, LANGUAGES)) return false;
+export function isLicenceIdentity(value: unknown): value is LicenceIdentity {
+  if (!exactRecord(value, ["revision", "digests"]) || !exactRecord(value.digests, LANGUAGES)) return false;
 
   const digests = value.digests;
   const validDigests = LANGUAGES.every((language) => {
@@ -30,7 +33,17 @@ function isLicenceRecord(value: unknown): value is LicenceRecord {
     return typeof digest === "string" && SHA256_PATTERN.test(digest);
   });
 
-  return typeof value.revision === "string" && value.revision.length > 0 && validDigests && LANGUAGES.some((language) => language === value.language) && typeof value.acceptedAt === "string" && Number.isFinite(Date.parse(value.acceptedAt)) && new Date(value.acceptedAt).toISOString() === value.acceptedAt && typeof value.applicationVersion === "string" && value.applicationVersion.length > 0;
+  return typeof value.revision === "string" && value.revision.length > 0 && validDigests;
+}
+
+export function sameLicence(first: LicenceIdentity, second: LicenceIdentity): boolean {
+  return first.revision === second.revision && LANGUAGES.every((language) => first.digests[language] === second.digests[language]);
+}
+
+function isLicenceRecord(value: unknown): value is LicenceRecord {
+  if (!exactRecord(value, ["revision", "digests", "language", "acceptedAt", "applicationVersion"]) || !isLicenceIdentity({ revision: value.revision, digests: value.digests })) return false;
+
+  return LANGUAGES.some((language) => language === value.language) && typeof value.acceptedAt === "string" && Number.isFinite(Date.parse(value.acceptedAt)) && new Date(value.acceptedAt).toISOString() === value.acceptedAt && typeof value.applicationVersion === "string" && value.applicationVersion.length > 0;
 }
 
 export const LICENCE_STORAGE: SettingCodec<LicenceRecord | null> = Object.freeze({
