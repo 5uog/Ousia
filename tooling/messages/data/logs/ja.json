@@ -228,5 +228,7 @@
   "test.changelog.documents": ["不正なリリース文書を索引の変更前に拒否する。"],
   "tooling.moderation.label": ["管理者による審査を要する詐欺の疑い。"],
   "tooling.moderation.notice": ["@", "：Scam Guardが審査対象の投稿（", " ID ", "）を検出しました。この分類は規程違反の確定を意味しません。"],
-  "tooling.moderation.complete": ["新たに審査対象となった投稿は", "件です。"]
+  "tooling.moderation.complete": ["新たに審査対象となった投稿は", "件です。"],
+  "test.moderation.detection": ["不審な情報要求及び配布URLと正当な報告を識別する。"],
+  "test.moderation.events": ["信頼済みイベントの処理、審査対象の分類及び通知の重複排除を検証する。"]
 }

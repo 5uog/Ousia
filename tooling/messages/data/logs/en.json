@@ -228,5 +228,7 @@
   "test.changelog.documents": ["Reject malformed release documents before modifying the index."],
   "tooling.moderation.label": ["Potential scam awaiting maintainer review."],
   "tooling.moderation.notice": ["@", ": Scam Guard has identified a post requiring human review (", " ID ", "). This classification does not establish misconduct."],
-  "tooling.moderation.complete": ["New posts referred for review: ", "."]
+  "tooling.moderation.complete": ["New posts referred for review: ", "."],
+  "test.moderation.detection": ["Distinguish suspicious solicitation and deceptive release URLs from legitimate reports."],
+  "test.moderation.events": ["Verify trusted event processing, review classification and notification deduplication."]
 }
