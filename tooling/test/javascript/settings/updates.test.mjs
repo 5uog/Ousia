@@ -305,9 +305,9 @@ test(messages.logText("test.settings.update-authentication"), () => {
   for (const licence of [
     { ...fixtureLicence, revision: "revised" },
     {
-    ...fixtureLicence,
-    digests: { ...fixtureLicence.digests, ja: "c".repeat(64) }
-  }
+      ...fixtureLicence,
+      digests: { ...fixtureLicence.digests, ja: "c".repeat(64) }
+    }
   ]) {
     const revised = signedUpdateFixture("win32", "exe", licence);
     const installer = createUpdateInstaller({

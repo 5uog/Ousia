@@ -61,8 +61,8 @@ test(messages.logText("test.distribution.licence-pkg"), async () => {
     const distribution = '<installer-gui-script minSpecVersion="2"><license file="/tmp/agreement-en.rtf"/><pkg-ref id="io.ousia.desktop">io.ousia.desktop.pkg</pkg-ref></installer-gui-script>';
     writeFileSync(file, distribution);
     await pkgDistributionCreated(file);
-    assert.equal(readFileSync(file, "utf8"), distribution.replace('/tmp/agreement-en.rtf', 'License.rtf'));
-    assert.throws(() => bindPkgLicence('<installer-gui-script/>'));
+    assert.equal(readFileSync(file, "utf8"), distribution.replace("/tmp/agreement-en.rtf", "License.rtf"));
+    assert.throws(() => bindPkgLicence("<installer-gui-script/>"));
     assert.throws(() => bindPkgLicence('<license file="a"/><license file="b"/>'));
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -110,8 +110,8 @@ test(messages.logText("test.distribution.licence-nsis"), () => {
   const script = nsisLicenceInclude(identity, { en: "en.rtf", ja: "ja.rtf" });
   assert.ok(script.includes('!insertmacro MUI_PAGE_LICENSE "en.rtf"'));
   assert.ok(script.includes('!insertmacro MUI_PAGE_LICENSE "ja.rtf"'));
-  assert.ok(script.includes('LangDLL::LangDialog'));
-  assert.ok(script.includes('WriteRegStr HKCU'));
+  assert.ok(script.includes("LangDLL::LangDialog"));
+  assert.ok(script.includes("WriteRegStr HKCU"));
   assert.ok(script.includes(installerReceipt(identity, "en")));
   assert.ok(script.includes(installerReceipt(identity, "ja")));
   assert.doesNotMatch(script, /Page Down|isUpdated/u);
