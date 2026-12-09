@@ -70,6 +70,8 @@ export const REQUIRED_FILES = Object.freeze([
   ".vscode/tasks.json",
   ".vscode/launch.json",
   ".github/dependabot.yml",
+  ".github/rulesets/main-protection.json",
+  ".github/rulesets/release-tags.json",
   ".github/workflows/ci.yml",
   ".github/workflows/release.yml",
   ".github/workflows/security.yml",
@@ -98,6 +100,7 @@ export const REQUIRED_FILES = Object.freeze([
   "docs/security/threat-model.md",
   "docs/security/update-authentication.md",
   "docs/security/key-management.md",
+  "docs/security/repository-protection.md",
 
   ".github/PULL_REQUEST_TEMPLATE.md",
   ".github/ISSUE_TEMPLATE/bug-report.yml",
