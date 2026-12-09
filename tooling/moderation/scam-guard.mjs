@@ -5,10 +5,10 @@
 
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
-import { SCAM_GUARD } from "../config/scam.mjs";
-import { detectScam } from "../src/scam-detect.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import { RELEASE_SOURCE } from "../repository/config/manifest.mjs";
+import { SCAM_GUARD } from "./config/scam.mjs";
+import { detectScam } from "./scam-detect.mjs";
+import messages from "../messages/src/catalog.cjs";
 
 const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
 const apiRoot = `/repos/${repository}`;

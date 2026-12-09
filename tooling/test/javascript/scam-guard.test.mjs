@@ -5,9 +5,9 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { detectScam, officialReleaseUrl } from "../../../moderation/src/scam-detect.mjs";
-import { guardScams } from "../../../moderation/scripts/scam-guard.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import { detectScam, officialReleaseUrl } from "../../moderation/scam-detect.mjs";
+import { guardScams } from "../../moderation/scam-guard.mjs";
+import messages from "../../messages/src/catalog.cjs";
 
 const official = "https://github.com/5uog/Ousia/releases/download/v0.1.1/Ousia-0.1.1-Windows-x64.exe";
 const external = "https://example.invalid/repair.exe";
@@ -91,9 +91,9 @@ test(messages.logText("test.moderation.events"), async () => {
   assert.deepEqual(await guardScams({
     ...event,
     issue: {
-    number: 17,
-    pull_request: {}
-  }
+      number: 17,
+      pull_request: {}
+    }
   }, environment, request), []);
   assert.equal(writes.length, 4);
 });

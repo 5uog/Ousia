@@ -127,7 +127,7 @@
     ["node", "tooling/quality/scripts/verify/repository.mjs"],
     ["node", "tooling/test/javascript/quality/layout.test.mjs"],
     ["node", "tooling/test/javascript/terminal.test.mjs"],
-    ["node", "tooling/test/javascript/moderation/scam-guard.test.mjs"]
+    ["node", "tooling/test/javascript/scam-guard.test.mjs"]
   ],
   "verify:architecture": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
@@ -196,7 +196,7 @@
     ["node", "tooling/quality/scripts/run.mjs", "ci"]
   ],
   "moderation:scam-guard": [
-    ["node", "tooling/moderation/scripts/scam-guard.mjs"]
+    ["node", "tooling/moderation/scam-guard.mjs"]
   ],
   "security:audit": [
     ["npm", "audit", "--audit-level=high", "--fetch-retries=0", "--fetch-timeout=10000"]
