@@ -189,15 +189,14 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
 
     const dialogs = join(directory, "dialogs");
     mkdirSync(dialogs);
-    const tool = join(dialogs, "zenity");
     const log = join(directory, "dialog.log");
     const script = appImageLicenceScript(identity, dialogs);
     const receipt = join(directory, "Ousia", LICENCE_RESOURCES.receipt.file);
 
-    const run = (status) => {
+    const run = (status, first = "en", second = "ja") => {
       const result = spawnSync("bash", ["-e", "-c", `${script}\nprintf 'launched'`], {
         encoding: "utf8",
-        env: { ...process.env, APPDIR: directory, XDG_CONFIG_HOME: directory, OUSIA_TEST_LOG: log, APPIMAGE_SILENT_INSTALL: "1" }
+        env: { ...process.env, APPDIR: directory, XDG_CONFIG_HOME: directory, OUSIA_TEST_LOG: log, APPIMAGE_SILENT_INSTALL: "1", OUSIA_TEST_FIRST_LANGUAGE: first, OUSIA_TEST_SECOND_LANGUAGE: second, OUSIA_TEST_ACCEPT_DOCUMENT: join(directory, "resources", LICENCE_RESOURCES.documents[second]), XDIALOG_HIGH_DIALOG_COMPAT: "1" }
       });
       assert.ifError(result.error);
       assert.equal(result.status, status, result.stderr);
@@ -209,16 +208,37 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
     assert.ok(missingDialog.stderr.includes(LICENCE_LABELS.en["ui.licence.installer.required"]), missingDialog.stderr);
     assert.equal(existsSync(receipt), false);
 
-    writeFileSync(tool, readFileSync(absolute(`${JAVASCRIPT_FIXTURE_ROOT}/distribution/bash/zenity.fixture.sh`)));
-    chmodSync(tool, 0o755);
-    run(0);
-    assert.equal(readFileSync(receipt, "utf8").trimEnd(), installerReceipt(identity, "ja"));
+    const fixture = readFileSync(absolute(`${JAVASCRIPT_FIXTURE_ROOT}/distribution/bash/appimage-dialog.fixture.sh`));
+    for (const backend of ["zenity", "kdialog", "Xdialog"]) {
+      const tool = join(dialogs, backend);
+      writeFileSync(tool, fixture);
+      chmodSync(tool, 0o755);
 
-    const presentations = readFileSync(log, "utf8");
-    assert.ok(presentations.includes("EULA.en.txt"));
-    assert.ok(presentations.indexOf("EULA.en.txt") < presentations.indexOf("EULA.ja.txt"));
+      for (const [first, second] of [
+        ["en", "ja"],
+        ["ja", "en"]
+      ]) {
+        rmSync(receipt, { force: true });
+        rmSync(log, { force: true });
+        run(0, first, second);
+        assert.equal(readFileSync(receipt, "utf8").trimEnd(), installerReceipt(identity, second));
 
-    rmSync(tool);
+        const presentations = readFileSync(log, "utf8").split(/^selection\n/mu).slice(1);
+        assert.equal(presentations.length, 2);
+        for (const [index, language] of [first, second].entries()) {
+          const labels = LICENCE_LABELS[language];
+          const other = LICENCE_RESOURCES.documents[language === first ? second : first];
+          const presentation = presentations[index];
+          assert.ok(presentation.includes(join(directory, "resources", LICENCE_RESOURCES.documents[language])));
+          assert.ok(!presentation.includes(join(directory, "resources", other)));
+          assert.ok(presentation.includes(labels["ui.licence.title"]));
+          assert.ok(presentation.includes(labels["ui.licence.accept"]));
+          assert.ok(presentation.includes(labels["ui.licence.installer.back"]));
+        }
+      }
+      rmSync(tool);
+    }
+
     run(0);
     writeFileSync(receipt, "old-revision");
     run(1);

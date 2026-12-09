@@ -90,9 +90,9 @@ if [ "$OUSIA_ACCEPTED" != @@en.token@@ ] && [ "$OUSIA_ACCEPTED" != @@ja.token@@ 
             --yes-label "$OUSIA_AGREE" --no-label "$OUSIA_BACK" --yesno "$OUSIA_CONFIRM" && break
         ;;
       Xdialog)
-        LD_LIBRARY_PATH="" "$OUSIA_DIALOGS/Xdialog" --title "$OUSIA_TITLE" \
-          --textbox "$OUSIA_DOCUMENT" @@text.rows@@ @@text.columns@@ \
-          --ok-label "$OUSIA_AGREE" --cancel-label "$OUSIA_BACK" && break
+        XDIALOG_HIGH_DIALOG_COMPAT=0 LD_LIBRARY_PATH="" "$OUSIA_DIALOGS/Xdialog" --title "$OUSIA_TITLE" \
+          --ok-label "$OUSIA_AGREE" --cancel-label "$OUSIA_BACK" \
+          --textbox "$OUSIA_DOCUMENT" @@text.rows@@ @@text.columns@@ && break
         ;;
     esac
   done
