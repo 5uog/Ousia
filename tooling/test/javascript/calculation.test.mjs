@@ -13,10 +13,10 @@ import { createRequire } from "node:module";
 import { after, test } from "node:test";
 import { setImmediate as immediate } from "node:timers/promises";
 import { DatabaseSync } from "node:sqlite";
-import { buildWorker, cargoCommand } from "../../build/src/rust.mjs";
+import { buildWorker } from "../../build/src/rust.mjs";
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { requirePath } from "../../repository/src/filesystem/paths.mjs";
-import { run } from "../../repository/src/execution/process.mjs";
+import { runCargo } from "../../repository/src/execution/cargo.mjs";
 import { compileSources } from "./fixtures/compile.fixture.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "ousia-calculation-"));
@@ -423,7 +423,7 @@ test(messages.logText("test.calculation.reset"), () => {
 });
 
 test(messages.logText("test.calculation.native-worker"), async () => {
-  run(cargoCommand(), ["test", "--locked", "--workspace", "--manifest-path", requirePath(BUILD_PATHS.native)]);
+  runCargo(["test", "--locked", "--workspace", "--manifest-path", requirePath(BUILD_PATHS.native)]);
   const runtime = createRuntime(buildWorker());
   const execute = (value) => runtime.execute(randomUUID(), value, runtime.identity(), () => {}).promise;
   try {

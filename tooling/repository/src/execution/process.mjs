@@ -52,7 +52,7 @@ export function run(command, args, options = {}, acceptedStatuses = [0]) {
 
   if (result.error || result.status === null || !acceptedStatuses.includes(result.status)) {
     const reason = result.error?.message ?? result.signal ?? result.status;
-    throw new Error(messages.errorText("tooling.command", command, reason));
+    throw new Error(messages.errorText("tooling.command", command, reason), { cause: result.error });
   }
 
   return result;

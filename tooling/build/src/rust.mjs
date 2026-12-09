@@ -6,17 +6,13 @@
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
-import { run } from "../../repository/src/execution/process.mjs";
+import { runCargo } from "../../repository/src/execution/cargo.mjs";
 import { join } from "node:path";
 import { distribution } from "./distribution/distribution.mjs";
 
-export function cargoCommand() {
-  return process.env[WORKER_LAYOUT.cargoEnvironment] || WORKER_LAYOUT.cargoCommand;
-}
-
 export function cargoMetadata(options = []) {
   requirePath(BUILD_PATHS.nativeLock);
-  const result = run(cargoCommand(), ["metadata", "--locked", "--format-version", "1", "--manifest-path", requirePath(BUILD_PATHS.native), ...options], {
+  const result = runCargo(["metadata", "--locked", "--format-version", "1", "--manifest-path", requirePath(BUILD_PATHS.native), ...options], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
     maxBuffer: WORKER_LAYOUT.metadataMaxBufferBytes
@@ -28,7 +24,9 @@ export function cargoMetadata(options = []) {
 function buildNative(name) {
   const { rustTarget } = distribution();
   const { target_directory: directory } = cargoMetadata(["--no-deps"]);
-  run(cargoCommand(), ["build", "--locked", "--release", "--package", name, "--target", rustTarget, "--manifest-path", requirePath(BUILD_PATHS.native)]);
+
+  runCargo(["build", "--locked", "--release", "--package", name, "--target", rustTarget, "--manifest-path", requirePath(BUILD_PATHS.native)]);
+
   const executable = `${name}${process.platform === "win32" ? ".exe" : ""}`;
   return requirePath(join(directory, rustTarget, "release", executable));
 }

@@ -113,7 +113,8 @@
   ],
   "verify:package": [
     ["node", "tooling/quality/scripts/verify/package.mjs"],
-    ["node", "tooling/test/javascript/quality/quality-gate.test.mjs"]
+    ["node", "tooling/test/javascript/quality/quality-gate.test.mjs"],
+    ["node", "tooling/test/javascript/quality/cargo-execution.test.mjs"]
   ],
   "verify:dependencies": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],

@@ -143,6 +143,7 @@
   "test.calculation.delete-recovery": ["File deletion recovery completes a committed deletion intent."],
   "test.calculation.reset": ["Local reset preserves external copies and recovers registered deletions on restart."],
   "test.calculation.native-worker": ["Native worker executes arithmetic and numerical reference contracts."],
+  "test.cargo.execution": ["Cargo execution preserves explicit selection and process failures while recovering an unresolved Rustup executable."],
   "test.quality-gate.streams": ["Quality execution captures both streams and preserves every configured gate."],
   "test.quality-gate.diagnostics": ["Standalone diagnostics and runner initialization failures remain in files."],
   "test.quality-gate.format": ["Format executes all six formatters in order and records incomplete runs."],

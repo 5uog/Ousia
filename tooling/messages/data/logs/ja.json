@@ -143,6 +143,7 @@
   "test.calculation.delete-recovery": ["ファイル削除の復旧は確定済みの削除要求を完遂する。"],
   "test.calculation.reset": ["ローカル初期化は外部の複製を保持し、再起動時に登録済み削除を復旧する。"],
   "test.calculation.native-worker": ["ネイティブワーカーは算術演算及び数値参照の契約を実行する。"],
+  "test.cargo.execution": ["Cargoの明示的な選択及びプロセスの失敗を保全し、解決できないRustup実行ファイルの起動を回復する。"],
   "test.quality-gate.streams": ["品質検査は両出力ストリームを取得し、設定済みの全ゲートを保持する。"],
   "test.quality-gate.diagnostics": ["単独実行の診断とランナー初期化の失敗をファイルに保持する。"],
   "test.quality-gate.format": ["整形処理は6種のformatterを順次実行し、未完了の実行を記録する。"],
