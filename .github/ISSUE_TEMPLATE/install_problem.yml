@@ -1,9 +1,11 @@
 name: Installation or startup failure
 description: Report a failure to install or launch Ousia.
+
 body:
   - type: markdown
     attributes:
       value: This form creates a public issue. Do not include personal financial records, API credentials, signing keys, identifying paths, or unredacted logs. Suspected vulnerabilities belong in the [confidential reporting procedure](https://github.com/5uog/Ousia/blob/main/SECURITY.md).
+
   - type: input
     id: version
     attributes:
@@ -11,6 +13,7 @@ body:
       description: Full version including any release-candidate suffix. Enter unknown if unavailable.
     validations:
       required: true
+
   - type: textarea
     id: os
     attributes:
@@ -18,6 +21,7 @@ body:
       description: Operating system name, version, and distribution if applicable.
     validations:
       required: true
+
   - type: dropdown
     id: architecture
     attributes:
@@ -29,6 +33,7 @@ body:
         - Other or unknown
     validations:
       required: true
+
   - type: dropdown
     id: distribution
     attributes:
@@ -43,6 +48,7 @@ body:
         - Other or unknown
     validations:
       required: true
+
   - type: input
     id: filename
     attributes:
@@ -50,6 +56,7 @@ body:
       description: Exact filename of the downloaded file, or unknown if unavailable.
     validations:
       required: true
+
   - type: input
     id: source
     attributes:
@@ -57,6 +64,7 @@ body:
       description: Release URL or other source, with any sensitive query parameters removed.
     validations:
       required: true
+
   - type: textarea
     id: installation
     attributes:
@@ -64,6 +72,7 @@ body:
       description: Whether the failure occurred during a fresh installation, upgrade, or launch; include the previous version if applicable.
     validations:
       required: true
+
   - type: textarea
     id: failure
     attributes:
@@ -71,6 +80,7 @@ body:
       description: Step at which the failure occurred and relevant installer or startup output.
     validations:
       required: true
+
   - type: textarea
     id: diagnostics
     attributes:
