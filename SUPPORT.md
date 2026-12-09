@@ -16,7 +16,7 @@ The [published releases](https://github.com/5uog/Ousia/releases) establish which
 
 ## Reporting of Defects
 
-The [GitHub issue tracker](https://github.com/5uog/Ousia/issues) is the public channel for reports of defects arising in the installation or operation of Ousia, including failures of its update mechanism and discrepancies in its numerical calculations. Further evidence concerning a previously reported defect may be appended to the extant issue.
+The [GitHub issue tracker](https://github.com/5uog/Ousia/issues) is the public channel for reports of defects arising in the installation or operation of Ousia, including failures of its update mechanism and discrepancies in its numerical calculations. The [issue form chooser](https://github.com/5uog/Ousia/issues/new/choose) provides distinct forms for functional defects, installation and startup failures, update failures, numerical discrepancies and localization defects. Further evidence concerning a previously reported defect may be appended to the extant issue.
 
 Any defect suspected of having security implications falls within the purview of the [Security Policy](SECURITY.md), under which the initial report is made in confidence. The public issue tracker is unsuitable for the disclosure of vulnerability particulars.
 

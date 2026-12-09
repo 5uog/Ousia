@@ -13,3 +13,7 @@ The use of the product designation and emblem is addressed in the [Trademark and
 ## Support and Security
 
 Technical support and the reporting of ordinary defects are governed by the [Support Policy](SUPPORT.md). The confidential procedure for reporting suspected vulnerabilities is prescribed in the [Security Policy](SECURITY.md).
+
+## Privacy and Governance
+
+The [Privacy and Data Handling Policy](PRIVACY.md) describes the implemented data-processing arrangements. Authority over the development and publication of Ousia is constituted under [GOVERNANCE.md](GOVERNANCE.md). The terms of [external participation](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) govern participation in the repository.

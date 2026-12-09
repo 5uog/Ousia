@@ -8,7 +8,7 @@ Ousia is administered as an individual development undertaking under the directi
 
 The promulgation and revision of product specifications appertain to the Proprietor. A proposed alteration of the architecture or of an established functional contract acquires authority for incorporation only upon the Proprietor's approbation. Technical examination of a proposal may be entrusted to another person; the commission to examine it carries no inherent authority to alter the governing specification.
 
-The admissibility of an external proposal or contribution is determined by the Proprietor in accordance with `CONTRIBUTING.md`. Acceptance into the source repository is contingent upon a satisfactory technical examination and, where protected material is contributed, upon the establishment of sufficient authority for its intended exploitation. Submission gives rise to no entitlement to incorporation.
+The admissibility of an external proposal or contribution is determined by the Proprietor in accordance with [CONTRIBUTING.md](CONTRIBUTING.md). Acceptance into the source repository is contingent upon a satisfactory technical examination and, where protected material is contributed, upon the establishment of sufficient authority for its intended exploitation. Submission gives rise to no entitlement to incorporation.
 
 ## Release Jurisdiction
 
