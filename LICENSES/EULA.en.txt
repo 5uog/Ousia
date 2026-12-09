@@ -8,7 +8,7 @@ This Agreement governs the permission conferred by Kento Konishi (the Licensor) 
 
 Article 2 — Extent of permission
 
-Subject to the terms hereof, the Licensee is granted a non-exclusive, non-transferable licence to install and operate Ousia for the Licensee's own non-commercial purposes upon devices lawfully under the Licensee's control. Copies reasonably requisite for installation, operation or recovery are authorised within that purpose. The licence subsists without a prescribed term unless terminated in accordance with Article 11. Commercial exploitation requires separate authorisation.
+Subject to the terms hereof, the Licensee is granted a non-exclusive, non-transferable licence to install and operate Ousia for the Licensee's own non-commercial purposes upon devices lawfully under the Licensee's control. Copies reasonably requisite for installation, operation or recovery are authorised within that purpose. The licence subsists without a prescribed term unless terminated in accordance with Article 11. Commercial exploitation requires separate authorisation. The Licensor independently permits an authenticated distribution to be mounted and copied by the installation or update mechanism for the sole purpose of staging the executable and presenting the applicable terms. Such preparatory acts do not constitute the Licensee's assent.
 
 Article 3 — Reservation of proprietary rights
 

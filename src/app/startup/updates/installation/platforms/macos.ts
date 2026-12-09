@@ -49,7 +49,9 @@ export function installMacUpdate(update: InstallableUpdate, bundle: string, run:
   try {
     mkdirSync(mount);
     authenticate();
-    run(MAC_UPDATE.image.command, [...MAC_UPDATE.image.attach, mount, update.path]);
+
+    // Authenticated staging is permitted by the Licensor; assent is recorded separately at startup.
+    run(MAC_UPDATE.image.command, [...MAC_UPDATE.image.attach, mount, update.path], MAC_UPDATE.image.transportResponse);
     mounted = true;
 
     const source = join(mount, `${PRODUCT.name}${MAC_UPDATE.bundleExtension}`);

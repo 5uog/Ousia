@@ -736,7 +736,8 @@ test(messages.logText("test.settings.update-dmg"), () => {
       appImage: undefined,
       root: join(directory, "staged"),
       publicKey: fixture.publicKey,
-      runTool: (tool, args) => {
+      runTool: (tool, args, input) => {
+        assert.equal(input, tool === "/usr/bin/hdiutil" && args[0] === "attach" ? "Y\n" : undefined);
         if (tool === "/usr/bin/plutil") return readFileSync(args[4], "utf8");
         if (tool === "/usr/bin/hdiutil") {
           if (args[0] === "attach") {

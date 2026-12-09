@@ -20,7 +20,8 @@ export const MAC_UPDATE = Object.freeze({
   image: {
     command: "/usr/bin/hdiutil",
     attach: ["attach", "-readonly", "-nobrowse", "-noautoopen", "-mountpoint"],
-    detach: "detach"
+    detach: "detach",
+    transportResponse: "Y\n"
   },
   copy: "/usr/bin/ditto",
   signature: {
