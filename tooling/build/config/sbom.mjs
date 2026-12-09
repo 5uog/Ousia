@@ -11,7 +11,6 @@ export const SBOM = Object.freeze({
   archive: "app.asar",
   archiveListing: Object.freeze({ isPack: false }),
   hashAlgorithm: "SHA-256",
-  digestPattern: /^[a-f0-9]{64}$/u,
   property: { platform: "ousia:platform", arch: "ousia:architecture", scope: "ousia:dependency-scope", evidence: "ousia:distribution-evidence", size: "ousia:bytes" },
   evidence: { archive: "asar-package-manifest", runtime: "electron-runtime", native: "native-worker-graph", lock: "lockfile-only", file: "unpacked-distribution", installer: "installer" }
 });

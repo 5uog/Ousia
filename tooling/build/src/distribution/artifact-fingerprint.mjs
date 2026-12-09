@@ -5,16 +5,17 @@
 
 import { createHash } from "node:crypto";
 import { createReadStream, statSync } from "node:fs";
+import { ARTIFACT_DIGEST } from "../../config/release.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
-export async function artifactFingerprint(file) {
+export async function artifactFingerprint(file, { allowEmpty = false } = {}) {
   const path = requirePath(file);
   const stats = statSync(path);
-  if (!stats.isFile() || stats.size <= 0) throw new Error(messages.errorText("tooling.build.update_artifact", file));
+  if (!stats.isFile() || (!allowEmpty && stats.size <= 0)) throw new Error(messages.errorText("tooling.build.update_artifact", file));
 
-  const hash = createHash("sha256");
+  const hash = createHash(ARTIFACT_DIGEST.algorithm);
   for await (const chunk of createReadStream(path)) hash.update(chunk);
 
-  return { file, size: stats.size, sha256: hash.digest("hex") };
+  return { file, size: stats.size, sha256: hash.digest(ARTIFACT_DIGEST.encoding) };
 }

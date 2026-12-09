@@ -4,13 +4,13 @@
  */
 
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { createReadStream, readdirSync, statSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { extractFile, listPackage } from "@electron/asar";
 import { SBOM } from "../../../config/sbom.mjs";
 import { WORKER_LAYOUT } from "../../../config/paths.mjs";
 import { cargoMetadata } from "../../rust.mjs";
+import { artifactFingerprint } from "../artifact-fingerprint.mjs";
 import { npmInventory } from "../dependencies.mjs";
 import { document, fileComponent, property, verifySbom } from "./contract.mjs";
 import { DEPENDENCY_DIRECTORY, LOCK_PATH, MANIFEST_PATH, PROJECT_ROOT } from "../../../../repository/config/paths.mjs";
@@ -88,9 +88,8 @@ async function inventoryFiles(root, directory = root) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) components.push(...await inventoryFiles(root, path));
     else if (entry.isFile()) {
-      const hash = createHash("sha256");
-      for await (const chunk of createReadStream(path)) hash.update(chunk);
-      components.push(fileComponent(relative(root, path).replaceAll("\\", "/"), SBOM.evidence.file, { size: statSync(path).size, sha256: hash.digest("hex") }));
+      const fingerprint = await artifactFingerprint(path, { allowEmpty: true });
+      components.push(fileComponent(relative(root, path).replaceAll("\\", "/"), SBOM.evidence.file, fingerprint));
     }
   }
   return components;

@@ -5,6 +5,7 @@
 
 import { createHash } from "node:crypto";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { ARTIFACT_DIGEST } from "../../../config/release.mjs";
 import { LICENCE_RESOURCES, RTF } from "../../../config/licensing.mjs";
 import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
@@ -26,7 +27,7 @@ export function encodeAgreementRtf(text) {
 }
 
 export function licenceIdentity() {
-  const digests = Object.fromEntries(Object.entries(LICENCE_RESOURCES.documents).map(([language, file]) => [language, createHash("sha256").update(readFileSync(requirePath(file))).digest("hex")]));
+  const digests = Object.fromEntries(Object.entries(LICENCE_RESOURCES.documents).map(([language, file]) => [language, createHash(ARTIFACT_DIGEST.algorithm).update(readFileSync(requirePath(file))).digest(ARTIFACT_DIGEST.encoding)]));
   return { revision: LICENCE_RESOURCES.revision, digests };
 }
 

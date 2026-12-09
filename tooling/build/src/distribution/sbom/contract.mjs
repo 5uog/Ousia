@@ -5,6 +5,7 @@
 
 import assert from "node:assert/strict";
 import { basename } from "node:path";
+import { ARTIFACT_DIGEST } from "../../../config/release.mjs";
 import { SBOM } from "../../../config/sbom.mjs";
 import { PRODUCT_NAME } from "../../../../repository/config/manifest.mjs";
 
@@ -61,7 +62,7 @@ export function verifySbom(bom, version, target, installers) {
       assert.equal(component.hashes?.length, 1);
       assert.deepEqual(Object.keys(component.hashes[0]).sort(), ["alg", "content"]);
       assert.equal(component.hashes[0].alg, SBOM.hashAlgorithm);
-      assert.match(component.hashes[0].content, SBOM.digestPattern);
+      assert.match(component.hashes[0].content, ARTIFACT_DIGEST.pattern);
       const size = component.properties.find(({ name }) => name === SBOM.property.size)?.value;
       assert.ok(typeof size === "string" && Number.isSafeInteger(Number(size)) && Number(size) >= 0 && String(Number(size)) === size);
       assert.deepEqual(component, fileComponent(component.name, evidence, { size: Number(size), sha256: component.hashes[0].content }));

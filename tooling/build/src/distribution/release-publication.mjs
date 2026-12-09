@@ -7,7 +7,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { releaseAssetNames } from "./release-bundle.mjs";
-import { RELEASE_WORKFLOW } from "../../config/release.mjs";
+import { ARTIFACT_DIGEST, RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_NOTES_PATH } from "../../config/packaging.mjs";
 import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
@@ -82,9 +82,10 @@ export function validateReleaseTrigger(environment = process.env, execute = run)
 
   findRelease(tag, execute, releaseId);
   const assets = releaseAssets(releaseId, execute);
+  const prefix = `${ARTIFACT_DIGEST.algorithm}:`;
   return !releaseAssetNames().every((name) => {
     const asset = assets.get(name);
-    return asset?.state === "uploaded" && Number.isSafeInteger(asset.size) && asset.size > 0 && typeof asset.digest === "string" && /^sha256:[a-f0-9]{64}$/u.test(asset.digest);
+    return asset?.state === "uploaded" && Number.isSafeInteger(asset.size) && asset.size > 0 && typeof asset.digest === "string" && asset.digest.startsWith(prefix) && ARTIFACT_DIGEST.pattern.test(asset.digest.slice(prefix.length));
   });
 }
 
@@ -112,7 +113,7 @@ export async function publishRelease(files, environment = process.env, execute =
       }
 
       const { size, sha256 } = await artifactFingerprint(file);
-      if (asset.state !== "uploaded" || asset.size !== size || asset.digest !== `sha256:${sha256}`) throw new Error(messages.errorText("tooling.build.release_asset_conflict", name));
+      if (asset.state !== "uploaded" || asset.size !== size || asset.digest !== `${ARTIFACT_DIGEST.algorithm}:${sha256}`) throw new Error(messages.errorText("tooling.build.release_asset_conflict", name));
     }
 
     if (missing.length) execute("gh", ["release", "upload", tag, ...missing, "--repo", repository]);
