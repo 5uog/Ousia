@@ -33,8 +33,11 @@ else if (command === "workflow-sign" && !input) {
   if (!output) throw new Error(messages.errorText("tooling.build.release_context"));
   appendFileSync(output, `${RELEASE_WORKFLOW.buildOutput}=${validateReleaseTrigger()}\n`);
 } else if (command === "workflow-publish" && !input) {
+  const environment = { ...process.env };
+  delete process.env[RELEASE_WORKFLOW.policyTokenVariable];
+
   const files = await verifyReleaseBundle(RELEASE_WORKFLOW.signed);
   await verifyReleaseAttestations(files);
 
-  await publishRelease(files);
+  await publishRelease(files, environment);
 } else throw new Error(messages.errorText("tooling.invalid", process.argv.slice(2).join(" ")));

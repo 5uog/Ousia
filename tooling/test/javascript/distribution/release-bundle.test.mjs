@@ -142,126 +142,208 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
   }
 });
 
-test(messages.logText("test.distribution.publication"), async () => {
+test(messages.logText("test.distribution.publication"), async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.publication));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+
   const revision = "a".repeat(40);
   const tag = `v${version}`;
-  const files = ["installer", "installer.update.json"];
-  const environment = { GITHUB_REPOSITORY: `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`, GITHUB_SHA: revision, PUBLISH_RELEASE: "true" };
-  const calls = [];
-  let releases = "";
-  let assets = "";
-  let tags = "";
-  let notes = "";
+  const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
+  const environment = { GITHUB_REPOSITORY: repository, GITHUB_SHA: revision, GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main", RELEASE_DEFAULT_BRANCH: "main", PUBLISH_RELEASE: "true", OUSIA_RELEASE_POLICY_TOKEN: "policy-token" };
+  const files = releaseAssetNames().map((name) => join(directory, name));
+  assert.equal(files.length, releaseFixture.signedAssetCount);
+  for (const file of files) writeFileSync(file, basename(file));
+
+  const mutations = [];
+  const assets = new Map();
+  /** @type {{ id: number, tag_name: string, target_commitish: string, name: string, body: string, prerelease: boolean, draft: boolean, immutable: boolean }} */
+  let release;
+  let remote;
+  let annotated = false;
+  let policy = true;
   let resolved = revision;
-  const execute = /** @type {typeof import("../../../repository/src/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
-    calls.push([command, ...args]);
-    if (args[0] === "api") return { stdout: args.some((arg) => arg.includes("/assets?")) ? assets : releases };
-    if (args[0] === "release" && args[1] === "upload") return { stdout: "" };
-    if (args[0] === "ls-remote") return { stdout: tags };
-    if (args[0] === "rev-parse") return { stdout: resolved };
-    if (args[0] === "merge-base") return { stdout: "" };
-    notes = readFileSync(args[args.indexOf("--notes-file") + 1], "utf8");
-    return { stdout: "" };
-  }));
-  await publishRelease(files, environment, execute);
-  const command = calls.at(-1);
-  assert.deepEqual(command.slice(0, 5), ["gh", "release", "create", tag, files[0]]);
-  assert.ok(command.includes(files[1]));
-  assert.ok(command.includes(revision));
-  assert.equal(command.includes("--prerelease"), version.includes("-rc."));
-  const document = readFileSync(`docs/releases/${tag}.md`, "utf8");
-  const [heading, ...body] = document.split("\n");
-  assert.equal(command[command.indexOf("--title") + 1], heading.slice(2).trimEnd());
-  assert.equal(notes, body.join("\n"));
-  assert.equal(existsSync(command[command.indexOf("--notes-file") + 1]), false);
-  assert.equal(command.includes("--draft"), false);
+  let failUpload = false;
+  let omitAsset = false;
+  let omitAfterTag = false;
+  let sequence = 0;
+  const execute = /** @type {typeof import("../../../repository/src/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args, options) => {
+    const response = (value) => ({ stdout: JSON.stringify(value) });
+    const lines = (values) => ({ stdout: values.map((value) => JSON.stringify(value)).join("\n") });
+    if (command === "git") return { stdout: resolved };
+    assert.equal(command, "gh");
 
-  tags = `${revision}\trefs/tags/${tag}\n`;
-  await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
-  assert.ok(calls.at(-1).includes("--verify-tag"));
-  assert.ok(calls.at(-1).includes("--draft"));
-  tags = `${"b".repeat(40)}\trefs/tags/${tag}\n`;
-  await assert.rejects(() => publishRelease(files, environment, execute));
-  releases = JSON.stringify({ id: 1, tag_name: tag });
-  await assert.rejects(() => publishRelease(files, environment, execute));
-  tags = "";
-  await assert.rejects(() => publishRelease(files, environment, execute));
-  await assert.rejects(() => publishRelease(files, { ...environment, GITHUB_SHA: "invalid" }, execute));
-
-  tags = `${revision}\trefs/tags/${tag}\n`;
-  await publishRelease(files, environment, execute);
-  assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, ...files, "--repo", environment.GITHUB_REPOSITORY]);
-  await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
-  assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, ...files, "--repo", environment.GITHUB_REPOSITORY]);
-
-  const published = { ...environment, GITHUB_EVENT_NAME: "release", GITHUB_REF: `refs/tags/${tag}`, RELEASE_ID: "1", RELEASE_DEFAULT_BRANCH: "main" };
-  assert.equal(validateReleaseTrigger(published, execute), true);
-  assert.ok(calls.some((call) => JSON.stringify(call) === JSON.stringify(["git", "merge-base", "--is-ancestor", revision, "refs/remotes/origin/main"])));
-  const complete = releaseAssetNames().map((name) => ({ name, state: "uploaded", size: 1, digest: `sha256:${"a".repeat(64)}` }));
-  assert.equal(complete.length, releaseFixture.signedAssetCount);
-  assets = complete.map((record) => JSON.stringify(record)).join("\n");
-  assert.equal(validateReleaseTrigger(published, execute), false);
-  assert.equal(validateReleaseTrigger(environment, execute), true);
-  assets = complete.slice(1).map((record) => JSON.stringify(record)).join("\n");
-  assert.equal(validateReleaseTrigger(published, execute), true);
-  assets = "";
-  assert.throws(() => validateReleaseTrigger({ ...published, RELEASE_ID: "2" }, execute));
-  assert.throws(() => validateReleaseTrigger({ ...published, GITHUB_REF: "refs/tags/v0.0.0" }, execute));
-  assert.throws(() => validateReleaseTrigger({ ...published, RELEASE_ID: "" }, execute));
-  assert.throws(() => validateReleaseTrigger({ ...published, RELEASE_DEFAULT_BRANCH: "" }, execute));
-  resolved = "b".repeat(40);
-  assert.throws(() => validateReleaseTrigger(published, execute));
-  resolved = revision;
-  assert.throws(() => validateReleaseTrigger(published, /** @type {typeof execute} */ (() => {
-    throw new Error();
-  })));
-  await publishRelease(files, published, execute);
-  assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, ...files, "--repo", environment.GITHUB_REPOSITORY]);
-  for (const invalid of [
-    { ...published, GITHUB_REF: "refs/tags/v0.0.0" },
-    { ...published, RELEASE_ID: "2" },
-    { ...published, RELEASE_ID: "" }
-  ]) {
-    const before = calls.length;
-    await assert.rejects(() => publishRelease(files, invalid, execute));
-    assert.equal(calls.slice(before).some((call) => call[1] === "release"), false);
-  }
-  releases = "";
-  await assert.rejects(() => publishRelease(files, published, execute));
-  releases = JSON.stringify({ id: 1, tag_name: tag });
-
-  const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.publication));
-  try {
-    const local = files.map((name) => join(directory, name));
-    for (const file of local) writeFileSync(file, basename(file));
-    const records = local.map((file) => {
+    if (args[0] === "release") {
+      assert.equal(args[1], "upload");
+      assert.equal(args[2], tag);
+      assert.equal(release.draft, true);
+      assert.equal(args.includes("--clobber"), false);
+      const file = args[3];
+      const name = basename(file);
+      assert.equal(assets.has(name), false);
+      if (failUpload && assets.size === 1) throw new Error();
       const { size, sha256 } = referenceFingerprint(file);
-      return { name: basename(file), state: "uploaded", size, digest: `sha256:${sha256}` };
-    });
-    tags = `${"b".repeat(40)}\trefs/tags/${tag}\n${revision}\trefs/tags/${tag}^{}\n`;
-    assets = JSON.stringify(records[0]);
-    await publishRelease(local, environment, execute);
-    assert.deepEqual(calls.at(-1), ["gh", "release", "upload", tag, local[1], "--repo", environment.GITHUB_REPOSITORY]);
-
-    assets = records.map((record) => JSON.stringify(record)).join("\n");
-    const before = calls.length;
-    await publishRelease(local, environment, execute);
-    assert.equal(calls.slice(before).some((call) => call[1] === "release"), false);
-
-    for (const invalid of [
-      { ...records[0], digest: null },
-      { ...records[0], digest: `sha256:${"b".repeat(64)}` },
-      { ...records[0], size: records[0].size + 1 },
-      { ...records[0], state: "starter" }
-    ]) {
-      assets = JSON.stringify(invalid);
-      const before = calls.length;
-      await assert.rejects(() => publishRelease(local, environment, execute));
-      assert.equal(calls.slice(before).some((call) => call[1] === "release"), false);
+      mutations.push("upload");
+      assets.set(name, { id: ++sequence, name, state: "uploaded", size, digest: `sha256:${sha256}` });
+      return { stdout: "" };
     }
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
+
+    const path = args.find((value) => value.startsWith(`repos/${repository}/`)).slice(`repos/${repository}/`.length);
+    const method = args.includes("--method") ? args[args.indexOf("--method") + 1] : "GET";
+    const fields = Object.fromEntries(args.filter((value, index) => ["--field", "--raw-field"].includes(args[index - 1])).map((value) => {
+      const index = value.indexOf("=");
+      return [value.slice(0, index), value.slice(index + 1)];
+    }));
+    if (path === "immutable-releases") {
+      assert.equal(options.env.GH_TOKEN, environment.OUSIA_RELEASE_POLICY_TOKEN);
+      return response({ enabled: policy });
+    }
+    if (path.startsWith("git/matching-refs/")) {
+      const object = annotated ? { type: "tag", sha: "c".repeat(40) } : { type: "commit", sha: remote };
+      return lines(remote ? [
+        { ref: `refs/tags/${tag}`, object }
+      ] : []);
+    }
+    if (path === `git/tags/${"c".repeat(40)}`) return response({
+      object: { type: "commit", sha: remote }
+    });
+    if (path.startsWith("releases?")) return lines(release ? [release] : []);
+    if (path === "releases" && method === "POST") {
+      assert.equal(fields.draft, "true");
+      assert.equal(fields.tag_name, tag);
+      assert.equal(fields.target_commitish, revision);
+      const [heading, ...body] = readFileSync(`docs/releases/${tag}.md`, "utf8").split("\n");
+      assert.equal(fields.name, heading.slice(2).trimEnd());
+      assert.equal(fields.body, body.join("\n"));
+      assert.equal(fields.prerelease, String(version.includes("-rc.")));
+      release = { id: 1, tag_name: fields.tag_name, target_commitish: fields.target_commitish, name: fields.name, body: fields.body, prerelease: fields.prerelease === "true", draft: true, immutable: false };
+      mutations.push("create");
+      return response(release);
+    }
+    if (path.startsWith("releases/1/assets?")) return lines(omitAsset || (omitAfterTag && remote) ? [...assets.values()].slice(0, -1) : [...assets.values()]);
+    if (path.startsWith("releases/assets/") && method === "DELETE") {
+      assert.equal(release.draft, true);
+      const id = Number(path.split("/").at(-1));
+      const asset = [...assets.values()].find((candidate) => candidate.id === id);
+      assert.ok(asset);
+      assets.delete(asset.name);
+      mutations.push("delete");
+      return { stdout: "" };
+    }
+    if (path === "git/refs" && method === "POST") {
+      assert.equal(remote, undefined);
+      assert.equal(fields.ref, `refs/tags/${tag}`);
+      assert.equal(fields.sha, revision);
+      assert.equal(assets.size, releaseFixture.signedAssetCount);
+      remote = fields.sha;
+      mutations.push("tag");
+      return response({ ref: fields.ref });
+    }
+    if (path === "releases/1" && method === "PATCH") {
+      assert.equal(release.draft, true);
+      assert.equal(fields.draft, "false");
+      assert.equal(remote, revision);
+      assert.equal(policy, true);
+      assert.equal(assets.size, releaseFixture.signedAssetCount);
+      release = { ...release, draft: false, immutable: true };
+      mutations.push("publish");
+      return response(release);
+    }
+    assert.equal(path, "releases/1");
+    assert.equal(method, "GET");
+    return response(release);
+  }));
+
+  assert.equal(validateReleaseTrigger(environment, execute), true);
+  for (const invalid of [
+    { ...environment, GITHUB_EVENT_NAME: "release" },
+    { ...environment, GITHUB_REF: `refs/tags/${tag}` },
+    { ...environment, GITHUB_SHA: "invalid" }
+  ]) {
+    assert.throws(() => validateReleaseTrigger(invalid, execute));
+    await assert.rejects(() => publishRelease(files, invalid, execute));
   }
+  resolved = "b".repeat(40);
+  assert.throws(() => validateReleaseTrigger(environment, execute));
+  resolved = revision;
+  remote = "b".repeat(40);
+  assert.throws(() => validateReleaseTrigger(environment, execute));
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  remote = revision;
+  annotated = true;
+  assert.equal(validateReleaseTrigger(environment, execute), true);
+  remote = "b".repeat(40);
+  assert.throws(() => validateReleaseTrigger(environment, execute));
+  annotated = false;
+  remote = undefined;
+  await assert.rejects(() => publishRelease(files, { ...environment, OUSIA_RELEASE_POLICY_TOKEN: "" }, execute));
+  policy = false;
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  policy = true;
+  await assert.rejects(() => publishRelease(files.slice(1), environment, execute));
+  assert.deepEqual(mutations, []);
+
+  failUpload = true;
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  assert.equal(release.draft, true);
+  assert.equal(assets.size, 1);
+  assert.equal(remote, undefined);
+  assert.deepEqual(mutations, ["create", "upload"]);
+  failUpload = false;
+  await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
+  assert.equal(release.draft, true);
+  assert.equal(assets.size, releaseFixture.signedAssetCount);
+  assert.equal(remote, undefined);
+  assert.equal(validateReleaseTrigger(environment, execute), true);
+
+  const name = basename(files[0]);
+  const original = assets.get(name);
+  for (const invalid of [
+    { ...original, state: "starter" },
+    { ...original, digest: null },
+    { ...original, digest: `sha256:${"b".repeat(64)}` },
+    { ...original, size: original.size + 1 }
+  ]) {
+    assets.set(name, invalid);
+    const before = mutations.length;
+    await assert.rejects(() => publishRelease(files, environment, execute));
+    assert.equal(mutations.length, before);
+  }
+  await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false", REPLACE_RELEASE_DRAFT: "true" }, execute);
+  assert.deepEqual(mutations.slice(-2), ["delete", "upload"]);
+  const corrected = assets.get(name);
+  assert.equal(corrected.digest, original.digest);
+  assert.equal(corrected.size, original.size);
+
+  assets.set(releaseFixture.extraFile, { ...original, name: releaseFixture.extraFile });
+  const before = mutations.length;
+  await assert.rejects(() => publishRelease(files, { ...environment, REPLACE_RELEASE_DRAFT: "true" }, execute));
+  assert.equal(mutations.length, before);
+  assets.delete(releaseFixture.extraFile);
+  omitAsset = true;
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  assert.equal(release.draft, true);
+  omitAsset = false;
+  omitAfterTag = true;
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  assert.equal(release.draft, true);
+  assert.equal(remote, revision);
+  assert.equal(mutations.at(-1), "tag");
+  omitAfterTag = false;
+
+  await publishRelease(files, environment, execute);
+  assert.deepEqual(mutations.slice(-2), ["tag", "publish"]);
+  assert.equal(release.immutable, true);
+  assert.equal(validateReleaseTrigger(environment, execute), false);
+  const publishedMutations = mutations.length;
+  await publishRelease(files, environment, execute);
+  assets.delete(name);
+  assert.throws(() => validateReleaseTrigger(environment, execute));
+  await assert.rejects(() => publishRelease(files, { ...environment, REPLACE_RELEASE_DRAFT: "true" }, execute));
+  assets.set(name, corrected);
+  release.immutable = false;
+  assert.throws(() => validateReleaseTrigger(environment, execute));
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  assert.equal(mutations.length, publishedMutations);
 });
 
 test(messages.logText("test.distribution.workflow-signing"), () => {

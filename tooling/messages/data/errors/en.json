@@ -137,6 +137,8 @@
   "tooling.build.update_artifact": ["The distribution artifact is invalid or differs from its recorded fingerprint: ", "."],
   "tooling.build.update_signature_exists": ["The release signature already exists: ", "."],
   "tooling.build.update_signing_secret": ["Set the release signing secret ", "."],
+  "tooling.build.release_policy": ["Immutable release protection could not be established."],
+  "tooling.build.release_inventory": ["The release asset inventory is incomplete or invalid."],
   "tooling.build.release_context": ["The release publication context is invalid."],
   "tooling.build.release_attestation_context": ["The release attestation context is invalid."],
   "tooling.build.release_attestation": ["No matching verified attestation was found for ", " with predicate ", "."],

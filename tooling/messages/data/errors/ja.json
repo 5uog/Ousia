@@ -137,6 +137,8 @@
   "tooling.build.update_artifact": ["配布成果物が無効であるか、記録されたハッシュと一致しません。", ""],
   "tooling.build.update_signature_exists": ["更新署名ファイルが既に存在します。", ""],
   "tooling.build.update_signing_secret": ["公式配布用の署名シークレット ", " を設定してください。"],
+  "tooling.build.release_policy": ["リリースの不変性保護を確認できませんでした。"],
+  "tooling.build.release_inventory": ["配布成果物の収録内容に欠落又は不整合があります。"],
   "tooling.build.release_context": ["リリースの公開コンテキストが不正です。"],
   "tooling.build.release_attestation_context": ["リリースの来歴証明コンテキストが不正です。"],
   "tooling.build.release_attestation": ["配布資産 ", " に対応する検証済みの構成証明がありません。述語型は ", " です。"],
