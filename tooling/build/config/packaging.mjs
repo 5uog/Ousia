@@ -73,7 +73,7 @@ export const BUILD_CONFIG = Object.freeze({
   },
   msiProjectCreated: LICENCE_RESOURCES.msiHook,
   pkg: {
-    license: LICENCE_RESOURCES.rtf[PKG_LICENCE.fallback],
+    license: LICENCE_RESOURCES.rtf[PKG_LICENCE.templateLanguage],
     productbuild: ["--resources", absolute(PKG_LICENCE.resources)],
     mustClose: [appId],
     scripts: null

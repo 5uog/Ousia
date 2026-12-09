@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, chmodSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, chmodSync, cpSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,7 +14,7 @@ import { nsisLicenceInclude } from "../../../build/src/distribution/licensing/ns
 import { appImageLicenceScript, bindAppImageLicence } from "../../../build/src/distribution/licensing/appimage.mjs";
 import { collectRuntimeNotices } from "../../../build/src/distribution/licensing/notices.mjs";
 import msiProjectCreated, { bindMsiLicence, prepareMsiLicence } from "../../../build/src/distribution/licensing/msi.mjs";
-import pkgDistributionCreated, { bindPkgLicence, preparePkgLicence } from "../../../build/src/distribution/licensing/pkg.mjs";
+import pkgDistributionCreated, { bindPkgLicence, preparePkgLicence, verifyPkgLicenceResources } from "../../../build/src/distribution/licensing/pkg.mjs";
 import { MSI_LOCALIZATION } from "../../../build/config/msi.mjs";
 import { LICENCE_LABELS, LICENCE_RESOURCES, PKG_LICENCE } from "../../../build/config/licensing.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
@@ -55,19 +55,45 @@ test(messages.logText("test.distribution.licence-pkg"), async () => {
   prepareLicenceResources();
   preparePkgLicence();
   const root = absolute(PKG_LICENCE.resources);
-  for (const language of ["en", "ja"]) {
-    const source = readFileSync(absolute(LICENCE_RESOURCES.rtf[language]));
-    assert.deepEqual(readFileSync(join(root, `${language}.lproj`, "License.rtf")), source);
-  }
-  assert.deepEqual(readFileSync(join(root, "License.rtf")), readFileSync(absolute(LICENCE_RESOURCES.rtf.en)));
-
   const directory = mkdtempSync(join(tmpdir(), "ousia-pkg-licence-"));
+
   try {
+    const resources = join(directory, "Resources");
+    cpSync(root, resources, { recursive: true });
+    const english = readFileSync(absolute(LICENCE_RESOURCES.rtf.en));
+    const japanese = readFileSync(absolute(LICENCE_RESOURCES.rtf.ja));
+    const englishPath = join(resources, "en.lproj", "License.rtf");
+    const japanesePath = join(resources, "ja.lproj", "License.rtf");
+    const globalPath = join(resources, "License.rtf");
+
+    assert.equal(english.equals(japanese), false);
+    assert.ok(readFileSync(englishPath).equals(english));
+    assert.ok(readFileSync(japanesePath).equals(japanese));
+    assert.equal(existsSync(globalPath), false);
+
     const file = join(directory, "distribution.xml");
     const distribution = '<installer-gui-script minSpecVersion="2"><license file="/tmp/agreement-en.rtf"/><pkg-ref id="io.ousia.desktop">io.ousia.desktop.pkg</pkg-ref></installer-gui-script>';
     writeFileSync(file, distribution);
     await pkgDistributionCreated(file);
-    assert.equal(readFileSync(file, "utf8"), distribution.replace("/tmp/agreement-en.rtf", "License.rtf"));
+    const result = readFileSync(file, "utf8");
+    assert.match(result, /<license\b[^>]*\bfile="License\.rtf"[^>]*\/>/u);
+    assert.match(result, /<license\b[^>]*\bmime-type="text\/rtf"[^>]*\/>/u);
+    assert.match(result, /<pkg-ref id="io\.ousia\.desktop">io\.ousia\.desktop\.pkg<\/pkg-ref>/u);
+    verifyPkgLicenceResources(resources, result);
+
+    writeFileSync(globalPath, english);
+    assert.throws(() => verifyPkgLicenceResources(resources, result));
+    rmSync(globalPath);
+
+    writeFileSync(japanesePath, english);
+    assert.throws(() => verifyPkgLicenceResources(resources, result));
+    rmSync(japanesePath);
+    assert.throws(() => verifyPkgLicenceResources(resources, result));
+    writeFileSync(japanesePath, japanese);
+    verifyPkgLicenceResources(resources, result);
+
+    assert.throws(() => verifyPkgLicenceResources(resources, result.replace('mime-type="text/rtf"', 'mime-type="text/plain"')));
+    assert.throws(() => verifyPkgLicenceResources(resources, result.replace('file="License.rtf"', 'file="en.lproj/License.rtf"')));
     assert.throws(() => bindPkgLicence("<installer-gui-script/>"));
     assert.throws(() => bindPkgLicence('<license file="a"/><license file="b"/>'));
   } finally {

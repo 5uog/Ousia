@@ -41,7 +41,7 @@ export const LICENCE_TEMPLATES = Object.freeze({
 
 export const LICENCE_LABELS = Object.freeze(Object.fromEntries(Object.keys(contract.documents).map((language) => [language, readJson(`src/config/ui/data/ui-${language}.json`)])));
 
-export const PKG_LICENCE = Object.freeze({ resources: posix.join(directory, "pkg-resources"), filename: "License.rtf", localizationSuffix: ".lproj", fallback: "en", hook: "./tooling/build/src/distribution/licensing/pkg.mjs", archive: readJson("src/config/app/data/distribution/macos-package.json") });
+export const PKG_LICENCE = Object.freeze({ resources: posix.join(directory, "pkg-resources"), filename: "License.rtf", localizationSuffix: ".lproj", mimeType: "text/rtf", templateLanguage: "en", hook: "./tooling/build/src/distribution/licensing/pkg.mjs", archive: readJson("src/config/app/data/distribution/macos-package.json") });
 
 export const APPIMAGE_LICENCE = Object.freeze({
   dialogDirectory: "/usr/bin",
