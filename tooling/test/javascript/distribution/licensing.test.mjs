@@ -76,7 +76,7 @@ test(messages.logText("test.distribution.licence-pkg"), async () => {
 });
 
 test(messages.logText("test.distribution.licence-msi"), async () => {
-  const template = readFileSync(absolute(`${JAVASCRIPT_FIXTURE_ROOT}/distribution/wix/msi.fixture.wxs`), "utf8");
+  const template = readFileSync(absolute(`${JAVASCRIPT_FIXTURE_ROOT}/distribution/wix/msi.fixture.xml`), "utf8");
   const paths = { en: "C:\\A&B\\EULA.en.rtf", ja: "C:\\A&B\\EULA.ja.rtf" };
   const identity = licenceIdentity();
   const transformed = bindMsiLicence(template, paths, identity);
