@@ -40,3 +40,28 @@
   width: 100%;
   min-width: 0;
 }
+
+.confirmation-dialog--document[open] {
+  display: flex;
+  max-width: calc(100% - 2 * var(--panel-padding));
+  max-height: calc(100% - 2 * var(--panel-padding));
+  overflow: hidden;
+}
+
+.confirmation-dialog--document > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.confirmation-document {
+  min-height: 0;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.confirmation-dialog--document :is(h3, .confirmation-actions) {
+  flex-shrink: 0;
+}

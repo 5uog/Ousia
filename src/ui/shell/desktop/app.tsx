@@ -46,6 +46,62 @@ import { LogToolbar } from "../../components/logs/toolbar";
 export function App() {
   const state = useDesktop();
   const { snapshot } = state;
+  const [confirmation, setConfirmation] = useState<ConfirmationRequest | null>(null);
+  const confirmationRef = useRef<number | null>(null);
+
+  useLayoutEffect(() => desktop.subscribeConfirmation((request) => {
+    confirmationRef.current = request.id;
+    setConfirmation(request);
+  }), []);
+
+  const respond = useCallback((id: number, accepted: boolean | null) => {
+    if (confirmationRef.current !== id) return;
+
+    confirmationRef.current = null;
+    setConfirmation(null);
+    void desktop.respondToConfirmation({ id, accepted }).catch(reportClientFailure);
+  }, []);
+
+  if (!snapshot) {
+    const text = (message: Message) => translate(DEFAULT_APPEARANCE.language, message);
+    return (<main className="initial-loading">
+      <section className="settings-section">
+        <p role="status">{text(state.error ?? { id: "ui.loading" })}</p>
+        {state.error && <button className="quiet-button" type="button" onClick={state.retry}>{text({ id: "ui.retry" })}</button>}
+      </section>
+    </main>);
+  }
+
+  if (snapshot.licenceRequired) return <LicencePresentation snapshot={snapshot} confirmation={confirmation} respond={respond} />;
+
+  return <DesktopApp state={state} confirmation={confirmation} respond={respond} />;
+}
+
+type ConfirmationProps = {
+  confirmation: ConfirmationRequest | null;
+  respond: (id: number, accepted: boolean | null) => void
+};
+
+function LicencePresentation({ snapshot, confirmation, respond }: ConfirmationProps & {
+  snapshot: Snapshot
+}) {
+  const active = useWindowActivity();
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, readReducedMotion);
+  useAppearanceProjection(snapshot, snapshot.appearance, snapshot.page, active, reducedMotion);
+
+  useLayoutEffect(() => {
+    void desktop.ready({ page: snapshot.page, category: snapshot.settingsCategory }).catch(reportClientFailure);
+  }, [snapshot.page, snapshot.settingsCategory]);
+
+  return (<main className="initial-loading">
+    {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted) => respond(confirmation.id, accepted)} />}
+  </main>);
+}
+
+function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
+  state: ReturnType<typeof useDesktop>
+}) {
+  const { snapshot } = state;
   const ready = snapshot !== null;
 
   const [target, setTarget] = useState<{
@@ -61,14 +117,6 @@ export function App() {
   const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
   const acceptSnapshot = state.accept;
   const { storage, maintenance, busy, change, changeSplashImage, changeBackground, changePreset, transferTheme, changeDesktop, changeIcon, changeRegional, changeSearchHistory, changeSearch, changeShortcut, changeGlobalShortcut, quit, restart } = useDesktopActions(snapshot, appearance, icon, acceptSnapshot);
-
-  const [confirmation, setConfirmation] = useState<ConfirmationRequest | null>(null);
-  const confirmationRef = useRef<number | null>(null);
-
-  useLayoutEffect(() => desktop.subscribeConfirmation((request) => {
-    confirmationRef.current = request.id;
-    setConfirmation(request);
-  }), []);
 
   const [debugOutline, setDebugOutline] = useState(false);
   const [debugGrid, setDebugGrid] = useState(false);
@@ -230,12 +278,7 @@ export function App() {
     }
   }, []);
 
-  if (!snapshot) return (<main className="initial-loading">
-    <section className="settings-section">
-      <p role="status">{text(state.error ?? { id: "ui.loading" })}</p>
-      {state.error && (<button className="quiet-button" type="button" onClick={state.retry}>{text({ id: "ui.retry" })}</button>)}
-    </section>
-  </main>);
+  if (!snapshot) return null;
 
   const sidebar = (<Sidebar changeSearchHistory={changeSearchHistory} language={language} jobRevision={snapshot.jobRevision} search={snapshot.search} logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={navigate} quit={quit} quitting={busy} />);
 
@@ -266,13 +309,7 @@ export function App() {
           const version = snapshot.updates.notes?.version;
           if (version) void desktop.acknowledgeReleaseNotes(version).catch(reportClientFailure);
         }} />}
-        {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted) => {
-          if (confirmationRef.current !== confirmation.id) return;
-
-          confirmationRef.current = null;
-          setConfirmation(null);
-          void desktop.respondToConfirmation({ id: confirmation.id, accepted }).catch(reportClientFailure);
-        }} />}
+        {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted) => respond(confirmation.id, accepted)} />}
       </MotionContext.Provider>
     </RegionalContext.Provider>
   </PresentationContext.Provider>);

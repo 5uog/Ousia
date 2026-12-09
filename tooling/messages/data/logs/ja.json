@@ -210,5 +210,9 @@
   "test.terminal.colors": ["成功、失敗、警告を設定済みのターミナル配色で表示する。"],
   "test.terminal.session": ["両言語のターミナル出力で子プロセスの終了状態と処理区分を保つ。"],
   "test.terminal.native_colors": ["外部ツールの配色を保全し、解析用のコマンド出力には配色を混入させない。"],
-  "test.terminal.semantic_colors": ["無配色のビルド出力と検証結果及び診断文言に、両言語で意味に応じた配色を適用する。"]
+  "test.terminal.semantic_colors": ["無配色のビルド出力と検証結果及び診断文言に、両言語で意味に応じた配色を適用する。"],
+  "test.distribution.licence-documents": ["標準インストーラーの資源は日英の使用許諾文書を保持する。"],
+  "test.distribution.licence-msi": ["WiXプロジェクトはインストール範囲の選択前に同意を要求する。"],
+  "test.settings.licence-persistence": ["同意記録は再起動後も保持され、文書又はストレージの障害時には確定しない。"],
+  "test.settings.licence-confirmation": ["両確認方式は同一の同意契約を維持する。"]
 }

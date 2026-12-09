@@ -42,6 +42,7 @@ export type Snapshot = Readonly<{
   product: string;
   presenceLabel: "ui.show_taskbar" | "ui.show_dock" | "ui.keep_minimized_window";
   version: string;
+  licenceRequired: boolean;
   appearance: Readonly<Appearance>;
   appearanceRevision: number;
   projectionRevision: number;

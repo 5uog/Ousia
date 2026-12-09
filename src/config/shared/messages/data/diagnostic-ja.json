@@ -374,5 +374,9 @@
   "log.search.mode.fuzzy": "グローバル検索を曖昧検索に設定しました。",
   "log.search.preferences.applied": "保存済みのグローバル検索設定を適用しました。",
   "log.regional.saved": "{setting}を{value}に設定しました。",
-  "log.regional.applied": "{setting}に{value}を適用しました。"
+  "log.regional.applied": "{setting}に{value}を適用しました。",
+  "error.licence.document": "使用許諾契約書の検証又は閲覧に失敗しました。",
+  "error.licence.required": "使用許諾契約への同意が必要です。",
+  "log.licence.accepted": "エンドユーザー使用許諾契約への同意を記録しました。",
+  "log.licence.declined": "エンドユーザー使用許諾契約への同意を拒否しました。"
 }

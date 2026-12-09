@@ -604,5 +604,10 @@
   "ui.regional.scientific.help": "自動では絶対値が10⁹以上又は10⁻⁶未満の非ゼロ値を指数表記します。仮数は有効数字6桁の偶数丸めです。",
   "ui.regional.option.scientific.never": "使用しない",
   "ui.regional.option.scientific.auto": "自動",
-  "ui.regional.option.scientific.always": "常に使用"
+  "ui.regional.option.scientific.always": "常に使用",
+  "ui.licence.title": "エンドユーザー使用許諾契約",
+  "ui.licence.confirm": "使用許諾契約に同意しますか。",
+  "ui.licence.read": "文書閲覧アプリケーションに表示した契約書の全文を確認してください。",
+  "ui.licence.accept": "同意する",
+  "ui.licence.decline": "同意しない"
 }

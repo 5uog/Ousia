@@ -15,6 +15,7 @@ export function isConfirmationStyle(value: unknown): value is ConfirmationStyle 
 }
 
 export const CONFIRMATION_ACTIONS = {
+  licence: { title: "ui.licence.title", message: "ui.licence.confirm", detail: "ui.licence.read", accept: "ui.licence.accept", cancel: "ui.licence.decline", type: "question" },
   quit: { title: "ui.quit", message: "ui.quit.confirm", accept: "ui.quit", type: "question" },
   restoreUpdateBackup: { title: "ui.updates.restore", message: "ui.updates.restore.confirm", accept: "ui.updates.restore", type: "warning" },
   restart: { title: "ui.restart", message: "ui.restart.confirm", accept: "ui.restart", type: "question" },
@@ -27,6 +28,7 @@ export const CONFIRMATION_ACTIONS = {
   message: ParameterlessMessageId;
   accept: ParameterlessMessageId;
   detail?: ParameterlessMessageId;
+  cancel?: ParameterlessMessageId;
   type: "question" | "warning"
 }>;
 export type ConfirmationAction = keyof typeof CONFIRMATION_ACTIONS;
@@ -41,6 +43,7 @@ export type ConfirmationContent = Readonly<{
   title: string;
   message: string;
   detail: string | undefined;
+  document?: string;
   accept: string;
   cancel: string;
   type: "question" | "warning"

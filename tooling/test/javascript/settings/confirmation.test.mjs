@@ -108,7 +108,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
       const definition = CONFIRMATION_ACTIONS[action];
       assert.equal(content.message, translate(language, { id: definition.message }));
       assert.equal(content.accept, translate(language, { id: definition.accept }));
-      assert.equal(content.cancel, translate(language, { id: "ui.cancel" }));
+      assert.equal(content.cancel, translate(language, { id: action === "licence" ? "ui.licence.decline" : "ui.cancel" }));
       if ("detail" in definition) assert.equal(content.detail, translate(language, { id: definition.detail }));
     }
   }

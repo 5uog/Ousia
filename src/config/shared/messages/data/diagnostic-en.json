@@ -374,5 +374,9 @@
   "log.search.mode.fuzzy": "Set global search to fuzzy matching.",
   "log.search.preferences.applied": "Applied the saved global search preferences.",
   "log.regional.saved": "Saved {setting} as {value}.",
-  "log.regional.applied": "Applied {setting} as {value}."
+  "log.regional.applied": "Applied {setting} as {value}.",
+  "error.licence.document": "The licence document could not be verified or opened.",
+  "error.licence.required": "Acceptance of the licence agreement is required.",
+  "log.licence.accepted": "Accepted the end-user licence agreement.",
+  "log.licence.declined": "Declined the end-user licence agreement."
 }

@@ -210,5 +210,9 @@
   "test.terminal.colors": ["Render success, failure and warning statuses with the configured terminal colors."],
   "test.terminal.session": ["Preserve child-process status and command phase boundaries in both terminal languages."],
   "test.terminal.native_colors": ["Preserve upstream terminal colors and keep captured command data uncolored."],
-  "test.terminal.semantic_colors": ["Apply semantic colors to unstyled build, verification and diagnostic messages in both languages."]
+  "test.terminal.semantic_colors": ["Apply semantic colors to unstyled build, verification and diagnostic messages in both languages."],
+  "test.distribution.licence-documents": ["Native installer resources retain both canonical licence documents."],
+  "test.distribution.licence-msi": ["The WiX project requires assent before advancing to installation scope."],
+  "test.settings.licence-persistence": ["Licence records survive restart and cannot be committed after document or storage failure."],
+  "test.settings.licence-confirmation": ["Both confirmation modes preserve the same assent contract."]
 }

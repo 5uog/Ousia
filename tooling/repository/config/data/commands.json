@@ -162,6 +162,8 @@
     ["node", "tooling/test/javascript/settings/interface/motion-and-geometry.test.mjs"],
     ["node", "tooling/test/javascript/settings/appearance/splash.test.mjs"],
     ["node", "tooling/test/javascript/settings/confirmation.test.mjs"],
+    ["node", "tooling/test/javascript/settings/licensing.test.mjs"],
+    ["node", "tooling/test/javascript/distribution/licensing.test.mjs"],
     ["node", "tooling/test/javascript/settings/diagnostics/log-export.test.mjs"],
     ["node", "tooling/test/javascript/settings/shortcuts.test.mjs"],
     ["node", "tooling/test/javascript/settings/navigation/search.test.mjs"],

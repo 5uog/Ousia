@@ -33,6 +33,7 @@ import { RELEASE_SOURCE, isDistributionSupported, releaseNotesPath } from "../..
 import { createReleaseNotes } from "./updates/notes";
 import { createUpdateInstaller } from "./updates/installation/installer";
 import { createUpdateService } from "./updates/service";
+import { createLicenceAcceptance } from "./licensing";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
 import { defaultApplicationIcon, decodePng } from "../icons/native-image";
@@ -97,6 +98,15 @@ async function bootstrap() {
   language = app.getLocale().startsWith("ja") ? "ja" : DEFAULT_APPEARANCE.language;
   const storage = openStorage(userData, { deferRecovery: true });
 
+  const licence = (() => {
+    try {
+      return app.isPackaged ? createLicenceAcceptance(storage.settings, process.resourcesPath, app.getVersion()) : undefined;
+    } catch (error) {
+      storage.close();
+      throw error;
+    }
+  })();
+
   const workerName = `${WORKER.executable}${process.platform === DESKTOP_PLATFORMS.windows ? ".exe" : ""}`;
   const runtime = createRuntime(join(app.isPackaged ? process.resourcesPath : join(__dirname, ".."), WORKER.directory, workerName));
 
@@ -116,7 +126,7 @@ async function bootstrap() {
     restartAfterUpdate = application?.snapshot().updates.application.phase === "applying";
 
     try {
-      application?.beginUpdateShutdown(storage.settings.read(SETTING_KEYS.resetPending) !== true);
+      application?.beginUpdateShutdown(!licence?.pending() && storage.settings.read(SETTING_KEYS.resetPending) !== true);
     } catch (error) {
       shutdownFailure = error;
       application?.log({ id: "error.updates.apply" }, "error", diagnosticOf(error));
@@ -136,7 +146,7 @@ async function bootstrap() {
     let launch: (() => void) | null = null;
     try {
       try {
-        if (storage.settings.read(SETTING_KEYS.resetPending) !== true) {
+        if (!licence?.pending() && storage.settings.read(SETTING_KEYS.resetPending) !== true) {
           if (application && desktopSettings.get("restorePage")) {
             const { page, settingsCategory: category } = application.snapshot();
             storage.settings.writeTyped(NAVIGATION_STATE_STORAGE, { page, category });
@@ -218,13 +228,12 @@ async function bootstrap() {
       log: (message, level, diagnostic) => application?.log(message, level, diagnostic)
     });
 
-    powerMonitor.on("resume", updates.resume);
     app.once("will-quit", () => {
       powerMonitor.removeListener("resume", updates.resume);
       updates.dispose();
     });
 
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings));
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence);
     const currentApplication = application;
 
     const refreshTheme = () => currentApplication.refreshTheme();
@@ -246,8 +255,10 @@ async function bootstrap() {
     application.log({ id: "log.started" });
 
     app.removeListener("second-instance", requestStartupReveal);
-    await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, geometry, startupRevealRequested);
+    const started = await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, geometry, startupRevealRequested, licence);
+    if (!started) return;
 
+    powerMonitor.on("resume", updates.resume);
     jobs.start();
     updates.start();
   } finally {

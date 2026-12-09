@@ -604,5 +604,10 @@
   "ui.regional.scientific.help": "Automatic uses scientific notation for magnitudes at least 10⁹ or below 10⁻⁶; mantissas use six significant digits with half-even rounding.",
   "ui.regional.option.scientific.never": "Never",
   "ui.regional.option.scientific.auto": "Automatic",
-  "ui.regional.option.scientific.always": "Always"
+  "ui.regional.option.scientific.always": "Always",
+  "ui.licence.title": "End-User Licence Agreement",
+  "ui.licence.confirm": "Do you accept the End-User Licence Agreement?",
+  "ui.licence.read": "Read the agreement in the document viewer before making your decision.",
+  "ui.licence.accept": "I agree",
+  "ui.licence.decline": "I do not agree"
 }

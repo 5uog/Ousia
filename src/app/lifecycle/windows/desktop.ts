@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, BrowserWindow, dialog, Menu, screen, session } from "electron";
+import { app, BrowserWindow, dialog, Menu, screen, session, shell } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { confirmationContent, showNativeConfirmation, unavailableConfirmation } from "../../ipc/services/dialogs/confirmation";
@@ -15,6 +15,7 @@ import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../../conf
 import type { Jobs } from "../../../jobs/entry";
 import type { Runtime } from "../../../runtime/entry";
 import type { Storage } from "../../../storage/entry";
+import type { LicenceAcceptance } from "../../startup/licensing";
 import type { Application } from "../../startup/composition";
 import { registerIpc } from "../../ipc/register";
 import type { DesktopSettings } from "../../startup/settings/desktop-settings";
@@ -40,7 +41,7 @@ import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
 import { nativeMotionScale } from "./presentation/system-motion";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop/desktop-label";
 
-export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false) {
+export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false, licence?: LicenceAcceptance) {
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
 
@@ -146,6 +147,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
   });
 
   function quit() {
+    if (licence?.pending()) {
+      app.quit();
+      return;
+    }
+
     void exitConfirmation.request();
   }
 
@@ -180,7 +186,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
   });
 
   function restart(allowUpdate = false) {
-    if (quitting) return;
+    if (quitting || licence?.pending()) return;
 
     restartDevelopment = !app.isPackaged && process.argv.includes(DEVELOPMENT_RESTART.launchArgument);
     if (!restartDevelopment && !(allowUpdate && application.beginUpdateRestart())) app.relaunch();
@@ -578,6 +584,10 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       event.preventDefault();
       if (ipc.presentingConfirmation()) return;
+      if (licence?.pending()) {
+        setImmediate(quit);
+        return;
+      }
       if (desktopSettings.snapshot().closeBehavior.application.effective === "tray" && tray.visible()) {
         const wasVisible = window.isVisible();
         window.hide();
@@ -795,7 +805,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
   application.desktopChanged();
   const beforeQuit = () => {
-    if (!quitting && geometryObserved && current && !current.isDestroyed()) {
+    if (!licence?.pending() && !quitting && geometryObserved && current && !current.isDestroyed()) {
       try {
         geometry.save(current);
       } catch (error) {
@@ -837,13 +847,48 @@ export async function startDesktop(application: Application, onFailure: (error: 
     if (restartDevelopment) setImmediate(() => app.exit(DEVELOPMENT_RESTART.exitCode));
   });
 
-  application.connectGlobalShortcut(revealWindow);
+  async function confirmLicence() {
+    if (!licence?.pending()) return true;
+    const confirmation = activeConfirmation;
+    if (!confirmation) throw unavailableConfirmation();
+
+    const language = application.snapshot().appearance.language;
+    const system = desktopSettings.get("confirmationStyle") === "system";
+    if (system) {
+      const error = await shell.openPath(licence.path(language));
+      if (error) throw new ApplicationFailure({ id: "error.licence.document" }, error);
+    }
+
+    if (quitting) return false;
+    if (confirmation !== activeConfirmation) throw unavailableConfirmation();
+
+    const accepted = await confirmation.confirm("licence", system ? undefined : licence.document(language));
+    if (quitting) return false;
+    if (confirmation !== activeConfirmation) throw unavailableConfirmation();
+
+    if (!accepted) {
+      application.log({ id: "log.licence.declined" });
+      app.quit();
+      return false;
+    }
+
+    licence.accept(language);
+    application.log({ id: "log.licence.accepted" });
+    return true;
+  }
+
+  const requiresLicence = licence?.pending() ?? false;
+  if (!requiresLicence) application.connectGlobalShortcut(revealWindow);
+
   desktopReadyToOpen = true;
   try {
-    await reveal(false);
+    await reveal(requiresLicence);
+    if (quitting || !await confirmLicence()) return false;
+    if (requiresLicence) application.connectGlobalShortcut(revealWindow);
   } finally {
     initialPresentation.notify();
   }
 
   if (!quitting) app.on("activate", revealWindow);
+  return !quitting;
 }

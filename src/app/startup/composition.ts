@@ -45,9 +45,10 @@ import { INITIAL_UPDATE_SNAPSHOT } from "../../config/settings/updates/state";
 import type { UpdatePreferenceChange } from "../../config/settings/updates/preferences";
 import type { UpdateService } from "./updates/service";
 import { createEventStream } from "../../event-stream/stream";
+import type { LicenceAcceptance } from "./licensing";
 import { createAppearanceSettings } from "./settings/appearance/settings";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings, search?: SearchSettings, regional?: RegionalSettings) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings, search?: SearchSettings, regional?: RegionalSettings, licence?: LicenceAcceptance) {
   let displays: readonly DisplayOption[] = [];
   const startupPreference = desktopSettings?.snapshot().startupPage.record;
   const restorePreference = desktopSettings?.snapshot().restorePage.record;
@@ -69,6 +70,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     product: PRODUCT.name,
     presenceLabel: process.platform === DESKTOP_PLATFORMS.mac ? "ui.show_dock" : process.platform === DESKTOP_PLATFORMS.linux ? "ui.keep_minimized_window" : "ui.show_taskbar",
     version,
+    licenceRequired: licence?.pending() ?? false,
 
     ...appearanceState.read(),
     desktopSettings: desktopSettings?.snapshot() ?? defaultDesktopSettings(),

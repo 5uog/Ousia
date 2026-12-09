@@ -141,6 +141,10 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         return failure({ id: "error.invalid.request" });
       }
 
+      if (application.snapshot().licenceRequired && operation !== "snapshot" && operation !== "ready" && operation !== "confirmationResponse") {
+        return failure({ id: "error.licence.required" });
+      }
+
       if (resetPending && operation !== "confirmationResponse") {
         application.log({ id: "log.ipc.rejected" }, "warning", translate(application.snapshot().appearance.language, { id: "error.debug.reset.pending" }), "ipc");
         return failure({ id: "error.debug.reset.pending" });
@@ -321,7 +325,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
 
   bind("snapshot", () => application.snapshot());
   bind("ready", (observed) => {
-    application.confirmStartupNavigation(observed);
+    if (!application.snapshot().licenceRequired) application.confirmStartupNavigation(observed);
     rendererReady = true;
     notifyReady();
     return true;

@@ -30,7 +30,7 @@ export function ConfirmationDialog({ request, respond }: Props) {
     }
   }, []);
 
-  return (<dialog className="settings-section confirmation-dialog" aria-label={request.message} aria-describedby={request.detail ? detailId : undefined} ref={dialog} onCancel={(event) => {
+  return (<dialog className={`settings-section confirmation-dialog${request.document ? " confirmation-dialog--document" : ""}`} aria-label={request.message} aria-describedby={request.detail ? detailId : undefined} ref={dialog} onCancel={(event) => {
     event.preventDefault();
     respond(false);
   }}>
@@ -40,6 +40,7 @@ export function ConfirmationDialog({ request, respond }: Props) {
     }}>
       <h3>{request.message}</h3>
       {request.detail && <p id={detailId} className="confirmation-detail">{request.detail}</p>}
+      {request.document && <article className="confirmation-document" tabIndex={0} aria-label={request.title}>{request.document}</article>}
       <div className="confirmation-actions">
         <button className="quiet-button" type="button" ref={cancel} onClick={() => respond(false)}>{request.cancel}</button>
         <button className="quiet-button" type="submit">{request.accept}</button>

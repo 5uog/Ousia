@@ -13,7 +13,8 @@ import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 
 export function confirmationContent(language: Language, action: ConfirmationAction, detail?: string): ConfirmationContent {
   const definition = CONFIRMATION_ACTIONS[action];
-  return { title: action === "quit" ? PRODUCT.name : translate(language, { id: definition.title }), message: translate(language, { id: definition.message }), detail: detail ?? ("detail" in definition ? translate(language, { id: definition.detail }) : undefined), accept: translate(language, { id: definition.accept }), cancel: translate(language, { id: "ui.cancel" }), type: definition.type };
+  const document = action === "licence" ? detail : undefined;
+  return { title: action === "quit" ? PRODUCT.name : translate(language, { id: definition.title }), message: translate(language, { id: definition.message }), detail: document !== undefined ? undefined : detail ?? ("detail" in definition ? translate(language, { id: definition.detail }) : undefined), ...(document === undefined ? {} : { document }), accept: translate(language, { id: definition.accept }), cancel: translate(language, { id: "cancel" in definition ? definition.cancel : "ui.cancel" }), type: definition.type };
 }
 
 export async function showNativeConfirmation(dialog: typeof import("electron").dialog, parent: BrowserWindow | null, content: ConfirmationContent): Promise<boolean> {

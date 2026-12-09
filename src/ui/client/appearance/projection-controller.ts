@@ -28,8 +28,8 @@ import { desktop, reportClientFailure } from "../state/transport";
 type ProjectionObservation = (sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements, presentation?: ReturnType<typeof observePresentation>) => void;
 
 export function useAppearanceProjection(snapshot: Snapshot | null, appearance: Appearance, page: Snapshot["page"], active: boolean, reducedMotion: boolean) {
-  const ready = snapshot !== null;
-  const appearanceRevision = snapshot?.appearanceRevision;
+  const ready = snapshot !== null && !snapshot.licenceRequired;
+  const appearanceRevision = ready ? snapshot.appearanceRevision : undefined;
   const lastInterfaceReport = useRef<InterfaceObservation | null>(null);
   const projectionObservation = useRef<ProjectionObservation | null>(null);
   const refreshObservation = useRef<(() => void) | null>(null);
@@ -38,9 +38,9 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
   const [themeDefaults, setThemeDefaults] = useState<Readonly<Record<Theme, ThemeColors>>>({ dark: EMPTY_THEME_COLORS, light: EMPTY_THEME_COLORS });
 
   const backgroundId = effectiveThemeBackground(appearance);
-  const loadedBackground = useThemeBackground(appearance.backgroundImage);
+  const loadedBackground = useThemeBackground(ready ? appearance.backgroundImage : null);
   const background = appearance.highContrast ? null : loadedBackground;
-  const projectionRevision = snapshot?.projectionRevision;
+  const projectionRevision = ready ? snapshot.projectionRevision : undefined;
   const { uiScale, fontFamily, fontSize, numericFont, density } = appearance.typography;
   const customFonts = appearance.typography.fontFamily !== DEFAULT_FONT || numericFontFamily(appearance.typography.numericFont) !== null;
   const localFonts = useLocalFonts(ready && (customFonts || (page === "settings" && snapshot?.settingsCategory === "interface")));
