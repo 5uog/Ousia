@@ -56,7 +56,7 @@ jobs:
         run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 
       - name: Validate workflow contracts
-        run: "$(go env GOPATH)/bin/actionlint"
+        run: '"$(go env GOPATH)/bin/actionlint"'
 
       - name: Audit workflow security
         if: ${{ !cancelled() }}
