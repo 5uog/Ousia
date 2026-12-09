@@ -7,6 +7,7 @@ import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { PRODUCT_NAME, RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "./paths.mjs";
 import { LICENCE_RESOURCES, PKG_LICENCE } from "./licensing.mjs";
+import { MSI_LOCALIZATION } from "./msi.mjs";
 import { absolute } from "../../repository/src/filesystem/paths.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 
@@ -64,7 +65,10 @@ export const BUILD_CONFIG = Object.freeze({
     createStartMenuShortcut: true,
     shortcutName: PRODUCT_NAME
   },
-  msi: { oneClick: false },
+  msi: {
+    oneClick: false,
+    additionalLightArgs: [`-cultures:${MSI_LOCALIZATION.culture}`, "-loc", absolute(MSI_LOCALIZATION.file)]
+  },
   msiProjectCreated: LICENCE_RESOURCES.msiHook,
   pkg: {
     license: LICENCE_RESOURCES.rtf[PKG_LICENCE.fallback],

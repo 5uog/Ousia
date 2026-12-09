@@ -18,6 +18,7 @@ import { LICENCE_RESOURCES } from "../config/licensing.mjs";
 import { prepareRuntimeNotices } from "../src/distribution/licensing/notices.mjs";
 import { licenceIdentity, prepareLicenceResources } from "../src/distribution/licensing/documents.mjs";
 import { preparePkgLicence, verifyPkgLicence } from "../src/distribution/licensing/pkg.mjs";
+import { prepareMsiLicence } from "../src/distribution/licensing/msi.mjs";
 import { prepareNsisLicence } from "../src/distribution/licensing/nsis.mjs";
 import { appImageBuilderArguments } from "../src/distribution/licensing/appimage-routing.mjs";
 import { builderArguments } from "../src/distribution/nsis/routing.mjs";
@@ -58,7 +59,10 @@ for (const file of target.installers) {
 rmSync(absolute(target.directory), BUILD_DIRECTORY_REMOVAL);
 
 prepareLicenceResources();
-if (target.platform === "win32") prepareNsisLicence();
+if (target.platform === "win32") {
+  prepareNsisLicence();
+  prepareMsiLicence();
+}
 if (target.platform === "darwin") preparePkgLicence();
 prepareRuntimeNotices();
 

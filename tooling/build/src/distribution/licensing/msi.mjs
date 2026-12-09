@@ -5,8 +5,8 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { LICENCE_LABELS, LICENCE_RESOURCES } from "../../../config/licensing.mjs";
-import { MSI_LICENCE_ACCEPTANCE, MSI_LICENCE_UI } from "../../../config/msi.mjs";
-import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
+import { MSI_LICENCE_ACCEPTANCE, MSI_LICENCE_UI, MSI_LOCALIZATION } from "../../../config/msi.mjs";
+import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 import { installerReceipt, licenceIdentity } from "./documents.mjs";
 
@@ -80,6 +80,11 @@ export function bindMsiLicence(project, paths, identity) {
   const receipt = `<DirectoryRef Id="APPLICATIONFOLDER"><Component Id="OusiaLicenceReceipt" Guid="*" Win64="yes" Permanent="yes"><Condition><![CDATA[${accepted}]]></Condition><RegistryValue Root="HKCU" Key="${escape(registryKey)}" Name="${escape(registryValue)}" Type="string" Value="[OUSIA_LICENCE_ACCEPTED]" KeyPath="yes"/></Component></DirectoryRef>`;
   const scopeBack = [publish("InstallScopeDlg", "Back", "WelcomeDlg", 2, previous), publish("InstallScopeDlg", "Back", "OusiaLicenceLanguageDlg", 2, `NOT ${previous}`)].join("\n        ");
   return project.replace(insertion, `${properties}\n      ${insertion}`).replace(welcome, routes.join("\n        ")).replace(back, scopeBack).replace(feature, `${receipt}\n    ${feature}\n      <ComponentRef Id="OusiaLicenceReceipt"/>`);
+}
+
+export function prepareMsiLicence() {
+  const { file, culture, codepage, namespace } = MSI_LOCALIZATION;
+  writeFileSync(absolute(file), `<?xml version="1.0" encoding="utf-8"?>\n<WixLocalization Culture="${culture}" Codepage="${codepage}" xmlns="${namespace}"/>\n`);
 }
 
 export default async function msiProjectCreated(projectFile) {

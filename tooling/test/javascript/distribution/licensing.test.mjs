@@ -13,8 +13,9 @@ import { encodeAgreementRtf, installerReceipt, licenceIdentity, prepareLicenceRe
 import { nsisLicenceInclude } from "../../../build/src/distribution/licensing/nsis.mjs";
 import { appImageLicenceScript, bindAppImageLicence } from "../../../build/src/distribution/licensing/appimage.mjs";
 import { collectRuntimeNotices } from "../../../build/src/distribution/licensing/notices.mjs";
-import msiProjectCreated, { bindMsiLicence } from "../../../build/src/distribution/licensing/msi.mjs";
+import msiProjectCreated, { bindMsiLicence, prepareMsiLicence } from "../../../build/src/distribution/licensing/msi.mjs";
 import pkgDistributionCreated, { bindPkgLicence, preparePkgLicence } from "../../../build/src/distribution/licensing/pkg.mjs";
+import { MSI_LOCALIZATION } from "../../../build/config/msi.mjs";
 import { LICENCE_RESOURCES, PKG_LICENCE } from "../../../build/config/licensing.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
@@ -41,6 +42,10 @@ test(messages.logText("test.distribution.licence-documents"), () => {
   assert.equal(Object.hasOwn(mac, "dmg"), false);
   assert.equal(windows.nsis.oneClick, false);
   assert.equal(windows.msi.oneClick, false);
+  prepareMsiLicence();
+  assert.deepEqual(windows.msi.additionalLightArgs, ["-cultures:en-US", "-loc", absolute(MSI_LOCALIZATION.file)]);
+  const localization = readFileSync(windows.msi.additionalLightArgs[2], "utf8");
+  assert.match(localization, /<WixLocalization Culture="en-US" Codepage="932" xmlns="http:\/\/schemas\.microsoft\.com\/wix\/2006\/localization"\/>/u);
   assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === "LICENSES/EULA.en.txt" && to === from));
   assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === "LICENSES/EULA.ja.txt" && to === from));
 });
