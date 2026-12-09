@@ -2,6 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 {
-  "globs": ["README.md", "CHANGELOG.md", "SECURITY.md", "TRADEMARK.md", "docs/releases/**/*.md"],
+  "globs": ["README.md", "CHANGELOG.md", "SECURITY.md", "TRADEMARK.md", "SUPPORT.md", "docs/releases/**/*.md"],
   "ignores": ["node_modules/**", "dist/**", "runtime-data/**", "tooling/exporter/output/**"]
 }

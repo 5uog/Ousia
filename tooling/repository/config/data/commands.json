@@ -99,7 +99,7 @@
     ["cli", "markdownlint-cli2"]
   ],
   "lint:spell": [
-    ["cli", "cspell", "--no-progress", "--no-summary", "README.md", "SECURITY.md", "TRADEMARK.md", ".github/VULNERABILITY_REPORT.yml"]
+    ["cli", "cspell", "--no-progress", "--no-summary", "README.md", "SECURITY.md", "TRADEMARK.md", "SUPPORT.md", ".github/VULNERABILITY_REPORT.yml"]
   ],
   "lint:rust": [
     ["node", "tooling/quality/scripts/lint/workers.mjs", "rust"]
