@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { npmInventory } from "../dependencies.mjs";
 import { LICENCE_RESOURCES, NOTICE_FILENAME } from "../../../config/licensing.mjs";
-import { LOCK_PATH, MANIFEST_PATH, PROJECT_ROOT } from "../../../../repository/config/paths.mjs";
+import { LOCK_PATH, PROJECT_ROOT } from "../../../../repository/config/paths.mjs";
 import { absolute } from "../../../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../../../repository/src/metadata/manifest.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
@@ -14,17 +15,13 @@ import messages from "../../../../messages/src/catalog.cjs";
 export function collectRuntimeNotices(root, packages) {
   const sections = [];
 
-  for (const [path, entry] of Object.entries(packages)) {
-    if (!path || entry.dev) continue;
+  for (const entry of npmInventory(root, packages)) {
+    if (entry.scope === "development") continue;
+    if (!entry.installed && entry.optional) continue;
+    if (!entry.installed) throw new Error(messages.errorText("tooling.licence.dependency", entry.path));
 
+    const { path, name, version } = entry;
     const directory = join(root, path);
-    const manifest = join(directory, MANIFEST_PATH);
-    if (!existsSync(manifest) && entry.optional) continue;
-    if (!existsSync(manifest)) throw new Error(messages.errorText("tooling.licence.dependency", path));
-
-    const installed = JSON.parse(readFileSync(manifest, "utf8"));
-    if (installed.version !== entry.version || typeof installed.name !== "string") throw new Error(messages.errorText("tooling.licence.dependency", path));
-
     const notices = readdirSync(directory, { withFileTypes: true }).filter((file) => file.isFile() && NOTICE_FILENAME.test(file.name)).map((file) => file.name).sort();
     if (!notices.length) throw new Error(messages.errorText("tooling.licence.notice", path));
 
@@ -32,7 +29,7 @@ export function collectRuntimeNotices(root, packages) {
       const body = readFileSync(join(directory, file));
       if (!body.length) throw new Error(messages.errorText("tooling.licence.notice", join(path, file)));
 
-      sections.push(Buffer.from(`\n${installed.name}@${installed.version} — ${file}\n\n`), body, Buffer.from("\n"));
+      sections.push(Buffer.from(`\n${name}@${version} — ${file}\n\n`), body, Buffer.from("\n"));
     }
   }
 
