@@ -18,6 +18,7 @@ import pkgDistributionCreated, { bindPkgLicence, preparePkgLicence } from "../..
 import { MSI_LOCALIZATION } from "../../../build/config/msi.mjs";
 import { LICENCE_RESOURCES, PKG_LICENCE } from "../../../build/config/licensing.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
+import { JAVASCRIPT_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
@@ -176,18 +177,7 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
     const receipt = join(directory, "Ousia", LICENCE_RESOURCES.receipt.file);
     assert.equal(run().status, 1);
     assert.equal(existsSync(receipt), false);
-    writeFileSync(tool, `#!/usr/bin/env bash
-if [[ "$1" == --list ]]; then
-  if [[ -f "$OUSIA_TEST_LOG" ]]; then
-    printf ja
-  else
-    printf en
-  fi
-else
-  printf "%s\\n" "$@" >> "$OUSIA_TEST_LOG"
-  case "$*" in *EULA.en.txt*) exit 1 ;; esac
-fi
-`);
+    writeFileSync(tool, readFileSync(absolute(`${JAVASCRIPT_FIXTURE_ROOT}/distribution/bash/zenity.fixture.sh`)));
     chmodSync(tool, 0o755);
 
     assert.equal(run().stdout, "launched");

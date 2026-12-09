@@ -23,6 +23,10 @@ export const LICENCE_RESOURCES = Object.freeze({
   msiHook: "./tooling/build/src/distribution/licensing/msi.mjs"
 });
 
+const templates = "tooling/build/src/distribution/licensing";
+
+export const LICENCE_TEMPLATES = Object.freeze({ appImage: posix.join(templates, "bash", "assent.sh.in") });
+
 export const LICENCE_LABELS = Object.freeze(Object.fromEntries(Object.keys(contract.documents).map((language) => [language, readJson(`src/config/ui/data/ui-${language}.json`)])));
 
 export const PKG_LICENCE = Object.freeze({ resources: posix.join(directory, "pkg-resources"), filename: "License.rtf", localizationSuffix: ".lproj", fallback: "en", hook: "./tooling/build/src/distribution/licensing/pkg.mjs", archive: readJson("src/config/app/data/distribution/macos-package.json") });

@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: 2026 Kento Konishi
+# SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+
+OUSIA_DIALOGS=@@dialogDirectory@@
+OUSIA_RECEIPT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/"@@userDataDirectory@@
+OUSIA_RECEIPT="$OUSIA_RECEIPT_DIR/"@@receiptFile@@
+OUSIA_DOC_EN="$APPDIR/@@documentDirectory@@/"@@en.file@@
+OUSIA_DOC_JA="$APPDIR/@@documentDirectory@@/"@@ja.file@@
+
+printf '%s  %s\n' @@en.digest@@ "$OUSIA_DOC_EN" @@ja.digest@@ "$OUSIA_DOC_JA" |
+  sha256sum --check --status || exit 1
+OUSIA_ACCEPTED=""
+if [ -f "$OUSIA_RECEIPT" ]; then
+  OUSIA_ACCEPTED="$(cat "$OUSIA_RECEIPT")"
+fi
+
+if [ "$OUSIA_ACCEPTED" != @@en.token@@ ] && [ "$OUSIA_ACCEPTED" != @@ja.token@@ ]; then
+  if [ -x "$OUSIA_DIALOGS/zenity" ]; then
+    OUSIA_TOOL=zenity
+  elif [ -x "$OUSIA_DIALOGS/kdialog" ]; then
+    OUSIA_TOOL=kdialog
+  elif [ -x "$OUSIA_DIALOGS/Xdialog" ]; then
+    OUSIA_TOOL=Xdialog
+  else
+    printf '%s\n' @@en.required@@ @@ja.required@@ >&2
+    exit 1
+  fi
+
+  while true; do
+    case "$OUSIA_TOOL" in
+      zenity)
+        OUSIA_LANGUAGE=$(LD_LIBRARY_PATH="" "$OUSIA_DIALOGS/zenity" --list \
+          --title=@@select@@ --text=@@select@@ \
+          --hide-column=1 --print-column=1 --column=ID --column=@@languageLabel@@ \
+          en @@en.name@@ ja @@ja.name@@) || exit 1
+        ;;
+      kdialog)
+        OUSIA_LANGUAGE=$(LD_LIBRARY_PATH="" "$OUSIA_DIALOGS/kdialog" --menu @@select@@ \
+          en @@en.name@@ ja @@ja.name@@) || exit 1
+        ;;
+      Xdialog)
+        OUSIA_LANGUAGE=$(LD_LIBRARY_PATH="" "$OUSIA_DIALOGS/Xdialog" --stdout --menubox @@select@@ \
+          @@menu.rows@@ @@menu.columns@@ @@languageCount@@ en @@en.name@@ ja @@ja.name@@) || exit 1
+        ;;
+    esac
+
+    case "$OUSIA_LANGUAGE" in
+      en)
+        OUSIA_DOCUMENT="$OUSIA_DOC_EN"
+        OUSIA_TOKEN=@@en.token@@
+        OUSIA_TITLE=@@en.title@@
+        OUSIA_AGREE=@@en.accept@@
+        OUSIA_BACK=@@en.back@@
+        OUSIA_CONFIRM=@@en.confirm@@
+        ;;
+      ja)
+        OUSIA_DOCUMENT="$OUSIA_DOC_JA"
+        OUSIA_TOKEN=@@ja.token@@
+        OUSIA_TITLE=@@ja.title@@
+        OUSIA_AGREE=@@ja.accept@@
+        OUSIA_BACK=@@ja.back@@
+        OUSIA_CONFIRM=@@ja.confirm@@
+        ;;
+      *) exit 1 ;;
+    esac
+
+    case "$OUSIA_TOOL" in
+      zenity)
+        LD_LIBRARY_PATH="" "$OUSIA_DIALOGS/zenity" --text-info \
+          --title="$OUSIA_TITLE" --filename="$OUSIA_DOCUMENT" \
+          --ok-label="$OUSIA_AGREE" --cancel-label="$OUSIA_BACK" \
+          --width=@@graphical.width@@ --height=@@graphical.height@@ && break
+        ;;
+      kdialog)
+        LD_LIBRARY_PATH="" "$OUSIA_DIALOGS/kdialog" --title "$OUSIA_TITLE" \
+          --textbox "$OUSIA_DOCUMENT" @@graphical.width@@ @@graphical.height@@ &&
+          LD_LIBRARY_PATH="" "$OUSIA_DIALOGS/kdialog" --title "$OUSIA_TITLE" \
+            --yes-label "$OUSIA_AGREE" --no-label "$OUSIA_BACK" --yesno "$OUSIA_CONFIRM" && break
+        ;;
+      Xdialog)
+        LD_LIBRARY_PATH="" "$OUSIA_DIALOGS/Xdialog" --title "$OUSIA_TITLE" \
+          --textbox "$OUSIA_DOCUMENT" @@text.rows@@ @@text.columns@@ \
+          --ok-label "$OUSIA_AGREE" --cancel-label "$OUSIA_BACK" && break
+        ;;
+    esac
+  done
+
+  (
+    umask 077
+    mkdir -p "$OUSIA_RECEIPT_DIR" &&
+      OUSIA_TEMP=$(mktemp "$OUSIA_RECEIPT.XXXXXXXX") &&
+      printf "%s\n" "$OUSIA_TOKEN" > "$OUSIA_TEMP" &&
+      mv -f -- "$OUSIA_TEMP" "$OUSIA_RECEIPT"
+  ) || exit 1
+fi
