@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { basename, join, relative } from "node:path";
+import { basename, join, normalize, relative } from "node:path";
 import { extractFile, listPackage } from "@electron/asar";
 import { DEPENDENCY_SCOPE } from "../../../config/dependencies.mjs";
 import { SBOM } from "../../../config/sbom.mjs";
@@ -49,7 +49,7 @@ function npmComponents(archive) {
     const packaged = paths.has(manifest);
 
     if (packaged) {
-      const actual = JSON.parse(extractFile(archive, manifest).toString("utf8"));
+      const actual = JSON.parse(extractFile(archive, normalize(manifest)).toString("utf8"));
       assert.equal(actual.name, entry.name, messages.errorText("tooling.sbom.package", entry.path));
       assert.equal(actual.version, entry.version, messages.errorText("tooling.sbom.package", entry.path));
     }
