@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DEPENDENCY_SCOPE } from "../../../config/dependencies.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { npmInventory } from "../dependencies.mjs";
@@ -16,7 +17,7 @@ export function collectRuntimeNotices(root, packages) {
   const sections = [];
 
   for (const entry of npmInventory(root, packages)) {
-    if (entry.scope === "development") continue;
+    if (entry.scope === DEPENDENCY_SCOPE.development) continue;
     if (!entry.installed && entry.optional) continue;
     if (!entry.installed) throw new Error(messages.errorText("tooling.licence.dependency", entry.path));
 

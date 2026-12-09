@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DEPENDENCY_SCOPE } from "../../../config/dependencies.mjs";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { extractFile, listPackage } from "@electron/asar";
 import { SBOM } from "../../../config/sbom.mjs";
-import { WORKER_LAYOUT } from "../../../config/paths.mjs";
+import { WORKER_LAYOUT, ELECTRON_DEPENDENCY } from "../../../config/paths.mjs";
 import { cargoMetadata } from "../../rust.mjs";
 import { artifactFingerprint } from "../artifact-fingerprint.mjs";
 import { npmInventory } from "../dependencies.mjs";
@@ -18,9 +19,9 @@ import { absolute } from "../../../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../../../repository/src/metadata/manifest.mjs";
 
 function library(ecosystem, reference, entry, evidence, runtime) {
-  const scope = runtime ? "required" : entry.scope === "development" ? "excluded" : "optional";
+  const scope = runtime ? SBOM.scope.required : entry.scope === DEPENDENCY_SCOPE.development ? SBOM.scope.excluded : SBOM.scope.optional;
   return {
-    type: "library",
+    type: SBOM.component.library,
     "bom-ref": `${ecosystem}:${reference}`,
     name: entry.name,
     version: entry.version,
@@ -37,7 +38,7 @@ function npmComponents(archive) {
   for (const path of paths) {
     const segments = path.split("/");
     const dependency = segments.lastIndexOf(DEPENDENCY_DIRECTORY);
-    const packageDepth = segments[dependency + 1]?.startsWith("@") ? 3 : 2;
+    const packageDepth = segments[dependency + 1]?.startsWith(SBOM.packageLayout.scopedPrefix) ? SBOM.packageLayout.scopedDepth : SBOM.packageLayout.unscopedDepth;
     if (dependency >= 0 && segments.at(-1) === MANIFEST_PATH && segments.length - dependency - 1 === packageDepth) assert.ok(expected.has(path), path);
   }
 
@@ -50,17 +51,17 @@ function npmComponents(archive) {
       assert.equal(actual.version, entry.version);
     }
 
-    const runtime = entry.path === `${DEPENDENCY_DIRECTORY}/electron`;
+    const runtime = entry.path === ELECTRON_DEPENDENCY.directory;
     if (runtime) assert.ok(entry.installed);
     const evidence = packaged ? SBOM.evidence.archive : runtime ? SBOM.evidence.runtime : SBOM.evidence.lock;
-    components.push(library("npm", entry.path, { ...entry, scope: runtime || packaged ? "runtime" : entry.scope }, evidence, packaged || runtime));
+    components.push(library(SBOM.ecosystem.npm, entry.path, { ...entry, scope: runtime || packaged ? DEPENDENCY_SCOPE.runtime : entry.scope }, evidence, packaged || runtime));
   }
   return components;
 }
 
 function cargoComponents(target) {
   const graph = cargoMetadata();
-  const selected = cargoMetadata(["--filter-platform", target.rustTarget]);
+  const selected = cargoMetadata([SBOM.cargoPlatformArgument, target.rustTarget]);
   const worker = selected.packages.find(({ name, id }) => name === WORKER_LAYOUT.executable && selected.workspace_members.includes(id));
   assert.ok(worker);
 
@@ -78,7 +79,7 @@ function cargoComponents(target) {
 
   return graph.packages.map((pkg) => {
     const shipped = runtime.has(pkg.id);
-    return library("cargo", `${pkg.name}@${pkg.version}:${pkg.source ?? "workspace"}`, { ...pkg, scope: shipped ? "runtime" : "development" }, shipped ? SBOM.evidence.native : SBOM.evidence.lock, shipped);
+    return library(SBOM.ecosystem.cargo, `${pkg.name}@${pkg.version}:${pkg.source ?? SBOM.workspaceSource}`, { ...pkg, scope: shipped ? DEPENDENCY_SCOPE.runtime : DEPENDENCY_SCOPE.development }, shipped ? SBOM.evidence.native : SBOM.evidence.lock, shipped);
   });
 }
 

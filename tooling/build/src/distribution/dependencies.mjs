@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DEPENDENCY_SCOPE } from "../../config/dependencies.mjs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../../../repository/config/paths.mjs";
@@ -16,6 +17,6 @@ export function npmInventory(root, packages) {
     const name = entry.name ?? path.split(`${DEPENDENCY_DIRECTORY}/`).at(-1);
     if (installed && (installed.name !== name || installed.version !== entry.version)) throw new Error(messages.errorText("tooling.licence.dependency", path));
 
-    return { path, name, version: entry.version, license: installed?.license ?? entry.license ?? null, scope: entry.dev ? "development" : "runtime", optional: entry.optional === true, installed: installed !== null };
+    return { path, name, version: entry.version, license: installed?.license ?? entry.license ?? null, scope: entry.dev ? DEPENDENCY_SCOPE.development : DEPENDENCY_SCOPE.runtime, optional: entry.optional === true, installed: installed !== null };
   });
 }
