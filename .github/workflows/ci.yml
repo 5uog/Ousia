@@ -12,6 +12,23 @@ on:
       release-build:
         type: boolean
         default: false
+    secrets:
+      WIN_CSC_LINK:
+        required: false
+      WIN_CSC_KEY_PASSWORD:
+        required: false
+      CSC_LINK:
+        required: false
+      CSC_KEY_PASSWORD:
+        required: false
+      CSC_INSTALLER_LINK:
+        required: false
+      CSC_INSTALLER_KEY_PASSWORD:
+        required: false
+      APPLE_ID:
+        required: false
+      APPLE_APP_SPECIFIC_PASSWORD:
+        required: false
 
 permissions:
   contents: read
@@ -60,7 +77,7 @@ jobs:
       - run: npm run ci
 
       - name: Verify distribution and release authentication
-        run: node --test tooling/test/javascript/distribution/distribution.test.mjs tooling/test/javascript/distribution/update-signature.test.mjs tooling/test/javascript/distribution/release-bundle.test.mjs tooling/test/javascript/distribution/release-attestation.test.mjs
+        run: node --test tooling/test/javascript/distribution/distribution.test.mjs tooling/test/javascript/distribution/update-signature.test.mjs tooling/test/javascript/distribution/release-bundle.test.mjs tooling/test/javascript/distribution/release-attestation.test.mjs tooling/test/javascript/distribution/native-authentication.test.mjs
 
       - name: Verify runtime compatibility
         if: runner.os != 'Linux'
@@ -73,7 +90,25 @@ jobs:
       - run: npm run verify:licenses
 
       - name: Build native distribution
-        if: hashFiles('src/ui/shell/document.tsx') != ''
+        if: ${{ !inputs.release-build && hashFiles('src/ui/shell/document.tsx') != '' }}
+        run: npm run build
+
+      - name: Build authenticated native distribution
+        if: inputs.release-build
+        env:
+          OUSIA_NATIVE_RELEASE: "true"
+          OUSIA_WINDOWS_SIGNER_SHA1: ${{ runner.os == 'Windows' && vars.OUSIA_WINDOWS_SIGNER_SHA1 || '' }}
+          WIN_CSC_LINK: ${{ runner.os == 'Windows' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ runner.os == 'Windows' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+          OUSIA_MAC_APPLICATION_IDENTITY: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_APPLICATION_IDENTITY || '' }}
+          OUSIA_MAC_INSTALLER_IDENTITY: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_INSTALLER_IDENTITY || '' }}
+          CSC_LINK: ${{ runner.os == 'macOS' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.CSC_KEY_PASSWORD || '' }}
+          CSC_INSTALLER_LINK: ${{ runner.os == 'macOS' && secrets.CSC_INSTALLER_LINK || '' }}
+          CSC_INSTALLER_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.CSC_INSTALLER_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && vars.APPLE_TEAM_ID || '' }}
         run: npm run build
 
       - name: Verify packaged runtime dependencies

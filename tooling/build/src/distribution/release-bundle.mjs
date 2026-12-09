@@ -8,6 +8,8 @@ import { copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs
 import { basename, join } from "node:path";
 import { BUILD_PATHS } from "../../config/paths.mjs";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
+import { requireNativeAuthentication } from "./authentication/policy.mjs";
+import { verifyNativeAuthentication } from "./authentication/verify.mjs";
 import { verifySbom } from "./sbom/contract.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { distribution, releaseTargets } from "./distribution.mjs";
@@ -29,6 +31,8 @@ function invalidReport() {
 async function verifyTarget(target, report, directory = null) {
   if (report.version !== version || report.platform !== target.platform || report.arch !== target.arch || !Array.isArray(report.files) || JSON.stringify(report.licence) !== JSON.stringify(licenceIdentity())) invalidReport();
 
+  requireNativeAuthentication(target.platform, report.nativeAuthentication);
+
   const files = [];
   for (const installer of [...target.installers, target.sbom]) {
     const name = installer.replaceAll("\\", "/");
@@ -47,6 +51,8 @@ async function verifyTarget(target, report, directory = null) {
 export async function collectReleaseTarget(output, target = distribution(), reportPath = BUILD_PATHS.distributionReport) {
   const report = readJson(reportPath);
   const files = await verifyTarget(target, report);
+  verifyNativeAuthentication(target, report.nativeAuthentication);
+
   const destination = absolute(output);
   mkdirSync(destination);
   try {

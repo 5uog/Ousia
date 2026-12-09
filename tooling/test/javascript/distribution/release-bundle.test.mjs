@@ -16,6 +16,7 @@ import { releaseTargets } from "../../../build/src/distribution/distribution.mjs
 import { referenceFingerprint } from "../fixtures/fingerprint.fixture.mjs";
 import { referenceLicence, referenceSbom } from "../fixtures/release.fixture.mjs";
 import { releaseFixture } from "../fixtures/config/release.fixture.mjs";
+import { nativeSigningFixture } from "../fixtures/config/native-signing.fixture.mjs";
 import { collectReleaseTarget, releaseAssetNames, signReleaseBundle, verifyReleaseBundle } from "../../../build/src/distribution/release-bundle.mjs";
 import { publishRelease, validateReleaseTrigger } from "../../../build/src/distribution/release-publication.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../../build/src/distribution/update-signature.mjs";
@@ -41,6 +42,7 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     const targets = releaseTargets();
     assert.equal(targets.length, releaseFixture.targetCount);
     const expected = new Map();
+    const authentication = { win32: nativeSigningFixture.windows, darwin: nativeSigningFixture.mac, linux: nativeSigningFixture.linux };
     for (const target of targets) {
       const path = join(input, `${releaseFixture.inputPrefix}${target.platform}-${target.arch}`);
       mkdirSync(path);
@@ -58,7 +60,7 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
       const { size, sha256 } = referenceFingerprint(sbom);
       expected.set(basename(sbom), { version, name: basename(sbom), size, sha256, licence });
       files.push({ file: target.sbom, size, sha256 });
-      writeFileSync(join(path, reportName), JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, files }));
+      writeFileSync(join(path, reportName), JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, nativeAuthentication: authentication[target.platform], files }));
     }
     assert.equal(expected.size, releaseFixture.unsignedAssetCount);
     const [target] = targets;
@@ -86,7 +88,18 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     }));
     const reportPath = join(path, reportName);
     const originalReport = readFileSync(reportPath);
-    const alteredReport = JSON.parse(originalReport.toString("utf8"));
+    const originalRecord = JSON.parse(originalReport.toString("utf8"));
+    for (const nativeAuthentication of [
+      null,
+      nativeSigningFixture.linux,
+      { ...nativeSigningFixture.windows, thumbprint: "invalid" }
+    ]) {
+      writeFileSync(reportPath, JSON.stringify({ ...originalRecord, nativeAuthentication }));
+      await assert.rejects(() => signReleaseBundle(input, output, signer));
+      assert.equal(existsSync(output), false);
+    }
+
+    const alteredReport = structuredClone(originalRecord);
     Object.assign(alteredReport.files.at(-1), { size: referenceFingerprint(sbomPath).size, sha256: referenceFingerprint(sbomPath).sha256 });
     writeFileSync(reportPath, JSON.stringify(alteredReport));
     await assert.rejects(() => signReleaseBundle(input, output, signer));
@@ -131,10 +144,12 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     await verifyReleaseBundle(output, trust);
     const collection = join(directory, releaseFixture.collection);
     const report = join(directory, reportName);
-    const nativeTarget = { ...target, installers: target.installers.map((installer) => join(path, basename(installer))) };
-    nativeTarget.sbom = join(path, basename(target.sbom));
+    const linux = targets.find(({ platform, arch }) => platform === "linux" && arch === "x64");
+    const nativePath = join(input, `${releaseFixture.inputPrefix}${linux.platform}-${linux.arch}`);
+    const nativeTarget = { ...linux, installers: linux.installers.map((installer) => join(nativePath, basename(installer))) };
+    nativeTarget.sbom = join(nativePath, basename(linux.sbom));
     const files = [...nativeTarget.installers, nativeTarget.sbom].map(referenceFingerprint);
-    writeFileSync(report, JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, files }));
+    writeFileSync(report, JSON.stringify({ version, platform: linux.platform, arch: linux.arch, licence, nativeAuthentication: nativeSigningFixture.linux, files }));
     await collectReleaseTarget(collection, nativeTarget, report);
     assert.deepEqual(readdirSync(collection).sort(), [reportName, ...[...nativeTarget.installers, nativeTarget.sbom].map((file) => basename(file))].sort());
   } finally {
