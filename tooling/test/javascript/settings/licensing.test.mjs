@@ -15,8 +15,8 @@ import { openDatabase, createSettings, READ_ONLY_FIXTURE_SQL } from "../fixtures
 import { fixtureVersion } from "../fixtures/settings/application.fixture.mjs";
 import { errorId, translate } from "../fixtures/settings/diagnostics.fixture.mjs";
 
-const { createLicenceAcceptance } = load(join(root, "src/app/startup/licensing.js"));
-const { LICENCE_STORAGE } = load(join(root, "src/config/app/licensing.js"));
+const { createLicenceAcceptance, readInstallerReceipt } = load(join(root, "src/app/startup/licensing.js"));
+const { LICENCE_STORAGE, LICENSING, installerReceiptMatches } = load(join(root, "src/config/app/licensing.js"));
 const { confirmationContent } = load(join(root, "src/app/ipc/services/dialogs/confirmation.js"));
 
 test(messages.logText("test.settings.licence-persistence"), () => {
@@ -37,6 +37,34 @@ test(messages.logText("test.settings.licence-persistence"), () => {
     assert.equal(controller.pending(), true);
     assert.equal(controller.document("ja"), japanese);
     assert.equal(settings.readTyped(LICENCE_STORAGE), null);
+
+    const identity = {
+      revision: LICENSING.revision,
+      digests: { en: createHash("sha256").update(english).digest("hex"), ja: createHash("sha256").update(japanese).digest("hex") }
+    };
+    const token = [identity.revision, identity.digests.en, identity.digests.ja, "ja"].join(LICENSING.receipt.separator);
+    assert.equal(installerReceiptMatches(identity, token), true);
+    assert.equal(installerReceiptMatches({ ...identity, revision: "old" }, token), false);
+    assert.equal(installerReceiptMatches({
+      ...identity,
+      digests: { ...identity.digests, en: identity.digests.ja }
+    }, token), false);
+    const receiptPath = join(directory, LICENSING.receipt.file);
+    assert.equal(readInstallerReceipt(directory, "linux", undefined, () => ""), null);
+    writeFileSync(receiptPath, `${token}\n`);
+    const readReceipt = () => readInstallerReceipt(directory, "linux", undefined, () => "");
+    const installed = createLicenceAcceptance(settings, directory, fixtureVersion, readReceipt);
+    assert.equal(installed.pending(), false);
+    assert.deepEqual(installed.acceptedIdentity(true), identity);
+    assert.equal(settings.readTyped(LICENCE_STORAGE), null);
+    rmSync(receiptPath);
+    assert.equal(installed.acceptedIdentity(true), null);
+    const windowsReceipt = readInstallerReceipt(directory, "win32", "C:\\Windows", (executable, args) => {
+      assert.equal(executable, "C:\\Windows\\System32\\reg.exe");
+      assert.deepEqual(args, ["query", `HKCU\\${LICENSING.receipt.registryKey}`, "/v", LICENSING.receipt.registryValue, `/reg:${LICENSING.receipt.registryView}`]);
+      return `    ${LICENSING.receipt.registryValue}    REG_SZ    ${token}\r\n`;
+    });
+    assert.equal(windowsReceipt, token);
 
     controller.accept("ja");
     const accepted = settings.readTyped(LICENCE_STORAGE);

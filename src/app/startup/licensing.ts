@@ -4,16 +4,33 @@
  */
 
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { createHash } from "node:crypto";
-import { LICENSING, LICENCE_STORAGE, sameLicence } from "../../config/app/licensing";
+import { LICENSING, LICENCE_STORAGE, installerReceiptMatches, sameLicence } from "../../config/app/licensing";
+import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
 import { LANGUAGES } from "../../config/settings/appearance/appearance";
 import type { Language } from "../../config/settings/appearance/appearance";
 import { STORAGE_DIGEST } from "../../config/storage/contract";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import type { Settings } from "../../storage/entry";
 
-export function createLicenceAcceptance(settings: Settings, resources: string, version: string) {
+export function readInstallerReceipt(userData: string, platform: string, systemRoot: string | undefined, run: (executable: string, args: string[]) => string): string | null {
+  const { receipt } = LICENSING;
+  try {
+    if (platform === DESKTOP_PLATFORMS.windows && systemRoot && win32.isAbsolute(systemRoot)) {
+      const output = run(win32.join(systemRoot, ...receipt.registryTool), ["query", `HKCU\\${receipt.registryKey}`, "/v", receipt.registryValue, `/reg:${receipt.registryView}`]);
+      for (const line of output.split(/\r?\n/u)) {
+        const [name, kind, value, ...rest] = line.trim().split(/\s+/u);
+        if (name === receipt.registryValue && kind === "REG_SZ" && value && rest.length === 0) return value;
+      }
+    } else if (platform === DESKTOP_PLATFORMS.linux) return readFileSync(join(userData, receipt.file), "utf8").trimEnd();
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function createLicenceAcceptance(settings: Settings, resources: string, version: string, nativeReceipt: () => string | null = () => null) {
   const path = (language: Language) => join(resources, LICENSING.directory, LICENSING.documents[language]);
 
   function read(language: Language) {
@@ -33,11 +50,12 @@ export function createLicenceAcceptance(settings: Settings, resources: string, v
   const digests = { en: documents.en.digest, ja: documents.ja.digest };
   const identity = { revision: LICENSING.revision, digests };
   const record = settings.readTyped(LICENCE_STORAGE);
-  let pending = record === null || !sameLicence(record, identity);
+  const installerAccepted = () => installerReceiptMatches(identity, nativeReceipt());
+  let pending = !installerAccepted() && (record === null || !sameLicence(record, identity));
 
   return {
     pending: () => pending,
-    acceptedIdentity: () => pending ? null : identity,
+    acceptedIdentity: (requireInstallerReceipt = false) => pending || (requireInstallerReceipt && !installerAccepted()) ? null : identity,
     document: (language: Language) => documents[language].text,
     path,
     accept(language: Language) {

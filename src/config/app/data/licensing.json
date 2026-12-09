@@ -4,5 +4,13 @@
   "documents": {
     "en": "EULA.en.txt",
     "ja": "EULA.ja.txt"
+  },
+  "receipt": {
+    "file": "license-receipt.txt",
+    "separator": ":",
+    "registryKey": "Software\\io.ousia.desktop\\Licensing",
+    "registryValue": "AcceptedAgreement",
+    "registryView": "64",
+    "registryTool": ["System32", "reg.exe"]
   }
 }

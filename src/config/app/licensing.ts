@@ -40,6 +40,11 @@ export function sameLicence(first: LicenceIdentity, second: LicenceIdentity): bo
   return first.revision === second.revision && LANGUAGES.every((language) => first.digests[language] === second.digests[language]);
 }
 
+export function installerReceiptMatches(identity: LicenceIdentity, receipt: string | null): boolean {
+  const fields = [identity.revision, ...LANGUAGES.map((language) => identity.digests[language])];
+  return LANGUAGES.some((language) => [...fields, language].join(LICENSING.receipt.separator) === receipt);
+}
+
 function isLicenceRecord(value: unknown): value is LicenceRecord {
   if (!exactRecord(value, ["revision", "digests", "language", "acceptedAt", "applicationVersion"]) || !isLicenceIdentity({ revision: value.revision, digests: value.digests })) return false;
 

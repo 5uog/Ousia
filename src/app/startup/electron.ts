@@ -33,7 +33,7 @@ import { RELEASE_SOURCE, isDistributionSupported, releaseNotesPath } from "../..
 import { createReleaseNotes } from "./updates/notes";
 import { createUpdateInstaller } from "./updates/installation/installer";
 import { createUpdateService } from "./updates/service";
-import { createLicenceAcceptance } from "./licensing";
+import { createLicenceAcceptance, readInstallerReceipt } from "./licensing";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
 import { defaultApplicationIcon, decodePng } from "../icons/native-image";
@@ -100,7 +100,7 @@ async function bootstrap() {
 
   const licence = (() => {
     try {
-      return app.isPackaged ? createLicenceAcceptance(storage.settings, process.resourcesPath, app.getVersion()) : undefined;
+      return app.isPackaged ? createLicenceAcceptance(storage.settings, process.resourcesPath, app.getVersion(), () => readInstallerReceipt(userData, process.platform, process.env.SystemRoot, runUpdateTool)) : undefined;
     } catch (error) {
       storage.close();
       throw error;
@@ -214,7 +214,7 @@ async function bootstrap() {
         appImage: process.env[RELEASE_SOURCE.appImageEnvironment],
         root: join(userData, RELEASE_SOURCE.updateDirectory),
         publicKey: RELEASE_SOURCE.signaturePublicKey,
-        acceptedLicence: () => licence?.acceptedIdentity() ?? null,
+        acceptedLicence: () => licence?.acceptedIdentity(process.platform !== DESKTOP_PLATFORMS.mac) ?? null,
         runTool: runUpdateTool,
         systemRoot: process.env.SystemRoot,
         appRoot: app.getAppPath(),
