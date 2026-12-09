@@ -131,7 +131,10 @@ test(messages.logText("test.distribution.publication"), async () => {
   assert.ok(command.includes(files[1]));
   assert.ok(command.includes(revision));
   assert.equal(command.includes("--prerelease"), version.includes("-rc."));
-  assert.ok(notes.trim());
+  const document = readFileSync(`docs/releases/${tag}.md`, "utf8");
+  const [heading, ...body] = document.split("\n");
+  assert.equal(command[command.indexOf("--title") + 1], heading.slice(2).trimEnd());
+  assert.equal(notes, body.join("\n"));
   assert.equal(existsSync(command[command.indexOf("--notes-file") + 1]), false);
   assert.equal(command.includes("--draft"), false);
 

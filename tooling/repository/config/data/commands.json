@@ -120,7 +120,8 @@
     ["node", "tooling/quality/scripts/verify/dependencies.mjs"]
   ],
   "verify:changelog": [
-    ["node", "tooling/repository/scripts/changelog.mjs", "check"]
+    ["node", "tooling/repository/scripts/changelog.mjs", "check"],
+    ["node", "tooling/test/javascript/quality/changelog.test.mjs"]
   ],
   "verify:repository": [
     ["node", "tooling/quality/scripts/verify/repository.mjs"],

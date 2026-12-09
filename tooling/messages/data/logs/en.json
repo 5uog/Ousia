@@ -222,5 +222,8 @@
   "test.distribution.licence-nsis": ["NSIS uses separate language pages and revision-bound receipts"],
   "test.distribution.licence-appimage": ["AppImage enforces native agreement selection and revision-bound receipts"],
   "tooling.verify.changelog": ["release history index"],
-  "tooling.changelog.synced": ["Synchronized the release index: ", "."]
+  "tooling.changelog.synced": ["Synchronized the release index: ", "."],
+  "test.changelog.order": ["Order release links by product version precedence without reproducing release bodies."],
+  "test.changelog.integrity": ["Reject missing, duplicated, misordered or inconsistent index entries without altering them."],
+  "test.changelog.documents": ["Reject malformed release documents before modifying the index."]
 }

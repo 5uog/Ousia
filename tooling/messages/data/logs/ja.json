@@ -222,5 +222,8 @@
   "test.distribution.licence-nsis": ["NSISの言語別画面及び改訂別同意記録"],
   "test.distribution.licence-appimage": ["AppImageの言語選択及び改訂別同意記録"],
   "tooling.verify.changelog": ["リリース履歴索引"],
-  "tooling.changelog.synced": ["リリース索引を同期しました。対象: ", "。"]
+  "tooling.changelog.synced": ["リリース索引を同期しました。対象: ", "。"],
+  "test.changelog.order": ["リリース本文を複製せず、製品バージョンの優先順位で索引を配列する。"],
+  "test.changelog.integrity": ["欠落、重複、順序違反又は不整合のある索引を変更せずに拒否する。"],
+  "test.changelog.documents": ["不正なリリース文書を索引の変更前に拒否する。"]
 }

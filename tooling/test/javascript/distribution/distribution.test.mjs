@@ -22,6 +22,10 @@ test(messages.logText("test.distribution.windows"), () => {
   assert.equal(target.configuration.win.artifactName, `${PRODUCT_NAME}-\${version}-Windows-x64.\${ext}`);
   assert.equal(target.resources, join("dist", "win-unpacked", "resources"));
   assert.equal(target.rustTarget, "x86_64-pc-windows-msvc");
+
+  const notes = `docs/releases/v${version}.md`;
+  assert.ok(target.configuration.fileOptions.files.includes(notes));
+  assert.ok(!target.configuration.fileOptions.files.includes("CHANGELOG.md"));
 });
 
 test(messages.logText("test.distribution.macos"), () => {

@@ -135,10 +135,11 @@ test(messages.logText("test.settings.update-notes-acknowledgement"), () => {
 });
 
 test(messages.logText("test.settings.update-notes-document"), () => {
-  const { releaseNotesDocument } = load(join(root, "src/config/settings/updates/release.js"));
+  const { releaseNotesDocument, releaseNotesPath } = load(join(root, "src/config/settings/updates/release.js"));
   const title = "[v0.1.1-rc.5.1] Fixture";
   const body = "\r\n## Changes\r\n\r\n- First change\r\n";
 
+  assert.equal(releaseNotesPath("0.1.1-rc.4.10"), "docs/releases/v0.1.1-rc.4.10.md");
   assert.deepEqual(releaseNotesDocument(`# ${title}\r\n${body}`), { title, body });
   assert.deepEqual(releaseNotesDocument(`# ${title}`), { title, body: "" });
 
