@@ -15,6 +15,8 @@ import { dirname, join } from "node:path";
 import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
+import { nativeSigningConfiguration, nativeSigningPolicy } from "../src/distribution/authentication/policy.mjs";
+import { verifyNativeAuthentication } from "../src/distribution/authentication/verify.mjs";
 import { distribution } from "../src/distribution/distribution.mjs";
 import { LICENCE_RESOURCES } from "../config/licensing.mjs";
 import { prepareRuntimeNotices } from "../src/distribution/licensing/notices.mjs";
@@ -32,6 +34,7 @@ import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const target = distribution();
+const nativePolicy = nativeSigningPolicy(target.platform);
 const signingPath = signingKeyPath();
 const signer = signingPath ? updateSigner(signingPath) : null;
 
@@ -51,7 +54,7 @@ const executable = requirePath(join(dirname(builderPath), bin));
 
 const path = absolute(BUILD_PATHS.builderConfiguration);
 mkdirSync(dirname(path), { recursive: true });
-writeFileSync(path, `${JSON.stringify(target.configuration, null, 2)}\n`);
+writeFileSync(path, `${JSON.stringify(nativeSigningConfiguration(target, nativePolicy), null, 2)}\n`);
 
 rmSync(absolute(BUILD_PATHS.distributionReport), { force: true });
 for (const file of [...target.installers, target.sbom]) {
@@ -75,6 +78,8 @@ run(process.execPath, target.platform === "linux" ? appImageBuilderArguments(exe
 if (target.platform === "linux") assert.deepEqual(readJson(LICENCE_RESOURCES.appImageMarker), licenceIdentity());
 if (target.platform === "darwin") for (const file of target.installers) verifyPkgLicence(file);
 
+const nativeAuthentication = verifyNativeAuthentication(target, nativePolicy);
+
 const manifest = readJson(MANIFEST_PATH);
 const files = [];
 
@@ -96,7 +101,7 @@ const bom = await createSbom(manifest.version, target, installers);
 writeFileSync(absolute(target.sbom), `${JSON.stringify(bom, null, 2)}\n`);
 files.push(await artifactFingerprint(target.sbom));
 
-const report = { version: manifest.version, platform: target.platform, arch: target.arch, licence: licenceIdentity(), files };
+const report = { version: manifest.version, platform: target.platform, arch: target.arch, licence: licenceIdentity(), nativeAuthentication, files };
 
 sectionBoundary();
 if (signer) {
