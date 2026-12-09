@@ -6,6 +6,7 @@
   "description": "Local personal wealth simulation desktop application",
   "author": "Kento Konishi",
   "private": true,
+  "license": "UNLICENSED",
   "main": "build-artifacts/app/main.cjs",
   "packageManager": "npm@11.17.0",
   "engines": {

@@ -1,3 +1,48 @@
-All rights reserved.
+Ousia Proprietary Rights and Source Licence
 
-The copyright holder reserves all rights to source files explicitly marked with SPDX-License-Identifier: LicenseRef-All-Rights-Reserved. Any authorization to reproduce, distribute, or modify those files must be obtained separately from the copyright holder. This notice does not apply to third-party dependencies, which retain their own licenses.
+Copyright © 2026 Kento Konishi. All rights reserved.
+SPDX licence identifier: LicenseRef-All-Rights-Reserved
+
+1. Extent of reservation
+
+The reservation herein extends to every constituent work of Ousia in respect of which Kento Konishi (the Proprietor) possesses the relevant exclusive right or lawful authority to dispose thereof. Such reservation subsists irrespective of the medium of fixation or the presence of a copyright notice in an individual constituent. The identifier specified above denotes material subject to this reservation; the absence of that identifier supplies no affirmative grant of permission.
+
+2. Absence of an implied grant
+
+The publication of a repository, the disclosure of source code and the delivery of a copy shall have no effect upon the subsistence of the rights reserved herein. No licence to exercise an exclusive right shall arise from any such circumstance by implication, subject always to an entitlement conferred by applicable law or by binding terms governing the particular act of access.
+
+3. Authority to exploit proprietary material
+
+Save pursuant to express written authority from the Proprietor or an independently subsisting entitlement, no person may reproduce, adapt, translate, distribute, communicate to the public or otherwise exploit any protected constituent of Ousia insofar as the act falls within an exclusive right reserved to the Proprietor. This reservation extends to the incorporation of protected material into another work and to the dissemination of object code compiled from such material. Authority expressly conferred for a particular purpose shall subsist within the limits of its grant.
+
+4. Notices and indicia of provenance
+
+The removal or falsification of a notice identifying the authorship, ownership or legal provenance of a protected constituent remains subject to applicable law and the terms of any subsisting authorisation. No permission to use the name or insignia of Ousia in a manner falsely denoting sponsorship, authorship or affiliation is conferred hereby.
+
+5. Executable distributions
+
+Permission to install and operate an authorised executable distribution is governed by the End-User Licence Agreement accompanying that distribution. Such permission extends only to the acts specified therein. The terms governing access to the repository and those governing operation of an executable retain their respective fields of application.
+
+6. Materials of independent provenance
+
+Every constituent whose exploitation is governed by an independently applicable third-party licence remains subject to that licence. Nothing herein derogates from any right conferred thereby. The applicable notices and conditions of redistribution shall be preserved in accordance with the terms governing the constituent concerned.
+
+7. Statutory entitlements
+
+Nothing herein purports to appropriate an idea, a mathematical principle, an algorithm as such or any other subject matter lying outside the protection afforded by applicable law. Every statutory entitlement exercisable without the Proprietor's authorisation remains unaffected. Entitlements independently conferred by binding repository-hosting terms remain exercisable within their stipulated ambit.
+
+8. Contributions and separate authorisations
+
+The legal disposition of rights in a contribution is governed by the applicable law and any agreement specifically concluded in respect thereof. Neither submission of a contribution nor access to a repository shall of itself constitute an assignment of copyright. A separately executed licence shall govern the acts for which it expressly confers authority.
+
+9. Absence of additional warranty
+
+Insofar as the law permits, material made available pursuant hereto is supplied in its condition at the time of provision. No additional undertaking respecting its fitness, accuracy, continuity or conformity with a particular purpose is assumed by virtue of its availability. Obligations arising under mandatory law or an independently binding agreement remain unaffected.
+
+10. Preservation of remedies
+
+The Proprietor reserves the remedies available under applicable law in respect of an infringement of a reserved right or breach of a binding authorisation. The availability and extent of any remedy shall be determined according to its statutory or contractual conditions. Nothing herein enlarges the remedies available to the Proprietor beyond those conditions.
+
+11. Applicable law
+
+The construction of this instrument shall be governed by the law of Japan, subject to overriding mandatory provisions applicable to the legal relationship concerned. Jurisdiction shall be determined in accordance with applicable procedural law.
