@@ -7,3 +7,5 @@ The name derives from the Ancient Greek οὐσία (_ousia_), which denoted pro
 ## Licensing
 
 The proprietary material in this repository is subject to the reservation of rights stated in [LICENSE](LICENSE). Authorized executable distributions are subject to the End-User License Agreement ([English](LICENSES/EULA.en.txt), [日本語](LICENSES/EULA.ja.txt)). Independently licensed third-party constituents remain subject to their respective terms.
+
+The use of the product designation and emblem is addressed in the [Trademark and Product Identification Policy](TRADEMARK.md).
