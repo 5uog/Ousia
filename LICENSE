@@ -1,48 +1,56 @@
-Ousia Proprietary Rights and Source Licence
+Ousia Proprietary Rights and Source License
 
 Copyright © 2026 Kento Konishi. All rights reserved.
-SPDX licence identifier: LicenseRef-All-Rights-Reserved
+SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-1. Extent of reservation
+1. Subject Matter and Incidence of the Reservation
 
-The reservation herein extends to every constituent work of Ousia in respect of which Kento Konishi (the Proprietor) possesses the relevant exclusive right or lawful authority to dispose thereof. Such reservation subsists irrespective of the medium of fixation or the presence of a copyright notice in an individual constituent. The identifier specified above denotes material subject to this reservation; the absence of that identifier supplies no affirmative grant of permission.
+In respect of each constituent work of Ousia over which Kento Konishi (hereinafter the Proprietor) holds an exclusive right, or is otherwise lawfully entitled to authorize the exercise thereof, the reservation of that right shall subsist irrespective of the medium wherein the work is embodied. The license identifier set forth above designates constituents to which this instrument pertains. In the absence of an express grant, the omission of that identifier from an individual constituent shall afford no presumption of permission to exploit it.
 
-2. Absence of an implied grant
+2. Legal Effect of Disclosure
 
-The publication of a repository, the disclosure of source code and the delivery of a copy shall have no effect upon the subsistence of the rights reserved herein. No licence to exercise an exclusive right shall arise from any such circumstance by implication, subject always to an entitlement conferred by applicable law or by binding terms governing the particular act of access.
+Where a copy of proprietary material has been made accessible by publication of the repository or has otherwise come lawfully into the possession of another person, such accessibility or possession shall, of itself, confer no authority to exercise the exclusive rights appertaining thereto. Any entitlement arising independently under statute or the binding terms pursuant to which access was obtained shall remain exercisable within its lawful compass.
 
-3. Authority to exploit proprietary material
+3. Authorization of Acts Within the Exclusive Domain
 
-Save pursuant to express written authority from the Proprietor or an independently subsisting entitlement, no person may reproduce, adapt, translate, distribute, communicate to the public or otherwise exploit any protected constituent of Ousia insofar as the act falls within an exclusive right reserved to the Proprietor. This reservation extends to the incorporation of protected material into another work and to the dissemination of object code compiled from such material. Authority expressly conferred for a particular purpose shall subsist within the limits of its grant.
+Insofar as an act is comprised within an exclusive right reserved to the Proprietor, its lawful performance shall require express written authorization from the Proprietor, save where a sufficient title to perform it subsists independently of such authorization. The reservation accordingly encompasses the following acts to the extent that the subject matter concerned enjoys legal protection:
 
-4. Notices and indicia of provenance
+(a) Reproduction of a constituent work in any medium.
+(b) Adaptation of a constituent work, including its translation into another language or its incorporation into another work.
+(c) Distribution of a copy, including the dissemination of executable code derived from proprietary source material.
+(d) Communication of a protected work to the public, including its making available for retrieval at the instance of a recipient.
+(e) Any further mode of exploitation falling within an exclusive right lawfully vested in the Proprietor.
 
-The removal or falsification of a notice identifying the authorship, ownership or legal provenance of a protected constituent remains subject to applicable law and the terms of any subsisting authorisation. No permission to use the name or insignia of Ousia in a manner falsely denoting sponsorship, authorship or affiliation is conferred hereby.
+Where authorization has been granted for a determinate purpose, the person deriving authority thereunder shall exercise the right only within the limits of that grant.
 
-5. Executable distributions
+4. Indicia of Authorship and Proprietary Title
 
-Permission to install and operate an authorised executable distribution is governed by the End-User Licence Agreement accompanying that distribution. Such permission extends only to the acts specified therein. The terms governing access to the repository and those governing operation of an executable retain their respective fields of application.
+The legal consequences of suppressing or falsifying a notice attesting the provenance of a constituent shall be determined under the applicable law and the terms of the authority, if any, pursuant to which the constituent is held. Nothing contained herein shall confer authority to employ the designation or insignia of Ousia in such a manner as to import falsely the Proprietor's authorship, sponsorship or affiliation with the work or undertaking concerned.
 
-6. Materials of independent provenance
+5. Executable Distributions
 
-Every constituent whose exploitation is governed by an independently applicable third-party licence remains subject to that licence. Nothing herein derogates from any right conferred thereby. The applicable notices and conditions of redistribution shall be preserved in accordance with the terms governing the constituent concerned.
+The End-User License Agreement accompanying an authorized executable distribution constitutes the instrument under which its installation and operation may be permitted. The authority thereby constituted shall have effect within the ambit of the acts specified therein; any exploitation of proprietary source material for which that instrument confers no authority shall remain subject to the present reservation.
 
-7. Statutory entitlements
+6. Constituents Subject to Independent Licenses
 
-Nothing herein purports to appropriate an idea, a mathematical principle, an algorithm as such or any other subject matter lying outside the protection afforded by applicable law. Every statutory entitlement exercisable without the Proprietor's authorisation remains unaffected. Entitlements independently conferred by binding repository-hosting terms remain exercisable within their stipulated ambit.
+Where a constituent is governed by a license independently applicable thereto, the rights conferred by that license shall subsist unimpaired by the present instrument. In the exercise of those rights, the recipient shall observe such obligations respecting notices of title and conditions of redistribution as arise under the governing license.
 
-8. Contributions and separate authorisations
+7. Statutory Liberties and Independently Subsisting Entitlements
 
-The legal disposition of rights in a contribution is governed by the applicable law and any agreement specifically concluded in respect thereof. Neither submission of a contribution nor access to a repository shall of itself constitute an assignment of copyright. A separately executed licence shall govern the acts for which it expressly confers authority.
+The reservation herein shall have effect solely in respect of subject matter susceptible of protection under the applicable law; an idea, mathematical principle or algorithm as such shall accordingly fall outside its compass wherever the law withholds such protection. An act for which the law dispenses with the Proprietor's permission may be performed upon satisfaction of the statutory conditions governing that act. The same reservation of existing liberties shall extend to any entitlement duly constituted by the binding terms governing access to the repository.
 
-9. Absence of additional warranty
+8. Disposition of Rights in Contributions
 
-Insofar as the law permits, material made available pursuant hereto is supplied in its condition at the time of provision. No additional undertaking respecting its fitness, accuracy, continuity or conformity with a particular purpose is assumed by virtue of its availability. Obligations arising under mandatory law or an independently binding agreement remain unaffected.
+The submission of a contribution to the repository shall leave the title thereto to be determined under the applicable law and any agreement concluded specifically in respect of that contribution. Neither such submission nor the act of obtaining access shall, of itself, effect an assignment of copyright. Where a separate license has been duly concluded, the authority for each act expressly comprised within that license shall be ascertained thereunder.
 
-10. Preservation of remedies
+9. Extent of Undertakings as to the Material Provided
 
-The Proprietor reserves the remedies available under applicable law in respect of an infringement of a reserved right or breach of a binding authorisation. The availability and extent of any remedy shall be determined according to its statutory or contractual conditions. Nothing herein enlarges the remedies available to the Proprietor beyond those conditions.
+Subject to any obligation imposed by mandatory law or independently assumed under a binding agreement, material furnished pursuant hereto shall be supplied in the condition wherein it subsists at the time of provision. Mere accessibility of the material shall give rise to no further undertaking as to its accuracy or fitness for a contemplated purpose; nor shall any obligation to procure its continued availability be inferred therefrom.
 
-11. Applicable law
+10. Subsistence of Legal Remedies
 
-The construction of this instrument shall be governed by the law of Japan, subject to overriding mandatory provisions applicable to the legal relationship concerned. Jurisdiction shall be determined in accordance with applicable procedural law.
+Upon infringement of a reserved right, or upon breach of an authorization having contractual force, the Proprietor may have recourse to such remedies as are available under the governing law. The existence and extent of each remedy shall be adjudged according to the conditions requisite to its invocation; the reservation contained herein shall occasion no enlargement of the remedies so available.
+
+11. Governing Law and Jurisdiction
+
+The construction and legal effect of this instrument shall be determined under the law of Japan, subject to such mandatory provisions as govern the legal relationship in question notwithstanding that designation. Jurisdiction shall be ascertained under the applicable rules of procedural law.
