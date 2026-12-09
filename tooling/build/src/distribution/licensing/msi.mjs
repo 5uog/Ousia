@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { LICENCE_LABELS, LICENCE_RESOURCES } from "../../../config/licensing.mjs";
-import { MSI_LICENCE_UI } from "../../../config/msi.mjs";
+import { MSI_LICENCE_ACCEPTANCE, MSI_LICENCE_UI } from "../../../config/msi.mjs";
 import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 import { installerReceipt, licenceIdentity } from "./documents.mjs";
@@ -27,11 +27,12 @@ function frame() {
 function languageDialog() {
   const en = LICENCE_LABELS.en;
   const ja = LICENCE_LABELS.ja;
+  const reset = [...Object.values(MSI_LICENCE_ACCEPTANCE), "OUSIA_LICENCE_ACCEPTED"].map((property, index) => `<Publish Property="${property}" Value="{}" Order="${index + 1}">1</Publish>`).join("");
   return `<Dialog Id="OusiaLicenceLanguageDlg" Width="370" Height="270" Title="${escape(en["ui.licence.installer.select"])}">
     ${frame()}
     <Control Id="Description" Type="Text" X="20" Y="60" Width="330" Height="40" Text="${escape(`${en["ui.licence.installer.select"]}\n${ja["ui.licence.installer.select"]}`)}"/>
-    <Control Id="English" Type="PushButton" X="20" Y="110" Width="150" Height="28" Default="yes" Text="${escape(en["ui.licence.installer.name"])}"><Publish Property="LicenseAccepted" Value="{}" Order="1">1</Publish><Publish Property="OUSIA_LICENCE_ACCEPTED" Value="{}" Order="2">1</Publish><Publish Event="NewDialog" Value="LicenseAgreementDlg" Order="3">1</Publish></Control>
-    <Control Id="Japanese" Type="PushButton" X="200" Y="110" Width="150" Height="28" Text="${escape(ja["ui.licence.installer.name"])}"><Publish Property="LicenseAccepted" Value="{}" Order="1">1</Publish><Publish Property="OUSIA_LICENCE_ACCEPTED" Value="{}" Order="2">1</Publish><Publish Event="NewDialog" Value="OusiaJapaneseLicenceDlg" Order="3">1</Publish></Control>
+    <Control Id="English" Type="PushButton" X="20" Y="110" Width="150" Height="28" Default="yes" Text="${escape(en["ui.licence.installer.name"])}">${reset}<Publish Event="NewDialog" Value="LicenseAgreementDlg" Order="4">1</Publish></Control>
+    <Control Id="Japanese" Type="PushButton" X="200" Y="110" Width="150" Height="28" Text="${escape(ja["ui.licence.installer.name"])}">${reset}<Publish Event="NewDialog" Value="OusiaJapaneseLicenceDlg" Order="4">1</Publish></Control>
     ${button("Back", 180, en["ui.licence.installer.back"], "WelcomeDlg")}
     ${button("Cancel", 304, en["ui.licence.installer.cancel"], "CancelDlg")}
   </Dialog>`;
@@ -44,9 +45,9 @@ function japaneseDialog(path) {
     <Control Id="Title" Type="Text" X="15" Y="6" Width="340" Height="15" Transparent="yes" NoPrefix="yes" Text="${escape(labels["ui.licence.title"])}"/>
     <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="${escape(labels["ui.licence.installer.read"])}"/>
     <Control Id="LicenseText" Type="ScrollableText" X="20" Y="60" Width="330" Height="140" Sunken="yes" TabSkip="no"><Text SourceFile="${escape(path)}"/></Control>
-    <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" X="20" Y="207" Width="330" Height="18" CheckBoxPropertyRef="LicenseAccepted" Text="${escape(labels["ui.licence.accept"])}"/>
+    <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" X="20" Y="207" Width="330" Height="18" CheckBoxValue="1" Property="${MSI_LICENCE_ACCEPTANCE.ja}" Text="${escape(labels["ui.licence.accept"])}"/>
     ${button("Back", 180, labels["ui.licence.installer.back"], "OusiaLicenceLanguageDlg")}
-    <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="${escape(labels["ui.licence.installer.next"])}"><Condition Action="disable"><![CDATA[LicenseAccepted <> "1"]]></Condition><Condition Action="enable">LicenseAccepted = "1"</Condition></Control>
+    <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="${escape(labels["ui.licence.installer.next"])}"><Condition Action="disable"><![CDATA[${MSI_LICENCE_ACCEPTANCE.ja} <> "1"]]></Condition><Condition Action="enable">${MSI_LICENCE_ACCEPTANCE.ja} = "1"</Condition></Control>
     ${button("Cancel", 304, labels["ui.licence.installer.cancel"], "CancelDlg")}
   </Dialog>`;
 }
@@ -72,7 +73,8 @@ export function bindMsiLicence(project, paths, identity) {
     ["en", "LicenseAgreementDlg"],
     ["ja", "OusiaJapaneseLicenceDlg"]
   ]) {
-    routes.push(`<Publish Dialog="${dialog}" Control="Next" Property="OUSIA_LICENCE_ACCEPTED" Value="${escape(tokens[language])}" Order="2">LicenseAccepted = "1"</Publish>`, publish(dialog, "Next", "InstallScopeDlg", 3, 'LicenseAccepted = "1"'));
+    const condition = `${MSI_LICENCE_ACCEPTANCE[language]} = "1"`;
+    routes.push(`<Publish Dialog="${dialog}" Control="Next" Property="OUSIA_LICENCE_ACCEPTED" Value="${escape(tokens[language])}" Order="2">${condition}</Publish>`, publish(dialog, "Next", "InstallScopeDlg", 3, condition));
   }
 
   const receipt = `<DirectoryRef Id="APPLICATIONFOLDER"><Component Id="OusiaLicenceReceipt" Guid="*" Win64="yes" Permanent="yes"><Condition><![CDATA[${accepted}]]></Condition><RegistryValue Root="HKCU" Key="${escape(registryKey)}" Name="${escape(registryValue)}" Type="string" Value="[OUSIA_LICENCE_ACCEPTED]" KeyPath="yes"/></Component></DirectoryRef>`;

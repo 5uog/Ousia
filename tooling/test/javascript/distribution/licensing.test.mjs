@@ -83,9 +83,31 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
   assert.ok(transformed.includes('SourceFile="C:\\A&amp;B\\EULA.ja.rtf"'));
   assert.match(transformed, /<Dialog Id="OusiaLicenceLanguageDlg"/u);
   assert.match(transformed, /<Dialog Id="OusiaJapaneseLicenceDlg"/u);
-  assert.match(transformed, /<Control\b[^>]*\bType="CheckBox"[^>]*\bCheckBoxPropertyRef="LicenseAccepted"[^>]*\/>/u);
-  assert.doesNotMatch(transformed, /<Control\b[^>]*\bType="CheckBox"[^>]*\b(?:CheckBoxValue|Property)=/u);
-  assert.equal([...transformed.matchAll(/<Control Id="(?:English|Japanese)"[^>]*><Publish Property="LicenseAccepted" Value="\{\}" Order="1">1<\/Publish><Publish Property="OUSIA_LICENCE_ACCEPTED" Value="\{\}" Order="2">1<\/Publish>/gu)].length, 2);
+  assert.doesNotMatch(transformed, /\bCheckBoxPropertyRef=/u);
+  assert.deepEqual([...transformed.matchAll(/<Control\b[^>]*\bType="CheckBox"[^>]*\bCheckBoxValue="1" Property="([^"\n]+)"/gu)].map((match) => match[1]), ["OusiaJapaneseLicenceAccepted"]);
+  const japanese = /<Dialog Id="OusiaJapaneseLicenceDlg"[\s\S]*?<\/Dialog>/u.exec(transformed)?.[0];
+  assert.ok(japanese);
+  assert.match(japanese, /<Condition Action="disable"><!\[CDATA\[OusiaJapaneseLicenceAccepted <> "1"\]\]><\/Condition><Condition Action="enable">OusiaJapaneseLicenceAccepted = "1"<\/Condition>/u);
+  for (const [button, destination] of [
+    ["English", "LicenseAgreementDlg"],
+    ["Japanese", "OusiaJapaneseLicenceDlg"]
+  ]) {
+    const control = new RegExp(`<Control Id="${button}"[^>]*>([\\s\\S]*?)</Control>`, "u").exec(transformed)?.[1];
+    assert.ok(control);
+    assert.deepEqual([...control.matchAll(/<Publish Property="([^"]+)" Value="\{\}" Order="(\d+)">1<\/Publish>/gu)].map((match) => [match[1], match[2]]), [
+      ["LicenseAccepted", "1"],
+      ["OusiaJapaneseLicenceAccepted", "2"],
+      ["OUSIA_LICENCE_ACCEPTED", "3"]
+    ]);
+    assert.ok(control.endsWith(`<Publish Event="NewDialog" Value="${destination}" Order="4">1</Publish>`));
+  }
+  for (const [language, dialog, property] of [
+    ["en", "LicenseAgreementDlg", "LicenseAccepted"],
+    ["ja", "OusiaJapaneseLicenceDlg", "OusiaJapaneseLicenceAccepted"]
+  ]) {
+    assert.ok(transformed.includes(`<Publish Dialog="${dialog}" Control="Next" Property="OUSIA_LICENCE_ACCEPTED" Value="${installerReceipt(identity, language)}" Order="2">${property} = "1"</Publish>`));
+    assert.ok(transformed.includes(`<Publish Dialog="${dialog}" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="3"><![CDATA[${property} = "1"]]></Publish>`));
+  }
   assert.match(transformed, /Dialog="LicenseAgreementDlg" Control="Back" Event="NewDialog" Value="OusiaLicenceLanguageDlg"/u);
   assert.match(transformed, /Action="OusiaRequireLicence" Before="InstallInitialize"/u);
   assert.ok(transformed.includes(installerReceipt(identity, "en")));
