@@ -100,13 +100,13 @@ export const REQUIRED_FILES = Object.freeze([
   "docs/security/key-management.md",
 
   ".github/PULL_REQUEST_TEMPLATE.md",
-  ".github/ISSUE_TEMPLATE/bug_report.yml",
-  ".github/ISSUE_TEMPLATE/calculation_discrepancy.yml",
+  ".github/ISSUE_TEMPLATE/bug-report.yml",
+  ".github/ISSUE_TEMPLATE/calculation-discrepancy.yml",
   ".github/ISSUE_TEMPLATE/config.yml",
-  ".github/ISSUE_TEMPLATE/feature_request.yml",
-  ".github/ISSUE_TEMPLATE/install_problem.yml",
-  ".github/ISSUE_TEMPLATE/localization_issue.yml",
-  ".github/ISSUE_TEMPLATE/update_problem.yml",
+  ".github/ISSUE_TEMPLATE/feature-request.yml",
+  ".github/ISSUE_TEMPLATE/install-problem.yml",
+  ".github/ISSUE_TEMPLATE/localization-issue.yml",
+  ".github/ISSUE_TEMPLATE/update-problem.yml",
   ".github/CODEOWNERS",
   ".github/VULNERABILITY_REPORT.yml"
 ]);
