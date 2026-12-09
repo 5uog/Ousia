@@ -13,7 +13,7 @@ const step = (name, target = null, requiredFrom = STAGES.tooling) => Object.free
 const css = [step("lint:css:style", BUILD_PATHS.styles, STAGES.desktop), step("lint:css:structure", BUILD_PATHS.styles, STAGES.desktop)];
 const lint = [step("lint:js"), ...css, step("lint:html", BUILD_PATHS.document, STAGES.desktop), step("lint:md"), step("lint:spell"), step("typecheck"), step("lint:rust", BUILD_PATHS.native, STAGES.native)];
 
-const verify = [step("verify:package"), step("verify:dependencies"), step("verify:repository"), step("verify:architecture"), step("verify:messages"), step("verify:cargo", BUILD_PATHS.native, STAGES.native), step("verify:assets:svg", BUILD_PATHS.assetManifest, STAGES.desktop), step("build:verify"), step("export:verify"), step("test:build-info", COMMANDS["test:build-info"][0][1], STAGES.desktop), step("test:settings", COMMANDS["test:settings"][0][1], STAGES.desktop), step("test:calculation", COMMANDS["test:calculation"][0][1], STAGES.jobs)];
+const verify = [step("verify:package"), step("verify:dependencies"), step("verify:repository"), step("verify:changelog"), step("verify:architecture"), step("verify:messages"), step("verify:cargo", BUILD_PATHS.native, STAGES.native), step("verify:assets:svg", BUILD_PATHS.assetManifest, STAGES.desktop), step("build:verify"), step("export:verify"), step("test:build-info", COMMANDS["test:build-info"][0][1], STAGES.desktop), step("test:settings", COMMANDS["test:settings"][0][1], STAGES.desktop), step("test:calculation", COMMANDS["test:calculation"][0][1], STAGES.jobs)];
 
 const format = [step("format:line-endings:check"), step("format:prettier:check"), step("format:json:check"), step("format:js:check"), step("format:rust:check", BUILD_PATHS.native, STAGES.native)];
 

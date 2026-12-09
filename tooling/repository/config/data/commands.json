@@ -119,6 +119,9 @@
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/quality/scripts/verify/dependencies.mjs"]
   ],
+  "verify:changelog": [
+    ["node", "tooling/repository/scripts/changelog.mjs", "check"]
+  ],
   "verify:repository": [
     ["node", "tooling/quality/scripts/verify/repository.mjs"],
     ["node", "tooling/test/javascript/quality/layout.test.mjs"],

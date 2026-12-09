@@ -50,6 +50,7 @@
     "verify": "node tooling/quality/scripts/run.mjs verify",
     "verify:package": "node tooling/quality/scripts/run.mjs verify:package",
     "verify:dependencies": "node tooling/quality/scripts/run.mjs verify:dependencies",
+    "verify:changelog": "node tooling/quality/scripts/run.mjs verify:changelog",
     "verify:repository": "node tooling/quality/scripts/run.mjs verify:repository",
     "verify:architecture": "node tooling/quality/scripts/run.mjs verify:architecture",
     "verify:messages": "node tooling/quality/scripts/run.mjs verify:messages",
