@@ -18,5 +18,11 @@ export const TERMINAL_OUTPUT = Object.freeze({
 
   catalogueStatus: Object.freeze({ success: Object.freeze(["tooling.quality.step_passed", "tooling.verified", "tooling.quality.lint_css.log_03", "tooling.format.completed", "tooling.format.rewritten", "tooling.normalize_text_files.log_01", "tooling.verify.exporter", "tooling.verify.cargo", "tooling.png_to_svg.sync_completed", "tooling.png_to_svg.synced_asset", "tooling.build.update_signed", "exportWritten"]), failure: Object.freeze(["tooling.quality.step_failed", "tooling.quality.lint_css.log_01"]), warning: Object.freeze(["tooling.quality.step_deferred", "tooling.pending", "tooling.format.remaining", "tooling.build.update_unsigned"]), information: Object.freeze(["tooling.quality.report", "tooling.dev.launch", "tooling.dev.rebuild"]) }),
 
-  externalStatus: Object.freeze({ failure: /^(?:[✖✗×]\s|not ok\s+\d+\b|(?:ℹ\s+)?fail\s+[1-9]\d*\b|(?:npm\s+|•\s+)?(?:error|fatal|(?:aggregate|assertion|type|range|syntax|reference|eval|uri)error)\b|.*?:\s+error\s+TS\d+\b)/iu, warning: /^(?:(?:npm\s+|•\s+)?warn(?:ing)?\b|•\s+(?:signing skipped|duplicate dependency references|installer copy .* skipped)\b|(?:ℹ\s+)?(?:cancelled|skipped|todo)\s+[1-9]\d*\b|(?:found\s+)?[1-9]\d*\s+vulnerabilit(?:y|ies)\b)/iu, success: /^(?:[✔✓]\s|ok\s+\d+\b|(?:ℹ\s+)?pass\s+[1-9]\d*\b|found 0 vulnerabilities\s*$)/iu, information: /^(?:vite v\d|transforming\.\.\.|rendering chunks\.\.\.|computing gzip size\.\.\.|downloading electron binary\.\.\.|•\s+|ℹ\s+(?:tests|suites|duration_ms)\s|(?:added|removed|changed|audited)\s+\d+\s+packages?\b)/iu })
+  externalStatus: Object.freeze({
+    failure: /^(?:[\u2716\u2717×]\s|not ok\s+\d+\b|(?:\u2139\s+)?fail\s+[1-9]\d*\b|(?:npm\s+|•\s+)?(?:error|fatal|(?:aggregate|assertion|type|range|syntax|reference|eval|uri)error)\b|.*?:\s+error\s+TS\d+\b)/iu,
+    warning: /^(?:(?:npm\s+|•\s+)?warn(?:ing)?\b|•\s+(?:signing skipped|duplicate dependency references|installer copy .* skipped)\b|(?:\u2139\s+)?(?:cancelled|skipped|todo)\s+[1-9]\d*\b|(?:found\s+)?[1-9]\d*\s+vulnerabilit(?:y|ies)\b)/iu,
+
+    success: /^(?:[\u2714\u2713]\s|ok\s+\d+\b|(?:\u2139\s+)?pass\s+[1-9]\d*\b|found 0 vulnerabilities\s*$)/iu,
+    information: /^(?:vite v\d|transforming\.\.\.|rendering chunks\.\.\.|computing gzip size\.\.\.|downloading electron binary\.\.\.|•\s+|\u2139\s+(?:tests|suites|duration_ms)\s|(?:added|removed|changed|audited)\s+\d+\s+packages?\b)/iu
+  })
 });
