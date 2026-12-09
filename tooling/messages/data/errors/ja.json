@@ -146,5 +146,7 @@
   "tooling.changelog.directory": ["リリース文書のディレクトリが存在しないか、無効です。対象: ", "。"],
   "tooling.changelog.document": ["リリース索引に関するパスが無効です。対象: ", "。"],
   "tooling.changelog.heading": ["正式なリリース見出しが存在しないか、一致しません。対象: ", "。"],
-  "tooling.changelog.stale": ["リリース索引が存在しないか、整合していません。対象: ", "。npm run changelog:sync を実行してください。"]
+  "tooling.changelog.stale": ["リリース索引が存在しないか、整合していません。対象: ", "。npm run changelog:sync を実行してください。"],
+  "tooling.moderation.context": ["管理イベント又はAPI応答が無効です。"],
+  "tooling.moderation.github": ["GitHubの管理要求（", "）がHTTPステータス", "で失敗しました。"]
 }

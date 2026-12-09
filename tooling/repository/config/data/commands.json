@@ -194,6 +194,9 @@
   "ci": [
     ["node", "tooling/quality/scripts/run.mjs", "ci"]
   ],
+  "moderation:scam-guard": [
+    ["node", "tooling/moderation/scripts/scam-guard.mjs"]
+  ],
   "security:audit": [
     ["npm", "audit", "--audit-level=high", "--fetch-retries=0", "--fetch-timeout=10000"]
   ],

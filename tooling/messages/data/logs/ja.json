@@ -225,5 +225,8 @@
   "tooling.changelog.synced": ["リリース索引を同期しました。対象: ", "。"],
   "test.changelog.order": ["リリース本文を複製せず、製品バージョンの優先順位で索引を配列する。"],
   "test.changelog.integrity": ["欠落、重複、順序違反又は不整合のある索引を変更せずに拒否する。"],
-  "test.changelog.documents": ["不正なリリース文書を索引の変更前に拒否する。"]
+  "test.changelog.documents": ["不正なリリース文書を索引の変更前に拒否する。"],
+  "tooling.moderation.label": ["管理者による審査を要する詐欺の疑い。"],
+  "tooling.moderation.notice": ["@", "：Scam Guardが審査対象の投稿（", " ID ", "）を検出しました。この分類は規程違反の確定を意味しません。"],
+  "tooling.moderation.complete": ["新たに審査対象となった投稿は", "件です。"]
 }

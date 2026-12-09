@@ -146,5 +146,7 @@
   "tooling.changelog.directory": ["The release document directory is absent or invalid: ", "."],
   "tooling.changelog.document": ["Invalid release index path: ", "."],
   "tooling.changelog.heading": ["The formal release heading is absent or inconsistent: ", "."],
-  "tooling.changelog.stale": ["The release index is missing or inconsistent: ", ". Run npm run changelog:sync."]
+  "tooling.changelog.stale": ["The release index is missing or inconsistent: ", ". Run npm run changelog:sync."],
+  "tooling.moderation.context": ["The moderation event or API response is invalid."],
+  "tooling.moderation.github": ["GitHub moderation request (", " ) failed with HTTP status ", "."]
 }

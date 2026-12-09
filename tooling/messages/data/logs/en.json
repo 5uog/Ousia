@@ -225,5 +225,8 @@
   "tooling.changelog.synced": ["Synchronized the release index: ", "."],
   "test.changelog.order": ["Order release links by product version precedence without reproducing release bodies."],
   "test.changelog.integrity": ["Reject missing, duplicated, misordered or inconsistent index entries without altering them."],
-  "test.changelog.documents": ["Reject malformed release documents before modifying the index."]
+  "test.changelog.documents": ["Reject malformed release documents before modifying the index."],
+  "tooling.moderation.label": ["Potential scam awaiting maintainer review."],
+  "tooling.moderation.notice": ["@", ": Scam Guard has identified a post requiring human review (", " ID ", "). This classification does not establish misconduct."],
+  "tooling.moderation.complete": ["New posts referred for review: ", "."]
 }

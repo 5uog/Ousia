@@ -9,6 +9,7 @@ export const TOOLING_OWNERS = Object.freeze({
   "png-to-svg": ["png-to-svg", "repository", "messages"],
   quality: ["quality", "repository", "build", "messages", "terminal"],
   repository: ["repository", "messages", "terminal"],
+  moderation: ["moderation", "repository", "messages"],
   messages: ["messages"],
   terminal: ["terminal", "messages"]
 });

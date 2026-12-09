@@ -63,6 +63,7 @@
     "test:compatibility": "node tooling/quality/scripts/run.mjs test:compatibility",
     "check": "node tooling/quality/scripts/run.mjs check",
     "ci": "node tooling/quality/scripts/run.mjs ci",
+    "moderation:scam-guard": "node tooling/repository/scripts/dispatch.mjs moderation:scam-guard",
     "security:audit": "node tooling/quality/scripts/run.mjs security:audit",
     "security:audit:prod": "node tooling/quality/scripts/run.mjs security:audit:prod",
     "deps:ci": "node tooling/repository/scripts/dispatch.mjs deps:ci",
