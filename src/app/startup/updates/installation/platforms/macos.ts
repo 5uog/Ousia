@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { accessSync, constants, lstatSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync } from "node:fs";
+import { accessSync, constants, lstatSync, mkdtempSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { PRODUCT } from "../../../../../config/app/paths";
 import { MAC_UPDATE } from "../../../../../config/settings/updates/platforms/macos";
@@ -40,30 +40,24 @@ export function installedMacBundle(executable: string, current: string, run: Upd
 
 export function installMacUpdate(update: InstallableUpdate, bundle: string, run: UpdateSystemTool, authenticate: () => void, relaunch: (path: string) => void, restart: boolean) {
   const directory = mkdtempSync(join(dirname(bundle), RELEASE_SOURCE.reservationPrefix));
-  const mount = join(directory, MAC_UPDATE.mountDirectory);
+  const expanded = join(directory, MAC_UPDATE.expansionDirectory);
   const staged = join(directory, `${PRODUCT.name}${MAC_UPDATE.bundleExtension}`);
   const previous = join(directory, `${basename(bundle)}${RELEASE_SOURCE.appImageRollbackSuffix}`);
-  let mounted = false;
   let moved = false;
   let replaced = false;
   try {
-    mkdirSync(mount);
     authenticate();
 
-    // Authenticated staging is permitted by the Licensor; assent is recorded separately at startup.
-    run(MAC_UPDATE.image.command, [...MAC_UPDATE.image.attach, mount, update.path], MAC_UPDATE.image.transportResponse);
-    mounted = true;
-
-    const source = join(mount, `${PRODUCT.name}${MAC_UPDATE.bundleExtension}`);
-    if (bundleInfo(source, run).version !== update.version) throw new ApplicationFailure({ id: "error.updates.apply" });
+    run(MAC_UPDATE.archive.command, [MAC_UPDATE.archive.expandFull, update.path, expanded]);
+    const source = join(expanded, `${PRODUCT.appId}${MAC_UPDATE.extension}`, MAC_UPDATE.archive.payload, `${PRODUCT.name}${MAC_UPDATE.bundleExtension}`);
+    if (realpathSync(source) !== source || bundleInfo(source, run).version !== update.version) throw new ApplicationFailure({ id: "error.updates.apply" });
     run(MAC_UPDATE.copy, [source, staged]);
 
     const info = bundleInfo(staged, run);
     if (info.version !== update.version) throw new ApplicationFailure({ id: "error.updates.apply" });
     run(MAC_UPDATE.signature.command, [...MAC_UPDATE.signature.args, staged]);
 
-    run(MAC_UPDATE.image.command, [MAC_UPDATE.image.detach, mount]);
-    mounted = false;
+    rmSync(expanded, { recursive: true, force: true });
     flushDirectory(directory);
 
     renameSync(bundle, previous);
@@ -77,10 +71,6 @@ export function installMacUpdate(update: InstallableUpdate, bundle: string, run:
   } catch (error) {
     if (replaced) renameSync(bundle, staged);
     if (moved) renameSync(previous, bundle);
-
-    if (mounted) {
-      run(MAC_UPDATE.image.command, [MAC_UPDATE.image.detach, mount]);
-    }
 
     rmSync(directory, { recursive: true, force: true });
     throw error;

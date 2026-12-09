@@ -6,7 +6,8 @@
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { PRODUCT_NAME, RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "./paths.mjs";
-import { LICENCE_RESOURCES } from "./licensing.mjs";
+import { LICENCE_RESOURCES, PKG_LICENCE } from "./licensing.mjs";
+import { absolute } from "../../repository/src/filesystem/paths.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 
 export const ICON = `${ASSET_PATHS.applicationIcons}/${PRODUCT_NAME}.png`;
@@ -24,6 +25,7 @@ const macSigning = !process.env.CSC_LINK && !process.env.CSC_NAME ? {
   notarize: false
 } : {};
 
+const appId = readJson(BUILD_PATHS.identity).appId;
 const releaseVersion = readJson(MANIFEST_PATH).version;
 export const RELEASE_NOTES_PATH = `${RELEASE_SOURCE.notesDirectory}/${RELEASE_SOURCE.tagPrefix}${releaseVersion}.md`;
 
@@ -31,7 +33,7 @@ const { directory: msiScriptDirectory, ...msiScriptNames } = RELEASE_SOURCE.msiS
 export const MSI_SCRIPT_PATHS = Object.freeze(Object.values(msiScriptNames).map((name) => `${msiScriptDirectory}/${name}`));
 
 export const BUILD_CONFIG = Object.freeze({
-  appId: readJson(BUILD_PATHS.identity).appId,
+  appId,
   productName: PRODUCT_NAME,
   directories: { output: "dist", buildResources: ASSET_PATHS.applicationIcons },
   asar: true,
@@ -64,9 +66,13 @@ export const BUILD_CONFIG = Object.freeze({
   },
   msi: { oneClick: false },
   msiProjectCreated: LICENCE_RESOURCES.msiHook,
-  dmg: {
-    license: { en_US: LICENCE_RESOURCES.rtf.en, ja_JP: LICENCE_RESOURCES.rtf.ja }
+  pkg: {
+    license: LICENCE_RESOURCES.rtf[PKG_LICENCE.fallback],
+    productbuild: ["--resources", absolute(PKG_LICENCE.resources)],
+    mustClose: [appId],
+    scripts: null
   },
+  pkgDistributionCreated: PKG_LICENCE.hook,
   appImage: { license: null },
   electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, enableEmbeddedAsarIntegrityValidation: true, onlyLoadAppFromAsar: true },
   publish: null

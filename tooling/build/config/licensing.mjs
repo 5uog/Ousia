@@ -25,6 +25,8 @@ export const LICENCE_RESOURCES = Object.freeze({
 
 export const LICENCE_LABELS = Object.freeze(Object.fromEntries(Object.keys(contract.documents).map((language) => [language, readJson(`src/config/ui/data/ui-${language}.json`)])));
 
+export const PKG_LICENCE = Object.freeze({ resources: posix.join(directory, "pkg-resources"), filename: "License.rtf", localizationSuffix: ".lproj", fallback: "en", hook: "./tooling/build/src/distribution/licensing/pkg.mjs", archive: readJson("src/config/app/data/distribution/macos-package.json") });
+
 export const RTF = Object.freeze({ header: "{\\rtf1\\ansi\\ansicpg1252\\uc1 ", footer: "}", paragraph: "\\par\n", signedBoundary: 0x8000, codeUnitRange: 0x10000, asciiLimit: 0x7f });
 
 export const NOTICE_FILENAME = /^(?:licen[cs]e|copying|notice|copyright)(?:[._-].*)?$/iu;

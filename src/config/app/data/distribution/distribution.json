@@ -18,7 +18,7 @@
       "arm64": "aarch64-apple-darwin"
     },
     "targets": [
-      { "target": "dmg", "extension": "dmg" }
+      { "target": "pkg", "extension": "pkg" }
     ]
   },
   "linux": {

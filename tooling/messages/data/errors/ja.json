@@ -2,6 +2,7 @@
   "tooling.licence.dependency": ["実行時依存関係が存在しないか、ロックファイルと一致しません。", ""],
   "tooling.licence.notice": ["実行時依存関係の配布用許諾文書が存在しません。", ""],
   "tooling.licence.msi_template": ["生成されたWiXプロジェクトに使用許諾画面の接続に必要な遷移定義がありません。"],
+  "tooling.licence.pkg_template": ["生成されたmacOSインストーラーの配布定義に一意の使用許諾要素がありません。"],
   "tooling.licence.empty": ["使用許諾文書に本文がありません。", ""],
   "tooling.python.bootstrap": ["対応する導入済みPythonインタープリターが見つかりません。対応バージョン: ", "。"],
   "tooling.python.setup": ["npm run setup:python を実行して独立したPython開発環境を構築してください。"],

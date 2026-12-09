@@ -14,7 +14,8 @@ import { nsisLicenceInclude } from "../../../build/src/distribution/licensing/ns
 import { appImageLicenceScript, bindAppImageLicence } from "../../../build/src/distribution/licensing/appimage.mjs";
 import { collectRuntimeNotices } from "../../../build/src/distribution/licensing/notices.mjs";
 import msiProjectCreated, { bindMsiLicence } from "../../../build/src/distribution/licensing/msi.mjs";
-import { LICENCE_RESOURCES } from "../../../build/config/licensing.mjs";
+import pkgDistributionCreated, { bindPkgLicence, preparePkgLicence } from "../../../build/src/distribution/licensing/pkg.mjs";
+import { LICENCE_RESOURCES, PKG_LICENCE } from "../../../build/config/licensing.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
@@ -34,12 +35,38 @@ test(messages.logText("test.distribution.licence-documents"), () => {
   assert.equal(windows.nsis.include, LICENCE_RESOURCES.nsisInclude);
   assert.equal(readFileSync(absolute(LICENCE_RESOURCES.rtf.en), "utf8"), encodeAgreementRtf(en));
   assert.equal(readFileSync(absolute(LICENCE_RESOURCES.rtf.ja), "utf8"), encodeAgreementRtf(ja));
-  assert.equal(readFileSync(absolute(mac.dmg.license.en_US), "utf8"), encodeAgreementRtf(en));
-  assert.equal(readFileSync(absolute(mac.dmg.license.ja_JP), "utf8"), encodeAgreementRtf(ja));
+  assert.equal(mac.pkg.license, LICENCE_RESOURCES.rtf.en);
+  assert.deepEqual(mac.pkg.productbuild, ["--resources", absolute(PKG_LICENCE.resources)]);
+  assert.equal(mac.pkgDistributionCreated, PKG_LICENCE.hook);
+  assert.equal(Object.hasOwn(mac, "dmg"), false);
   assert.equal(windows.nsis.oneClick, false);
   assert.equal(windows.msi.oneClick, false);
   assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === "LICENSES/EULA.en.txt" && to === from));
   assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === "LICENSES/EULA.ja.txt" && to === from));
+});
+
+test(messages.logText("test.distribution.licence-pkg"), async () => {
+  prepareLicenceResources();
+  preparePkgLicence();
+  const root = absolute(PKG_LICENCE.resources);
+  for (const language of ["en", "ja"]) {
+    const source = readFileSync(absolute(LICENCE_RESOURCES.rtf[language]));
+    assert.deepEqual(readFileSync(join(root, `${language}.lproj`, "License.rtf")), source);
+  }
+  assert.deepEqual(readFileSync(join(root, "License.rtf")), readFileSync(absolute(LICENCE_RESOURCES.rtf.en)));
+
+  const directory = mkdtempSync(join(tmpdir(), "ousia-pkg-licence-"));
+  try {
+    const file = join(directory, "distribution.xml");
+    const distribution = '<installer-gui-script minSpecVersion="2"><license file="/tmp/agreement-en.rtf"/><pkg-ref id="io.ousia.desktop">io.ousia.desktop.pkg</pkg-ref></installer-gui-script>';
+    writeFileSync(file, distribution);
+    await pkgDistributionCreated(file);
+    assert.equal(readFileSync(file, "utf8"), distribution.replace('/tmp/agreement-en.rtf', 'License.rtf'));
+    assert.throws(() => bindPkgLicence('<installer-gui-script/>'));
+    assert.throws(() => bindPkgLicence('<license file="a"/><license file="b"/>'));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test(messages.logText("test.distribution.licence-msi"), async () => {

@@ -15,7 +15,7 @@ import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../rep
 import { BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
 import { BUILD_PROCESS_POLICY } from "../config/process.mjs";
 import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS, ICON, MIN_ICON_SIZE, MSI_SCRIPT_PATHS, RELEASE_NOTES_PATH } from "../config/packaging.mjs";
-import { LICENCE_RESOURCES } from "../config/licensing.mjs";
+import { LICENCE_RESOURCES, PKG_LICENCE } from "../config/licensing.mjs";
 import { PNG_STRUCTURE, SVG_ASSET } from "../../repository/config/image-formats.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { pending, verified } from "../../messages/src/report.mjs";
@@ -45,6 +45,7 @@ requirePath(BUILD_PROCESS_POLICY.queryScript);
 assert.ok(readFileSync(requirePath(RELEASE_NOTES_PATH), "utf8").startsWith(`# [${RELEASE_SOURCE.tagPrefix}${manifest.version}] `), RELEASE_NOTES_PATH);
 
 for (const file of Object.values(LICENCE_RESOURCES.documents)) requirePath(file);
+requirePath(PKG_LICENCE.hook);
 
 assert.deepEqual(BUILD_CONFIG.fileOptions.extraResources, [
   ...Object.values(LICENCE_RESOURCES.documents).map((file) => ({ from: file, to: file })),
@@ -79,7 +80,7 @@ assert.deepEqual(BUILD_CONFIG.win.target, [
 
 assert.deepEqual(BUILD_CONFIG.mac.target, [
   {
-    target: "dmg",
+    target: "pkg",
     arch: ["x64", "arm64"]
   }
 ]);

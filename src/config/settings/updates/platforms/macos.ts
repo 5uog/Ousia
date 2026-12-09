@@ -4,25 +4,21 @@
  */
 
 import distribution from "../../../app/data/distribution/distribution.json";
+import archive from "../../../app/data/distribution/macos-package.json";
 
 export const MAC_UPDATE = Object.freeze({
-  extension: `.${distribution.darwin.targets.find(({ target }) => target === "dmg")!.extension}`,
+  extension: `.${distribution.darwin.targets.find(({ target }) => target === "pkg")!.extension}`,
   bundleExtension: ".app",
   translocation: "/AppTranslocation/",
   contents: "Contents",
   metadata: "Info.plist",
   executables: "MacOS",
-  mountDirectory: "mount",
+  expansionDirectory: "expanded",
   plist: {
     command: "/usr/bin/plutil",
     args: ["-convert", "json", "-o", "-"]
   },
-  image: {
-    command: "/usr/bin/hdiutil",
-    attach: ["attach", "-readonly", "-nobrowse", "-noautoopen", "-mountpoint"],
-    detach: "detach",
-    transportResponse: "Y\n"
-  },
+  archive,
   copy: "/usr/bin/ditto",
   signature: {
     command: "/usr/bin/codesign",

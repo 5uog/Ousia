@@ -31,10 +31,10 @@ test(messages.logText("test.distribution.macos"), () => {
   ]) {
     const target = distribution("darwin", /** @type {NodeJS.Architecture} */ (arch));
     assert.deepEqual(target.args, ["--mac", `--${arch}`, "--publish", "never"]);
-    assert.deepEqual(target.installers, [join("dist", `${PRODUCT_NAME}-${version}-macOS-${arch}.dmg`)]);
+    assert.deepEqual(target.installers, [join("dist", `${PRODUCT_NAME}-${version}-macOS-${arch}.pkg`)]);
     assert.deepEqual(target.configuration.mac.target, [
       {
-        target: "dmg",
+        target: "pkg",
         arch: [arch]
       }
     ]);

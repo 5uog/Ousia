@@ -1,0 +1,8 @@
+{
+  "command": "/usr/sbin/pkgutil",
+  "expand": "--expand",
+  "expandFull": "--expand-full",
+  "payload": "Payload",
+  "resources": "Resources",
+  "distribution": "Distribution"
+}

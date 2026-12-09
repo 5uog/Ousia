@@ -283,7 +283,7 @@ const fixtureLicence = {
   digests: { en: "a".repeat(64), ja: "b".repeat(64) }
 };
 
-function signedUpdateFixture(platform = "win32", extension = platform === "win32" ? "exe" : platform === "darwin" ? "dmg" : "AppImage", licence = fixtureLicence) {
+function signedUpdateFixture(platform = "win32", extension = platform === "win32" ? "exe" : platform === "darwin" ? "pkg" : "AppImage", licence = fixtureLicence) {
   const version = "0.1.1-rc.5";
   const name = artifactNames(platform, "x64", version).find((entry) => entry.endsWith(`.${extension}`));
   assert.ok(name);
@@ -740,8 +740,8 @@ test(messages.logText("test.settings.update-appimage"), () => {
   }
 });
 
-test(messages.logText("test.settings.update-dmg"), () => {
-  const directory = mkdtempSync(join(realpathSync(tmpdir()), "ousia-update-dmg-"));
+test(messages.logText("test.settings.update-pkg"), () => {
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), "ousia-update-pkg-"));
   try {
     const fixture = signedUpdateFixture("darwin");
     const current = "0.1.1-rc.4.13";
@@ -750,8 +750,11 @@ test(messages.logText("test.settings.update-dmg"), () => {
     const path = join(directory, fixture.asset.name);
     const calls = [];
     let rejectSignature = false;
+    let rejectExpansion = false;
     let rejectRelaunch = false;
-    let imageVersion = fixture.version;
+    let packageVersion = fixture.version;
+    let accepted = fixtureLicence;
+    let expansions = 0;
 
     function createBundle(destination, version, bytes) {
       mkdirSync(join(destination, "Contents", "MacOS"), { recursive: true });
@@ -769,20 +772,15 @@ test(messages.logText("test.settings.update-dmg"), () => {
       appImage: undefined,
       root: join(directory, "staged"),
       publicKey: fixture.publicKey,
-      acceptedLicence: () => fixtureLicence,
-      runTool: (tool, args, input) => {
-        assert.equal(input, tool === "/usr/bin/hdiutil" && args[0] === "attach" ? "Y\n" : undefined);
+      acceptedLicence: () => accepted,
+      runTool: (tool, args) => {
         if (tool === "/usr/bin/plutil") return readFileSync(args[4], "utf8");
-        if (tool === "/usr/bin/hdiutil") {
-          if (args[0] === "attach") {
-            assert.ok(args.includes("-readonly"));
-            assert.ok(args.includes("-noautoopen"));
-            assert.equal(readFileSync(args.at(-1), "utf8"), "abc");
-            createBundle(join(args[args.indexOf("-mountpoint") + 1], "Ousia.app"), imageVersion, "new");
-          } else {
-            assert.equal(args[0], "detach");
-            rmSync(join(args[1], "Ousia.app"), { recursive: true, force: true });
-          }
+        if (tool === "/usr/sbin/pkgutil") {
+          expansions += 1;
+          assert.equal(args[0], "--expand-full");
+          assert.equal(readFileSync(args[1], "utf8"), "abc");
+          if (rejectExpansion) throw new ApplicationFailure({ id: "error.updates.apply" });
+          createBundle(join(args[2], "io.ousia.desktop.pkg", "Payload", "Ousia.app"), packageVersion, "new");
         } else if (tool === "/usr/bin/ditto") cpSync(args[0], args[1], { recursive: true });
         else {
           assert.equal(tool, "/usr/bin/codesign");
@@ -800,10 +798,20 @@ test(messages.logText("test.settings.update-dmg"), () => {
     assert.throws(() => installer.reserve({ version: fixture.version, asset: fixture.asset, path, signature: null }));
     const reservation = installer.reserve({ version: fixture.version, asset: fixture.asset, path, signature: fixture.proof });
     const update = installer.restore(reservation);
-    imageVersion = current;
+    accepted = { ...fixtureLicence, revision: "different" };
+    assert.throws(() => installer.launch(update), (error) => error instanceof ApplicationFailure && error.error.id === "error.updates.licence");
+    assert.equal(expansions, 0);
+    assert.equal(readFileSync(executable, "utf8"), "old");
+    accepted = fixtureLicence;
+
+    rejectExpansion = true;
     assert.throws(() => installer.launch(update));
     assert.equal(readFileSync(executable, "utf8"), "old");
-    imageVersion = fixture.version;
+    rejectExpansion = false;
+    packageVersion = current;
+    assert.throws(() => installer.launch(update));
+    assert.equal(readFileSync(executable, "utf8"), "old");
+    packageVersion = fixture.version;
     rejectSignature = true;
     assert.throws(() => installer.launch(update));
     assert.equal(readFileSync(executable, "utf8"), "old");

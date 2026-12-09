@@ -6,13 +6,12 @@
 import { spawnSync } from "node:child_process";
 import { ApplicationFailure } from "../config/shared/messages/failure";
 
-export function runUpdateTool(executable: string, args: string[], input?: string): string {
+export function runUpdateTool(executable: string, args: string[]): string {
   const result = spawnSync(executable, args, {
     encoding: "utf8",
     windowsHide: true,
     shell: false,
-    stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
-    input
+    stdio: ["ignore", "pipe", "pipe"]
   });
   if (result.error || result.status !== 0) throw new ApplicationFailure({ id: "error.updates.apply" }, result.error?.message ?? (result.stderr?.trim() || `${executable}: ${result.status}`));
   return result.stdout;

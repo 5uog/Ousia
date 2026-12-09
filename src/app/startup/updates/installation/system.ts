@@ -12,4 +12,4 @@ export type InstallableUpdate = Readonly<{
   signature: string | null
 }>;
 
-export type UpdateSystemTool = (executable: string, args: string[], input?: string) => string;
+export type UpdateSystemTool = (executable: string, args: string[]) => string;
