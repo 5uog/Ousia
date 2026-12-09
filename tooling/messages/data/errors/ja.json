@@ -148,5 +148,12 @@
   "tooling.changelog.heading": ["正式なリリース見出しが存在しないか、一致しません。対象: ", "。"],
   "tooling.changelog.stale": ["リリース索引が存在しないか、整合していません。対象: ", "。npm run changelog:sync を実行してください。"],
   "tooling.moderation.context": ["管理イベント又はAPI応答が無効です。"],
-  "tooling.moderation.github": ["GitHubの管理要求（", "）がHTTPステータス", "で失敗しました。"]
+  "tooling.moderation.github": ["GitHubの管理要求（", "）がHTTPステータス", "で失敗しました。"],
+  "tooling.sbom.document": ["配布構成目録の製品バージョン又は対象環境が一致しません。"],
+  "tooling.sbom.component": ["配布構成目録に無効又は重複した構成要素が存在します。"],
+  "tooling.sbom.file": ["配布構成目録に無効なファイル証跡が存在します。"],
+  "tooling.sbom.library": ["配布構成目録に無効な依存関係の証跡が存在します。"],
+  "tooling.sbom.installers": ["配布構成目録とインストーラー成果物が一致しません。"],
+  "tooling.sbom.package": ["配布された依存関係がロック済み目録と一致しません。対象 ", "。"],
+  "tooling.sbom.worker": ["ネイティブ計算ワーカーの依存関係グラフが不完全です。"]
 }

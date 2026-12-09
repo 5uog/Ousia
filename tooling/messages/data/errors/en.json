@@ -148,5 +148,12 @@
   "tooling.changelog.heading": ["The formal release heading is absent or inconsistent: ", "."],
   "tooling.changelog.stale": ["The release index is missing or inconsistent: ", ". Run npm run changelog:sync."],
   "tooling.moderation.context": ["The moderation event or API response is invalid."],
-  "tooling.moderation.github": ["GitHub moderation request (", ") failed with HTTP status ", "."]
+  "tooling.moderation.github": ["GitHub moderation request (", ") failed with HTTP status ", "."],
+  "tooling.sbom.document": ["The distribution inventory does not identify the required product version and target."],
+  "tooling.sbom.component": ["The distribution inventory contains an invalid or duplicate component."],
+  "tooling.sbom.file": ["The distribution inventory contains invalid file evidence."],
+  "tooling.sbom.library": ["The distribution inventory contains invalid dependency evidence."],
+  "tooling.sbom.installers": ["The distribution inventory does not correspond to the installer artifacts."],
+  "tooling.sbom.package": ["The packaged dependency does not correspond to the locked inventory: ", "."],
+  "tooling.sbom.worker": ["The native worker dependency graph is incomplete."]
 }
