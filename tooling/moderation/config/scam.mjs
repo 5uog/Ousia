@@ -34,9 +34,30 @@ export const SCAM_GUARD = Object.freeze({
   eventVariable: "GITHUB_EVENT_NAME",
   eventPathVariable: "GITHUB_EVENT_PATH",
   repositoryVariable: "GITHUB_REPOSITORY",
+
   bot: "github-actions[bot]",
   label: "scam-review",
   labelColor: "B60205",
   markerPrefix: "<!-- ousia-scam-guard:",
-  markerSuffix: " -->"
+  markerSuffix: " -->",
+
+  normalization: "NFKC",
+  publicLanguage: "en",
+  kind: { issue: "issue", comment: "comment" },
+  releaseRoute: { section: "releases", latest: "latest", tag: "tag", download: "download" }
+});
+
+export const SCAM_GITHUB = Object.freeze({
+  repositoryPath: "/repos",
+  issuesPath: "/issues",
+  commentsPath: "/comments",
+  labelsPath: "/labels",
+
+  method: { read: "GET", create: "POST" },
+  status: { absent: 404, unprocessable: 422 },
+  redirect: "error",
+  accept: "application/vnd.github+json",
+  contentType: "application/json",
+  authorizationScheme: "Bearer",
+  pagination: { firstPage: 1, sizeParameter: "per_page", pageParameter: "page" }
 });
