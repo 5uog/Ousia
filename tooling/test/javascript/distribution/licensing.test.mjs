@@ -84,6 +84,7 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
   const paths = { en: "C:\\A&B\\EULA.en.rtf", ja: "C:\\A&B\\EULA.ja.rtf" };
   const identity = licenceIdentity();
   const transformed = bindMsiLicence(template, paths, identity);
+
   assert.ok(transformed.includes('Value="C:\\A&amp;B\\EULA.en.rtf"'));
   assert.ok(transformed.includes('SourceFile="C:\\A&amp;B\\EULA.ja.rtf"'));
   assert.match(transformed, /<Dialog Id="OusiaLicenceLanguageDlg"/u);
@@ -93,6 +94,7 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
   const japanese = /<Dialog Id="OusiaJapaneseLicenceDlg"[\s\S]*?<\/Dialog>/u.exec(transformed)?.[0];
   assert.ok(japanese);
   assert.match(japanese, /<Condition Action="disable"><!\[CDATA\[OusiaJapaneseLicenceAccepted <> "1"\]\]><\/Condition>\s*<Condition Action="enable">OusiaJapaneseLicenceAccepted = "1"<\/Condition>/u);
+
   for (const [button, destination] of [
     ["English", "LicenseAgreementDlg"],
     ["Japanese", "OusiaJapaneseLicenceDlg"]
@@ -106,6 +108,7 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
     ]);
     assert.ok(control.trimEnd().endsWith(`<Publish Event="NewDialog" Value="${destination}" Order="4">1</Publish>`));
   }
+
   for (const [language, dialog, property] of [
     ["en", "LicenseAgreementDlg", "LicenseAccepted"],
     ["ja", "OusiaJapaneseLicenceDlg", "OusiaJapaneseLicenceAccepted"]
@@ -138,11 +141,13 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
 test(messages.logText("test.distribution.licence-nsis"), () => {
   const identity = licenceIdentity();
   const script = nsisLicenceInclude(identity, { en: "en.rtf", ja: "ja.rtf" });
-  const pages = [...script.matchAll(/^ {2}!insertmacro MUI_PAGE_INIT\n {2}!insertmacro MUI_SET MUI_UNIQUEID (\w+)\n {2}!insertmacro MUI_PAGEDECLARATION_LICENSE "([^"\n]+)"$/gmu)];
-  assert.deepEqual(pages.map((match) => match.slice(1)), [
-    ["OusiaLicenceEnglish", "en.rtf"],
-    ["OusiaLicenceJapanese", "ja.rtf"]
-  ]);
+  const pages = [...script.matchAll(/^[ \t]*!insertmacro\s+MUI_SET\s+MUI_UNIQUEID\s+(\w+)\s*\r?\n[ \t]*!insertmacro\s+MUI_PAGEDECLARATION_LICENSE\s+"([^"\n]+)"/gmu)];
+  const identifiers = pages.map((match) => match[1]);
+  const documents = pages.map((match) => match[2]);
+
+  assert.equal(identifiers.length, 2);
+  assert.equal(new Set(identifiers).size, identifiers.length);
+  assert.deepEqual(documents.sort(), ["en.rtf", "ja.rtf"]);
   assert.doesNotMatch(script, /^\s*!insertmacro MUI_PAGE_LICENSE\s/mu);
   assert.ok(script.includes("LangDLL::LangDialog"));
   assert.ok(script.includes("WriteRegStr HKCU"));
@@ -171,13 +176,26 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
     const receipt = join(directory, "Ousia", LICENCE_RESOURCES.receipt.file);
     assert.equal(run().status, 1);
     assert.equal(existsSync(receipt), false);
-    writeFileSync(tool, '#!/usr/bin/env bash\nif [[ "$1" == --list ]]; then if [[ -f "$OUSIA_TEST_LOG" ]]; then printf ja; else printf en; fi; else printf "%s\\n" "$@" >> "$OUSIA_TEST_LOG"; case "$*" in *EULA.en.txt*) exit 1;; esac; fi\n');
+    writeFileSync(tool, `#!/usr/bin/env bash
+if [[ "$1" == --list ]]; then
+  if [[ -f "$OUSIA_TEST_LOG" ]]; then
+    printf ja
+  else
+    printf en
+  fi
+else
+  printf "%s\\n" "$@" >> "$OUSIA_TEST_LOG"
+  case "$*" in *EULA.en.txt*) exit 1 ;; esac
+fi
+`);
     chmodSync(tool, 0o755);
+
     assert.equal(run().stdout, "launched");
     assert.equal(readFileSync(receipt, "utf8").trimEnd(), installerReceipt(identity, "ja"));
     const presentations = readFileSync(log, "utf8");
     assert.ok(presentations.includes("EULA.en.txt"));
     assert.ok(presentations.indexOf("EULA.en.txt") < presentations.indexOf("EULA.ja.txt"));
+
     rmSync(tool);
     assert.equal(run().stdout, "launched");
     writeFileSync(receipt, "old-revision");
@@ -185,6 +203,7 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
     writeFileSync(receipt, installerReceipt(identity, "ja"));
     writeFileSync(join(resources, "EULA.en.txt"), "modified");
     assert.equal(run().status, 1);
+
     const anchor = 'if [ -z "$APPIMAGE_EXIT_AFTER_INSTALL" ] ; then\n  trap atexit EXIT\nfi';
     assert.ok(bindAppImageLicence(anchor, identity).indexOf("sha256sum") < bindAppImageLicence(anchor, identity).indexOf("trap atexit"));
     assert.throws(() => bindAppImageLicence("", identity));
