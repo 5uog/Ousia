@@ -214,5 +214,6 @@
   "test.distribution.licence-documents": ["標準インストーラーの資源は日英の使用許諾文書を保持する。"],
   "test.distribution.licence-msi": ["WiXプロジェクトはインストール範囲の選択前に同意を要求する。"],
   "test.settings.licence-persistence": ["同意記録は再起動後も保持され、文書又はストレージの障害時には確定しない。"],
-  "test.settings.licence-confirmation": ["両確認方式は同一の同意契約を維持する。"]
+  "test.settings.licence-confirmation": ["両確認方式は同一の同意契約を維持する。"],
+  "test.distribution.licence-notices": ["実行時依存関係の原文を保全し、欠落又は版の不一致を拒否する。"]
 }

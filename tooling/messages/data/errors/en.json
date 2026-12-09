@@ -1,4 +1,6 @@
 {
+  "tooling.licence.dependency": ["The runtime dependency is absent or differs from the lockfile: ", "."],
+  "tooling.licence.notice": ["The runtime dependency lacks a distributable licence notice: ", "."],
   "tooling.licence.msi_template": ["The generated WiX project does not expose the expected licence-page transitions."],
   "tooling.licence.empty": ["The licence document is empty: ", ""],
   "tooling.python.bootstrap": ["No compatible installed Python interpreter was found. Supported versions: ", "."],

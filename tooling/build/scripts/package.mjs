@@ -14,6 +14,8 @@ import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { distribution } from "../src/distribution/distribution.mjs";
+import { LICENCE_RESOURCES } from "../config/licensing.mjs";
+import { prepareRuntimeNotices } from "../src/distribution/licensing/notices.mjs";
 import { prepareLicenceResources } from "../src/distribution/licensing/documents.mjs";
 import { builderArguments } from "../src/distribution/nsis/routing.mjs";
 import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
@@ -53,6 +55,7 @@ for (const file of target.installers) {
 rmSync(absolute(target.directory), BUILD_DIRECTORY_REMOVAL);
 
 prepareLicenceResources();
+prepareRuntimeNotices();
 
 sectionBoundary();
 run(process.execPath, builderArguments(executable, ["--projectDir", PROJECT_ROOT, "--config", path, ...target.args]));
@@ -61,6 +64,17 @@ const manifest = readJson(MANIFEST_PATH);
 const files = [];
 
 for (const file of [...target.installers, target.executable, join(target.resources, "app.asar"), target.worker]) files.push(await artifactFingerprint(file));
+
+for (const [source, destination] of [
+  ...Object.values(LICENCE_RESOURCES.documents).map((file) => [file, file]),
+  [LICENCE_RESOURCES.notices, LICENCE_RESOURCES.noticesDestination]
+]) {
+  const expected = await artifactFingerprint(source);
+  const actual = await artifactFingerprint(join(target.resources, destination));
+  assert.equal(actual.sha256, expected.sha256, destination);
+  assert.equal(actual.size, expected.size, destination);
+  files.push(actual);
+}
 
 const report = { version: manifest.version, platform: target.platform, arch: target.arch, files };
 

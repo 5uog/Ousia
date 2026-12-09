@@ -41,6 +41,7 @@ export const BUILD_CONFIG = Object.freeze({
     extraResources: [
       { from: LICENCE_RESOURCES.documents.en, to: LICENCE_RESOURCES.documents.en },
       { from: LICENCE_RESOURCES.documents.ja, to: LICENCE_RESOURCES.documents.ja },
+      { from: LICENCE_RESOURCES.notices, to: LICENCE_RESOURCES.noticesDestination },
       {
         from: BUILD_PATHS.workerOutput,
         to: WORKER_LAYOUT.resourceDirectory,

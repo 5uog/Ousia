@@ -5,10 +5,11 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { encodeAgreementRtf, prepareLicenceResources } from "../../../build/src/distribution/licensing/documents.mjs";
+import { collectRuntimeNotices } from "../../../build/src/distribution/licensing/notices.mjs";
 import msiProjectCreated, { bindMsiLicence } from "../../../build/src/distribution/licensing/msi.mjs";
 import { LICENCE_RESOURCES } from "../../../build/config/licensing.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
@@ -59,6 +60,33 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
     const result = readFileSync(project, "utf8");
     assert.ok(result.includes(absolute(LICENCE_RESOURCES.rtf)));
     assert.match(result, /<DialogRef Id="InstallScopeDlg"\/>/u);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+
+test(messages.logText("test.distribution.licence-notices"), () => {
+  const directory = mkdtempSync(join(tmpdir(), "ousia-licence-notices-"));
+  try {
+    const path = "node_modules/example";
+    const dependency = join(directory, path);
+    const packages = {
+      [path]: { version: "1.2.3" },
+      "node_modules/optional": { version: "1.0.0", optional: true },
+      "node_modules/development": { version: "2.0.0", dev: true }
+    };
+    mkdirSync(dependency, { recursive: true });
+    writeFileSync(join(dependency, "package.json"), JSON.stringify({ name: "example", version: "1.2.3" }));
+    assert.throws(() => collectRuntimeNotices(directory, packages));
+
+    const original = Buffer.from("Copyright © Example\nPermission notice\n");
+    writeFileSync(join(dependency, "LICENSE"), original);
+    assert.ok(collectRuntimeNotices(directory, packages).includes(original));
+    assert.ok(collectRuntimeNotices(directory, packages).includes(Buffer.from("example@1.2.3")));
+    assert.throws(() => collectRuntimeNotices(directory, {
+      [path]: { version: "2.0.0" }
+    }));
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

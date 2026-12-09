@@ -48,6 +48,7 @@ for (const file of Object.values(LICENCE_RESOURCES.documents)) requirePath(file)
 
 assert.deepEqual(BUILD_CONFIG.fileOptions.extraResources, [
   ...Object.values(LICENCE_RESOURCES.documents).map((file) => ({ from: file, to: file })),
+  { from: LICENCE_RESOURCES.notices, to: LICENCE_RESOURCES.noticesDestination },
   {
     from: BUILD_PATHS.workerOutput,
     to: WORKER_LAYOUT.resourceDirectory,

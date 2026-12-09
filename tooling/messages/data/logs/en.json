@@ -214,5 +214,6 @@
   "test.distribution.licence-documents": ["Native installer resources retain both canonical licence documents."],
   "test.distribution.licence-msi": ["The WiX project requires assent before advancing to installation scope."],
   "test.settings.licence-persistence": ["Licence records survive restart and cannot be committed after document or storage failure."],
-  "test.settings.licence-confirmation": ["Both confirmation modes preserve the same assent contract."]
+  "test.settings.licence-confirmation": ["Both confirmation modes preserve the same assent contract."],
+  "test.distribution.licence-notices": ["Runtime dependency notices preserve the original text and reject missing or mismatched dependencies."]
 }
