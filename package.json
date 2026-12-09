@@ -17,6 +17,7 @@
     "dev": "node tooling/repository/scripts/dispatch.mjs dev",
     "build": "node tooling/repository/scripts/dispatch.mjs build",
     "release:sign": "node tooling/repository/scripts/dispatch.mjs release:sign",
+    "changelog:sync": "node tooling/repository/scripts/dispatch.mjs changelog:sync",
     "release:bundle": "node tooling/repository/scripts/dispatch.mjs release:bundle",
     "build:preflight": "node tooling/repository/scripts/dispatch.mjs build:preflight",
     "build:compile": "node tooling/repository/scripts/dispatch.mjs build:compile",

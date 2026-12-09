@@ -17,6 +17,8 @@ export const SCRIPT_CONFIG_DEPENDENCIES = Object.freeze({
   repository: ["build", "exporter"]
 });
 
+export const TOOLING_PRODUCT_CONTRACTS = Object.freeze({ "tooling/repository/src/releases/changelog.mjs": "src/config/settings/updates/version.ts" });
+
 export const RUST_OWNERS = Object.freeze({
   "ousia-compatibility": ["ousia-market"],
   "ousia-domain": [],

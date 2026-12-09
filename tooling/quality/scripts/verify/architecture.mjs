@@ -17,7 +17,7 @@ import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
 import { SOURCE_PATTERN, SOURCE_NAME_PATTERN } from "../../config/repository.mjs";
 import { PUBLIC_ENTRY, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/architecture.mjs";
-import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
+import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, TOOLING_PRODUCT_CONTRACTS, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
@@ -83,7 +83,7 @@ function connect(file, specifier) {
   const toPath = relativeToProject(target);
   if (fromPath.startsWith(`${TEST_ROOT}/`)) {
     assert.ok(/^(?:tooling|src)\//u.test(toPath), messages.errorText("tooling.architecture.import", fromPath, toPath));
-  } else if (fromPath.startsWith("tooling/")) {
+  } else if (fromPath.startsWith("tooling/") && TOOLING_PRODUCT_CONTRACTS[fromPath] !== toPath) {
     assert.ok(toPath.startsWith("tooling/"), messages.errorText("tooling.architecture.import", fromPath, toPath));
 
     const [, from, fromLayer] = fromPath.split("/");

@@ -220,5 +220,7 @@
   "test.settings.licence-native-language-selection": ["Native assent permits returning to language selection and preserves the accepted document language."],
   "test.distribution.licence-notices": ["Runtime dependency notices preserve the original text and reject missing or mismatched dependencies."],
   "test.distribution.licence-nsis": ["NSIS uses separate language pages and revision-bound receipts"],
-  "test.distribution.licence-appimage": ["AppImage enforces native agreement selection and revision-bound receipts"]
+  "test.distribution.licence-appimage": ["AppImage enforces native agreement selection and revision-bound receipts"],
+  "tooling.verify.changelog": ["release history index"],
+  "tooling.changelog.synced": ["Synchronized the release index: ", "."]
 }

@@ -11,6 +11,9 @@
   "release:sign": [
     ["node", "tooling/build/scripts/release/sign-release.mjs"]
   ],
+  "changelog:sync": [
+    ["node", "tooling/repository/scripts/changelog.mjs", "sync"]
+  ],
   "release:bundle": [
     ["node", "tooling/build/scripts/release/release-bundle.mjs"]
   ],
