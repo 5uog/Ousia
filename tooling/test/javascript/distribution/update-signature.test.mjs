@@ -14,30 +14,31 @@ import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { referenceFingerprint } from "../fixtures/fingerprint.fixture.mjs";
+import { referenceLicence } from "../fixtures/release.fixture.mjs";
+import { releaseFixture } from "../fixtures/config/release.fixture.mjs";
 import { signArtifacts, signDistribution, signingKeyPath, updateSigner } from "../../../build/src/distribution/update-signature.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 const { version } = readJson(MANIFEST_PATH);
-const licenceContract = readJson("src/config/app/data/licensing.json");
-const licence = { revision: licenceContract.revision, digests: Object.fromEntries(Object.entries(licenceContract.documents).map(([language, file]) => [language, referenceFingerprint(`${licenceContract.directory}/${file}`).sha256])) };
+const licence = referenceLicence();
 
 test(messages.logText("test.distribution.update-public-key"), () => {
-  assert.equal(createPublicKey(RELEASE_SOURCE.signaturePublicKey).asymmetricKeyType, "ed25519");
+  assert.equal(createPublicKey(RELEASE_SOURCE.signaturePublicKey).asymmetricKeyType, releaseFixture.keyAlgorithm);
   assert.throws(() => updateSigner(""));
 });
 
 test(messages.logText("test.distribution.update-signatures"), async () => {
-  const directory = mkdtempSync(join(tmpdir(), "ousia-signing-"));
+  const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.signing));
   try {
-    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const { privateKey, publicKey } = generateKeyPairSync(releaseFixture.keyAlgorithm);
     const keyDirectory = join(directory, RELEASE_SOURCE.signingKeyDirectory);
     const key = join(keyDirectory, RELEASE_SOURCE.signingKeyFilename);
     assert.equal(signingKeyPath({}, directory), null);
     mkdirSync(keyDirectory);
-    writeFileSync(key, privateKey.export({ format: "pem", type: "pkcs8" }));
+    writeFileSync(key, privateKey.export(releaseFixture.privateKeyFormat));
     assert.equal(signingKeyPath({}, directory), key);
     assert.equal(signingKeyPath({ [RELEASE_SOURCE.signingKeyEnvironment]: key }, join(directory, "other")), key);
-    const trust = publicKey.export({ format: "pem", type: "spki" }).toString();
+    const trust = publicKey.export(releaseFixture.publicKeyFormat).toString();
     assert.throws(() => updateSigner(key));
     const signer = updateSigner(key, trust);
     const target = distribution("win32", "x64");
@@ -46,9 +47,9 @@ test(messages.logText("test.distribution.update-signatures"), async () => {
 
     const report = { version, platform: target.platform, arch: target.arch, licence, files: target.installers.map(referenceFingerprint) };
     const signatures = target.installers.map((file) => `${file}${RELEASE_SOURCE.signatureSuffix}`);
-    await assert.rejects(() => signDistribution(version, target, { ...report, version: "0.0.0" }, signer));
+    await assert.rejects(() => signDistribution(version, target, { ...report, version: releaseFixture.wrongVersion }, signer));
     const changed = target.installers[1];
-    writeFileSync(changed, "changed");
+    writeFileSync(changed, releaseFixture.changedContent);
     await assert.rejects(() => signDistribution(version, target, report, signer));
     assert.ok(signatures.every((file) => !existsSync(file)));
     writeFileSync(changed, basename(changed));
@@ -56,7 +57,7 @@ test(messages.logText("test.distribution.update-signatures"), async () => {
     assert.deepEqual(await signDistribution(version, target, report, signer), signatures);
     for (const [index, file] of signatures.entries()) {
       const { payload, signature } = JSON.parse(readFileSync(file, "utf8"));
-      assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, "base64")), true);
+      assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, releaseFixture.signatureEncoding)), true);
       const { file: artifact, size, sha256 } = report.files[index];
       assert.deepEqual(JSON.parse(payload), { version, name: basename(artifact), size, sha256, licence });
     }
@@ -68,11 +69,11 @@ test(messages.logText("test.distribution.update-signatures"), async () => {
     assert.equal(signed.length, 4);
     for (const file of signed) {
       const { payload, signature } = JSON.parse(readFileSync(file, "utf8"));
-      assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, "base64")), true);
+      assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, releaseFixture.signatureEncoding)), true);
     }
-    writeFileSync(signatures[0], "invalid");
+    writeFileSync(signatures[0], releaseFixture.invalidSignature);
     await assert.rejects(() => signDistribution(version, target, report, signer));
-    assert.equal(readFileSync(signatures[0], "utf8"), "invalid");
+    assert.equal(readFileSync(signatures[0], "utf8"), releaseFixture.invalidSignature);
     assert.ok(signatures.every((file) => existsSync(file)));
   } finally {
     rmSync(directory, { recursive: true, force: true });

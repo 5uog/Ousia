@@ -13,6 +13,8 @@ import { verifySbom } from "../../../build/src/distribution/sbom/contract.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { releaseTargets } from "../../../build/src/distribution/distribution.mjs";
 import { referenceFingerprint } from "../fixtures/fingerprint.fixture.mjs";
+import { referenceLicence, referenceSbom } from "../fixtures/release.fixture.mjs";
+import { releaseFixture } from "../fixtures/config/release.fixture.mjs";
 import { collectReleaseTarget, releaseAssetNames, signReleaseBundle, verifyReleaseBundle } from "../../../build/src/distribution/release-bundle.mjs";
 import { publishRelease, validateReleaseTrigger } from "../../../build/src/distribution/release-publication.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../../build/src/distribution/update-signature.mjs";
@@ -22,25 +24,24 @@ import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 const { version } = readJson(MANIFEST_PATH);
-const licenceContract = readJson("src/config/app/data/licensing.json");
-const licence = { revision: licenceContract.revision, digests: Object.fromEntries(Object.entries(licenceContract.documents).map(([language, file]) => [language, referenceFingerprint(`${licenceContract.directory}/${file}`).sha256])) };
+const licence = referenceLicence();
 const reportName = basename(BUILD_PATHS.distributionReport);
 
 test(messages.logText("test.distribution.release-bundle"), async () => {
-  const directory = mkdtempSync(join(tmpdir(), "ousia-release-"));
+  const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.bundle));
   try {
-    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const { privateKey, publicKey } = generateKeyPairSync(releaseFixture.keyAlgorithm);
     const key = join(directory, RELEASE_SOURCE.signingKeyFilename);
-    writeFileSync(key, privateKey.export({ format: "pem", type: "pkcs8" }));
-    const signer = updateSigner(key, publicKey.export({ format: "pem", type: "spki" }).toString());
-    const input = join(directory, "input");
-    const output = join(directory, "output");
+    writeFileSync(key, privateKey.export(releaseFixture.privateKeyFormat));
+    const signer = updateSigner(key, publicKey.export(releaseFixture.publicKeyFormat).toString());
+    const input = join(directory, releaseFixture.input);
+    const output = join(directory, releaseFixture.output);
     mkdirSync(input);
     const targets = releaseTargets();
-    assert.equal(targets.length, 5);
+    assert.equal(targets.length, releaseFixture.targetCount);
     const expected = new Map();
     for (const target of targets) {
-      const path = join(input, `release-input-${target.platform}-${target.arch}`);
+      const path = join(input, `${releaseFixture.inputPrefix}${target.platform}-${target.arch}`);
       mkdirSync(path);
       const files = [];
       for (const installer of target.installers) {
@@ -52,41 +53,15 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
         files.push({ file: target.platform === "win32" ? installer.replaceAll("/", "\\") : installer.replaceAll("\\", "/"), size, sha256 });
       }
       const sbom = join(path, basename(target.sbom));
-      writeFileSync(sbom, JSON.stringify({
-        bomFormat: "CycloneDX",
-        specVersion: "1.6",
-        version: 1,
-        metadata: {
-          component: { type: "application", name: "Ousia", version },
-          properties: [
-            { name: "ousia:platform", value: target.platform },
-            { name: "ousia:architecture", value: target.arch }
-          ]
-        },
-        components: files.map(({ file, size, sha256 }) => {
-          const name = file.replaceAll("\\", "/").split("/").at(-1);
-          return {
-            type: "file",
-            "bom-ref": `installer:${name}`,
-            name,
-            hashes: [
-              { alg: "SHA-256", content: sha256 }
-            ],
-            properties: [
-              { name: "ousia:distribution-evidence", value: "installer" },
-              { name: "ousia:bytes", value: String(size) }
-            ]
-          };
-        })
-      }));
+      writeFileSync(sbom, JSON.stringify(referenceSbom(version, target, files)));
       const { size, sha256 } = referenceFingerprint(sbom);
       expected.set(basename(sbom), { version, name: basename(sbom), size, sha256, licence });
       files.push({ file: target.sbom, size, sha256 });
       writeFileSync(join(path, reportName), JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, files }));
     }
-    assert.equal(expected.size, 11);
+    assert.equal(expected.size, releaseFixture.unsignedAssetCount);
     const [target] = targets;
-    const path = join(input, `release-input-${target.platform}-${target.arch}`);
+    const path = join(input, `${releaseFixture.inputPrefix}${target.platform}-${target.arch}`);
     const artifact = join(path, basename(target.installers[0]));
     const original = readFileSync(artifact);
     const sbomPath = join(path, basename(target.sbom));
@@ -95,13 +70,13 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     const bom = JSON.parse(originalSbom.toString("utf8"));
     verifySbom(bom, version, target, installers);
     const wrongVersion = structuredClone(bom);
-    wrongVersion.metadata.component.version = "0.0.0";
+    wrongVersion.metadata.component.version = releaseFixture.wrongVersion;
     const wrongDigest = structuredClone(bom);
-    wrongDigest.components[0].hashes[0].content = "0".repeat(64);
+    wrongDigest.components[0].hashes[0].content = releaseFixture.wrongDigest;
     const repeated = structuredClone(bom);
     repeated.components.push(repeated.components[0]);
     const wrongSchema = structuredClone(bom);
-    wrongSchema.specVersion = "unknown";
+    wrongSchema.specVersion = releaseFixture.wrongSchema;
     for (const changed of [wrongVersion, wrongDigest, repeated, wrongSchema]) assert.throws(() => verifySbom(changed, version, target, installers));
 
     writeFileSync(sbomPath, JSON.stringify({
@@ -121,27 +96,27 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     rmSync(artifact);
     await assert.rejects(() => signReleaseBundle(input, output, signer));
     assert.equal(existsSync(output), false);
-    writeFileSync(artifact, "changed");
+    writeFileSync(artifact, releaseFixture.changedContent);
     await assert.rejects(() => signReleaseBundle(input, output, signer));
     assert.equal(existsSync(output), false);
     writeFileSync(artifact, original);
     const signatures = await signReleaseBundle(input, output, signer);
-    assert.equal(signatures.length, 22);
-    assert.equal(readdirSync(output).length, 22);
+    assert.equal(signatures.length, releaseFixture.signedAssetCount);
+    assert.equal(readdirSync(output).length, releaseFixture.signedAssetCount);
     for (const [name, record] of expected) {
       const { payload, signature } = readJson(join(output, `${name}${RELEASE_SOURCE.signatureSuffix}`));
       assert.deepEqual(JSON.parse(payload), record);
-      assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, "base64")), true);
+      assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, releaseFixture.signatureEncoding)), true);
       const { size, sha256 } = referenceFingerprint(join(output, name));
       assert.deepEqual({ size, sha256 }, { size: record.size, sha256: record.sha256 });
     }
-    const trust = publicKey.export({ format: "pem", type: "spki" }).toString();
+    const trust = publicKey.export(releaseFixture.publicKeyFormat).toString();
     await verifyReleaseBundle(output, trust);
     await assert.rejects(() => verifyReleaseBundle(output));
     const name = [...expected.keys()][0];
     const published = join(output, name);
     const contents = readFileSync(published);
-    writeFileSync(published, "modified");
+    writeFileSync(published, releaseFixture.modifiedContent);
     await assert.rejects(() => verifyReleaseBundle(output, trust));
     writeFileSync(published, contents);
     const manifest = `${published}${RELEASE_SOURCE.signatureSuffix}`;
@@ -149,11 +124,11 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     rmSync(manifest);
     await assert.rejects(() => verifyReleaseBundle(output, trust));
     writeFileSync(manifest, document);
-    writeFileSync(join(output, "unexpected"), "unexpected");
+    writeFileSync(join(output, releaseFixture.extraFile), releaseFixture.extraFile);
     await assert.rejects(() => verifyReleaseBundle(output, trust));
-    rmSync(join(output, "unexpected"));
+    rmSync(join(output, releaseFixture.extraFile));
     await verifyReleaseBundle(output, trust);
-    const collection = join(directory, "collection");
+    const collection = join(directory, releaseFixture.collection);
     const report = join(directory, reportName);
     const nativeTarget = { ...target, installers: target.installers.map((installer) => join(path, basename(installer))) };
     nativeTarget.sbom = join(path, basename(target.sbom));
@@ -222,7 +197,7 @@ test(messages.logText("test.distribution.publication"), async () => {
   assert.equal(validateReleaseTrigger(published, execute), true);
   assert.ok(calls.some((call) => JSON.stringify(call) === JSON.stringify(["git", "merge-base", "--is-ancestor", revision, "refs/remotes/origin/main"])));
   const complete = releaseAssetNames().map((name) => ({ name, state: "uploaded", size: 1, digest: `sha256:${"a".repeat(64)}` }));
-  assert.equal(complete.length, 22);
+  assert.equal(complete.length, releaseFixture.signedAssetCount);
   assets = complete.map((record) => JSON.stringify(record)).join("\n");
   assert.equal(validateReleaseTrigger(published, execute), false);
   assert.equal(validateReleaseTrigger(environment, execute), true);
@@ -254,7 +229,7 @@ test(messages.logText("test.distribution.publication"), async () => {
   await assert.rejects(() => publishRelease(files, published, execute));
   releases = JSON.stringify({ id: 1, tag_name: tag });
 
-  const directory = mkdtempSync(join(tmpdir(), "ousia-publication-"));
+  const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.publication));
   try {
     const local = files.map((name) => join(directory, name));
     for (const file of local) writeFileSync(file, basename(file));
@@ -289,12 +264,12 @@ test(messages.logText("test.distribution.publication"), async () => {
 });
 
 test(messages.logText("test.distribution.workflow-signing"), () => {
-  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
-  const environment = { OUSIA_UPDATE_SIGNING_KEY: privateKey.export({ format: "pem", type: "pkcs8" }).toString() };
-  const trust = publicKey.export({ format: "pem", type: "spki" }).toString();
+  const { privateKey, publicKey } = generateKeyPairSync(releaseFixture.keyAlgorithm);
+  const environment = { OUSIA_UPDATE_SIGNING_KEY: privateKey.export(releaseFixture.privateKeyFormat).toString() };
+  const trust = publicKey.export(releaseFixture.publicKeyFormat).toString();
   const signer = workflowUpdateSigner(environment, trust);
   assert.equal(Object.hasOwn(environment, "OUSIA_UPDATE_SIGNING_KEY"), false);
   const { payload, signature } = JSON.parse(signer(version, "installer", { size: 1, sha256: "a".repeat(64) }));
-  assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, "base64")), true);
+  assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, releaseFixture.signatureEncoding)), true);
   assert.throws(() => workflowUpdateSigner(environment, trust));
 });

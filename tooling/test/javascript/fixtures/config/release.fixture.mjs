@@ -1,0 +1,37 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+export const releaseFixture = Object.freeze({
+  licenceContract: "src/config/app/data/licensing.json",
+  productName: "Ousia",
+  bomFormat: "CycloneDX",
+  specVersion: "1.6",
+  documentVersion: 1,
+  component: { application: "application", file: "file" },
+  hashAlgorithm: "SHA-256",
+  property: { platform: "ousia:platform", architecture: "ousia:architecture", evidence: "ousia:distribution-evidence", size: "ousia:bytes" },
+  installerEvidence: "installer",
+  targetCount: 5,
+  unsignedAssetCount: 11,
+  signedAssetCount: 22,
+
+  scope: { bundle: "ousia-release-", publication: "ousia-publication-", signing: "ousia-signing-" },
+  input: "input",
+  output: "output",
+  collection: "collection",
+  inputPrefix: "release-input-",
+  wrongVersion: "0.0.0",
+  wrongDigest: "0".repeat(64),
+  wrongSchema: "unknown",
+  changedContent: "changed",
+  modifiedContent: "modified",
+  extraFile: "unexpected",
+  invalidSignature: "invalid",
+
+  keyAlgorithm: "ed25519",
+  privateKeyFormat: Object.freeze({ format: "pem", type: "pkcs8" }),
+  publicKeyFormat: Object.freeze({ format: "pem", type: "spki" }),
+  signatureEncoding: "base64"
+});
