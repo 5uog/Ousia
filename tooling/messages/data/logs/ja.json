@@ -187,6 +187,8 @@
   "test.settings.update-acquisition": ["取得内容の検証と失敗した転送の整理を確認する"],
   "test.settings.update-notes-acknowledgement": ["記録済み実行版とリリースノートの確認状態を検証する"],
   "test.distribution.publication": ["新規リリースの作成と既存リリースへの配布物登録及びタグの同一性を検証する。"],
+  "test.distribution.attestation-matrix": ["各ネイティブインストーラー及びインベントリとその分離署名から来歴証明の対象を解決する。"],
+  "test.distribution.attestation-verification": ["欠落した構成証明や別の実行に由来する証明及び改変された証明対象とインベントリを拒否する。"],
   "test.distribution.workflow-signing": ["ワークフローの署名用秘密値を環境変数に残さず使用する。"],
   "test.assets.standalone": ["SVG資産を単独で検証し、欠落・重複・未登録・不正な資産を拒否する。"],
   "test.assets.conversion": ["一部のアイコンを変換する際に他のSVG資産を保全する。"],

@@ -52,6 +52,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: release-signing
+    outputs:
+      artifact-id: ${{ steps.bundle.outputs.artifact-id }}
+      matrix: ${{ steps.targets.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,7 +76,12 @@ jobs:
           OUSIA_UPDATE_SIGNING_KEY: ${{ secrets.OUSIA_UPDATE_SIGNING_KEY }}
         run: node tooling/build/scripts/release/release-bundle.mjs workflow-sign
 
+      - name: Resolve the attestation subjects
+        id: targets
+        run: node tooling/build/scripts/release/release-bundle.mjs workflow-attestation-matrix
+
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        id: bundle
         with:
           name: signed-release-${{ github.sha }}
           path: build-artifacts/release-signed/
@@ -82,11 +90,17 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  publish:
+  attest:
+    name: Attest ${{ matrix.target }}
     needs: sign
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.sign.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,7 +112,43 @@ jobs:
           package-manager-cache: false
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
-          name: signed-release-${{ github.sha }}
+          artifact-ids: ${{ needs.sign.outputs.artifact-id }}
+          path: build-artifacts/release-signed
+          digest-mismatch: error
+
+      - name: Verify the authenticated release bundle
+        run: node tooling/build/scripts/release/release-bundle.mjs verify build-artifacts/release-signed
+
+      - name: Attest final distribution assets
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ matrix.assets }}
+
+      - name: Attest the installer inventory
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ matrix.installers }}
+          predicate-type: ${{ matrix.predicate }}
+          predicate-path: ${{ matrix.sbom }}
+
+  publish:
+    needs: [sign, attest]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact-id }}
           path: build-artifacts/release-signed
           digest-mismatch: error
 

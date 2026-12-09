@@ -138,6 +138,8 @@
   "tooling.build.update_signature_exists": ["The release signature already exists: ", "."],
   "tooling.build.update_signing_secret": ["Set the release signing secret ", "."],
   "tooling.build.release_context": ["The release publication context is invalid."],
+  "tooling.build.release_attestation_context": ["The release attestation context is invalid."],
+  "tooling.build.release_attestation": ["No matching verified attestation was found for ", " with predicate ", "."],
   "tooling.build.release_heading": ["The release document heading does not match ", "."],
   "tooling.build.release_asset_conflict": ["Existing release asset ", " could not be verified against the signed bundle. It will not be overwritten."],
   "tooling.build.release_tag": ["Tag ", " refers to a different commit."],

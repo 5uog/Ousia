@@ -9,6 +9,8 @@ import { appendFileSync } from "node:fs";
 
 import { collectReleaseTarget, signReleaseBundle, verifyReleaseBundle } from "../../src/distribution/release-bundle.mjs";
 import { publishRelease, validateReleaseTrigger } from "../../src/distribution/release-publication.mjs";
+import { releaseAttestationMatrix, verifyReleaseAttestations } from "../../src/distribution/release-attestation.mjs";
+import { RELEASE_ATTESTATION } from "../../config/attestation.mjs";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../src/distribution/update-signature.mjs";
@@ -21,9 +23,18 @@ else if (command === "sign" && input && output && extra.length === 0) {
 } else if (command === "verify" && input && !output && extra.length === 0) await verifyReleaseBundle(input);
 else if (command === "workflow-sign" && !input) {
   for (const file of await signReleaseBundle(RELEASE_WORKFLOW.input, RELEASE_WORKFLOW.signed, workflowUpdateSigner())) if (file.endsWith(RELEASE_SOURCE.signatureSuffix)) console.log(messages.logText("tooling.build.update_signed", file));
+} else if (command === RELEASE_ATTESTATION.matrixCommand && !input) {
+  const output = process.env[RELEASE_WORKFLOW.outputVariable];
+  if (!output) throw new Error(messages.errorText("tooling.build.release_attestation_context"));
+
+  appendFileSync(output, `${RELEASE_ATTESTATION.matrixOutput}=${JSON.stringify(releaseAttestationMatrix())}\n`);
 } else if (command === "workflow-preflight" && !input) {
   const output = process.env[RELEASE_WORKFLOW.outputVariable];
   if (!output) throw new Error(messages.errorText("tooling.build.release_context"));
   appendFileSync(output, `${RELEASE_WORKFLOW.buildOutput}=${validateReleaseTrigger()}\n`);
-} else if (command === "workflow-publish" && !input) await publishRelease(await verifyReleaseBundle(RELEASE_WORKFLOW.signed));
-else throw new Error(messages.errorText("tooling.invalid", process.argv.slice(2).join(" ")));
+} else if (command === "workflow-publish" && !input) {
+  const files = await verifyReleaseBundle(RELEASE_WORKFLOW.signed);
+  await verifyReleaseAttestations(files);
+
+  await publishRelease(files);
+} else throw new Error(messages.errorText("tooling.invalid", process.argv.slice(2).join(" ")));

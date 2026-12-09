@@ -138,6 +138,8 @@
   "tooling.build.update_signature_exists": ["更新署名ファイルが既に存在します。", ""],
   "tooling.build.update_signing_secret": ["公式配布用の署名シークレット ", " を設定してください。"],
   "tooling.build.release_context": ["リリースの公開コンテキストが不正です。"],
+  "tooling.build.release_attestation_context": ["リリースの来歴証明コンテキストが不正です。"],
+  "tooling.build.release_attestation": ["配布資産 ", " に対応する検証済みの構成証明がありません。述語型は ", " です。"],
   "tooling.build.release_heading": ["リリース文書の表題が ", " と一致しません。"],
   "tooling.build.release_asset_conflict": ["既存の配布物 ", " を署名済み成果物と照合できませんでした。上書きは行いません。"],
   "tooling.build.release_tag": ["タグ ", " は異なるコミットを参照しています。"],

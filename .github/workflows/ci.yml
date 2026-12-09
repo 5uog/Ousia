@@ -60,7 +60,7 @@ jobs:
       - run: npm run ci
 
       - name: Verify distribution and release authentication
-        run: node --test tooling/test/javascript/distribution/distribution.test.mjs tooling/test/javascript/distribution/update-signature.test.mjs tooling/test/javascript/distribution/release-bundle.test.mjs
+        run: node --test tooling/test/javascript/distribution/distribution.test.mjs tooling/test/javascript/distribution/update-signature.test.mjs tooling/test/javascript/distribution/release-bundle.test.mjs tooling/test/javascript/distribution/release-attestation.test.mjs
 
       - name: Verify runtime compatibility
         if: runner.os != 'Linux'

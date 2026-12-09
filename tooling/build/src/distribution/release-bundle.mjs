@@ -93,8 +93,8 @@ export async function signReleaseBundle(input, output, signer) {
   }
 }
 
-export function releaseAssetNames() {
-  return releaseTargets().flatMap(({ installers, sbom }) => [...installers, sbom].flatMap((file) => {
+export function releaseAssetNames(targets = releaseTargets()) {
+  return targets.flatMap(({ installers, sbom }) => [...installers, sbom].flatMap((file) => {
     const name = basename(file);
     return [name, `${name}${RELEASE_SOURCE.signatureSuffix}`];
   }));
