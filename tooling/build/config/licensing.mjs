@@ -54,7 +54,7 @@ export const APPIMAGE_LICENCE = Object.freeze({
   launcherAnchor: "if [ -z \"$APPIMAGE_EXIT_AFTER_INSTALL\" ] ; then\n  trap atexit EXIT\nfi",
   routing: {
     packageName: "app-builder-lib",
-    module: ["out", "targets", "linux", "appimage", "appImageUtil.js"],
+    module: ["dist", "targets", "linux", "appimage", "appImageUtil.js"],
     preload: "preload",
     anchor: "const appRunContent = generateAppRunScript(finalConfig)"
   }
