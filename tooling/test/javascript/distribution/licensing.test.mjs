@@ -154,7 +154,7 @@ test(messages.logText("test.distribution.licence-nsis"), () => {
 
 test(messages.logText("test.distribution.licence-appimage"), () => {
   if (process.platform === "win32") return;
-  const directory = mkdtempSync(join(tmpdir(), "ousia-appimage-licence-"));
+  const directory = mkdtempSync(join(tmpdir(), "ousia appimage licence "));
   try {
     const identity = licenceIdentity();
     const resources = join(directory, "resources", "LICENSES");
@@ -202,6 +202,8 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
       const path = join(directory, "resources", document);
       const original = readFileSync(path);
       writeFileSync(path, "modified");
+      run(1);
+      rmSync(path);
       run(1);
       writeFileSync(path, original);
     }

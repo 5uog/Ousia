@@ -7,12 +7,19 @@ OUSIA_RECEIPT="$OUSIA_RECEIPT_DIR/"@@receiptFile@@
 OUSIA_DOC_EN="$APPDIR/@@documentDirectory@@/"@@en.file@@
 OUSIA_DOC_JA="$APPDIR/@@documentDirectory@@/"@@ja.file@@
 
-printf '%s  %s\n' @@en.digest@@ "$OUSIA_DOC_EN" @@ja.digest@@ "$OUSIA_DOC_JA" |
+ousia_verify_document() {
+  local checksum
   if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum --check --status --strict
+    checksum=$(sha256sum -b - < "$1") || return 1
   else
-    shasum --algorithm 256 --check --status --strict
-  fi || exit 1
+    checksum=$(shasum -a 256 -b - < "$1") || return 1
+  fi
+
+  [ "${checksum%% *}" = "$2" ]
+}
+
+ousia_verify_document "$OUSIA_DOC_EN" @@en.digest@@ || exit 1
+ousia_verify_document "$OUSIA_DOC_JA" @@ja.digest@@ || exit 1
 
 OUSIA_ACCEPTED=""
 if [ -f "$OUSIA_RECEIPT" ]; then
