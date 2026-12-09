@@ -76,12 +76,7 @@ test(messages.logText("test.distribution.licence-pkg"), async () => {
 });
 
 test(messages.logText("test.distribution.licence-msi"), async () => {
-  const template = `<Wix><Product><UIRef Id="WixUI_InstallDir"/><UI>
-        <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="2">NOT Installed</Publish>
-        <Publish Dialog="InstallScopeDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="1">1</Publish>
-        <Publish Dialog="InstallScopeDlg" Control="Next" Property="WixAppFolder" Value="WixPerUserFolder" Order="1">!(wix.WixUISupportPerUser) AND NOT Privileged</Publish>
-        <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="InstallScopeDlg" Order="2">NOT Installed</Publish>
-      </UI><Feature Id="ProductFeature" Absent="disallow"></Feature></Product></Wix>`;
+  const template = readFileSync(absolute(`${JAVASCRIPT_FIXTURE_ROOT}/distribution/wix/msi.fixture.wxs`), "utf8");
   const paths = { en: "C:\\A&B\\EULA.en.rtf", ja: "C:\\A&B\\EULA.ja.rtf" };
   const identity = licenceIdentity();
   const transformed = bindMsiLicence(template, paths, identity);

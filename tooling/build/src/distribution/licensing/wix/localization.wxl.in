@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Kento Konishi
+  SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+-->
+
+<WixLocalization Culture="@@culture@@" Codepage="@@codepage@@" xmlns="@@namespace@@"/>

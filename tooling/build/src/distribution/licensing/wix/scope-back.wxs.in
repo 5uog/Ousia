@@ -1,0 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Kento Konishi
+  SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+-->
+
+<Publish Dialog="InstallScopeDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2"><![CDATA[@@previous@@]]></Publish>
+<Publish Dialog="InstallScopeDlg" Control="Back" Event="NewDialog" Value="OusiaLicenceLanguageDlg" Order="2"><![CDATA[NOT @@previous@@]]></Publish>

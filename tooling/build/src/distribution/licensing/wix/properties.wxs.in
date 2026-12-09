@@ -1,0 +1,15 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Kento Konishi
+  SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+-->
+
+<Property Id="OUSIA_LICENCE_RECEIPT" Secure="yes">
+  <RegistrySearch Id="OusiaLicenceRegistry" Root="HKCU" Key="@@registryKey@@" Name="@@registryValue@@" Type="raw" Win64="yes"/>
+</Property>
+<Property Id="OUSIA_LICENCE_ACCEPTED" Secure="yes"/>
+<WixVariable Id="WixUILicenseRtf" Value="@@englishPath@@"/>
+
+<CustomAction Id="OusiaRequireLicence" Error="@@required@@"/>
+<InstallExecuteSequence>
+  <Custom Action="OusiaRequireLicence" Before="InstallInitialize"><![CDATA[NOT (Installed AND REMOVE = "ALL") AND NOT (@@previous@@ OR @@accepted@@)]]></Custom>
+</InstallExecuteSequence>

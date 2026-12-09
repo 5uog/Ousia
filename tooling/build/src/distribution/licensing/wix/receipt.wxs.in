@@ -1,0 +1,14 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Kento Konishi
+  SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+-->
+
+<DirectoryRef Id="APPLICATIONFOLDER">
+  <Component Id="OusiaLicenceReceipt" Guid="*" Win64="yes" Permanent="yes">
+    <Condition><![CDATA[@@accepted@@]]></Condition>
+    <RegistryValue Root="HKCU" Key="@@registryKey@@" Name="@@registryValue@@" Type="string" Value="[OUSIA_LICENCE_ACCEPTED]" KeyPath="yes"/>
+  </Component>
+</DirectoryRef>
+
+@@feature@@
+  <ComponentRef Id="OusiaLicenceReceipt"/>

@@ -1,0 +1,66 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Kento Konishi
+  SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+-->
+
+<DialogRef Id="InstallScopeDlg"/>
+
+<Dialog Id="OusiaLicenceLanguageDlg" @@dialog@@ Title="@@en.select@@">
+  <Control Id="BannerBitmap" Type="Bitmap" @@banner@@ TabSkip="no" Text="!(loc.LicenseAgreementDlgBannerBitmap)"/>
+  <Control Id="BannerLine" Type="Line" @@bannerLine@@/>
+  <Control Id="BottomLine" Type="Line" @@bottomLine@@/>
+  <Control Id="Description" Type="Text" @@languageDescription@@ Text="@@select@@"/>
+
+  <Control Id="English" Type="PushButton" @@languageChoices.en@@ Default="yes" Text="@@en.name@@">
+    <Publish Property="@@en.property@@" Value="{}" Order="1">1</Publish>
+    <Publish Property="@@ja.property@@" Value="{}" Order="2">1</Publish>
+    <Publish Property="OUSIA_LICENCE_ACCEPTED" Value="{}" Order="3">1</Publish>
+    <Publish Event="NewDialog" Value="LicenseAgreementDlg" Order="4">1</Publish>
+  </Control>
+  <Control Id="Japanese" Type="PushButton" @@languageChoices.ja@@ Text="@@ja.name@@">
+    <Publish Property="@@en.property@@" Value="{}" Order="1">1</Publish>
+    <Publish Property="@@ja.property@@" Value="{}" Order="2">1</Publish>
+    <Publish Property="OUSIA_LICENCE_ACCEPTED" Value="{}" Order="3">1</Publish>
+    <Publish Event="NewDialog" Value="OusiaJapaneseLicenceDlg" Order="4">1</Publish>
+  </Control>
+
+  <Control Id="Back" Type="PushButton" @@Back@@ Text="@@en.back@@">
+    <Publish Event="NewDialog" Value="WelcomeDlg">1</Publish>
+  </Control>
+  <Control Id="Cancel" Type="PushButton" @@Cancel@@ Text="@@en.cancel@@" Cancel="yes">
+    <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+  </Control>
+</Dialog>
+
+<Dialog Id="OusiaJapaneseLicenceDlg" @@dialog@@ Title="@@ja.title@@">
+  <Control Id="BannerBitmap" Type="Bitmap" @@banner@@ TabSkip="no" Text="!(loc.LicenseAgreementDlgBannerBitmap)"/>
+  <Control Id="BannerLine" Type="Line" @@bannerLine@@/>
+  <Control Id="BottomLine" Type="Line" @@bottomLine@@/>
+  <Control Id="Title" Type="Text" @@title@@ Transparent="yes" NoPrefix="yes" Text="@@ja.title@@"/>
+  <Control Id="Description" Type="Text" @@description@@ Transparent="yes" NoPrefix="yes" Text="@@ja.read@@"/>
+
+  <Control Id="LicenseText" Type="ScrollableText" @@text@@ Sunken="yes" TabSkip="no">
+    <Text SourceFile="@@japanesePath@@"/>
+  </Control>
+  <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" @@checkbox@@ CheckBoxValue="1" Property="@@ja.property@@" Text="@@ja.accept@@"/>
+
+  <Control Id="Back" Type="PushButton" @@Back@@ Text="@@ja.back@@">
+    <Publish Event="NewDialog" Value="OusiaLicenceLanguageDlg">1</Publish>
+  </Control>
+  <Control Id="Next" Type="PushButton" @@Next@@ Default="yes" Text="@@ja.next@@">
+    <Condition Action="disable"><![CDATA[@@ja.property@@ <> "1"]]></Condition>
+    <Condition Action="enable">@@ja.property@@ = "1"</Condition>
+  </Control>
+  <Control Id="Cancel" Type="PushButton" @@Cancel@@ Text="@@ja.cancel@@" Cancel="yes">
+    <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+  </Control>
+</Dialog>
+
+<Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="3"><![CDATA[NOT Installed AND @@previous@@]]></Publish>
+<Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="OusiaLicenceLanguageDlg" Order="3"><![CDATA[NOT Installed AND NOT @@previous@@]]></Publish>
+<Publish Dialog="LicenseAgreementDlg" Control="Back" Event="NewDialog" Value="OusiaLicenceLanguageDlg" Order="2"><![CDATA[1]]></Publish>
+
+<Publish Dialog="LicenseAgreementDlg" Control="Next" Property="OUSIA_LICENCE_ACCEPTED" Value="@@en.token@@" Order="2">@@en.property@@ = "1"</Publish>
+<Publish Dialog="LicenseAgreementDlg" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="3"><![CDATA[@@en.property@@ = "1"]]></Publish>
+<Publish Dialog="OusiaJapaneseLicenceDlg" Control="Next" Property="OUSIA_LICENCE_ACCEPTED" Value="@@ja.token@@" Order="2">@@ja.property@@ = "1"</Publish>
+<Publish Dialog="OusiaJapaneseLicenceDlg" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="3"><![CDATA[@@ja.property@@ = "1"]]></Publish>
