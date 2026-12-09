@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { findPackageJSON, registerHooks } from "node:module";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { TextDecoder } from "node:util";
 
 export function appImageBuilderArguments(executable, args) {
   const preload = new URL(import.meta.url);
@@ -23,7 +24,8 @@ export function registerAppImageRouting(executable) {
     load(url, context, nextLoad) {
       const result = nextLoad(url, context);
       if (url !== target) return result;
-      const source = typeof result.source === "string" ? result.source : Buffer.from(result.source).toString("utf8");
+      assert.ok(result.source);
+      const source = typeof result.source === "string" ? result.source : new TextDecoder("utf-8", { ignoreBOM: true }).decode(result.source);
       const anchor = "const appRunContent = generateAppRunScript(finalConfig)";
       assert.equal(source.split(anchor).length, 2);
       return { ...result, source: `import { prepareAppImageLauncher } from ${JSON.stringify(binding)};\n${source.replace(anchor, "const appRunContent = prepareAppImageLauncher(generateAppRunScript(finalConfig))")}` };
