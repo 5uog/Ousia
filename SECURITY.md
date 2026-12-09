@@ -1,34 +1,33 @@
 # Security Policy
 
-## Scope and supported versions
+## Scope of Vulnerability Assessment
 
-Ousia is in pre-1.0 development. Vulnerability assessment concentrates on the current published release and the current development revision. Reports concerning earlier revisions are welcome when the affected version can be identified.
+A vulnerability within the purview of this policy is a defect in Ousia or a constituent dependency liable to compromise the confidentiality or integrity of protected data, the enforcement of an execution or privilege boundary, the authenticity of a distribution artifact, or the availability of the application under security-relevant conditions. The assessment of such defects is directed principally towards the current published release and the current development revision. Reports pertaining to superseded versions may also be examined where the affected revision is ascertainable.
 
-This policy covers vulnerabilities in Ousia and its dependencies, including the handling of local data and the integrity of distribution artifacts. Ordinary defects without security implications are handled through the issue tracker.
+Defects having no apparent security implications fall within the ordinary reporting procedure prescribed by the [Support Policy](SUPPORT.md). Where the security implications of a defect remain uncertain, its particulars should initially be communicated in confidence.
 
-## Vulnerability reporting
+## Confidential Notification
 
-Security reports may be submitted privately through **Report a vulnerability** in the repository's GitHub Security tab. The [GitHub private reporting instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately) describe the submission procedure.
+The designated channel for vulnerability reports is the repository's private vulnerability reporting facility, accessible through **Report a vulnerability** in the GitHub Security tab where that facility is enabled. The [GitHub instructions for private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately) describe the submission procedure.
 
-If private reporting is unavailable, a public issue may be used to request a private contact channel from the maintainer. Vulnerability details belong in the subsequent private correspondence.
+Should the private reporting facility be unavailable, a [public issue](https://github.com/5uog/Ousia/issues) may be opened solely for the purpose of establishing a private channel of correspondence with the maintainer. The request must be devoid of particulars capable of disclosing the vulnerability; the substantive report belongs in the ensuing private correspondence.
 
-## Diagnostic information
+## Evidentiary Particulars
 
-The build information available under **Settings → Debug → Build and Diagnostic Information → Copy build information** assists the maintainer in identifying the affected executable and its runtime dependencies. The diagnostic register contains the application version, compilation time, available Git revision and working tree status, operating system, architecture, packaging status, runtime component versions, native worker digest and protocol versions. Fields that cannot be obtained are omitted from the display and clipboard output.
+The technical account of a suspected vulnerability should enable the maintainer to ascertain the affected component and the conditions under which its security boundary may be transgressed. The report should describe the security property at issue and the observed behavior giving rise to the suspicion, with an account of the access or privileges requisite for reproduction. Where the defect is reproducible, the sequence of operations and any minimal proof of concept should be furnished through the private channel. The account of its consequences should distinguish observed effects from those inferred to be possible, specifying any known preconditions or limitations upon their occurrence.
 
-If Ousia cannot start, the application version and distribution filename, together with the source revision if known, provide an alternative basis for identification.
+The identity of the affected executable is material to the assessment, especially where the defect may originate in a dependency or a discrepancy between source and distributed code. The following particulars assist in establishing that identity and the relevant execution conditions:
 
-The following information assists reproduction and remediation:
+- Build information and any modifications to the distributed or source-built application.
+- Installation method or source build procedure, insofar as it is known.
+- Configuration pertinent to the vulnerability and relevant diagnostic evidence.
 
-- A description of the vulnerability and the affected component.
-- The copied build information and details of any local modifications.
-- The installation method or source build procedure, if known.
-- Reproduction steps, relevant preconditions and the expected and observed behavior.
-- The security impact and any known limitations on its occurrence.
-- Relevant log entries and a minimal reproduction or proof of concept, where available.
+The build information obtainable through **Settings → Debug → Build and Diagnostic Information → Copy build information** identifies the product version and execution environment, including the packaging status. Where ascertainable, the compilation metadata records the Git revision, source-tree status and compilation time. The record also identifies the versions of the runtime components and the IPC and native worker protocols. The native worker's SHA-256 digest is included where obtainable; unavailable fields are omitted. If Ousia cannot start, the affected version and distribution filename, supplemented by the source revision where known, afford an alternative means of identification.
 
-Logs and attachments should be free of confidential information, including credentials, personal financial records and identifying local paths. The build information is copied locally; the application does not transmit a report.
+## Confidentiality of Diagnostic Material
 
-## Disclosure
+The build information is copied to the local clipboard. The log export facility described in the [Support Policy](SUPPORT.md#diagnostic-evidence) likewise produces a local artifact; neither operation effects transmission to the maintainer. The reporter should confine the submitted diagnostic evidence to material pertinent to the investigation. Credentials, private financial records and identifying local paths should be expunged from logs, attachments and reproductions before submission, including submission through a private channel.
 
-The maintainer coordinates vulnerability assessment, remediation and disclosure through private correspondence. Any public advisory may identify the affected versions and describe the correction or available mitigation.
+## Remediation and Disclosure
+
+The maintainer coordinates vulnerability assessment and any ensuing remediation through private correspondence. The timing of public disclosure is considered in light of the risk of exploitation pending the availability of a correction or mitigation. Where a public advisory is issued, it may identify the affected versions and describe the corrective measures or available mitigation. No determinate interval for assessment, remediation or publication is prescribed by this policy.
