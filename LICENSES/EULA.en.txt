@@ -1,55 +1,75 @@
-OUSIA END-USER LICENCE AGREEMENT
-Revision 1.0
+OUSIA END-USER LICENSE AGREEMENT
+Revision 1.1
 Copyright © 2026 Kento Konishi
 
-Article 1 — Constitution of the licence
+Article 1 — Formation of the Agreement
 
-This Agreement governs the permission conferred by Kento Konishi (the Licensor) upon the person accepting its terms (the Licensee) to operate an authorised executable distribution of Ousia. The Agreement is concluded upon the Licensee's express assent following presentation of its terms. In the absence of assent, the Licensee shall refrain from exercising any permission for which this Agreement supplies the legal basis.
+The authority granted under this Agreement by Kento Konishi (hereinafter the Licensor) in respect of an authorized executable distribution of Ousia shall vest in the person to whom the terms hereof have been presented (hereinafter the Licensee) upon that person's express assent thereto. Until such assent has been given, the prospective Licensee shall have no authority under this Agreement to perform an act for which the permission herein stipulated is requisite.
 
-Article 2 — Extent of permission
+Article 2 — Extent and Duration of the Grant
 
-Subject to the terms hereof, the Licensee is granted a non-exclusive, non-transferable licence to install and operate Ousia for the Licensee's own non-commercial purposes upon devices lawfully under the Licensee's control. Copies reasonably requisite for installation, operation or recovery are authorised within that purpose. The licence subsists without a prescribed term unless terminated in accordance with Article 11. Commercial exploitation requires separate authorisation. The Licensor independently permits an authenticated distribution to be mounted and copied by the installation or update mechanism for the sole purpose of staging the executable and presenting the applicable terms. Such preparatory acts do not constitute the Licensee's assent.
+1. By the formation of this Agreement, the Licensor grants the Licensee a nonexclusive and nontransferable right to install and operate Ousia upon devices lawfully under the Licensee's control, insofar as such use serves the Licensee's own noncommercial purposes.
+2. The grant extends to such reproduction as is reasonably requisite for installation and operation or for recovery following their impairment. Its duration shall be indefinite, subject to termination under Article 11.
+3. Commercial exploitation shall require a separate authorization.
+4. The Licensor separately authorizes the installation or update mechanism to mount and reproduce an authenticated distribution to the extent requisite for preparatory staging of the executable and presentation of the applicable contractual terms. Performance of those preparatory acts shall be without effect as to the constitution of the Licensee's assent.
 
-Article 3 — Reservation of proprietary rights
+Article 3 — Subsistence of Proprietary Title
 
-Title to the intellectual property embodied in Ousia remains vested in the respective lawful right holders. The licence confers no entitlement to disclose proprietary source code, to grant a sublicence or to represent the Licensee as an authorised distributor. All rights whose exercise has not been expressly authorised remain reserved, subject to Article 4 and Article 8.
+Title to the intellectual property embodied in Ousia shall subsist in the respective persons lawfully entitled thereto. The grant constituted under Article 2 shall confer none of the following entitlements:
 
-Article 4 — Limits upon exploitation
+(a) An entitlement to demand disclosure of proprietary source code.
+(b) Authority to confer a sublicense upon another person.
+(c) Authority to represent oneself as an authorized distributor.
 
-Except pursuant to separate written authority or an entitlement independently conferred by applicable law, the Licensee shall refrain from distributing, selling, licensing or lending copies of Ousia; adapting or incorporating protected constituents into another product; reverse engineering, decompiling or disassembling protected code; circumventing technical measures safeguarding the integrity of the distribution; falsifying proprietary notices; and operating Ousia commercially on behalf of another person. This Article leaves intact the ordinary facilities for configuration, the export of the Licensee's own data and every statutory entitlement whose exercise requires no permission from the Licensor.
+Subject to Articles 4 and 8, the exercise of any exclusive right for which express authority has not been conferred shall remain reserved to its lawful holder.
 
-Article 5 — Character of the computational results
+Article 4 — Proscription of Unauthorized Exploitation
 
-Ousia is designed for personal asset simulation and comparative examination of financial scenarios. Each prospective valuation is contingent upon the inputs, assumptions and mathematical model employed. The occurrence of an event in a simulated trajectory establishes no assurance of its occurrence in the market. Neither a particular investment return nor a specified degree of predictive accuracy is warranted in the absence of an express undertaking. The Licensor undertakes no discretionary investment management or transaction execution by the grant of this licence. The Licensee remains responsible for determining whether an investment decision is appropriate to the Licensee's circumstances and for obtaining professional advice where necessary. The Licensee shall ascertain the law applicable to any tax or public-benefit calculation upon which the Licensee intends to rely.
+1. Save where the Licensor has granted separate written authority or where the act in question is independently permissible under the applicable law, the Licensee shall abstain from the following acts:
 
-Article 6 — External resources
+(a) Distribution of copies of Ousia to another person, including distribution by sale, sublicense or loan.
+(b) Adaptation of a protected constituent, including its incorporation into another product.
+(c) Reverse engineering of protected code, whether by decompilation, disassembly or another method.
+(d) Circumvention or disabling of a technical measure instituted for the preservation of the distribution's integrity.
+(e) Falsification or alteration of an indicium of proprietary title.
+(f) Commercial operation of Ousia on behalf of another person.
 
-The use of data and services furnished by independent providers remains subject to the terms governing those resources. The Licensee shall procure any necessary access authorisation and observe the corresponding restrictions on retention and dissemination. The Licensor assumes no additional undertaking as to the continuity or accuracy of a third party's performance. The rights and obligations imposed by mandatory law remain unaffected.
+2. The restrictions prescribed in paragraph 1 shall leave the Licensee's use of the facilities furnished for ordinary configuration unimpaired. The export of the Licensee's own data shall remain permissible within the conditions stipulated in Article 7. An act which the applicable law permits without the Licensor's authorization may be performed upon satisfaction of the conditions of that permission.
 
-Article 7 — Data of the Licensee
+Article 5 — Juridical Significance of Computational Estimates
 
-The conclusion of this Agreement effects no assignment of rights in information supplied by the Licensee. The Licensee may retain and export the Licensee's data and results, subject to any independently applicable rights or restrictions concerning incorporated third-party material. The Licensee should maintain appropriate recoverable copies of important information. Any independent authorisation required for the processing or transmission of personal information must be obtained in accordance with applicable law; assent hereto shall not constitute consent to an unspecified transmission.
+1. Ousia is intended for the simulation of personal assets, whereby the consequences of differing financial suppositions may be subjected to comparative examination. A prospective valuation derived from such computation constitutes an estimate conditioned upon the premises furnished as input and upon the mathematical model by means of which the valuation is derived. The occurrence of an event within a simulated trajectory shall afford no assurance of its subsequent realization in the market.
+2. Except insofar as the Licensor has expressly undertaken a warranty, no undertaking respecting a determinate investment return or a prescribed degree of predictive accuracy shall arise under this Agreement. The constitution of the grant shall occasion no obligation upon the Licensor to undertake discretionary investment management or execute a transaction on behalf of the Licensee. The Licensee shall ascertain whether a contemplated investment is appropriate to the Licensee's particular circumstances and shall seek professional counsel where the requisite judgment so warrants.
+3. Before relying upon a computation concerning taxation or public benefits, the Licensee shall ascertain the legal provisions governing its intended application.
 
-Article 8 — Independently licensed constituents
+Article 6 — Recourse to Independently Furnished Resources
 
-Third-party constituents remain governed by their respective licences. Where the exercise of a right in such a constituent is authorised by its governing licence, the provisions hereof shall not curtail that right. Any obligation to preserve attribution or furnish source material shall be determined under the terms applicable to the constituent in question.
+The Licensee's recourse to a data source or service furnished by an independent provider shall be subject to the terms governing access thereto. It shall be incumbent upon the Licensee to procure the requisite authorization from that provider and to observe the restrictions thereby imposed upon subsequent retention or dissemination. The Licensor shall assume no additional undertaking respecting the accuracy or continuance of the provider's performance except insofar as such an obligation arises under mandatory law or a separate agreement.
 
-Article 9 — Maintenance and conformity
+Article 7 — Title to Information and Its Disposition
 
-Insofar as permitted by law, the executable distribution is supplied in its condition at the time of provision. The Licensor assumes no additional undertaking to maintain a particular service, operating environment or period of support. Obligations respecting conformity and remedies conferred by mandatory law or separately undertaken by the Licensor remain enforceable.
+The formation of this Agreement shall effect no assignment to the Licensor of rights in information furnished by the Licensee. Subject to any independently subsisting entitlement of a third party in material incorporated therein, the Licensee may retain and export the Licensee's own data and computational results within the restrictions governing such material. The Licensee is advised to maintain such recoverable copies as are appropriate to the preservation of important information. Where the processing or transmission of personal information requires a separate lawful basis, that basis shall be established pursuant to the applicable law; assent to the present instrument shall confer no consent to an unspecified external transmission.
 
-Article 10 — Liability
+Article 8 — Incidence of Independent Third-Party Licenses
 
-Where liability is established by reason of the Licensor's ordinary negligence, liability shall, insofar as permitted by applicable law, be confined to direct and ordinary loss arising from the act or omission giving rise thereto. No exclusion or limitation herein shall apply to intentional misconduct, gross negligence or a liability whose exclusion or limitation is prohibited by mandatory law. A loss occasioned by the fluctuation of market values shall give rise to liability only upon satisfaction of the applicable conditions of contractual or extra-contractual liability.
+A constituent furnished pursuant to an independently applicable third-party license shall remain subject to the provisions thereof. The authority constituted by that license shall be exercisable without derogation under the present Agreement. The incidence of any obligation to preserve attribution or furnish source material shall be ascertained under the license governing the particular constituent.
 
-Article 11 — Termination
+Article 9 — Extent of Undertakings as to Conformity and Maintenance
 
-The Licensee may terminate the licence by ceasing operation of Ousia. Upon a material breach by the Licensee, the Licensor may terminate the Agreement following notice and expiry of a reasonable period allowed for cure. The rights of immediate termination conferred by applicable law remain unaffected. Upon termination the Licensee shall discontinue exercise of the permission hereby granted, subject to lawful acts reasonably necessary to preserve or retrieve the Licensee's own information. Provisions concerning reserved rights and accrued liabilities shall subsist to the extent requisite to their legal effect.
+Subject to any obligation imposed by mandatory law or assumed pursuant to a separate agreement, the executable distribution shall be furnished in the condition wherein it subsists at the time of provision. The grant shall import no additional undertaking to maintain a particular service or operating environment; nor shall an obligation to furnish maintenance for a determinate period arise therefrom. Every remedy available to the Licensee for want of contractual conformity pursuant to mandatory law or a separate undertaking shall subsist unimpaired.
 
-Article 12 — Alteration of terms
+Article 10 — Delimitation of Compensable Loss
 
-A material alteration of the terms governing an ensuing distribution shall be presented to the Licensee before the grant applicable to that distribution is exercised. Except where an independently sufficient legal basis for alteration exists, such alteration requires express assent. The alteration shall not of itself retrospectively extinguish an entitlement validly acquired under an antecedent grant.
+Where liability is established by reason of the Licensor's ordinary negligence, the extent of compensation shall, insofar as the applicable law permits, be confined to loss which is both direct and ordinary in relation to the act or omission giving rise to that liability. The limitation prescribed herein shall have no application to loss attributable to intentional misconduct or gross negligence on the part of the Licensor or a person whose services the Licensor employs in the performance of an obligation; any liability whose limitation is precluded by mandatory law shall likewise remain outside its compass. In respect of a loss occasioned by fluctuation in market value, liability shall arise only upon satisfaction of the legal conditions applicable to the particular ground of liability, whether arising from breach of contract or otherwise.
 
-Article 13 — Applicable law and language
+Article 11 — Extinction of the Grant and Subsisting Obligations
 
-This Agreement shall be governed by the law of Japan, without prejudice to mandatory protection afforded to the Licensee under the otherwise applicable law. Jurisdiction shall be determined in accordance with applicable procedural law. The Japanese text shall serve as the basis of interpretation of the Japanese and English texts, subject to mandatory law and the terms actually presented to the Licensee. If a provision is unenforceable, the remaining provisions shall retain effect to the extent permitted by law.
+The Licensee may bring the grant to an end by discontinuing use of Ousia. Where a material breach by the Licensee remains unremedied upon expiry of a reasonable period specified in a notice requiring performance, the Licensor may terminate this Agreement. Any right of termination without prior notice conferred by the applicable law shall remain exercisable. Upon termination, the Licensee shall desist from the exercise of the permission constituted hereby, save insofar as a lawful act reasonably requisite for the preservation or retrieval of the Licensee's own information remains permissible. Provisions concerning reserved rights and liabilities already accrued shall survive termination to the extent requisite to their legal effect.
+
+Article 12 — Alteration of the Terms Applicable to a Subsequent Distribution
+
+Where a material alteration has been made to the contractual terms applicable to a subsequent distribution, the altered terms shall be presented before the permission pertaining to that distribution is exercised. Their incorporation into the contractual relationship shall require the Licensee's express assent, save where an independently sufficient legal basis for alteration subsists. An entitlement duly acquired under an antecedent grant shall suffer no retrospective extinction by reason of the alteration alone.
+
+Article 13 — Governing Law, Jurisdiction and Construction
+
+The present Agreement shall be governed by the law of Japan, subject to the protection afforded to the Licensee by mandatory provisions applicable notwithstanding that designation. The competent court shall be ascertained pursuant to the governing procedural law. In construing the Japanese and English texts, the Japanese text shall supply the basis of interpretation, with due regard to mandatory law and the terms actually presented to the Licensee. If a provision is adjudged unenforceable, the remaining provisions shall subsist insofar as their continued operation is permitted by law.
