@@ -27,6 +27,23 @@ export const LICENCE_LABELS = Object.freeze(Object.fromEntries(Object.keys(contr
 
 export const PKG_LICENCE = Object.freeze({ resources: posix.join(directory, "pkg-resources"), filename: "License.rtf", localizationSuffix: ".lproj", fallback: "en", hook: "./tooling/build/src/distribution/licensing/pkg.mjs", archive: readJson("src/config/app/data/distribution/macos-package.json") });
 
+export const APPIMAGE_LICENCE = Object.freeze({
+  dialogDirectory: "/usr/bin",
+  documentDirectory: "resources",
+  dimensions: {
+    graphical: { width: 760, height: 580 },
+    text: { rows: 30, columns: 80 },
+    menu: { rows: 15, columns: 65 }
+  },
+  launcherAnchor: "if [ -z \"$APPIMAGE_EXIT_AFTER_INSTALL\" ] ; then\n  trap atexit EXIT\nfi",
+  routing: {
+    packageName: "app-builder-lib",
+    module: ["out", "targets", "linux", "appimage", "appImageUtil.js"],
+    preload: "preload",
+    anchor: "const appRunContent = generateAppRunScript(finalConfig)"
+  }
+});
+
 export const RTF = Object.freeze({ header: "{\\rtf1\\ansi\\ansicpg1252\\uc1 ", footer: "}", paragraph: "\\par\n", signedBoundary: 0x8000, codeUnitRange: 0x10000, asciiLimit: 0x7f });
 
 export const NOTICE_FILENAME = /^(?:licen[cs]e|copying|notice|copyright)(?:[._-].*)?$/iu;
