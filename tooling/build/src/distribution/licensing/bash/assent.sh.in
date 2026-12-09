@@ -8,7 +8,12 @@ OUSIA_DOC_EN="$APPDIR/@@documentDirectory@@/"@@en.file@@
 OUSIA_DOC_JA="$APPDIR/@@documentDirectory@@/"@@ja.file@@
 
 printf '%s  %s\n' @@en.digest@@ "$OUSIA_DOC_EN" @@ja.digest@@ "$OUSIA_DOC_JA" |
-  sha256sum --check --status || exit 1
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum --check --status --strict
+  else
+    shasum --algorithm 256 --check --status --strict
+  fi || exit 1
+
 OUSIA_ACCEPTED=""
 if [ -f "$OUSIA_RECEIPT" ]; then
   OUSIA_ACCEPTED="$(cat "$OUSIA_RECEIPT")"

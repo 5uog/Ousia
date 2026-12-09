@@ -16,7 +16,7 @@ import { collectRuntimeNotices } from "../../../build/src/distribution/licensing
 import msiProjectCreated, { bindMsiLicence, prepareMsiLicence } from "../../../build/src/distribution/licensing/msi.mjs";
 import pkgDistributionCreated, { bindPkgLicence, preparePkgLicence } from "../../../build/src/distribution/licensing/pkg.mjs";
 import { MSI_LOCALIZATION } from "../../../build/config/msi.mjs";
-import { LICENCE_RESOURCES, PKG_LICENCE } from "../../../build/config/licensing.mjs";
+import { LICENCE_LABELS, LICENCE_RESOURCES, PKG_LICENCE } from "../../../build/config/licensing.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { JAVASCRIPT_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
@@ -160,34 +160,52 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
     const resources = join(directory, "resources", "LICENSES");
     mkdirSync(resources, { recursive: true });
     for (const path of Object.values(LICENCE_RESOURCES.documents)) writeFileSync(join(directory, "resources", path), readFileSync(absolute(path)));
+
     const dialogs = join(directory, "dialogs");
     mkdirSync(dialogs);
     const tool = join(dialogs, "zenity");
     const log = join(directory, "dialog.log");
     const script = appImageLicenceScript(identity, dialogs);
-    const run = () => spawnSync("bash", ["-e", "-c", `${script}\nprintf 'launched'`], {
-      encoding: "utf8",
-      env: { ...process.env, APPDIR: directory, XDG_CONFIG_HOME: directory, OUSIA_TEST_LOG: log, APPIMAGE_SILENT_INSTALL: "1" }
-    });
     const receipt = join(directory, "Ousia", LICENCE_RESOURCES.receipt.file);
-    assert.equal(run().status, 1);
+
+    const run = (status) => {
+      const result = spawnSync("bash", ["-e", "-c", `${script}\nprintf 'launched'`], {
+        encoding: "utf8",
+        env: { ...process.env, APPDIR: directory, XDG_CONFIG_HOME: directory, OUSIA_TEST_LOG: log, APPIMAGE_SILENT_INSTALL: "1" }
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, status, result.stderr);
+      assert.equal(result.stdout, status === 0 ? "launched" : "", result.stderr);
+      return result;
+    };
+
+    const missingDialog = run(1);
+    assert.ok(missingDialog.stderr.includes(LICENCE_LABELS.en["ui.licence.installer.required"]), missingDialog.stderr);
     assert.equal(existsSync(receipt), false);
+
     writeFileSync(tool, readFileSync(absolute(`${JAVASCRIPT_FIXTURE_ROOT}/distribution/bash/zenity.fixture.sh`)));
     chmodSync(tool, 0o755);
-
-    assert.equal(run().stdout, "launched");
+    run(0);
     assert.equal(readFileSync(receipt, "utf8").trimEnd(), installerReceipt(identity, "ja"));
+
     const presentations = readFileSync(log, "utf8");
     assert.ok(presentations.includes("EULA.en.txt"));
     assert.ok(presentations.indexOf("EULA.en.txt") < presentations.indexOf("EULA.ja.txt"));
 
     rmSync(tool);
-    assert.equal(run().stdout, "launched");
+    run(0);
     writeFileSync(receipt, "old-revision");
-    assert.equal(run().status, 1);
+    run(1);
+
     writeFileSync(receipt, installerReceipt(identity, "ja"));
-    writeFileSync(join(resources, "EULA.en.txt"), "modified");
-    assert.equal(run().status, 1);
+    for (const document of Object.values(LICENCE_RESOURCES.documents)) {
+      const path = join(directory, "resources", document);
+      const original = readFileSync(path);
+      writeFileSync(path, "modified");
+      run(1);
+      writeFileSync(path, original);
+    }
+    run(0);
 
     const anchor = 'if [ -z "$APPIMAGE_EXIT_AFTER_INSTALL" ] ; then\n  trap atexit EXIT\nfi';
     assert.ok(bindAppImageLicence(anchor, identity).indexOf("sha256sum") < bindAppImageLicence(anchor, identity).indexOf("trap atexit"));
