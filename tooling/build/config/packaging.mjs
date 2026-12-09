@@ -8,6 +8,7 @@ import { PRODUCT_NAME, RELEASE_SOURCE } from "../../repository/config/manifest.m
 import { BUILD_PATHS, WORKER_LAYOUT } from "./paths.mjs";
 import { LICENCE_RESOURCES, PKG_LICENCE } from "./licensing.mjs";
 import { MSI_LOCALIZATION } from "./msi.mjs";
+import { NSIS_LICENCE_LANGUAGES } from "./nsis.mjs";
 import { absolute } from "../../repository/src/filesystem/paths.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 
@@ -57,9 +58,10 @@ export const BUILD_CONFIG = Object.freeze({
   linux: { ...platformConfiguration(DISTRIBUTION_PLATFORMS.linux), category: "Finance", executableName: readJson(MANIFEST_PATH).name },
   nsis: {
     include: LICENCE_RESOURCES.nsisInclude,
-    installerLanguages: ["en_US", "ja_JP"],
+    installerLanguages: Object.values(NSIS_LICENCE_LANGUAGES).map(({ locale }) => locale),
     multiLanguageInstaller: true,
     oneClick: false,
+
     allowToChangeInstallationDirectory: true,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
