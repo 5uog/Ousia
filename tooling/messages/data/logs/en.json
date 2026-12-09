@@ -216,6 +216,8 @@
   "test.distribution.licence-pkg": ["Package independent localized license resources in the native macOS installer"],
   "test.settings.licence-persistence": ["Licence records survive restart and cannot be committed after document or storage failure."],
   "test.settings.licence-confirmation": ["Both confirmation modes preserve the same assent contract."],
+  "test.settings.licence-language-selection": ["Application assent selects the displayed contractual language and rejects unrelated responses."],
+  "test.settings.licence-native-language-selection": ["Native assent permits returning to language selection and preserves the accepted document language."],
   "test.distribution.licence-notices": ["Runtime dependency notices preserve the original text and reject missing or mismatched dependencies."],
   "test.distribution.licence-nsis": ["NSIS uses separate language pages and revision-bound receipts"],
   "test.distribution.licence-appimage": ["AppImage enforces native agreement selection and revision-bound receipts"]

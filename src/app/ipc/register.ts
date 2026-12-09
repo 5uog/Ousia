@@ -4,6 +4,7 @@
  */
 
 import { dialog, ipcMain, nativeImage, shell } from "electron";
+import type { Language } from "../../config/settings/appearance/appearance";
 import type { SplashImageField } from "../../config/settings/splash/splash";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { KEEP_THEME_BACKGROUND } from "../../config/settings/theme/theme-background";
@@ -13,7 +14,7 @@ import type { ChangeEvent, ConfirmationEvent, Input, Operation, Output, Result }
 import { isRequest } from "../../config/ipc/validation";
 import { isConfirmationStyle } from "../../config/app/desktop/dialog";
 import type { ConfirmationAction } from "../../config/app/desktop/dialog";
-import { confirmationContent, createConfirmationBroker, showNativeConfirmation, unavailableConfirmation } from "./services/dialogs/confirmation";
+import { confirmationContent, createConfirmationBroker, licenceConfirmation, showNativeConfirmation, showNativeLicenceConfirmation, unavailableConfirmation } from "./services/dialogs/confirmation";
 import { SETTING_OPERATION_LABELS } from "../../config/ipc/operations/operation-labels";
 import { RENDERER_OPERATIONS } from "../../config/ipc/operations/renderer-operation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
@@ -45,6 +46,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   let rendererReady = false;
   let rendererGeneration = 0;
   const contents = window.webContents;
+  const confirmationParent = () => !window.isDestroyed() && window.isVisible() && !window.isMinimized() ? window : null;
   const confirmation = createConfirmationBroker({
     style: () => {
       const value = application.snapshot().desktopSettings.confirmationStyle.record.value;
@@ -52,7 +54,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
 
       return value;
     },
-    native: (content) => showNativeConfirmation(dialog, !window.isDestroyed() && window.isVisible() && !window.isMinimized() ? window : null, content),
+    native: (content) => showNativeConfirmation(dialog, confirmationParent(), content),
     send: (value) => {
       if (!rendererReady || disposed || window.isDestroyed() || window.webContents.isDestroyed() || window.webContents.isCrashed() || window.webContents.getURL() !== url) throw unavailableConfirmation();
 
@@ -63,6 +65,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
 
   function confirm(action: ConfirmationAction, detail?: string) {
     return confirmation.request(confirmationContent(application.snapshot().appearance.language, action, detail));
+  }
+
+  function confirmLicence(document: (language: Language) => string, path: (language: Language) => string) {
+    const language = application.snapshot().appearance.language;
+    return confirmation.requestLicence(licenceConfirmation(language, document), (current) => showNativeLicenceConfirmation(dialog, confirmationParent, language, async (selected) => {
+      const error = await shell.openPath(path(selected));
+      if (error) throw new ApplicationFailure({ id: "error.licence.document" }, error);
+    }, current));
   }
 
   const initial = application.snapshot();
@@ -521,5 +531,5 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     for (const channel of registered) ipcMain.removeHandler(channel);
   }
 
-  return { dispose, confirm, presentingConfirmation: confirmation.presenting };
+  return { dispose, confirm, confirmLicence, presentingConfirmation: confirmation.presenting };
 }

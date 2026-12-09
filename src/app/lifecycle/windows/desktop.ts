@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { app, BrowserWindow, dialog, Menu, screen, session, shell } from "electron";
+import { app, BrowserWindow, dialog, Menu, screen, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { confirmationContent, showNativeConfirmation, unavailableConfirmation } from "../../ipc/services/dialogs/confirmation";
@@ -852,21 +852,11 @@ export async function startDesktop(application: Application, onFailure: (error: 
     const confirmation = activeConfirmation;
     if (!confirmation) throw unavailableConfirmation();
 
-    const language = application.snapshot().appearance.language;
-    const system = desktopSettings.get("confirmationStyle") === "system";
-    if (system) {
-      const error = await shell.openPath(licence.path(language));
-      if (error) throw new ApplicationFailure({ id: "error.licence.document" }, error);
-    }
-
+    const language = await confirmation.confirmLicence(licence.document, licence.path);
     if (quitting) return false;
     if (confirmation !== activeConfirmation) throw unavailableConfirmation();
 
-    const accepted = await confirmation.confirm("licence", system ? undefined : licence.document(language));
-    if (quitting) return false;
-    if (confirmation !== activeConfirmation) throw unavailableConfirmation();
-
-    if (!accepted) {
+    if (language === null) {
       application.log({ id: "log.licence.declined" });
       app.quit();
       return false;

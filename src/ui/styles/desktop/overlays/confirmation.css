@@ -62,6 +62,12 @@
   text-align: start;
 }
 
-.confirmation-dialog--document :is(h3, .confirmation-actions) {
+.confirmation-language {
+  display: grid;
+  gap: var(--field-label-gap);
+  margin-block-end: var(--settings-field-row-gap);
+}
+
+.confirmation-dialog--document :is(h3, .confirmation-language, .confirmation-actions) {
   flex-shrink: 0;
 }

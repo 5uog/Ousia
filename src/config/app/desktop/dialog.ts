@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { LANGUAGES } from "../../settings/appearance/appearance";
+import type { Language } from "../../settings/appearance/appearance";
 import type { ParameterlessMessageId } from "../../shared/messages/types";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 
@@ -49,16 +51,25 @@ export type ConfirmationContent = Readonly<{
   type: "question" | "warning"
 }>;
 
+export type LicenceConfirmation = Readonly<{
+  initialLanguage: Language;
+  contents: Readonly<Record<Language, ConfirmationContent>>
+}>;
+
 export type ConfirmationRequest = ConfirmationContent & {
-  id: number
+  id: number;
+  licence?: LicenceConfirmation
 };
 export type ConfirmationResponse = Readonly<{
   id: number;
-  accepted: boolean | null
+  accepted: boolean | null;
+  language?: Language
 }>;
 
 export function isConfirmationResponse(value: unknown): value is ConfirmationResponse {
+  if (exactRecord(value, ["id", "accepted", "language"])) return isNonnegativeInteger(value.id) && value.accepted === true && LANGUAGES.some((language) => language === value.language);
+
   return exactRecord(value, ["id", "accepted"]) && isNonnegativeInteger(value.id) && (typeof value.accepted === "boolean" || value.accepted === null);
 }
 
-export const CONFIRMATION_DIALOG = Object.freeze({ cancel: 0, confirm: 1 });
+export const CONFIRMATION_DIALOG = Object.freeze({ cancel: 0, confirm: 1, back: 2 });

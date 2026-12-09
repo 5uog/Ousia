@@ -36,6 +36,7 @@ import { SettingsCategorySelect } from "../../components/navigation/settings-cat
 import { Sidebar } from "../../components/navigation/navigation";
 import { ReleaseNotesDialog } from "../../components/overlays/release-notes";
 import { ConfirmationDialog } from "../../components/overlays/confirmation";
+import type { Language } from "../../../config/settings/appearance/appearance";
 import type { ConfirmationRequest } from "../../../config/app/desktop/dialog";
 import { LayoutGridOverlay } from "../../components/overlays/layout-grid-overlay";
 import { JobsPage } from "../../pages/jobs";
@@ -54,12 +55,12 @@ export function App() {
     setConfirmation(request);
   }), []);
 
-  const respond = useCallback((id: number, accepted: boolean | null) => {
+  const respond = useCallback((id: number, accepted: boolean | null, language?: Language) => {
     if (confirmationRef.current !== id) return;
 
     confirmationRef.current = null;
     setConfirmation(null);
-    void desktop.respondToConfirmation({ id, accepted }).catch(reportClientFailure);
+    void desktop.respondToConfirmation({ id, accepted, ...(language === undefined ? {} : { language }) }).catch(reportClientFailure);
   }, []);
 
   if (!snapshot) {
@@ -79,7 +80,7 @@ export function App() {
 
 type ConfirmationProps = {
   confirmation: ConfirmationRequest | null;
-  respond: (id: number, accepted: boolean | null) => void
+  respond: (id: number, accepted: boolean | null, language?: Language) => void
 };
 
 function LicencePresentation({ snapshot, confirmation, respond }: ConfirmationProps & {
@@ -94,7 +95,7 @@ function LicencePresentation({ snapshot, confirmation, respond }: ConfirmationPr
   }, [snapshot.page, snapshot.settingsCategory]);
 
   return (<main className="initial-loading">
-    {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted) => respond(confirmation.id, accepted)} />}
+    {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted, language) => respond(confirmation.id, accepted, language)} />}
   </main>);
 }
 
@@ -309,7 +310,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
           const version = snapshot.updates.notes?.version;
           if (version) void desktop.acknowledgeReleaseNotes(version).catch(reportClientFailure);
         }} />}
-        {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted) => respond(confirmation.id, accepted)} />}
+        {confirmation && <ConfirmationDialog key={confirmation.id} request={confirmation} respond={(accepted, language) => respond(confirmation.id, accepted, language)} />}
       </MotionContext.Provider>
     </RegionalContext.Provider>
   </PresentationContext.Provider>);

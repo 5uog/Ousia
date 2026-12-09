@@ -216,6 +216,8 @@
   "test.distribution.licence-pkg": ["macOS標準インストーラーの言語別使用許諾資源を生成"],
   "test.settings.licence-persistence": ["同意記録は再起動後も保持され、文書又はストレージの障害時には確定しない。"],
   "test.settings.licence-confirmation": ["両確認方式は同一の同意契約を維持する。"],
+  "test.settings.licence-language-selection": ["アプリケーション標準の同意処理は表示した契約書の言語を選択し、対象外の応答を拒否する。"],
+  "test.settings.licence-native-language-selection": ["OS標準の同意処理は言語選択への復帰を許容し、同意した契約書の言語を保持する。"],
   "test.distribution.licence-notices": ["実行時依存関係の原文を保全し、欠落又は版の不一致を拒否する。"],
   "test.distribution.licence-nsis": ["NSISの言語別画面及び改訂別同意記録"],
   "test.distribution.licence-appimage": ["AppImageの言語選択及び改訂別同意記録"]
