@@ -6,6 +6,7 @@
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { PRODUCT_NAME, RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "./paths.mjs";
+import { LICENCE_RESOURCES } from "./licensing.mjs";
 import { MANIFEST_PATH, ASSET_PATHS } from "../../repository/config/paths.mjs";
 
 export const ICON = `${ASSET_PATHS.applicationIcons}/${PRODUCT_NAME}.png`;
@@ -38,6 +39,8 @@ export const BUILD_CONFIG = Object.freeze({
   fileOptions: {
     files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, RELEASE_NOTES_PATH, ...MSI_SCRIPT_PATHS],
     extraResources: [
+      { from: LICENCE_RESOURCES.documents.en, to: LICENCE_RESOURCES.documents.en },
+      { from: LICENCE_RESOURCES.documents.ja, to: LICENCE_RESOURCES.documents.ja },
       {
         from: BUILD_PATHS.workerOutput,
         to: WORKER_LAYOUT.resourceDirectory,
@@ -48,7 +51,9 @@ export const BUILD_CONFIG = Object.freeze({
   win: platformConfiguration(DISTRIBUTION_PLATFORMS.win32),
   mac: { ...platformConfiguration(DISTRIBUTION_PLATFORMS.darwin), category: "public.app-category.finance", ...macSigning },
   linux: { ...platformConfiguration(DISTRIBUTION_PLATFORMS.linux), category: "Finance", executableName: readJson(MANIFEST_PATH).name },
-  nsis: { oneClick: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: PRODUCT_NAME },
+  nsis: { license: LICENCE_RESOURCES.rtf, oneClick: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: PRODUCT_NAME },
+  dmg: { license: LICENCE_RESOURCES.dmg },
+  appImage: { license: LICENCE_RESOURCES.plain },
   electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, enableEmbeddedAsarIntegrityValidation: true, onlyLoadAppFromAsar: true },
   publish: null
 });

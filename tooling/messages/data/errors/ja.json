@@ -1,4 +1,5 @@
 {
+  "tooling.licence.empty": ["使用許諾文書に本文がありません。", ""],
   "tooling.python.bootstrap": ["対応する導入済みPythonインタープリターが見つかりません。対応バージョン: ", "。"],
   "tooling.python.setup": ["npm run setup:python を実行して独立したPython開発環境を構築してください。"],
   "tooling.python.editor_interpreter": ["VS Codeで選択されているPythonインタープリター (", ") が開発環境のインタープリター (", ") と一致しません。Python: Select Interpreter を実行し、開発環境のインタープリターを選択してください。"],

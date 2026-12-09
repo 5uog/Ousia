@@ -14,6 +14,7 @@ import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { distribution } from "../src/distribution/distribution.mjs";
+import { prepareLicenceResources } from "../src/distribution/licensing/documents.mjs";
 import { builderArguments } from "../src/distribution/nsis/routing.mjs";
 import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
@@ -50,6 +51,8 @@ for (const file of target.installers) {
   rmSync(absolute(`${file}${RELEASE_SOURCE.signatureSuffix}`), { force: true });
 }
 rmSync(absolute(target.directory), BUILD_DIRECTORY_REMOVAL);
+
+prepareLicenceResources();
 
 sectionBoundary();
 run(process.execPath, builderArguments(executable, ["--projectDir", PROJECT_ROOT, "--config", path, ...target.args]));

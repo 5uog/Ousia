@@ -1,4 +1,5 @@
 {
+  "tooling.licence.empty": ["The licence document is empty: ", ""],
   "tooling.python.bootstrap": ["No compatible installed Python interpreter was found. Supported versions: ", "."],
   "tooling.python.setup": ["Run npm run setup:python to create the isolated Python development environment."],
   "tooling.python.editor_interpreter": ["The selected VS Code Python interpreter (", ") differs from the development interpreter (", "). Run Python: Select Interpreter in VS Code and select the development interpreter."],
