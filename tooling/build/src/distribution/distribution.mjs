@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SBOM } from "../../config/sbom.mjs";
 import { join } from "node:path";
 import { WORKER_LAYOUT } from "../../config/paths.mjs";
 import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS } from "../../config/packaging.mjs";
@@ -39,6 +40,7 @@ export function distribution(platform = process.platform, arch = process.arch) {
     arch,
     rustTarget: spec.rustTargets[arch],
     installers,
+    sbom: join(output, `${PRODUCT_NAME}-${manifest.version}-${platform}-${arch}${SBOM.suffix}`),
     directory,
     resources,
     worker: join(resources, WORKER_LAYOUT.resourceDirectory, `${WORKER_LAYOUT.executable}${platform === "win32" ? ".exe" : ""}`),

@@ -6,6 +6,8 @@
 import "../../messages/src/cli-language.mjs";
 
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { createSbom } from "../src/distribution/sbom/inventory.mjs";
+import { SBOM } from "../config/sbom.mjs";
 import { artifactFingerprint } from "../src/distribution/artifact-fingerprint.mjs";
 import { signDistribution, signingKeyPath, updateSigner } from "../src/distribution/update-signature.mjs";
 import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
@@ -52,7 +54,7 @@ mkdirSync(dirname(path), { recursive: true });
 writeFileSync(path, `${JSON.stringify(target.configuration, null, 2)}\n`);
 
 rmSync(absolute(BUILD_PATHS.distributionReport), { force: true });
-for (const file of target.installers) {
+for (const file of [...target.installers, target.sbom]) {
   rmSync(absolute(file), { force: true });
   rmSync(absolute(`${file}${RELEASE_SOURCE.signatureSuffix}`), { force: true });
 }
@@ -76,7 +78,7 @@ if (target.platform === "darwin") for (const file of target.installers) verifyPk
 const manifest = readJson(MANIFEST_PATH);
 const files = [];
 
-for (const file of [...target.installers, target.executable, join(target.resources, "app.asar"), target.worker]) files.push(await artifactFingerprint(file));
+for (const file of [...target.installers, target.executable, join(target.resources, SBOM.archive), target.worker]) files.push(await artifactFingerprint(file));
 
 for (const [source, destination] of [
   ...Object.values(LICENCE_RESOURCES.documents).map((file) => [file, file]),
@@ -88,6 +90,11 @@ for (const [source, destination] of [
   assert.equal(actual.size, expected.size, destination);
   files.push(actual);
 }
+
+const installers = files.filter(({ file }) => target.installers.includes(file));
+const bom = await createSbom(manifest.version, target, installers);
+writeFileSync(absolute(target.sbom), `${JSON.stringify(bom, null, 2)}\n`);
+files.push(await artifactFingerprint(target.sbom));
 
 const report = { version: manifest.version, platform: target.platform, arch: target.arch, licence: licenceIdentity(), files };
 

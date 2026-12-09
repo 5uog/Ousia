@@ -8,6 +8,7 @@ import { copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs
 import { basename, join } from "node:path";
 import { BUILD_PATHS } from "../../config/paths.mjs";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
+import { verifySbom } from "./sbom/contract.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { distribution, releaseTargets } from "./distribution.mjs";
 import { licenceIdentity } from "./licensing/documents.mjs";
@@ -29,7 +30,7 @@ async function verifyTarget(target, report, directory = null) {
   if (report.version !== version || report.platform !== target.platform || report.arch !== target.arch || !Array.isArray(report.files) || JSON.stringify(report.licence) !== JSON.stringify(licenceIdentity())) invalidReport();
 
   const files = [];
-  for (const installer of target.installers) {
+  for (const installer of [...target.installers, target.sbom]) {
     const name = installer.replaceAll("\\", "/");
     const records = report.files.filter((entry) => typeof entry.file === "string" && entry.file.replaceAll("\\", "/") === name);
     const source = directory === null ? absolute(installer) : join(directory, basename(installer));
@@ -38,6 +39,7 @@ async function verifyTarget(target, report, directory = null) {
     if (records.length !== 1 || records[0].size !== fingerprint.size || records[0].sha256 !== fingerprint.sha256) invalidReport();
     files.push(fingerprint);
   }
+  verifySbom(readJson(files.at(-1).file), version, target, files.slice(0, -1));
   return files;
 }
 
@@ -67,7 +69,7 @@ export async function signReleaseBundle(input, output, signer) {
   const verified = [];
   for (const target of targets) {
     const directory = join(root, `${RELEASE_WORKFLOW.inputPrefix}${target.platform}-${target.arch}`);
-    const names = [reportName, ...target.installers.map((file) => basename(file))];
+    const names = [reportName, ...[...target.installers, target.sbom].map((file) => basename(file))];
     const entries = readdirSync(directory, { withFileTypes: true });
     if (entries.length !== names.length || entries.some((entry) => !entry.isFile() || !names.includes(entry.name))) invalidReport();
     verified.push(...await verifyTarget(target, readJson(join(directory, reportName)), directory));
@@ -92,7 +94,7 @@ export async function signReleaseBundle(input, output, signer) {
 }
 
 export function releaseAssetNames() {
-  return releaseTargets().flatMap(({ installers }) => installers.flatMap((file) => {
+  return releaseTargets().flatMap(({ installers, sbom }) => [...installers, sbom].flatMap((file) => {
     const name = basename(file);
     return [name, `${name}${RELEASE_SOURCE.signatureSuffix}`];
   }));
@@ -101,7 +103,7 @@ export function releaseAssetNames() {
 /** @param {string} input @param {string} publicKey */
 export async function verifyReleaseBundle(input, publicKey = RELEASE_SOURCE.signaturePublicKey) {
   const root = absolute(input);
-  const names = releaseTargets().flatMap(({ installers }) => installers.map((file) => basename(file)));
+  const names = releaseTargets().flatMap(({ installers, sbom }) => [...installers, sbom].map((file) => basename(file)));
   const expected = releaseAssetNames();
   const entries = readdirSync(root, { withFileTypes: true });
   if (entries.length !== expected.length || entries.some((entry) => !entry.isFile() || !expected.includes(entry.name))) invalidReport();
@@ -114,6 +116,10 @@ export async function verifyReleaseBundle(input, publicKey = RELEASE_SOURCE.sign
     if (lstatSync(path).size > RELEASE_SOURCE.signatureMaxBytes) invalidReport();
     const { payload, signature } = readJson(path);
     if (payload !== JSON.stringify({ version, name, size, sha256, licence: licenceIdentity() }) || typeof signature !== "string" || !verify(null, Buffer.from(payload), key, Buffer.from(signature, "base64"))) invalidReport();
+  }
+  for (const target of releaseTargets()) {
+    const installers = await Promise.all(target.installers.map((file) => artifactFingerprint(join(root, basename(file)))));
+    verifySbom(readJson(join(root, basename(target.sbom))), version, target, installers);
   }
   return expected.map((name) => join(root, name));
 }

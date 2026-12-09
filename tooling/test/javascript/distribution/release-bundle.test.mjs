@@ -50,9 +50,40 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
         expected.set(name, { version, name, size, sha256, licence });
         files.push({ file: target.platform === "win32" ? installer.replaceAll("/", "\\") : installer.replaceAll("\\", "/"), size, sha256 });
       }
+      const sbom = join(path, basename(target.sbom));
+      writeFileSync(sbom, JSON.stringify({
+        bomFormat: "CycloneDX",
+        specVersion: "1.6",
+        version: 1,
+        metadata: {
+          component: { type: "application", name: "Ousia", version },
+          properties: [
+          { name: "ousia:platform", value: target.platform },
+          { name: "ousia:architecture", value: target.arch }
+        ]
+        },
+        components: files.map(({ file, size, sha256 }) => {
+          const name = file.replaceAll("\\", "/").split("/").at(-1);
+          return {
+            type: "file",
+            "bom-ref": `installer:${name}`,
+            name,
+            hashes: [
+            { alg: "SHA-256", content: sha256 }
+          ],
+            properties: [
+            { name: "ousia:distribution-evidence", value: "installer" },
+            { name: "ousia:bytes", value: String(size) }
+          ]
+          };
+        })
+      }));
+      const { size, sha256 } = referenceFingerprint(sbom);
+      expected.set(basename(sbom), { version, name: basename(sbom), size, sha256, licence });
+      files.push({ file: target.sbom, size, sha256 });
       writeFileSync(join(path, reportName), JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, files }));
     }
-    assert.equal(expected.size, 6);
+    assert.equal(expected.size, 11);
     const [target] = targets;
     const path = join(input, `release-input-${target.platform}-${target.arch}`);
     const artifact = join(path, basename(target.installers[0]));
@@ -65,8 +96,8 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     assert.equal(existsSync(output), false);
     writeFileSync(artifact, original);
     const signatures = await signReleaseBundle(input, output, signer);
-    assert.equal(signatures.length, 12);
-    assert.equal(readdirSync(output).length, 12);
+    assert.equal(signatures.length, 22);
+    assert.equal(readdirSync(output).length, 22);
     for (const [name, record] of expected) {
       const { payload, signature } = readJson(join(output, `${name}${RELEASE_SOURCE.signatureSuffix}`));
       assert.deepEqual(JSON.parse(payload), record);
@@ -95,10 +126,11 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     const collection = join(directory, "collection");
     const report = join(directory, reportName);
     const nativeTarget = { ...target, installers: target.installers.map((installer) => join(path, basename(installer))) };
-    const files = nativeTarget.installers.map(referenceFingerprint);
+    nativeTarget.sbom = join(path, basename(target.sbom));
+    const files = [...nativeTarget.installers, nativeTarget.sbom].map(referenceFingerprint);
     writeFileSync(report, JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, files }));
     await collectReleaseTarget(collection, nativeTarget, report);
-    assert.deepEqual(readdirSync(collection).sort(), [reportName, ...nativeTarget.installers.map((file) => basename(file))].sort());
+    assert.deepEqual(readdirSync(collection).sort(), [reportName, ...[...nativeTarget.installers, nativeTarget.sbom].map((file) => basename(file))].sort());
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -160,7 +192,7 @@ test(messages.logText("test.distribution.publication"), async () => {
   assert.equal(validateReleaseTrigger(published, execute), true);
   assert.ok(calls.some((call) => JSON.stringify(call) === JSON.stringify(["git", "merge-base", "--is-ancestor", revision, "refs/remotes/origin/main"])));
   const complete = releaseAssetNames().map((name) => ({ name, state: "uploaded", size: 1, digest: `sha256:${"a".repeat(64)}` }));
-  assert.equal(complete.length, 12);
+  assert.equal(complete.length, 22);
   assets = complete.map((record) => JSON.stringify(record)).join("\n");
   assert.equal(validateReleaseTrigger(published, execute), false);
   assert.equal(validateReleaseTrigger(environment, execute), true);

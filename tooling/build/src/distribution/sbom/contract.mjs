@@ -1,0 +1,74 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import assert from "node:assert/strict";
+import { basename } from "node:path";
+import { SBOM } from "../../../config/sbom.mjs";
+import { PRODUCT_NAME } from "../../../../repository/config/manifest.mjs";
+
+export function property(name, value) {
+  return { name, value: String(value) };
+}
+
+export function fileComponent(name, evidence, fingerprint) {
+  return {
+    type: "file",
+    "bom-ref": `${evidence}:${name}`,
+    name,
+    hashes: [{ alg: SBOM.hashAlgorithm, content: fingerprint.sha256 }],
+    properties: [property(SBOM.property.evidence, evidence), property(SBOM.property.size, fingerprint.size)]
+  };
+}
+
+export function document(version, target, components) {
+  return {
+    bomFormat: SBOM.format,
+    specVersion: SBOM.specVersion,
+    version: SBOM.documentVersion,
+    metadata: {
+      component: { type: "application", name: PRODUCT_NAME, version },
+      properties: [property(SBOM.property.platform, target.platform), property(SBOM.property.arch, target.arch)]
+    },
+    components
+  };
+}
+
+export function verifySbom(bom, version, target, installers) {
+  assert.deepEqual(Object.keys(bom).sort(), ["bomFormat", "components", "metadata", "specVersion", "version"]);
+  assert.deepEqual(bom.metadata, document(version, target, []).metadata);
+  assert.equal(bom.bomFormat, SBOM.format);
+  assert.equal(bom.specVersion, SBOM.specVersion);
+  assert.equal(bom.version, SBOM.documentVersion);
+  assert.ok(Array.isArray(bom.components));
+
+  const references = new Set();
+  const artifacts = [];
+  for (const component of bom.components) {
+    assert.ok(typeof component.name === "string" && component.name.length > 0);
+    assert.ok(typeof component["bom-ref"] === "string" && !references.has(component["bom-ref"]));
+    references.add(component["bom-ref"]);
+    assert.ok(Array.isArray(component.properties));
+    assert.equal(new Set(component.properties.map(({ name }) => name)).size, component.properties.length);
+    assert.ok(component.properties.every(({ name, value }) => typeof name === "string" && typeof value === "string"));
+    const evidence = component.properties.find(({ name }) => name === SBOM.property.evidence)?.value;
+
+    if (component.type === "file") {
+      assert.deepEqual(Object.keys(component).sort(), ["bom-ref", "hashes", "name", "properties", "type"]);
+      assert.equal(component.hashes?.length, 1);
+      assert.equal(component.hashes[0].alg, SBOM.hashAlgorithm);
+      assert.match(component.hashes[0].content, SBOM.digestPattern);
+      if (evidence === SBOM.evidence.installer) artifacts.push(component);
+      else assert.equal(evidence, SBOM.evidence.file);
+    } else {
+      assert.deepEqual(Object.keys(component).sort(), ["bom-ref", "name", "properties", "scope", "type", "version"]);
+      assert.equal(component.type, "library");
+      assert.ok(typeof component.version === "string" && component.version.length > 0);
+      assert.ok(Object.values(SBOM.evidence).includes(evidence));
+      assert.ok(["required", "optional", "excluded"].includes(component.scope));
+    }
+  }
+
+  assert.deepEqual(artifacts, installers.map((file) => fileComponent(basename(file.file), SBOM.evidence.installer, file)));
+}
