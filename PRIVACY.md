@@ -1,0 +1,64 @@
+# Ousia Privacy and Data Handling Policy
+
+## Domain of Processing
+
+The processing described herein pertains to the executable implementation of Ousia at version `0.1.1-rc.8.1`. The application performs its calculations on the user's device, with the Electron main process exercising custody of persistent application state. The native calculation worker receives calculation requests through local process communication. No account with the proprietor is requisite to the operation of the implemented calculation facilities.
+
+The present implementation contains no market-data provider integration, API credential registration facility or credential vault. There is no application-level encryption of the SQLite database or its associated file store. The renderer operates with sandboxing and context isolation enabled and with Node integration disabled; these execution controls confer no encryption upon local records.
+
+## Local Repositories and Their Purposes
+
+Ousia establishes its application data directory by appending `Ousia` to Electron's operating-system-specific `appData` path. In the customary environment, the resulting locations are as follows; an operating-system configuration that changes the underlying application data path may alter the actual location.
+
+| Operating system | Customary application data directory                                     |
+| ---------------- | ------------------------------------------------------------------------ |
+| Windows          | `%APPDATA%\Ousia`                                                        |
+| macOS            | `~/Library/Application Support/Ousia`                                    |
+| Linux            | `$XDG_CONFIG_HOME/Ousia`, or `~/.config/Ousia` if that variable is unset |
+
+The `ousia.sqlite` database within that directory preserves application settings and their modification times, calculation job manifests and states, references to calculation artifacts, and the file catalog. SQLite employs a write-ahead log; the corresponding auxiliary database files may consequently contain application data. The catalog records the provenance, size and SHA-256 digest of each managed object to facilitate recovery and integrity verification.
+
+The calculation job manifest incorporates the input values furnished for the selected operation, including monetary amounts and projection assumptions where applicable. Completed jobs have a JSON artifact containing their manifest and result. Deletion of an inactive job removes its database record and schedules its registered artifacts for deletion.
+
+The default file repository is the `files` subdirectory of the application data directory. Its `objects` directory accommodates managed calculation artifacts and image assets acquired through the application's image-selection facilities. Its `.staging` directory accommodates provisional writes. Where the user elects to relocate the file repository, Ousia copies and verifies the cataloged objects in a newly created `Ousia-files-` directory under the selected parent, thereafter changing the database reference to the active repository. The antecedent repository is retained.
+
+Search-history retention is disabled by default. Where the user enables it, the application may preserve search terms in its settings; subsequent disabling of that setting clears the stored history. Window geometry, desktop integration preferences, appearance settings and update preferences are also persisted according to their respective settings contracts. Image assets selected for icons or backgrounds undergo local processing; the managed copies remain within the file repository. Selection of a local file does not entail its transmission to the proprietor. The theme-transfer facility imports local JSON documents and writes user-selected exports containing theme definitions and, where present, encoded background images. Unreferenced managed appearance assets are scheduled for deletion under the corresponding storage contract; previously exported or relocated copies remain outside that contract.
+
+The login-startup setting can occasion a native login-item registration on Windows or macOS. On Linux, Ousia maintains a desktop entry named `io.ousia.desktop.desktop` under the per-user XDG `autostart` directory, containing the executable path and enabled state. Disabling startup can retain a disabled entry. These registrations serve local invocation at operating-system login.
+
+## External Communications
+
+In supported packaged executions, the release acquisition service queries `https://api.github.com/repos/5uog/Ousia/releases` for release metadata. Such a query is occasioned by a manual update check or by the automatic update machinery pursuant to the applicable settings, including a check initiated upon enabling automatic installation where no candidate is available. Automatic periodic checking is disabled by default. Release selection according to the installed version and the chosen release channel occurs locally.
+
+When a check discovers an eligible release, the service ordinarily acquires its distribution files and, where applicable, their accompanying authentication records even if automatic installation is disabled. Cancellation can suppress automatic reacquisition of the same candidate. The permitted HTTPS origins for asset acquisition are `https://github.com`, `https://release-assets.githubusercontent.com` and `https://objects.githubusercontent.com`. GitHub receives the ordinary network particulars incidental to those requests, including the connecting IP address. The release acquisition code supplies no personal calculation records, licence assent records or API credentials in its requests. An explicit command to open the release page delegates navigation to the operating system's external browser; subsequent browser activity is subject to the applicable browser and service policies.
+
+Downloaded assets reside in version-specific directories under `updates/cache` within the application data directory. Provisional downloads are removed upon handled acquisition failure; cached files may be retained for subsequent use, subject to the update cache's version-based pruning. The installation mechanism may stage a separate copy in an `updates/update-`-prefixed directory and persist a reservation or an installation-attempt record in the settings database. The macOS and Linux installation paths also create update directories adjacent to the installed application, where the previous executable or application bundle may remain after successful replacement. Such records support the verification and recovery of an interrupted update; an unsuccessful attempt may leave its staged files and the record of the attempted version and filenames. Where pre-update backup is enabled, a local snapshot precedes application of the reserved update. The snapshot directory under `backups` contains a database copy and copies of the cataloged objects with an integrity manifest.
+
+The application contains no implemented telemetry collector, usage-reporting endpoint or automatic diagnostic submission facility. Its implemented network acquisition concerns release metadata and artifacts. Local operation logs and search-history retention do not constitute transmission to the proprietor. This description concerns Ousia's own implemented communication paths; operating-system services and an independently invoked browser remain outside that description.
+
+## Recordation of Contractual Assent
+
+The acceptance mechanism binds assent to the revision of the End-User License Agreement and to the SHA-256 digests of both language editions. Its purpose is to establish whether the pertinent agreement has already been accepted and to determine whether renewed assent is requisite. The record is local to the user environment and is not transmitted as part of an update check.
+
+| Platform or acceptance path | Repository and particulars                                                                                                                                                                    |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows NSIS and MSI        | `HKCU\Software\io.ousia.desktop\Licensing`, value `AcceptedAgreement` in the 64-bit registry view; agreement revision, both document digests and selected language.                           |
+| Linux AppImage              | `license-receipt.txt` within the application data directory; agreement revision, both digests and selected language. The launcher creates the receipt under a restrictive file-creation mask. |
+| macOS PKG                   | The installer presents the agreement; the application does not read an operating-system installer receipt on macOS. The in-application record establishes assent for the application.         |
+| In-application assent       | A settings record in `ousia.sqlite` containing the agreement revision, both digests, selected language, UTC acceptance timestamp and application version.                                     |
+
+An in-application acceptance record is written when the packaged application requires assent and the user accepts. A matching Windows or Linux installer receipt can satisfy that requirement without the creation of a second acceptance record. These records establish the agreement identity recognized by the local application; they do not authenticate the civil identity of the person operating the device.
+
+## Diagnostic Material and Voluntary Disclosure
+
+The application retains up to 500 log entries in its in-memory event stream. Aggregated entries may contain diagnostic details derived from exceptions, native worker output or update failures. The terminal may also receive diagnostic output. The persisted installation-attempt record permits an unsuccessful update to be reported after restart. No general persistent application log archive is implemented by the event stream itself. The Chromium session may retain HTTP and code caches in the application data environment.
+
+The build-information command copies the available product and execution metadata to the system clipboard. The log-export command writes the retained log snapshot to a JSON file at a destination designated by the user. Neither command transmits its output to the maintainer. The [Support Policy](SUPPORT.md) prescribes the precautions governing public submission of such evidence; suspected vulnerabilities are subject to the confidential procedure in the [Security Policy](SECURITY.md). Information voluntarily submitted through GitHub is thereafter held within that service, subject to its own [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+## Erasure and Subsisting Copies
+
+The local-data reset operation requires confirmation and is unavailable while calculation jobs remain active. Upon commitment, Ousia deletes the calculation job records and settings other than the temporarily retained file-root reference, schedules registered and pending file objects for deletion, and records a pending reset. Recovery upon restart completes the managed deletion procedure and re-establishes the default file repository. Where the saved login-startup setting is enabled and native registration is available, the reset procedure disables that registration before committing the reset. The in-application assent record falls within the settings deleted by this procedure; a subsisting installer receipt may satisfy the assent requirement anew.
+
+The reset does not comprehensively erase the application data directory. Earlier relocated repositories, pre-update backups, exported diagnostics, exported themes, installer receipts outside the database and independently retained original files lie outside its managed deletion scope. Update cache files and staged update artifacts are governed by their own cleanup procedures. The separate cache-clearing operation clears Chromium's HTTP and code caches. Neither operation constitutes secure physical erasure of storage media.
+
+Removal of an installed executable does not carry a general undertaking of erasure of user data. The Windows MSI receipt component is expressly permanent; the NSIS assent implementation writes a per-user registry receipt and contains no corresponding receipt-deletion operation. The macOS package has no application-specific uninstall script, and deletion of an AppImage leaves its separate data directory unaffected. Application data, relocated copies and backups may therefore subsist after removal of the executable. The actual treatment of other operating-system-managed installation records depends upon the removal procedure employed.
