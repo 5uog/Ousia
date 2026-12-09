@@ -30,7 +30,7 @@ function library(ecosystem, reference, entry, evidence, runtime) {
 }
 
 function npmComponents(archive) {
-  const paths = new Set(listPackage(archive, {}).map((path) => path.replaceAll("\\", "/").replace(/^\//u, "")));
+  const paths = new Set(listPackage(archive, SBOM.archiveListing).map((path) => path.replaceAll("\\", "/").replace(/^\//u, "")));
   const components = [];
   const packages = npmInventory(PROJECT_ROOT, readJson(LOCK_PATH).packages);
   const expected = new Set(packages.map(({ path }) => `${path}/${MANIFEST_PATH}`));

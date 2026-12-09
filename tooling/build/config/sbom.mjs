@@ -9,6 +9,7 @@ export const SBOM = Object.freeze({
   documentVersion: 1,
   suffix: ".cdx.json",
   archive: "app.asar",
+  archiveListing: Object.freeze({ isPack: false }),
   hashAlgorithm: "SHA-256",
   digestPattern: /^[a-f0-9]{64}$/u,
   property: { platform: "ousia:platform", arch: "ousia:architecture", scope: "ousia:dependency-scope", evidence: "ousia:distribution-evidence", size: "ousia:bytes" },
