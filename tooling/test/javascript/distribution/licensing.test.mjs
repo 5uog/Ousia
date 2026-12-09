@@ -138,7 +138,7 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
 test(messages.logText("test.distribution.licence-nsis"), () => {
   const identity = licenceIdentity();
   const script = nsisLicenceInclude(identity, { en: "en.rtf", ja: "ja.rtf" });
-  const pages = [...script.matchAll(/^  !insertmacro MUI_PAGE_INIT\n  !insertmacro MUI_SET MUI_UNIQUEID (\w+)\n  !insertmacro MUI_PAGEDECLARATION_LICENSE "([^"\n]+)"$/gmu)];
+  const pages = [...script.matchAll(/^ {2}!insertmacro MUI_PAGE_INIT\n {2}!insertmacro MUI_SET MUI_UNIQUEID (\w+)\n {2}!insertmacro MUI_PAGEDECLARATION_LICENSE "([^"\n]+)"$/gmu)];
   assert.deepEqual(pages.map((match) => match.slice(1)), [
     ["OusiaLicenceEnglish", "en.rtf"],
     ["OusiaLicenceJapanese", "ja.rtf"]
