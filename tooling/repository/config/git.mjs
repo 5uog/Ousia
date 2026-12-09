@@ -11,3 +11,5 @@ export const GIT = Object.freeze({
   tracked: ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
   metadataTimeout: 5000
 });
+
+export const GITHUB_ENVIRONMENT = Object.freeze({ repository: "GITHUB_REPOSITORY", revision: "GITHUB_SHA", event: "GITHUB_EVENT_NAME", eventPath: "GITHUB_EVENT_PATH", ref: "GITHUB_REF", output: "GITHUB_OUTPUT" });

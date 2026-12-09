@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { GITHUB_ENVIRONMENT } from "../../repository/config/git.mjs";
+
 export const SCAM_RULES = Object.freeze({
   official: /\b(?:official|authorized|genuine|verified)\s+(?:ousia\s+)?(?:download|installer|release|distribution|update|build)\b|公式(?:の)?(?:配布|ダウンロード|インストーラー|更新)/iu,
   identity: /\b(?:i am|i['’]m|we are|we['’]re|this is)\s+(?:the\s+)?(?:ousia\s+)?(?:developer|maintainer|official support|support team|administrator)\b|(?:私|当方|こちら)(?:は|が)(?:Ousiaの)?(?:公式サポート|開発者|管理者)/iu,
@@ -31,9 +33,9 @@ export const SCAM_FINDINGS = Object.freeze({ distribution: "unofficial-distribut
 export const SCAM_GUARD = Object.freeze({
   events: ["issues", "issue_comment"],
   tokenVariable: "GH_TOKEN",
-  eventVariable: "GITHUB_EVENT_NAME",
-  eventPathVariable: "GITHUB_EVENT_PATH",
-  repositoryVariable: "GITHUB_REPOSITORY",
+  eventVariable: GITHUB_ENVIRONMENT.event,
+  eventPathVariable: GITHUB_ENVIRONMENT.eventPath,
+  repositoryVariable: GITHUB_ENVIRONMENT.repository,
 
   bot: "github-actions[bot]",
   label: "scam-review",
