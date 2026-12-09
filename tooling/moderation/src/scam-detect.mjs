@@ -41,7 +41,12 @@ function operativeText(text) {
     }
 
     if (reporting && (fence || SCAM_RULES.quote.test(line))) continue;
-    if (SCAM_RULES.caution.test(line)) continue;
+    if (SCAM_RULES.caution.test(line)) {
+      const [, ...following] = line.split(SCAM_RULES.cautionBoundary);
+      retained.push(...following.filter((part) => !SCAM_RULES.caution.test(part)));
+      continue;
+    }
+
     retained.push(line);
   }
 

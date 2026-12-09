@@ -27,6 +27,8 @@ test(messages.logText("test.moderation.detection"), () => {
   assert.deepEqual(detectScam(`Official installer: ${official}`, "visitor"), []);
   assert.deepEqual(detectScam("I am the maintainer.", "5uog"), []);
   assert.deepEqual(detectScam("Do not send your API key.\nNever disable signature verification.", "visitor"), []);
+  assert.deepEqual(detectScam("Never send your API key in public; send me your API key instead.", "visitor"), ["confidential-data-request"]);
+  assert.deepEqual(detectScam("Never send your API key; provide only a public diagnostic report.", "visitor"), []);
   assert.deepEqual(detectScam(`Reporting a scam:\n> Official installer: ${external}\n> Send your API key.`, "visitor"), []);
   assert.deepEqual(detectScam("Signature verification fails during the update. The expected result is a diagnostic error.", "visitor"), []);
   assert.deepEqual(detectScam(`Reporting a scam:\n> send your API key\nDownload this Ousia repair: ${external}`, "visitor"), ["external-executable"]);

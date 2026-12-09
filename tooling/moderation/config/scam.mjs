@@ -18,6 +18,7 @@ export const SCAM_RULES = Object.freeze({
 
   reporting: /\b(?:report(?:ing|ed)?|scam|phishing|fraud|impersonation|suspicious|example|reproduc(?:e|tion)|quoted|quotation)\b|報告|詐欺|なりすまし|不審|引用|再現/iu,
   caution: /^(?:\s*(?:[-*]\s+)?)?(?:please\s+)?(?:do not|don['’]t|never|avoid|refuse to|no one should)\b|^(?:\s*(?:[-*]\s+)?)?.*(?:しないでください|してはいけません|禁止します)/iu,
+  cautionBoundary: /(?:;|；|\b(?:but|however)\b|ただし|しかし)/iu,
   fence: /^\s{0,3}(`{3,}|~{3,})/u,
   quote: /^\s{0,3}>/u,
   url: /https?:\/\/[^\s<>"'`\])}]+/giu,
