@@ -65,7 +65,6 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
   }
 });
 
-
 test(messages.logText("test.distribution.licence-notices"), () => {
   const directory = mkdtempSync(join(tmpdir(), "ousia-licence-notices-"));
   try {
