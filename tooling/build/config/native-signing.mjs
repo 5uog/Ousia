@@ -8,8 +8,10 @@ import { BUILD_PROCESS_POLICY } from "./process.mjs";
 export const NATIVE_SIGNING = Object.freeze({
   releaseVariable: "OUSIA_NATIVE_RELEASE",
   requiredValue: "true",
+  unsignedScheme: "none",
   schemes: { win32: "authenticode", darwin: "developer-id", linux: "ed25519" },
   windows: {
+    modeVariable: "OUSIA_WINDOWS_SIGNING_MODE",
     certificateVariable: "WIN_CSC_LINK",
     thumbprintVariable: "OUSIA_WINDOWS_SIGNER_SHA1",
     thumbprint: /^[A-Fa-f0-9]{40}$/u,
@@ -23,6 +25,11 @@ export const NATIVE_SIGNING = Object.freeze({
     signatureType: "Authenticode"
   },
   mac: {
+    modeVariable: "OUSIA_MAC_SIGNING_MODE",
+    adHoc: {
+      sign: { identity: "-", hardenedRuntime: false },
+      notarize: false
+    },
     applicationVariable: "OUSIA_MAC_APPLICATION_IDENTITY",
     installerVariable: "OUSIA_MAC_INSTALLER_IDENTITY",
     teamVariable: "APPLE_TEAM_ID",

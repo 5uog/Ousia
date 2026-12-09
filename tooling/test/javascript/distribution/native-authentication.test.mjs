@@ -10,13 +10,14 @@ import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { nativeSigningConfiguration, nativeSigningPolicy, requireNativeAuthentication } from "../../../build/src/distribution/authentication/policy.mjs";
+import { verifyNativeAuthentication } from "../../../build/src/distribution/authentication/verify.mjs";
 import { verifyWindowsAuthentication } from "../../../build/src/distribution/authentication/windows.mjs";
 import { verifyMacAuthentication } from "../../../build/src/distribution/authentication/macos.mjs";
 import { nativeSigningFixture as fixture } from "../fixtures/config/native-signing.fixture.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
-const windowsEnvironment = { OUSIA_NATIVE_RELEASE: "true", OUSIA_WINDOWS_SIGNER_SHA1: fixture.windows.thumbprint.toLowerCase() };
-const macEnvironment = { OUSIA_NATIVE_RELEASE: "true", APPLE_TEAM_ID: fixture.mac.team, OUSIA_MAC_APPLICATION_IDENTITY: fixture.mac.application, OUSIA_MAC_INSTALLER_IDENTITY: fixture.mac.installer, APPLE_ID: "test@example.invalid", APPLE_APP_SPECIFIC_PASSWORD: "test-only" };
+const windowsEnvironment = { OUSIA_NATIVE_RELEASE: "true", ...fixture.windowsPolicyEnvironment, OUSIA_WINDOWS_SIGNER_SHA1: fixture.windows.thumbprint.toLowerCase() };
+const macEnvironment = { OUSIA_NATIVE_RELEASE: "true", ...fixture.macPolicyEnvironment, APPLE_ID: "test@example.invalid", APPLE_APP_SPECIFIC_PASSWORD: "test-only" };
 
 test(messages.logText("test.distribution.native-signing-policy"), () => {
   for (const platform of ["win32", "darwin", "linux"]) {
@@ -25,7 +26,35 @@ test(messages.logText("test.distribution.native-signing-policy"), () => {
     assert.deepEqual(nativeSigningConfiguration(target, null, {}), target.configuration);
   }
 
-  assert.throws(() => nativeSigningPolicy("win32", { OUSIA_NATIVE_RELEASE: "true" }));
+  const freeEnvironment = { OUSIA_NATIVE_RELEASE: "true", OUSIA_WINDOWS_SIGNING_MODE: "", OUSIA_MAC_SIGNING_MODE: "" };
+  for (const platform of ["win32", "darwin"]) {
+    const target = distribution(/** @type {NodeJS.Platform} */ (platform), "x64");
+    const policy = nativeSigningPolicy(platform, freeEnvironment);
+    assert.deepEqual(policy, fixture.unsigned);
+    assert.deepEqual(nativeSigningPolicy(platform, { OUSIA_NATIVE_RELEASE: "true" }), fixture.unsigned);
+    assert.deepEqual(verifyNativeAuthentication(target, policy), fixture.unsigned);
+    const configuration = nativeSigningConfiguration(target, policy, freeEnvironment);
+    assert.equal(Object.hasOwn(configuration, "forceCodeSigning"), false);
+    assert.deepEqual(configuration.fileOptions, target.configuration.fileOptions);
+    assert.deepEqual(configuration.nsis, target.configuration.nsis);
+    assert.deepEqual(configuration.msi, target.configuration.msi);
+    assert.deepEqual(configuration.pkg, target.configuration.pkg);
+    if (platform === "win32") {
+      assert.ok("sign" in configuration.win);
+      assert.equal(configuration.win.sign, false);
+    } else {
+      assert.ok("sign" in configuration.mac && "notarize" in configuration.mac);
+      assert.equal(configuration.mac.sign.identity, "-");
+      assert.equal(configuration.mac.notarize, false);
+    }
+  }
+
+  assert.throws(() => nativeSigningPolicy("win32", { ...freeEnvironment, OUSIA_WINDOWS_SIGNING_MODE: "developer-id" }));
+  assert.throws(() => nativeSigningPolicy("darwin", { ...freeEnvironment, OUSIA_MAC_SIGNING_MODE: "authenticode" }));
+  assert.throws(() => nativeSigningPolicy("win32", { ...freeEnvironment, OUSIA_WINDOWS_SIGNING_MODE: "authenticode" }));
+  assert.throws(() => nativeSigningPolicy("darwin", { ...freeEnvironment, OUSIA_MAC_SIGNING_MODE: "developer-id" }));
+  assert.deepEqual(nativeSigningPolicy("win32", { ...windowsEnvironment, OUSIA_WINDOWS_SIGNING_MODE: "none" }), fixture.unsigned);
+  assert.deepEqual(nativeSigningPolicy("darwin", { ...macEnvironment, OUSIA_MAC_SIGNING_MODE: "none" }), fixture.unsigned);
   assert.throws(() => nativeSigningPolicy("win32", { ...windowsEnvironment, OUSIA_WINDOWS_SIGNER_SHA1: "invalid" }));
   const windows = nativeSigningPolicy("win32", windowsEnvironment);
   assert.deepEqual(windows, fixture.windows);
@@ -45,6 +74,7 @@ test(messages.logText("test.distribution.native-signing-policy"), () => {
   assert.deepEqual(win.fileOptions, winTarget.configuration.fileOptions);
   const fileCertificate = nativeSigningConfiguration(winTarget, windows, { ...windowsEnvironment, WIN_CSC_LINK: "test-certificate" });
   assert.ok("sign" in fileCertificate.win);
+  assert.ok(fileCertificate.win.sign && typeof fileCertificate.win.sign === "object");
   assert.equal(Object.hasOwn(fileCertificate.win.sign, "certificateSha1"), false);
 
   assert.throws(() => nativeSigningPolicy("darwin", { ...macEnvironment, APPLE_APP_SPECIFIC_PASSWORD: "" }));
@@ -54,7 +84,7 @@ test(messages.logText("test.distribution.native-signing-policy"), () => {
   assert.deepEqual(mac, fixture.mac);
   const macTarget = distribution("darwin", "arm64");
   const config = nativeSigningConfiguration(macTarget, mac, macEnvironment);
-  assert.ok("forceCodeSigning" in config && "identity" in config.pkg);
+  assert.ok("forceCodeSigning" in config && "identity" in config.pkg && "sign" in config.mac && "notarize" in config.mac);
   assert.equal(config.forceCodeSigning, true);
   assert.equal(config.mac.sign.identity, fixture.mac.application.replace(/^Developer ID Application: /u, ""));
   assert.equal(config.mac.sign.hardenedRuntime, true);
@@ -69,6 +99,7 @@ test(messages.logText("test.distribution.native-signing-policy"), () => {
   assert.deepEqual(linux, fixture.linux);
   assert.doesNotThrow(() => requireNativeAuthentication("linux", linux));
   assert.throws(() => requireNativeAuthentication("linux", null));
+  assert.throws(() => requireNativeAuthentication("linux", fixture.unsigned));
   assert.throws(() => requireNativeAuthentication("win32", linux));
   assert.throws(() => requireNativeAuthentication("darwin", { ...mac, installer: mac.application }));
 });

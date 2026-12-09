@@ -6,9 +6,10 @@
 import { createPublicKey, verify } from "node:crypto";
 import { copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { BUILD_PATHS } from "../../config/paths.mjs";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
-import { requireNativeAuthentication } from "./authentication/policy.mjs";
+import { releaseAuthenticationPolicy } from "./authentication/policy.mjs";
 import { verifyNativeAuthentication } from "./authentication/verify.mjs";
 import { verifySbom } from "./sbom/contract.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
@@ -28,10 +29,10 @@ function invalidReport() {
   throw new Error(messages.errorText("tooling.build.update_signing_report"));
 }
 
-async function verifyTarget(target, report, directory = null) {
+async function verifyTarget(target, report, environment, directory = null) {
   if (report.version !== version || report.platform !== target.platform || report.arch !== target.arch || !Array.isArray(report.files) || JSON.stringify(report.licence) !== JSON.stringify(licenceIdentity())) invalidReport();
 
-  requireNativeAuthentication(target.platform, report.nativeAuthentication);
+  if (!isDeepStrictEqual(report.nativeAuthentication, releaseAuthenticationPolicy(target.platform, environment))) throw new Error(messages.errorText("tooling.build.native_signing_invalid", target.platform));
 
   const files = [];
   for (const installer of [...target.installers, target.sbom]) {
@@ -48,9 +49,9 @@ async function verifyTarget(target, report, directory = null) {
 }
 
 /** @param {string} output @param {ReturnType<import("./distribution.mjs").distribution>} target @param {string} reportPath */
-export async function collectReleaseTarget(output, target = distribution(), reportPath = BUILD_PATHS.distributionReport) {
+export async function collectReleaseTarget(output, target = distribution(), reportPath = BUILD_PATHS.distributionReport, environment = process.env) {
   const report = readJson(reportPath);
-  const files = await verifyTarget(target, report);
+  const files = await verifyTarget(target, report, environment);
   verifyNativeAuthentication(target, report.nativeAuthentication);
 
   const destination = absolute(output);
@@ -65,7 +66,7 @@ export async function collectReleaseTarget(output, target = distribution(), repo
 }
 
 /** @param {string} input @param {string} output @param {ReturnType<import("./update-signature.mjs").updateSigner>} signer */
-export async function signReleaseBundle(input, output, signer) {
+export async function signReleaseBundle(input, output, signer, environment = process.env) {
   const root = absolute(input);
   const targets = releaseTargets();
   const expected = targets.map(({ platform, arch }) => `${RELEASE_WORKFLOW.inputPrefix}${platform}-${arch}`);
@@ -78,7 +79,7 @@ export async function signReleaseBundle(input, output, signer) {
     const names = [reportName, ...[...target.installers, target.sbom].map((file) => basename(file))];
     const entries = readdirSync(directory, { withFileTypes: true });
     if (entries.length !== names.length || entries.some((entry) => !entry.isFile() || !names.includes(entry.name))) invalidReport();
-    verified.push(...await verifyTarget(target, readJson(join(directory, reportName)), directory));
+    verified.push(...await verifyTarget(target, readJson(join(directory, reportName)), environment, directory));
   }
   if (new Set(verified.map(({ file }) => basename(file))).size !== verified.length) invalidReport();
 

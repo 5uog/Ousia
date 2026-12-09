@@ -19,27 +19,48 @@ function macIdentity(value, prefix, team) {
   return typeof value === "string" && value.startsWith(prefix) && value.endsWith(suffix) && value.length > prefix.length + suffix.length;
 }
 
-export function nativeSigningPolicy(platform, environment = process.env) {
-  const { releaseVariable, requiredValue, schemes, windows, mac } = NATIVE_SIGNING;
-  if (environment[releaseVariable] !== requiredValue) return null;
+function signingMode(platform, variable, environment) {
+  const { schemes, unsignedScheme } = NATIVE_SIGNING;
+  const mode = environment[variable] || unsignedScheme;
+  if (mode !== unsignedScheme && mode !== schemes[platform]) throw new Error(messages.errorText("tooling.build.native_signing_invalid", platform));
 
+  return mode;
+}
+
+export function releaseAuthenticationPolicy(platform, environment = process.env) {
+  const { schemes, unsignedScheme, windows, mac } = NATIVE_SIGNING;
   if (platform === "win32") {
+    const scheme = signingMode(platform, windows.modeVariable, environment);
+    if (scheme === unsignedScheme) return { scheme };
+
     const thumbprint = required(environment, windows.thumbprintVariable, windows.thumbprint).toUpperCase();
-    return { scheme: schemes.win32, thumbprint };
+    return { scheme, thumbprint };
   }
   if (platform === "darwin") {
+    const scheme = signingMode(platform, mac.modeVariable, environment);
+    if (scheme === unsignedScheme) return { scheme };
+
     const team = required(environment, mac.teamVariable, mac.team);
     const application = environment[mac.applicationVariable];
     const installer = environment[mac.installerVariable];
     if (!macIdentity(application, mac.applicationPrefix, team)) throw new Error(messages.errorText("tooling.build.native_signing_required", mac.applicationVariable));
     if (!macIdentity(installer, mac.installerPrefix, team)) throw new Error(messages.errorText("tooling.build.native_signing_required", mac.installerVariable));
-    if (!mac.notaryCredentials.some((group) => group.every((variable) => environment[variable]?.trim()))) throw new Error(messages.errorText("tooling.build.native_notarization_required"));
 
-    return { scheme: schemes.darwin, team, application, installer };
+    return { scheme, team, application, installer };
   }
   if (platform === "linux") return { scheme: schemes.linux };
 
   throw new Error(messages.errorText("tooling.build.native_signing_invalid", platform));
+}
+
+export function nativeSigningPolicy(platform, environment = process.env) {
+  const { releaseVariable, requiredValue, schemes, mac } = NATIVE_SIGNING;
+  if (environment[releaseVariable] !== requiredValue) return null;
+
+  const policy = releaseAuthenticationPolicy(platform, environment);
+  if (policy.scheme === schemes.darwin && !mac.notaryCredentials.some((group) => group.every((variable) => environment[variable]?.trim()))) throw new Error(messages.errorText("tooling.build.native_notarization_required"));
+
+  return policy;
 }
 
 /** @param {ReturnType<import("../distribution.mjs").distribution>} target */
@@ -48,8 +69,19 @@ export function nativeSigningConfiguration(target, policy, environment = process
   if (!policy) return configuration;
 
   requireNativeAuthentication(target.platform, policy);
-  const { windows, mac } = NATIVE_SIGNING;
-  if (policy.scheme === NATIVE_SIGNING.schemes.win32) {
+  const { schemes, unsignedScheme, windows, mac } = NATIVE_SIGNING;
+  if (policy.scheme === unsignedScheme) {
+    if (target.platform === "win32") return {
+      ...configuration,
+      win: { ...configuration.win, sign: false }
+    };
+
+    return {
+      ...configuration,
+      mac: { ...configuration.mac, ...mac.adHoc }
+    };
+  }
+  if (policy.scheme === schemes.win32) {
     const certificate = environment[windows.certificateVariable] ? {} : { certificateSha1: policy.thumbprint };
     return {
       ...configuration,
@@ -65,7 +97,7 @@ export function nativeSigningConfiguration(target, policy, environment = process
       }
     };
   }
-  if (policy.scheme === NATIVE_SIGNING.schemes.darwin) {
+  if (policy.scheme === schemes.darwin) {
     const entitlements = requirePath(mac.entitlements);
     return {
       ...configuration,
@@ -82,7 +114,9 @@ export function nativeSigningConfiguration(target, policy, environment = process
 }
 
 export function requireNativeAuthentication(platform, evidence) {
-  const { schemes, windows, mac } = NATIVE_SIGNING;
+  const { schemes, unsignedScheme, windows, mac } = NATIVE_SIGNING;
+  if (evidence?.scheme === unsignedScheme && (platform === "win32" || platform === "darwin") && Object.keys(evidence).length === 1) return;
+
   if (!evidence || evidence.scheme !== schemes[platform]) throw new Error(messages.errorText("tooling.build.native_signing_invalid", platform));
 
   if (platform === "win32" && typeof evidence.thumbprint === "string" && windows.thumbprint.test(evidence.thumbprint)) return;

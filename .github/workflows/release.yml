@@ -84,6 +84,12 @@ jobs:
       - name: Authenticate the complete release bundle
         env:
           OUSIA_UPDATE_SIGNING_KEY: ${{ secrets.OUSIA_UPDATE_SIGNING_KEY }}
+          OUSIA_WINDOWS_SIGNING_MODE: ${{ vars.OUSIA_WINDOWS_SIGNING_MODE }}
+          OUSIA_MAC_SIGNING_MODE: ${{ vars.OUSIA_MAC_SIGNING_MODE }}
+          OUSIA_WINDOWS_SIGNER_SHA1: ${{ vars.OUSIA_WINDOWS_SIGNER_SHA1 }}
+          OUSIA_MAC_APPLICATION_IDENTITY: ${{ vars.OUSIA_MAC_APPLICATION_IDENTITY }}
+          OUSIA_MAC_INSTALLER_IDENTITY: ${{ vars.OUSIA_MAC_INSTALLER_IDENTITY }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
         run: node tooling/build/scripts/release/release-bundle.mjs workflow-sign
 
       - name: Resolve the attestation subjects

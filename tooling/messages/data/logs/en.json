@@ -126,7 +126,7 @@
   "test.settings.interface-density": ["Density profiles are validated and preserved independently."],
   "test.build-info.ci-number": ["Build metadata and distribution configuration do not depend on a CI build number."],
   "test.build-info.archive": ["Source archives do not inherit an unrelated parent Git revision."],
-  "test.distribution.native-signing-policy": ["Formal signing requires platform identities and preserves development packaging."],
+  "test.distribution.native-signing-policy": ["Formal packaging permits certificate-free releases and enforces explicitly selected native signing."],
   "test.distribution.authenticode": ["Authenticode verification rejects missing, altered, mistimed or foreign-owned signatures."],
   "test.distribution.developer-id": ["Developer ID and notarization checks cover the app, worker and package."],
   "test.distribution.windows": ["Windows x64 distribution includes both installer formats."],

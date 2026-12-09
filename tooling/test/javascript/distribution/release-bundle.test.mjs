@@ -42,7 +42,7 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     const targets = releaseTargets();
     assert.equal(targets.length, releaseFixture.targetCount);
     const expected = new Map();
-    const authentication = { win32: nativeSigningFixture.windows, darwin: nativeSigningFixture.mac, linux: nativeSigningFixture.linux };
+    const authentication = { win32: nativeSigningFixture.unsigned, darwin: nativeSigningFixture.unsigned, linux: nativeSigningFixture.linux };
     for (const target of targets) {
       const path = join(input, `${releaseFixture.inputPrefix}${target.platform}-${target.arch}`);
       mkdirSync(path);
@@ -95,26 +95,64 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
       { ...nativeSigningFixture.windows, thumbprint: "invalid" }
     ]) {
       writeFileSync(reportPath, JSON.stringify({ ...originalRecord, nativeAuthentication }));
-      await assert.rejects(() => signReleaseBundle(input, output, signer));
+      await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
       assert.equal(existsSync(output), false);
     }
 
     const alteredReport = structuredClone(originalRecord);
     Object.assign(alteredReport.files.at(-1), { size: referenceFingerprint(sbomPath).size, sha256: referenceFingerprint(sbomPath).sha256 });
     writeFileSync(reportPath, JSON.stringify(alteredReport));
-    await assert.rejects(() => signReleaseBundle(input, output, signer));
+    await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
     assert.equal(existsSync(output), false);
     writeFileSync(sbomPath, originalSbom);
     writeFileSync(reportPath, originalReport);
 
     rmSync(artifact);
-    await assert.rejects(() => signReleaseBundle(input, output, signer));
+    await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
     assert.equal(existsSync(output), false);
     writeFileSync(artifact, releaseFixture.changedContent);
-    await assert.rejects(() => signReleaseBundle(input, output, signer));
+    await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
     assert.equal(existsSync(output), false);
     writeFileSync(artifact, original);
-    const signatures = await signReleaseBundle(input, output, signer);
+    const signedEnvironment = { ...nativeSigningFixture.windowsPolicyEnvironment, ...nativeSigningFixture.macPolicyEnvironment };
+    await assert.rejects(() => signReleaseBundle(input, output, signer, signedEnvironment));
+    assert.equal(existsSync(output), false);
+
+    const trust = publicKey.export(releaseFixture.publicKeyFormat).toString();
+    for (const { platforms, environment } of [
+      {
+        platforms: ["win32"],
+        environment: nativeSigningFixture.windowsPolicyEnvironment
+      },
+      {
+        platforms: ["darwin"],
+        environment: nativeSigningFixture.macPolicyEnvironment
+      },
+      {
+        platforms: ["win32", "darwin"],
+        environment: signedEnvironment
+      }
+    ]) {
+      const signedReports = [];
+      for (const target of targets.filter(({ platform }) => platforms.includes(platform))) {
+        const path = join(input, `${releaseFixture.inputPrefix}${target.platform}-${target.arch}`, reportName);
+        const original = readJson(path);
+        signedReports.push({ path, original });
+        const nativeAuthentication = target.platform === "win32" ? nativeSigningFixture.windows : nativeSigningFixture.mac;
+        writeFileSync(path, JSON.stringify({ ...original, nativeAuthentication }));
+      }
+      await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
+      if (platforms.includes("win32")) await assert.rejects(() => signReleaseBundle(input, output, signer, { ...environment, OUSIA_WINDOWS_SIGNER_SHA1: nativeSigningFixture.wrongThumbprint }));
+      if (platforms.includes("darwin")) await assert.rejects(() => signReleaseBundle(input, output, signer, { ...environment, OUSIA_MAC_APPLICATION_IDENTITY: nativeSigningFixture.mac.application.replace("Example", "Another") }));
+      assert.equal(existsSync(output), false);
+
+      await signReleaseBundle(input, output, signer, environment);
+      await verifyReleaseBundle(output, trust);
+      rmSync(output, { recursive: true });
+      for (const { path, original } of signedReports) writeFileSync(path, JSON.stringify(original));
+    }
+
+    const signatures = await signReleaseBundle(input, output, signer, {});
     assert.equal(signatures.length, releaseFixture.signedAssetCount);
     assert.equal(readdirSync(output).length, releaseFixture.signedAssetCount);
     for (const [name, record] of expected) {
@@ -124,7 +162,6 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
       const { size, sha256 } = referenceFingerprint(join(output, name));
       assert.deepEqual({ size, sha256 }, { size: record.size, sha256: record.sha256 });
     }
-    const trust = publicKey.export(releaseFixture.publicKeyFormat).toString();
     await verifyReleaseBundle(output, trust);
     await assert.rejects(() => verifyReleaseBundle(output));
     const name = [...expected.keys()][0];
@@ -144,14 +181,16 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     await verifyReleaseBundle(output, trust);
     const collection = join(directory, releaseFixture.collection);
     const report = join(directory, reportName);
-    const linux = targets.find(({ platform, arch }) => platform === "linux" && arch === "x64");
-    const nativePath = join(input, `${releaseFixture.inputPrefix}${linux.platform}-${linux.arch}`);
-    const nativeTarget = { ...linux, installers: linux.installers.map((installer) => join(nativePath, basename(installer))) };
-    nativeTarget.sbom = join(nativePath, basename(linux.sbom));
-    const files = [...nativeTarget.installers, nativeTarget.sbom].map(referenceFingerprint);
-    writeFileSync(report, JSON.stringify({ version, platform: linux.platform, arch: linux.arch, licence, nativeAuthentication: nativeSigningFixture.linux, files }));
-    await collectReleaseTarget(collection, nativeTarget, report);
-    assert.deepEqual(readdirSync(collection).sort(), [reportName, ...[...nativeTarget.installers, nativeTarget.sbom].map((file) => basename(file))].sort());
+    for (const target of targets) {
+      const nativePath = join(input, `${releaseFixture.inputPrefix}${target.platform}-${target.arch}`);
+      const nativeTarget = { ...target, installers: target.installers.map((installer) => join(nativePath, basename(installer))), sbom: join(nativePath, basename(target.sbom)) };
+      const files = [...nativeTarget.installers, nativeTarget.sbom].map(referenceFingerprint);
+      writeFileSync(report, JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, nativeAuthentication: authentication[target.platform], files }));
+      if (target.platform !== "linux") await assert.rejects(() => collectReleaseTarget(collection, nativeTarget, report, signedEnvironment));
+      await collectReleaseTarget(collection, nativeTarget, report, {});
+      assert.deepEqual(readdirSync(collection).sort(), [reportName, ...[...nativeTarget.installers, nativeTarget.sbom].map((file) => basename(file))].sort());
+      rmSync(collection, { recursive: true });
+    }
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

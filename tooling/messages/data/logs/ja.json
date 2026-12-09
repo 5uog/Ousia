@@ -126,7 +126,7 @@
   "test.settings.interface-density": ["表示密度のプロファイルを独立して検証し保持する。"],
   "test.build-info.ci-number": ["ビルド情報と配布設定はCIのビルド番号に依存しない。"],
   "test.build-info.archive": ["ソースアーカイブは無関係な親リポジトリのGitリビジョンを継承しない。"],
-  "test.distribution.native-signing-policy": ["正式配布の署名条件を検証し、開発用ビルドの配布契約を保全します。"],
+  "test.distribution.native-signing-policy": ["証明書未保有時の正式配布を許容し、明示的に選択したOS固有の署名契約を検証します。"],
   "test.distribution.authenticode": ["Authenticode署名の欠落又は改変を検出し、署名者とタイムスタンプを照合します。"],
   "test.distribution.developer-id": ["アプリケーションとワーカー及びPKGのDeveloper ID署名と公証を検証します。"],
   "test.distribution.windows": ["Windows x64の配布物に両インストーラー形式を含める。"],

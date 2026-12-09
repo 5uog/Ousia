@@ -40,6 +40,13 @@ concurrency:
 jobs:
   dependencies:
     runs-on: ${{ matrix.os }}
+    env:
+      OUSIA_WINDOWS_SIGNING_MODE: ${{ vars.OUSIA_WINDOWS_SIGNING_MODE }}
+      OUSIA_MAC_SIGNING_MODE: ${{ vars.OUSIA_MAC_SIGNING_MODE }}
+      OUSIA_WINDOWS_SIGNER_SHA1: ${{ vars.OUSIA_WINDOWS_SIGNER_SHA1 }}
+      OUSIA_MAC_APPLICATION_IDENTITY: ${{ vars.OUSIA_MAC_APPLICATION_IDENTITY }}
+      OUSIA_MAC_INSTALLER_IDENTITY: ${{ vars.OUSIA_MAC_INSTALLER_IDENTITY }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
     strategy:
       fail-fast: false
       matrix:
@@ -93,22 +100,19 @@ jobs:
         if: ${{ !inputs.release-build && hashFiles('src/ui/shell/document.tsx') != '' }}
         run: npm run build
 
-      - name: Build authenticated native distribution
+      - name: Build release distribution
         if: inputs.release-build
         env:
           OUSIA_NATIVE_RELEASE: "true"
-          OUSIA_WINDOWS_SIGNER_SHA1: ${{ runner.os == 'Windows' && vars.OUSIA_WINDOWS_SIGNER_SHA1 || '' }}
-          WIN_CSC_LINK: ${{ runner.os == 'Windows' && secrets.WIN_CSC_LINK || '' }}
-          WIN_CSC_KEY_PASSWORD: ${{ runner.os == 'Windows' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
-          OUSIA_MAC_APPLICATION_IDENTITY: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_APPLICATION_IDENTITY || '' }}
-          OUSIA_MAC_INSTALLER_IDENTITY: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_INSTALLER_IDENTITY || '' }}
-          CSC_LINK: ${{ runner.os == 'macOS' && secrets.CSC_LINK || '' }}
-          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.CSC_KEY_PASSWORD || '' }}
-          CSC_INSTALLER_LINK: ${{ runner.os == 'macOS' && secrets.CSC_INSTALLER_LINK || '' }}
-          CSC_INSTALLER_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.CSC_INSTALLER_KEY_PASSWORD || '' }}
-          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
-          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && vars.APPLE_TEAM_ID || '' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE != 'developer-id' && 'false' || 'true' }}
+          WIN_CSC_LINK: ${{ runner.os == 'Windows' && vars.OUSIA_WINDOWS_SIGNING_MODE == 'authenticode' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ runner.os == 'Windows' && vars.OUSIA_WINDOWS_SIGNING_MODE == 'authenticode' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+          CSC_LINK: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.CSC_KEY_PASSWORD || '' }}
+          CSC_INSTALLER_LINK: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.CSC_INSTALLER_LINK || '' }}
+          CSC_INSTALLER_KEY_PASSWORD: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.CSC_INSTALLER_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
         run: npm run build
 
       - name: Verify packaged runtime dependencies
