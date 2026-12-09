@@ -6,10 +6,10 @@
 import { lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { TextDecoder } from "node:util";
-import { CHANGELOG } from "../../config/changelog.mjs";
-import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../config/manifest.mjs";
-import { compareVersions } from "../../../../src/config/settings/updates/version.ts";
-import messages from "../../../messages/src/catalog.cjs";
+import { CHANGELOG } from "../config/changelog.mjs";
+import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../config/manifest.mjs";
+import { compareVersions } from "../../../src/config/settings/updates/version.ts";
+import messages from "../../messages/src/catalog.cjs";
 
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 

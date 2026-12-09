@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CHANGELOG } from "../../../repository/config/changelog.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
-import { reconcileChangelog } from "../../../repository/src/releases/changelog.mjs";
+import { reconcileChangelog } from "../../../repository/src/changelog.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 /** @param {import("node:test").TestContext} t */

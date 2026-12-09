@@ -7,7 +7,7 @@ import "../../messages/src/cli-language.mjs";
 
 import { CHANGELOG } from "../config/changelog.mjs";
 import { PROJECT_ROOT } from "../config/paths.mjs";
-import { reconcileChangelog } from "../src/releases/changelog.mjs";
+import { reconcileChangelog } from "../src/changelog.mjs";
 import { verified } from "../../messages/src/report.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
