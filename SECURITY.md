@@ -31,3 +31,11 @@ The build information is copied to the local clipboard. The log export facility 
 ## Remediation and Disclosure
 
 The maintainer coordinates vulnerability assessment and any ensuing remediation through private correspondence. The timing of public disclosure is considered in light of the risk of exploitation pending the availability of a correction or mitigation. Where a public advisory is issued, it may identify the affected versions and describe the corrective measures or available mitigation. No determinate interval for assessment, remediation or publication is prescribed by this policy.
+
+## Technical Security References
+
+The [Threat Model](docs/security/threat-model.md) delineates the execution and data boundaries. The [Update Authentication](docs/security/update-authentication.md) specification defines the conditions upon which an acquired artifact is admitted to installation. The [Key Management](docs/security/key-management.md) provisions govern the custody and replacement of the signing authority.
+
+The repository's scheduled Security audit workflow examines npm and Rust vulnerabilities, workflow security and the fetched Git history. CodeQL examines JavaScript, TypeScript and Rust. Dependency review examines changes introduced through pull requests. A finding or a successful audit is subject to the coverage of the respective analysis.
+
+Scam Guard refers suspicious public issue content to the proprietor for examination. Its classification carries no determination of misconduct and effects no automatic deletion or sanction.

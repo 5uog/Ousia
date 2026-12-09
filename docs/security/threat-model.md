@@ -8,13 +8,13 @@ The present implementation furnishes no credential-registration or API credentia
 
 ## Execution Boundaries
 
-| Domain | Enforcement and residual exposure |
-| --- | --- |
-| Electron Main | Owns persistence, privileged desktop operations and release acquisition. Compromise of Main affords the privileges of the application process. |
-| Preload and Renderer | Context isolation, sandboxing, web security and the disabled Node integration constrain Renderer access. The bridge exposes enumerated operations; a compromised Renderer may nevertheless invoke operations permitted by that bridge. |
-| IPC ingress | The Main handler verifies the sender against the designated window and its main frame, including the expected URL. Requests are subject to the versioned IPC validation contract. Correct origin and shape do not establish that a request reflects the user's intention. |
-| Native worker | Calculation requests traverse the worker protocol. The executable is a separate process running under the invoking account; process separation supplies no independent operating-system confinement guarantee. |
-| Local persistence | Database transactions and file catalog management protect specified consistency properties. They do not authenticate arbitrary files written by another process possessing the requisite filesystem permissions. |
+| Domain               | Enforcement and residual exposure                                                                                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Electron Main        | Owns persistence, privileged desktop operations and release acquisition. Compromise of Main affords the privileges of the application process.                                                                                                                            |
+| Preload and Renderer | Context isolation, sandboxing, web security and the disabled Node integration constrain Renderer access. The bridge exposes enumerated operations; a compromised Renderer may nevertheless invoke operations permitted by that bridge.                                    |
+| IPC ingress          | The Main handler verifies the sender against the designated window and its main frame, including the expected URL. Requests are subject to the versioned IPC validation contract. Correct origin and shape do not establish that a request reflects the user's intention. |
+| Native worker        | Calculation requests traverse the worker protocol. The executable is a separate process running under the invoking account; process separation supplies no independent operating-system confinement guarantee.                                                            |
+| Local persistence    | Database transactions and file catalog management protect specified consistency properties. They do not authenticate arbitrary files written by another process possessing the requisite filesystem permissions.                                                          |
 
 The source governing these boundaries resides in [`src/app/ipc/`](../../src/app/ipc/), [`src/preload/`](../../src/preload/), [`src/config/ipc/`](../../src/config/ipc/), [`src/runtime/`](../../src/runtime/) and [`src/storage/`](../../src/storage/). Window security preferences and navigation restrictions reside in the desktop configuration and lifecycle code. The release-notes Renderer invokes micromark with dangerous HTML and dangerous protocols disabled; this constrains that particular Markdown rendering path. Other input-processing paths remain subject to their own validation contracts.
 

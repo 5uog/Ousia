@@ -6,12 +6,12 @@ The packaged application derives its update trust anchor from [`update-public-ke
 
 The payload has five fields:
 
-| Field | Authenticated particular |
-| --- | --- |
-| `version` | Product version of the candidate release. |
-| `name` | Exact distribution filename. |
-| `size` | Artifact length in bytes. |
-| `sha256` | SHA-256 digest of the artifact. |
+| Field     | Authenticated particular                                     |
+| --------- | ------------------------------------------------------------ |
+| `version` | Product version of the candidate release.                    |
+| `name`    | Exact distribution filename.                                 |
+| `size`    | Artifact length in bytes.                                    |
+| `sha256`  | SHA-256 digest of the artifact.                              |
 | `licence` | Agreement revision and digests of the two language editions. |
 
 The publication mechanism obtains the digest and byte length from the actual installer. The signing implementation also checks the identity of the accepted private key by deriving its public counterpart and comparing it with the configured public key. Release-bundle collection and verification compare installer fingerprints with the recorded build report; existing remote artifacts are not overwritten when their recorded identities conflict.
@@ -31,3 +31,9 @@ A failed acquisition removes its provisional directory. A failed signature check
 The Ed25519 signature authenticates an installer relative to the public key embedded in the executing application. It does not authenticate the host, establish that the source code was benign, or constitute an operating-system code-signing certificate. Version comparison precludes an authenticated automatic downgrade relative to the executing version; the release service can still withhold newer versions. There is no implemented remote revocation list or automatic replacement of the embedded trust anchor. Manual installation outside this update path is governed by the protections of the respective installation environment and any independent verification performed by the recipient.
 
 The implementation is in [`tooling/build/src/distribution/update-signature.mjs`](../../tooling/build/src/distribution/update-signature.mjs), [`tooling/build/src/distribution/release-bundle.mjs`](../../tooling/build/src/distribution/release-bundle.mjs), and [`src/app/startup/updates/`](../../src/app/startup/updates/).
+
+## Distribution Inventory
+
+The formal packaging procedure generates a CycloneDX 1.6 JSON inventory for each platform and architecture. Its installer records contain the SHA-256 digest and length of the corresponding installer files. The dependency inventory distinguishes lockfile entries from package identities observed within the ASAR archive, the Electron runtime and the target-specific native worker dependency graph. The unpacked distribution's regular files are individually fingerprinted. The inventory does not independently resolve the provenance of every bundled JavaScript module or the contents of installer-internal resources. Symbolic links are not traversed.
+
+The release bundle retains the inventory alongside its installers and subjects the inventory to the same detached-signature procedure. Collection and verification compare the installer records against the actual installer bytes. The inventory supplies constituent information and does not establish the absence of vulnerabilities in the enumerated components.
