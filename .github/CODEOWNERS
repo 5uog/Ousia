@@ -1,0 +1,34 @@
+# Default stewardship of the individually maintained repository.
+* @5uog
+
+# IPC contracts and execution boundaries.
+/src/config/ipc/ @5uog
+/src/app/ipc/ @5uog
+/src/preload/ @5uog
+/src/runtime/ @5uog
+/src/app/lifecycle/windows/security.ts @5uog
+/src/config/app/desktop/window.ts @5uog
+
+# Update authentication and formal distribution.
+/src/app/startup/updates/ @5uog
+/src/config/settings/updates/ @5uog
+/src/config/app/data/distribution/ @5uog
+/src/app/startup/licensing.ts @5uog
+/src/config/app/licensing.ts @5uog
+/src/config/app/data/licensing.json @5uog
+/tooling/build/ @5uog
+/tooling/quality/ @5uog
+/package.json @5uog
+/package-lock.json @5uog
+/engine/ @5uog
+
+# Proprietary instruments and repository governance.
+/LICENSE @5uog
+/LICENSES/ @5uog
+/TRADEMARK.md @5uog
+/SECURITY.md @5uog
+/PRIVACY.md @5uog
+/GOVERNANCE.md @5uog
+/CONTRIBUTING.md @5uog
+/CODE_OF_CONDUCT.md @5uog
+/.github/ @5uog
