@@ -14,7 +14,7 @@ If private reporting is unavailable, a public issue may be used to request a pri
 
 ## Diagnostic information
 
-The build information available under **Application Settings → Debug → Copy build information** assists the maintainer in identifying the affected executable and its runtime dependencies. The diagnostic register contains the application version, compilation time, available Git revision and working tree status, operating system, architecture, packaging status, runtime component versions, native worker digest and protocol versions. Fields that cannot be obtained are omitted from the display and clipboard output.
+The build information available under **Settings → Debug → Build and Diagnostic Information → Copy build information** assists the maintainer in identifying the affected executable and its runtime dependencies. The diagnostic register contains the application version, compilation time, available Git revision and working tree status, operating system, architecture, packaging status, runtime component versions, native worker digest and protocol versions. Fields that cannot be obtained are omitted from the display and clipboard output.
 
 If Ousia cannot start, the application version and distribution filename, together with the source revision if known, provide an alternative basis for identification.
 
