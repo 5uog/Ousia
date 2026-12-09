@@ -92,7 +92,7 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
   assert.deepEqual([...transformed.matchAll(/<Control\b[^>]*\bType="CheckBox"[^>]*\bCheckBoxValue="1" Property="([^"\n]+)"/gu)].map((match) => match[1]), ["OusiaJapaneseLicenceAccepted"]);
   const japanese = /<Dialog Id="OusiaJapaneseLicenceDlg"[\s\S]*?<\/Dialog>/u.exec(transformed)?.[0];
   assert.ok(japanese);
-  assert.match(japanese, /<Condition Action="disable"><!\[CDATA\[OusiaJapaneseLicenceAccepted <> "1"\]\]><\/Condition><Condition Action="enable">OusiaJapaneseLicenceAccepted = "1"<\/Condition>/u);
+  assert.match(japanese, /<Condition Action="disable"><!\[CDATA\[OusiaJapaneseLicenceAccepted <> "1"\]\]><\/Condition>\s*<Condition Action="enable">OusiaJapaneseLicenceAccepted = "1"<\/Condition>/u);
   for (const [button, destination] of [
     ["English", "LicenseAgreementDlg"],
     ["Japanese", "OusiaJapaneseLicenceDlg"]
@@ -104,7 +104,7 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
       ["OusiaJapaneseLicenceAccepted", "2"],
       ["OUSIA_LICENCE_ACCEPTED", "3"]
     ]);
-    assert.ok(control.endsWith(`<Publish Event="NewDialog" Value="${destination}" Order="4">1</Publish>`));
+    assert.ok(control.trimEnd().endsWith(`<Publish Event="NewDialog" Value="${destination}" Order="4">1</Publish>`));
   }
   for (const [language, dialog, property] of [
     ["en", "LicenseAgreementDlg", "LicenseAccepted"],

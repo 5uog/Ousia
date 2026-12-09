@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { LICENCE_LABELS, LICENCE_RESOURCES } from "../../../config/licensing.mjs";
-import { MSI_LICENCE_ACCEPTANCE, MSI_LICENCE_UI, MSI_LOCALIZATION } from "../../../config/msi.mjs";
+import { MSI_LICENCE_ACCEPTANCE, MSI_LICENCE_LAYOUT, MSI_LICENCE_UI, MSI_LOCALIZATION } from "../../../config/msi.mjs";
 import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 import { installerReceipt, licenceIdentity } from "./documents.mjs";
@@ -16,39 +16,68 @@ function publish(dialog, control, destination, order, condition) {
   return `<Publish Dialog="${dialog}" Control="${control}" Event="NewDialog" Value="${destination}" Order="${order}"><![CDATA[${condition}]]></Publish>`;
 }
 
-function button(id, x, label, destination) {
-  return `<Control Id="${id}" Type="PushButton" X="${x}" Y="243" Width="56" Height="17" Text="${escape(label)}"${id === "Cancel" ? ' Cancel="yes"' : ""}><Publish Event="${id === "Cancel" ? "SpawnDialog" : "NewDialog"}" Value="${destination}">1</Publish></Control>`;
+function geometry(dimensions) {
+  return Object.entries(dimensions).map(([name, value]) => `${name}="${value}"`).join(" ");
+}
+
+function button(id, label, destination) {
+  const { navigation, positions } = MSI_LICENCE_LAYOUT;
+  const cancel = id === "Cancel";
+  const attributes = geometry({ X: positions[id], ...navigation });
+
+  return `<Control Id="${id}" Type="PushButton" ${attributes} Text="${escape(label)}"${cancel ? ' Cancel="yes"' : ""}>
+      <Publish Event="${cancel ? "SpawnDialog" : "NewDialog"}" Value="${destination}">1</Publish>
+    </Control>`;
 }
 
 function frame() {
-  return '<Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="no" Text="!(loc.LicenseAgreementDlgBannerBitmap)"/><Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0"/><Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0"/>';
+  const { banner, bannerLine, bottomLine } = MSI_LICENCE_LAYOUT;
+  return `<Control Id="BannerBitmap" Type="Bitmap" ${geometry(banner)} TabSkip="no" Text="!(loc.LicenseAgreementDlgBannerBitmap)"/>
+    <Control Id="BannerLine" Type="Line" ${geometry(bannerLine)}/>
+    <Control Id="BottomLine" Type="Line" ${geometry(bottomLine)}/>`;
 }
 
 function languageDialog() {
+  const { dialog, languageDescription, languageChoices } = MSI_LICENCE_LAYOUT;
   const en = LICENCE_LABELS.en;
   const ja = LICENCE_LABELS.ja;
-  const reset = [...Object.values(MSI_LICENCE_ACCEPTANCE), "OUSIA_LICENCE_ACCEPTED"].map((property, index) => `<Publish Property="${property}" Value="{}" Order="${index + 1}">1</Publish>`).join("");
-  return `<Dialog Id="OusiaLicenceLanguageDlg" Width="370" Height="270" Title="${escape(en["ui.licence.installer.select"])}">
+  const properties = [...Object.values(MSI_LICENCE_ACCEPTANCE), "OUSIA_LICENCE_ACCEPTED"];
+  const reset = properties.map((property, index) => `<Publish Property="${property}" Value="{}" Order="${index + 1}">1</Publish>`).join("\n      ");
+
+  return `<Dialog Id="OusiaLicenceLanguageDlg" ${geometry(dialog)} Title="${escape(en["ui.licence.installer.select"])}">
     ${frame()}
-    <Control Id="Description" Type="Text" X="20" Y="60" Width="330" Height="40" Text="${escape(`${en["ui.licence.installer.select"]}\n${ja["ui.licence.installer.select"]}`)}"/>
-    <Control Id="English" Type="PushButton" X="20" Y="110" Width="150" Height="28" Default="yes" Text="${escape(en["ui.licence.installer.name"])}">${reset}<Publish Event="NewDialog" Value="LicenseAgreementDlg" Order="4">1</Publish></Control>
-    <Control Id="Japanese" Type="PushButton" X="200" Y="110" Width="150" Height="28" Text="${escape(ja["ui.licence.installer.name"])}">${reset}<Publish Event="NewDialog" Value="OusiaJapaneseLicenceDlg" Order="4">1</Publish></Control>
-    ${button("Back", 180, en["ui.licence.installer.back"], "WelcomeDlg")}
-    ${button("Cancel", 304, en["ui.licence.installer.cancel"], "CancelDlg")}
+    <Control Id="Description" Type="Text" ${geometry(languageDescription)} Text="${escape(`${en["ui.licence.installer.select"]}\n${ja["ui.licence.installer.select"]}`)}"/>
+    <Control Id="English" Type="PushButton" ${geometry(languageChoices.en)} Default="yes" Text="${escape(en["ui.licence.installer.name"])}">
+      ${reset}
+      <Publish Event="NewDialog" Value="LicenseAgreementDlg" Order="${properties.length + 1}">1</Publish>
+    </Control>
+    <Control Id="Japanese" Type="PushButton" ${geometry(languageChoices.ja)} Text="${escape(ja["ui.licence.installer.name"])}">
+      ${reset}
+      <Publish Event="NewDialog" Value="OusiaJapaneseLicenceDlg" Order="${properties.length + 1}">1</Publish>
+    </Control>
+    ${button("Back", en["ui.licence.installer.back"], "WelcomeDlg")}
+    ${button("Cancel", en["ui.licence.installer.cancel"], "CancelDlg")}
   </Dialog>`;
 }
 
 function japaneseDialog(path) {
+  const layout = MSI_LICENCE_LAYOUT;
   const labels = LICENCE_LABELS.ja;
-  return `<Dialog Id="OusiaJapaneseLicenceDlg" Width="370" Height="270" Title="${escape(labels["ui.licence.title"])}">
+  const property = MSI_LICENCE_ACCEPTANCE.ja;
+  const next = geometry({ X: layout.positions.Next, ...layout.navigation });
+
+  return `<Dialog Id="OusiaJapaneseLicenceDlg" ${geometry(layout.dialog)} Title="${escape(labels["ui.licence.title"])}">
     ${frame()}
-    <Control Id="Title" Type="Text" X="15" Y="6" Width="340" Height="15" Transparent="yes" NoPrefix="yes" Text="${escape(labels["ui.licence.title"])}"/>
-    <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="${escape(labels["ui.licence.installer.read"])}"/>
-    <Control Id="LicenseText" Type="ScrollableText" X="20" Y="60" Width="330" Height="140" Sunken="yes" TabSkip="no"><Text SourceFile="${escape(path)}"/></Control>
-    <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" X="20" Y="207" Width="330" Height="18" CheckBoxValue="1" Property="${MSI_LICENCE_ACCEPTANCE.ja}" Text="${escape(labels["ui.licence.accept"])}"/>
-    ${button("Back", 180, labels["ui.licence.installer.back"], "OusiaLicenceLanguageDlg")}
-    <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="${escape(labels["ui.licence.installer.next"])}"><Condition Action="disable"><![CDATA[${MSI_LICENCE_ACCEPTANCE.ja} <> "1"]]></Condition><Condition Action="enable">${MSI_LICENCE_ACCEPTANCE.ja} = "1"</Condition></Control>
-    ${button("Cancel", 304, labels["ui.licence.installer.cancel"], "CancelDlg")}
+    <Control Id="Title" Type="Text" ${geometry(layout.title)} Transparent="yes" NoPrefix="yes" Text="${escape(labels["ui.licence.title"])}"/>
+    <Control Id="Description" Type="Text" ${geometry(layout.description)} Transparent="yes" NoPrefix="yes" Text="${escape(labels["ui.licence.installer.read"])}"/>
+    <Control Id="LicenseText" Type="ScrollableText" ${geometry(layout.text)} Sunken="yes" TabSkip="no"><Text SourceFile="${escape(path)}"/></Control>
+    <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" ${geometry(layout.checkbox)} CheckBoxValue="1" Property="${property}" Text="${escape(labels["ui.licence.accept"])}"/>
+    ${button("Back", labels["ui.licence.installer.back"], "OusiaLicenceLanguageDlg")}
+    <Control Id="Next" Type="PushButton" ${next} Default="yes" Text="${escape(labels["ui.licence.installer.next"])}">
+      <Condition Action="disable"><![CDATA[${property} <> "1"]]></Condition>
+      <Condition Action="enable">${property} = "1"</Condition>
+    </Control>
+    ${button("Cancel", labels["ui.licence.installer.cancel"], "CancelDlg")}
   </Dialog>`;
 }
 
@@ -68,7 +97,9 @@ export function bindMsiLicence(project, paths, identity) {
       <WixVariable Id="WixUILicenseRtf" Value="${escape(paths.en)}"/>
       <CustomAction Id="OusiaRequireLicence" Error="${escape(LICENCE_LABELS.en["ui.licence.installer.required"])}"/>
       <InstallExecuteSequence><Custom Action="OusiaRequireLicence" Before="InstallInitialize"><![CDATA[NOT (Installed AND REMOVE = "ALL") AND NOT (${previous} OR ${accepted})]]></Custom></InstallExecuteSequence>`;
+
   const routes = ['<DialogRef Id="InstallScopeDlg"/>', languageDialog(), japaneseDialog(paths.ja), publish("WelcomeDlg", "Next", "InstallScopeDlg", 3, `NOT Installed AND ${previous}`), publish("WelcomeDlg", "Next", "OusiaLicenceLanguageDlg", 3, `NOT Installed AND NOT ${previous}`), publish("LicenseAgreementDlg", "Back", "OusiaLicenceLanguageDlg", 2, "1")];
+
   for (const [language, dialog] of [
     ["en", "LicenseAgreementDlg"],
     ["ja", "OusiaJapaneseLicenceDlg"]
@@ -79,7 +110,8 @@ export function bindMsiLicence(project, paths, identity) {
 
   const receipt = `<DirectoryRef Id="APPLICATIONFOLDER"><Component Id="OusiaLicenceReceipt" Guid="*" Win64="yes" Permanent="yes"><Condition><![CDATA[${accepted}]]></Condition><RegistryValue Root="HKCU" Key="${escape(registryKey)}" Name="${escape(registryValue)}" Type="string" Value="[OUSIA_LICENCE_ACCEPTED]" KeyPath="yes"/></Component></DirectoryRef>`;
   const scopeBack = [publish("InstallScopeDlg", "Back", "WelcomeDlg", 2, previous), publish("InstallScopeDlg", "Back", "OusiaLicenceLanguageDlg", 2, `NOT ${previous}`)].join("\n        ");
-  return project.replace(insertion, `${properties}\n      ${insertion}`).replace(welcome, routes.join("\n        ")).replace(back, scopeBack).replace(feature, `${receipt}\n    ${feature}\n      <ComponentRef Id="OusiaLicenceReceipt"/>`);
+
+  return project.replace(insertion, () => `${properties}\n      ${insertion}`).replace(welcome, () => routes.join("\n        ")).replace(back, () => scopeBack).replace(feature, () => `${receipt}\n    ${feature}\n      <ComponentRef Id="OusiaLicenceReceipt"/>`);
 }
 
 export function prepareMsiLicence() {
