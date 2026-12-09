@@ -5,10 +5,13 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, chmodSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { encodeAgreementRtf, prepareLicenceResources } from "../../../build/src/distribution/licensing/documents.mjs";
+import { encodeAgreementRtf, installerReceipt, licenceIdentity, prepareLicenceResources } from "../../../build/src/distribution/licensing/documents.mjs";
+import { nsisLicenceInclude } from "../../../build/src/distribution/licensing/nsis.mjs";
+import { appImageLicenceScript, bindAppImageLicence } from "../../../build/src/distribution/licensing/appimage.mjs";
 import { collectRuntimeNotices } from "../../../build/src/distribution/licensing/notices.mjs";
 import msiProjectCreated, { bindMsiLicence } from "../../../build/src/distribution/licensing/msi.mjs";
 import { LICENCE_RESOURCES } from "../../../build/config/licensing.mjs";
@@ -26,8 +29,11 @@ test(messages.logText("test.distribution.licence-documents"), () => {
   const mac = distribution("darwin", "arm64").configuration;
   const linux = distribution("linux", "x64").configuration;
 
-  assert.equal(readFileSync(absolute(linux.appImage.license), "utf8"), `${en}\n${ja}`);
-  assert.equal(readFileSync(absolute(windows.nsis.license), "utf8"), encodeAgreementRtf(`${en}\n${ja}`));
+  assert.equal(linux.appImage.license, null);
+  assert.equal(Object.hasOwn(windows.nsis, "license"), false);
+  assert.equal(windows.nsis.include, LICENCE_RESOURCES.nsisInclude);
+  assert.equal(readFileSync(absolute(LICENCE_RESOURCES.rtf.en), "utf8"), encodeAgreementRtf(en));
+  assert.equal(readFileSync(absolute(LICENCE_RESOURCES.rtf.ja), "utf8"), encodeAgreementRtf(ja));
   assert.equal(readFileSync(absolute(mac.dmg.license.en_US), "utf8"), encodeAgreementRtf(en));
   assert.equal(readFileSync(absolute(mac.dmg.license.ja_JP), "utf8"), encodeAgreementRtf(ja));
   assert.equal(windows.nsis.oneClick, false);
@@ -40,16 +46,22 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
   const template = `<Wix><Product><UIRef Id="WixUI_InstallDir"/><UI>
         <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="2">NOT Installed</Publish>
         <Publish Dialog="InstallScopeDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="1">1</Publish>
+        <Publish Dialog="InstallScopeDlg" Control="Next" Property="WixAppFolder" Value="WixPerUserFolder" Order="1">!(wix.WixUISupportPerUser) AND NOT Privileged</Publish>
         <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="InstallScopeDlg" Order="2">NOT Installed</Publish>
-      </UI><Feature Id="ProductFeature"/></Product></Wix>`;
-  const transformed = bindMsiLicence(template, "C:\\A&B\\EULA.rtf");
-  assert.match(transformed, /<WixVariable Id="WixUILicenseRtf" Value="C:\\A&amp;B\\EULA\.rtf"\/>/u);
-  assert.match(transformed, /Dialog="LicenseAgreementDlg" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="2">LicenseAccepted = "1"<\/Publish>/u);
-  assert.doesNotMatch(transformed, /Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallScopeDlg"/u);
-  assert.match(transformed, /Dialog="InstallScopeDlg" Control="Back" Event="NewDialog" Value="LicenseAgreementDlg"/u);
-  assert.match(transformed, /<Feature Id="ProductFeature"\/>/u);
-  assert.throws(() => bindMsiLicence("<Wix/>", "test.rtf"));
-  assert.throws(() => bindMsiLicence(`${template}${template}`, "test.rtf"));
+      </UI><Feature Id="ProductFeature" Absent="disallow"></Feature></Product></Wix>`;
+  const paths = { en: "C:\\A&B\\EULA.en.rtf", ja: "C:\\A&B\\EULA.ja.rtf" };
+  const identity = licenceIdentity();
+  const transformed = bindMsiLicence(template, paths, identity);
+  assert.ok(transformed.includes('Value="C:\\A&amp;B\\EULA.en.rtf"'));
+  assert.ok(transformed.includes('SourceFile="C:\\A&amp;B\\EULA.ja.rtf"'));
+  assert.match(transformed, /<Dialog Id="OusiaLicenceLanguageDlg"/u);
+  assert.match(transformed, /<Dialog Id="OusiaJapaneseLicenceDlg"/u);
+  assert.match(transformed, /Dialog="LicenseAgreementDlg" Control="Back" Event="NewDialog" Value="OusiaLicenceLanguageDlg"/u);
+  assert.match(transformed, /Action="OusiaRequireLicence" Before="InstallInitialize"/u);
+  assert.ok(transformed.includes(installerReceipt(identity, "en")));
+  assert.ok(transformed.includes(installerReceipt(identity, "ja")));
+  assert.throws(() => bindMsiLicence("<Wix/>", paths, identity));
+  assert.throws(() => bindMsiLicence(`${template}${template}`, paths, identity));
 
   const directory = mkdtempSync(join(tmpdir(), "ousia-msi-licence-"));
   try {
@@ -58,8 +70,63 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
     writeFileSync(project, template);
     await msiProjectCreated(project);
     const result = readFileSync(project, "utf8");
-    assert.ok(result.includes(absolute(LICENCE_RESOURCES.rtf)));
+    assert.ok(result.includes(absolute(LICENCE_RESOURCES.rtf.en)));
+    assert.ok(result.includes(absolute(LICENCE_RESOURCES.rtf.ja)));
     assert.match(result, /<DialogRef Id="InstallScopeDlg"\/>/u);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test(messages.logText("test.distribution.licence-nsis"), () => {
+  const identity = licenceIdentity();
+  const script = nsisLicenceInclude(identity, { en: "en.rtf", ja: "ja.rtf" });
+  assert.ok(script.includes('!insertmacro MUI_PAGE_LICENSE "en.rtf"'));
+  assert.ok(script.includes('!insertmacro MUI_PAGE_LICENSE "ja.rtf"'));
+  assert.ok(script.includes('LangDLL::LangDialog'));
+  assert.ok(script.includes('WriteRegStr HKCU'));
+  assert.ok(script.includes(installerReceipt(identity, "en")));
+  assert.ok(script.includes(installerReceipt(identity, "ja")));
+  assert.doesNotMatch(script, /Page Down|isUpdated/u);
+});
+
+test(messages.logText("test.distribution.licence-appimage"), () => {
+  if (process.platform === "win32") return;
+  const directory = mkdtempSync(join(tmpdir(), "ousia-appimage-licence-"));
+  try {
+    const identity = licenceIdentity();
+    const resources = join(directory, "resources", "LICENSES");
+    mkdirSync(resources, { recursive: true });
+    for (const path of Object.values(LICENCE_RESOURCES.documents)) writeFileSync(join(directory, "resources", path), readFileSync(absolute(path)));
+    const dialogs = join(directory, "dialogs");
+    mkdirSync(dialogs);
+    const tool = join(dialogs, "zenity");
+    const log = join(directory, "dialog.log");
+    const script = appImageLicenceScript(identity, dialogs);
+    const run = () => spawnSync("bash", ["-e", "-c", `${script}\nprintf 'launched'`], {
+      encoding: "utf8",
+      env: { ...process.env, APPDIR: directory, XDG_CONFIG_HOME: directory, OUSIA_TEST_LOG: log, APPIMAGE_SILENT_INSTALL: "1" }
+    });
+    const receipt = join(directory, "Ousia", LICENCE_RESOURCES.receipt.file);
+    assert.equal(run().status, 1);
+    assert.equal(existsSync(receipt), false);
+    writeFileSync(tool, '#!/usr/bin/env bash\nif [[ "$1" == --list ]]; then if [[ -f "$OUSIA_TEST_LOG" ]]; then printf ja; else printf en; fi; else printf "%s\\n" "$@" >> "$OUSIA_TEST_LOG"; case "$*" in *EULA.en.txt*) exit 1;; esac; fi\n');
+    chmodSync(tool, 0o755);
+    assert.equal(run().stdout, "launched");
+    assert.equal(readFileSync(receipt, "utf8").trimEnd(), installerReceipt(identity, "ja"));
+    const presentations = readFileSync(log, "utf8");
+    assert.ok(presentations.includes("EULA.en.txt"));
+    assert.ok(presentations.indexOf("EULA.en.txt") < presentations.indexOf("EULA.ja.txt"));
+    rmSync(tool);
+    assert.equal(run().stdout, "launched");
+    writeFileSync(receipt, "old-revision");
+    assert.equal(run().status, 1);
+    writeFileSync(receipt, installerReceipt(identity, "ja"));
+    writeFileSync(join(resources, "EULA.en.txt"), "modified");
+    assert.equal(run().status, 1);
+    const anchor = 'if [ -z "$APPIMAGE_EXIT_AFTER_INSTALL" ] ; then\n  trap atexit EXIT\nfi';
+    assert.ok(bindAppImageLicence(anchor, identity).indexOf("sha256sum") < bindAppImageLicence(anchor, identity).indexOf("trap atexit"));
+    assert.throws(() => bindAppImageLicence("", identity));
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

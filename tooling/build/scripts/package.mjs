@@ -17,6 +17,8 @@ import { distribution } from "../src/distribution/distribution.mjs";
 import { LICENCE_RESOURCES } from "../config/licensing.mjs";
 import { prepareRuntimeNotices } from "../src/distribution/licensing/notices.mjs";
 import { licenceIdentity, prepareLicenceResources } from "../src/distribution/licensing/documents.mjs";
+import { prepareNsisLicence } from "../src/distribution/licensing/nsis.mjs";
+import { appImageBuilderArguments } from "../src/distribution/licensing/appimage-routing.mjs";
 import { builderArguments } from "../src/distribution/nsis/routing.mjs";
 import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
@@ -55,10 +57,14 @@ for (const file of target.installers) {
 rmSync(absolute(target.directory), BUILD_DIRECTORY_REMOVAL);
 
 prepareLicenceResources();
+if (target.platform === "win32") prepareNsisLicence();
 prepareRuntimeNotices();
 
 sectionBoundary();
-run(process.execPath, builderArguments(executable, ["--projectDir", PROJECT_ROOT, "--config", path, ...target.args]));
+const args = ["--projectDir", PROJECT_ROOT, "--config", path, ...target.args];
+if (target.platform === "linux") rmSync(absolute(LICENCE_RESOURCES.appImageMarker), { force: true });
+run(process.execPath, target.platform === "linux" ? appImageBuilderArguments(executable, args) : builderArguments(executable, args));
+if (target.platform === "linux") assert.deepEqual(readJson(LICENCE_RESOURCES.appImageMarker), licenceIdentity());
 
 const manifest = readJson(MANIFEST_PATH);
 const files = [];

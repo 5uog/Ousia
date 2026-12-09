@@ -215,5 +215,7 @@
   "test.distribution.licence-msi": ["The WiX project requires assent before advancing to installation scope."],
   "test.settings.licence-persistence": ["Licence records survive restart and cannot be committed after document or storage failure."],
   "test.settings.licence-confirmation": ["Both confirmation modes preserve the same assent contract."],
-  "test.distribution.licence-notices": ["Runtime dependency notices preserve the original text and reject missing or mismatched dependencies."]
+  "test.distribution.licence-notices": ["Runtime dependency notices preserve the original text and reject missing or mismatched dependencies."],
+  "test.distribution.licence-nsis": ["NSIS uses separate language pages and revision-bound receipts"],
+  "test.distribution.licence-appimage": ["AppImage enforces native agreement selection and revision-bound receipts"]
 }

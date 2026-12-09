@@ -609,5 +609,13 @@
   "ui.licence.confirm": "Do you accept the End-User Licence Agreement?",
   "ui.licence.read": "Read the agreement in the document viewer before making your decision.",
   "ui.licence.accept": "I agree",
-  "ui.licence.decline": "I do not agree"
+  "ui.licence.decline": "I do not agree",
+  "ui.licence.installer.select": "Select the agreement language",
+  "ui.licence.installer.read": "Review the entire agreement. Select Back to change the language.",
+  "ui.licence.installer.failed": "License acceptance could not be recorded.",
+  "ui.licence.installer.required": "Accept the current license agreement in the interactive installer.",
+  "ui.licence.installer.back": "Back",
+  "ui.licence.installer.next": "Next",
+  "ui.licence.installer.cancel": "Cancel",
+  "ui.licence.installer.name": "English"
 }

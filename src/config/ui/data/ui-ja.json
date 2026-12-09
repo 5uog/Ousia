@@ -609,5 +609,13 @@
   "ui.licence.confirm": "使用許諾契約に同意しますか。",
   "ui.licence.read": "文書閲覧アプリケーションに表示した契約書の全文を確認してください。",
   "ui.licence.accept": "同意する",
-  "ui.licence.decline": "同意しない"
+  "ui.licence.decline": "同意しない",
+  "ui.licence.installer.select": "契約書の言語を選択してください",
+  "ui.licence.installer.read": "契約書の全文をご確認ください。言語を変更するには「戻る」を選択してください。",
+  "ui.licence.installer.failed": "使用許諾への同意を記録できませんでした。",
+  "ui.licence.installer.required": "対話式インストーラーで現行の使用許諾契約に同意してください。",
+  "ui.licence.installer.back": "戻る",
+  "ui.licence.installer.next": "次へ",
+  "ui.licence.installer.cancel": "キャンセル",
+  "ui.licence.installer.name": "日本語"
 }

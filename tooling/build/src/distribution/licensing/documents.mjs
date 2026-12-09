@@ -30,6 +30,10 @@ export function licenceIdentity() {
   return { revision: LICENCE_RESOURCES.revision, digests };
 }
 
+export function installerReceipt(identity, language) {
+  return [identity.revision, ...Object.keys(LICENCE_RESOURCES.documents).map((item) => identity.digests[item]), language].join(LICENCE_RESOURCES.receipt.separator);
+}
+
 export function prepareLicenceResources() {
   const documents = Object.fromEntries(Object.entries(LICENCE_RESOURCES.documents).map(([language, file]) => {
     const text = readFileSync(requirePath(file), "utf8");
@@ -37,11 +41,6 @@ export function prepareLicenceResources() {
 
     return [language, text];
   }));
-  const combined = `${documents.en}\n${documents.ja}`;
-
   mkdirSync(absolute(LICENCE_RESOURCES.directory), { recursive: true });
-  writeFileSync(absolute(LICENCE_RESOURCES.plain), combined);
-  writeFileSync(absolute(LICENCE_RESOURCES.rtf), encodeAgreementRtf(combined));
-  writeFileSync(absolute(LICENCE_RESOURCES.dmg.en_US), encodeAgreementRtf(documents.en));
-  writeFileSync(absolute(LICENCE_RESOURCES.dmg.ja_JP), encodeAgreementRtf(documents.ja));
+  for (const [language, text] of Object.entries(documents)) writeFileSync(absolute(LICENCE_RESOURCES.rtf[language]), encodeAgreementRtf(text));
 }
