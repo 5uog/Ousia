@@ -70,6 +70,11 @@
   grid-row: span 2;
 }
 
+.settings-independent-frame {
+  grid-row: auto;
+  grid-template-rows: none;
+}
+
 .settings-paired-fields--display > .settings-framed-column,
 .settings-paired-fields--geometry > .settings-framed-column {
   margin-block-end: calc(-1 * (var(--settings-group-padding) + var(--settings-group-border-width)));
