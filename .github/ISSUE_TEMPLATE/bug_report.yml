@@ -1,0 +1,48 @@
+name: Functional defect
+description: Report a defect in application behavior.
+body:
+  - type: markdown
+    attributes:
+      value: This form creates a public issue. Do not include personal financial records, API credentials, signing keys, identifying paths, or unredacted logs. Suspected vulnerabilities belong in the [confidential reporting procedure](https://github.com/5uog/Ousia/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Ousia version
+      description: Full version including any release-candidate suffix. Enter unknown if unavailable.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Execution environment
+      description: Operating system and version, host architecture, application architecture, and source revision or build method if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction
+      description: Initial state, relevant settings, and steps leading to the defect. If intermittent, describe known conditions.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: The expected result and any relevant specification.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed behavior
+      description: The actual result, including the point of failure.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic evidence
+      description: Relevant redacted logs, error output, or build information. See the Support Policy for collection instructions.
+    validations:
+      required: false

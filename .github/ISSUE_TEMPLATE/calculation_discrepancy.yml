@@ -1,0 +1,69 @@
+name: Numerical discrepancy
+description: Report an unexpected calculation result or suspected numerical defect.
+body:
+  - type: markdown
+    attributes:
+      value: This form creates a public issue. Do not include personal financial records, API credentials, signing keys, identifying paths, or unredacted logs. Suspected vulnerabilities belong in the [confidential reporting procedure](https://github.com/5uog/Ousia/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Ousia version
+      description: Full version including any release-candidate suffix. Enter unknown if unavailable.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Execution environment
+      description: Operating system and version, host architecture, application architecture, and source revision or build method if applicable.
+    validations:
+      required: true
+  - type: input
+    id: calculation
+    attributes:
+      label: Calculation or result field
+      description: Name of the calculation and affected result field.
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Anonymized or synthetic inputs
+      description: Reproducible input values with units, dates, precision, and relevant settings. Use synthetic or irreversibly anonymized data only.
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Applicable conditions
+      description: Model assumptions, rounding rules, and other conditions affecting the calculation.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: Expected numerical result with units and precision, or an explanation of why it remains undetermined.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Result displayed or returned by Ousia, with units and precision.
+    validations:
+      required: true
+  - type: textarea
+    id: derivation
+    attributes:
+      label: Independent derivation
+      description: Independent formula, reference calculation, and intermediate values where available.
+    validations:
+      required: false
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic evidence
+      description: Relevant redacted logs, error output, or build information. See the Support Policy for collection instructions.
+    validations:
+      required: false

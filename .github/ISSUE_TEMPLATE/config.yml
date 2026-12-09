@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Support and reporting guidance
+    url: https://github.com/5uog/Ousia/blob/main/SUPPORT.md
+    about: Diagnostic collection and reporting requirements.
+  - name: Confidential vulnerability reporting
+    url: https://github.com/5uog/Ousia/blob/main/SECURITY.md
+    about: Private reporting instructions and the fallback procedure if private reporting is unavailable.
+  - name: External participation
+    url: https://github.com/5uog/Ousia/blob/main/CONTRIBUTING.md
+    about: Contribution authorization and technical acceptance requirements.

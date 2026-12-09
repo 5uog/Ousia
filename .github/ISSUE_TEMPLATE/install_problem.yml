@@ -1,0 +1,80 @@
+name: Installation or startup failure
+description: Report a failure to install or launch Ousia.
+body:
+  - type: markdown
+    attributes:
+      value: This form creates a public issue. Do not include personal financial records, API credentials, signing keys, identifying paths, or unredacted logs. Suspected vulnerabilities belong in the [confidential reporting procedure](https://github.com/5uog/Ousia/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Ousia version
+      description: Full version including any release-candidate suffix. Enter unknown if unavailable.
+    validations:
+      required: true
+  - type: textarea
+    id: os
+    attributes:
+      label: Operating system
+      description: Operating system name, version, and distribution if applicable.
+    validations:
+      required: true
+  - type: dropdown
+    id: architecture
+    attributes:
+      label: Architecture
+      description: Architecture of the affected executable. If the host differs, specify it in the operating system field.
+      options:
+        - x64
+        - arm64
+        - Other or unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: distribution
+    attributes:
+      label: Distribution format
+      description: Format of the affected or attempted distribution.
+      options:
+        - EXE (NSIS)
+        - MSI
+        - PKG
+        - AppImage
+        - Source build
+        - Other or unknown
+    validations:
+      required: true
+  - type: input
+    id: filename
+    attributes:
+      label: Distribution filename
+      description: Exact filename of the downloaded file, or unknown if unavailable.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Acquisition source
+      description: Release URL or other source, with any sensitive query parameters removed.
+    validations:
+      required: true
+  - type: textarea
+    id: installation
+    attributes:
+      label: Installation scenario
+      description: Whether the failure occurred during a fresh installation, upgrade, or launch; include the previous version if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Failure stage and symptoms
+      description: Step at which the failure occurred and relevant installer or startup output.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic evidence
+      description: Relevant redacted logs, error output, or build information. See the Support Policy for collection instructions.
+    validations:
+      required: false

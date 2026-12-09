@@ -1,0 +1,58 @@
+name: Localization defect
+description: Report inaccurate, missing, or inconsistent localized text.
+body:
+  - type: markdown
+    attributes:
+      value: This form creates a public issue. Do not include personal financial records, API credentials, signing keys, identifying paths, or unredacted logs. Suspected vulnerabilities belong in the [confidential reporting procedure](https://github.com/5uog/Ousia/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Ousia version
+      description: Full version including any release-candidate suffix. Enter unknown if unavailable.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Execution environment
+      description: Operating system and version, host architecture, application architecture, and source revision or build method if applicable.
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Selected language
+      description: Application language in which the defect occurs.
+      options:
+        - English
+        - Japanese
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Screen and control
+      description: Page, settings category, or control containing the affected text.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Displayed text
+      description: Exact affected text or description of missing text.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected wording or meaning
+      description: Intended meaning or proposed correction, with relevant context.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Display conditions
+      description: Steps, relevant settings, or redacted screenshot.
+    validations:
+      required: false

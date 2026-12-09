@@ -1,0 +1,74 @@
+name: Update failure
+description: Report a failure during release discovery, download, verification, or installation.
+body:
+  - type: markdown
+    attributes:
+      value: This form creates a public issue. Do not include personal financial records, API credentials, signing keys, identifying paths, or unredacted logs. Suspected vulnerabilities belong in the [confidential reporting procedure](https://github.com/5uog/Ousia/blob/main/SECURITY.md).
+  - type: input
+    id: installed_version
+    attributes:
+      label: Installed version
+      description: Full version including any release-candidate suffix. Enter unknown if unavailable.
+    validations:
+      required: true
+  - type: input
+    id: target_version
+    attributes:
+      label: Target version
+      description: Full version including any release-candidate suffix. Enter unknown if unavailable.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Execution environment
+      description: Operating system and version, host architecture, application architecture, and source revision or build method if applicable.
+    validations:
+      required: true
+  - type: dropdown
+    id: distribution
+    attributes:
+      label: Distribution format
+      description: Format of the affected or attempted distribution.
+      options:
+        - EXE (NSIS)
+        - MSI
+        - PKG
+        - AppImage
+        - Source build
+        - Other or unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Update channel
+      description: Selected update channel, if known.
+      options:
+        - Stable only
+        - Release Candidate only
+        - Stable and Release Candidate
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: trigger
+    attributes:
+      label: Update initiation
+      description: Manual check or automatic operation, and relevant installation or restart settings.
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Failed update stage
+      description: The operation that failed and its observed result. Include the installer outcome or subsequent startup behavior if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic evidence
+      description: Relevant redacted logs, error output, or build information. See the Support Policy for collection instructions.
+    validations:
+      required: false
