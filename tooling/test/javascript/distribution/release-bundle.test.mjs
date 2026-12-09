@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
+import { verifySbom } from "../../../build/src/distribution/sbom/contract.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { releaseTargets } from "../../../build/src/distribution/distribution.mjs";
 import { referenceFingerprint } from "../fixtures/fingerprint.fixture.mjs";
@@ -58,9 +59,9 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
         metadata: {
           component: { type: "application", name: "Ousia", version },
           properties: [
-          { name: "ousia:platform", value: target.platform },
-          { name: "ousia:architecture", value: target.arch }
-        ]
+            { name: "ousia:platform", value: target.platform },
+            { name: "ousia:architecture", value: target.arch }
+          ]
         },
         components: files.map(({ file, size, sha256 }) => {
           const name = file.replaceAll("\\", "/").split("/").at(-1);
@@ -69,12 +70,12 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
             "bom-ref": `installer:${name}`,
             name,
             hashes: [
-            { alg: "SHA-256", content: sha256 }
-          ],
+              { alg: "SHA-256", content: sha256 }
+            ],
             properties: [
-            { name: "ousia:distribution-evidence", value: "installer" },
-            { name: "ousia:bytes", value: String(size) }
-          ]
+              { name: "ousia:distribution-evidence", value: "installer" },
+              { name: "ousia:bytes", value: String(size) }
+            ]
           };
         })
       }));
@@ -88,6 +89,35 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     const path = join(input, `release-input-${target.platform}-${target.arch}`);
     const artifact = join(path, basename(target.installers[0]));
     const original = readFileSync(artifact);
+    const sbomPath = join(path, basename(target.sbom));
+    const originalSbom = readFileSync(sbomPath);
+    const installers = target.installers.map((file) => referenceFingerprint(join(path, basename(file))));
+    const bom = JSON.parse(originalSbom.toString("utf8"));
+    verifySbom(bom, version, target, installers);
+    const wrongVersion = structuredClone(bom);
+    wrongVersion.metadata.component.version = "0.0.0";
+    const wrongDigest = structuredClone(bom);
+    wrongDigest.components[0].hashes[0].content = "0".repeat(64);
+    const repeated = structuredClone(bom);
+    repeated.components.push(repeated.components[0]);
+    const wrongSchema = structuredClone(bom);
+    wrongSchema.specVersion = "unknown";
+    for (const changed of [wrongVersion, wrongDigest, repeated, wrongSchema]) assert.throws(() => verifySbom(changed, version, target, installers));
+
+    writeFileSync(sbomPath, JSON.stringify({
+      ...bom,
+      components: []
+    }));
+    const reportPath = join(path, reportName);
+    const originalReport = readFileSync(reportPath);
+    const alteredReport = JSON.parse(originalReport.toString("utf8"));
+    Object.assign(alteredReport.files.at(-1), { size: referenceFingerprint(sbomPath).size, sha256: referenceFingerprint(sbomPath).sha256 });
+    writeFileSync(reportPath, JSON.stringify(alteredReport));
+    await assert.rejects(() => signReleaseBundle(input, output, signer));
+    assert.equal(existsSync(output), false);
+    writeFileSync(sbomPath, originalSbom);
+    writeFileSync(reportPath, originalReport);
+
     rmSync(artifact);
     await assert.rejects(() => signReleaseBundle(input, output, signer));
     assert.equal(existsSync(output), false);

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SBOM } from "../../../build/config/sbom.mjs";
 import { readFileSync, rmSync } from "node:fs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { join } from "node:path";
@@ -21,7 +22,7 @@ const executable = buildCompatibility();
 run(executable, ["math"]);
 const directory = temporaryDirectory("compatibility");
 const scripts = MSI_SCRIPT_PATHS.map((path) => ({ path, sha256: createHash("sha256").update(readFileSync(requirePath(path))).digest("hex") }));
-const packageRoot = process.argv.includes("--packaged") ? requirePath(join(distribution().resources, "app.asar")) : "development";
+const packageRoot = process.argv.includes("--packaged") ? requirePath(join(distribution().resources, SBOM.archive)) : "development";
 try {
   const electron = electronExecutable();
   for (const mode of ["write", "read"]) {

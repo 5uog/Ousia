@@ -17,7 +17,9 @@ export function fileComponent(name, evidence, fingerprint) {
     type: "file",
     "bom-ref": `${evidence}:${name}`,
     name,
-    hashes: [{ alg: SBOM.hashAlgorithm, content: fingerprint.sha256 }],
+    hashes: [
+      { alg: SBOM.hashAlgorithm, content: fingerprint.sha256 }
+    ],
     properties: [property(SBOM.property.evidence, evidence), property(SBOM.property.size, fingerprint.size)]
   };
 }
@@ -47,26 +49,33 @@ export function verifySbom(bom, version, target, installers) {
   const artifacts = [];
   for (const component of bom.components) {
     assert.ok(typeof component.name === "string" && component.name.length > 0);
-    assert.ok(typeof component["bom-ref"] === "string" && !references.has(component["bom-ref"]));
+    assert.ok(typeof component["bom-ref"] === "string" && component["bom-ref"].length > 0 && !references.has(component["bom-ref"]));
     references.add(component["bom-ref"]);
     assert.ok(Array.isArray(component.properties));
     assert.equal(new Set(component.properties.map(({ name }) => name)).size, component.properties.length);
-    assert.ok(component.properties.every(({ name, value }) => typeof name === "string" && typeof value === "string"));
+    assert.ok(component.properties.every((entry) => Object.keys(entry).sort().join(",") === "name,value" && typeof entry.name === "string" && entry.name.length > 0 && typeof entry.value === "string"));
     const evidence = component.properties.find(({ name }) => name === SBOM.property.evidence)?.value;
 
     if (component.type === "file") {
       assert.deepEqual(Object.keys(component).sort(), ["bom-ref", "hashes", "name", "properties", "type"]);
       assert.equal(component.hashes?.length, 1);
+      assert.deepEqual(Object.keys(component.hashes[0]).sort(), ["alg", "content"]);
       assert.equal(component.hashes[0].alg, SBOM.hashAlgorithm);
       assert.match(component.hashes[0].content, SBOM.digestPattern);
+      const size = component.properties.find(({ name }) => name === SBOM.property.size)?.value;
+      assert.ok(typeof size === "string" && Number.isSafeInteger(Number(size)) && Number(size) >= 0 && String(Number(size)) === size);
+      assert.deepEqual(component, fileComponent(component.name, evidence, { size: Number(size), sha256: component.hashes[0].content }));
       if (evidence === SBOM.evidence.installer) artifacts.push(component);
       else assert.equal(evidence, SBOM.evidence.file);
     } else {
       assert.deepEqual(Object.keys(component).sort(), ["bom-ref", "name", "properties", "scope", "type", "version"]);
       assert.equal(component.type, "library");
       assert.ok(typeof component.version === "string" && component.version.length > 0);
-      assert.ok(Object.values(SBOM.evidence).includes(evidence));
-      assert.ok(["required", "optional", "excluded"].includes(component.scope));
+      assert.ok([SBOM.evidence.archive, SBOM.evidence.runtime, SBOM.evidence.native, SBOM.evidence.lock].includes(evidence));
+      const scope = component.properties.find(({ name }) => name === SBOM.property.scope)?.value;
+      assert.ok(scope === "runtime" || scope === "development");
+      assert.equal(component.properties.length, 2);
+      assert.equal(component.scope, evidence !== SBOM.evidence.lock ? "required" : scope === "development" ? "excluded" : "optional");
     }
   }
 
