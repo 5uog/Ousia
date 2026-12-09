@@ -25,7 +25,7 @@ export const LICENCE_RESOURCES = Object.freeze({
 
 const templates = "tooling/build/src/distribution/licensing";
 
-export const LICENCE_TEMPLATES = Object.freeze({ appImage: posix.join(templates, "bash", "assent.sh.in") });
+export const LICENCE_TEMPLATES = Object.freeze({ appImage: posix.join(templates, "bash", "assent.sh.in"), nsis: posix.join(templates, "nsis", "assent.nsh.in") });
 
 export const LICENCE_LABELS = Object.freeze(Object.fromEntries(Object.keys(contract.documents).map((language) => [language, readJson(`src/config/ui/data/ui-${language}.json`)])));
 

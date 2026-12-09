@@ -1,0 +1,113 @@
+; SPDX-FileCopyrightText: 2026 Kento Konishi
+; SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+
+!ifndef BUILD_UNINSTALLER
+Var OusiaLicenceAccepted
+Var OusiaLicenceLanguage
+!macro customWelcomePage
+
+Function OusiaLicenceRead
+  Push $R0
+  StrCpy $OusiaLicenceAccepted "0"
+  SetRegView @@registryView@@
+  ReadRegStr $R0 HKCU @@registryKey@@ @@registryValue@@
+  ${If} $R0 == @@en.token@@
+  ${OrIf} $R0 == @@ja.token@@
+    StrCpy $OusiaLicenceAccepted "1"
+  ${EndIf}
+  ${If} $OusiaLicenceAccepted != "1"
+  ${AndIf} ${UAC_IsInnerInstance}
+    !insertmacro UAC_AsUser_GetGlobalVar $OusiaLicenceAccepted
+  ${EndIf}
+  Pop $R0
+FunctionEnd
+
+Function OusiaLicenceChoose
+  Call OusiaLicenceRead
+  ${If} $OusiaLicenceAccepted == "1"
+    Return
+  ${EndIf}
+  Push ""
+  Push @@en.lcid@@
+  Push @@en.label@@
+  Push @@ja.lcid@@
+  Push @@ja.label@@
+  Push A
+  LangDLL::LangDialog @@en.select@@ @@ja.select@@
+  Pop $OusiaLicenceLanguage
+  ${If} $OusiaLicenceLanguage != "@@en.lcid@@"
+  ${AndIf} $OusiaLicenceLanguage != "@@ja.lcid@@"
+    Abort
+  ${EndIf}
+FunctionEnd
+
+Function OusiaLicence@@en.name@@Pre
+  Call OusiaLicenceRead
+  ${If} $OusiaLicenceAccepted == "1"
+  ${OrIf} $OusiaLicenceLanguage != "@@en.lcid@@"
+    Abort
+  ${EndIf}
+FunctionEnd
+
+Function OusiaLicence@@en.name@@Leave
+  ClearErrors
+  WriteRegStr HKCU @@registryKey@@ @@registryValue@@ @@en.token@@
+  ${If} ${Errors}
+    MessageBox MB_ICONSTOP|MB_OK @@en.failed@@
+    Abort
+  ${EndIf}
+  StrCpy $OusiaLicenceAccepted "1"
+FunctionEnd
+
+Function OusiaLicence@@ja.name@@Pre
+  Call OusiaLicenceRead
+  ${If} $OusiaLicenceAccepted == "1"
+  ${OrIf} $OusiaLicenceLanguage != "@@ja.lcid@@"
+    Abort
+  ${EndIf}
+FunctionEnd
+
+Function OusiaLicence@@ja.name@@Leave
+  ClearErrors
+  WriteRegStr HKCU @@registryKey@@ @@registryValue@@ @@ja.token@@
+  ${If} ${Errors}
+    MessageBox MB_ICONSTOP|MB_OK @@ja.failed@@
+    Abort
+  ${EndIf}
+  StrCpy $OusiaLicenceAccepted "1"
+FunctionEnd
+
+  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE OusiaLicenceChoose
+  !insertmacro MUI_PAGE_WELCOME
+
+  ; MUI2 derives its callback suffix from the expansion line, shared inside customWelcomePage.
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE OusiaLicence@@en.name@@Pre
+  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE OusiaLicence@@en.name@@Leave
+  !define MUI_LICENSEPAGE_TEXT_TOP @@en.read@@
+  !define MUI_LICENSEPAGE_TEXT_BOTTOM @@en.confirm@@
+  !define MUI_LICENSEPAGE_BUTTON @@en.accept@@
+  !insertmacro MUI_PAGE_INIT
+  !insertmacro MUI_SET MUI_UNIQUEID OusiaLicence@@en.name@@
+  !insertmacro MUI_PAGEDECLARATION_LICENSE @@en.path@@
+
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE OusiaLicence@@ja.name@@Pre
+  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE OusiaLicence@@ja.name@@Leave
+  !define MUI_LICENSEPAGE_TEXT_TOP @@ja.read@@
+  !define MUI_LICENSEPAGE_TEXT_BOTTOM @@ja.confirm@@
+  !define MUI_LICENSEPAGE_BUTTON @@ja.accept@@
+  !insertmacro MUI_PAGE_INIT
+  !insertmacro MUI_SET MUI_UNIQUEID OusiaLicence@@ja.name@@
+  !insertmacro MUI_PAGEDECLARATION_LICENSE @@ja.path@@
+
+!macroend
+
+!macro customInit
+  Call OusiaLicenceRead
+  ${If} ${Silent}
+  ${AndIf} $OusiaLicenceAccepted != "1"
+    SetErrorLevel 1
+    Quit
+  ${EndIf}
+!macroend
+
+!endif
