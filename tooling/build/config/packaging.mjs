@@ -52,6 +52,8 @@ export const BUILD_CONFIG = Object.freeze({
   mac: { ...platformConfiguration(DISTRIBUTION_PLATFORMS.darwin), category: "public.app-category.finance", ...macSigning },
   linux: { ...platformConfiguration(DISTRIBUTION_PLATFORMS.linux), category: "Finance", executableName: readJson(MANIFEST_PATH).name },
   nsis: { license: LICENCE_RESOURCES.rtf, oneClick: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: PRODUCT_NAME },
+  msi: { oneClick: false },
+  msiProjectCreated: LICENCE_RESOURCES.msiHook,
   dmg: { license: LICENCE_RESOURCES.dmg },
   appImage: { license: LICENCE_RESOURCES.plain },
   electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, enableEmbeddedAsarIntegrityValidation: true, onlyLoadAppFromAsar: true },

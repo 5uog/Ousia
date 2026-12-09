@@ -1,4 +1,5 @@
 {
+  "tooling.licence.msi_template": ["The generated WiX project does not expose the expected licence-page transitions."],
   "tooling.licence.empty": ["The licence document is empty: ", ""],
   "tooling.python.bootstrap": ["No compatible installed Python interpreter was found. Supported versions: ", "."],
   "tooling.python.setup": ["Run npm run setup:python to create the isolated Python development environment."],

@@ -12,6 +12,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, relative, sep, dirname } from "node:path";
 import { createRequire, isBuiltin } from "node:module";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
+import { BUILD_CONFIG } from "../../../build/config/packaging.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
 import { SOURCE_PATTERN, SOURCE_NAME_PATTERN } from "../../config/repository.mjs";
@@ -144,6 +145,10 @@ function mark(file) {
 }
 
 for (const entry of commandEntrypoints()) mark(absolute(entry));
+
+const msiHook = absolute(BUILD_CONFIG.msiProjectCreated);
+assert.ok(graph.has(msiHook), messages.errorText("tooling.architecture.unreachable_tool", msiHook));
+mark(msiHook);
 
 for (const file of paths.filter((file) => relativeToProject(file).startsWith(`${TEST_ROOT}/`) && /\.test\.[cm]js$/u.test(file))) mark(file);
 

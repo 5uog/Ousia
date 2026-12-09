@@ -1,4 +1,5 @@
 {
+  "tooling.licence.msi_template": ["生成されたWiXプロジェクトに使用許諾画面の接続に必要な遷移定義がありません。"],
   "tooling.licence.empty": ["使用許諾文書に本文がありません。", ""],
   "tooling.python.bootstrap": ["対応する導入済みPythonインタープリターが見つかりません。対応バージョン: ", "。"],
   "tooling.python.setup": ["npm run setup:python を実行して独立したPython開発環境を構築してください。"],
