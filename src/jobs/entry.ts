@@ -46,13 +46,13 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
         if (result === null) throw error;
 
         store.commitResult(id, result);
-        record({ id: "log.job.completed" });
-        notify();
       } catch (failure) {
         failed(store.get(id), failure);
         return;
       }
 
+      record({ id: "log.job.completed" });
+      notify();
       outcome?.(id, "completed");
     }
   }
