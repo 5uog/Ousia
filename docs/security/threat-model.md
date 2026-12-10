@@ -2,7 +2,7 @@
 
 ## Adversarial Preconditions
 
-An adversary possessing the privileges of the invoking OS account may inspect or alter Ousia's calculation records and settings, thereby vitiating subsequent computations or the evidentiary integrity of retained results. Confidentiality of local repositories consequently depends upon host access control; the application establishes no independent security boundary against a privileged host administrator. Credentials inadvertently introduced into user material receive no protection from a dedicated credential vault.
+An adversary possessing the privileges of the operating-system account under which Ousia runs may inspect or alter its calculation records and settings. Such alterations may vitiate subsequent computations or impair the evidentiary integrity of retained results. Ousia relies upon host access control for the confidentiality of its local repositories and establishes no independent security boundary against an adversary possessing those privileges or against a privileged host administrator. Credentials inadvertently introduced into user material receive no protection from a dedicated credential vault.
 
 ## Execution Boundaries
 
