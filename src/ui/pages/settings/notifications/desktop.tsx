@@ -4,8 +4,7 @@
  */
 
 import { memo, useState } from "react";
-import { DEFAULT_QUIET_HOURS, NOTIFICATION_FIELDS, NOTIFICATION_LOCATION, NOTIFICATION_PREFERENCES, NOTIFICATION_SWITCHES, NOTIFICATION_UNSUPPORTED_HELP } from "../../../../config/settings/notifications/desktop";
-import { isQuietHours, sameQuietHours } from "../../../../config/settings/notifications/desktop";
+import { DEFAULT_QUIET_HOURS, NOTIFICATION_FIELDS, NOTIFICATION_LOCATION, NOTIFICATION_PREFERENCES, NOTIFICATION_SWITCHES, NOTIFICATION_UNSUPPORTED_HELP, isQuietHours, sameQuietHours } from "../../../../config/settings/notifications/desktop";
 import type { NotificationPreferences, QuietHours } from "../../../../config/settings/notifications/desktop";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { SettingsSection } from "../../../components/settings/settings-section";
@@ -21,6 +20,7 @@ function QuietHoursField({ value, change, text, busy }: QuietProps) {
   const field = NOTIFICATION_FIELDS.quietHours;
   const [draft, setDraft] = useState(value ?? DEFAULT_QUIET_HOURS);
   const active = value !== null;
+
   const valid = isQuietHours(draft);
   const changed = !sameQuietHours(value, draft);
 
@@ -31,8 +31,8 @@ function QuietHoursField({ value, change, text, busy }: QuietProps) {
       <span>{text({ id: active ? "ui.enabled" : "ui.disabled" })}</span>
     </button>
     <div className="settings-paired-fields settings-aligned-fields">
-      <label className="field"><span>{text({ id: "ui.notifications.quietHours.start" })}</span><input type="time" required aria-invalid={!valid} value={draft.start} disabled={busy} onChange={(event) => setDraft({ ...draft, start: event.currentTarget.value })} /></label>
-      <label className="field"><span>{text({ id: "ui.notifications.quietHours.end" })}</span><input type="time" required aria-invalid={!valid} value={draft.end} disabled={busy} onChange={(event) => setDraft({ ...draft, end: event.currentTarget.value })} /></label>
+      <label className="field"><span>{text({ id: field.startLabel })}</span><input type="time" required aria-invalid={!valid} value={draft.start} disabled={busy} onChange={(event) => setDraft({ ...draft, start: event.currentTarget.value })} /></label>
+      <label className="field"><span>{text({ id: field.endLabel })}</span><input type="time" required aria-invalid={!valid} value={draft.end} disabled={busy} onChange={(event) => setDraft({ ...draft, end: event.currentTarget.value })} /></label>
     </div>
     <button className="quiet-button" type="button" disabled={busy || !active || !valid || !changed} onClick={() => change(draft)}>{text({ id: "ui.desktop.apply" })}</button>
   </div>);

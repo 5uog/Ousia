@@ -17,7 +17,7 @@ export const NOTIFICATION_FIELDS = {
   enabled: { target: "notification-enabled", label: "ui.notifications.enabled", help: "ui.notifications.enabled.help" },
   completed: { target: "notification-completed", label: "ui.notifications.completed", help: "ui.notifications.completed.help" },
   failed: { target: "notification-failed", label: "ui.notifications.failed", help: "ui.notifications.failed.help" },
-  quietHours: { target: "notification-quiet-hours", label: "ui.notifications.quietHours", help: "ui.notifications.quietHours.help" }
+  quietHours: { target: "notification-quiet-hours", label: "ui.notifications.quietHours", help: "ui.notifications.quietHours.help", startLabel: "ui.notifications.quietHours.start", endLabel: "ui.notifications.quietHours.end" }
 } as const;
 export const NOTIFICATION_SWITCHES = ["enabled", "completed", "failed"] as const;
 export const NOTIFICATION_SWITCH_LOGS = {
