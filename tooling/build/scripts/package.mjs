@@ -26,7 +26,7 @@ import { prepareMsiLicence } from "../src/distribution/licensing/msi.mjs";
 import { prepareNsisLicence } from "../src/distribution/licensing/nsis.mjs";
 import { appImageBuilderArguments } from "../src/distribution/licensing/appimage-routing.mjs";
 import { builderArguments } from "../src/distribution/nsis/routing.mjs";
-import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
+import { absolute, requirePath, displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
@@ -108,7 +108,7 @@ sectionBoundary();
 if (signer) {
   for (const file of await signDistribution(manifest.version, target, report, signer)) {
     report.files.push(await artifactFingerprint(file));
-    console.log(messages.logText("tooling.build.update_signed", file));
+    console.log(messages.logText("tooling.build.update_signed", displayProjectPath(file)));
   }
 } else console.warn(messages.logText("tooling.build.update_unsigned"));
 

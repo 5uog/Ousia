@@ -5,6 +5,7 @@
 
 import { relative, resolve } from "node:path";
 import { readdirSync, statSync } from "node:fs";
+import { displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { readExportSource } from "./reader.mjs";
 import { containsSecret } from "../../../repository/src/secrets.mjs";
@@ -26,7 +27,7 @@ export function scanExportFiles(root, targetDirectory, options) {
     try {
       entries = readdirSync(current, { withFileTypes: true });
     } catch (error) {
-      if (options.failOnUnreadable) throw new Error(formatExportDiagnostic("tooling.export.read_directory", [current, error instanceof Error ? error.message : String(error)], options.language), { cause: error });
+      if (options.failOnUnreadable) throw new Error(formatExportDiagnostic("tooling.export.read_directory", [displayProjectPath(current), error instanceof Error ? error.message : String(error)], options.language), { cause: error });
       continue;
     }
 
@@ -61,7 +62,7 @@ export function scanExportFiles(root, targetDirectory, options) {
 
         files.push(Object.freeze({ absolutePath, relativePath, sizeBytes: stat.size, binary, text }));
       } catch (error) {
-        if (options.failOnUnreadable) throw new Error(formatExportDiagnostic("tooling.export.read_file", [absolutePath, error instanceof Error ? error.message : String(error)], options.language), { cause: error });
+        if (options.failOnUnreadable) throw new Error(formatExportDiagnostic("tooling.export.read_file", [displayProjectPath(absolutePath), error instanceof Error ? error.message : String(error)], options.language), { cause: error });
       }
     }
   }

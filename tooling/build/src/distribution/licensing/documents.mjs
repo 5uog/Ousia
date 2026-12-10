@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { ARTIFACT_DIGEST } from "../../../config/release.mjs";
 import { LICENCE_RESOURCES, RTF } from "../../../config/licensing.mjs";
-import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
+import { absolute, requirePath, displayProjectPath } from "../../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 
 export function encodeAgreementRtf(text) {
@@ -38,7 +38,7 @@ export function installerReceipt(identity, language) {
 export function prepareLicenceResources() {
   const documents = Object.fromEntries(Object.entries(LICENCE_RESOURCES.documents).map(([language, file]) => {
     const text = readFileSync(requirePath(file), "utf8");
-    if (!text.trim()) throw new Error(messages.errorText("tooling.licence.empty", file));
+    if (!text.trim()) throw new Error(messages.errorText("tooling.licence.empty", displayProjectPath(file)));
 
     return [language, text];
   }));

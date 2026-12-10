@@ -9,7 +9,7 @@ import { basename, join } from "node:path";
 import { homedir } from "node:os";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
-import { absolute } from "../../../repository/src/filesystem/paths.mjs";
+import { absolute, displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { licenceIdentity } from "./licensing/documents.mjs";
 import messages from "../../../messages/src/catalog.cjs";
@@ -63,7 +63,7 @@ export async function signArtifacts(version, files, signer, recordedFiles = null
     const fingerprint = await artifactFingerprint(file);
     if (recordedFiles !== null) {
       const recorded = recordedFiles.filter((entry) => entry.file === file);
-      if (recorded.length !== 1 || recorded[0].size !== fingerprint.size || recorded[0].sha256 !== fingerprint.sha256) throw new Error(messages.errorText("tooling.build.update_artifact", file));
+      if (recorded.length !== 1 || recorded[0].size !== fingerprint.size || recorded[0].sha256 !== fingerprint.sha256) throw new Error(messages.errorText("tooling.build.update_artifact", displayProjectPath(file)));
     }
 
     const signatureFile = `${file}${RELEASE_SOURCE.signatureSuffix}`;
@@ -71,7 +71,7 @@ export async function signArtifacts(version, files, signer, recordedFiles = null
     const document = signer(version, file, fingerprint);
 
     if (existsSync(destination)) {
-      if (readFileSync(destination, "utf8") !== document) throw new Error(messages.errorText("tooling.build.update_signature_exists", destination));
+      if (readFileSync(destination, "utf8") !== document) throw new Error(messages.errorText("tooling.build.update_signature_exists", displayProjectPath(destination)));
       completed.push(signatureFile);
     } else pending.push({ signatureFile, destination, document });
   }

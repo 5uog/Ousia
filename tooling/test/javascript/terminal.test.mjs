@@ -6,6 +6,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
+import { join, resolve } from "node:path";
+import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
 import { createRequire } from "node:module";
 import { createTerminalRenderer } from "../../terminal/src/render.mjs";
 import { terminalColors, terminalChildEnvironment } from "../../terminal/src/colors.mjs";
@@ -164,4 +166,16 @@ test(messages.logText("test.terminal.semantic_colors"), () => {
     const expected = status ? `${ansi[status]}${text}${ansi.reset}\n` : `${text}\n`;
     assert.deepEqual(lines.splice(0), [expected, expected]);
   }
+});
+
+test(messages.logText("test.terminal.project_paths"), () => {
+  for (const path of ["README.md", "src/ui/shell/app.tsx", "engine/Cargo.toml", "resources/assets", "docs/security/threat-model.md", "dist/Ousia.AppImage", "build-artifacts/distribution.json", "logs/summary.json", "tooling/exporter/output/Ousia_root_both.md"]) {
+    assert.equal(displayProjectPath(join(PROJECT_ROOT, path)), path);
+    assert.equal(displayProjectPath(path), path);
+  }
+
+  assert.equal(displayProjectPath(PROJECT_ROOT), ".");
+  const outside = resolve(PROJECT_ROOT, "..", "external", "output.md");
+  assert.equal(displayProjectPath(outside), outside);
+  assert.equal(displayProjectPath("../external/output.md"), outside);
 });

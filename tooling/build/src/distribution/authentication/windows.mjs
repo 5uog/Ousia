@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
 import { NATIVE_SIGNING } from "../../../config/native-signing.mjs";
-import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
+import { requirePath, displayProjectPath } from "../../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../../repository/src/execution/process.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 
@@ -33,6 +33,6 @@ export function verifyWindowsAuthentication(target, policy, execute = run) {
   for (const file of files) {
     const matches = records.filter((record) => record?.path === file);
     const record = matches[0];
-    if (matches.length !== 1 || record.status !== config.status || record.type !== config.signatureType || record.timestamp !== true || typeof record.thumbprint !== "string" || !config.thumbprint.test(record.thumbprint) || (owned.includes(file) && record.thumbprint.toUpperCase() !== policy.thumbprint)) throw new Error(messages.errorText("tooling.build.native_signature_invalid", file));
+    if (matches.length !== 1 || record.status !== config.status || record.type !== config.signatureType || record.timestamp !== true || typeof record.thumbprint !== "string" || !config.thumbprint.test(record.thumbprint) || (owned.includes(file) && record.thumbprint.toUpperCase() !== policy.thumbprint)) throw new Error(messages.errorText("tooling.build.native_signature_invalid", displayProjectPath(file)));
   }
 }

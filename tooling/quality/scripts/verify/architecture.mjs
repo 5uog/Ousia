@@ -13,7 +13,7 @@ import { resolve, relative, sep, dirname } from "node:path";
 import { createRequire, isBuiltin } from "node:module";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { BUILD_CONFIG } from "../../../build/config/packaging.mjs";
-import { absolute } from "../../../repository/src/filesystem/paths.mjs";
+import { absolute, displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
 import { SOURCE_PATTERN, SOURCE_NAME_PATTERN } from "../../config/repository.mjs";
 import { PUBLIC_ENTRY, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/architecture.mjs";
@@ -43,7 +43,7 @@ function connect(file, specifier) {
     if (isProduct) {
       const from = owner(file);
       const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
-      assert.ok((isBuiltin(specifier) && ["app", "event-stream", "storage"].includes(from) && !["node:sqlite", "sqlite", "node:child_process", "child_process"].includes(specifier)) || APPLICATION_EXTERNALS[from]?.includes(name), messages.errorText("tooling.architecture.import", file, specifier));
+      assert.ok((isBuiltin(specifier) && ["app", "event-stream", "storage"].includes(from) && !["node:sqlite", "sqlite", "node:child_process", "child_process"].includes(specifier)) || APPLICATION_EXTERNALS[from]?.includes(name), messages.errorText("tooling.architecture.import", displayProjectPath(file), specifier));
     }
     return;
   }
@@ -59,13 +59,13 @@ function connect(file, specifier) {
   }
 
   if (!target && existsSync(resolve(dirname(file), specifier))) target = resolve(dirname(file), specifier);
-  assert.ok(target, messages.errorText("tooling.architecture.import", file, specifier));
+  assert.ok(target, messages.errorText("tooling.architecture.import", displayProjectPath(file), specifier));
   target = resolve(target);
 
   if (isProduct) {
     if (owner(file) === "config" && relativeToProject(target) === MANIFEST_PATH) return;
 
-    assert.ok(relativeToProject(target).startsWith("src/"), messages.errorText("tooling.architecture.import", file, target));
+    assert.ok(relativeToProject(target).startsWith("src/"), messages.errorText("tooling.architecture.import", displayProjectPath(file), displayProjectPath(target)));
     const from = owner(file),
       to = owner(target);
     assert.ok(APPLICATION_OWNERS[from]?.includes(to), messages.errorText("tooling.architecture.import", from, to));
@@ -73,10 +73,10 @@ function connect(file, specifier) {
     if (from === "ui" && to === "ui") {
       const fromLayer = relative(root, file).split(sep)[1];
       const toLayer = relative(root, target).split(sep)[1];
-      assert.ok(UI_OWNERS[fromLayer]?.includes(toLayer), messages.errorText("tooling.architecture.import", file, target));
+      assert.ok(UI_OWNERS[fromLayer]?.includes(toLayer), messages.errorText("tooling.architecture.import", displayProjectPath(file), displayProjectPath(target)));
     }
 
-    if (from !== to && to !== "config") assert.ok(PUBLIC_ENTRY.test(relativeToProject(target)), messages.errorText("tooling.architecture.import", file, target));
+    if (from !== to && to !== "config") assert.ok(PUBLIC_ENTRY.test(relativeToProject(target)), messages.errorText("tooling.architecture.import", displayProjectPath(file), displayProjectPath(target)));
   }
 
   const fromPath = relativeToProject(file);
@@ -104,7 +104,7 @@ for (const file of paths) {
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
   if (path.startsWith("src/")) {
     function inspectSql(node) {
-      if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) assert.ok(!SQL_LITERAL_PATTERN.test(node.text), messages.errorText("tooling.architecture.embedded_sql", file));
+      if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) assert.ok(!SQL_LITERAL_PATTERN.test(node.text), messages.errorText("tooling.architecture.embedded_sql", displayProjectPath(file)));
 
       ts.forEachChild(node, inspectSql);
     }
@@ -121,7 +121,7 @@ const visiting = new Set(),
   visited = new Set();
 
 function walk(file) {
-  assert.ok(!visiting.has(file), messages.errorText("tooling.architecture.cycle", file));
+  assert.ok(!visiting.has(file), messages.errorText("tooling.architecture.cycle", displayProjectPath(file)));
   if (visited.has(file)) return;
 
   visiting.add(file);
@@ -158,7 +158,7 @@ const definitions = new Map(Object.keys(CANONICAL_DEFINITIONS).map((name) => [
 ]));
 
 for (const file of paths.filter((file) => relativeToProject(file).startsWith("tooling/"))) {
-  assert.ok(reachable.has(file), messages.errorText("tooling.architecture.unreachable_tool", file));
+  assert.ok(reachable.has(file), messages.errorText("tooling.architecture.unreachable_tool", displayProjectPath(file)));
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
 
   for (const statement of source.statements) {
@@ -201,7 +201,7 @@ if (CURRENT_STAGE < STAGES.desktop) {
   }
 
   for (const file of paths.filter((file) => relativeToProject(file).startsWith("src/") && !file.endsWith(".d.ts"))) {
-    assert.ok(reachable.has(file), messages.errorText("tooling.architecture.unreachable", file));
+    assert.ok(reachable.has(file), messages.errorText("tooling.architecture.unreachable", displayProjectPath(file)));
   }
 }
 

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { COMMAND_LOG } from "../config/logging.mjs";
 import { commandRunDirectory, commandRunLabel } from "../src/execution/run-directory.mjs";
-import { relativeToProject } from "../src/filesystem/paths.mjs";
+import { displayProjectPath } from "../src/filesystem/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { runTerminalSession } from "../../terminal/src/session.mjs";
 import languageConfig from "../../messages/config/language.cjs";
@@ -57,11 +57,11 @@ async function runLoggedCommand() {
   }
 
   if (!logAvailable) {
-    console.error(messages.errorText("tooling.command.log_unavailable", name, relativeToProject(path)));
+    console.error(messages.errorText("tooling.command.log_unavailable", name, displayProjectPath(path)));
     return 1;
   }
 
-  if (status !== 0) console.error(messages.logText("tooling.quality.step_failed", name, relativeToProject(path)));
+  if (status !== 0) console.error(messages.logText("tooling.quality.step_failed", name, displayProjectPath(path)));
 
   return status;
 }

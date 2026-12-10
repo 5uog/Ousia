@@ -8,8 +8,9 @@ import "../../../messages/src/cli-language.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
 import { K, listOwners, expressionOwners, opening, blockOwners, collectionKinds, compositeKinds, tightLeft, tightRight } from "../../config/format/javascript.mjs";
-import { collectFiles, relativeToProject } from "../../src/filesystem/files.mjs";
+import { collectFiles } from "../../src/filesystem/files.mjs";
 import { SOURCE_ROOTS } from "../../config/paths.mjs";
+import { displayProjectPath } from "../../src/filesystem/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 function parse(file, text) {
@@ -28,7 +29,7 @@ function parse(file, text) {
   const program = ts.createProgram([file], options, host);
   const diagnostics = program.getSyntacticDiagnostics(source);
 
-  if (diagnostics.length) throw new Error(messages.errorText("tooling.format.js.invalid", file, diagnostics.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n")).join("\n")));
+  if (diagnostics.length) throw new Error(messages.errorText("tooling.format.js.invalid", displayProjectPath(file), diagnostics.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n")).join("\n")));
   return source;
 }
 
@@ -181,7 +182,7 @@ function compact(file, text) {
   let boundary = text.length;
 
   for (const { start, end, replacement } of [...edits.values()].sort((left, right) => right.start - left.start)) {
-    if (end > boundary) throw new Error(messages.errorText("tooling.format.js.overlap", file));
+    if (end > boundary) throw new Error(messages.errorText("tooling.format.js.overlap", displayProjectPath(file)));
 
     result = result.slice(0, start) + replacement + result.slice(end);
     boundary = start;
@@ -189,7 +190,7 @@ function compact(file, text) {
 
   if (result !== text) {
     const formatted = parse(file, result);
-    if (JSON.stringify(fingerprint(source, source)) !== JSON.stringify(fingerprint(formatted, formatted))) throw new Error(messages.errorText("tooling.format.js.syntax", file));
+    if (JSON.stringify(fingerprint(source, source)) !== JSON.stringify(fingerprint(formatted, formatted))) throw new Error(messages.errorText("tooling.format.js.syntax", displayProjectPath(file)));
   }
 
   return result;
@@ -209,10 +210,10 @@ for (const file of files) {
 
 // Validate every candidate before modifying any file.
 for (const { file, formatted } of changes) {
-  if (check) console.error(messages.errorText("tooling.format.js.layout", relativeToProject(file)));
+  if (check) console.error(messages.errorText("tooling.format.js.layout", displayProjectPath(file)));
   else {
     writeFileSync(file, formatted, "utf8");
-    console.log(messages.logText("tooling.format.rewritten", relativeToProject(file)));
+    console.log(messages.logText("tooling.format.rewritten", displayProjectPath(file)));
   }
 }
 

@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { scanExportFiles } from "../src/source/scanner.mjs";
 import { renderCodeFiles } from "../src/output/renderer.mjs";
-import { readFileSync, rmSync, statSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, statSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { readExportSource } from "../src/source/reader.mjs";
 import { containsSecret } from "../../repository/src/secrets.mjs";
 import { basename, join } from "node:path";
@@ -18,7 +18,7 @@ import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { collectFiles, relativeToProject } from "../../repository/src/filesystem/files.mjs";
 import { shouldExcludeFile } from "../../repository/src/filesystem/file-policy.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
-import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
+import { GENERATED_EXPORT_FILE_NAMES, OUTPUT_ROOT } from "../config/options.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { temporaryDirectory } from "../../repository/src/filesystem/temporary.mjs";
@@ -27,7 +27,8 @@ const temp = temporaryDirectory("export");
 const output = join(temp, "root.md");
 
 try {
-  run(process.execPath, [join(PROJECT_ROOT, "tooling/exporter/scripts/run.mjs"), "root", "--include-hidden", "--format", "both", "--fail-on-unreadable", "--output", output]);
+  const external = run(process.execPath, [join(PROJECT_ROOT, "tooling/exporter/scripts/run.mjs"), "root", "--include-hidden", "--format", "both", "--fail-on-unreadable", "--output", output], { encoding: "utf8", stdio: "pipe" });
+  assert.equal(external.stdout.trim(), messages.logText("exportWritten", output));
 
   const policy = {
     includeHidden: true,
@@ -142,6 +143,27 @@ try {
 
     run(process.execPath, [...args, "--overwrite"]);
     assert.deepEqual(readFileSync(destination), original);
+  }
+
+  mkdirSync(OUTPUT_ROOT, { recursive: true });
+  const local = mkdtempSync(join(OUTPUT_ROOT, "verify-"));
+
+  try {
+    for (const language of ["en", "ja"]) {
+      const destination = join(local, `${language}.md`);
+      const expected = relativeToProject(destination);
+      const args = [join(PROJECT_ROOT, "tooling/exporter/scripts/run.mjs"), "src", "--format", "tree", "--lang", language, "--output", destination];
+      const catalog = messages.forLanguage(language);
+      const result = run(process.execPath, args, { encoding: "utf8", stdio: "pipe" });
+      assert.equal(result.stdout.trim(), catalog.logText("exportWritten", expected));
+      assert.ok(statSync(join(PROJECT_ROOT, expected)).isFile());
+
+      const refused = spawnSync(process.execPath, args, { cwd: PROJECT_ROOT, encoding: "utf8" });
+      assert.notEqual(refused.status, 0);
+      assert.ok(refused.stderr.includes(catalog.errorText("outputExists", expected)));
+    }
+  } finally {
+    rmSync(local, { recursive: true, force: true });
   }
 
   const fixture = "α```````\n末尾";

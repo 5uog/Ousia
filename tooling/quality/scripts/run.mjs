@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { commandRunDirectory, commandRunLabel } from "../../repository/src/execution/run-directory.mjs";
-import { relativeToProject } from "../../repository/src/filesystem/paths.mjs";
+import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
 import { runTerminalSession } from "../../terminal/src/session.mjs";
 import messages from "../../messages/src/catalog.cjs";
@@ -25,9 +25,9 @@ async function runLoggedGate() {
     const label = commandRunLabel(argv[0]);
     try {
       writeFileSync(failureLog, `${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
-      console.error(messages.logText("tooling.quality.step_failed", label, relativeToProject(failureLog)));
+      console.error(messages.logText("tooling.quality.step_failed", label, displayProjectPath(failureLog)));
     } catch {
-      console.error(messages.errorText("tooling.command.log_unavailable", label, relativeToProject(failureLog)));
+      console.error(messages.errorText("tooling.command.log_unavailable", label, displayProjectPath(failureLog)));
     }
     return 1;
   }

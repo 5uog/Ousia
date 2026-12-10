@@ -5,7 +5,7 @@
 
 import { dirname } from "node:path";
 import { NATIVE_SIGNING } from "../../../config/native-signing.mjs";
-import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
+import { requirePath, displayProjectPath } from "../../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../../repository/src/execution/process.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 
@@ -28,7 +28,7 @@ export function verifyMacAuthentication(target, policy, execute = run) {
       env: { ...process.env, ...locale }
     });
     const leaf = stdout.split(/\r?\n/u).find((line) => installer.leaf.test(line));
-    if (leaf?.replace(installer.leaf, "").trim() !== policy.installer) throw new Error(messages.errorText("tooling.build.native_signature_invalid", file));
+    if (leaf?.replace(installer.leaf, "").trim() !== policy.installer) throw new Error(messages.errorText("tooling.build.native_signature_invalid", displayProjectPath(file)));
 
     execute(assessment.command, [...assessment.install, file]);
     execute(staple.command, [...staple.verify, file]);
