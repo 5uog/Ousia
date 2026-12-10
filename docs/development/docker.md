@@ -149,11 +149,11 @@ An audit receipt is issued only after successful functional validation and clean
 
 The [Docker publication workflow](https://github.com/5uog/Ousia/actions/workflows/publish-docker.yml) distributes toolchain images through the following private GHCR repositories:
 
-| Service       | Image                              |
-| ------------- | ---------------------------------- |
-| `development` | `ghcr.io/5uog/ousia-development`    |
-| `linux-x64`   | `ghcr.io/5uog/ousia-build`          |
-| `linux-arm64` | `ghcr.io/5uog/ousia-build`          |
+| Service       | Image                            |
+| ------------- | -------------------------------- |
+| `development` | `ghcr.io/5uog/ousia-development` |
+| `linux-x64`   | `ghcr.io/5uog/ousia-build`       |
+| `linux-arm64` | `ghcr.io/5uog/ousia-build`       |
 
 Publication requires successful container and repository security audits. The publication runners independently validate the exact archives destined for the registry under `--require-clean-images`; vulnerability findings preclude application execution in this mode. Architecture-specific references are pushed only after verification of the corresponding archive and audit receipt. The manifest job receives digest and descriptor metadata and verifies the composite index against the verified constituent descriptors, including their attestation annotations. Image tags incorporate the product version, full source commit, workflow run and attempt. An initialization reference bearing the tag `bootstrap` contains no operative toolchain and is inadmissible for development or distribution builds.
 
