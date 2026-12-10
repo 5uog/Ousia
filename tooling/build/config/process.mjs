@@ -7,6 +7,8 @@ import { DEPENDENCY_DIRECTORY } from "../../repository/config/paths.mjs";
 
 export const LINUX_ELECTRON_SANDBOX = Object.freeze({ filename: "chrome-sandbox", owner: 0, group: 0, mode: 0o4755, permissionMask: 0o7777, privilegeCommand: "sudo" });
 
+export const CONTAINER_COMPATIBILITY = Object.freeze({ environment: "OUSIA_DOCKER_HEADLESS", enabled: "1", sandboxArgument: "--no-sandbox" });
+
 export const BUILD_PROCESS_POLICY = Object.freeze({
   command: "powershell.exe",
   args: ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"],

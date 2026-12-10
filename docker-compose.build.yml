@@ -1,0 +1,50 @@
+x-build: &build-service
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  environment:
+    OUSIA_DOCKER_HEADLESS: "1"
+  build:
+    context: .
+    target: build
+    args:
+      USER_UID: ${OUSIA_DOCKER_UID:-1000}
+      USER_GID: ${OUSIA_DOCKER_GID:-1000}
+  command: [bash, -c, "git clone --no-local /source /workspace && exec bash /workspace/tooling/docker/scripts/build.sh"]
+
+services:
+  linux-x64:
+    <<: *build-service
+    image: ${OUSIA_DOCKER_BUILD_IMAGE:-ousia-build}:linux-x64
+    platform: linux/amd64
+    volumes:
+      - type: bind
+        source: ./.git
+        target: /source
+        read_only: true
+      - type: bind
+        source: ./build-artifacts/docker/linux-x64
+        target: /artifacts
+        bind:
+          create_host_path: false
+      - build-cache-x64:/home/ousia/.cache
+
+  linux-arm64:
+    <<: *build-service
+    image: ${OUSIA_DOCKER_BUILD_IMAGE:-ousia-build}:linux-arm64
+    platform: linux/arm64
+    volumes:
+      - type: bind
+        source: ./.git
+        target: /source
+        read_only: true
+      - type: bind
+        source: ./build-artifacts/docker/linux-arm64
+        target: /artifacts
+        bind:
+          create_host_path: false
+      - build-cache-arm64:/home/ousia/.cache
+
+volumes:
+  build-cache-x64:
+  build-cache-arm64:
