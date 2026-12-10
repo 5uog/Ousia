@@ -6,6 +6,7 @@ x-build: &build-service
   security_opt: ["no-new-privileges:true"]
   environment:
     OUSIA_DOCKER_HEADLESS: "1"
+    OUSIA_NATIVE_RELEASE: "true"
   build:
     context: ../../../..
     target: build

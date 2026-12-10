@@ -16,11 +16,14 @@ def bind_matches($source; $destination; $readonly):
     and all(.volumes | to_entries[]; .value.name == ($project + "_" + .key))
     and (
       if $kind == "development" then
-        .services.development | bind_matches($root; $workspace_mount; false)
+        .services.development
+        | (.environment.OUSIA_NATIVE_RELEASE // "") != "true"
+        and bind_matches($root; $workspace_mount; false)
       else
         all(.services | to_entries[];
           .key as $target | .value
-          | bind_matches($root + "/.git"; $source_mount; true)
+          | .environment.OUSIA_NATIVE_RELEASE == "true"
+          and bind_matches($root + "/.git"; $source_mount; true)
           and bind_matches($root + "/" + $bootstrap_source; $bootstrap_mount; true)
           and bind_matches($root + "/" + $artifact_directory + "/" + $target; $artifact_mount; false)
         )

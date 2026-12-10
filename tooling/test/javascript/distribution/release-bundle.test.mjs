@@ -9,6 +9,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
+import { nativeSigningPolicy } from "../../../build/src/distribution/authentication/policy.mjs";
+import { verifyNativeAuthentication } from "../../../build/src/distribution/authentication/verify.mjs";
 import { artifactFingerprint } from "../../../build/src/distribution/artifact-fingerprint.mjs";
 import { verifySbom } from "../../../build/src/distribution/sbom/contract.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
@@ -28,6 +30,7 @@ import messages from "../../../messages/src/catalog.cjs";
 const { version } = readJson(MANIFEST_PATH);
 const licence = referenceLicence();
 const reportName = basename(BUILD_PATHS.distributionReport);
+const dockerBuild = readJson(releaseFixture.dockerBuildContract);
 
 test(messages.logText("test.distribution.release-bundle"), async () => {
   const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.bundle));
@@ -185,9 +188,24 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
       const nativePath = join(input, `${releaseFixture.inputPrefix}${target.platform}-${target.arch}`);
       const nativeTarget = { ...target, installers: target.installers.map((installer) => join(nativePath, basename(installer))), sbom: join(nativePath, basename(target.sbom)) };
       const files = [...nativeTarget.installers, nativeTarget.sbom].map(referenceFingerprint);
-      writeFileSync(report, JSON.stringify({ version, platform: target.platform, arch: target.arch, licence, nativeAuthentication: authentication[target.platform], files }));
+      const record = { version, platform: target.platform, arch: target.arch, licence, nativeAuthentication: authentication[target.platform], files };
+      const environment = target.platform === "linux" ? dockerBuild.services[`${target.platform}-${target.arch}`].environment : {};
+
+      if (target.platform === "linux") {
+        const developmentPolicy = nativeSigningPolicy(target.platform, {});
+        writeFileSync(report, JSON.stringify({ ...record, nativeAuthentication: verifyNativeAuthentication(nativeTarget, developmentPolicy) }));
+        await assert.rejects(() => collectReleaseTarget(collection, nativeTarget, report, environment), { message: messages.errorText("tooling.build.native_signing_invalid", target.platform) });
+        assert.equal(existsSync(collection), false);
+
+        const releasePolicy = nativeSigningPolicy(target.platform, environment);
+        record.nativeAuthentication = verifyNativeAuthentication(nativeTarget, releasePolicy);
+        assert.deepEqual(record.nativeAuthentication, nativeSigningFixture.linux);
+      }
+
+      writeFileSync(report, JSON.stringify(record));
       if (target.platform !== "linux") await assert.rejects(() => collectReleaseTarget(collection, nativeTarget, report, signedEnvironment));
-      await collectReleaseTarget(collection, nativeTarget, report, {});
+
+      await collectReleaseTarget(collection, nativeTarget, report, environment);
       assert.deepEqual(readdirSync(collection).sort(), [reportName, ...[...nativeTarget.installers, nativeTarget.sbom].map((file) => basename(file))].sort());
       rmSync(collection, { recursive: true });
     }

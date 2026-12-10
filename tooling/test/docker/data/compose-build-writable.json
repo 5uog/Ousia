@@ -2,6 +2,9 @@
   "name": "ousia-build-primary",
   "services": {
     "linux-x64": {
+      "environment": {
+        "OUSIA_NATIVE_RELEASE": "true"
+      },
       "build": {
         "context": "/checkout"
       },

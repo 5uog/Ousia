@@ -2,6 +2,9 @@
   "name": "ousia-build-primary",
   "services": {
     "linux-x64": {
+      "environment": {
+        "OUSIA_NATIVE_RELEASE": "true"
+      },
       "build": {
         "context": "/checkout"
       },
@@ -9,6 +12,19 @@
         { "type": "bind", "source": "/checkout/.git", "target": "/source", "read_only": true },
         { "type": "bind", "source": "/checkout/tooling/docker/scripts/start-build.sh", "target": "/run/ousia-build.sh", "read_only": true },
         { "type": "bind", "source": "/checkout/build-artifacts/docker/linux-x64", "target": "/artifacts" }
+      ]
+    },
+    "linux-arm64": {
+      "environment": {
+        "OUSIA_NATIVE_RELEASE": "true"
+      },
+      "build": {
+        "context": "/checkout"
+      },
+      "volumes": [
+        { "type": "bind", "source": "/checkout/.git", "target": "/source", "read_only": true },
+        { "type": "bind", "source": "/checkout/tooling/docker/scripts/start-build.sh", "target": "/run/ousia-build.sh", "read_only": true },
+        { "type": "bind", "source": "/checkout/build-artifacts/docker/linux-arm64", "target": "/artifacts" }
       ]
     }
   },

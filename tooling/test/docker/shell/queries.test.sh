@@ -5,6 +5,7 @@ set -euo pipefail
 
 . tooling/docker/config/shell/host.env
 . tooling/docker/config/shell/layout.env
+. tooling/docker/config/shell/registry.env
 
 fixtures=tooling/test/docker/data
 root=/checkout
@@ -33,6 +34,13 @@ for kind in development build; do
 done
 
 if compose build "$fixtures/compose-build-writable.json"; then exit 1; fi
+
+for target in $DOCKER_TARGETS; do
+  if jq --arg target "$target" 'del(.services[$target].environment.OUSIA_NATIVE_RELEASE)' "$fixtures/compose-build.json" | compose build /dev/stdin; then exit 1; fi
+  if jq --arg target "$target" '.services[$target].environment.OUSIA_NATIVE_RELEASE = "false"' "$fixtures/compose-build.json" | compose build /dev/stdin; then exit 1; fi
+done
+
+if jq '.services.development.environment.OUSIA_NATIVE_RELEASE = "true"' "$fixtures/compose-development.json" | compose development /dev/stdin; then exit 1; fi
 
 jq -e --arg owner fixtureowner -f "$DOCKER_QUERY_DIRECTORY/registry-visibility.jq" "$fixtures/registry-private.json" >/dev/null
 if jq -e --arg owner fixtureowner -f "$DOCKER_QUERY_DIRECTORY/registry-visibility.jq" "$fixtures/registry-public.json" >/dev/null; then exit 1; fi
