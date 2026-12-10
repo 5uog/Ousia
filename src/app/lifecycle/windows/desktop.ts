@@ -41,7 +41,7 @@ import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
 import { nativeMotionScale } from "./presentation/system-motion";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop/desktop-label";
 
-export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false, licence?: LicenceAcceptance, connectNotificationReveal?: (reveal: () => void) => void) {
+export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false, licence?: LicenceAcceptance, registerWindowReveal?: (reveal: () => void) => void) {
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
 
@@ -881,7 +881,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
   if (!quitting) {
     app.on("activate", revealWindow);
-    connectNotificationReveal?.(revealWindow);
+    registerWindowReveal?.(revealWindow);
   }
+
   return !quitting;
 }

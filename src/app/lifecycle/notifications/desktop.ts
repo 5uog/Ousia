@@ -12,7 +12,12 @@ import { translate } from "../../../config/shared/messages/catalog";
 import { diagnosticOf } from "../../../config/shared/messages/failure";
 import { PRODUCT } from "../../../config/app/paths";
 
-export function createDesktopNotifications(snapshot: () => NotificationSnapshot, language: () => Language, reveal: (outcome: JobOutcome) => void, failed: (detail: string) => void) {
+type DeliveryState = Readonly<{
+  preferences: NotificationSnapshot;
+  language: Language
+}>;
+
+export function createDesktopNotifications(read: () => DeliveryState, reveal: (outcome: JobOutcome) => void, failed: (detail: string) => void) {
   const active = new Map<string, Notification>();
   const delivered = new Set<string>();
 
@@ -21,11 +26,11 @@ export function createDesktopNotifications(snapshot: () => NotificationSnapshot,
       if (delivered.has(id)) return;
 
       try {
-        const preferences = snapshot();
+        const { preferences, language } = read();
 
         if (!preferences.supported || !notificationAllowed(preferences.value, outcome, new Date())) return;
 
-        const instance = new Notification({ title: PRODUCT.name, body: translate(language(), { id: NOTIFICATION_CONTENT[outcome] }), silent: NOTIFICATION_SILENT });
+        const instance = new Notification({ title: PRODUCT.name, body: translate(language, { id: NOTIFICATION_CONTENT[outcome] }), silent: NOTIFICATION_SILENT });
         active.set(id, instance);
         delivered.add(id);
 
@@ -33,7 +38,9 @@ export function createDesktopNotifications(snapshot: () => NotificationSnapshot,
           active.delete(id);
           reveal(outcome);
         });
-        instance.once("close", () => active.delete(id));
+        instance.once("close", () => {
+          active.delete(id);
+        });
         instance.once("failed", (_event, error) => {
           active.delete(id);
           failed(error);
@@ -47,6 +54,7 @@ export function createDesktopNotifications(snapshot: () => NotificationSnapshot,
     },
     dispose() {
       for (const notification of active.values()) notification.close();
+
       active.clear();
       delivered.clear();
     }

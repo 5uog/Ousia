@@ -253,7 +253,11 @@ async function bootstrap() {
     });
 
     let notificationReveal: (() => void) | undefined;
-    const notifications = createDesktopNotifications(() => currentApplication.snapshot().notifications, () => currentApplication.snapshot().appearance.language, (outcome) => {
+    const notifications = createDesktopNotifications(() => {
+      const { notifications: preferences, appearance } = currentApplication.snapshot();
+
+      return { preferences, language: appearance.language };
+    }, (outcome) => {
       currentApplication.navigate(NOTIFICATION_DESTINATIONS[outcome]);
       notificationReveal?.();
     }, (detail) => currentApplication.log({ id: "log.notifications.delivery.failed" }, "warning", detail));
