@@ -15,7 +15,7 @@ import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../repository/src/execution/process.mjs";
-import { parseReleaseHeading } from "../../../../src/config/settings/updates/version.ts";
+import { compareVersions, parseReleaseHeading } from "../../../../src/config/settings/updates/version.ts";
 import messages from "../../../messages/src/catalog.cjs";
 
 const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
@@ -86,7 +86,7 @@ function releaseContext(environment, execute) {
   const heading = parseReleaseHeading(document, version, RELEASE_SOURCE.tagPrefix, PRODUCT_VERSION_PATTERN);
   if (!heading) throw new Error(messages.errorText("tooling.build.release_heading", tag));
 
-  return { revision, tag, title: `[${heading.label}] ${heading.subtitle}`, body: end === -1 ? "" : document.slice(end + 1), prerelease: version.includes("-rc.") };
+  return { revision, tag, firstVersion: heading.label.split(" – ", 1)[0].slice(RELEASE_SOURCE.tagPrefix.length), title: `[${heading.label}] ${heading.subtitle}`, body: end === -1 ? "" : document.slice(end + 1), prerelease: version.includes("-rc.") };
 }
 
 /** @param {ReturnType<typeof releaseContext>} context @param {typeof run} execute */
@@ -97,9 +97,26 @@ function checkTag(context, execute) {
   return remote;
 }
 
+/** @param {unknown} body @param {ReturnType<typeof releaseContext>} context */
+function matchesReleaseBody(body, context) {
+  if (typeof body !== "string") return false;
+
+  const actual = body.replace(/\r\n/gu, "\n").trim();
+  const expected = context.body.replace(/\r\n/gu, "\n").trim();
+  if (actual === expected) return true;
+
+  const prefix = `${expected}\n\n---\n\n**Full Changelog**: ${RELEASE_SOURCE.webOrigin}/${repository}/compare/${RELEASE_SOURCE.tagPrefix}`;
+  const suffix = `...${context.tag}`;
+  if (!actual.startsWith(prefix) || !actual.endsWith(suffix)) return false;
+
+  const previous = actual.slice(prefix.length, -suffix.length);
+
+  return previous === previous.trim() && compareVersions(previous, context.firstVersion, PRODUCT_VERSION_PATTERN) === -1;
+}
+
 /** @param {any} release @param {ReturnType<typeof releaseContext>} context */
 function checkMetadata(release, context) {
-  if (!release || !RELEASE_WORKFLOW.releaseIdPattern.test(String(release.id)) || release.tag_name !== context.tag || release.name !== context.title || (release.body ?? "").trim() !== context.body.trim() || release.prerelease !== context.prerelease || typeof release.draft !== "boolean") throw new Error(messages.errorText("tooling.build.release_context"));
+  if (!release || !RELEASE_WORKFLOW.releaseIdPattern.test(String(release.id)) || release.tag_name !== context.tag || release.name !== context.title || !matchesReleaseBody(release.body ?? "", context) || release.prerelease !== context.prerelease || typeof release.draft !== "boolean") throw new Error(messages.errorText("tooling.build.release_context"));
 
   if (release.draft && (release.target_commitish !== context.revision || release.immutable === true)) throw new Error(messages.errorText("tooling.build.release_context"));
 }

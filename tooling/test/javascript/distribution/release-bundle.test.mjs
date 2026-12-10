@@ -397,6 +397,29 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   const publishedMutations = mutations.length;
   assert.equal(validateReleaseTrigger(automatic, execute), false);
 
+  const publishedBody = release.body;
+  const comparison = `${RELEASE_SOURCE.webOrigin}/${repository}/compare/`;
+  const previousTag = `${RELEASE_SOURCE.tagPrefix}0.0.0`;
+  const footer = `\n\n---\n\n**Full Changelog**: ${comparison}${previousTag}...${tag}`;
+  for (const body of [publishedBody.replace(/\n/gu, "\r\n"), (publishedBody.trimEnd() + footer).replace(/\n/gu, "\r\n")]) {
+    release.body = body;
+    assert.equal(validateReleaseTrigger(environment, execute), false);
+    await publishRelease(files, environment, execute);
+  }
+  for (const body of [
+    publishedBody + "\nUnexpected text",
+    publishedBody.trimEnd() + footer.replace(comparison, "https://example.invalid/compare/"),
+    publishedBody.trimEnd() + footer.replace(previousTag, tag),
+    publishedBody.trimEnd() + footer.replace(previousTag, `${previousTag}\n`),
+    publishedBody.trimEnd() + footer.replace(`...${tag}`, `...${previousTag}`),
+    publishedBody.trimEnd() + footer + "\nUnexpected text"
+  ]) {
+    release.body = body;
+    assert.throws(() => validateReleaseTrigger(environment, execute));
+    await assert.rejects(() => publishRelease(files, environment, execute));
+  }
+  release.body = publishedBody;
+
   resolved = "b".repeat(40);
   const later = { ...automatic, GITHUB_SHA: resolved };
   assert.equal(validateReleaseTrigger(later, execute), false);
