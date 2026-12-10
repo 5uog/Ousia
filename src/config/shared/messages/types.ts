@@ -107,6 +107,10 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "log.notifications.quietHours.saved": {
+    start: string;
+    end: string
+  };
   "log.regional.saved": {
     setting: RegionalReference;
     value: RegionalReference | string

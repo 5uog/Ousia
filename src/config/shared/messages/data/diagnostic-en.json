@@ -386,5 +386,7 @@
   "log.notifications.completed.disabled": "Disabled calculation completion notifications.",
   "log.notifications.failed.enabled": "Enabled calculation failure notifications.",
   "log.notifications.failed.disabled": "Disabled calculation failure notifications.",
+  "log.notifications.quietHours.disabled": "Disabled quiet hours for desktop notifications.",
+  "log.notifications.quietHours.saved": "Set desktop notification quiet hours from {start} to {end}.",
   "log.notifications.delivery.failed": "Failed to deliver a desktop notification."
 }

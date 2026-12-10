@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { NOTIFICATION_PREFERENCES, NOTIFICATION_SWITCHES, NOTIFICATION_SWITCH_LOGS, isNotificationChange } from "../../../config/settings/notifications/desktop";
+import { NOTIFICATION_PREFERENCES, NOTIFICATION_SWITCHES, NOTIFICATION_SWITCH_LOGS, isNotificationChange, sameQuietHours } from "../../../config/settings/notifications/desktop";
 import type { NotificationChange, NotificationSnapshot } from "../../../config/settings/notifications/desktop";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import type { LogId, Message } from "../../../config/shared/messages/types";
@@ -23,6 +23,13 @@ export function createNotificationSettings(settings: Storage["settings"], suppor
 
       for (const field of NOTIFICATION_SWITCHES) {
         if (record.value[field] !== value[field]) messages.push({ id: NOTIFICATION_SWITCH_LOGS[field][value[field] ? "enabled" : "disabled"] });
+      }
+
+      if (!sameQuietHours(record.value.quietHours, value.quietHours)) {
+        messages.push(value.quietHours === null ? { id: "log.notifications.quietHours.disabled" } : {
+          id: "log.notifications.quietHours.saved",
+          params: { ...value.quietHours }
+        });
       }
 
       if (!messages.length) return messages;

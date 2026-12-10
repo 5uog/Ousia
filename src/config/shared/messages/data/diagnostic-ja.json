@@ -386,5 +386,7 @@
   "log.notifications.completed.disabled": "計算完了通知を無効にしました。",
   "log.notifications.failed.enabled": "計算失敗通知を有効にしました。",
   "log.notifications.failed.disabled": "計算失敗通知を無効にしました。",
+  "log.notifications.quietHours.disabled": "通知の非表示時間帯を無効にしました。",
+  "log.notifications.quietHours.saved": "通知の非表示時間帯を{start}から{end}に設定しました。",
   "log.notifications.delivery.failed": "デスクトップ通知の送信に失敗しました。"
 }

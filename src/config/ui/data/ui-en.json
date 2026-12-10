@@ -625,6 +625,10 @@
   "ui.notifications.completed.help": "Notify when a calculation result has been committed.",
   "ui.notifications.failed": "Calculation failure notifications",
   "ui.notifications.failed.help": "Notify when a calculation fails. Open the notification to inspect the log.",
+  "ui.notifications.quietHours": "Quiet hours",
+  "ui.notifications.quietHours.help": "Suppress desktop notifications during the selected local-time interval. Overnight intervals are supported; the start and end must differ.",
+  "ui.notifications.quietHours.start": "Start",
+  "ui.notifications.quietHours.end": "End",
   "ui.notifications.job.completed": "Calculation completed.",
   "ui.notifications.job.failed": "Calculation failed. Open the log for details.",
   "ui.log.operation.notifications": "change notification preferences"

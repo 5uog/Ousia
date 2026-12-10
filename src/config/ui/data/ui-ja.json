@@ -625,6 +625,10 @@
   "ui.notifications.completed.help": "計算結果の保存が確定した際に通知します。",
   "ui.notifications.failed": "計算失敗通知",
   "ui.notifications.failed.help": "計算失敗時に通知します。通知を開くとログを確認できます。",
+  "ui.notifications.quietHours": "通知の非表示時間帯",
+  "ui.notifications.quietHours.help": "指定したローカル時刻の時間帯はデスクトップ通知を抑制します。日跨ぎに対応し、開始時刻と終了時刻には異なる値を指定します。",
+  "ui.notifications.quietHours.start": "開始時刻",
+  "ui.notifications.quietHours.end": "終了時刻",
   "ui.notifications.job.completed": "計算が完了しました。",
   "ui.notifications.job.failed": "計算に失敗しました。詳細はログを確認してください。",
   "ui.log.operation.notifications": "通知設定の変更"

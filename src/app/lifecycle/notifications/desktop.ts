@@ -23,7 +23,7 @@ export function createDesktopNotifications(snapshot: () => NotificationSnapshot,
       try {
         const preferences = snapshot();
 
-        if (!preferences.supported || !notificationAllowed(preferences.value, outcome)) return;
+        if (!preferences.supported || !notificationAllowed(preferences.value, outcome, new Date())) return;
 
         const instance = new Notification({ title: PRODUCT.name, body: translate(language(), { id: NOTIFICATION_CONTENT[outcome] }), silent: NOTIFICATION_SILENT });
         active.set(id, instance);
