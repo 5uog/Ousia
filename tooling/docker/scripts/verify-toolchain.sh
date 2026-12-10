@@ -47,7 +47,8 @@ case "$architecture" in
   *) exit 1 ;;
 esac
 
-cache_contract=$(dirname "$CARGO_HOME")/.ousia-toolchain
+cache_root=$(dirname "$CARGO_HOME")
+cache_contract="$cache_root/.ousia-toolchain"
 identity=$(
   printf '%s\n' "$architecture" "$node_version" "$npm_version" "$NPM_TAR_VERSION" "$rust_version" "$(id -u)" "$(id -g)"
   sha256sum rust-toolchain.toml
@@ -60,6 +61,14 @@ flock --exclusive 9
 if [ -s "$cache_contract" ]; then
   diff -u "$cache_contract" <(printf '%s\n' "$identity")
 else
+  # An absent identity must not authorize an already populated sibling volume.
+  for directory in "$cache_root" node_modules engine/target build-artifacts dist; do
+    if [ -d "$directory" ]; then
+      entry=$(find "$directory" -mindepth 1 ! -type d ! -path "$cache_contract" -print -quit)
+      test -z "$entry"
+    fi
+  done
+
   printf '%s\n' "$identity" >&9
 fi
 

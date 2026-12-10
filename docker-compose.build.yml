@@ -1,3 +1,5 @@
+name: ${OUSIA_DOCKER_PROJECT:-ousia}-build-${OUSIA_DOCKER_CACHE_SCOPE:-local}
+
 x-build: &build-service
   init: true
   cap_drop: [ALL]
@@ -52,7 +54,5 @@ services:
       - build-cache-arm64:/home/ousia/.cache
 
 volumes:
-  build-cache-x64:
-    name: ${COMPOSE_PROJECT_NAME}_build-cache-x64_${OUSIA_DOCKER_CACHE_SCOPE:-local}
-  build-cache-arm64:
-    name: ${COMPOSE_PROJECT_NAME}_build-cache-arm64_${OUSIA_DOCKER_CACHE_SCOPE:-local}
+  build-cache-x64: {}
+  build-cache-arm64: {}

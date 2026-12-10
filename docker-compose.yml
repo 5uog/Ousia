@@ -1,3 +1,5 @@
+name: ${OUSIA_DOCKER_PROJECT:-ousia}-development-${OUSIA_DOCKER_CACHE_SCOPE:-local}
+
 services:
   development:
     image: ${OUSIA_DOCKER_DEVELOPMENT_IMAGE:-ousia-development:local}
@@ -32,13 +34,8 @@ services:
         exec sleep infinity
 
 volumes:
-  development-dependencies:
-    name: ${COMPOSE_PROJECT_NAME}_development-dependencies_${OUSIA_DOCKER_CACHE_SCOPE:-local}
-  development-cache:
-    name: ${COMPOSE_PROJECT_NAME}_development-cache_${OUSIA_DOCKER_CACHE_SCOPE:-local}
-  development-native:
-    name: ${COMPOSE_PROJECT_NAME}_development-native_${OUSIA_DOCKER_CACHE_SCOPE:-local}
-  development-artifacts:
-    name: ${COMPOSE_PROJECT_NAME}_development-artifacts_${OUSIA_DOCKER_CACHE_SCOPE:-local}
-  development-dist:
-    name: ${COMPOSE_PROJECT_NAME}_development-dist_${OUSIA_DOCKER_CACHE_SCOPE:-local}
+  development-dependencies: {}
+  development-cache: {}
+  development-native: {}
+  development-artifacts: {}
+  development-dist: {}

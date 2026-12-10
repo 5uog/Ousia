@@ -36,8 +36,7 @@ context=$(mktemp -d "$RUNNER_TEMP/ousia-context-XXXXXXXX")
   diff -u "$context/expected" "$context/actual"
 )
 
-docker compose config --quiet
-docker compose -f docker-compose.build.yml config --quiet
+bash tooling/docker/scripts/verify-compose.sh
 node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const read = path => JSON.parse(readFileSync(path)); assert.deepEqual(read(".devcontainer/devcontainer.json").customizations.vscode.extensions, read(".vscode/extensions.json").recommendations);'
 
 . tooling/docker/config/scanner.env
