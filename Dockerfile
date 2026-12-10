@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 # Official Debian multi-platform index; glibc is required by Electron and DuckDB.
-FROM debian:bookworm-slim@sha256:7b140f374b289a7c2befc338f42ebe6441b7ea838a042bbd5acbfca6ec875818 AS common
+FROM debian:trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS common
 
 ARG TARGETARCH
 ARG USER_UID=1000
@@ -15,11 +15,11 @@ ENV RUSTUP_HOME=/opt/rustup \
     ELECTRON_CACHE=/home/ousia/.cache/electron \
     ELECTRON_BUILDER_CACHE=/home/ousia/.cache/electron-builder
 
-RUN --mount=type=cache,id=ousia-apt-${TARGETARCH},target=/var/cache/apt,sharing=locked \
+RUN --mount=type=cache,id=ousia-apt-trixie-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     ca-certificates curl xz-utils python3 git build-essential pkg-config libssl-dev util-linux \
-    libasound2 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libcairo2 libcups2 \
-    libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 libgtk-3-0 libnspr4 libnss3 \
+    libasound2t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 \
+    libdbus-1-3 libdrm2 libgbm1 libglib2.0-0t64 libgtk-3-0t64 libnspr4 libnss3 \
     libpango-1.0-0 libpangocairo-1.0-0 libx11-6 libx11-xcb1 libxcb1 libxcomposite1 \
     libxcursor1 libxdamage1 libxext6 libxfixes3 libxi6 libxkbcommon0 libxrandr2 \
     libxrender1 libxss1 libxtst6 libgl1 libatomic1 libsecret-1-0 \
@@ -83,9 +83,9 @@ CMD ["sleep", "infinity"]
 FROM common AS build
 
 # AppImage preparation and distribution tooling; FUSE mounting is not required.
-RUN --mount=type=cache,id=ousia-apt-${TARGETARCH},target=/var/cache/apt,sharing=locked \
+RUN --mount=type=cache,id=ousia-apt-trixie-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     apt-get update && apt-get install -y --no-install-recommends \
-    file libfuse2 squashfs-tools unzip zip imagemagick \
+    file libfuse2t64 squashfs-tools unzip zip imagemagick \
     && rm -rf /var/lib/apt/lists/*
 
 ENV APPIMAGE_EXTRACT_AND_RUN=1
