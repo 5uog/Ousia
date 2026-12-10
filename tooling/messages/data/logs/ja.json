@@ -59,6 +59,7 @@
   "test.settings.navigation": ["カテゴリ遷移とログ既読規則の維持"],
   "test.settings.appearance-projection": ["外観の反映確認と設定リビジョンの照合"],
   "test.settings.icon-logs": ["アイコン選択及び編集の保存ログ"],
+  "test.settings.windows-shell-icon": ["Windowsのアイコン保持、ショートカットの所有権及び通知準備を検証する。"],
   "test.settings.appearance-storage": ["外観設定の保存競合及び書込み失敗"],
   "test.settings.appearance-logs": ["外観変更は独立したログ識別子と時間パラメーターを保持する。"],
   "test.settings.sqlite": ["SQLiteの旧版復元及び版付き保存"],

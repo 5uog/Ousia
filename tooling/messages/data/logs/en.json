@@ -59,6 +59,7 @@
   "test.settings.navigation": ["atomic category navigation preserves session selection and log read semantics"],
   "test.settings.appearance-projection": ["appearance projection acknowledges only the current committed revision"],
   "test.settings.icon-logs": ["icon selection and editing logs describe saved states without exposing revisions"],
+  "test.settings.windows-shell-icon": ["Verify Windows shell icon preservation, shortcut ownership and notification preparation."],
   "test.settings.appearance-storage": ["appearance writes reject stale and invalid requests and retain state on persistence failure"],
   "test.settings.appearance-logs": ["Appearance changes preserve independent log identities and duration parameters."],
   "test.settings.sqlite": ["SQLite legacy restore, versioned write, conflict, failed write and reopening"],
