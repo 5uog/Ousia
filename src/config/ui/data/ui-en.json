@@ -617,5 +617,11 @@
   "ui.licence.installer.back": "Back",
   "ui.licence.installer.next": "Next",
   "ui.licence.installer.cancel": "Cancel",
-  "ui.licence.installer.name": "English"
+  "ui.licence.installer.name": "English",
+  "ui.notifications.enabled": "Enable desktop notifications",
+  "ui.notifications.enabled.help": "Allow desktop notifications when supported and permitted by the operating system.",
+  "ui.notifications.unsupported": "The operating system does not currently support desktop notifications. Your preference can still be saved.",
+  "ui.notifications.job.completed": "Calculation completed.",
+  "ui.notifications.job.failed": "Calculation failed. Open the log for details.",
+  "ui.log.operation.notifications": "change notification preferences"
 }

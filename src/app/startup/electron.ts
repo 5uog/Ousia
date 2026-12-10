@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createNotificationSettings } from "./settings/notifications";
+import { createDesktopNotifications } from "../lifecycle/notifications/desktop";
 import { createRegionalSettings } from "./settings/regional";
 import { createSearchSettings } from "./settings/search";
-import { app, dialog, globalShortcut, nativeTheme, powerMonitor, session, shell } from "electron";
+import { app, dialog, globalShortcut, nativeTheme, Notification, powerMonitor, session, shell } from "electron";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
@@ -25,6 +27,7 @@ import { failureDiagnostic, translate } from "../../config/shared/messages/catal
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import { nativeMotionScale } from "../lifecycle/windows/presentation/system-motion";
 import { NAVIGATION_STATE_STORAGE } from "../../config/settings/desktop/navigation-state";
+import { NOTIFICATION_DESTINATIONS } from "../../config/settings/notifications/desktop";
 import { SETTING_KEYS } from "../../config/storage/paths";
 import { createGlobalShortcut } from "./settings/global-shortcut";
 import { createShortcuts } from "./settings/shortcuts";
@@ -234,7 +237,7 @@ async function bootstrap() {
       updates.dispose();
     });
 
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence);
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence, createNotificationSettings(storage.settings, () => Notification.isSupported()));
     const currentApplication = application;
 
     const refreshTheme = () => currentApplication.refreshTheme();
@@ -248,15 +251,24 @@ async function bootstrap() {
       clearInterval(themeClock);
     });
 
+    let notificationReveal: (() => void) | undefined;
+    const notifications = createDesktopNotifications(() => currentApplication.snapshot().notifications, () => currentApplication.snapshot().appearance.language, (outcome) => {
+      currentApplication.navigate(NOTIFICATION_DESTINATIONS[outcome]);
+      notificationReveal?.();
+    }, (detail) => currentApplication.log({ id: "log.notifications.delivery.failed" }, "warning", detail));
+    app.once("will-quit", notifications.dispose);
+
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id, detail) => {
       const diagnostic = failureDiagnostic(currentApplication.snapshot().appearance.language, { id }, detail);
       currentApplication.log({ id: "log.job.failed" }, "error", diagnostic, "native");
-    }, (message) => currentApplication.log(message));
+    }, (message) => currentApplication.log(message), (id, outcome) => notifications.send(id, outcome));
 
     application.log({ id: "log.started" });
 
     app.removeListener("second-instance", requestStartupReveal);
-    const started = await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, geometry, startupRevealRequested, licence);
+    const started = await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, geometry, startupRevealRequested, licence, (reveal) => {
+      notificationReveal = reveal;
+    });
     if (!started) return;
 
     powerMonitor.on("resume", updates.resume);

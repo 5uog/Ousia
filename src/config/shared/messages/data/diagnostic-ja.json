@@ -379,5 +379,8 @@
   "error.licence.document": "使用許諾契約書の検証又は閲覧に失敗しました。",
   "error.licence.required": "使用許諾契約への同意が必要です。",
   "log.licence.accepted": "エンドユーザー使用許諾契約への同意を記録しました。",
-  "log.licence.declined": "エンドユーザー使用許諾契約への同意を拒否しました。"
+  "log.licence.declined": "エンドユーザー使用許諾契約への同意を拒否しました。",
+  "log.notifications.enabled.enabled": "デスクトップ通知を有効にしました。",
+  "log.notifications.enabled.disabled": "デスクトップ通知を無効にしました。",
+  "log.notifications.delivery.failed": "デスクトップ通知の送信に失敗しました。"
 }

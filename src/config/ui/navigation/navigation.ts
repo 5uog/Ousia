@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { NOTIFICATION_LOCATION, NOTIFICATION_FIELDS } from "../../settings/notifications/desktop";
 import { REGIONAL_CATEGORY, REGIONAL_FIELD_IDS, regionalLabel, regionalTarget } from "../../settings/regional/preferences";
 import { SEARCH_LOCATION, SEARCH_FIELDS, SEARCH_FIELD_IDS } from "../../settings/operation/search";
 import { GLOBAL_SHORTCUT, GLOBAL_SHORTCUT_TARGET } from "../../settings/operation/global-shortcut";
@@ -71,6 +72,7 @@ export const SEARCH_TARGETS = [
   ...THEME_VISUAL_KEYS.map((key) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.visual.${key}` as const, target: key })),
   ...THEME_COLOR_ROLES.map((role) => ({ page: "settings" as const, category: "theme" as const, label: `ui.theme.color.${role}` as const, target: themeColorTarget(role) })),
   ...DESKTOP_SETTING_IDS.map((key) => ({ page: "settings" as const, category: DESKTOP_SETTINGS[key].location.category, label: DESKTOP_SETTINGS[key].label, target: desktopSettingTarget(key) })),
+  ...Object.values(NOTIFICATION_FIELDS).map(({ label, target }) => ({ page: "settings" as const, category: NOTIFICATION_LOCATION.category, label, target })),
   ...REGIONAL_FIELD_IDS.map((field) => ({ page: "settings" as const, category: REGIONAL_CATEGORY, label: regionalLabel(field), target: regionalTarget(field) })),
   ...SEARCH_FIELD_IDS.map((key) => ({ page: "settings" as const, category: SEARCH_LOCATION.category, label: SEARCH_FIELDS[key].label, target: SEARCH_FIELDS[key].target }))
 ] as const satisfies readonly {

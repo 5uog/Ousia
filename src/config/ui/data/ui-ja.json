@@ -617,5 +617,11 @@
   "ui.licence.installer.back": "戻る",
   "ui.licence.installer.next": "次へ",
   "ui.licence.installer.cancel": "キャンセル",
-  "ui.licence.installer.name": "日本語"
+  "ui.licence.installer.name": "日本語",
+  "ui.notifications.enabled": "デスクトップ通知の有効化",
+  "ui.notifications.enabled.help": "OSが通知に対応し、通知が許可されている場合にデスクトップ通知を送信します。",
+  "ui.notifications.unsupported": "現在のOSはデスクトップ通知に対応していません。設定値の保存は可能です。",
+  "ui.notifications.job.completed": "計算が完了しました。",
+  "ui.notifications.job.failed": "計算に失敗しました。詳細はログを確認してください。",
+  "ui.log.operation.notifications": "通知設定の変更"
 }

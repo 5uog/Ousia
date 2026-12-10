@@ -54,6 +54,22 @@ function shareRegional(current: RegionalSnapshot, next: RegionalSnapshot): Regio
 }
 
 export function shareSnapshot(current: Snapshot, next: Snapshot): Snapshot {
-  const shared = { ...next, regional: shareRegional(current.regional, next.regional), search: current.search.revision === next.search.revision && current.search.version === next.search.version && current.search.effectiveRevision === next.search.effectiveRevision ? current.search : next.search, shortcuts: shareShortcuts(current.shortcuts, next.shortcuts), globalShortcut: shareGlobalShortcut(current.globalShortcut, next.globalShortcut), appearance: next.appearanceRevision === current.appearanceRevision ? current.appearance : shareAppearance(current.appearance, next.appearance), logs: next.logRevision === current.logRevision ? current.logs : next.logs, applicationIcon: next.applicationIcon.selection === current.applicationIcon.selection && next.applicationIcon.customRevision === current.applicationIcon.customRevision ? current.applicationIcon : next.applicationIcon, displays: sameDisplays(current.displays, next.displays) ? current.displays : next.displays, desktopSettings: shareDesktopSettings(current.desktopSettings, next.desktopSettings), updates: shareUpdateSnapshot(current.updates, next.updates) };
+  const shared = {
+    ...next,
+
+    notifications: current.notifications.version === next.notifications.version && current.notifications.revision === next.notifications.revision && current.notifications.supported === next.notifications.supported ? current.notifications : next.notifications,
+    regional: shareRegional(current.regional, next.regional),
+    search: current.search.revision === next.search.revision && current.search.version === next.search.version && current.search.effectiveRevision === next.search.effectiveRevision ? current.search : next.search,
+    shortcuts: shareShortcuts(current.shortcuts, next.shortcuts),
+    globalShortcut: shareGlobalShortcut(current.globalShortcut, next.globalShortcut),
+
+    appearance: next.appearanceRevision === current.appearanceRevision ? current.appearance : shareAppearance(current.appearance, next.appearance),
+    logs: next.logRevision === current.logRevision ? current.logs : next.logs,
+    applicationIcon: next.applicationIcon.selection === current.applicationIcon.selection && next.applicationIcon.customRevision === current.applicationIcon.customRevision ? current.applicationIcon : next.applicationIcon,
+    displays: sameDisplays(current.displays, next.displays) ? current.displays : next.displays,
+    desktopSettings: shareDesktopSettings(current.desktopSettings, next.desktopSettings),
+    updates: shareUpdateSnapshot(current.updates, next.updates)
+  };
+
   return (Object.keys(shared) as (keyof Snapshot)[]).every((key) => shared[key] === current[key]) ? current : shared;
 }
