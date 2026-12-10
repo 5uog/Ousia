@@ -2,7 +2,7 @@
 
 The individual release documents constitute the authoritative record. After saving a release document, run `npm run changelog:sync` and commit the regenerated index separately.
 
-- [[v0.1.1-rc.8.2] Native Distribution Authentication, Cryptographic Provenance and Release Immutability](docs/releases/v0.1.1-rc.8.2.md)
+- [[v0.1.1-rc.8.3] Native Distribution Authentication, Cryptographic Provenance and Release Immutability (rc.8.2–rc.8.3)](docs/releases/v0.1.1-rc.8.3.md)
 - [[v0.1.1-rc.8.1] Localized Contractual Assent and Resource Resolution](docs/releases/v0.1.1-rc.8.1.md)
 - [[v0.1.1-rc.8] Revision-Bound Contractual Assent and Authenticated Native Distribution](docs/releases/v0.1.1-rc.8.md)
 - [[v0.1.1-rc.7.2] Regional Temporal Projection and Exact Decimal Presentation](docs/releases/v0.1.1-rc.7.2.md)
