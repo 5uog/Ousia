@@ -1,0 +1,15 @@
+{
+  "name": "Ousia",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "development",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "ousia",
+  "updateRemoteUserUID": false,
+  "shutdownAction": "stopCompose",
+  "postCreateCommand": "bash tooling/docker/scripts/dependencies.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["DavidAnson.vscode-markdownlint", "dbaeumer.vscode-eslint", "EditorConfig.EditorConfig", "esbenp.prettier-vscode", "github.vscode-github-actions", "html-validate.vscode-html-validate", "redhat.vscode-yaml", "streetsidesoftware.code-spell-checker", "stylelint.vscode-stylelint", "rust-lang.rust-analyzer"]
+    }
+  }
+}
