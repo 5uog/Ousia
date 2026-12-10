@@ -29,6 +29,7 @@ def blob(archive, descriptor):
     assert algorithm == ALGORITHM, descriptor
     assert len(value) == hashlib.new(ALGORITHM).digest_size * 2, descriptor
     assert re.fullmatch(r'[0-9a-f]+', value), descriptor
+
     name = f"{POLICY['blobDirectory']}/{algorithm}/{value}"
     with archive_file(archive, name) as stream:
         assert stream.seek(0, 2) == descriptor['size'], descriptor
@@ -45,11 +46,13 @@ def document(archive, descriptor):
 def source_fingerprints():
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
     hashes = {}
+
     for name in filter(None, tracked):
         path = ROOT / name
         if path.is_file() and path.stat().st_size >= POLICY['sourceFingerprintMinimumBytes']:
             with path.open('rb') as stream:
                 hashes.setdefault(path.stat().st_size, set()).add(digest(stream))
+
     return hashes
 
 
@@ -62,10 +65,12 @@ def verify_layer_content(archive, layer, source_hashes):
         for member in contents:
             path = pathlib.PurePosixPath(member.name)
             assert '..' not in path.parts, member.name
+
             name = str(path).lstrip('/')
             assert not (under(name, POLICY['protectedDirectories']) and not member.isdir()), name
             assert not under(name, POLICY['credentialDirectories']), name
             assert name not in POLICY['credentialFiles'], name
+
             if member.isfile() and member.size in source_hashes:
                 with contents.extractfile(member) as stream:
                     assert digest(stream) not in source_hashes[member.size], name

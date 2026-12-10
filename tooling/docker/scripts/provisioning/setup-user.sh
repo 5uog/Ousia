@@ -19,8 +19,11 @@ case "$stage" in
     if ! getent group "$gid" >/dev/null; then
       groupadd --gid "$gid" "$user"
     fi
+
     useradd --uid "$uid" --gid "$gid" --create-home --shell /bin/bash "$user"
-    install -d -o "$uid" -g "$gid" "$PWD" "$DOCKER_ARTIFACT_MOUNT" "$HOME/.cache" "$CARGO_HOME" "$npm_config_cache" "$ELECTRON_CACHE" "$ELECTRON_BUILDER_CACHE"
+    install -d -o "$uid" -g "$gid" \
+      "$PWD" "$DOCKER_ARTIFACT_MOUNT" "$HOME/.cache" \
+      "$CARGO_HOME" "$npm_config_cache" "$ELECTRON_CACHE" "$ELECTRON_BUILDER_CACHE"
     ;;
   development)
     install -d -o "$uid" -g "$gid" "${DOCKER_DEVELOPMENT_DIRS[@]}"

@@ -7,9 +7,12 @@ source_repository=$1
 workspace=$2
 
 git config --global --add safe.directory "$source_repository"
+
 revision=$(git --git-dir="$source_repository" rev-parse HEAD)
 git --git-dir="$source_repository" show "$revision:tooling/docker/scripts/start-build.sh" | cmp -s - "${BASH_SOURCE[0]}"
+
 git clone --no-local "$source_repository" "$workspace"
 test "$(git -C "$workspace" rev-parse HEAD)" = "$revision"
+
 cd "$workspace"
 exec bash "$workspace/tooling/docker/scripts/build.sh"

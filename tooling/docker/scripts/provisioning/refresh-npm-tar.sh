@@ -7,6 +7,7 @@ source_root=$1
 archive=$2
 . "$source_root/tooling/docker/config/shell/downloads.env"
 . "$source_root/tooling/docker/config/shell/layout.env"
+
 printf '%s  %s\n' "$NPM_TAR_SHA512" "$archive" | sha512sum --check
 
 work=$(mktemp -d)
@@ -28,7 +29,9 @@ test ! -e "$npm_directory/package-lock.json"
 mkdir "$replacement"
 tar -xzf "$archive" -C "$replacement" --strip-components=1 --no-same-owner --no-same-permissions
 
-node "$source_root/tooling/docker/scripts/javascript/verify-tar-replacement.mjs" "$npm_directory" "$installed" "$replacement" "$NPM_TAR_BUNDLED_VERSION" "$NPM_TAR_VERSION" "$DOCKER_NPM_TAR_PACKAGE"
+node "$source_root/tooling/docker/scripts/javascript/verify-tar-replacement.mjs" \
+  "$npm_directory" "$installed" "$replacement" \
+  "$NPM_TAR_BUNDLED_VERSION" "$NPM_TAR_VERSION" "$DOCKER_NPM_TAR_PACKAGE"
 
 rm -rf "$installed"
 mv "$replacement" "$installed"

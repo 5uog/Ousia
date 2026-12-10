@@ -21,6 +21,7 @@ export function createPathPrefixProjection(root) {
 
     for (const match of text.matchAll(pattern)) {
       const [, boundary, rootPrefix, suffix] = match;
+
       if (suffix.split(/[/\\]/u).includes("..") || (rootPrefix.startsWith("file:") && suffix.includes("%"))) continue;
 
       const start = match.index + boundary.length;
@@ -39,6 +40,7 @@ export function removePathPrefixes(text, ranges, offset = 0) {
   for (const { start, end } of ranges) {
     const left = Math.max(0, start - offset);
     const right = Math.min(text.length, end - offset);
+
     if (left >= right) continue;
 
     result += text.slice(position, left);

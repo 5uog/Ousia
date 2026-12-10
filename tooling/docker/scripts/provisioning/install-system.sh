@@ -14,6 +14,7 @@ esac
 
 rm -f /etc/apt/apt.conf.d/docker-clean
 apt-get update
+
 if [ "$1" = common ]; then
   apt-get upgrade -y
 fi

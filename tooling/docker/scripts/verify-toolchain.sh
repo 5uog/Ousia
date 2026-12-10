@@ -7,7 +7,10 @@ set -euo pipefail
 . tooling/docker/config/shell/layout.env
 
 npm_directory=$(npm root -g)/npm
-node tooling/docker/scripts/javascript/verify-node.mjs "$PWD" "$npm_directory" "$NPM_TAR_VERSION" "$DOCKER_NODE_DECLARATION" "$DOCKER_NPM_TAR_PACKAGE" "$(npm --version)"
+node tooling/docker/scripts/javascript/verify-node.mjs \
+  "$PWD" "$npm_directory" "$NPM_TAR_VERSION" \
+  "$DOCKER_NODE_DECLARATION" "$DOCKER_NPM_TAR_PACKAGE" "$(npm --version)"
+
 node_version=$(cat "$DOCKER_NODE_DECLARATION")
 npm_version=$(npm --version)
 
@@ -29,6 +32,7 @@ test "$(rustup show active-toolchain | cut -d ' ' -f 1)" = "$rust_toolchain"
   cd /tmp
   test "$(rustc --version | cut -d ' ' -f 2)" = "$rust_version"
   test "$(cargo --version | cut -d ' ' -f 2)" = "$rust_version"
+
   installed=$(rustup component list --installed | LC_ALL=C sort)
   diff -u "$RUSTUP_HOME/$DOCKER_TOOLCHAIN_COMPONENTS" <(printf '%s\n' "$installed")
 )

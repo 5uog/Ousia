@@ -20,7 +20,9 @@ export function verifyRuntime(mode) {
 
   if (mode === "development") {
     const libraries = collectFiles([NATIVE_LIBRARIES.directory], file => NATIVE_LIBRARIES.pattern.test(file));
+
     if (!libraries.length) throw new Error(messages.errorText("tooling.requirement", NATIVE_LIBRARIES.directory));
+
     executables = [electronExecutable(), nativeExecutable(WORKER_LAYOUT.compatibilityExecutable), ...libraries];
   } else if (mode === "packaged") {
     executables = [target.executable, target.worker];
@@ -33,7 +35,9 @@ export function verifyRuntime(mode) {
       stdio: ["ignore", "pipe", "inherit"],
       env: { ...process.env, LC_ALL: "C" }
     });
+
     process.stdout.write(`${displayProjectPath(file)}\n${result.stdout}`);
+
     if (NATIVE_LIBRARIES.unresolved.test(result.stdout)) throw new Error(messages.errorText("tooling.invalid", displayProjectPath(file)));
   }
 }

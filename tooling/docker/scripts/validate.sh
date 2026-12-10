@@ -27,6 +27,7 @@ rm -f "$image_directory/$DOCKER_IMAGE_RECEIPT"
 bash tooling/docker/scripts/verify-context.sh
 bash tooling/docker/scripts/verify-compose.sh
 node tooling/docker/scripts/javascript/verify-editor.mjs
+
 for archive_test in tooling/test/docker/oci/*.test.py; do
   python3 -E -S -B "$archive_test"
 done
@@ -36,17 +37,36 @@ mkdir -p "$audit_directory"
 audit_failed=0
 
 for stage in $DOCKER_STAGES; do
-  if [ "$stage" = development ]; then image="$OUSIA_DOCKER_DEVELOPMENT_IMAGE"; else image="$OUSIA_DOCKER_BUILD_IMAGE:$BUILD_TARGET"; fi
+  if [ "$stage" = development ]; then
+    image="$OUSIA_DOCKER_DEVELOPMENT_IMAGE"
+  else
+    image="$OUSIA_DOCKER_BUILD_IMAGE:$BUILD_TARGET"
+  fi
+
   archive="$image_directory/$stage.tar"
   metadata="$image_directory/$stage.json"
-  docker buildx build --platform "linux/$BUILD_ARCHITECTURE" --target "$stage" --build-arg "USER_UID=$OUSIA_DOCKER_UID" --build-arg "USER_GID=$OUSIA_DOCKER_GID" --tag "$image" --output "type=oci,dest=$archive" --provenance=mode=min --sbom=true .
+
+  docker buildx build \
+    --platform "linux/$BUILD_ARCHITECTURE" \
+    --target "$stage" \
+    --build-arg "USER_UID=$OUSIA_DOCKER_UID" \
+    --build-arg "USER_GID=$OUSIA_DOCKER_GID" \
+    --tag "$image" \
+    --output "type=oci,dest=$archive" \
+    --provenance=mode=min --sbom=true .
   bash tooling/docker/scripts/verify-image.sh "$archive" "$BUILD_ARCHITECTURE" > "$metadata"
+
   skopeo copy --override-os linux --override-arch "$BUILD_ARCHITECTURE" "oci-archive:$archive" "docker-daemon:$image"
   docker save "$image" -o "$RUNNER_TEMP/image.tar"
   image_layers=$(docker image inspect --format '{{json .RootFS.Layers}}' "$image")
   bash tooling/docker/scripts/verify-loaded-image.sh "$RUNNER_TEMP/image.tar" "$metadata" "$image_layers"
   cp "$metadata" "$audit_directory/$stage-image.json"
-  if docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners vuln --severity "$DOCKER_VULNERABILITY_SEVERITIES" --exit-code "$DOCKER_AUDIT_REJECTION_STATUS" 2>&1 | tee "$audit_directory/$stage-vulnerabilities.log"; then
+
+  if docker run --rm \
+    -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" \
+    "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar \
+    --scanners vuln --severity "$DOCKER_VULNERABILITY_SEVERITIES" \
+    --exit-code "$DOCKER_AUDIT_REJECTION_STATUS" 2>&1 | tee "$audit_directory/$stage-vulnerabilities.log"; then
     vulnerability_status=0
   else
     vulnerability_status=$?
@@ -54,7 +74,11 @@ for stage in $DOCKER_STAGES; do
   fi
 
   # Keep secret findings inside the disposable scanner container.
-  if docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners secret --exit-code "$DOCKER_AUDIT_REJECTION_STATUS" --format json --output /tmp/secret-audit.json; then
+  if docker run --rm \
+    -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" \
+    "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar \
+    --scanners secret --exit-code "$DOCKER_AUDIT_REJECTION_STATUS" \
+    --format json --output /tmp/secret-audit.json; then
     secret_status=0
   else
     secret_status=$?

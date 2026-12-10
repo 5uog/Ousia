@@ -13,6 +13,7 @@ import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 
 const [root, work, npmDirectory] = process.argv.slice(2);
 const { source, consumer, fixture, sourceDirectory: sourceName, consumerDirectory: consumerName } = JSON.parse(readFileSync(join(root, NPM_PROBE_PATH), "utf8"));
+
 const npm = JSON.parse(readFileSync(join(npmDirectory, MANIFEST_PATH), "utf8"));
 const npmCli = join(npmDirectory, npm.bin.npm);
 const sourceDirectory = join(work, sourceName);
@@ -28,6 +29,7 @@ mkdirSync(sourceDirectory);
 mkdirSync(consumerDirectory);
 writeFileSync(join(sourceDirectory, MANIFEST_PATH), JSON.stringify(source));
 copyFileSync(join(root, fixture), join(sourceDirectory, source.main));
+
 runNpm(sourceDirectory, ["pack", "--pack-destination", work]);
 
 const archive = `${source.name}-${source.version}.tgz`;
@@ -36,6 +38,7 @@ writeFileSync(consumerManifest, JSON.stringify({
   ...consumer,
   dependencies: { [source.name]: `file:../${archive}` }
 }));
+
 runNpm(consumerDirectory, ["install", "--package-lock-only"]);
 runNpm(consumerDirectory, ["ci"]);
 

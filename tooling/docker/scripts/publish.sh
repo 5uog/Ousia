@@ -54,6 +54,7 @@ publish_native() {
     digest_file="$RUNNER_TEMP/ousia-digests/$stage.digest"
     skopeo copy --all --preserve-digests --dest-authfile "$HOME/.docker/config.json" --digestfile "$digest_file" "oci-archive:$archive" "docker://$ref"
     digest=$(cat "$digest_file")
+
     verify_manifest "$image@$digest" "$metadata"
     cp "$metadata" "$RUNNER_TEMP/ousia-digests/$stage.json"
     verify_visibility "$stage"
@@ -80,6 +81,7 @@ publish_manifest() {
     expected=$(jq -S -s '[.[].manifests[]] | sort_by(.digest)' "${metadata[@]}")
     candidate=$(docker buildx imagetools create --dry-run "${refs[@]}")
     test "$(jq -S '.manifests | sort_by(.digest)' <<< "$candidate")" = "$expected"
+
     docker buildx imagetools create --tag "$image:$tag" "${refs[@]}"
     published=$(docker buildx imagetools inspect --raw "$image:$tag")
     test "$(jq -S '.manifests | sort_by(.digest)' <<< "$published")" = "$expected"
@@ -88,7 +90,13 @@ publish_manifest() {
 }
 
 case "$mode" in
-  native) test "$#" -eq 1; publish_native ;;
-  manifest) test "$#" -eq 2; publish_manifest "$2" ;;
+  native)
+    test "$#" -eq 1
+    publish_native
+    ;;
+  manifest)
+    test "$#" -eq 2
+    publish_manifest "$2"
+    ;;
   *) exit 1 ;;
 esac

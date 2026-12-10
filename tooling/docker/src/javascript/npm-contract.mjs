@@ -28,11 +28,14 @@ export function verifyNode(root, npmDirectory, expectedTar, nodeDeclaration, tar
 
   assert.ok(architecture);
   assert.equal(machine(), architecture);
+
   assert.equal(project.engines.node, nodeVersion);
   assert.equal(process.versions.node, nodeVersion);
+
   assert.equal(project.packageManager, `npm@${project.engines.npm}`);
   assert.equal(npm.version, project.engines.npm);
   assert.equal(actualNpmVersion, npm.version);
+
   assert.equal(tar.name, tarName);
   assert.equal(tar.version, expectedTar);
 }
@@ -50,6 +53,7 @@ export function verifyTarReplacement(npmDirectory, installed, replacement, oldVe
   assert.equal(newPackage.version, newVersion);
   assert.equal(newPackage.name, tarName);
   assert.equal(oldPackage.name, newPackage.name);
+
   assert.ok(semver.satisfies(newVersion, npm.dependencies[tarName]));
   assert.ok(semver.satisfies(process.versions.node, newPackage.engines.node));
 

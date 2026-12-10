@@ -13,9 +13,15 @@ class SavedArchiveTests(ArchiveFixture, unittest.TestCase):
         config = encode({'rootfs': {'diff_ids': [expected]}})
         metadata = self.root / 'metadata.json'
         metadata.write_bytes(encode({'config': sha(config)}))
-        files = [('manifest.json', encode([{'Config': 'config.json', 'Layers': ['layer.tar']}])), ('config.json', config), ('layer.tar', layer)]
+        files = [
+            ('manifest.json', encode([{'Config': 'config.json', 'Layers': ['layer.tar']}])),
+            ('config.json', config),
+            ('layer.tar', layer),
+        ]
+
         if duplicate:
             files.append(('layer.tar', layer))
+
         archive = self.root / 'saved.tar'
         archive.write_bytes(archive_bytes(files))
         return archive, metadata
@@ -32,6 +38,7 @@ class SavedArchiveTests(ArchiveFixture, unittest.TestCase):
         for content, duplicate in [(layer + b'bad', False), (layer, True)]:
             archive, metadata = self.saved(content, sha(layer), duplicate)
             self.assertNotEqual(self.verify('saved', archive, metadata, json.dumps([sha(layer)])).returncode, 0)
+
         archive, metadata = self.saved(layer, sha(layer))
         self.assertNotEqual(self.verify('saved', archive, metadata, '[]').returncode, 0)
         metadata.write_bytes(encode({'config': sha(b'other')}))

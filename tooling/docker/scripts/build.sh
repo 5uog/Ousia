@@ -22,6 +22,7 @@ preserve_outputs() {
 trap preserve_outputs EXIT
 
 bash tooling/docker/scripts/check.sh
+
 npm run build
 xvfb-run -a npm run test:compatibility -- --packaged
 
