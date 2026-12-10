@@ -82,10 +82,10 @@ CMD ["sleep", "infinity"]
 
 FROM common AS build
 
-# AppImage preparation and distribution tooling; FUSE mounting is not required.
+# AppImage uses the pinned Electron Builder toolset and its static runtime.
 RUN --mount=type=cache,id=ousia-apt-trixie-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     apt-get update && apt-get install -y --no-install-recommends \
-    file libfuse2t64 squashfs-tools unzip zip imagemagick \
+    file unzip zip \
     && rm -rf /var/lib/apt/lists/*
 
 ENV APPIMAGE_EXTRACT_AND_RUN=1
