@@ -41,10 +41,27 @@ const verify = [
   step("test:calculation", COMMANDS["test:calculation"][0][1], STAGES.jobs)
 ];
 
-const format = [step("format:line-endings:check"), step("format:prettier:check"), step("format:json:check"), step("format:js:check"), step("format:rust:check", BUILD_PATHS.native, STAGES.native)];
+const format = [
+  step("format:line-endings:check"),
+  step("format:prettier:check"),
+  step("format:json:check"),
+
+  step("format:js:check"),
+  step("format:python:check"),
+  step("format:rust:check", BUILD_PATHS.native, STAGES.native)
+];
 
 const preflight = step("deps:check");
-const formatWrite = [step("format:line-endings"), step("format:prettier"), step("format:json"), step("format:js"), step("format:css", BUILD_PATHS.styles, STAGES.desktop), step("format:rust", BUILD_PATHS.native, STAGES.native)];
+const formatWrite = [
+  step("format:line-endings"),
+  step("format:prettier"),
+  step("format:json"),
+
+  step("format:js"),
+  step("format:python"),
+  step("format:css", BUILD_PATHS.styles, STAGES.desktop),
+  step("format:rust", BUILD_PATHS.native, STAGES.native)
+];
 
 const check = [...format, ...lint, ...verify, step("security:audit")];
 const standalone = [...check, ...formatWrite, preflight, step("security:audit:prod"), step("test:compatibility"), step("verify:licenses")];

@@ -67,6 +67,14 @@
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/repository/scripts/format/javascript.mjs", "check"]
   ],
+  "format:python": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/repository/scripts/format/python.mjs"]
+  ],
+  "format:python:check": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/repository/scripts/format/python.mjs", "check"]
+  ],
   "format:css": [
     ["cli", "stylelint", "src/**/*.css", "--fix"]
   ],
@@ -114,7 +122,8 @@
   "verify:package": [
     ["node", "tooling/quality/scripts/verify/package.mjs"],
     ["node", "tooling/test/javascript/quality/quality-gate.test.mjs"],
-    ["node", "tooling/test/javascript/quality/cargo-execution.test.mjs"]
+    ["node", "tooling/test/javascript/quality/cargo-execution.test.mjs"],
+    ["node", "tooling/test/javascript/quality/python-format.test.mjs"]
   ],
   "verify:dependencies": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],

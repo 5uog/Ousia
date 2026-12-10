@@ -96,6 +96,8 @@
   "tooling.storage.unexpected_sql": ["未登録のストレージSQL: ", ""],
   "tooling.storage.empty_sql": ["ストレージSQLが空です: ", ""],
   "tooling.storage.missing_sql": ["ストレージSQLが存在しません: ", ""],
+  "tooling.format.python.invalid": ["Pythonソースを整形できません: ", "\n", ""],
+  "tooling.format.python.layout": ["", ": Pythonの書式規律に違反しています"],
   "tooling.format.js.invalid": ["構文が不正なソースは整形できません: ", "\n", ""],
   "tooling.format.js.overlap": ["整形の編集範囲が重複しています: ", ""],
   "tooling.format.js.syntax": ["整形によって構文が変化しました: ", ""],

@@ -34,6 +34,8 @@
     "format:json:check": "node tooling/quality/scripts/run.mjs format:json:check",
     "format:js": "node tooling/quality/scripts/run.mjs format:js",
     "format:js:check": "node tooling/quality/scripts/run.mjs format:js:check",
+    "format:python": "node tooling/quality/scripts/run.mjs format:python",
+    "format:python:check": "node tooling/quality/scripts/run.mjs format:python:check",
     "format:css": "node tooling/quality/scripts/run.mjs format:css",
     "format:rust": "node tooling/quality/scripts/run.mjs format:rust",
     "format:rust:check": "node tooling/quality/scripts/run.mjs format:rust:check",
@@ -82,6 +84,7 @@
     "react-dom": "19.2.7"
   },
   "devDependencies": {
+    "@astral-sh/ruff-wasm-nodejs": "0.17.1",
     "@electron/asar": "4.3.4",
     "@eslint/js": "10.0.1",
     "@stylistic/eslint-plugin": "5.10.0",

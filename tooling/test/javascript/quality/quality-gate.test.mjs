@@ -244,7 +244,7 @@ test(messages.logText("test.quality-gate.diagnostics"), (t) => {
 
 test(messages.logText("test.quality-gate.format"), (t) => {
   const { run, write, commands, updateContext } = fixture(t);
-  const names = ["deps:check", "format:line-endings", "format:prettier", "format:json", "format:js", "format:css", "format:rust"];
+  const names = ["deps:check", "format:line-endings", "format:prettier", "format:json", "format:js", "format:python", "format:css", "format:rust"];
 
   assert.deepEqual(formatSteps.map(({ name }) => name), names);
 

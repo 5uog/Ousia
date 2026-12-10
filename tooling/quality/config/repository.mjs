@@ -7,6 +7,7 @@ import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, TEST_ROOT } from "../../repository/config/paths.mjs";
 import { TOOLING_LOG_ROOT } from "../../repository/config/logging.mjs";
 import { RELOCATED_STORAGE_DIRECTORY } from "../../repository/config/exclusions.mjs";
+import { PYTHON_SOURCE_PATTERN } from "../../repository/config/format/python.mjs";
 
 export const SOURCE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
 export const SPDX_HEADER_SPACING = /^(?:\/\*\n \* SPDX-FileCopyrightText:[^\n]+\n \* SPDX-License-Identifier:[^\n]+\n \*\/|(?:\/\/|#) SPDX-FileCopyrightText:[^\n]+\n(?:\/\/|#) SPDX-License-Identifier:[^\n]+)\n\n(?=[^\n])/u;
@@ -17,7 +18,7 @@ export const DOCKER_LAYOUT_ROOTS = Object.freeze(["tooling/docker", `${TEST_ROOT
 export const PYTHON_TEST_ROOT = `${TEST_ROOT}/docker/oci`;
 export const PYTHON_TEST_FIXTURE_PATTERN = /(?:^|\/)fixtures\.py$/u;
 export const DIRECTORY_DATA_PATTERN = /\.jsonc?$/u;
-export const DIRECTORY_SOURCE_LANGUAGES = Object.freeze([/\.[cm]?js$/u, /\.(?:[cm]?ts|tsx)$/u, /\.rs$/u, /\.ps1$/u, /\.(?:sh|bash)$/u, /\.(?:cmd|bat)$/u, /\.pyi?$/u, /\.css$/u]);
+export const DIRECTORY_SOURCE_LANGUAGES = Object.freeze([/\.[cm]?js$/u, /\.(?:[cm]?ts|tsx)$/u, /\.rs$/u, /\.ps1$/u, /\.(?:sh|bash)$/u, /\.(?:cmd|bat)$/u, PYTHON_SOURCE_PATTERN, /\.css$/u]);
 export const SOURCE_LOCATIONS = Object.freeze([
   {
     pattern: /\.[cm]?js$/u,
@@ -44,7 +45,7 @@ export const SOURCE_LOCATIONS = Object.freeze([
     exclusive: false
   },
   {
-    pattern: /\.pyi?$/u,
+    pattern: PYTHON_SOURCE_PATTERN,
     roots: ["tooling/docker/src/oci", PYTHON_TEST_ROOT],
     files: [],
     exclusive: false
