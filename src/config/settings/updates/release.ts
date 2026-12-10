@@ -9,7 +9,7 @@ import trust from "../../app/data/distribution/update-public-key.json";
 import manifest from "../../../../package.json";
 import { SHA256_PATTERN, STORAGE_DIGEST } from "../../storage/contract";
 import { isNonnegativeInteger, isRecord } from "../../shared/validation";
-import { compareVersions, parseVersion } from "./version";
+import { compareVersions, parseReleaseHeading, parseVersion } from "./version";
 
 export const REDIRECT_STATUSES = [301, 302, 303, 307, 308] as const;
 export const RELEASE_SOURCE = Object.freeze({ ...source, signaturePublicKey: trust.publicKey });
@@ -70,6 +70,10 @@ export function isReleaseVersion(value: unknown): value is string {
 
 export function releaseNotesPath(version: string): string {
   return `${RELEASE_SOURCE.notesDirectory}/${RELEASE_TAG_PREFIX}${version}${RELEASE_SOURCE.notesExtension}`;
+}
+
+export function hasReleaseNotesHeading(document: string, version: string): boolean {
+  return parseReleaseHeading(document, version, RELEASE_TAG_PREFIX, VERSION_PATTERN) !== null;
 }
 
 export function releaseNotesDocument(source: string): {

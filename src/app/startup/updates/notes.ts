@@ -4,7 +4,7 @@
  */
 
 import { SETTING_KEYS } from "../../../config/storage/paths";
-import { compareProductVersions, isReleaseVersion, RELEASE_TAG_PREFIX } from "../../../config/settings/updates/release";
+import { compareProductVersions, hasReleaseNotesHeading, isReleaseVersion } from "../../../config/settings/updates/release";
 import type { InstalledReleaseNotes } from "../../../config/settings/updates/state";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import type { Settings } from "../../../storage/entry";
@@ -18,7 +18,7 @@ export function createReleaseNotes(settings: Pick<Settings, "read" | "write">, v
     if (!isReleaseVersion(version)) throw new ApplicationFailure({ id: "error.updates.notes" });
 
     const body = read();
-    if (!body.startsWith(`# [${RELEASE_TAG_PREFIX}${version}] `)) throw new ApplicationFailure({ id: "error.updates.notes" });
+    if (!hasReleaseNotesHeading(body, version)) throw new ApplicationFailure({ id: "error.updates.notes" });
     return { version, body };
   }
 

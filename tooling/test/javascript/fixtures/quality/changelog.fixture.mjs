@@ -26,6 +26,10 @@ export const changelogFixture = Object.freeze({
   revisedTitle: "Corrected candidate",
   candidateLink: "- [[v0.1.1-rc.1] Candidate](docs/releases/v0.1.1-rc.1.md)",
   revisedLink: "- [[v0.1.1-rc.1] Corrected candidate](docs/releases/v0.1.1-rc.1.md)",
+  rangeTag: "v0.1.1-rc.8.3",
+  rangeLabel: "v0.1.1-rc.8.2 – v0.1.1-rc.8.3",
+  rangeTitle: "Combined release",
+  rangeLink: "- [[v0.1.1-rc.8.2 – v0.1.1-rc.8.3] Combined release](docs/releases/v0.1.1-rc.8.3.md)",
   invalidFilename: "v0.1.0.md",
   invalidBytes: [0xff]
 });
@@ -63,5 +67,10 @@ export const malformedDocuments = Object.freeze([
   ["v0.1.0.MD", "# [v0.1.0] Invalid extension\n"],
   ["v0.1.0.md", "# [v0.1.2] Wrong tag\n"],
   ["v0.1.0.md", "# [v0.1.0] \n"],
-  ["v0.1.0.md", "## [v0.1.0] Wrong heading level\n"]
+  ["v0.1.0.md", "## [v0.1.0] Wrong heading level\n"],
+  ["v0.1.1-rc.8.3.md", "# [v0.1.1-rc.8.2 – v0.1.1-rc.8.4] Wrong endpoint\n"],
+  ["v0.1.1-rc.8.3.md", "# [v0.1.1-rc.8.4 – v0.1.1-rc.8.3] Reversed range\n"],
+  ["v0.1.1-rc.8.3.md", "# [v0.1.1-rc.8.3 – v0.1.1-rc.8.3] Identical endpoints\n"],
+  ["v0.1.1-rc.8.3.md", "# [v0.1.1-rc.08.2 – v0.1.1-rc.8.3] Invalid version\n"],
+  ["v0.1.1-rc.8.3.md", "# [v0.1.1-rc.8.2 – v0.1.1-rc.8.3] \n"]
 ]);

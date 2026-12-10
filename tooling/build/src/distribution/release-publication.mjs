@@ -15,6 +15,7 @@ import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../repository/src/execution/process.mjs";
+import { parseReleaseHeading } from "../../../../src/config/settings/updates/version.ts";
 import messages from "../../../messages/src/catalog.cjs";
 
 const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
@@ -82,10 +83,10 @@ function releaseContext(environment, execute) {
   const tag = `${RELEASE_SOURCE.tagPrefix}${version}`;
   const document = readFileSync(requirePath(RELEASE_NOTES_PATH), "utf8");
   const end = document.indexOf("\n");
-  const heading = (end === -1 ? document : document.slice(0, end)).trimEnd();
-  if (!heading.startsWith(`# [${tag}] `)) throw new Error(messages.errorText("tooling.build.release_heading", tag));
+  const heading = parseReleaseHeading(document, version, RELEASE_SOURCE.tagPrefix, PRODUCT_VERSION_PATTERN);
+  if (!heading) throw new Error(messages.errorText("tooling.build.release_heading", tag));
 
-  return { revision, tag, title: heading.slice(2), body: end === -1 ? "" : document.slice(end + 1), prerelease: version.includes("-rc.") };
+  return { revision, tag, title: `[${heading.label}] ${heading.subtitle}`, body: end === -1 ? "" : document.slice(end + 1), prerelease: version.includes("-rc.") };
 }
 
 /** @param {ReturnType<typeof releaseContext>} context @param {typeof run} execute */

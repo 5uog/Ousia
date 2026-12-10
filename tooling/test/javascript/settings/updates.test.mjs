@@ -136,7 +136,7 @@ test(messages.logText("test.settings.update-notes-acknowledgement"), () => {
 
 test(messages.logText("test.settings.update-notes-document"), () => {
   const { releaseNotesDocument, releaseNotesPath } = load(join(root, "src/config/settings/updates/release.js"));
-  const title = "[v0.1.1-rc.5.1] Fixture";
+  const title = "[v0.1.1-rc.5 – v0.1.1-rc.5.1] Fixture";
   const body = "\r\n## Changes\r\n\r\n- First change\r\n";
 
   assert.equal(releaseNotesPath("0.1.1-rc.4.10"), "docs/releases/v0.1.1-rc.4.10.md");

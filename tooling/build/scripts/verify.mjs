@@ -20,6 +20,7 @@ import { PNG_STRUCTURE, SVG_ASSET } from "../../repository/config/image-formats.
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { pending, verified } from "../../messages/src/report.mjs";
 
+import { parseReleaseHeading } from "../../../src/config/settings/updates/version.ts";
 import messages from "../../messages/src/catalog.cjs";
 
 const manifest = readJson(MANIFEST_PATH);
@@ -42,7 +43,7 @@ assert.deepEqual(BUILD_CONFIG.fileOptions.files, [`${BUILD_PATHS.appOutput}/**/*
 
 for (const script of MSI_SCRIPT_PATHS) requirePath(script);
 requirePath(BUILD_PROCESS_POLICY.queryScript);
-assert.ok(readFileSync(requirePath(RELEASE_NOTES_PATH), "utf8").startsWith(`# [${RELEASE_SOURCE.tagPrefix}${manifest.version}] `), RELEASE_NOTES_PATH);
+assert.ok(parseReleaseHeading(readFileSync(requirePath(RELEASE_NOTES_PATH), "utf8"), manifest.version, RELEASE_SOURCE.tagPrefix, PRODUCT_VERSION_PATTERN), RELEASE_NOTES_PATH);
 
 for (const file of Object.values(LICENCE_RESOURCES.documents)) requirePath(file);
 requirePath(PKG_LICENCE.hook);

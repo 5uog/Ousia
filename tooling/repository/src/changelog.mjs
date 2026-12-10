@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { TextDecoder } from "node:util";
 import { CHANGELOG } from "../config/changelog.mjs";
 import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../config/manifest.mjs";
-import { compareVersions } from "../../../src/config/settings/updates/version.ts";
+import { compareVersions, parseReleaseHeading } from "../../../src/config/settings/updates/version.ts";
 import messages from "../../messages/src/catalog.cjs";
 
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -30,12 +30,11 @@ function renderChangelog(root) {
     if (!entry.name.endsWith(notesExtension) || !tag.startsWith(tagPrefix) || !PRODUCT_VERSION_PATTERN.test(version)) throw new Error(messages.errorText("tooling.changelog.document", relative));
 
     const document = decoder.decode(readFileSync(join(directory, entry.name)));
-    const heading = document.split("\n", 1)[0].trimEnd();
-    const prefix = `# [${tag}] `;
-    if (!heading.startsWith(prefix) || heading.length === prefix.length) throw new Error(messages.errorText("tooling.changelog.heading", relative));
+    const heading = parseReleaseHeading(document, version, tagPrefix, PRODUCT_VERSION_PATTERN);
+    if (!heading) throw new Error(messages.errorText("tooling.changelog.heading", relative));
 
-    const subtitle = heading.slice(prefix.length).replace(/[\\[\]*_`<>&~]/gu, "\\$&");
-    releases.push({ version, link: `- [[${tag}] ${subtitle}](${relative})` });
+    const subtitle = heading.subtitle.replace(/[\\[\]*_`<>&~]/gu, "\\$&");
+    releases.push({ version, link: `- [[${heading.label}] ${subtitle}](${relative})` });
   }
 
   releases.sort((left, right) => compareVersions(right.version, left.version, PRODUCT_VERSION_PATTERN));

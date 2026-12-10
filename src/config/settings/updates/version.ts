@@ -35,3 +35,23 @@ export function compareVersions(left: string, right: string, pattern: RegExp): n
 
   return a.rc.length - b.rc.length;
 }
+
+export function parseReleaseHeading(document: string, version: string, tagPrefix: string, pattern: RegExp): {
+  label: string;
+  subtitle: string
+} | null {
+  const heading = document.split("\n", 1)[0]!.trimEnd();
+  const match = /^# \[(.+?)\] (.+)$/u.exec(heading);
+  if (!match || !parseVersion(version, pattern)) return null;
+
+  const [, label, subtitle] = match;
+  const tags = label!.split(" – ");
+  const tag = `${tagPrefix}${version}`;
+  if (tags.length === 1 && tags[0] === tag) return { label: label!, subtitle: subtitle! };
+  if (tags.length !== 2 || tags[1] !== tag || !tags[0]!.startsWith(tagPrefix)) return null;
+
+  const earlier = tags[0]!.slice(tagPrefix.length);
+  if (compareVersions(earlier, version, pattern) !== -1) return null;
+
+  return { label: label!, subtitle: subtitle! };
+}

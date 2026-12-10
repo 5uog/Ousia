@@ -52,6 +52,12 @@ test(messages.logText("test.changelog.order"), (t) => {
   save(changelogFixture.escapedTag, changelogFixture.escapedTitle);
   reconcileChangelog(root, false);
   assert.ok(links(index).includes(changelogFixture.escapedLink));
+
+  const range = join(root, RELEASE_SOURCE.notesDirectory, `${changelogFixture.rangeTag}${changelogFixture.extension}`);
+  writeFileSync(range, `# [${changelogFixture.rangeLabel}] ${changelogFixture.rangeTitle}\n\n${changelogFixture.body}`);
+  reconcileChangelog(root, false);
+  assert.ok(links(index).includes(changelogFixture.rangeLink));
+  reconcileChangelog(root, true);
 });
 
 test(messages.logText("test.changelog.integrity"), (t) => {
