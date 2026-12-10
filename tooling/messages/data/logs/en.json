@@ -256,5 +256,6 @@
   "test.settings.notifications.persistence": ["Verify desktop notification persistence, conflict rejection and failed writes."],
   "test.settings.notifications.migration": ["Preserve stored preferences across notification schema revisions."],
   "test.settings.notifications.badge": ["Verify unread badge visibility, severity aggregation and read transitions."],
-  "test.settings.notifications.badge.migration": ["Preserve badge visibility when severity selection becomes available."]
+  "test.settings.notifications.badge.migration": ["Preserve badge visibility when severity selection becomes available."],
+  "test.settings.notifications.delivery": ["Verify native notification dispatch, click handling and delivery failure."]
 }

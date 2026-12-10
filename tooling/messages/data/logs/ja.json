@@ -256,5 +256,6 @@
   "test.settings.notifications.persistence": ["デスクトップ通知の永続化と競合拒否及び書込み失敗を検証します。"],
   "test.settings.notifications.migration": ["通知設定の形式更新後も保存済みの値を保持する。"],
   "test.settings.notifications.badge": ["未読バッジの表示と重要度集約及び既読化を検証します。"],
-  "test.settings.notifications.badge.migration": ["重要度別集計の導入後もバッジの表示設定を保持する。"]
+  "test.settings.notifications.badge.migration": ["重要度別集計の導入後もバッジの表示設定を保持する。"],
+  "test.settings.notifications.delivery": ["OS通知の送信とクリック処理及び送信失敗を検証します。"]
 }
