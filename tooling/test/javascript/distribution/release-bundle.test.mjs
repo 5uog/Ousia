@@ -406,14 +406,7 @@ test(messages.logText("test.distribution.publication"), async (t) => {
     assert.equal(validateReleaseTrigger(environment, execute), false);
     await publishRelease(files, environment, execute);
   }
-  for (const body of [
-    publishedBody + "\nUnexpected text",
-    publishedBody.trimEnd() + footer.replace(comparison, "https://example.invalid/compare/"),
-    publishedBody.trimEnd() + footer.replace(previousTag, tag),
-    publishedBody.trimEnd() + footer.replace(previousTag, `${previousTag}\n`),
-    publishedBody.trimEnd() + footer.replace(`...${tag}`, `...${previousTag}`),
-    publishedBody.trimEnd() + footer + "\nUnexpected text"
-  ]) {
+  for (const body of [publishedBody + "\nUnexpected text", publishedBody.trimEnd() + footer.replace(comparison, "https://example.invalid/compare/"), publishedBody.trimEnd() + footer.replace(previousTag, tag), publishedBody.trimEnd() + footer.replace(previousTag, `${previousTag}\n`), publishedBody.trimEnd() + footer.replace(`...${tag}`, `...${previousTag}`), publishedBody.trimEnd() + footer + "\nUnexpected text"]) {
     release.body = body;
     assert.throws(() => validateReleaseTrigger(environment, execute));
     await assert.rejects(() => publishRelease(files, environment, execute));
