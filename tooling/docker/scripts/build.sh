@@ -25,8 +25,5 @@ bash tooling/docker/scripts/check.sh
 npm run build
 xvfb-run -a npm run test:compatibility -- --packaged
 
-executable=$(node --input-type=module -e 'import { distribution } from "./tooling/build/src/distribution/distribution.mjs"; console.log(distribution().executable);')
-worker=$(node --input-type=module -e 'import { distribution } from "./tooling/build/src/distribution/distribution.mjs"; console.log(distribution().worker);')
-bash tooling/docker/scripts/verify-libraries.sh "$executable" "$worker"
-
-node tooling/build/scripts/release/release-bundle.mjs collect build-artifacts/release-input
+node tooling/docker/scripts/javascript/verify-runtime.mjs packaged
+node tooling/docker/scripts/javascript/collect-release.mjs

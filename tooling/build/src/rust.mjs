@@ -21,14 +21,17 @@ export function cargoMetadata(options = []) {
   return JSON.parse(result.stdout);
 }
 
-function buildNative(name) {
+export function nativeExecutable(name) {
   const { rustTarget } = distribution();
   const { target_directory: directory } = cargoMetadata(["--no-deps"]);
-
-  runCargo(["build", "--locked", "--release", "--package", name, "--target", rustTarget, "--manifest-path", requirePath(BUILD_PATHS.native)]);
-
   const executable = `${name}${process.platform === "win32" ? ".exe" : ""}`;
   return requirePath(join(directory, rustTarget, "release", executable));
+}
+
+function buildNative(name) {
+  const { rustTarget } = distribution();
+  runCargo(["build", "--locked", "--release", "--package", name, "--target", rustTarget, "--manifest-path", requirePath(BUILD_PATHS.native)]);
+  return nativeExecutable(name);
 }
 
 export function buildCompatibility() {

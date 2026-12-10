@@ -240,5 +240,9 @@
   "tooling.moderation.complete": ["New posts referred for review: ", "."],
   "test.moderation.detection": ["Distinguish suspicious solicitation and deceptive release URLs from legitimate reports."],
   "test.moderation.events": ["Verify trusted event processing, review classification and notification deduplication."],
-  "test.distribution.empty-resource-fingerprint": ["Reject empty installers while retaining an exact fingerprint for an empty packaged resource."]
+  "test.distribution.empty-resource-fingerprint": ["Reject empty installers while retaining an exact fingerprint for an empty packaged resource."],
+  "test.docker.toolchain": ["Verify installed Node, npm and tar and reject version drift."],
+  "test.docker.tar_contract": ["Verify compatible tar replacement and reject changes to its contract."],
+  "test.docker.npm_probe": ["Exercise package creation and locked installation with the actual npm CLI."],
+  "test.docker.committed_source": ["Build bootstrap uses the committed source and rejects an altered bootstrap."]
 }

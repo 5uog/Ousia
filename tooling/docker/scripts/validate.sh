@@ -21,7 +21,7 @@ mkdir -p "$RUNNER_TEMP/ousia-images" "build-artifacts/docker/$BUILD_TARGET"
 
 bash tooling/docker/scripts/verify-context.sh
 bash tooling/docker/scripts/verify-compose.sh
-node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const read = path => JSON.parse(readFileSync(path)); assert.deepEqual(read(".devcontainer/devcontainer.json").customizations.vscode.extensions, read(".vscode/extensions.json").recommendations);'
+node tooling/docker/scripts/javascript/verify-editor.mjs
 
 . tooling/docker/config/scanner.env
 
@@ -68,7 +68,7 @@ test "$audit_failed" -eq 0
   probe=$(mktemp -d logs/docker-mount-XXXXXXXX)
   trap 'rm -rf "$probe"' EXIT
 
-  docker compose run --rm -T --pull never development bash -c 'printf "%s\n" "$1" > "$1/probe"' bash "$probe"
+  docker compose run --rm -T --pull never development bash tooling/docker/scripts/write-mount-probe.sh "$probe"
   test "$(cat "$probe/probe")" = "$probe"
 )
 

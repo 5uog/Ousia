@@ -9,13 +9,17 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PROJECT_ROOT, MANIFEST_PATH } from "../../../repository/config/paths.mjs";
+import { PROJECT_ROOT, MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../repository/config/paths.mjs";
 import { verifyNode, verifyTarReplacement } from "../../../docker/src/provisioning/npm-contract.mjs";
+import messages from "../../../messages/src/catalog.cjs";
+import { NPM_PROBE_PATH } from "../../../docker/config/provisioning.mjs";
+import { readJson } from "../../../repository/src/metadata/manifest.mjs";
+import { createRequire } from "node:module";
 import expectedProbe from "../fixtures/npm-tar-probe.fixture.cjs";
 
 const npmDirectory = join(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim(), "npm");
 const npm = JSON.parse(readFileSync(join(npmDirectory, MANIFEST_PATH), "utf8"));
-const tarDirectory = join(npmDirectory, "node_modules", "tar");
+const tarDirectory = join(npmDirectory, DEPENDENCY_DIRECTORY, "tar");
 const tar = JSON.parse(readFileSync(join(tarDirectory, MANIFEST_PATH), "utf8"));
 
 /** @param {import('node:test').TestContext} context */
@@ -25,7 +29,7 @@ function temporary(context) {
   return directory;
 }
 
-test("verify installed Node, npm and tar and reject version drift", (context) => {
+test(messages.logText("test.docker.toolchain"), (context) => {
   const root = temporary(context);
   const declaration = ".nvmrc";
   writeFileSync(join(root, declaration), process.versions.node);
@@ -39,7 +43,7 @@ test("verify installed Node, npm and tar and reject version drift", (context) =>
   assert.throws(() => verifyNode(root, npmDirectory, tar.version, declaration, tar.name, "0.0.0"));
 });
 
-test("verify a compatible tar package and reject changes to its contract", (context) => {
+test(messages.logText("test.docker.tar_contract"), (context) => {
   const root = temporary(context);
   const replacement = join(root, "replacement");
   mkdirSync(replacement);
@@ -60,14 +64,15 @@ test("verify a compatible tar package and reject changes to its contract", (cont
   assert.throws(() => verifyTarReplacement(npmDirectory, tarDirectory, replacement, tar.version, tar.version, tar.name));
 });
 
-test("exercise package creation and locked installation with the real npm CLI", (context) => {
+test(messages.logText("test.docker.npm_probe"), (context) => {
   const root = temporary(context);
   const script = join(PROJECT_ROOT, "tooling/docker/scripts/javascript/probe-npm.mjs");
   execFileSync(process.execPath, [script, PROJECT_ROOT, root, npmDirectory], {
     env: { ...process.env, npm_config_cache: join(root, "cache") },
     stdio: "pipe"
   });
-  const installed = join(root, "consumer", "node_modules", "ousia-npm-probe", "index.cjs");
-  assert.equal(readFileSync(installed, "utf8"), readFileSync(join(PROJECT_ROOT, "tooling/test/javascript/fixtures/npm-tar-probe.fixture.cjs"), "utf8"));
-  assert.equal(expectedProbe, 42);
+  const { source, consumerDirectory, fixture } = readJson(NPM_PROBE_PATH);
+  const installed = join(root, consumerDirectory, DEPENDENCY_DIRECTORY, source.name, source.main);
+  assert.equal(readFileSync(installed, "utf8"), readFileSync(join(PROJECT_ROOT, fixture), "utf8"));
+  assert.equal(createRequire(import.meta.url)(installed), expectedProbe);
 });

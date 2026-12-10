@@ -12,11 +12,11 @@ import { NPM_PROBE_PATH } from "../../config/provisioning.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 
 const [root, work, npmDirectory] = process.argv.slice(2);
-const { source, consumer, fixture } = JSON.parse(readFileSync(join(root, NPM_PROBE_PATH), "utf8"));
+const { source, consumer, fixture, sourceDirectory: sourceName, consumerDirectory: consumerName } = JSON.parse(readFileSync(join(root, NPM_PROBE_PATH), "utf8"));
 const npm = JSON.parse(readFileSync(join(npmDirectory, MANIFEST_PATH), "utf8"));
 const npmCli = join(npmDirectory, npm.bin.npm);
-const sourceDirectory = join(work, "source");
-const consumerDirectory = join(work, "consumer");
+const sourceDirectory = join(work, sourceName);
+const consumerDirectory = join(work, consumerName);
 const options = ["--offline", "--ignore-scripts", "--no-audit", "--no-fund"];
 
 /** @param {string} directory @param {string[]} args */

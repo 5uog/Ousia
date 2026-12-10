@@ -12,13 +12,7 @@ x-build: &build-service
     args:
       USER_UID: ${OUSIA_DOCKER_UID:-1000}
       USER_GID: ${OUSIA_DOCKER_GID:-1000}
-  command:
-    - bash
-    - -c
-    - >-
-      git config --global --add safe.directory /source &&
-      git clone --no-local /source /workspace &&
-      exec bash /workspace/tooling/docker/scripts/build.sh
+  command: [bash, /run/ousia-build.sh, /source, /workspace]
 
 services:
   linux-x64:
@@ -30,6 +24,12 @@ services:
         source: ./.git
         target: /source
         read_only: true
+      - type: bind
+        source: ./tooling/docker/scripts/start-build.sh
+        target: /run/ousia-build.sh
+        read_only: true
+        bind:
+          create_host_path: false
       - type: bind
         source: ./build-artifacts/docker/linux-x64
         target: /artifacts
@@ -46,6 +46,12 @@ services:
         source: ./.git
         target: /source
         read_only: true
+      - type: bind
+        source: ./tooling/docker/scripts/start-build.sh
+        target: /run/ousia-build.sh
+        read_only: true
+        bind:
+          create_host_path: false
       - type: bind
         source: ./build-artifacts/docker/linux-arm64
         target: /artifacts

@@ -9,5 +9,7 @@
     "version": "1.0.0",
     "private": true
   },
+  "sourceDirectory": "source",
+  "consumerDirectory": "consumer",
   "fixture": "tooling/test/javascript/fixtures/npm-tar-probe.fixture.cjs"
 }

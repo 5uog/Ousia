@@ -5,4 +5,4 @@ set -euo pipefail
 
 bash tooling/docker/scripts/verify-toolchain.sh
 npm run deps:ci
-cargo fetch --locked --manifest-path engine/Cargo.toml
+node tooling/docker/scripts/javascript/fetch-native.mjs

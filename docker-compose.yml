@@ -26,12 +26,7 @@ services:
       - development-native:/workspace/engine/target
       - development-artifacts:/workspace/build-artifacts
       - development-dist:/workspace/dist
-    command:
-      - bash
-      - -c
-      - >-
-        bash tooling/docker/scripts/verify-toolchain.sh &&
-        exec sleep infinity
+    command: [bash, tooling/docker/scripts/start-development.sh]
 
 volumes:
   development-dependencies: {}

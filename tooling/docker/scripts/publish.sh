@@ -7,8 +7,8 @@ mode=$1
 
 . tooling/docker/config/registry.env
 
-version=$(node -p 'require("./package.json").version')
-package=$(node -p 'require("./package.json").name')
+version=$(jq -er .version package.json)
+package=$(jq -er .name package.json)
 tag="$version-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 owner=${GITHUB_REPOSITORY_OWNER,,}
 

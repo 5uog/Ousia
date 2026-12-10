@@ -133,7 +133,7 @@ VS Code can forward local Git credentials and SSH agents independently of the Co
 
 ## Linux distribution builds
 
-Commit the intended source revision before running a build. The service clones the committed source from the read-only Git mount into its private workspace. Uncommitted working-tree changes are not part of the distribution source. The image must match the committed toolchain definitions. The service runs the existing quality gates followed by `npm run build`, the packaged compatibility test and the existing release-target collection procedure.
+Commit the intended source revision before running a build. The service clones the committed source from the read-only Git mount into its private workspace. The read-only startup script is checked against the selected committed revision before cloning; its working-tree content must match that revision. Uncommitted working-tree changes are not part of the distribution source. The image must match the committed toolchain definitions. The service runs the existing quality gates followed by `npm run build`, the packaged compatibility test and the existing release-target collection procedure.
 
 On an x64 Docker host:
 

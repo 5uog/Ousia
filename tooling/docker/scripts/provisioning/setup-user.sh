@@ -11,7 +11,8 @@ uid=$2
 gid=$3
 user=${HOME##*/}
 
-test "$uid" -gt 0 && test "$gid" -gt 0
+test "$uid" -gt 0
+test "$gid" -gt 0
 
 case "$stage" in
   common)
