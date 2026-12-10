@@ -13,11 +13,13 @@ import type { SettingDefinition, StoredSetting } from "../definition";
 
 export const NOTIFICATION_LOCATION = { category: "notifications", section: "desktop" } as const;
 export const NOTIFICATION_FIELDS = {
-  enabled: { target: "notification-enabled", label: "ui.notifications.enabled", help: "ui.notifications.enabled.help" }
+  enabled: { target: "notification-enabled", label: "ui.notifications.enabled", help: "ui.notifications.enabled.help" },
+  completed: { target: "notification-completed", label: "ui.notifications.completed", help: "ui.notifications.completed.help" }
 } as const;
-export const NOTIFICATION_SWITCHES = ["enabled"] as const;
+export const NOTIFICATION_SWITCHES = ["enabled", "completed"] as const;
 export const NOTIFICATION_SWITCH_LOGS = {
-  enabled: { enabled: "log.notifications.enabled.enabled", disabled: "log.notifications.enabled.disabled" }
+  enabled: { enabled: "log.notifications.enabled.enabled", disabled: "log.notifications.enabled.disabled" },
+  completed: { enabled: "log.notifications.completed.enabled", disabled: "log.notifications.completed.disabled" }
 } as const;
 export const NOTIFICATION_CONTENT = { completed: "ui.notifications.job.completed", failed: "ui.notifications.job.failed" } as const satisfies Record<JobOutcome, ParameterlessMessageId>;
 export const NOTIFICATION_DESTINATIONS = { completed: "jobs", failed: "logs" } as const satisfies Record<JobOutcome, Page>;
@@ -25,7 +27,8 @@ export const NOTIFICATION_SILENT = true;
 export const NOTIFICATION_UNSUPPORTED_HELP = "ui.notifications.unsupported";
 
 export type NotificationPreferences = Readonly<{
-  enabled: boolean
+  enabled: boolean;
+  completed: boolean
 }>;
 export type NotificationChange = Readonly<{
   expectedRevision: number;
@@ -35,7 +38,7 @@ export type NotificationSnapshot = StoredSetting<NotificationPreferences> & Read
   supported: boolean
 }>;
 
-export const DEFAULT_NOTIFICATIONS: NotificationPreferences = Object.freeze({ enabled: false });
+export const DEFAULT_NOTIFICATIONS: NotificationPreferences = Object.freeze({ enabled: false, completed: true });
 
 export function isNotificationPreferences(value: unknown): value is NotificationPreferences {
   return exactRecord(value, Object.keys(NOTIFICATION_FIELDS)) && NOTIFICATION_SWITCHES.every((field) => typeof value[field] === "boolean");
@@ -45,14 +48,14 @@ export function isNotificationChange(value: unknown): value is NotificationChang
   return exactRecord(value, ["expectedRevision", "value"]) && isNonnegativeInteger(value.expectedRevision) && isNotificationPreferences(value.value);
 }
 
-export function notificationAllowed(value: NotificationPreferences): boolean {
-  return value.enabled;
+export function notificationAllowed(value: NotificationPreferences, outcome: JobOutcome): boolean {
+  return value.enabled && (outcome !== "completed" || value.completed);
 }
 
 export const NOTIFICATION_PREFERENCES: SettingDefinition<NotificationPreferences> = Object.freeze<SettingDefinition<NotificationPreferences>>({
   key: SETTING_KEYS.notificationPreferences,
   defaultValue: DEFAULT_NOTIFICATIONS,
-  version: 1,
+  version: 2,
   location: NOTIFICATION_LOCATION,
   timing: "immediate",
   earlyStartup: false,
@@ -60,7 +63,14 @@ export const NOTIFICATION_PREFERENCES: SettingDefinition<NotificationPreferences
   resettable: true,
   validate: isNotificationPreferences,
   restore: (value) => isNotificationPreferences(value) ? { ok: true, value } : { ok: false },
-  migrate: () => ({ ok: false })
+  migrate: (version, value) => {
+    if (version === 1 && exactRecord(value, ["enabled"]) && typeof value.enabled === "boolean") return {
+      ok: true,
+      value: { ...DEFAULT_NOTIFICATIONS, enabled: value.enabled }
+    };
+
+    return { ok: false };
+  }
 });
 
 export const INITIAL_NOTIFICATIONS: NotificationSnapshot = Object.freeze({ version: NOTIFICATION_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_NOTIFICATIONS, supported: false });

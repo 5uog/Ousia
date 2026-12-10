@@ -4,7 +4,7 @@
  */
 
 export const BRIDGE_KEY = "ousia";
-export const CONTRACT_VERSION = 48;
+export const CONTRACT_VERSION = 49;
 const channel = (name: string) => `${BRIDGE_KEY}:${name}`;
 export const IPC = Object.freeze({
   snapshot: channel("snapshot"),

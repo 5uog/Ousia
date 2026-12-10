@@ -621,6 +621,8 @@
   "ui.notifications.enabled": "デスクトップ通知の有効化",
   "ui.notifications.enabled.help": "OSが通知に対応し、通知が許可されている場合にデスクトップ通知を送信します。",
   "ui.notifications.unsupported": "現在のOSはデスクトップ通知に対応していません。設定値の保存は可能です。",
+  "ui.notifications.completed": "計算完了通知",
+  "ui.notifications.completed.help": "計算結果の保存が確定した際に通知します。",
   "ui.notifications.job.completed": "計算が完了しました。",
   "ui.notifications.job.failed": "計算に失敗しました。詳細はログを確認してください。",
   "ui.log.operation.notifications": "通知設定の変更"

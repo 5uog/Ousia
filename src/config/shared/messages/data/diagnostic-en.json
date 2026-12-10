@@ -382,5 +382,7 @@
   "log.licence.declined": "Declined the end-user licence agreement.",
   "log.notifications.enabled.enabled": "Enabled desktop notifications.",
   "log.notifications.enabled.disabled": "Disabled desktop notifications.",
+  "log.notifications.completed.enabled": "Enabled calculation completion notifications.",
+  "log.notifications.completed.disabled": "Disabled calculation completion notifications.",
   "log.notifications.delivery.failed": "Failed to deliver a desktop notification."
 }

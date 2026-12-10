@@ -621,6 +621,8 @@
   "ui.notifications.enabled": "Enable desktop notifications",
   "ui.notifications.enabled.help": "Allow desktop notifications when supported and permitted by the operating system.",
   "ui.notifications.unsupported": "The operating system does not currently support desktop notifications. Your preference can still be saved.",
+  "ui.notifications.completed": "Calculation completion notifications",
+  "ui.notifications.completed.help": "Notify when a calculation result has been committed.",
   "ui.notifications.job.completed": "Calculation completed.",
   "ui.notifications.job.failed": "Calculation failed. Open the log for details.",
   "ui.log.operation.notifications": "change notification preferences"
