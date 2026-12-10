@@ -1,0 +1,11 @@
+# Only the toolchain inputs are admitted to the image build context.
+# Source, Git history, local data, credentials, host dependencies and output
+# are excluded even when their names are absent from the repository ignore list.
+**
+!.nvmrc
+!package.json
+!rust-toolchain.toml
+!tooling/
+!tooling/docker/
+!tooling/docker/config/
+!tooling/docker/config/downloads.env
