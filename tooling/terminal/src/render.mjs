@@ -9,6 +9,7 @@ import { stripVTControlCharacters } from "node:util";
 import { TERMINAL_OUTPUT } from "../config/presentation.mjs";
 import { paintTerminalText } from "./colors.mjs";
 import { classifyCatalogueLine, classifyExternalLine } from "./classify.mjs";
+import { removePathPrefixes } from "./paths.mjs";
 
 const { ansiEscape, sgrSuffixPattern, encoding, lineBreak } = TERMINAL_OUTPUT;
 
@@ -32,14 +33,16 @@ function splitSgr(value) {
   return segments;
 }
 
-/** @param {(text: string) => void} output @param {(text: string) => void} diagnostic @param {{output: boolean, diagnostic: boolean}} colors */
-export function createTerminalRenderer(output, diagnostic, colors) {
+/** @param {(text: string) => void} output @param {(text: string) => void} diagnostic @param {{output: boolean, diagnostic: boolean}} colors @param {(text: string, isDiagnostic: boolean) => {start: number, end: number}[]} [pathPrefixes] */
+export function createTerminalRenderer(output, diagnostic, colors, pathPrefixes = () => []) {
   let hasOutput = false;
   let pendingBoundary = false;
 
   /** @param {string} value @param {boolean} isDiagnostic */
   function line(value, isDiagnostic) {
-    const text = stripVTControlCharacters(value);
+    const original = stripVTControlCharacters(value);
+    const ranges = pathPrefixes(original, isDiagnostic);
+    const text = removePathPrefixes(original, ranges);
     const write = isDiagnostic ? diagnostic : output;
     const colored = isDiagnostic ? colors.diagnostic : colors.output;
     const segments = colored ? splitSgr(value) : [text];
@@ -56,7 +59,15 @@ export function createTerminalRenderer(output, diagnostic, colors) {
       const owned = classifyCatalogueLine(text);
 
       if (segments.length > 1 && !owned) {
-        content = segments.map((segment, index) => index % 2 ? segment : stripVTControlCharacters(segment)).join("");
+        let offset = 0;
+        content = segments.map((segment, index) => {
+          if (index % 2) return segment;
+
+          const plain = stripVTControlCharacters(segment);
+          const projected = removePathPrefixes(plain, ranges, offset);
+          offset += plain.length;
+          return projected;
+        }).join("");
       } else {
         const status = owned ?? classifyExternalLine(text, isDiagnostic);
         if (status) content = paintTerminalText(text, status);

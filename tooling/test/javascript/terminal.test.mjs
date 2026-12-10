@@ -6,10 +6,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
 import { createRequire } from "node:module";
 import { createTerminalRenderer } from "../../terminal/src/render.mjs";
+import { createPathPrefixProjection } from "../../terminal/src/paths.mjs";
 import { terminalColors, terminalChildEnvironment } from "../../terminal/src/colors.mjs";
 import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../terminal/config/presentation.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
@@ -178,4 +180,35 @@ test(messages.logText("test.terminal.project_paths"), () => {
   const outside = resolve(PROJECT_ROOT, "..", "external", "output.md");
   assert.equal(displayProjectPath(outside), outside);
   assert.equal(displayProjectPath("../external/output.md"), outside);
+});
+
+test(messages.logText("test.terminal.project_path_streams"), () => {
+  const paths = createPathPrefixProjection(PROJECT_ROOT);
+  const lines = [];
+  const renderer = createTerminalRenderer((text) => lines.push(text), (text) => lines.push(text), colored, paths);
+  const stdout = renderer.stream(false);
+  const stderr = renderer.stream(true);
+  const source = join(PROJECT_ROOT, "src", "ui", "shell", "app.tsx");
+  const relative = join("src", "ui", "shell", "app.tsx");
+  const external = resolve(PROJECT_ROOT, "..", "external", "file.ts");
+  const sibling = `${resolve(PROJECT_ROOT)}-other${sep}file.ts`;
+  const url = `https://example.invalid/${source.split(sep).join("/")}`;
+  const split = Math.floor(PROJECT_ROOT.length / 2);
+  const native = `${ansi.success}${source.slice(0, split)}${ansi.reset}${source.slice(split)}`;
+  const uri = pathToFileURL(source).href;
+  const traversal = `${PROJECT_ROOT}src${sep}..${sep}..${sep}outside.txt`;
+  const encoded = pathToFileURL(join(PROJECT_ROOT, "file with spaces.txt")).href;
+  const bytes = Buffer.from(`${native}:4:2\n${uri}:4:2\n${external}\n${sibling}\n${url}\n${traversal}\n${encoded}\n`);
+
+  for (const byte of bytes) stdout.write(Buffer.from([byte]));
+  stdout.end();
+  stderr.write(Buffer.from(`${join(PROJECT_ROOT, "README.md")}\n`));
+  stderr.end();
+
+  assert.deepEqual(lines, [`${ansi.success}${ansi.reset}${relative}:4:2\n`, "src/ui/shell/app.tsx:4:2\n", `${external}\n`, `${sibling}\n`, `${url}\n`, `${traversal}\n`, `${encoded}\n`, "README.md\n"]);
+
+  const redirected = runFixture("en", false, source);
+  assert.equal(redirected.status, 7);
+  assert.ok(redirected.stdout.includes(source));
+  assert.ok(redirected.stderr.includes(source));
 });

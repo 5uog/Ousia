@@ -9,6 +9,7 @@ import process from "node:process";
 import { commandRunDirectory, commandRunLabel } from "../../repository/src/execution/run-directory.mjs";
 import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
+import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { runTerminalSession } from "../../terminal/src/session.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
@@ -33,7 +34,7 @@ async function runLoggedGate() {
   }
 }
 
-const sessionStatus = await runTerminalSession();
+const sessionStatus = await runTerminalSession(PROJECT_ROOT);
 
 if (sessionStatus === null) process.exitCode = await runLoggedGate();
 else process.exitCode = sessionStatus;

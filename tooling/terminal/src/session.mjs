@@ -7,20 +7,22 @@ import { spawn } from "node:child_process";
 import { constants } from "node:os";
 import { TERMINAL_SESSION } from "../config/presentation.mjs";
 import { createTerminalRenderer } from "./render.mjs";
+import { createPathPrefixProjection } from "./paths.mjs";
 import { terminalColors, terminalChildEnvironment } from "./colors.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
-/** @returns {Promise<number | null>} */
-export async function runTerminalSession() {
+/** @param {string} [projectRoot] @returns {Promise<number | null>} */
+export async function runTerminalSession(projectRoot) {
   const { environment, active, failureExitCode, signalExitBase, signals } = TERMINAL_SESSION;
   if (process.env[environment] === active) return null;
 
+  const pathPrefixes = projectRoot ? createPathPrefixProjection(projectRoot) : () => [];
   const colors = { output: terminalColors(process.env, Boolean(process.stdout.isTTY)), diagnostic: terminalColors(process.env, Boolean(process.stderr.isTTY)) };
   const renderer = createTerminalRenderer((text) => {
     process.stdout.write(text);
   }, (text) => {
     process.stderr.write(text);
-  }, colors);
+  }, colors, (text, isDiagnostic) => (isDiagnostic ? process.stderr.isTTY : process.stdout.isTTY) ? pathPrefixes(text) : []);
   const stdout = renderer.stream(false);
   const stderr = renderer.stream(true);
   const colored = colors.output || colors.diagnostic;
