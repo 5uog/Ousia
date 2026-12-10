@@ -17,22 +17,26 @@ sudo apt-get update
 sudo apt-get install -y --no-install-recommends skopeo
 docker buildx create --driver docker-container --use
 
-mkdir -p "$RUNNER_TEMP/ousia-images" "build-artifacts/docker/$BUILD_TARGET"
+. tooling/docker/config/registry.env
+. tooling/docker/config/scanner.env
+
+image_directory="$RUNNER_TEMP/$DOCKER_IMAGE_WORK_DIRECTORY"
+mkdir -p "$image_directory" "build-artifacts/docker/$BUILD_TARGET"
+rm -f "$image_directory/$DOCKER_IMAGE_RECEIPT"
 
 bash tooling/docker/scripts/verify-context.sh
 bash tooling/docker/scripts/verify-compose.sh
 node tooling/docker/scripts/javascript/verify-editor.mjs
+python3 -I tooling/test/docker/oci/archive.test.py
 
-. tooling/docker/config/scanner.env
-
-audit_directory=logs/docker-validation
+audit_directory=$DOCKER_AUDIT_DIRECTORY
 mkdir -p "$audit_directory"
 audit_failed=0
 
-for stage in development build; do
+for stage in $DOCKER_STAGES; do
   if [ "$stage" = development ]; then image="$OUSIA_DOCKER_DEVELOPMENT_IMAGE"; else image="$OUSIA_DOCKER_BUILD_IMAGE:$BUILD_TARGET"; fi
-  archive="$RUNNER_TEMP/ousia-images/$stage.tar"
-  metadata="$RUNNER_TEMP/ousia-images/$stage.json"
+  archive="$image_directory/$stage.tar"
+  metadata="$image_directory/$stage.json"
   docker buildx build --platform "linux/$BUILD_ARCHITECTURE" --target "$stage" --build-arg "USER_UID=$OUSIA_DOCKER_UID" --build-arg "USER_GID=$OUSIA_DOCKER_GID" --tag "$image" --output "type=oci,dest=$archive" --provenance=mode=min --sbom=true .
   bash tooling/docker/scripts/verify-image.sh "$archive" "$BUILD_ARCHITECTURE" > "$metadata"
   skopeo copy --override-os linux --override-arch "$BUILD_ARCHITECTURE" "oci-archive:$archive" "docker-daemon:$image"
@@ -40,7 +44,7 @@ for stage in development build; do
   image_layers=$(docker image inspect --format '{{json .RootFS.Layers}}' "$image")
   bash tooling/docker/scripts/verify-loaded-image.sh "$RUNNER_TEMP/image.tar" "$metadata" "$image_layers"
   cp "$metadata" "$audit_directory/$stage-image.json"
-  if docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1 2>&1 | tee "$audit_directory/$stage-vulnerabilities.log"; then
+  if docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners vuln --severity "$DOCKER_VULNERABILITY_SEVERITIES" --exit-code "$DOCKER_AUDIT_REJECTION_STATUS" 2>&1 | tee "$audit_directory/$stage-vulnerabilities.log"; then
     vulnerability_status=0
   else
     vulnerability_status=$?
@@ -48,7 +52,7 @@ for stage in development build; do
   fi
 
   # Keep secret findings inside the disposable scanner container.
-  if docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners secret --exit-code 1 --format json --output /tmp/secret-audit.json; then
+  if docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners secret --exit-code "$DOCKER_AUDIT_REJECTION_STATUS" --format json --output /tmp/secret-audit.json; then
     secret_status=0
   else
     secret_status=$?
@@ -74,3 +78,10 @@ test "$audit_failed" -eq 0
 
 docker compose run --rm -T --pull never development bash tooling/docker/scripts/check.sh
 docker compose -f docker-compose.build.yml run --rm -T --pull never "$BUILD_TARGET"
+
+# Bind the successful validation to the exact archived inputs before publication.
+validated=()
+for stage in $DOCKER_STAGES; do
+  validated+=("$image_directory/$stage.tar" "$image_directory/$stage.json" "$audit_directory/$stage-status.txt")
+done
+sha256sum "${validated[@]}" > "$image_directory/$DOCKER_IMAGE_RECEIPT"

@@ -6,6 +6,9 @@ set -euo pipefail
 mode=$1
 
 . tooling/docker/config/registry.env
+. tooling/docker/config/scanner.env
+
+image_directory="$RUNNER_TEMP/$DOCKER_IMAGE_WORK_DIRECTORY"
 
 version=$(jq -er .version package.json)
 package=$(jq -er .name package.json)
@@ -37,11 +40,12 @@ printf '%s\n' "$GH_TOKEN" | docker login "$DOCKER_REGISTRY" --username "$GITHUB_
 trap 'docker logout "$DOCKER_REGISTRY"' EXIT
 
 publish_native() {
+  sha256sum --check "$image_directory/$DOCKER_IMAGE_RECEIPT"
   mkdir -p "$RUNNER_TEMP/ousia-digests"
 
   for stage in $DOCKER_STAGES; do
-    archive="$RUNNER_TEMP/ousia-images/$stage.tar"
-    metadata="$RUNNER_TEMP/ousia-images/$stage.json"
+    archive="$image_directory/$stage.tar"
+    metadata="$image_directory/$stage.json"
 
     test "$(bash tooling/docker/scripts/verify-image.sh "$archive" "$BUILD_ARCHITECTURE")" = "$(cat "$metadata")"
     image="$DOCKER_REGISTRY/$owner/$package-$stage"

@@ -11,7 +11,7 @@ import { RELOCATED_STORAGE_DIRECTORY } from "../../repository/config/exclusions.
 export const SOURCE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
 export const SPDX_HEADER_SPACING = /^(?:\/\*\n \* SPDX-FileCopyrightText:[^\n]+\n \* SPDX-License-Identifier:[^\n]+\n \*\/|(?:\/\/|#) SPDX-FileCopyrightText:[^\n]+\n(?:\/\/|#) SPDX-License-Identifier:[^\n]+)\n\n(?=[^\n])/u;
 export const SOURCE_PATTERN = /\.(?:[cm]?js|[cm]?ts|tsx)$/u;
-export const TEST_SOURCE_PATTERN = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs)$/u;
+export const TEST_SOURCE_PATTERN = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs|py)$/u;
 export const TEST_FIXTURE_PATTERN = /\.fixture\.[cm]?js$/u;
 export const DIRECTORY_DATA_PATTERN = /\.jsonc?$/u;
 export const DIRECTORY_SOURCE_LANGUAGES = Object.freeze([/\.[cm]?js$/u, /\.(?:[cm]?ts|tsx)$/u, /\.rs$/u, /\.ps1$/u, /\.(?:sh|bash)$/u, /\.(?:cmd|bat)$/u, /\.pyi?$/u, /\.css$/u]);
@@ -42,7 +42,7 @@ export const SOURCE_LOCATIONS = Object.freeze([
   },
   {
     pattern: /\.pyi?$/u,
-    roots: [],
+    roots: ["tooling/docker/src/oci", `${TEST_ROOT}/docker/oci`],
     files: [],
     exclusive: false
   }
