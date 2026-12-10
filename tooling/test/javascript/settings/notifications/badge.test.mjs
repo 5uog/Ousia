@@ -23,6 +23,7 @@ test(messages.logText("test.settings.notifications.badge"), () => {
     const settings = createSettings(database);
     const badge = createBadgeSettings(settings);
     const application = createApplication(fixtureVersion, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, badge);
+
     application.navigate("jobs");
     application.log({ id: "log.started" });
     application.log({ id: "log.job.failed" }, "warning");
@@ -39,6 +40,7 @@ test(messages.logText("test.settings.notifications.badge"), () => {
     assert.equal(isRequest("badgeChange", { version: CONTRACT_VERSION, input: hidden }), true);
     application.changeBadge(hidden);
     assert.equal(application.snapshot().unread, 0);
+
     application.log({ id: "log.job.failed" }, "warning", "first diagnostic");
     application.log({ id: "log.job.failed" }, "error", "second diagnostic");
     assert.equal(application.snapshot().logs.at(-1).count, 2);
@@ -56,6 +58,7 @@ test(messages.logText("test.settings.notifications.badge"), () => {
       visible: true,
       levels: ["error"]
     });
+
     assert.equal(isBadgeChange({
       expectedRevision: 2,
       value: {
@@ -68,11 +71,13 @@ test(messages.logText("test.settings.notifications.badge"), () => {
     application.navigate("logs");
     application.setVisible(true);
     assert.equal(application.snapshot().unread, 0);
+
     application.log({ id: "log.job.failed" }, "error");
     assert.equal(application.snapshot().unread, 0);
 
     application.changeBadge({ expectedRevision: 2, value: DEFAULT_BADGE });
     application.navigate("jobs");
+
     for (let index = 0; index <= LOG_LIMIT; index += 1) {
       application.log({ id: index % 2 ? "log.started" : "log.job.completed" });
     }
@@ -100,12 +105,13 @@ test(messages.logText("test.settings.notifications.badge.migration"), () => {
       visible: false,
       levels: ["info", "warning", "error"]
     });
+
     service.change({
       expectedRevision: 8,
       value: {
-      visible: true,
-      levels: ["error"]
-    }
+        visible: true,
+        levels: ["error"]
+      }
     });
     assert.deepEqual(createBadgeSettings(settings).snapshot().value, {
       visible: true,
