@@ -75,6 +75,12 @@
   "[typescriptreact]": {
     "editor.formatOnSave": false
   },
+  "[python]": {
+    "editor.formatOnSave": false,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false
+  },
   "[rust]": {
     "editor.defaultFormatter": "rust-lang.rust-analyzer"
   },
