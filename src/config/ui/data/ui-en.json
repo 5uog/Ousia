@@ -631,5 +631,7 @@
   "ui.notifications.quietHours.end": "End",
   "ui.notifications.job.completed": "Calculation completed.",
   "ui.notifications.job.failed": "Calculation failed. Open the log for details.",
-  "ui.log.operation.notifications": "change notification preferences"
+  "ui.log.operation.notifications": "change notification preferences",
+  "ui.notifications.badge.visible": "Show unread log badge",
+  "ui.notifications.badge.visible.help": "Show the unread count or compact dot on the log navigation item. Hidden badges continue to track unread entries."
 }

@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { INITIAL_BADGE } from "../../config/settings/notifications/badge";
+import type { BadgeChange } from "../../config/settings/notifications/badge";
+import type { BadgeSettings } from "./settings/badge";
 import { INITIAL_NOTIFICATIONS } from "../../config/settings/notifications/desktop";
 import type { NotificationChange } from "../../config/settings/notifications/desktop";
 import type { NotificationSettings } from "./settings/notifications";
@@ -51,7 +54,7 @@ import { createEventStream } from "../../event-stream/stream";
 import type { LicenceAcceptance } from "./licensing";
 import { createAppearanceSettings } from "./settings/appearance/settings";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings, search?: SearchSettings, regional?: RegionalSettings, licence?: LicenceAcceptance, notifications?: NotificationSettings) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings, search?: SearchSettings, regional?: RegionalSettings, licence?: LicenceAcceptance, notifications?: NotificationSettings, badge?: BadgeSettings) {
   let displays: readonly DisplayOption[] = [];
   const startupPreference = desktopSettings?.snapshot().startupPage.record;
   const restorePreference = desktopSettings?.snapshot().restorePage.record;
@@ -70,6 +73,13 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   const reading = () => visible && page === LOG_PAGE;
   const appearanceState = createAppearanceSettings(initial, persistAppearance, desktopSettings, systemDark, clock, readBackgroundGif, append, () => snapshot(), publish, log, () => stream.revision);
 
+  function unreadCount(): number {
+    const { visible } = (badge?.snapshot() ?? INITIAL_BADGE).value;
+    if (!visible) return 0;
+
+    return unread.size;
+  }
+
   const snapshot = (): Snapshot => ({
     product: PRODUCT.name,
     presenceLabel: process.platform === DESKTOP_PLATFORMS.mac ? "ui.show_dock" : process.platform === DESKTOP_PLATFORMS.linux ? "ui.keep_minimized_window" : "ui.show_taskbar",
@@ -81,6 +91,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     displays,
     applicationIcon: icons.snapshot(),
 
+    badge: badge?.snapshot() ?? INITIAL_BADGE,
     notifications: notifications?.snapshot() ?? INITIAL_NOTIFICATIONS,
     regional: regional?.snapshot() ?? INITIAL_REGIONAL,
     search: search?.snapshot() ?? INITIAL_SEARCH_PREFERENCES,
@@ -90,7 +101,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
     page,
     settingsCategory,
-    unread: unread.size,
+    unread: unreadCount(),
     revision,
     jobRevision,
     ...stream.read()
@@ -135,6 +146,15 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     observeRegional(revision: number) {
       const messages = regional?.observe(revision);
       if (!messages) return snapshot();
+
+      for (const message of messages) append(message);
+      return publish();
+    },
+    changeBadge(change: BadgeChange) {
+      if (!badge) throw new ApplicationFailure({ id: "error.request.failed" });
+
+      const messages = badge.change(change);
+      if (!messages.length) return snapshot();
 
       for (const message of messages) append(message);
       return publish();

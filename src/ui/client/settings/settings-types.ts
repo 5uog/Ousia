@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { BadgeChange, BadgeSnapshot } from "../../../config/settings/notifications/badge";
 import type { NotificationChange, NotificationSnapshot } from "../../../config/settings/notifications/desktop";
 import type { RegionalChange, RegionalSnapshot } from "../../../config/settings/regional/preferences";
 import type { SearchChange, SearchHistoryChange, SearchSnapshot } from "../../../config/settings/operation/search";
@@ -28,6 +29,8 @@ import type { IconAsset } from "../icons/preview";
 
 export type SettingsProps = {
   category: SettingsCategory;
+  badge: BadgeSnapshot;
+  changeBadge: (change: BadgeChange) => Promise<boolean>;
   notifications: NotificationSnapshot;
   changeNotifications: (change: NotificationChange) => Promise<boolean>;
   regional: RegionalSnapshot;

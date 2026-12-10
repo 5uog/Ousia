@@ -188,6 +188,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   }
 
   bind("globalShortcutChange", application.changeGlobalShortcut);
+  bind("badgeChange", application.changeBadge);
   bind("notificationChange", application.changeNotifications);
   bind("regionalChange", application.changeRegional);
   bind("regionalObserved", application.observeRegional);

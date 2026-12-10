@@ -28,6 +28,7 @@ let appliedZoom: {
 
 const api: DesktopApi = {
   changeGlobalShortcut: (value) => invoke("globalShortcutChange", value),
+  changeBadge: (value) => invoke("badgeChange", value),
   changeNotifications: (value) => invoke("notificationChange", value),
   changeRegional: (value) => invoke("regionalChange", value),
   observeRegional: (revision) => invoke("regionalObserved", revision),

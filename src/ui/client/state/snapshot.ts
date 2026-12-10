@@ -57,6 +57,7 @@ export function shareSnapshot(current: Snapshot, next: Snapshot): Snapshot {
   const shared = {
     ...next,
 
+    badge: current.badge.version === next.badge.version && current.badge.revision === next.badge.revision ? current.badge : next.badge,
     notifications: current.notifications.version === next.notifications.version && current.notifications.revision === next.notifications.revision && current.notifications.supported === next.notifications.supported ? current.notifications : next.notifications,
     regional: shareRegional(current.regional, next.regional),
     search: current.search.revision === next.search.revision && current.search.version === next.search.version && current.search.effectiveRevision === next.search.effectiveRevision ? current.search : next.search,

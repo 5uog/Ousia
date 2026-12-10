@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createBadgeSettings } from "./settings/badge";
 import { createNotificationSettings } from "./settings/notifications";
 import { createDesktopNotifications } from "../lifecycle/notifications/desktop";
 import { createRegionalSettings } from "./settings/regional";
@@ -237,7 +238,7 @@ async function bootstrap() {
       updates.dispose();
     });
 
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence, createNotificationSettings(storage.settings, () => Notification.isSupported()));
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence, createNotificationSettings(storage.settings, () => Notification.isSupported()), createBadgeSettings(storage.settings));
     const currentApplication = application;
 
     const refreshTheme = () => currentApplication.refreshTheme();

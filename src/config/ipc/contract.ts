@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { BadgeChange, BadgeSnapshot } from "../settings/notifications/badge";
 import type { NotificationChange, NotificationSnapshot } from "../settings/notifications/desktop";
 import type { RegionalChange, RegionalSnapshot } from "../settings/regional/preferences";
 import type { SearchChange, SearchHistoryChange, SearchSnapshot } from "../settings/operation/search";
@@ -35,6 +36,7 @@ import type { ConfirmationRequest, ConfirmationResponse, RendererConfirmationAct
 import type { ErrorId, Message } from "../shared/messages/types";
 
 export type Snapshot = Readonly<{
+  badge: BadgeSnapshot;
   notifications: NotificationSnapshot;
   regional: RegionalSnapshot;
   search: SearchSnapshot;
@@ -75,6 +77,7 @@ export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationReque
 export type IconClientFailure = Extract<ErrorId, "error.splash.background.invalid" | "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
+  badgeChange: BadgeChange;
   notificationChange: NotificationChange;
   regionalChange: RegionalChange;
   regionalObserved: number;
@@ -139,6 +142,7 @@ export type Input = {
 };
 
 export type Output = {
+  badgeChange: Snapshot;
   notificationChange: Snapshot;
   regionalChange: Snapshot;
   regionalObserved: Snapshot;
@@ -217,6 +221,7 @@ export type ConfirmationEvent = {
 
 export interface DesktopApi {
   changeGlobalShortcut(value: GlobalShortcutChange): Promise<Result<Snapshot>>;
+  changeBadge(value: BadgeChange): Promise<Result<Snapshot>>;
   changeNotifications(value: NotificationChange): Promise<Result<Snapshot>>;
   changeRegional(value: RegionalChange): Promise<Result<Snapshot>>;
   observeRegional(revision: number): Promise<Result<Snapshot>>;

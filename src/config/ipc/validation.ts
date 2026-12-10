@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isBadgeChange } from "../settings/notifications/badge";
 import { isNotificationChange } from "../settings/notifications/desktop";
 import { isRegionalChange } from "../settings/regional/preferences";
 import { isSearchChange, isSearchHistoryChange } from "../settings/operation/search";
@@ -52,6 +53,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
 
   switch (operation) {
     case "globalShortcutChange": return isGlobalShortcutChange(value.input);
+    case "badgeChange": return isBadgeChange(value.input);
     case "notificationChange": return isNotificationChange(value.input);
     case "regionalChange": return isRegionalChange(value.input);
     case "regionalObserved": return isNonnegativeInteger(value.input);

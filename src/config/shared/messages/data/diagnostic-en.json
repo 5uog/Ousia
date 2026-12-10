@@ -388,5 +388,7 @@
   "log.notifications.failed.disabled": "Disabled calculation failure notifications.",
   "log.notifications.quietHours.disabled": "Disabled quiet hours for desktop notifications.",
   "log.notifications.quietHours.saved": "Set desktop notification quiet hours from {start} to {end}.",
-  "log.notifications.delivery.failed": "Failed to deliver a desktop notification."
+  "log.notifications.delivery.failed": "Failed to deliver a desktop notification.",
+  "log.notifications.badge.visible": "Enabled the unread log badge.",
+  "log.notifications.badge.hidden": "Disabled the unread log badge."
 }
