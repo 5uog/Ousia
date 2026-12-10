@@ -4,8 +4,8 @@
 set -euo pipefail
 
 source_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)
-. "$source_root/tooling/docker/config/downloads.env"
-. "$source_root/tooling/docker/config/layout.env"
+. "$source_root/tooling/docker/config/shell/downloads.env"
+. "$source_root/tooling/docker/config/shell/layout.env"
 
 case "$1" in
   amd64) node_arch=x64; node_sha="$NODE_SHA256_AMD64"; rust_host=x86_64-unknown-linux-gnu; rustup_sha="$RUSTUP_SHA256_AMD64" ;;

@@ -2,7 +2,7 @@
   "source": {
     "name": "ousia-npm-probe",
     "version": "1.0.0",
-    "main": "index.cjs"
+    "main": "index.mjs"
   },
   "consumer": {
     "name": "ousia-npm-consumer",
@@ -11,5 +11,5 @@
   },
   "sourceDirectory": "source",
   "consumerDirectory": "consumer",
-  "fixture": "tooling/test/javascript/fixtures/npm-tar-probe.fixture.cjs"
+  "fixture": "tooling/test/javascript/fixtures/npm-tar-probe.fixture.mjs"
 }

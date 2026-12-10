@@ -3,8 +3,8 @@
 
 set -euo pipefail
 
-. tooling/docker/config/downloads.env
-. tooling/docker/config/layout.env
+. tooling/docker/config/shell/downloads.env
+. tooling/docker/config/shell/layout.env
 
 npm_directory=$(npm root -g)/npm
 node tooling/docker/scripts/javascript/verify-node.mjs "$PWD" "$npm_directory" "$NPM_TAR_VERSION" "$DOCKER_NODE_DECLARATION" "$DOCKER_NPM_TAR_PACKAGE" "$(npm --version)"

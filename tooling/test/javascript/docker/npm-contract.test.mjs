@@ -10,12 +10,12 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PROJECT_ROOT, MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../repository/config/paths.mjs";
-import { verifyNode, verifyTarReplacement } from "../../../docker/src/provisioning/npm-contract.mjs";
+import { verifyNode, verifyTarReplacement } from "../../../docker/src/javascript/npm-contract.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { NPM_PROBE_PATH } from "../../../docker/config/provisioning.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { createRequire } from "node:module";
-import expectedProbe from "../fixtures/npm-tar-probe.fixture.cjs";
+import expectedProbe from "../fixtures/npm-tar-probe.fixture.mjs";
 
 const npmDirectory = join(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim(), "npm");
 const npm = JSON.parse(readFileSync(join(npmDirectory, MANIFEST_PATH), "utf8"));
@@ -74,5 +74,5 @@ test(messages.logText("test.docker.npm_probe"), (context) => {
   const { source, consumerDirectory, fixture } = readJson(NPM_PROBE_PATH);
   const installed = join(root, consumerDirectory, DEPENDENCY_DIRECTORY, source.name, source.main);
   assert.equal(readFileSync(installed, "utf8"), readFileSync(join(PROJECT_ROOT, fixture), "utf8"));
-  assert.equal(createRequire(import.meta.url)(installed), expectedProbe);
+  assert.equal(createRequire(import.meta.url)(installed).default, expectedProbe);
 });

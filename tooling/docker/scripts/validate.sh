@@ -17,8 +17,8 @@ sudo apt-get update
 sudo apt-get install -y --no-install-recommends skopeo
 docker buildx create --driver docker-container --use
 
-. tooling/docker/config/registry.env
-. tooling/docker/config/scanner.env
+. tooling/docker/config/shell/registry.env
+. tooling/docker/config/shell/scanner.env
 
 image_directory="$RUNNER_TEMP/$DOCKER_IMAGE_WORK_DIRECTORY"
 mkdir -p "$image_directory" "build-artifacts/docker/$BUILD_TARGET"
@@ -27,7 +27,9 @@ rm -f "$image_directory/$DOCKER_IMAGE_RECEIPT"
 bash tooling/docker/scripts/verify-context.sh
 bash tooling/docker/scripts/verify-compose.sh
 node tooling/docker/scripts/javascript/verify-editor.mjs
-python3 -I tooling/test/docker/oci/archive.test.py
+for archive_test in tooling/test/docker/oci/*.test.py; do
+  python3 -E -S -B "$archive_test"
+done
 
 audit_directory=$DOCKER_AUDIT_DIRECTORY
 mkdir -p "$audit_directory"

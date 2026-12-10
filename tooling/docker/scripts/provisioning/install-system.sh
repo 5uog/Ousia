@@ -4,7 +4,7 @@
 set -euo pipefail
 
 source_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)
-. "$source_root/tooling/docker/config/packages.env"
+. "$source_root/tooling/docker/config/shell/packages.env"
 
 case "$1" in
   common) packages=("${DOCKER_COMMON_PACKAGES[@]}") ;;

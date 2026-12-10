@@ -5,8 +5,8 @@ set -euo pipefail
 
 mode=$1
 
-. tooling/docker/config/registry.env
-. tooling/docker/config/scanner.env
+. tooling/docker/config/shell/registry.env
+. tooling/docker/config/shell/scanner.env
 
 image_directory="$RUNNER_TEMP/$DOCKER_IMAGE_WORK_DIRECTORY"
 

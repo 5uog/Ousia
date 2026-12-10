@@ -13,6 +13,8 @@ export const SPDX_HEADER_SPACING = /^(?:\/\*\n \* SPDX-FileCopyrightText:[^\n]+\
 export const SOURCE_PATTERN = /\.(?:[cm]?js|[cm]?ts|tsx)$/u;
 export const TEST_SOURCE_PATTERN = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs|py)$/u;
 export const TEST_FIXTURE_PATTERN = /\.fixture\.[cm]?js$/u;
+export const PYTHON_TEST_ROOT = `${TEST_ROOT}/docker/oci`;
+export const PYTHON_TEST_FIXTURE_PATTERN = /(?:^|\/)fixtures\.py$/u;
 export const DIRECTORY_DATA_PATTERN = /\.jsonc?$/u;
 export const DIRECTORY_SOURCE_LANGUAGES = Object.freeze([/\.[cm]?js$/u, /\.(?:[cm]?ts|tsx)$/u, /\.rs$/u, /\.ps1$/u, /\.(?:sh|bash)$/u, /\.(?:cmd|bat)$/u, /\.pyi?$/u, /\.css$/u]);
 export const SOURCE_LOCATIONS = Object.freeze([
@@ -42,7 +44,7 @@ export const SOURCE_LOCATIONS = Object.freeze([
   },
   {
     pattern: /\.pyi?$/u,
-    roots: ["tooling/docker/src/oci", `${TEST_ROOT}/docker/oci`],
+    roots: ["tooling/docker/src/oci", PYTHON_TEST_ROOT],
     files: [],
     exclusive: false
   }

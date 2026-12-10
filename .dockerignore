@@ -3,9 +3,9 @@
 !.nvmrc
 !package.json
 !rust-toolchain.toml
-!tooling/docker/config/downloads.env
-!tooling/docker/config/packages.env
-!tooling/docker/config/layout.env
+!tooling/docker/config/shell/downloads.env
+!tooling/docker/config/shell/packages.env
+!tooling/docker/config/shell/layout.env
 !tooling/docker/config/data/npm-probe.json
 !tooling/docker/scripts/provisioning/install-system.sh
 !tooling/docker/scripts/provisioning/install-toolchain.sh
@@ -13,8 +13,8 @@
 !tooling/docker/scripts/javascript/verify-node.mjs
 !tooling/docker/scripts/javascript/verify-tar-replacement.mjs
 !tooling/docker/scripts/javascript/probe-npm.mjs
-!tooling/docker/src/provisioning/npm-contract.mjs
-!tooling/test/javascript/fixtures/npm-tar-probe.fixture.cjs
+!tooling/docker/src/javascript/npm-contract.mjs
+!tooling/test/javascript/fixtures/npm-tar-probe.fixture.mjs
 !tooling/repository/config/paths.mjs
 !tooling/docker/config/provisioning.mjs
 !tooling/docker/scripts/provisioning/setup-user.sh

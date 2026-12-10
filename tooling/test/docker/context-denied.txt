@@ -1,4 +1,0 @@
-.env
-tooling/private/secret.pem
-tooling/docker/config/secret.env
-local-data/record.sqlite

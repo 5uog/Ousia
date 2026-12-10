@@ -3,4 +3,4 @@
 
 set -euo pipefail
 
-python3 -I tooling/docker/src/oci/verify-archive.py oci "$@"
+python3 -E -S -B tooling/docker/src/oci/verify-archive.py oci "$@"

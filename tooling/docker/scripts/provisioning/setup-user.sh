@@ -4,7 +4,7 @@
 set -euo pipefail
 
 source_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)
-. "$source_root/tooling/docker/config/layout.env"
+. "$source_root/tooling/docker/config/shell/layout.env"
 
 stage=$1
 uid=$2

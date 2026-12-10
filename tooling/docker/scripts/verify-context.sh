@@ -23,17 +23,18 @@ for rule in "${rules[@]:1}"; do
   printf '%s\n' "$file" >> "$context/expected"
 done
 
-denied_fixture=tooling/test/docker/context-denied.txt
-while IFS= read -r file; do
+. tooling/test/docker/fixtures/context-denied.fixture.sh
+
+for file in "${DOCKER_CONTEXT_DENIED_FILES[@]}"; do
   mkdir -p "$context/input/$(dirname "$file")"
   touch "$context/input/$file"
-done < "$denied_fixture"
+done
 
 docker buildx build --file tooling/test/docker/context.Dockerfile --output "type=local,dest=$context/output" "$context/input"
 find "$context/output" -type f -printf '%P\n' | LC_ALL=C sort > "$context/actual"
 LC_ALL=C sort -o "$context/expected" "$context/expected"
 diff -u "$context/expected" "$context/actual"
 
-while IFS= read -r file; do
+for file in "${DOCKER_CONTEXT_DENIED_FILES[@]}"; do
   test ! -e "$context/output/$file"
-done < "$denied_fixture"
+done

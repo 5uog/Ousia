@@ -26,7 +26,7 @@ test(messages.logText("test.docker.committed_source"), context => {
   const git = args => execFileSync("git", args, { cwd: repository, env, stdio: "pipe" });
   git(["init"]);
   copyFileSync(join(PROJECT_ROOT, "tooling/docker/scripts/start-build.sh"), bootstrap);
-  copyFileSync(join(PROJECT_ROOT, TEST_ROOT, "docker/bootstrap/build.fixture.sh"), join(scripts, "build.sh"));
+  copyFileSync(join(PROJECT_ROOT, TEST_ROOT, "docker/fixtures/build.fixture.sh"), join(scripts, "build.sh"));
   writeFileSync(payload, "committed\n");
   git(["add", "."]);
   git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "fixture"]);

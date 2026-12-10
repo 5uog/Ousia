@@ -3,4 +3,4 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-module.exports = 42;
+export default 42;

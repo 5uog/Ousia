@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { directoryLayoutError, validTestPlacement } from "../../../quality/src/inspection/layout.mjs";
 import { JAVASCRIPT_FIXTURE_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
 import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
-import { FORBIDDEN_TRACKED } from "../../../quality/config/repository.mjs";
+import { FORBIDDEN_TRACKED, PYTHON_TEST_ROOT } from "../../../quality/config/repository.mjs";
 import { shouldExcludeDirectory } from "../../../repository/src/filesystem/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
@@ -30,6 +30,10 @@ test(messages.logText("test.repository.fixture-layout"), () => {
   assert.equal(validTestPlacement(`${JAVASCRIPT_FIXTURE_ROOT}/quality/command.fixture.mjs`), true);
   assert.equal(validTestPlacement(`${TEST_ROOT}/javascript/quality/layout.test.mjs`), true);
   assert.equal(validTestPlacement(`${TEST_ROOT}/native/compatibility.test.rs`), true);
+  assert.equal(validTestPlacement(`${PYTHON_TEST_ROOT}/fixtures.py`), true);
+  assert.equal(validTestPlacement(`${PYTHON_TEST_ROOT}/image.test.py`), true);
+  assert.equal(validTestPlacement(`${PYTHON_TEST_ROOT}/unclassified.py`), false);
+  assert.equal(validTestPlacement("tooling/docker/src/oci/fixtures.py"), false);
   assert.equal(validTestPlacement("tooling/build/src/settings.fixture.mjs"), false);
   assert.equal(validTestPlacement("tooling/build/src/settings.mjs"), true);
 });

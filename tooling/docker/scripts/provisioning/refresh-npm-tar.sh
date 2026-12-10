@@ -5,8 +5,8 @@ set -euo pipefail
 
 source_root=$1
 archive=$2
-. "$source_root/tooling/docker/config/downloads.env"
-. "$source_root/tooling/docker/config/layout.env"
+. "$source_root/tooling/docker/config/shell/downloads.env"
+. "$source_root/tooling/docker/config/shell/layout.env"
 printf '%s  %s\n' "$NPM_TAR_SHA512" "$archive" | sha512sum --check
 
 work=$(mktemp -d)
