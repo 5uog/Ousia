@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
-import { nativeSigningConfiguration, nativeSigningPolicy } from "../src/distribution/authentication/policy.mjs";
+import { nativeSigningConfiguration, nativeSigningEnvironment, nativeSigningPolicy } from "../src/distribution/authentication/policy.mjs";
 import { verifyNativeAuthentication } from "../src/distribution/authentication/verify.mjs";
 import { distribution } from "../src/distribution/distribution.mjs";
 import { LICENCE_RESOURCES } from "../config/licensing.mjs";
@@ -34,7 +34,8 @@ import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const target = distribution();
-const nativePolicy = nativeSigningPolicy(target.platform);
+const builderEnvironment = nativeSigningEnvironment();
+const nativePolicy = nativeSigningPolicy(target.platform, builderEnvironment);
 const signingPath = signingKeyPath();
 const signer = signingPath ? updateSigner(signingPath) : null;
 
@@ -54,7 +55,7 @@ const executable = requirePath(join(dirname(builderPath), bin));
 
 const path = absolute(BUILD_PATHS.builderConfiguration);
 mkdirSync(dirname(path), { recursive: true });
-writeFileSync(path, `${JSON.stringify(nativeSigningConfiguration(target, nativePolicy), null, 2)}\n`);
+writeFileSync(path, `${JSON.stringify(nativeSigningConfiguration(target, nativePolicy, builderEnvironment), null, 2)}\n`);
 
 rmSync(absolute(BUILD_PATHS.distributionReport), { force: true });
 for (const file of [...target.installers, target.sbom]) {
@@ -74,7 +75,7 @@ prepareRuntimeNotices();
 sectionBoundary();
 const args = ["--projectDir", PROJECT_ROOT, "--config", path, ...target.args];
 if (target.platform === "linux") rmSync(absolute(LICENCE_RESOURCES.appImageMarker), { force: true });
-run(process.execPath, target.platform === "linux" ? appImageBuilderArguments(executable, args) : builderArguments(executable, args));
+run(process.execPath, target.platform === "linux" ? appImageBuilderArguments(executable, args) : builderArguments(executable, args), { env: builderEnvironment });
 if (target.platform === "linux") assert.deepEqual(readJson(LICENCE_RESOURCES.appImageMarker), licenceIdentity());
 if (target.platform === "darwin") for (const file of target.installers) verifyPkgLicence(file);
 

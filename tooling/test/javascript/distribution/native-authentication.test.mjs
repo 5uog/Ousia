@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
-import { nativeSigningConfiguration, nativeSigningPolicy, requireNativeAuthentication } from "../../../build/src/distribution/authentication/policy.mjs";
+import { nativeSigningConfiguration, nativeSigningEnvironment, nativeSigningPolicy, requireNativeAuthentication } from "../../../build/src/distribution/authentication/policy.mjs";
 import { verifyNativeAuthentication } from "../../../build/src/distribution/authentication/verify.mjs";
 import { verifyWindowsAuthentication } from "../../../build/src/distribution/authentication/windows.mjs";
 import { verifyMacAuthentication } from "../../../build/src/distribution/authentication/macos.mjs";
@@ -27,6 +27,16 @@ test(messages.logText("test.distribution.native-signing-policy"), () => {
   }
 
   const freeEnvironment = { OUSIA_NATIVE_RELEASE: "true", OUSIA_WINDOWS_SIGNING_MODE: "", OUSIA_MAC_SIGNING_MODE: "" };
+  const supplied = { ...freeEnvironment, CSC_LINK: "", CSC_INSTALLER_LINK: " ", WIN_CSC_LINK: "", CSC_IDENTITY_AUTO_DISCOVERY: "false", CSC_KEY_PASSWORD: "" };
+  const sanitized = nativeSigningEnvironment(supplied);
+  assert.deepEqual(sanitized, { ...freeEnvironment, CSC_IDENTITY_AUTO_DISCOVERY: "false", CSC_KEY_PASSWORD: "" });
+  assert.equal(supplied.CSC_LINK, "");
+  assert.equal(supplied.CSC_INSTALLER_LINK, " ");
+  assert.equal(supplied.WIN_CSC_LINK, "");
+  assert.deepEqual(nativeSigningEnvironment(freeEnvironment), freeEnvironment);
+  const credentials = { CSC_LINK: "application-certificate", CSC_INSTALLER_LINK: "installer-certificate", WIN_CSC_LINK: "windows-certificate", CSC_KEY_PASSWORD: "test-only" };
+  assert.deepEqual(nativeSigningEnvironment(credentials), credentials);
+
   for (const platform of ["win32", "darwin"]) {
     const target = distribution(/** @type {NodeJS.Platform} */ (platform), "x64");
     const policy = nativeSigningPolicy(platform, freeEnvironment);

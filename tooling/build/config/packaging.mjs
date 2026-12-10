@@ -23,7 +23,7 @@ function platformConfiguration(platform) {
   return { icon: ICON, target: targets.map(({ target }) => ({ target, arch: Object.keys(rustTargets) })), artifactName: RELEASE_SOURCE.artifactNameTemplate.replace("${productName}", PRODUCT_NAME).replace("${label}", label) };
 }
 
-const macSigning = !process.env.CSC_LINK && !process.env.CSC_NAME ? NATIVE_SIGNING.mac.adHoc : {};
+const macSigning = !process.env[NATIVE_SIGNING.certificateVariable]?.trim() && !process.env.CSC_NAME ? NATIVE_SIGNING.mac.adHoc : {};
 
 const appId = readJson(BUILD_PATHS.identity).appId;
 const releaseVersion = readJson(MANIFEST_PATH).version;

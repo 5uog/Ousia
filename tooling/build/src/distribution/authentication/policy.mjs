@@ -63,6 +63,17 @@ export function nativeSigningPolicy(platform, environment = process.env) {
   return policy;
 }
 
+export function nativeSigningEnvironment(environment = process.env) {
+  const { certificateVariable, windows, mac } = NATIVE_SIGNING;
+  const result = { ...environment };
+
+  for (const variable of [certificateVariable, windows.certificateVariable, mac.installerCertificateVariable]) {
+    if (result[variable]?.trim() === "") delete result[variable];
+  }
+
+  return result;
+}
+
 /** @param {ReturnType<import("../distribution.mjs").distribution>} target */
 export function nativeSigningConfiguration(target, policy, environment = process.env) {
   const configuration = target.configuration;

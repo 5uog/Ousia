@@ -9,6 +9,7 @@ export const NATIVE_SIGNING = Object.freeze({
   releaseVariable: "OUSIA_NATIVE_RELEASE",
   requiredValue: "true",
   unsignedScheme: "none",
+  certificateVariable: "CSC_LINK",
   schemes: { win32: "authenticode", darwin: "developer-id", linux: "ed25519" },
   windows: {
     modeVariable: "OUSIA_WINDOWS_SIGNING_MODE",
@@ -26,6 +27,7 @@ export const NATIVE_SIGNING = Object.freeze({
   },
   mac: {
     modeVariable: "OUSIA_MAC_SIGNING_MODE",
+    installerCertificateVariable: "CSC_INSTALLER_LINK",
     adHoc: {
       sign: { identity: "-", hardenedRuntime: false },
       notarize: false
