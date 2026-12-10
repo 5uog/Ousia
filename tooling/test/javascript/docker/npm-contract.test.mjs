@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { PROJECT_ROOT, MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../repository/config/paths.mjs";
 import { verifyNode, verifyTarReplacement } from "../../../docker/src/javascript/npm-contract.mjs";
 import messages from "../../../messages/src/catalog.cjs";
-import { NPM_PROBE_PATH } from "../../../docker/config/provisioning.mjs";
+import { NPM_PROBE_PATH, NPM_SEMVER_PACKAGE } from "../../../docker/config/provisioning.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { createRequire } from "node:module";
 import expectedProbe from "../fixtures/npm-tar-probe.fixture.mjs";
@@ -62,6 +62,19 @@ test(messages.logText("test.docker.tar_contract"), (context) => {
     dependencies: {}
   });
   assert.throws(() => verifyTarReplacement(npmDirectory, tarDirectory, replacement, tar.version, tar.version, tar.name));
+
+  replace(tar);
+  const isolatedNpm = join(root, npm.name);
+  mkdirSync(isolatedNpm);
+  const isolatedManifest = join(isolatedNpm, MANIFEST_PATH);
+  const dependencies = { ...npm.dependencies };
+  delete dependencies[NPM_SEMVER_PACKAGE];
+  writeFileSync(isolatedManifest, JSON.stringify({ ...npm, dependencies }));
+
+  assert.throws(() => verifyTarReplacement(isolatedNpm, tarDirectory, replacement, tar.version, tar.version, tar.name), { code: "ERR_ASSERTION" });
+
+  writeFileSync(isolatedManifest, JSON.stringify(npm));
+  assert.throws(() => verifyTarReplacement(isolatedNpm, tarDirectory, replacement, tar.version, tar.version, tar.name), { code: "ENOENT" });
 });
 
 test(messages.logText("test.docker.npm_probe"), (context) => {

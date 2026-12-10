@@ -6,9 +6,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { machine } from "node:os";
-import { NODE_MACHINE } from "../../config/provisioning.mjs";
+import { NODE_MACHINE, NPM_SEMVER_PACKAGE } from "../../config/provisioning.mjs";
 import { MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../repository/config/paths.mjs";
 
 const require = createRequire(import.meta.url);
@@ -45,15 +45,22 @@ export function verifyTarReplacement(npmDirectory, installed, replacement, oldVe
   const npm = manifest(npmDirectory);
   const oldPackage = manifest(installed);
   const newPackage = manifest(replacement);
-  const semver = require(require.resolve("semver", {
-    paths: [npmDirectory]
-  }));
 
   assert.equal(oldPackage.version, oldVersion);
   assert.equal(newPackage.version, newVersion);
   assert.equal(newPackage.name, tarName);
   assert.equal(oldPackage.name, newPackage.name);
 
+  // Provisioning runs before the project dependencies exist. Use the verified npm distribution's own dependency.
+  const semverRange = npm.dependencies?.[NPM_SEMVER_PACKAGE];
+  assert.equal(typeof semverRange, "string");
+
+  const semverDirectory = resolve(npmDirectory, DEPENDENCY_DIRECTORY, NPM_SEMVER_PACKAGE);
+  const semverPackage = manifest(semverDirectory);
+  assert.equal(semverPackage.name, NPM_SEMVER_PACKAGE);
+
+  const semver = require(semverDirectory);
+  assert.ok(semver.satisfies(semverPackage.version, semverRange));
   assert.ok(semver.satisfies(newVersion, npm.dependencies[tarName]));
   assert.ok(semver.satisfies(process.versions.node, newPackage.engines.node));
 
