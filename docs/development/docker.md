@@ -39,6 +39,8 @@ $env:OUSIA_DOCKER_UID = '1000'
 $env:OUSIA_DOCKER_GID = '1000'
 ```
 
+Git may report different ownership for a checkout mounted by Docker Desktop. Compose grants Git access to the development checkout at `/workspace` or the read-only build source at `/source`, according to the service. The development exception is limited to the container process environment. The build service records its exception in the private container user configuration before cloning, so Git can read it in the clone subprocess. No host Git configuration is changed. Use only a trusted checkout.
+
 These settings must agree with the image user and the writable mounts. If a published image has a different identity, rebuild locally with the appropriate arguments. A dedicated Compose volume scope can be selected with `OUSIA_DOCKER_CACHE_SCOPE` in the launching environment or in a local `.env` containing only non-secret Compose settings. The default scope is `local`.
 
 ## Command-line development

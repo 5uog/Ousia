@@ -12,6 +12,9 @@ services:
     security_opt: ["no-new-privileges:true"]
     environment:
       OUSIA_DOCKER_HEADLESS: "1"
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /workspace
     volumes:
       - type: bind
         source: .
