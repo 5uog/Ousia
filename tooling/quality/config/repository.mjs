@@ -105,6 +105,7 @@ export const REQUIRED_FILES = Object.freeze([
   "CONTRIBUTING.md",
   "CODE_OF_CONDUCT.md",
 
+  "docs/development/docker.md",
   "docs/security/threat-model.md",
   "docs/security/update-authentication.md",
   "docs/security/key-management.md",
