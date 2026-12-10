@@ -17,7 +17,7 @@ ENV RUSTUP_HOME=/opt/rustup \
 
 RUN --mount=type=cache,id=ousia-apt-trixie-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
-    ca-certificates curl xz-utils python3 git build-essential pkg-config libssl-dev util-linux \
+    ca-certificates curl xz-utils git build-essential pkg-config libssl-dev util-linux \
     libasound2t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 \
     libdbus-1-3 libdrm2 libgbm1 libglib2.0-0t64 libgtk-3-0t64 libnspr4 libnss3 \
     libpango-1.0-0 libpangocairo-1.0-0 libx11-6 libx11-xcb1 libxcb1 libxcomposite1 \
@@ -53,13 +53,17 @@ RUN --mount=type=bind,source=.nvmrc,target=/tmp/.nvmrc \
     chmod +x /tmp/rustup-init; \
     CARGO_HOME=/opt/cargo /tmp/rustup-init -y --no-modify-path --default-toolchain none --default-host "$rust_host"; \
     cd /tmp; \
-    rust_version="$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')"; \
-    rust_profile="$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["profile"])')"; \
-    rust_components="$(python3 -c 'import tomllib; print(" ".join(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["components"]))')"; \
-    CARGO_HOME=/opt/cargo rustup toolchain install "$rust_version" --profile "$rust_profile"; \
-    for component in $rust_components; do CARGO_HOME=/opt/cargo rustup component add --toolchain "$rust_version" "$component"; done; \
-    CARGO_HOME=/opt/cargo rustup default "$rust_version"; \
-    CARGO_HOME=/opt/cargo rustup set auto-self-update disable; \
+    export CARGO_HOME=/opt/cargo; \
+    rustup set auto-self-update disable; \
+    rustup toolchain install --no-self-update; \
+    rust_active="$(rustup show active-toolchain)"; \
+    rust_toolchain="${rust_active%% *}"; \
+    rustup default "$rust_toolchain"; \
+    printf '%s\n' "$rust_toolchain" > "$RUSTUP_HOME/ousia-toolchain"; \
+    sha256sum rust-toolchain.toml > "$RUSTUP_HOME/ousia-toolchain.sha256"; \
+    rustup component list --installed > /tmp/rust-components; \
+    LC_ALL=C sort /tmp/rust-components > "$RUSTUP_HOME/ousia-components"; \
+    rm /tmp/rust-components; \
     rm -rf /tmp/node.tar.xz /tmp/rustup-init
 
 ENV HOME=/home/ousia

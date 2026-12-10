@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-# Check the installed default toolchain before rustup can resolve an override.
+# Check the Node.js and npm versions against the repository declarations.
 node_version=$(cat .nvmrc)
 npm_version=$(node -p 'require("./package.json").engines.npm')
 
@@ -12,18 +12,25 @@ test "$(node -p 'require("./package.json").packageManager')" = "npm@$npm_version
 test "$(node -p 'process.versions.node')" = "$node_version"
 test "$(npm --version)" = "$npm_version"
 
-rust_version=$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')
-components=$(python3 -c 'import tomllib; print("\n".join(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["components"]))')
+# The image records the toolchain declaration and the inventory installed by Rustup.
+# Reject drift before invoking a proxy that could install an override toolchain.
+sha256sum --check --quiet "$RUSTUP_HOME/ousia-toolchain.sha256"
+export RUSTUP_AUTO_INSTALL=0
+rust_toolchain=$(cat "$RUSTUP_HOME/ousia-toolchain")
+rust_version=${rust_toolchain%%-*}
+
+test -n "$rust_toolchain"
+test -n "$rust_version"
+
+test "$(rustup default | cut -d ' ' -f 1)" = "$rust_toolchain"
+test "$(rustup show active-toolchain | cut -d ' ' -f 1)" = "$rust_toolchain"
 
 (
   cd /tmp
   test "$(rustc --version | cut -d ' ' -f 2)" = "$rust_version"
   test "$(cargo --version | cut -d ' ' -f 2)" = "$rust_version"
-  installed=$(rustup component list --installed)
-
-  for component in $components; do
-    printf '%s\n' "$installed" | grep -E "^${component}(-|$)" >/dev/null
-  done
+  installed=$(rustup component list --installed | LC_ALL=C sort)
+  diff -u "$RUSTUP_HOME/ousia-components" <(printf '%s\n' "$installed")
 )
 
 # Bind the persistent cache to the execution ABI, toolchain and numeric owner.
