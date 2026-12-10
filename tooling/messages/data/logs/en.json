@@ -251,5 +251,8 @@
   "test.docker.committed_source": ["Build bootstrap uses the committed source and rejects an altered bootstrap."],
   "test.docker.fresh_cache": ["Initialize an empty managed cache without npm query writes and reject toolchain drift."],
   "test.docker.unregistered_cache": ["Reject populated managed volumes without a cache identity."],
-  "test.docker.development_launch": ["Distinguish host, graphical container and virtual-display development launches."]
+  "test.docker.development_launch": ["Distinguish host, graphical container and virtual-display development launches."],
+  "test.settings.notifications.policy": ["Verify notification selection, local-time boundaries and malformed input."],
+  "test.settings.notifications.persistence": ["Verify desktop notification persistence, conflict rejection and failed writes."],
+  "test.settings.notifications.migration": ["Preserve stored preferences across notification schema revisions."]
 }

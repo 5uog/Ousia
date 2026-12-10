@@ -251,5 +251,8 @@
   "test.docker.committed_source": ["正式ビルドの起動処理はコミット済みソースを使用し、起動スクリプトの改変を拒否する。"],
   "test.docker.fresh_cache": ["npmの照会による書込みを隔離して空のキャッシュを初期化し、ツールチェーンの不一致を拒否する。"],
   "test.docker.unregistered_cache": ["識別情報が存在しない使用済みボリュームを拒否する。"],
-  "test.docker.development_launch": ["ホスト及びコンテナにおける開発起動と仮想ディスプレイの選択を検証する。"]
+  "test.docker.development_launch": ["ホスト及びコンテナにおける開発起動と仮想ディスプレイの選択を検証する。"],
+  "test.settings.notifications.policy": ["通知選択とローカル時刻の境界及び不正入力を検証します。"],
+  "test.settings.notifications.persistence": ["デスクトップ通知の永続化と競合拒否及び書込み失敗を検証します。"],
+  "test.settings.notifications.migration": ["通知設定の形式更新後も保存済みの値を保持する。"]
 }
