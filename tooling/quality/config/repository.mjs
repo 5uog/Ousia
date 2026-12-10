@@ -58,7 +58,8 @@ export const REQUIRED_FILES = Object.freeze([
   "Dockerfile",
   ".dockerignore",
   "docker-compose.yml",
-  "docker-compose.build.yml",
+  "tooling/docker/config/compose/development.yml",
+  "tooling/docker/config/compose/build.yml",
   ".devcontainer/devcontainer.json",
 
   ".prettierrc",

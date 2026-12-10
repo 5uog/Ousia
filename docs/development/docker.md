@@ -127,7 +127,7 @@ The old log volume is no longer mounted. The host log directory remains excluded
 3. Run **Dev Containers: Reopen in Container** from the Command Palette.
 4. Allow the post-creation dependency installation to finish. Use the integrated terminal and existing workspace tasks for editing and validation.
 
-The Dev Container reuses `docker-compose.yml`, its development service and the existing `.vscode/` settings. Its recommended extensions include the TypeScript-related linting tools and Rust Analyzer. The installation hook invokes the locked dependency installer; the start hook verifies the toolchain and cache identity. If the toolchain changes, select a compatible scope and run **Dev Containers: Rebuild Container**. When only dependency lockfiles change, rerun `bash tooling/docker/scripts/dependencies.sh` in the integrated terminal.
+The root `docker-compose.yml` loads `tooling/docker/config/compose/development.yml`. The Dev Container reuses the root entry, its development service and the existing `.vscode/` settings. Its recommended extensions include the TypeScript-related linting tools and Rust Analyzer. The installation hook invokes the locked dependency installer; the start hook verifies the toolchain and cache identity. If the toolchain changes, select a compatible scope and run **Dev Containers: Rebuild Container**. When only dependency lockfiles change, rerun `bash tooling/docker/scripts/dependencies.sh` in the integrated terminal.
 
 VS Code can forward local Git credentials and SSH agents independently of the Compose mounts. Review [VS Code credential forwarding](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) and use a host session without personal credentials or agent access when isolation is required. The Compose configuration does not govern credentials injected by an editor extension.
 
@@ -139,16 +139,16 @@ On an x64 Docker host:
 
 ```sh
 mkdir -p build-artifacts/docker/linux-x64
-docker compose -f docker-compose.build.yml build linux-x64
-docker compose -f docker-compose.build.yml run --rm --pull never linux-x64
+docker compose -f tooling/docker/config/compose/build.yml build linux-x64
+docker compose -f tooling/docker/config/compose/build.yml run --rm --pull never linux-x64
 ```
 
 On an arm64 Docker host:
 
 ```sh
 mkdir -p build-artifacts/docker/linux-arm64
-docker compose -f docker-compose.build.yml build linux-arm64
-docker compose -f docker-compose.build.yml run --rm --pull never linux-arm64
+docker compose -f tooling/docker/config/compose/build.yml build linux-arm64
+docker compose -f tooling/docker/config/compose/build.yml run --rm --pull never linux-arm64
 ```
 
 On Windows with Docker Desktop, use PowerShell to create the corresponding host output directory before running the selected Compose commands:
@@ -200,6 +200,6 @@ docker compose pull development
 docker compose run --rm --pull never development bash tooling/docker/scripts/check.sh
 ```
 
-For the build service, set `OUSIA_DOCKER_BUILD_X64_IMAGE` or `OUSIA_DOCKER_BUILD_ARM64_IMAGE` to the corresponding complete reference, then use the selected service's `docker compose -f docker-compose.build.yml pull` and `run --rm --pull never` commands. Create its host output directory as described above. Do not run Compose `build` with a digest-qualified image reference; use the default local image reference to rebuild. Confirm that the registry image's numeric user matches the host mounts before use. The local toolchain and cache verification also applies to downloaded images.
+For the build service, set `OUSIA_DOCKER_BUILD_X64_IMAGE` or `OUSIA_DOCKER_BUILD_ARM64_IMAGE` to the corresponding complete reference, then use the selected service's `docker compose -f tooling/docker/config/compose/build.yml pull` and `run --rm --pull never` commands. Create its host output directory as described above. Do not run Compose `build` with a digest-qualified image reference; use the default local image reference to rebuild. Confirm that the registry image's numeric user matches the host mounts before use. The local toolchain and cache verification also applies to downloaded images.
 
 Publication does not change package visibility or confer additional rights to proprietary material. See the [repository protection policy](../security/repository-protection.md), [threat model](../security/threat-model.md) and [license](../../LICENSE).

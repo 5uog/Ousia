@@ -7,7 +7,7 @@ x-build: &build-service
   environment:
     OUSIA_DOCKER_HEADLESS: "1"
   build:
-    context: .
+    context: ../../../..
     target: build
     args:
       USER_UID: ${OUSIA_DOCKER_UID:-1000}
@@ -21,17 +21,17 @@ services:
     platform: linux/amd64
     volumes:
       - type: bind
-        source: ./.git
+        source: ../../../../.git
         target: /source
         read_only: true
       - type: bind
-        source: ./tooling/docker/scripts/start-build.sh
+        source: ../../../../tooling/docker/scripts/start-build.sh
         target: /run/ousia-build.sh
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ./build-artifacts/docker/linux-x64
+        source: ../../../../build-artifacts/docker/linux-x64
         target: /artifacts
         bind:
           create_host_path: false
@@ -43,17 +43,17 @@ services:
     platform: linux/arm64
     volumes:
       - type: bind
-        source: ./.git
+        source: ../../../../.git
         target: /source
         read_only: true
       - type: bind
-        source: ./tooling/docker/scripts/start-build.sh
+        source: ../../../../tooling/docker/scripts/start-build.sh
         target: /run/ousia-build.sh
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ./build-artifacts/docker/linux-arm64
+        source: ../../../../build-artifacts/docker/linux-arm64
         target: /artifacts
         bind:
           create_host_path: false

@@ -77,7 +77,7 @@ test "$audit_failed" -eq 0
 )
 
 docker compose run --rm -T --pull never development bash tooling/docker/scripts/check.sh
-docker compose -f docker-compose.build.yml run --rm -T --pull never "$BUILD_TARGET"
+docker compose -f tooling/docker/config/compose/build.yml run --rm -T --pull never "$BUILD_TARGET"
 
 # Bind the successful validation to the exact archived inputs before publication.
 validated=()
