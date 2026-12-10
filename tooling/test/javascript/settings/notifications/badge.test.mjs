@@ -28,6 +28,7 @@ test(messages.logText("test.settings.notifications.badge"), () => {
     application.log({ id: "log.job.failed" }, "warning");
     assert.equal(application.snapshot().unread, 2);
 
+    /** @type {import("../../../../../src/config/settings/notifications/badge.js").BadgeChange} */
     const hidden = {
       expectedRevision: 0,
       value: {
