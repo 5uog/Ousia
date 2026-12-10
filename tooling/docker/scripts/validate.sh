@@ -42,6 +42,10 @@ node --input-type=module -e 'import assert from "node:assert/strict"; import {re
 
 . tooling/docker/config/scanner.env
 
+audit_directory=logs/docker-validation
+mkdir -p "$audit_directory"
+audit_failed=0
+
 for stage in development build; do
   if [ "$stage" = development ]; then image="$OUSIA_DOCKER_DEVELOPMENT_IMAGE"; else image="$OUSIA_DOCKER_BUILD_IMAGE:$BUILD_TARGET"; fi
   archive="$RUNNER_TEMP/ousia-images/$stage.tar"
@@ -52,10 +56,28 @@ for stage in development build; do
   docker save "$image" -o "$RUNNER_TEMP/image.tar"
   image_layers=$(docker image inspect --format '{{json .RootFS.Layers}}' "$image")
   bash tooling/docker/scripts/verify-loaded-image.sh "$RUNNER_TEMP/image.tar" "$metadata" "$image_layers"
-  docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1
-  docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners secret --exit-code 1 --format json --output /tmp/secret-audit.json
+  cp "$metadata" "$audit_directory/$stage-image.json"
+  if docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1 2>&1 | tee "$audit_directory/$stage-vulnerabilities.log"; then
+    vulnerability_status=0
+  else
+    vulnerability_status=$?
+    audit_failed=1
+  fi
+
+  # Keep secret findings inside the disposable scanner container.
+  if docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners secret --exit-code 1 --format json --output /tmp/secret-audit.json; then
+    secret_status=0
+  else
+    secret_status=$?
+    audit_failed=1
+  fi
+
+  printf 'vulnerability=%s\nsecret=%s\n' "$vulnerability_status" "$secret_status" > "$audit_directory/$stage-status.txt"
   rm "$RUNNER_TEMP/image.tar"
 done
+
+# Do not execute or publish images that failed either security scan.
+test "$audit_failed" -eq 0
 
 # Verify that the development container can write diagnostics into the host checkout.
 (
