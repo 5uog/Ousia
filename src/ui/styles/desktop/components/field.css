@@ -41,6 +41,19 @@
   min-width: 0;
 }
 
+.settings-badge-fields {
+  row-gap: var(--field-label-gap);
+}
+
+.settings-badge-fields > .field {
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+
+.settings-badge-fields > .field > .setting-switch {
+  align-self: start;
+}
+
 .settings-paired-fields--exit > .quiet-button {
   align-self: end;
   height: var(--control-height);

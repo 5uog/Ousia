@@ -30,6 +30,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .settings-badge-fields {
+    row-gap: var(--settings-field-row-gap);
+  }
+
+  .settings-badge-fields > .field {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+
   .settings-paired-fields > .settings-unframed-column,
   .settings-paired-fields > .settings-framed-column {
     grid-row: auto;
