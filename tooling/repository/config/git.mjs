@@ -9,6 +9,10 @@ export const GIT = Object.freeze({
   revision: ["rev-parse", "HEAD"],
   status: ["status", "--porcelain", "--untracked-files=normal"],
   tracked: ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+  blobHash: "sha1",
+  patchApply: ["apply", "--whitespace=error"],
+  patchInventory: ["--numstat", "-z"],
+  patchCheck: ["--check"],
   metadataTimeout: 5000
 });
 
