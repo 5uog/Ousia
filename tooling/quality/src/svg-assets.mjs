@@ -5,8 +5,9 @@
 
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { resolve } from "node:path";
 import { SVG_ASSET_POLICY } from "../config/svg-assets.mjs";
+import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 /** @param {string} directory @param {unknown[]} stems */
@@ -24,15 +25,17 @@ export function verifySvgAssets(directory, stems) {
   const entries = readdirSync(directory, { withFileTypes: true });
 
   for (const entry of entries) {
-    assert.ok(entry.isFile() && expected.has(entry.name), messages.errorText("tooling.assets.unexpected", entry.name));
+    assert.ok(entry.isFile() && expected.has(entry.name), messages.errorText("tooling.assets.unexpected", displayProjectPath(resolve(directory, entry.name))));
   }
 
   const present = new Set(entries.map((entry) => entry.name));
 
   for (const name of expected) {
-    assert.ok(present.has(name), messages.errorText("tooling.requirement", name));
-    const path = join(directory, name);
-    assert.match(readFileSync(path, "utf8"), SVG_ASSET_POLICY.markup, messages.errorText("tooling.assets.invalid", name));
+    const path = resolve(directory, name);
+    const display = displayProjectPath(path);
+
+    assert.ok(present.has(name), messages.errorText("tooling.requirement", display));
+    assert.match(readFileSync(path, "utf8"), SVG_ASSET_POLICY.markup, messages.errorText("tooling.assets.invalid", display));
   }
 
   return expected.size;

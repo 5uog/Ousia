@@ -195,6 +195,7 @@
   "test.distribution.attestation-verification": ["欠落した構成証明や別の実行に由来する証明及び改変された証明対象とインベントリを拒否する。"],
   "test.distribution.workflow-signing": ["ワークフローの署名用秘密値を環境変数に残さず使用する。"],
   "test.assets.standalone": ["SVG資産を単独で検証し、欠落・重複・未登録・不正な資産を拒否する。"],
+  "test.assets.output_paths": ["生成又は欠落したベクトル資産のリポジトリ内パスを完全に表示する。"],
   "test.assets.conversion": ["一部のアイコンを変換する際に他のSVG資産を保全する。"],
   "test.repository.layout": ["実装及び設定データの階層分離を検証する。"],
   "test.repository.fixture-layout": ["テスト本体と補助ファイルの所属階層を検証する。"],
