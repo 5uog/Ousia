@@ -1,0 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+export const WINDOWS_POWERSHELL = Object.freeze({
+  path: ["System32", "WindowsPowerShell", "v1.0", "powershell.exe"],
+  arguments: ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand"]
+});
