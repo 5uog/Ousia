@@ -84,3 +84,8 @@ jobs:
 
       - name: Scan all fetched references without exposing matched secrets
         run: '"$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="--all" .'
+
+  docker:
+    name: Container image security audit
+    if: github.event_name == 'schedule'
+    uses: ./.github/workflows/docker.yml

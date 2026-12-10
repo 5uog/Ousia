@@ -1,0 +1,46 @@
+name: Docker validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            architecture: amd64
+            target: linux-x64
+          - runner: ubuntu-24.04-arm
+            architecture: arm64
+            target: linux-arm64
+
+    env:
+      OUSIA_DOCKER_DEVELOPMENT_IMAGE: ousia-development:validation
+      OUSIA_DOCKER_BUILD_IMAGE: ousia-build
+      BUILD_TARGET: ${{ matrix.target }}
+      BUILD_ARCHITECTURE: ${{ matrix.architecture }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate container images and distribution contracts
+        run: bash tooling/docker/scripts/validate.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ always() }}
+        with:
+          name: docker-diagnostics-${{ matrix.target }}
+          path: build-artifacts/docker/${{ matrix.target }}/run-*/logs/
+          if-no-files-found: ignore
