@@ -6,7 +6,7 @@
 import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { directoryLayoutError } from "../../src/inspection/layout.mjs";
+import { directoryLayoutError, dockerDirectoryLayoutError } from "../../src/inspection/layout.mjs";
 import { moduleSpecifiers } from "../../src/inspection/modules.mjs";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, relative, sep, dirname } from "node:path";
@@ -15,7 +15,7 @@ import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { BUILD_CONFIG } from "../../../build/config/packaging.mjs";
 import { absolute, displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
-import { SOURCE_PATTERN, SOURCE_NAME_PATTERN } from "../../config/repository.mjs";
+import { SOURCE_PATTERN, SOURCE_NAME_PATTERN, DOCKER_LAYOUT_ROOTS } from "../../config/repository.mjs";
 import { PUBLIC_ENTRY, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/architecture.mjs";
 import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, TOOLING_PRODUCT_CONTRACTS, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
@@ -189,8 +189,12 @@ if (CURRENT_STAGE < STAGES.desktop) {
     const files = entries.filter((entry) => entry.isFile());
     const folders = entries.filter((entry) => entry.isDirectory() && !DEFAULT_EXCLUDED_DIRECTORY_NAMES.includes(entry.name));
 
-    const failure = directoryLayoutError(files.map(({ name }) => name));
-    if (failure) assert.fail(messages.errorText(failure, relativeToProject(directory)));
+    const location = relativeToProject(directory);
+    const names = files.map(({ name }) => name);
+    const dockerOwned = DOCKER_LAYOUT_ROOTS.some((root) => location === root || location.startsWith(`${root}/`));
+    const failure = directoryLayoutError(names) || (dockerOwned ? dockerDirectoryLayoutError(names, folders.length) : null);
+
+    if (failure) assert.fail(messages.errorText(failure, location));
 
     for (const folder of folders) verifyLayout(resolve(directory, folder.name));
   }

@@ -71,6 +71,8 @@
   "tooling.dependencies.missing": ["導入されていない依存関係: ", ""],
   "tooling.repository.misplaced": ["ソースファイルの配置が不正です: ", ""],
   "tooling.repository.mixed_languages": ["異なる言語のソースが混在しています: ", ""],
+  "tooling.repository.mixed_extensions": ["Dockerのディレクトリ内に異なる拡張子のファイルが混在しています: ", ""],
+  "tooling.repository.single_file_directory": ["Dockerの末端ディレクトリにファイルが一つしかありません: ", ""],
   "tooling.repository.redundant_png": ["SVGへ変換済みのPNG資産を削除してください。", ""],
   "tooling.repository.spdx_spacing": ["SPDXヘッダーの直後には空行を1行設けてください: ", ""],
   "tooling.architecture.import": ["許可されていない依存関係又は解決不能なインポート: ", " -> ", ""],

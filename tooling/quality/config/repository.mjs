@@ -13,6 +13,7 @@ export const SPDX_HEADER_SPACING = /^(?:\/\*\n \* SPDX-FileCopyrightText:[^\n]+\
 export const SOURCE_PATTERN = /\.(?:[cm]?js|[cm]?ts|tsx)$/u;
 export const TEST_SOURCE_PATTERN = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs|py)$/u;
 export const TEST_FIXTURE_PATTERN = /\.fixture\.[cm]?js$/u;
+export const DOCKER_LAYOUT_ROOTS = Object.freeze(["tooling/docker", `${TEST_ROOT}/docker`, `${TEST_ROOT}/javascript/docker`]);
 export const PYTHON_TEST_ROOT = `${TEST_ROOT}/docker/oci`;
 export const PYTHON_TEST_FIXTURE_PATTERN = /(?:^|\/)fixtures\.py$/u;
 export const DIRECTORY_DATA_PATTERN = /\.jsonc?$/u;

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { extname } from "node:path";
 import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
 import { DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_PATTERN } from "../../config/repository.mjs";
 
@@ -13,6 +14,16 @@ export function directoryLayoutError(files) {
 
   const languages = DIRECTORY_SOURCE_LANGUAGES.filter((pattern) => files.some((file) => pattern.test(file)));
   return languages.length > 1 ? "tooling.repository.mixed_languages" : null;
+}
+
+/** @param {readonly string[]} files @param {number} childCount */
+export function dockerDirectoryLayoutError(files, childCount) {
+  const extensions = new Set(files.map((file) => extname(file)));
+
+  if (extensions.size > 1) return "tooling.repository.mixed_extensions";
+  if (files.length === 1 && childCount === 0) return "tooling.repository.single_file_directory";
+
+  return null;
 }
 
 /** @param {string} path */

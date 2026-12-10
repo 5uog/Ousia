@@ -71,6 +71,8 @@
   "tooling.dependencies.missing": ["Missing installed dependencies: ", ""],
   "tooling.repository.misplaced": ["Misplaced source file: ", ""],
   "tooling.repository.mixed_languages": ["Mixed source languages: ", ""],
+  "tooling.repository.mixed_extensions": ["Mixed file extensions in a Docker directory: ", ""],
+  "tooling.repository.single_file_directory": ["A Docker leaf directory contains only one file: ", ""],
   "tooling.repository.redundant_png": ["Converted PNG asset must be removed: ", ""],
   "tooling.repository.spdx_spacing": ["SPDX header must be followed by exactly one blank line: ", ""],
   "tooling.architecture.import": ["Invalid dependency or unresolved import: ", " -> ", ""],

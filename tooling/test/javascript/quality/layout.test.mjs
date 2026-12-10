@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { directoryLayoutError, validTestPlacement } from "../../../quality/src/inspection/layout.mjs";
+import { directoryLayoutError, dockerDirectoryLayoutError, validTestPlacement } from "../../../quality/src/inspection/layout.mjs";
 import { JAVASCRIPT_FIXTURE_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
 import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
 import { FORBIDDEN_TRACKED, PYTHON_TEST_ROOT } from "../../../quality/config/repository.mjs";
@@ -21,6 +21,12 @@ test(messages.logText("test.repository.layout"), () => {
   assert.equal(directoryLayoutError(["commands.json"]), null);
   assert.equal(directoryLayoutError(["inventory.ps1"]), null);
   assert.equal(directoryLayoutError(["query.ps1", "install.ps1"]), null);
+
+  assert.equal(dockerDirectoryLayoutError(["config.env", "config.mjs"], 0), "tooling.repository.mixed_extensions");
+  assert.equal(dockerDirectoryLayoutError(["config.cjs", "config.mjs"], 0), "tooling.repository.mixed_extensions");
+  assert.equal(dockerDirectoryLayoutError(["source.py"], 0), "tooling.repository.single_file_directory");
+  assert.equal(dockerDirectoryLayoutError(["source.py"], 1), null);
+  assert.equal(dockerDirectoryLayoutError(["archive.py", "verify.py"], 0), null);
 });
 
 test(messages.logText("test.repository.fixture-layout"), () => {
