@@ -12,6 +12,8 @@ const desktopFiles = readJson(desktopFilesPath);
 const buildDirectory = rendererLayout.directory;
 const worker = readJson("src/config/runtime/data/layout.json");
 
+export const RENDERER_TARGET = rendererLayout.target;
+
 export const DEVELOPMENT_RESTART = Object.freeze(readJson("src/config/app/data/development-restart.json"));
 
 export const WORKER_LAYOUT = Object.freeze({ compatibilityExecutable: "ousia-compatibility", executable: worker.executable, resourceDirectory: worker.directory, compatibilityTimeout: 120000, metadataMaxBufferBytes: 16 * 1024 * 1024 });

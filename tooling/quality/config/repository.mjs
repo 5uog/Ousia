@@ -25,7 +25,7 @@ export const SOURCE_LOCATIONS = Object.freeze([
   {
     pattern: /\.(?:[cm]?ts|tsx)$/u,
     roots: [BUILD_PATHS.source, TEST_ROOT],
-    files: ["vite.config.ts"],
+    files: [],
     exclusive: false
   },
   {
@@ -89,7 +89,6 @@ export const REQUIRED_FILES = Object.freeze([
 
   "tsconfig.json",
   ...TYPESCRIPT_PROJECTS,
-  "vite.config.ts",
   BUILD_PATHS.desktopFiles,
   BUILD_PATHS.native,
   BUILD_PATHS.nativeLock,

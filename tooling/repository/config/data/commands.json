@@ -61,7 +61,7 @@
   "format:js": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/repository/scripts/format/javascript.mjs"],
-    ["cli", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "--fix", "--fix-type", "layout"]
+    ["cli", "eslint", "tooling", "eslint.config.mjs", "src", "--fix", "--fix-type", "layout"]
   ],
   "format:js:check": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
@@ -80,7 +80,7 @@
     ["node", "tooling/quality/scripts/run.mjs", "lint"]
   ],
   "lint:js": [
-    ["cli", "eslint", "tooling", "eslint.config.mjs", "vite.config.ts", "src", "--max-warnings", "0"]
+    ["cli", "eslint", "tooling", "eslint.config.mjs", "src", "--max-warnings", "0"]
   ],
   "lint:css": [
     ["node", "tooling/quality/scripts/run.mjs", "lint:css"]

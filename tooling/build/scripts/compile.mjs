@@ -9,6 +9,7 @@ import { copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path";
 import { ICON } from "../config/packaging.mjs";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
+import { RENDERER_BUILD_CONFIG } from "../config/renderer.mjs";
 import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { createDocuments } from "../src/desktop/documents.mjs";
@@ -64,7 +65,7 @@ cpSync(requirePath(BUILD_PATHS.assets), join(input, files.assets), { recursive: 
 copyFileSync(requirePath(ICON), join(input, files.brand));
 
 sectionBoundary();
-await buildRenderer({ configFile: requirePath("vite.config.ts") });
+await buildRenderer(RENDERER_BUILD_CONFIG);
 
 writeFileSync(join(outdir, files.buildInfo), JSON.stringify(buildMetadata()), "utf8");
 

@@ -17,4 +17,4 @@ export const EXPORT_OUTPUT_PATH = "tooling/exporter/output";
 
 export const TEST_ROOT = "tooling/test";
 export const JAVASCRIPT_FIXTURE_ROOT = `${TEST_ROOT}/javascript/fixtures`;
-export const SOURCE_ROOTS = Object.freeze(["tooling", "src", "eslint.config.mjs", "vite.config.ts"]);
+export const SOURCE_ROOTS = Object.freeze(["tooling", "src", "eslint.config.mjs"]);

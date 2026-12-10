@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["react", "react-dom", "vite/client", "node"]
   },
-  "include": ["src/ui/**/*.ts", "src/ui/**/*.tsx", "vite.config.ts"]
+  "include": ["src/ui/**/*.ts", "src/ui/**/*.tsx"]
 }

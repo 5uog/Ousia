@@ -33,7 +33,7 @@ export default [
     rules: { ...js.configs.recommended.rules, ...sharedRules }
   },
   {
-    files: ["src/**/*.{ts,tsx}", "vite.config.ts"],
+    files: ["src/**/*.{ts,tsx}"],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -53,7 +53,7 @@ export default [
     languageOptions: { sourceType: "commonjs", globals: globals.node }
   },
   {
-    files: ["**/*.{js,mjs,cjs}", "src/**/*.{ts,tsx}", "vite.config.ts"],
+    files: ["**/*.{js,mjs,cjs}", "src/**/*.{ts,tsx}"],
     plugins: { "@stylistic": stylistic },
     rules: {
       "@stylistic/indent": [

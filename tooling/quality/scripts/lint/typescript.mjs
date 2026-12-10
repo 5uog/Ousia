@@ -20,7 +20,7 @@ const compiler = requirePath(TYPESCRIPT_COMPILER);
 
 function verifyCoverage() {
   const files = collectFiles([...SOURCE_ROOTS], (file) => SOURCE_PATTERN.test(file));
-  const missing = files.map(relativeToProject).filter((file) => !covered.has(file) && (CURRENT_STAGE >= STAGES.desktop || (!file.startsWith("src/") && file !== "vite.config.ts")));
+  const missing = files.map(relativeToProject).filter((file) => !covered.has(file) && (CURRENT_STAGE >= STAGES.desktop || !file.startsWith("src/")));
   assert.deepEqual(missing, [], messages.errorText("tooling.typescript.coverage"));
 }
 
