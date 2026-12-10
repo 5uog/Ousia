@@ -12,6 +12,16 @@ audit_directory=$DOCKER_AUDIT_DIRECTORY
 mkdir -p "$image_directory" "$audit_directory" "$DOCKER_BUILD_ARTIFACT_DIRECTORY/$BUILD_TARGET"
 rm -f "$image_directory/$DOCKER_IMAGE_RECEIPT"
 
+require_clean_images=0
+case "${1:-}" in
+  '') test "$#" -eq 0 ;;
+  --require-clean-images)
+    test "$#" -eq 1
+    require_clean_images=1
+    ;;
+  *) exit 1 ;;
+esac
+
 OUSIA_DOCKER_UID=$(id -u)
 OUSIA_DOCKER_GID=$(id -g)
 export OUSIA_DOCKER_UID OUSIA_DOCKER_GID
@@ -30,6 +40,7 @@ bash tooling/docker/scripts/verify-context.sh
 bash tooling/docker/scripts/verify-compose.sh
 bash tooling/test/docker/shell/queries.test.sh
 bash tooling/test/docker/shell/audit-receipt.test.sh
+bash tooling/test/docker/shell/audit.test.sh
 node tooling/docker/scripts/javascript/verify-editor.mjs
 
 for archive_test in tooling/test/docker/oci/*.test.py; do
@@ -37,6 +48,7 @@ for archive_test in tooling/test/docker/oci/*.test.py; do
 done
 
 audit_failed=0
+vulnerabilities_found=0
 
 for stage in $DOCKER_STAGES; do
   if [ "$stage" = development ]; then
@@ -68,11 +80,18 @@ for stage in $DOCKER_STAGES; do
     -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" \
     "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar \
     --scanners vuln --severity "$DOCKER_VULNERABILITY_SEVERITIES" \
-    --exit-code "$DOCKER_AUDIT_REJECTION_STATUS" 2>&1 | tee "$audit_directory/$stage-vulnerabilities.log"; then
+    --exit-code "$DOCKER_VULNERABILITY_FINDINGS_STATUS" 2>&1 | tee "$audit_directory/$stage-vulnerabilities.log"; then
     vulnerability_status=0
   else
-    vulnerability_status=$?
-    audit_failed=1
+    scan_status=("${PIPESTATUS[@]}")
+    vulnerability_status=${scan_status[0]}
+    test "${scan_status[1]}" -eq 0
+
+    if [ "$vulnerability_status" -eq "$DOCKER_VULNERABILITY_FINDINGS_STATUS" ]; then
+      vulnerabilities_found=1
+    else
+      audit_failed=1
+    fi
   fi
 
   # Keep secret findings inside the disposable scanner container.
@@ -91,8 +110,11 @@ for stage in $DOCKER_STAGES; do
   rm "$RUNNER_TEMP/image.tar"
 done
 
-# Do not execute or publish images that failed either security scan.
+# Require completed scans and reject secret findings before executing either image.
 test "$audit_failed" -eq 0
+if [ "$require_clean_images" -eq 1 ]; then
+  test "$vulnerabilities_found" -eq 0
+fi
 
 # Exercise the default development startup instead of overriding the service command.
 (
@@ -124,5 +146,7 @@ test "$audit_failed" -eq 0
 
 docker compose -f "$DOCKER_COMPOSE_BUILD_FILE" run --rm -T --pull never "$BUILD_TARGET"
 
-# Bind the successful validation to the exact archived inputs before publication.
-bash tooling/docker/scripts/audit-receipt.sh record
+# Issue publication evidence only for images without audit findings.
+if [ "$vulnerabilities_found" -eq 0 ]; then
+  bash tooling/docker/scripts/audit-receipt.sh record
+fi

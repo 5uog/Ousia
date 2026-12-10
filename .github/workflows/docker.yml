@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      require-clean-images:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,6 +41,10 @@ jobs:
 
       - name: Validate container images and distribution contracts
         run: bash tooling/docker/scripts/validate.sh
+
+      - name: Require clean container security audit
+        if: ${{ inputs.require-clean-images }}
+        run: bash tooling/docker/scripts/audit-receipt.sh verify
 
       - name: Preserve development diagnostics
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

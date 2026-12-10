@@ -89,3 +89,5 @@ jobs:
     name: Container image security audit
     if: github.event_name == 'schedule'
     uses: ./.github/workflows/docker.yml
+    with:
+      require-clean-images: true
