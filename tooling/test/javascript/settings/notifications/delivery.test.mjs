@@ -40,14 +40,19 @@ test(messages.logText("test.settings.notifications.delivery"), () => {
   let value = { ...DEFAULT_NOTIFICATIONS, enabled: true };
   let revealed = 0;
   const failures = [];
+  let preparations = 0;
   const service = createDesktopNotifications(() => ({
     preferences: { value, supported },
     language: "en"
   }), () => {
     revealed += 1;
-  }, (detail) => failures.push(detail));
+  }, (detail) => failures.push(detail), () => {
+    preparations += 1;
+    return true;
+  });
   service.send("first-job", "completed");
   assert.equal(instances.length, 0);
+  assert.equal(preparations, 0);
   supported = true;
   service.send("first-job", "completed");
   assert.equal(instances.length, 1);
@@ -69,5 +74,7 @@ test(messages.logText("test.settings.notifications.delivery"), () => {
   value = { ...value, enabled: false };
   service.send("third-job", "failed");
   assert.equal(instances.length, 2);
+  assert.equal(preparations, 2);
+
   service.dispose();
 });

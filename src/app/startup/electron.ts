@@ -41,6 +41,7 @@ import { createLicenceAcceptance, readInstallerReceipt } from "./licensing";
 import { createApplication } from "./composition";
 import { startDesktop } from "../lifecycle/windows/desktop";
 import { defaultApplicationIcon, decodePng } from "../icons/native-image";
+import { createWindowsShellIdentity } from "../icons/windows-shell";
 import { showSplash } from "../lifecycle/windows/startup/splash";
 import { createWindowGeometry } from "../lifecycle/windows/state/geometry";
 import type { StartupSplash } from "../lifecycle/windows/startup/splash";
@@ -238,7 +239,10 @@ async function bootstrap() {
       updates.dispose();
     });
 
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence, createNotificationSettings(storage.settings, () => Notification.isSupported()), createBadgeSettings(storage.settings));
+    const windowsShell = process.platform === DESKTOP_PLATFORMS.windows ? createWindowsShellIdentity(process.env.SystemRoot) : undefined;
+    let notificationSupported = windowsShell !== undefined || Notification.isSupported();
+
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence, createNotificationSettings(storage.settings, () => notificationSupported), createBadgeSettings(storage.settings));
     const currentApplication = application;
 
     const refreshTheme = () => currentApplication.refreshTheme();
@@ -260,7 +264,12 @@ async function bootstrap() {
     }, (outcome) => {
       currentApplication.navigate(NOTIFICATION_DESTINATIONS[outcome]);
       notificationReveal?.();
-    }, (detail) => currentApplication.log({ id: "log.notifications.delivery.failed" }, "warning", detail));
+    }, (detail) => currentApplication.log({ id: "log.notifications.delivery.failed" }, "warning", detail), () => {
+      windowsShell?.prepare(currentApplication.applicationIconImage() ?? defaultApplicationIcon());
+      notificationSupported = Notification.isSupported();
+
+      return notificationSupported;
+    });
     app.once("will-quit", notifications.dispose);
 
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id, detail) => {
@@ -273,7 +282,7 @@ async function bootstrap() {
     app.removeListener("second-instance", requestStartupReveal);
     const started = await startDesktop(application, fail, storage, jobs, runtime, splash, desktopSettings, geometry, startupRevealRequested, licence, (reveal) => {
       notificationReveal = reveal;
-    });
+    }, windowsShell);
     if (!started) return;
 
     powerMonitor.on("resume", updates.resume);

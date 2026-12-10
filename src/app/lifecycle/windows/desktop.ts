@@ -26,6 +26,7 @@ import { deferredSignal, waitForStartup } from "./startup/readiness";
 import { positionSplash, showSplash } from "./startup/splash";
 import type { StartupSplash } from "./startup/splash";
 import { defaultApplicationIcon } from "../../icons/native-image";
+import type { WindowsShellIdentity } from "../../icons/windows-shell";
 import { protectWindow } from "./security";
 import { delay, fade } from "./presentation/animation";
 import { setDesktopIcon, setDockVisibility, setWindowPresence } from "./presentation/presence";
@@ -41,7 +42,7 @@ import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
 import { nativeMotionScale } from "./presentation/system-motion";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop/desktop-label";
 
-export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false, licence?: LicenceAcceptance, registerWindowReveal?: (reveal: () => void) => void) {
+export async function startDesktop(application: Application, onFailure: (error: unknown) => void, storage: Storage, jobs: Jobs, runtime: Runtime, initialSplash: StartupSplash | undefined, desktopSettings: DesktopSettings, geometry: ReturnType<typeof createWindowGeometry>, startupRevealRequested = false, licence?: LicenceAcceptance, registerWindowReveal?: (reveal: () => void) => void, windowsShell?: WindowsShellIdentity) {
   const defaultIcon = defaultApplicationIcon();
   const icon = () => application.applicationIconImage() ?? defaultIcon;
 
@@ -470,7 +471,16 @@ export async function startDesktop(application: Application, onFailure: (error: 
     let showTaskbar = application.snapshot().appearance.showTaskbar;
     let currentIcon = icon();
 
-    setDesktopIcon(window, currentIcon);
+    const synchronizeIcon = () => {
+      setDesktopIcon(window, currentIcon);
+      try {
+        windowsShell?.synchronize(window, currentIcon);
+      } catch (error) {
+        application.log({ id: "log.app.icon.shell.failed" }, "warning", diagnosticOf(error));
+      }
+    };
+
+    synchronizeIcon();
     const unsubscribeAppearance = application.subscribe((snapshot) => {
       if (window.isDestroyed()) return;
 
@@ -489,8 +499,8 @@ export async function startDesktop(application: Application, onFailure: (error: 
 
       const nextIcon = icon();
       if (nextIcon !== currentIcon) {
-        setDesktopIcon(window, nextIcon);
         currentIcon = nextIcon;
+        synchronizeIcon();
       }
 
       if (quitting || current !== window || window.isDestroyed()) return;
