@@ -11,6 +11,8 @@ export const LEVELS = ["info", "warning", "error"] as const;
 
 export type Level = (typeof LEVELS)[number];
 
+export const LOG_LEVEL_LABELS = { info: "ui.level.info", warning: "ui.level.warning", error: "ui.level.error" } as const;
+
 export function highestLevel(left: Level, right: Level): Level {
   return LEVELS.indexOf(left) >= LEVELS.indexOf(right) ? left : right;
 }
