@@ -17,7 +17,7 @@ ENV RUSTUP_HOME=/opt/rustup \
 
 RUN --mount=type=cache,id=ousia-apt-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
-    ca-certificates curl xz-utils python3 git build-essential pkg-config libssl-dev \
+    ca-certificates curl xz-utils python3 git build-essential pkg-config libssl-dev util-linux \
     libasound2 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libcairo2 libcups2 \
     libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 libgtk-3-0 libnspr4 libnss3 \
     libpango-1.0-0 libpangocairo-1.0-0 libx11-6 libx11-xcb1 libxcb1 libxcomposite1 \
@@ -74,7 +74,8 @@ WORKDIR /workspace
 
 FROM common AS development
 
-RUN install -d -o "$USER_UID" -g "$USER_GID" /workspace/node_modules /workspace/engine/target
+RUN install -d -o "$USER_UID" -g "$USER_GID" \
+    /workspace/node_modules /workspace/engine/target /workspace/build-artifacts /workspace/dist /workspace/logs
 
 USER ousia
 CMD ["sleep", "infinity"]

@@ -47,4 +47,6 @@ services:
 
 volumes:
   build-cache-x64:
+    name: ${COMPOSE_PROJECT_NAME}_build-cache-x64_${OUSIA_DOCKER_CACHE_SCOPE:-local}
   build-cache-arm64:
+    name: ${COMPOSE_PROJECT_NAME}_build-cache-arm64_${OUSIA_DOCKER_CACHE_SCOPE:-local}
