@@ -145,41 +145,21 @@ The pinned Trivy scanner examines both stages before either executes application
 
 An audit receipt is issued only after successful functional validation and clean scans of both stages. It binds the complete archived images, metadata and scan status records by SHA-256. Each target verifies that receipt on the originating runner; its separate Container image security audit job requires a successful verification result. Absence or invalidity of the receipt fails the audit even where functional validation succeeds.
 
-## Private Registry Initialization
+## Registry Distribution
 
-The publication contract requires pre-existing private GHCR packages `ghcr.io/5uog/ousia-development` and `ghcr.io/5uog/ousia-build`. The script verifies ownership and visibility before any distribution push; a repository checkout alone cannot establish these packages. Perform initialization once for each absent package, using the host Docker CLI and a temporary classic PAT with `write:packages` and its requisite `read:packages` scope, excluding `repo` and `delete:packages`. See [Container registry authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
+The [Docker publication workflow](https://github.com/5uog/Ousia/actions/workflows/publish-docker.yml) distributes toolchain images through the following private GHCR repositories:
 
-Authenticate from the host with `docker login ghcr.io --username 5uog`, entering the token at the password prompt. The following PowerShell procedure constructs an inert initialization image outside the checkout without incorporating application source. Where a package already exists, omit its corresponding push.
+| Service       | Image                              |
+| ------------- | ---------------------------------- |
+| `development` | `ghcr.io/5uog/ousia-development`    |
+| `linux-x64`   | `ghcr.io/5uog/ousia-build`          |
+| `linux-arm64` | `ghcr.io/5uog/ousia-build`          |
 
-```powershell
-$bootstrap = Join-Path $env:TEMP ("ousia-ghcr-" + [guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $bootstrap | Out-Null
-@'
-FROM scratch
-LABEL org.opencontainers.image.source="https://github.com/5uog/Ousia"
-LABEL org.opencontainers.image.description="GHCR initialization only"
-COPY bootstrap.txt /bootstrap.txt
-'@ | Set-Content -Encoding ascii (Join-Path $bootstrap "Dockerfile")
-"GHCR initialization only" | Set-Content -Encoding ascii (Join-Path $bootstrap "bootstrap.txt")
-docker build --platform linux/amd64 --tag ghcr.io/5uog/ousia-development:bootstrap --tag ghcr.io/5uog/ousia-build:bootstrap $bootstrap
-```
+Publication requires successful container and repository security audits. The publication runners independently validate the exact archives destined for the registry under `--require-clean-images`; vulnerability findings preclude application execution in this mode. Architecture-specific references are pushed only after verification of the corresponding archive and audit receipt. The manifest job receives digest and descriptor metadata and verifies the composite index against the verified constituent descriptors, including their attestation annotations. Image tags incorporate the product version, full source commit, workflow run and attempt. An initialization reference bearing the tag `bootstrap` contains no operative toolchain and is inadmissible for development or distribution builds.
 
-Require a successful build before pushing the initialization references:
+## Registry Consumption
 
-```powershell
-docker push ghcr.io/5uog/ousia-development:bootstrap
-docker push ghcr.io/5uog/ousia-build:bootstrap
-```
-
-A newly created container package has Private visibility by default. In [5uog's Packages](https://github.com/5uog?tab=packages), ascertain each package's Private visibility and effective Write access for `5uog/Ousia`; if absent, grant Write through **Package settings → Manage Actions access → Add repository**. Consult [package access control](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility). Upon completion, execute `docker logout ghcr.io`, delete the temporary directory with `Remove-Item -Recurse -Force $bootstrap` and revoke the initialization PAT. The `bootstrap` tag designates an inert image unfit for development or distribution builds. Remove it only after verified versions subsist.
-
-## Publication and Consumption
-
-Configure the `docker-publication` Environment under the [deployment protection requirements](../security/repository-protection.md#protected-environments). Register `OUSIA_DOCKER_PUBLICATION` as a Repository variable with value `true` to authorize the publication jobs; `false` or absence causes them to be skipped. The optional `OUSIA_DOCKER_VISIBILITY_TOKEN` supplies an owner-authorized classic PAT limited to `read:packages` where the ordinary workflow token cannot retrieve authenticated package metadata. Registry writes employ `GITHUB_TOKEN`. Failure to establish private visibility and owner identity precludes publication.
-
-Invoke [Publish Docker images](https://github.com/5uog/Ousia/actions/workflows/publish-docker.yml) on `main` and approve the authorized deployment. The workflow requires the Docker audit and other security audits, then repeats validation of the exact publication archives with `--require-clean-images` before any architecture-specific push. Strict mode also precludes application execution of images with vulnerability findings. Only digest and descriptor metadata passes between publishing jobs. The multi-platform index must agree with the verified descriptors and attestation annotations. Tags identify the product version, full commit SHA, run and attempt.
-
-For consumption, authenticate on the host using `docker login ghcr.io` and resolve a verified digest-qualified reference. With `DEVELOPMENT_IMAGE_REFERENCE` set to the actual authorized reference containing `@sha256:`:
+Acquisition is contingent upon an independently authorized package entitlement. Authenticate with GHCR from the host (`docker login ghcr.io`) and ascertain the digest of the intended validated image. `DEVELOPMENT_IMAGE_REFERENCE` denotes its complete reference, including `@sha256:`:
 
 ```sh
 export OUSIA_DOCKER_DEVELOPMENT_IMAGE="$DEVELOPMENT_IMAGE_REFERENCE"
@@ -187,4 +167,22 @@ docker compose pull development
 docker compose run --rm --pull never development bash tooling/docker/scripts/check.sh
 ```
 
-For distribution, set `OUSIA_DOCKER_BUILD_X64_IMAGE` or `OUSIA_DOCKER_BUILD_ARM64_IMAGE` to its authorized digest-qualified reference, create the target output directory and invoke the corresponding build Compose `pull` and `run --rm --pull never` commands. Restore the default local image reference before invoking Compose `build`. Downloaded images remain subject to numeric-user, toolchain and cache checks; they supply the toolchain and require a separate checkout with locked dependencies.
+For a Linux distribution build, `BUILD_IMAGE_REFERENCE` denotes the authorized digest-qualified build image. On x64:
+
+```sh
+export OUSIA_DOCKER_BUILD_X64_IMAGE="$BUILD_IMAGE_REFERENCE"
+mkdir -p build-artifacts/docker/linux-x64
+docker compose -f tooling/docker/config/compose/build.yml pull linux-x64
+docker compose -f tooling/docker/config/compose/build.yml run --rm --pull never linux-x64
+```
+
+On arm64:
+
+```sh
+export OUSIA_DOCKER_BUILD_ARM64_IMAGE="$BUILD_IMAGE_REFERENCE"
+mkdir -p build-artifacts/docker/linux-arm64
+docker compose -f tooling/docker/config/compose/build.yml pull linux-arm64
+docker compose -f tooling/docker/config/compose/build.yml run --rm --pull never linux-arm64
+```
+
+The default local image reference must be restored before Compose image construction. Downloaded toolchains remain subject to numeric ownership and cache-identity verification; their operation presupposes a separate source checkout and installation of locked dependencies.
