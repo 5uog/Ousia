@@ -1,6 +1,11 @@
 name: Release distribution
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - CHANGELOG.md
   workflow_dispatch:
     inputs:
       publish:
@@ -266,8 +271,8 @@ jobs:
       - name: Publish the signed release and its notes
         env:
           GH_TOKEN: ${{ github.token }}
-          PUBLISH_RELEASE: ${{ inputs.publish }}
-          REPLACE_RELEASE_DRAFT: ${{ inputs.replace-draft }}
+          PUBLISH_RELEASE: ${{ github.event_name == 'push' || inputs.publish }}
+          REPLACE_RELEASE_DRAFT: ${{ github.event_name == 'workflow_dispatch' && inputs.replace-draft }}
           RELEASE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           OUSIA_RELEASE_POLICY_TOKEN: ${{ secrets.OUSIA_RELEASE_POLICY_TOKEN }}
         run: node tooling/build/scripts/release/release-bundle.mjs workflow-publish

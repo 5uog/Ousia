@@ -73,7 +73,8 @@ function releaseContext(environment, execute) {
   const { version } = readJson(MANIFEST_PATH);
   const revision = environment[RELEASE_WORKFLOW.revisionVariable];
   const branch = environment[RELEASE_WORKFLOW.defaultBranchVariable];
-  if (environment[RELEASE_WORKFLOW.repositoryVariable] !== repository || environment[RELEASE_WORKFLOW.eventVariable] !== "workflow_dispatch" || !branch || environment[RELEASE_WORKFLOW.refVariable] !== `refs/heads/${branch}` || !revision || !RELEASE_WORKFLOW.revisionPattern.test(revision) || !PRODUCT_VERSION_PATTERN.test(version)) throw new Error(messages.errorText("tooling.build.release_context"));
+  const event = environment[RELEASE_WORKFLOW.eventVariable];
+  if (environment[RELEASE_WORKFLOW.repositoryVariable] !== repository || (event !== "workflow_dispatch" && event !== "push") || !branch || environment[RELEASE_WORKFLOW.refVariable] !== `refs/heads/${branch}` || !revision || !RELEASE_WORKFLOW.revisionPattern.test(revision) || !PRODUCT_VERSION_PATTERN.test(version)) throw new Error(messages.errorText("tooling.build.release_context"));
 
   const resolved = execute(GIT.command, GIT.revision, capture).stdout.trim();
   if (resolved !== revision) throw new Error(messages.errorText("tooling.build.release_context"));
@@ -128,14 +129,15 @@ function checkPolicy(environment, execute) {
 /** @param {NodeJS.ProcessEnv} environment @param {typeof run} execute */
 export function validateReleaseTrigger(environment = process.env, execute = run) {
   const context = releaseContext(environment, execute);
-  const remote = checkTag(context, execute);
   const release = findRelease(context.tag, execute);
+  const published = release?.draft === false;
+  const remote = environment[RELEASE_WORKFLOW.eventVariable] === "push" && published ? releaseTagRevision(context.tag, execute) : checkTag(context, execute);
   if (!release) return true;
 
   checkMetadata(release, context);
   if (release.draft) return true;
 
-  if (remote !== context.revision || release.immutable !== true) throw new Error(messages.errorText("tooling.build.release_policy"));
+  if (remote === undefined || release.immutable !== true) throw new Error(messages.errorText("tooling.build.release_policy"));
   checkInventory(releaseAssets(release.id, execute), releaseAssetNames());
 
   return false;

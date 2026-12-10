@@ -28,7 +28,7 @@ The release workflow starts with no token permissions. Source validation, securi
 
 ## Protected Release Environments
 
-In **Settings → Environments**, create or amend the following Environments before dispatching the release workflow. For each, choose **Selected branches and tags**, permit the branch `main` only, and add no tag deployment rule. The workflow dispatches from the default branch and creates the version tag during publication. If the default branch changes, amend the deployment restrictions and security workflow's push trigger before releasing from it.
+In **Settings → Environments**, create or amend the following Environments before running the release workflow. For each, choose **Selected branches and tags**, permit the branch `main` only, and add no tag deployment rule. The workflow starts automatically after the release index changes on `main` or through a manual dispatch from the default branch, and creates the version tag during publication. If the default branch changes, amend the deployment restrictions and the release and security workflow push triggers before releasing from it.
 
 | Environment              | Secret custody                                                                                                                            |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |

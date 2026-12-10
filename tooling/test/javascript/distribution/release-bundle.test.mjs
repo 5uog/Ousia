@@ -307,9 +307,13 @@ test(messages.logText("test.distribution.publication"), async (t) => {
     return response(release);
   }));
 
+  const automatic = { ...environment, GITHUB_EVENT_NAME: "push" };
   assert.equal(validateReleaseTrigger(environment, execute), true);
+  assert.equal(validateReleaseTrigger(automatic, execute), true);
   for (const invalid of [
     { ...environment, GITHUB_EVENT_NAME: "release" },
+    { ...automatic, GITHUB_REF: "refs/heads/feature/test" },
+    { ...automatic, GITHUB_REPOSITORY: "example/Ousia" },
     { ...environment, GITHUB_REF: `refs/tags/${tag}` },
     { ...environment, GITHUB_SHA: "invalid" }
   ]) {
@@ -321,6 +325,7 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   resolved = revision;
   remote = "b".repeat(40);
   assert.throws(() => validateReleaseTrigger(environment, execute));
+  assert.throws(() => validateReleaseTrigger(automatic, execute));
   await assert.rejects(() => publishRelease(files, environment, execute));
   remote = revision;
   annotated = true;
@@ -348,6 +353,7 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   assert.equal(assets.size, releaseFixture.signedAssetCount);
   assert.equal(remote, undefined);
   assert.equal(validateReleaseTrigger(environment, execute), true);
+  assert.equal(validateReleaseTrigger(automatic, execute), true);
 
   const name = basename(files[0]);
   const original = assets.get(name);
@@ -384,11 +390,29 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   assert.equal(mutations.at(-1), "tag");
   omitAfterTag = false;
 
-  await publishRelease(files, environment, execute);
+  await publishRelease(files, automatic, execute);
   assert.deepEqual(mutations.slice(-2), ["tag", "publish"]);
   assert.equal(release.immutable, true);
   assert.equal(validateReleaseTrigger(environment, execute), false);
   const publishedMutations = mutations.length;
+  assert.equal(validateReleaseTrigger(automatic, execute), false);
+
+  resolved = "b".repeat(40);
+  const later = { ...automatic, GITHUB_SHA: resolved };
+  assert.equal(validateReleaseTrigger(later, execute), false);
+  await assert.rejects(() => publishRelease(files, later, execute));
+  assert.throws(() => validateReleaseTrigger({ ...later, GITHUB_EVENT_NAME: "workflow_dispatch" }, execute));
+  remote = undefined;
+  assert.throws(() => validateReleaseTrigger(later, execute));
+  remote = revision;
+  assets.delete(name);
+  assert.throws(() => validateReleaseTrigger(later, execute));
+  assets.set(name, corrected);
+  release.immutable = false;
+  assert.throws(() => validateReleaseTrigger(later, execute));
+  release.immutable = true;
+  resolved = revision;
+
   await publishRelease(files, environment, execute);
   assets.delete(name);
   assert.throws(() => validateReleaseTrigger(environment, execute));
