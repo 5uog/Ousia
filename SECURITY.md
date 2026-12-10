@@ -1,41 +1,23 @@
 # Security Policy
 
-## Scope of Vulnerability Assessment
+## Cognizable Vulnerabilities
 
-A vulnerability within the purview of this policy is a defect in Ousia or a constituent dependency liable to compromise the confidentiality or integrity of protected data, the enforcement of an execution or privilege boundary, the authenticity of a distribution artifact, or the availability of the application under security-relevant conditions. The assessment of such defects is directed principally towards the current published release and the current development revision. Reports pertaining to superseded versions may also be examined where the affected revision is ascertainable.
-
-Defects having no apparent security implications fall within the ordinary reporting procedure prescribed by the [Support Policy](SUPPORT.md). Where the security implications of a defect remain uncertain, its particulars should initially be communicated in confidence.
+A defect in Ousia or a constituent dependency warrants confidential assessment where its exploitation may compromise a protected datum's confidentiality or integrity, transgress an execution boundary, subvert distribution authenticity or impair availability under security-relevant conditions. Assessment principally concerns the current published release and development revision; an ascertainable superseded revision remains eligible. Where the security character of an apparent defect is indeterminate, confidentiality shall govern its initial notification.
 
 ## Confidential Notification
 
-The designated channel for vulnerability reports is the repository's private vulnerability reporting facility, accessible through **Report a vulnerability** in the GitHub Security tab where that facility is enabled. The [GitHub instructions for private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately) describe the submission procedure.
+Submit suspected vulnerabilities through **Report a vulnerability** on the repository's Security tab, in accordance with [GitHub's private reporting procedure](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). If that facility is unavailable, open an [issue](https://github.com/5uog/Ousia/issues) solely to solicit private correspondence; withhold every particular capable of disclosing the vulnerability until such correspondence is established.
 
-Should the private reporting facility be unavailable, a [public issue](https://github.com/5uog/Ousia/issues) may be opened solely for the purpose of establishing a private channel of correspondence with the maintainer. The request must be devoid of particulars capable of disclosing the vulnerability; the substantive report belongs in the ensuing private correspondence.
+## Evidentiary Sufficiency
 
-## Evidentiary Particulars
+A report should identify the susceptible component and affected executable with sufficient particularity to delimit the alleged security transgression. Furnish the following through the confidential channel:
 
-The technical account of a suspected vulnerability should enable the maintainer to ascertain the affected component and the conditions under which its security boundary may be transgressed. The report should describe the security property at issue and the observed behavior giving rise to the suspicion, with an account of the access or privileges requisite for reproduction. Where the defect is reproducible, the sequence of operations and any minimal proof of concept should be furnished through the private channel. The account of its consequences should distinguish observed effects from those inferred to be possible, specifying any known preconditions or limitations upon their occurrence.
-
-The identity of the affected executable is material to the assessment, especially where the defect may originate in a dependency or a discrepancy between source and distributed code. The following particulars assist in establishing that identity and the relevant execution conditions:
-
-- Build information and any modifications to the distributed or source-built application.
-- Installation method or source build procedure, insofar as it is known.
-- Configuration pertinent to the vulnerability and relevant diagnostic evidence.
-
-The build information obtainable through **Settings → Debug → Build and Diagnostic Information → Copy build information** identifies the product version and execution environment, including the packaging status. Where ascertainable, the compilation metadata records the Git revision, source-tree status and compilation time. The record also identifies the versions of the runtime components and the IPC and native worker protocols. The native worker's SHA-256 digest is included where obtainable; unavailable fields are omitted. If Ousia cannot start, the affected version and distribution filename, supplemented by the source revision where known, afford an alternative means of identification.
-
-## Confidentiality of Diagnostic Material
-
-The build information is copied to the local clipboard. The log export facility described in the [Support Policy](SUPPORT.md#diagnostic-evidence) likewise produces a local artifact; neither operation effects transmission to the maintainer. The reporter should confine the submitted diagnostic evidence to material pertinent to the investigation. Credentials, private financial records and identifying local paths should be expunged from logs, attachments and reproductions before submission, including submission through a private channel.
+- Affected version, distribution provenance, relevant configuration and local modifications.
+- Security property jeopardized and requisite access or privileges.
+- Reproduction procedure and minimal proof of concept, where obtainable.
+- Observed consequences, with any conjectural effects expressly distinguished and their preconditions specified.
+- Pertinent [diagnostic evidence](SUPPORT.md#diagnostic-evidence), expurgated even for confidential correspondence.
 
 ## Remediation and Disclosure
 
-The maintainer coordinates vulnerability assessment and any ensuing remediation through private correspondence. The timing of public disclosure is considered in light of the risk of exploitation pending the availability of a correction or mitigation. Where a public advisory is issued, it may identify the affected versions and describe the corrective measures or available mitigation. No determinate interval for assessment, remediation or publication is prescribed by this policy.
-
-## Technical Security References
-
-The [Threat Model](docs/security/threat-model.md) delineates the execution and data boundaries. The [Update Authentication](docs/security/update-authentication.md) specification defines the conditions upon which an acquired artifact is admitted to installation. The [Key Management](docs/security/key-management.md) provisions govern the custody and replacement of the signing authority.
-
-The [Repository and Release Protection](docs/security/repository-protection.md) contract prescribes administrative protection and workflow authorization. The Security audit workflow runs on pull requests, default-branch pushes, formal release requests and its schedule. It examines npm and Rust vulnerabilities, workflow security and the fetched Git history. CodeQL examines Actions, JavaScript, TypeScript and Rust. Dependency review examines changes introduced through pull requests. A finding or a successful audit is subject to the coverage of the respective analysis.
-
-Scam Guard refers suspicious public issue content to the proprietor for examination. Its classification carries no determination of misconduct and effects no automatic deletion or sanction.
+The maintainer shall conduct assessment and coordinate any ensuing remediation in confidence. Public disclosure is considered with regard to exploitability during the interval preceding effective correction or mitigation. An advisory, where issued, may delimit the affected versions and prescribe available remedial measures. This procedure establishes no fixed assessment, remediation or disclosure interval.
