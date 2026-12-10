@@ -46,3 +46,20 @@ reject verify
 printf 'vulnerability=0\nsecret=1\n' > "$DOCKER_AUDIT_DIRECTORY/build-status.txt"
 reject record
 reject verify
+
+# Every rejected stage must be reported without issuing new publication evidence.
+for stage in development build; do
+  printf "$DOCKER_AUDIT_STATUS_FORMAT" "$DOCKER_VULNERABILITY_FINDINGS_STATUS" 0 > "$DOCKER_AUDIT_DIRECTORY/$stage$DOCKER_AUDIT_STATUS_SUFFIX"
+done
+
+rm "$receipt"
+
+for operation in record verify; do
+  if bash tooling/docker/scripts/audit-receipt.sh "$operation" > rejected.log 2>&1; then exit 1; fi
+
+  for stage in development build; do
+    grep -Fq "$DOCKER_AUDIT_DIRECTORY/$stage$DOCKER_AUDIT_STATUS_SUFFIX" rejected.log
+  done
+
+  test ! -e "$receipt"
+done
