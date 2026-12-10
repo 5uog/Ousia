@@ -15,7 +15,7 @@ x-build: &build-service
 services:
   linux-x64:
     <<: *build-service
-    image: ${OUSIA_DOCKER_BUILD_IMAGE:-ousia-build}:linux-x64
+    image: ${OUSIA_DOCKER_BUILD_X64_IMAGE:-${OUSIA_DOCKER_BUILD_IMAGE:-ousia-build}:linux-x64}
     platform: linux/amd64
     volumes:
       - type: bind
@@ -31,7 +31,7 @@ services:
 
   linux-arm64:
     <<: *build-service
-    image: ${OUSIA_DOCKER_BUILD_IMAGE:-ousia-build}:linux-arm64
+    image: ${OUSIA_DOCKER_BUILD_ARM64_IMAGE:-${OUSIA_DOCKER_BUILD_IMAGE:-ousia-build}:linux-arm64}
     platform: linux/arm64
     volumes:
       - type: bind

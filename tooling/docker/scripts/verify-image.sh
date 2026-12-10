@@ -4,6 +4,7 @@
 set -euo pipefail
 
 python3 - "$@" <<'PY'
+import gzip
 import hashlib
 import json
 import pathlib
@@ -50,7 +51,18 @@ with tarfile.open(archive_path) as archive:
     assert config['config']['User'] == 'ousia', config['config']['User']
     assert len(manifest['layers']) == len(config['rootfs']['diff_ids'])
 
-    for layer in manifest['layers']:
+    for layer, diff_id in zip(manifest['layers'], config['rootfs']['diff_ids'], strict=True):
+        media_type = layer['mediaType']
+        with blob(layer) as compressed:
+            if media_type.endswith('.tar+gzip'):
+                with gzip.GzipFile(fileobj=compressed) as uncompressed:
+                    actual = hashlib.file_digest(uncompressed, 'sha256').hexdigest()
+            else:
+                assert media_type.endswith('.tar'), media_type
+                actual = hashlib.file_digest(compressed, 'sha256').hexdigest()
+
+        assert diff_id == 'sha256:' + actual, diff_id
+
         with tarfile.open(fileobj=blob(layer), mode='r|*') as contents:
             for member in contents:
                 name = member.name.removeprefix('./').lstrip('/')
@@ -74,5 +86,5 @@ with tarfile.open(archive_path) as archive:
     assert 'https://spdx.dev/Document' in predicates, predicates
     assert any(predicate.startswith('https://slsa.dev/provenance/') for predicate in predicates), predicates
 
-    print(json.dumps({'config': manifest['config']['digest'], 'manifests': sorted(item['digest'] for item in descriptors)}))
+    print(json.dumps({'config': manifest['config']['digest'], 'manifests': sorted(descriptors, key=lambda item: item['digest'])}))
 PY
