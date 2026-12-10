@@ -5,7 +5,7 @@
 
 import { randomUUID } from "node:crypto";
 import { JOB_ARTIFACT, JOB_RESOURCES } from "../config/jobs/contract";
-import type { JobManifest, JobRecord } from "../config/jobs/contract";
+import type { JobManifest, JobOutcome, JobRecord } from "../config/jobs/contract";
 import { WORKER } from "../config/runtime/contract";
 import type { CalculationInput, CalculationResult } from "../config/runtime/contract";
 import { isCalculationInput } from "../config/runtime/validation";
@@ -15,7 +15,7 @@ import type { Runtime } from "../runtime/entry";
 import type { Storage } from "../storage/entry";
 import { failureId } from "./failure";
 
-export function createJobs(storage: Storage, runtime: Runtime, notify: () => void, report: (id: ErrorId, detail?: string) => void, record: (message: Message<LogId>) => void) {
+export function createJobs(storage: Storage, runtime: Runtime, notify: () => void, report: (id: ErrorId, detail?: string) => void, record: (message: Message<LogId>) => void, outcome?: (id: string, value: JobOutcome) => void) {
   const store = storage.jobs;
   let active: {
     id: string;
@@ -27,10 +27,12 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
 
   function failed(job: JobRecord, error: unknown) {
     const id = failureId(error);
-    if (job.state === "queued" || job.state === "running") store.transition(job.id, job.state, "failed", id);
+    const transitioned = job.state === "queued" || job.state === "running";
+    if (transitioned) store.transition(job.id, job.state, "failed", id);
 
     report(id, failureDetailOf(error));
     notify();
+    if (transitioned) outcome?.(job.id, "failed");
   }
 
   function settle(id: string, result: CalculationResult | null, error?: unknown) {
@@ -48,7 +50,10 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
         notify();
       } catch (failure) {
         failed(store.get(id), failure);
+        return;
       }
+
+      outcome?.(id, "completed");
     }
   }
 

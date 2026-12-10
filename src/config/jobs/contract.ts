@@ -8,6 +8,7 @@ import type { ErrorId } from "../shared/messages/types";
 
 export const JOB_STATES = ["queued", "running", "cancel_requested", "completed", "failed", "cancelled"] as const;
 export type JobState = (typeof JOB_STATES)[number];
+export type JobOutcome = Extract<JobState, "completed" | "failed">;
 
 export const JOB_RESOURCES = Object.freeze({ processes: 1 } as const);
 
