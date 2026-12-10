@@ -250,5 +250,6 @@
   "test.docker.npm_probe": ["Exercise package creation and locked installation with the actual npm CLI."],
   "test.docker.committed_source": ["Build bootstrap uses the committed source and rejects an altered bootstrap."],
   "test.docker.fresh_cache": ["Initialize an empty managed cache without npm query writes and reject toolchain drift."],
-  "test.docker.unregistered_cache": ["Reject populated managed volumes without a cache identity."]
+  "test.docker.unregistered_cache": ["Reject populated managed volumes without a cache identity."],
+  "test.docker.development_launch": ["Distinguish host, graphical container and virtual-display development launches."]
 }

@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { PROJECT_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
+import { developmentElectronCommand } from "../../../build/src/desktop/electron.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 test(messages.logText("test.docker.committed_source"), context => {
@@ -46,4 +47,23 @@ test(messages.logText("test.docker.committed_source"), context => {
 
   writeFileSync(bootstrap, `${readFileSync(bootstrap, "utf8")}\n`);
   assert.notEqual(run(join(root, "rejected")).status, 0);
+});
+
+test(messages.logText("test.docker.development_launch"), () => {
+  const executable = "/fixture/electron";
+  const args = ["/fixture/application", "--development"];
+  const host = { executable, args };
+  const container = { OUSIA_DOCKER_HEADLESS: "1" };
+
+  assert.deepEqual(developmentElectronCommand(executable, args, "linux", {}), host);
+  assert.deepEqual(developmentElectronCommand(executable, args, "win32", container), host);
+  assert.deepEqual(developmentElectronCommand(executable, args, "darwin", container), host);
+  assert.deepEqual(developmentElectronCommand(executable, args, "linux", { ...container, DISPLAY: ":1" }), {
+    executable,
+    args: ["--no-sandbox", ...args]
+  });
+  assert.deepEqual(developmentElectronCommand(executable, args, "linux", container), {
+    executable: "xvfb-run",
+    args: ["-a", executable, "--no-sandbox", ...args]
+  });
 });
