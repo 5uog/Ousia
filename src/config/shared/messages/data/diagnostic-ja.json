@@ -384,5 +384,7 @@
   "log.notifications.enabled.disabled": "デスクトップ通知を無効にしました。",
   "log.notifications.completed.enabled": "計算完了通知を有効にしました。",
   "log.notifications.completed.disabled": "計算完了通知を無効にしました。",
+  "log.notifications.failed.enabled": "計算失敗通知を有効にしました。",
+  "log.notifications.failed.disabled": "計算失敗通知を無効にしました。",
   "log.notifications.delivery.failed": "デスクトップ通知の送信に失敗しました。"
 }

@@ -384,5 +384,7 @@
   "log.notifications.enabled.disabled": "Disabled desktop notifications.",
   "log.notifications.completed.enabled": "Enabled calculation completion notifications.",
   "log.notifications.completed.disabled": "Disabled calculation completion notifications.",
+  "log.notifications.failed.enabled": "Enabled calculation failure notifications.",
+  "log.notifications.failed.disabled": "Disabled calculation failure notifications.",
   "log.notifications.delivery.failed": "Failed to deliver a desktop notification."
 }
