@@ -31,9 +31,9 @@ test(messages.logText("test.settings.notifications.badge"), () => {
     const hidden = {
       expectedRevision: 0,
       value: {
-      visible: false,
-      levels: ["error"]
-    }
+        visible: false,
+        levels: ["error"]
+      }
     };
     assert.equal(isRequest("badgeChange", { version: CONTRACT_VERSION, input: hidden }), true);
     application.changeBadge(hidden);

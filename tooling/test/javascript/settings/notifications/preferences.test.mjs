@@ -77,9 +77,9 @@ test(messages.logText("test.settings.notifications.persistence"), () => {
     assert.equal(isRequest("notificationChange", {
       version: CONTRACT_VERSION,
       input: {
-      ...change,
-      value: { ...value, enabled: "true" }
-    }
+        ...change,
+        value: { ...value, enabled: "true" }
+      }
     }), false);
 
     const entries = service.change(change);
