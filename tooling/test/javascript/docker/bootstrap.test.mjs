@@ -29,7 +29,7 @@ test(messages.logText("test.docker.committed_source"), context => {
 
   git(["init"]);
   copyFileSync(join(PROJECT_ROOT, "tooling/docker/scripts/start-build.sh"), bootstrap);
-  copyFileSync(join(PROJECT_ROOT, TEST_ROOT, "docker/fixtures/build.fixture.sh"), join(scripts, "build.sh"));
+  copyFileSync(join(PROJECT_ROOT, TEST_ROOT, "docker/shell/build.fixture.sh"), join(scripts, "build.sh"));
   writeFileSync(payload, "committed\n");
 
   git(["add", "."]);

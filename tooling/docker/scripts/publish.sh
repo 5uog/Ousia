@@ -7,6 +7,7 @@ mode=$1
 
 . tooling/docker/config/shell/registry.env
 . tooling/docker/config/shell/scanner.env
+. tooling/docker/config/shell/host.env
 
 image_directory="$RUNNER_TEMP/$DOCKER_IMAGE_WORK_DIRECTORY"
 
@@ -20,16 +21,18 @@ verify_visibility() {
   local metadata
 
   metadata=$(GH_TOKEN="${OUSIA_DOCKER_VISIBILITY_TOKEN:-$GH_TOKEN}" gh api "user/packages/container/$package-$stage")
-  jq -e --arg owner "$owner" '.visibility == "private" and (.owner.login | ascii_downcase) == $owner' <<< "$metadata" >/dev/null
+  jq -e --arg owner "$owner" -f "$DOCKER_QUERY_DIRECTORY/registry-visibility.jq" <<< "$metadata" >/dev/null
 }
 
 verify_manifest() {
   local reference=$1
   local metadata=$2
-  local published
+  local published actual expected
 
   published=$(docker buildx imagetools inspect --raw "$reference")
-  test "$(jq -S '.manifests | sort_by(.digest)' <<< "$published")" = "$(jq -S '.manifests | sort_by(.digest)' "$metadata")"
+  actual=$(jq -eS -s -f "$DOCKER_QUERY_DIRECTORY/manifest-descriptors.jq" <<< "$published")
+  expected=$(jq -eS -s -f "$DOCKER_QUERY_DIRECTORY/manifest-descriptors.jq" "$metadata")
+  test "$actual" = "$expected"
 }
 
 for stage in $DOCKER_STAGES; do
@@ -78,13 +81,15 @@ publish_manifest() {
       metadata+=("$directory/$stage.json")
     done
 
-    expected=$(jq -S -s '[.[].manifests[]] | sort_by(.digest)' "${metadata[@]}")
+    expected=$(jq -eS -s -f "$DOCKER_QUERY_DIRECTORY/manifest-descriptors.jq" "${metadata[@]}")
     candidate=$(docker buildx imagetools create --dry-run "${refs[@]}")
-    test "$(jq -S '.manifests | sort_by(.digest)' <<< "$candidate")" = "$expected"
+    actual=$(jq -eS -s -f "$DOCKER_QUERY_DIRECTORY/manifest-descriptors.jq" <<< "$candidate")
+    test "$actual" = "$expected"
 
     docker buildx imagetools create --tag "$image:$tag" "${refs[@]}"
     published=$(docker buildx imagetools inspect --raw "$image:$tag")
-    test "$(jq -S '.manifests | sort_by(.digest)' <<< "$published")" = "$expected"
+    actual=$(jq -eS -s -f "$DOCKER_QUERY_DIRECTORY/manifest-descriptors.jq" <<< "$published")
+    test "$actual" = "$expected"
     verify_visibility "$stage"
   done
 }

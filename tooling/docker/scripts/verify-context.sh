@@ -23,7 +23,7 @@ for rule in "${rules[@]:1}"; do
   printf '%s\n' "$file" >> "$context/expected"
 done
 
-. tooling/test/docker/fixtures/context-denied.fixture.sh
+. tooling/test/docker/shell/context-denied.fixture.sh
 
 for file in "${DOCKER_CONTEXT_DENIED_FILES[@]}"; do
   mkdir -p "$context/input/$(dirname "$file")"

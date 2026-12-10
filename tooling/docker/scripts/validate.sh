@@ -19,13 +19,15 @@ docker buildx create --driver docker-container --use
 
 . tooling/docker/config/shell/registry.env
 . tooling/docker/config/shell/scanner.env
+. tooling/docker/config/shell/host.env
 
 image_directory="$RUNNER_TEMP/$DOCKER_IMAGE_WORK_DIRECTORY"
-mkdir -p "$image_directory" "build-artifacts/docker/$BUILD_TARGET"
+mkdir -p "$image_directory" "$DOCKER_BUILD_ARTIFACT_DIRECTORY/$BUILD_TARGET"
 rm -f "$image_directory/$DOCKER_IMAGE_RECEIPT"
 
 bash tooling/docker/scripts/verify-context.sh
 bash tooling/docker/scripts/verify-compose.sh
+bash tooling/test/docker/shell/queries.test.sh
 node tooling/docker/scripts/javascript/verify-editor.mjs
 
 for archive_test in tooling/test/docker/oci/*.test.py; do
@@ -58,7 +60,7 @@ for stage in $DOCKER_STAGES; do
 
   skopeo copy --override-os linux --override-arch "$BUILD_ARCHITECTURE" "oci-archive:$archive" "docker-daemon:$image"
   docker save "$image" -o "$RUNNER_TEMP/image.tar"
-  image_layers=$(docker image inspect --format '{{json .RootFS.Layers}}' "$image")
+  image_layers=$(docker image inspect "$image" | jq -ce -f "$DOCKER_QUERY_DIRECTORY/daemon-layers.jq")
   bash tooling/docker/scripts/verify-loaded-image.sh "$RUNNER_TEMP/image.tar" "$metadata" "$image_layers"
   cp "$metadata" "$audit_directory/$stage-image.json"
 
@@ -103,7 +105,7 @@ test "$audit_failed" -eq 0
 )
 
 docker compose run --rm -T --pull never development bash tooling/docker/scripts/check.sh
-docker compose -f tooling/docker/config/compose/build.yml run --rm -T --pull never "$BUILD_TARGET"
+docker compose -f "$DOCKER_COMPOSE_BUILD_FILE" run --rm -T --pull never "$BUILD_TARGET"
 
 # Bind the successful validation to the exact archived inputs before publication.
 validated=()

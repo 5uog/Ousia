@@ -1,0 +1,4 @@
+[
+  { "digest": "sha256:a", "size": 1 },
+  { "digest": "sha256:b", "size": 2 }
+]
