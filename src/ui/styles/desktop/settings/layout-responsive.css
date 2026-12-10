@@ -26,6 +26,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .settings-notification-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .settings-paired-fields > .settings-unframed-column,
   .settings-paired-fields > .settings-framed-column {
     grid-row: auto;

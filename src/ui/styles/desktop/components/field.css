@@ -31,6 +31,16 @@
   gap: var(--settings-field-row-gap) var(--settings-field-column-gap);
 }
 
+.settings-notification-times {
+  align-items: end;
+}
+
+.settings-notification-quiet-hours > .quiet-button {
+  align-self: end;
+  height: var(--control-height);
+  min-width: 0;
+}
+
 .settings-paired-fields--exit > .quiet-button {
   align-self: end;
   height: var(--control-height);

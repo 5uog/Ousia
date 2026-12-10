@@ -20,17 +20,18 @@ function QuietHoursField({ value, change, text, busy }: QuietProps) {
   const field = NOTIFICATION_FIELDS.quietHours;
   const [draft, setDraft] = useState(value ?? DEFAULT_QUIET_HOURS);
   const active = value !== null;
-
   const valid = isQuietHours(draft);
   const changed = !sameQuietHours(value, draft);
 
-  return (<div className="field" id={field.target} tabIndex={-1} role="group" aria-label={text({ id: field.label })}>
-    <span className="contextual-help-anchor"><span>{text({ id: field.label })}</span><SettingTiming timing={NOTIFICATION_PREFERENCES.timing} text={text} description={{ id: field.help }} /></span>
-    <button type="button" role="switch" className="setting-switch" aria-checked={active} aria-label={text({ id: field.label })} disabled={busy || !active && !valid} onClick={() => change(active ? null : draft)}>
-      <span className="setting-switch-track" aria-hidden="true" />
-      <span>{text({ id: active ? "ui.enabled" : "ui.disabled" })}</span>
-    </button>
-    <div className="settings-paired-fields settings-aligned-fields">
+  return (<div className="settings-framed-column settings-notification-quiet-hours" id={field.target} tabIndex={-1} role="group" aria-label={text({ id: field.label })}>
+    <div className="field">
+      <span className="contextual-help-anchor"><span>{text({ id: field.label })}</span><SettingTiming timing={NOTIFICATION_PREFERENCES.timing} text={text} description={{ id: field.help }} /></span>
+      <button type="button" role="switch" className="setting-switch" aria-checked={active} aria-label={text({ id: field.label })} disabled={busy || !active && !valid} onClick={() => change(active ? null : draft)}>
+        <span className="setting-switch-track" aria-hidden="true" />
+        <span>{text({ id: active ? "ui.enabled" : "ui.disabled" })}</span>
+      </button>
+    </div>
+    <div className="settings-paired-fields settings-notification-times">
       <label className="field"><span>{text({ id: field.startLabel })}</span><input type="time" required aria-invalid={!valid} value={draft.start} disabled={busy} onChange={(event) => setDraft({ ...draft, start: event.currentTarget.value })} /></label>
       <label className="field"><span>{text({ id: field.endLabel })}</span><input type="time" required aria-invalid={!valid} value={draft.end} disabled={busy} onChange={(event) => setDraft({ ...draft, end: event.currentTarget.value })} /></label>
     </div>
@@ -40,11 +41,12 @@ function QuietHoursField({ value, change, text, busy }: QuietProps) {
 
 export const DesktopNotificationSettings = memo(function DesktopNotificationSettings({ notifications, changeNotifications, text, busy }: Props) {
   const { value, revision, supported } = notifications;
+
   const change = (next: NotificationPreferences) => void changeNotifications({ expectedRevision: revision, value: next });
 
   return (<SettingsSection {...NOTIFICATION_LOCATION} text={text}>
-    <div className="settings-category-fields">
-      <div className="settings-paired-fields settings-aligned-fields">
+    <div className="settings-paired-fields">
+      <div className="settings-unframed-column">
         {NOTIFICATION_SWITCHES.map((key) => {
           const field = NOTIFICATION_FIELDS[key];
           const checked = value[key];
