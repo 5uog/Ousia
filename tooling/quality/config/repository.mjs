@@ -85,6 +85,7 @@ export const REQUIRED_FILES = Object.freeze([
   ".github/rulesets/release-tags.json",
   ".github/workflows/ci.yml",
   ".github/workflows/docker.yml",
+  ".github/workflows/docker-target.yml",
   ".github/workflows/publish-docker.yml",
   ".github/workflows/release.yml",
   ".github/workflows/security.yml",

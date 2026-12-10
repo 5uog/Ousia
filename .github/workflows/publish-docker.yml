@@ -18,6 +18,8 @@ jobs:
   security:
     if: github.repository == '5uog/Ousia' && github.ref == 'refs/heads/main' && vars.OUSIA_DOCKER_PUBLICATION == 'true'
     uses: ./.github/workflows/security.yml
+    with:
+      skip-container-audit: true
 
   publish-native:
     needs: [quality, security]

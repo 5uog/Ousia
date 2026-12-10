@@ -1,0 +1,78 @@
+name: Docker target validation
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        type: string
+        required: true
+      architecture:
+        type: string
+        required: true
+      target:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate container images and distribution contracts
+    runs-on: ${{ inputs.runner }}
+    outputs:
+      audit-receipt: ${{ steps.receipt.outputs.verified }}
+
+    env:
+      OUSIA_DOCKER_DEVELOPMENT_IMAGE: ousia-development:validation
+      OUSIA_DOCKER_BUILD_IMAGE: ousia-build
+      BUILD_TARGET: ${{ inputs.target }}
+      BUILD_ARCHITECTURE: ${{ inputs.architecture }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate container images and distribution contracts
+        run: bash tooling/docker/scripts/validate.sh
+
+      - name: Determine clean container audit receipt
+        id: receipt
+        if: ${{ !cancelled() }}
+        run: |
+          if bash tooling/docker/scripts/audit-receipt.sh verify; then
+            printf 'verified=true\n' >> "$GITHUB_OUTPUT"
+          else
+            printf 'verified=false\n' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Preserve development diagnostics
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ always() }}
+        with:
+          name: docker-development-diagnostics-${{ inputs.target }}
+          path: logs/
+          if-no-files-found: ignore
+          overwrite: true
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ always() }}
+        with:
+          name: docker-diagnostics-${{ inputs.target }}
+          path: build-artifacts/docker/${{ inputs.target }}/run-*/logs/
+          if-no-files-found: ignore
+          overwrite: true
+
+  audit:
+    name: Container image security audit
+    needs: validate
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+
+    steps:
+      - name: Require a verified clean audit receipt
+        env:
+          AUDIT_RECEIPT_VERIFIED: ${{ needs.validate.outputs.audit-receipt }}
+        run: test "$AUDIT_RECEIPT_VERIFIED" = true

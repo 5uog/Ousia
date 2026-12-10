@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_call:
+    inputs:
+      skip-container-audit:
+        type: boolean
+        default: false
   schedule:
     - cron: "23 3 * * *"
   workflow_dispatch:
@@ -86,8 +90,6 @@ jobs:
         run: '"$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts="--all" .'
 
   docker:
-    name: Container image security audit
-    if: github.event_name == 'schedule'
+    name: Docker validation
+    if: ${{ !inputs.skip-container-audit }}
     uses: ./.github/workflows/docker.yml
-    with:
-      require-clean-images: true

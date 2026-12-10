@@ -1,22 +1,15 @@
 name: Docker validation
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      require-clean-images:
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 jobs:
-  validate:
-    runs-on: ${{ matrix.runner }}
+  target:
+    name: ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix:
@@ -28,35 +21,8 @@ jobs:
             architecture: arm64
             target: linux-arm64
 
-    env:
-      OUSIA_DOCKER_DEVELOPMENT_IMAGE: ousia-development:validation
-      OUSIA_DOCKER_BUILD_IMAGE: ousia-build
-      BUILD_TARGET: ${{ matrix.target }}
-      BUILD_ARCHITECTURE: ${{ matrix.architecture }}
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Validate container images and distribution contracts
-        run: bash tooling/docker/scripts/validate.sh
-
-      - name: Require clean container security audit
-        if: ${{ inputs.require-clean-images }}
-        run: bash tooling/docker/scripts/audit-receipt.sh verify
-
-      - name: Preserve development diagnostics
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: ${{ always() }}
-        with:
-          name: docker-development-diagnostics-${{ matrix.target }}
-          path: logs/
-          if-no-files-found: ignore
-
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: ${{ always() }}
-        with:
-          name: docker-diagnostics-${{ matrix.target }}
-          path: build-artifacts/docker/${{ matrix.target }}/run-*/logs/
-          if-no-files-found: ignore
+    uses: ./.github/workflows/docker-target.yml
+    with:
+      runner: ${{ matrix.runner }}
+      architecture: ${{ matrix.architecture }}
+      target: ${{ matrix.target }}
