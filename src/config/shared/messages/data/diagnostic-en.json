@@ -390,5 +390,11 @@
   "log.notifications.quietHours.saved": "Set desktop notification quiet hours from {start} to {end}.",
   "log.notifications.delivery.failed": "Failed to deliver a desktop notification.",
   "log.notifications.badge.visible": "Enabled the unread log badge.",
-  "log.notifications.badge.hidden": "Disabled the unread log badge."
+  "log.notifications.badge.hidden": "Disabled the unread log badge.",
+  "log.notifications.badge.info.included": "Included information logs in the unread badge count.",
+  "log.notifications.badge.info.excluded": "Excluded information logs from the unread badge count.",
+  "log.notifications.badge.warning.included": "Included warning logs in the unread badge count.",
+  "log.notifications.badge.warning.excluded": "Excluded warning logs from the unread badge count.",
+  "log.notifications.badge.error.included": "Included error logs in the unread badge count.",
+  "log.notifications.badge.error.excluded": "Excluded error logs from the unread badge count."
 }

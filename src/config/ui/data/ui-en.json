@@ -633,5 +633,7 @@
   "ui.notifications.job.failed": "Calculation failed. Open the log for details.",
   "ui.log.operation.notifications": "change notification preferences",
   "ui.notifications.badge.visible": "Show unread log badge",
-  "ui.notifications.badge.visible.help": "Show the unread count or compact dot on the log navigation item. Hidden badges continue to track unread entries."
+  "ui.notifications.badge.visible.help": "Show the unread count or compact dot on the log navigation item. Hidden badges continue to track unread entries.",
+  "ui.notifications.badge.levels": "Badge counting scope",
+  "ui.notifications.badge.levels.help": "Count unread entries with the selected current severity levels."
 }

@@ -633,5 +633,7 @@
   "ui.notifications.job.failed": "計算に失敗しました。詳細はログを確認してください。",
   "ui.log.operation.notifications": "通知設定の変更",
   "ui.notifications.badge.visible": "未読ログバッジの表示",
-  "ui.notifications.badge.visible.help": "ログへの遷移項目に未読件数又はドットを表示します。非表示中も未読状態を保持します。"
+  "ui.notifications.badge.visible.help": "ログへの遷移項目に未読件数又はドットを表示します。非表示中も未読状態を保持します。",
+  "ui.notifications.badge.levels": "バッジの集計対象",
+  "ui.notifications.badge.levels.help": "選択した重要度に現在該当する未読ログを集計します。"
 }

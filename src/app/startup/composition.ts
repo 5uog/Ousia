@@ -74,10 +74,10 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   const appearanceState = createAppearanceSettings(initial, persistAppearance, desktopSettings, systemDark, clock, readBackgroundGif, append, () => snapshot(), publish, log, () => stream.revision);
 
   function unreadCount(): number {
-    const { visible } = (badge?.snapshot() ?? INITIAL_BADGE).value;
+    const { visible, levels } = (badge?.snapshot() ?? INITIAL_BADGE).value;
     if (!visible) return 0;
 
-    return unread.size;
+    return stream.read().logs.filter((entry) => unread.has(entry.id) && levels.includes(entry.level)).length;
   }
 
   const snapshot = (): Snapshot => ({
