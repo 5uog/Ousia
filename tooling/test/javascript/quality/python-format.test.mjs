@@ -30,15 +30,24 @@ test(messages.logText("test.python-format.invalid"), () => {
   });
 });
 
+test(messages.logText("test.python-format.lint"), () => {
+  withPythonWorkspace((workspace) => {
+    assert.deepEqual(workspace.check(canonical), []);
+    assert.ok(workspace.check("import os\n").some(({ code }) => code === "F401"));
+    assert.ok(workspace.check("if :\n").length > 0);
+  });
+});
+
 function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "ousia-python-format-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
   const formatter = "tooling/repository/scripts/format/python.mjs";
+  const linter = "tooling/quality/scripts/lint/python.mjs";
   const dependency = "@astral-sh/ruff-wasm-nodejs";
   const require = createRequire(import.meta.url);
 
-  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/messages", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json", formatter]) {
+  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/messages", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json", formatter, linter]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
@@ -56,12 +65,13 @@ function fixture(t) {
 
   return {
     directory,
-    format: (...args) => run(formatter, ...args)
+    format: (...args) => run(formatter, ...args),
+    lint: () => run(linter)
   };
 }
 
 test(messages.logText("test.python-format.commands"), (t) => {
-  const { directory, format } = fixture(t);
+  const { directory, format, lint } = fixture(t);
   const source = join(directory, "first.py");
   const invalid = join(directory, "second.py");
   writeFileSync(source, original);
@@ -80,4 +90,10 @@ test(messages.logText("test.python-format.commands"), (t) => {
   assert.equal(rewrite.status, 0, rewrite.stderr);
   assert.equal(readFileSync(source, "utf8"), canonical);
   assert.equal(format("check").status, 0);
+  assert.equal(lint().status, 0);
+
+  writeFileSync(source, "import os\n");
+  const violation = lint();
+  assert.equal(violation.status, 1, violation.stderr);
+  assert.match(violation.stderr, /F401/u);
 });

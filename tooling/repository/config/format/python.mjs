@@ -10,5 +10,6 @@ export const PYTHON_FORMAT_OPTIONS = Object.freeze({
   "line-length": 120,
   "target-version": "py311",
 
-  format: Object.freeze({ "indent-style": "space", "quote-style": "single", "line-ending": "lf" })
+  format: Object.freeze({ "indent-style": "space", "quote-style": "single", "line-ending": "lf" }),
+  lint: Object.freeze({ select: Object.freeze(["E4", "E7", "E9", "F"]) })
 });

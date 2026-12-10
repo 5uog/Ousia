@@ -87,6 +87,10 @@
   "lint": [
     ["node", "tooling/quality/scripts/run.mjs", "lint"]
   ],
+  "lint:python": [
+    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/quality/scripts/lint/python.mjs"]
+  ],
   "lint:js": [
     ["cli", "eslint", "tooling", "eslint.config.mjs", "src", "--max-warnings", "0"]
   ],

@@ -98,6 +98,7 @@
   "tooling.storage.missing_sql": ["Missing storage SQL: ", ""],
   "tooling.format.python.invalid": ["Cannot format Python source: ", "\n", ""],
   "tooling.format.python.layout": ["", ": noncanonical Python formatting"],
+  "tooling.lint.python.diagnostic": ["", ":", ":", ": ", ": ", ""],
   "tooling.format.js.invalid": ["Cannot format syntactically invalid source: ", "\n", ""],
   "tooling.format.js.overlap": ["Overlapping formatting edits: ", ""],
   "tooling.format.js.syntax": ["Formatting changed syntax: ", ""],

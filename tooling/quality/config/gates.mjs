@@ -13,6 +13,7 @@ const step = (name, target = null, requiredFrom = STAGES.tooling) => Object.free
 const css = [step("lint:css:style", BUILD_PATHS.styles, STAGES.desktop), step("lint:css:structure", BUILD_PATHS.styles, STAGES.desktop)];
 const lint = [
   step("lint:js"),
+  step("lint:python"),
   ...css,
   step("lint:html", BUILD_PATHS.document, STAGES.desktop),
 
@@ -74,7 +75,7 @@ export const GATES = Object.freeze({
   format: [preflight, ...formatWrite],
   lint: [preflight, ...lint],
   "lint:css": [preflight, ...css],
-  "format:check": [preflight, ...format, step("lint:js"), ...css],
+  "format:check": [preflight, ...format, step("lint:js"), step("lint:python"), ...css],
   verify,
   check,
   ci: check
