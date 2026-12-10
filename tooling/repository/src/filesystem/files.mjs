@@ -6,20 +6,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PROJECT_ROOT } from "../../config/paths.mjs";
+import { relativeToProject } from "./paths.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, RELOCATED_STORAGE_DIRECTORY, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../config/exclusions.mjs";
 
 export { PROJECT_ROOT };
+export { relativeToProject, toPosix } from "./paths.mjs";
 
 const IGNORED_DIRECTORY_NAMES = new Set(DEFAULT_EXCLUDED_DIRECTORY_NAMES);
 const IGNORED_RELATIVE_DIRECTORIES = new Set(DEFAULT_EXCLUDED_RELATIVE_PREFIXES);
-
-export function toPosix(relativePath) {
-  return relativePath.split(path.sep).join("/");
-}
-
-export function relativeToProject(filePath) {
-  return toPosix(path.relative(PROJECT_ROOT, filePath));
-}
 
 function shouldSkipDirectory(directoryPath) {
   const name = path.basename(directoryPath);

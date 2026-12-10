@@ -88,7 +88,7 @@ The development image supplies a virtual display for compatibility tests. The `O
 
 ### Development diagnostics
 
-Development commands write diagnostic files and quality gate summaries to `/workspace/logs/`. The checkout bind mount makes these files available in the host repository's `logs/` directory, including after the development container stops or is removed. The container's absolute paths refer to its Linux filesystem. To locate a reported file on the host, use the portion of the path beginning with `logs/` relative to the repository root. For example, to list the diagnostic files from PowerShell:
+Development commands write diagnostic files and quality gate summaries to `/workspace/logs/`. The checkout bind mount makes these files available in the host repository's `logs/` directory, including after the development container stops or is removed. The command dispatcher and quality gate runner display diagnostic paths relative to the repository root, using forward slashes. When the host VS Code terminal starts in that directory, hold the Control key and click a reported `logs/` path to open the shared file in the editor. The same path resolves within a Dev Container. The diagnostic files and their stored report data retain their existing storage contract. To list the diagnostic files from PowerShell:
 
 ```powershell
 Get-ChildItem .\logs -Recurse -File

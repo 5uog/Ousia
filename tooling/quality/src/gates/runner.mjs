@@ -4,6 +4,7 @@
  */
 
 import { reportRepositoryCommand } from "../../../repository/src/execution/commands.mjs";
+import { relativeToProject } from "../../../repository/src/filesystem/paths.mjs";
 import { GATES } from "../../config/gates.mjs";
 import { sectionBoundary } from "../../../terminal/src/render.mjs";
 import { terminalColors, paintTerminalText } from "../../../terminal/src/colors.mjs";
@@ -48,11 +49,11 @@ export function runGate(argv, directory) {
 
     sectionBoundary();
     console.log(messages.logText("tooling.quality.summary", gate, passCount, failCount, deferredCount, total));
-    console.log(messages.logText("tooling.quality.report", report.path));
+    console.log(messages.logText("tooling.quality.report", relativeToProject(report.path)));
   } else if (failed > 0) {
     if (gate === "format" && results.length < steps.length) console.log(messages.logText("tooling.format.remaining", steps.length - results.length));
 
-    console.log(messages.logText("tooling.quality.report", report.path));
+    console.log(messages.logText("tooling.quality.report", relativeToProject(report.path)));
   }
 
   if (failed === 0) return 0;

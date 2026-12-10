@@ -4,9 +4,19 @@
  */
 
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { relative, resolve, sep } from "node:path";
 import { PROJECT_ROOT } from "../../config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
+
+/** @param {string} relativePath */
+export function toPosix(relativePath) {
+  return relativePath.split(sep).join("/");
+}
+
+/** @param {string} filePath */
+export function relativeToProject(filePath) {
+  return toPosix(relative(PROJECT_ROOT, filePath));
+}
 
 export function absolute(path) {
   return resolve(PROJECT_ROOT, path);

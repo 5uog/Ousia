@@ -5,8 +5,9 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, posix } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -18,7 +19,7 @@ import { STAGES, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs
 import { ansi } from "../fixtures/config/terminal.fixture.mjs";
 import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../../terminal/config/presentation.mjs";
 import { GATES } from "../../../quality/config/gates.mjs";
-import { COMMANDS_PATH } from "../../../repository/config/commands.mjs";
+import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../repository/config/commands.mjs";
 import languageConfig from "../../../messages/config/language.cjs";
 import messages from "../../../messages/src/catalog.cjs";
 
@@ -32,7 +33,6 @@ function copyFixture(directory, target, source) {
   cpSync(contextSource, join(dirname(destination), "context.fixture.mjs"));
 }
 
-const runner = "tooling/quality/scripts/run.mjs";
 const dependencyCheck = "tooling/repository/scripts/check-dependencies.mjs";
 
 const outputMarker = "quality-fixture-stdout";
@@ -47,7 +47,7 @@ function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "ousia-quality-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/terminal", "tooling/quality/config", "tooling/quality/src/gates", runner, "tooling/messages", "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", "src/config/app/data", "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", "package.json"]) {
+  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/terminal", "tooling/quality/config", "tooling/quality/src/gates", GATE_RUNNER, DISPATCHER, "tooling/messages", "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", "src/config/app/data", "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", "package.json"]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
@@ -116,11 +116,11 @@ function fixture(t) {
 
   delete environment[TERMINAL_SESSION.environment];
 
-  function run(args, colored = false) {
+  function run(args, colored = false, entrypoint = GATE_RUNNER) {
     const { force, disable } = TERMINAL_OUTPUT.colorEnvironment;
     const env = { ...environment, [force]: colored ? "1" : "0" };
     delete env[disable];
-    const result = spawnSync(process.execPath, [runner, ...args], { cwd: directory, env, encoding: "utf8" });
+    const result = spawnSync(process.execPath, [entrypoint, ...args], { cwd: directory, env, encoding: "utf8" });
 
     assert.ifError(result.error);
 
@@ -137,11 +137,23 @@ function fixture(t) {
   return { directory, write, commands, run, updateContext };
 }
 
+function assertDiagnosticPath(run, directory, file, key, ...values) {
+  const relative = posix.join(TOOLING_LOG_ROOT, basename(run.latest), file);
+  const absolute = join(directory, relative);
+  const output = stripVTControlCharacters(run.result.stdout + run.result.stderr);
+  const expected = messages.forLanguage("en").logText(key, ...values, relative);
+
+  assert.ok(output.includes(expected));
+  assert.ok(!output.includes(absolute));
+  assert.ok(statSync(absolute).isFile());
+}
+
 test(messages.logText("test.quality-gate.streams"), (t) => {
   const { run, directory, commands, write, updateContext } = fixture(t);
   const catalog = messages.forLanguage("en");
 
-  const { result, latest } = run(["ci"], true);
+  const execution = run(["ci"], true);
+  const { result, latest } = execution;
   assert.equal(result.status, 1);
 
   const report = JSON.parse(readFileSync(join(latest, QUALITY_REPORT.summary), "utf8"));
@@ -157,6 +169,8 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
 
   const failed = report.results.find(({ name }) => name === failedStep);
   assert.equal(failed.exitCode, 7);
+  assertDiagnosticPath(execution, directory, "lint-js.log", "tooling.quality.step_failed", failedStep);
+  assertDiagnosticPath(execution, directory, QUALITY_REPORT.summary, "tooling.quality.report");
 
   const log = readFileSync(failed.log, "utf8");
   assert.ok(log.includes(outputMarker) && log.includes(errorMarker));
@@ -180,6 +194,7 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
 
   assert.equal(missing.result.status, 1);
   assert.ok(readFileSync(join(missing.latest, "test-calculation.log"), "utf8").includes(calculationTest));
+  assertDiagnosticPath(missing, directory, "test-calculation.log", "tooling.quality.step_failed", "test:calculation");
 
   copyFixture(directory, "tooling/repository/config/stage.mjs", require.resolve("../fixtures/quality/stage.fixture.mjs"));
   updateContext({
@@ -200,10 +215,16 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
 });
 
 test(messages.logText("test.quality-gate.diagnostics"), (t) => {
-  const { run, write } = fixture(t);
+  const { run, write, directory } = fixture(t);
 
   const direct = run([failedStep]);
   assert.equal(direct.result.status, 7);
+  assertDiagnosticPath(direct, directory, "lint-js.log", "tooling.quality.step_failed", failedStep);
+  assertDiagnosticPath(direct, directory, QUALITY_REPORT.summary, "tooling.quality.report");
+
+  const dispatched = run(["deps:check"], false, DISPATCHER);
+  assert.equal(dispatched.result.status, 9);
+  assertDiagnosticPath(dispatched, directory, "deps-check.log", "tooling.quality.step_failed", "deps:check");
 
   const missing = run(["deps:check"]);
   assert.equal(missing.result.status, 9);
@@ -211,6 +232,7 @@ test(messages.logText("test.quality-gate.diagnostics"), (t) => {
   const invalid = run(["ci", "--lang", "invalid"]);
   assert.equal(invalid.result.status, 1);
   assert.match(readFileSync(join(invalid.latest, QUALITY_REPORT.initializationLog), "utf8"), /invalid/u);
+  assertDiagnosticPath(invalid, directory, QUALITY_REPORT.initializationLog, "tooling.quality.step_failed", "ci");
 
   write(COMMANDS_PATH, "{");
 

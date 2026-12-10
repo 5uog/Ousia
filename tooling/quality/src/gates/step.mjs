@@ -5,7 +5,7 @@
 
 import { existsSync, openSync, closeSync, readSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
-import { absolute } from "../../../repository/src/filesystem/paths.mjs";
+import { absolute, relativeToProject } from "../../../repository/src/filesystem/paths.mjs";
 import { executeCommand, CommandLaunchError } from "../../../repository/src/execution/commands.mjs";
 import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
 import { COMMAND_LOG } from "../../../repository/config/logging.mjs";
@@ -40,7 +40,7 @@ export function runStep(step, directory, forwarded, aggregate, showOutput) {
     }
 
     writeFileSync(path, `${messages.errorText("tooling.requirement", target)}\n`);
-    console.log(messages.logText("tooling.quality.step_failed", name, path));
+    console.log(messages.logText("tooling.quality.step_failed", name, relativeToProject(path)));
     return { name, status: "failed", target, requiredFrom, exitCode: null, signal: null, log: path };
   }
 
@@ -76,7 +76,7 @@ export function runStep(step, directory, forwarded, aggregate, showOutput) {
   }
 
   const status = exitCode === 0 ? "passed" : "failed";
-  if (status === "failed") console.log(messages.logText("tooling.quality.step_failed", name, path));
+  if (status === "failed") console.log(messages.logText("tooling.quality.step_failed", name, relativeToProject(path)));
   else if (!showOutput) console.log(messages.logText("tooling.quality.step_passed", name));
 
   return { name, status, exitCode, signal, ...(diagnostic ? { error: diagnostic } : {}), log: path };
