@@ -24,6 +24,14 @@ export const RENDERER_BUILD_CONFIG = {
     target: RENDERER_TARGET,
     modulePreload: false,
     assetsInlineLimit: 0,
-    rollupOptions: { input: [files.html, files.splash].map((file) => join(root, file)) }
+    rollupOptions: {
+      input: [files.html, files.splash].map((file) => join(root, file)),
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom/client"],
+          markdown: ["micromark"]
+        }
+      }
+    }
   }
 };
