@@ -49,8 +49,9 @@ for stage in development build; do
   docker buildx build --platform "linux/$BUILD_ARCHITECTURE" --target "$stage" --build-arg "USER_UID=$OUSIA_DOCKER_UID" --build-arg "USER_GID=$OUSIA_DOCKER_GID" --tag "$image" --output "type=oci,dest=$archive" --provenance=mode=min --sbom=true .
   bash tooling/docker/scripts/verify-image.sh "$archive" "$BUILD_ARCHITECTURE" > "$metadata"
   skopeo copy --override-os linux --override-arch "$BUILD_ARCHITECTURE" "oci-archive:$archive" "docker-daemon:$image"
-  test "$(docker image inspect --format '{{.Id}}' "$image")" = "$(jq -r .config "$metadata")"
   docker save "$image" -o "$RUNNER_TEMP/image.tar"
+  image_layers=$(docker image inspect --format '{{json .RootFS.Layers}}' "$image")
+  bash tooling/docker/scripts/verify-loaded-image.sh "$RUNNER_TEMP/image.tar" "$metadata" "$image_layers"
   docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1
   docker run --rm -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar --scanners secret --exit-code 1 --format json --output /tmp/secret-audit.json
   rm "$RUNNER_TEMP/image.tar"
