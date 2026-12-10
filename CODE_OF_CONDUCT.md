@@ -1,23 +1,23 @@
 # Code of Conduct
 
-## Jurisdiction
+## Disciplinary Jurisdiction
 
-This instrument governs participation in the Ousia repository, including its issue tracker and Pull Requests. Its provisions extend to attachments and external references insofar as they are employed in such participation. Administration of the repository remains vested in the Proprietor under [GOVERNANCE.md](GOVERNANCE.md).
+These provisions govern participation in the Ousia repository and material introduced therein by attachment or external reference. Technical disagreement, including stringent criticism of the maintainer, is admissible upon its merits. The following conduct constitutes grounds for moderation:
 
-## Integrity of Technical Discourse
+- Personal abuse, threats, harassment or deliberate obstruction of technical deliberation.
+- Repetitious unsolicited submissions, indiscriminate advertising or wilful introduction of extraneous material to frustrate discussion.
+- Impersonation of the Proprietor or an authorized representative, false attribution of official provenance, or inducement to acquire a counterfeit distribution.
+- Solicitation of confidential financial records, credentials or signing material without lawful authority.
+- Disclosure of another person's identifying information without consent or an independently sufficient legal basis.
 
-Participants shall address the technical merits of the matter under examination. Criticism of an implementation or a decision is permissible, including rigorous disagreement with the maintainer. Personal abuse, threats, harassment and deliberate obstruction of a technical inquiry are prohibited. Repetitious unsolicited submissions, indiscriminate advertising and the deliberate introduction of extraneous material for the purpose of frustrating discussion constitute grounds for moderation.
+## Exercise of Moderation
 
-## Authenticity of Representation
+The Proprietor, or a delegate expressly entrusted with moderation, may impose a measure within the powers afforded by the platform:
 
-No participant may impersonate the Proprietor or another person acting with the Proprietor's authority. The attribution of official provenance to an unauthorized distribution, or the use of the repository to induce the acquisition of a counterfeit distribution, is prohibited. The use of the product designation and emblem remains subject to [TRADEMARK.md](TRADEMARK.md) and the applicable law.
+- Restriction or removal of the offending material.
+- Closure or locking of a discussion.
+- Restriction of the offending account's participation.
 
-## Inviolability of Confidential Material
+The measure shall be commensurate with the gravity of the contravention and the necessity of preventing recurrence. An immediate threat to confidentiality or distribution authenticity warrants summary restriction. Scam Guard submits suspicious issue content for examination; its classification occasions no automatic sanction.
 
-No participant may solicit credentials, private signing material or confidential financial records without lawful authority. Publication of information identifying another person without that person's consent or another sufficient lawful basis is prohibited. Diagnostic evidence must be expurgated in accordance with the [Support Policy](SUPPORT.md). Particulars of a suspected vulnerability belong in the confidential reporting procedure prescribed by [SECURITY.md](SECURITY.md).
-
-## Enforcement
-
-The Proprietor may exercise the moderation powers available to the repository administrator, or expressly commission their exercise within a determinate scope. A contravention may occasion removal or restriction of the offending material, closure or locking of a discussion, or restriction of the offending account's participation, insofar as the platform permits. The measure employed shall be commensurate with the nature and gravity of the contravention and the need to prevent its recurrence. Material presenting an immediate risk to confidentiality or distribution authenticity may be restricted forthwith.
-
-A participant may request reconsideration by the Proprietor through an available repository communication channel, without republishing the offending material or confidential particulars. The administration of this instrument entails no alteration of the remedies or entitlements subsisting under applicable law.
+Reconsideration may be sought from the Proprietor through an available repository communication channel without republication of the offending material or confidential particulars. Remedies subsisting under applicable law remain unaffected.
