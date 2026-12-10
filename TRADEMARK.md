@@ -14,7 +14,7 @@ The official distribution channel is the [Ousia release page](https://github.com
 
 ## 4. Appropriation and Individual Authorization
 
-Prior express written authorization is requisite for the following uses insofar as they entail the exercise of a right reserved under Section 1 and lack an independently sufficient legal basis:
+Prior express written authorization is requisite for the following uses insofar as they entail the exercise of a right reserved under [Section 1 (Proprietary Indicia)](#1-proprietary-indicia) and lack an independently sufficient legal basis:
 
 - Adoption of the designation, emblem or a derivative as an indicium of origin for another undertaking.
 - Reproduction or adaptation of the protected emblem in advertising, merchandise or another product.
