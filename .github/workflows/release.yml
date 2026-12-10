@@ -55,9 +55,100 @@ jobs:
     if: needs.preflight.outputs.build == 'true'
     permissions:
       contents: read
-    uses: ./.github/workflows/ci.yml
-    with:
-      release-build: true
+    name: Release build (${{ matrix.os }}, ${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    environment: ${{ matrix.environment }}
+    env:
+      OUSIA_WINDOWS_SIGNING_MODE: ${{ vars.OUSIA_WINDOWS_SIGNING_MODE }}
+      OUSIA_MAC_SIGNING_MODE: ${{ vars.OUSIA_MAC_SIGNING_MODE }}
+      OUSIA_WINDOWS_SIGNER_SHA1: ${{ vars.OUSIA_WINDOWS_SIGNER_SHA1 }}
+      OUSIA_MAC_APPLICATION_IDENTITY: ${{ vars.OUSIA_MAC_APPLICATION_IDENTITY }}
+      OUSIA_MAC_INSTALLER_IDENTITY: ${{ vars.OUSIA_MAC_INSTALLER_IDENTITY }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x64
+            environment: release-native-linux
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+            environment: release-native-linux
+          - os: windows-latest
+            target: win32-x64
+            environment: release-native-windows
+          - os: macos-15-intel
+            target: darwin-x64
+            environment: release-native-macos
+          - os: macos-15
+            target: darwin-arm64
+            environment: release-native-macos
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - run: npm run deps:ci
+      - name: Prepare Linux Electron sandbox
+        if: runner.os == 'Linux'
+        run: npm run build:prepare-sandbox
+      - run: rustup show
+
+      - run: npm run ci
+
+      - name: Verify distribution and release authentication
+        run: node --test tooling/test/javascript/distribution/distribution.test.mjs tooling/test/javascript/distribution/update-signature.test.mjs tooling/test/javascript/distribution/release-bundle.test.mjs tooling/test/javascript/distribution/release-attestation.test.mjs tooling/test/javascript/distribution/native-authentication.test.mjs
+
+      - name: Verify runtime compatibility
+        if: runner.os != 'Linux'
+        run: npm run test:compatibility
+
+      - name: Verify Linux runtime compatibility
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:compatibility
+
+      - run: npm run verify:licenses
+
+      - name: Build release distribution
+        env:
+          OUSIA_NATIVE_RELEASE: "true"
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE != 'developer-id' && 'false' || 'true' }}
+          WIN_CSC_LINK: ${{ runner.os == 'Windows' && vars.OUSIA_WINDOWS_SIGNING_MODE == 'authenticode' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ runner.os == 'Windows' && vars.OUSIA_WINDOWS_SIGNING_MODE == 'authenticode' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+          CSC_LINK: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.CSC_KEY_PASSWORD || '' }}
+          CSC_INSTALLER_LINK: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.CSC_INSTALLER_LINK || '' }}
+          CSC_INSTALLER_KEY_PASSWORD: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.CSC_INSTALLER_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && vars.OUSIA_MAC_SIGNING_MODE == 'developer-id' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+        run: npm run build
+
+      - name: Verify packaged runtime dependencies
+        if: runner.os != 'Linux' && hashFiles('src/ui/shell/document.tsx') != ''
+        run: npm run test:compatibility -- --packaged
+
+      - name: Verify packaged Linux runtime dependencies
+        if: runner.os == 'Linux' && hashFiles('src/ui/shell/document.tsx') != ''
+        run: xvfb-run -a npm run test:compatibility -- --packaged
+
+      - name: Collect native installers, inventory and build report
+        run: node tooling/build/scripts/release/release-bundle.mjs collect build-artifacts/release-input
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-input-${{ matrix.target }}
+          path: build-artifacts/release-input/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
 
   sign:
     needs: build
