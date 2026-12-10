@@ -77,11 +77,15 @@ npm run check
 xvfb-run -a npm run test:compatibility
 ```
 
-For the complete container-specific validation sequence, including the distribution regression tests, linked library checks and license verification, run the following from the host:
+For the complete container-specific validation sequence, including the distribution regression tests, linked library checks and license verification, run the following from the host while the development service is running:
 
 ```sh
-docker compose run --rm development bash tooling/docker/scripts/check.sh
+docker compose exec development bash tooling/docker/scripts/check.sh
 ```
+
+Keep the default pseudo-terminal allocation for interactive validation so that the existing terminal renderer can display ANSI status colors. The `-T` option disables pseudo-terminal allocation and is appropriate for unattended CI or redirected output. To request colors explicitly in a non-interactive invocation, use `docker compose exec -T -e FORCE_COLOR=1 development bash tooling/docker/scripts/check.sh`. Diagnostic files remain independent of terminal color selection.
+
+A nonzero command status indicates a failed validation step. Inspect the reported log before rerunning the command. Do not run the container-specific validation script directly in the host shell.
 
 Stop the development service when work is finished:
 
