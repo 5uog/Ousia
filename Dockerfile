@@ -75,7 +75,7 @@ WORKDIR /workspace
 FROM common AS development
 
 RUN install -d -o "$USER_UID" -g "$USER_GID" \
-    /workspace/node_modules /workspace/engine/target /workspace/build-artifacts /workspace/dist /workspace/logs
+    /workspace/node_modules /workspace/engine/target /workspace/build-artifacts /workspace/dist
 
 USER ousia
 CMD ["sleep", "infinity"]

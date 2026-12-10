@@ -56,5 +56,15 @@ for stage in development build; do
   rm "$RUNNER_TEMP/image.tar"
 done
 
+# Verify that the development container can write diagnostics into the host checkout.
+(
+  mkdir -p logs
+  probe=$(mktemp -d logs/docker-mount-XXXXXXXX)
+  trap 'rm -rf "$probe"' EXIT
+
+  docker compose run --rm -T --pull never development bash -c 'printf "%s\n" "$1" > "$1/probe"' bash "$probe"
+  test "$(cat "$probe/probe")" = "$probe"
+)
+
 docker compose run --rm -T --pull never development bash tooling/docker/scripts/check.sh
 docker compose -f docker-compose.build.yml run --rm -T --pull never "$BUILD_TARGET"

@@ -80,11 +80,41 @@ Stop the development service when work is finished:
 docker compose down
 ```
 
-The named volumes retain npm and Cargo downloads, Electron binaries and builder downloads. Development dependencies, native compilation products, build output, distribution output and logs are isolated from the corresponding host directories. Use the container shell to inspect its generated files. For host-accessible distribution output, use the distribution service described below.
+The named volumes retain npm and Cargo downloads, Electron binaries and builder downloads. Development dependencies, native compilation products, build output and distribution output are isolated from the corresponding host directories. Use the container shell to inspect those generated files. For host-accessible distribution output, use the distribution service described below.
 
-The shared download-cache volume holds the identity record for its Compose scope, including the architecture, installed toolchain, system package inventory and numeric owner. Keep all volumes in a scope together; deleting the identity volume alone removes the record needed to reject incompatible surviving volumes. A mismatch fails before the managed dependency installation. Stop the service and select a fresh scope when changing these conditions. Rebuild after changing `.nvmrc`, the toolchain fields in `package.json`, `rust-toolchain.toml` or the image definition. Reinstall dependencies after changing either lockfile. For example, to replace an incompatible development scope in a disposable checkout, stop its service and remove that scope's volumes with `docker compose down --volumes` before rebuilding. This deletes that scope's cached dependencies and generated files; preserve any required diagnostics first. Do not run dependency installation concurrently against a shared development volume.
+The shared download-cache volume holds the identity record for its Compose scope, including the architecture, installed toolchain, system package inventory and numeric owner. Keep all volumes in a scope together; deleting the identity volume alone removes the record needed to reject incompatible surviving volumes. A mismatch fails before the managed dependency installation. Stop the service and select a fresh scope when changing these conditions. Rebuild after changing `.nvmrc`, the toolchain fields in `package.json`, `rust-toolchain.toml` or the image definition. Reinstall dependencies after changing either lockfile. For example, to replace an incompatible development scope in a disposable checkout, stop its service and remove that scope's volumes with `docker compose down --volumes` before rebuilding. This deletes that scope's cached dependencies and generated files. Host development logs remain in the checkout. Do not run dependency installation concurrently against a shared development volume.
 
 The development image supplies a virtual display for compatibility tests. The `OUSIA_DOCKER_HEADLESS` setting selects `--no-sandbox` only in the existing compatibility test's Electron invocation. The container is non-root, drops all Linux capabilities and disallows privilege escalation. The ordinary desktop application is not configured for graphical forwarding through Docker. Use the native host `npm run dev` environment for interactive GUI work and native sandbox verification.
+
+### Development diagnostics
+
+Development commands write diagnostic files and quality gate summaries to `/workspace/logs/`. The checkout bind mount makes these files available in the host repository's `logs/` directory, including after the development container stops or is removed. The container's absolute paths refer to its Linux filesystem. To locate a reported file on the host, use the portion of the path beginning with `logs/` relative to the repository root. For example, to list the diagnostic files from PowerShell:
+
+```powershell
+Get-ChildItem .\logs -Recurse -File
+```
+
+If migrating from a development service that mounted a separate log volume, copy the existing logs before recreating that container. Run these commands from the host repository root:
+
+```sh
+mkdir -p logs
+docker compose cp development:/workspace/logs/. ./logs/
+```
+
+On Windows, use the following PowerShell commands instead:
+
+```powershell
+New-Item -ItemType Directory -Force .\logs
+docker compose cp development:/workspace/logs/. ./logs/
+```
+
+After recovering the existing logs and updating the Compose definition, recreate the service:
+
+```sh
+docker compose up -d --force-recreate development
+```
+
+The old log volume is no longer mounted. The host log directory remains excluded from Git and the Docker build context. Do not delete the old volume until the recovered files have been checked. Both Docker validation and publication workflows retain development diagnostics as workflow artifacts.
 
 ## VS Code Dev Container
 

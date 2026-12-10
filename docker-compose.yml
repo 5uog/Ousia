@@ -21,7 +21,6 @@ services:
       - development-native:/workspace/engine/target
       - development-artifacts:/workspace/build-artifacts
       - development-dist:/workspace/dist
-      - development-logs:/workspace/logs
     command: [bash, -c, "bash tooling/docker/scripts/verify-toolchain.sh && exec sleep infinity"]
 
 volumes:
@@ -35,5 +34,3 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME}_development-artifacts_${OUSIA_DOCKER_CACHE_SCOPE:-local}
   development-dist:
     name: ${COMPOSE_PROJECT_NAME}_development-dist_${OUSIA_DOCKER_CACHE_SCOPE:-local}
-  development-logs:
-    name: ${COMPOSE_PROJECT_NAME}_development-logs_${OUSIA_DOCKER_CACHE_SCOPE:-local}
