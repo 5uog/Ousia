@@ -6,9 +6,17 @@ set -euo pipefail
 OUSIA_DOCKER_UID=$(id -u)
 OUSIA_DOCKER_GID=$(id -g)
 export OUSIA_DOCKER_UID OUSIA_DOCKER_GID
+
+case "$BUILD_ARCHITECTURE" in
+  amd64) test "$(uname -m)" = x86_64 ;;
+  arm64) test "$(uname -m)" = aarch64 ;;
+  *) exit 1 ;;
+esac
+
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends skopeo
 docker buildx create --driver docker-container --use
+
 mkdir -p "$RUNNER_TEMP/ousia-images" "build-artifacts/docker/$BUILD_TARGET"
 
 # Exercise the actual context filter against harmless files, including siblings of an allowed input.
