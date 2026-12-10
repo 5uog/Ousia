@@ -20,13 +20,12 @@ import { THEME_VISUAL_KEYS } from "../../settings/theme/theme-visuals";
 import { THEME_COLOR_ROLES, themeColorTarget } from "../../settings/theme/theme-colors";
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } from "../../settings/desktop/desktop";
 import { PRESENTATION_FIELDS, PRESENTATION_LABELS, PRESENTATION_LOCATIONS, presentationTarget } from "../../settings/interface/presentation";
+import { UPDATE_SETTINGS, UPDATE_SETTING_IDS, updateTarget } from "../../settings/updates/preferences";
 import { isPage } from "./navigation-pages";
 import type { Page } from "./navigation-pages";
 
 export { PAGES, DEFAULT_PAGE, LOG_PAGE, isPage } from "./navigation-pages";
 export type { Page } from "./navigation-pages";
-
-import { UPDATE_SETTINGS, UPDATE_SETTING_IDS, updateTarget } from "../../settings/updates/preferences";
 
 export const NAVIGATION_SELECTION = Object.freeze({ offset: "--selection-offset", height: "--selection-height", attribute: "data-selection-indicator", selector: ".nav-link.active" });
 
