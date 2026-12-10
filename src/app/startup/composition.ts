@@ -4,7 +4,7 @@
  */
 
 import { INITIAL_BADGE } from "../../config/settings/notifications/badge";
-import type { BadgeChange } from "../../config/settings/notifications/badge";
+import type { BadgeChange, BadgeSnapshot } from "../../config/settings/notifications/badge";
 import type { BadgeSettings } from "./settings/badge";
 import { INITIAL_NOTIFICATIONS } from "../../config/settings/notifications/desktop";
 import type { NotificationChange } from "../../config/settings/notifications/desktop";
@@ -73,39 +73,43 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   const reading = () => visible && page === LOG_PAGE;
   const appearanceState = createAppearanceSettings(initial, persistAppearance, desktopSettings, systemDark, clock, readBackgroundGif, append, () => snapshot(), publish, log, () => stream.revision);
 
-  function unreadCount(): number {
-    const { visible, levels } = (badge?.snapshot() ?? INITIAL_BADGE).value;
-    if (!visible) return 0;
+  function unreadCount(logs: Snapshot["logs"], preferences: BadgeSnapshot["value"]): number {
+    if (!preferences.visible) return 0;
 
-    return stream.read().logs.filter((entry) => unread.has(entry.id) && levels.includes(entry.level)).length;
+    return logs.filter((entry) => unread.has(entry.id) && preferences.levels.includes(entry.level)).length;
   }
 
-  const snapshot = (): Snapshot => ({
-    product: PRODUCT.name,
-    presenceLabel: process.platform === DESKTOP_PLATFORMS.mac ? "ui.show_dock" : process.platform === DESKTOP_PLATFORMS.linux ? "ui.keep_minimized_window" : "ui.show_taskbar",
-    version,
-    licenceRequired: licence?.pending() ?? false,
+  const snapshot = (): Snapshot => {
+    const events = stream.read();
+    const badgeState = badge?.snapshot() ?? INITIAL_BADGE;
 
-    ...appearanceState.read(),
-    desktopSettings: desktopSettings?.snapshot() ?? defaultDesktopSettings(),
-    displays,
-    applicationIcon: icons.snapshot(),
+    return {
+      product: PRODUCT.name,
+      presenceLabel: process.platform === DESKTOP_PLATFORMS.mac ? "ui.show_dock" : process.platform === DESKTOP_PLATFORMS.linux ? "ui.keep_minimized_window" : "ui.show_taskbar",
+      version,
+      licenceRequired: licence?.pending() ?? false,
 
-    badge: badge?.snapshot() ?? INITIAL_BADGE,
-    notifications: notifications?.snapshot() ?? INITIAL_NOTIFICATIONS,
-    regional: regional?.snapshot() ?? INITIAL_REGIONAL,
-    search: search?.snapshot() ?? INITIAL_SEARCH_PREFERENCES,
-    globalShortcut: globalShortcut?.snapshot() ?? INITIAL_GLOBAL_SHORTCUT_SNAPSHOT,
-    shortcuts: shortcuts?.snapshot() ?? INITIAL_SHORTCUT_SNAPSHOT,
-    updates: updates?.snapshot() ?? INITIAL_UPDATE_SNAPSHOT,
+      ...appearanceState.read(),
+      desktopSettings: desktopSettings?.snapshot() ?? defaultDesktopSettings(),
+      displays,
+      applicationIcon: icons.snapshot(),
 
-    page,
-    settingsCategory,
-    unread: unreadCount(),
-    revision,
-    jobRevision,
-    ...stream.read()
-  });
+      badge: badgeState,
+      notifications: notifications?.snapshot() ?? INITIAL_NOTIFICATIONS,
+      regional: regional?.snapshot() ?? INITIAL_REGIONAL,
+      search: search?.snapshot() ?? INITIAL_SEARCH_PREFERENCES,
+      globalShortcut: globalShortcut?.snapshot() ?? INITIAL_GLOBAL_SHORTCUT_SNAPSHOT,
+      shortcuts: shortcuts?.snapshot() ?? INITIAL_SHORTCUT_SNAPSHOT,
+      updates: updates?.snapshot() ?? INITIAL_UPDATE_SNAPSHOT,
+
+      page,
+      settingsCategory,
+      unread: unreadCount(events.logs, badgeState.value),
+      revision,
+      jobRevision,
+      ...events
+    };
+  };
 
   function publish() {
     revision += 1;
