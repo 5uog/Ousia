@@ -22,6 +22,7 @@ import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exc
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
 import messages from "../../../messages/src/catalog.cjs";
+import { DOCKER_ENTRYPOINTS } from "../../../docker/config/entrypoints.mjs";
 import { commandEntrypoints } from "../../../repository/src/execution/commands.mjs";
 import { MANIFEST_PATH, SOURCE_ROOTS, TEST_ROOT } from "../../../repository/config/paths.mjs";
 
@@ -144,7 +145,10 @@ function mark(file) {
   for (const target of graph.get(file)) mark(target);
 }
 
-for (const entry of commandEntrypoints()) mark(absolute(entry));
+for (const entry of [...commandEntrypoints(), ...DOCKER_ENTRYPOINTS]) {
+  assert.ok(graph.has(absolute(entry)), messages.errorText("tooling.architecture.unreachable_tool", entry));
+  mark(absolute(entry));
+}
 
 const msiHook = absolute(BUILD_CONFIG.msiProjectCreated);
 assert.ok(graph.has(msiHook), messages.errorText("tooling.architecture.unreachable_tool", msiHook));

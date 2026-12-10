@@ -19,23 +19,7 @@ docker buildx create --driver docker-container --use
 
 mkdir -p "$RUNNER_TEMP/ousia-images" "build-artifacts/docker/$BUILD_TARGET"
 
-# Exercise the actual context filter against harmless files, including siblings of an allowed input.
-context=$(mktemp -d "$RUNNER_TEMP/ousia-context-XXXXXXXX")
-(
-  trap 'rm -rf "$context"' EXIT
-  mkdir -p "$context/input/tooling/docker/config" "$context/input/tooling/docker/scripts" "$context/input/tooling/private" "$context/input/local-data"
-  cp .dockerignore "$context/input/"
-  for file in .nvmrc package.json rust-toolchain.toml tooling/docker/config/downloads.env tooling/docker/scripts/refresh-npm-tar.sh; do
-    cp "$file" "$context/input/$file"
-  done
-  touch "$context/input/.env" "$context/input/tooling/private/secret.pem" "$context/input/tooling/docker/config/secret.env" "$context/input/local-data/record.sqlite"
-
-  printf 'FROM scratch\nCOPY . /\n' | docker buildx build --file - --output "type=local,dest=$context/output" "$context/input"
-  find "$context/output" -type f -printf '%P\n' | sort > "$context/actual"
-  printf '%s\n' .nvmrc package.json rust-toolchain.toml tooling/docker/config/downloads.env tooling/docker/scripts/refresh-npm-tar.sh | sort > "$context/expected"
-  diff -u "$context/expected" "$context/actual"
-)
-
+bash tooling/docker/scripts/verify-context.sh
 bash tooling/docker/scripts/verify-compose.sh
 node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const read = path => JSON.parse(readFileSync(path)); assert.deepEqual(read(".devcontainer/devcontainer.json").customizations.vscode.extensions, read(".vscode/extensions.json").recommendations);'
 

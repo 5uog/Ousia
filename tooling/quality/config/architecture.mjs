@@ -4,6 +4,7 @@
  */
 
 export const TOOLING_OWNERS = Object.freeze({
+  docker: ["docker", "build", "repository", "messages"],
   build: ["build", "repository", "messages", "terminal"],
   exporter: ["exporter", "repository", "messages"],
   "png-to-svg": ["png-to-svg", "repository", "messages"],
@@ -15,7 +16,8 @@ export const TOOLING_OWNERS = Object.freeze({
 });
 
 export const SCRIPT_CONFIG_DEPENDENCIES = Object.freeze({
-  repository: ["build", "exporter"]
+  repository: ["build", "exporter"],
+  quality: ["docker"]
 });
 
 export const TOOLING_PRODUCT_CONTRACTS = Object.freeze({ "tooling/repository/src/changelog.mjs": "src/config/settings/updates/version.ts", "tooling/build/scripts/verify.mjs": "src/config/settings/updates/version.ts", "tooling/build/src/distribution/release-publication.mjs": "src/config/settings/updates/version.ts" });
