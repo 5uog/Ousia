@@ -10,7 +10,12 @@ x-build: &build-service
     args:
       USER_UID: ${OUSIA_DOCKER_UID:-1000}
       USER_GID: ${OUSIA_DOCKER_GID:-1000}
-  command: [bash, -c, "git clone --no-local /source /workspace && exec bash /workspace/tooling/docker/scripts/build.sh"]
+  command:
+    - bash
+    - -c
+    - >-
+      git clone --no-local /source /workspace &&
+      exec bash /workspace/tooling/docker/scripts/build.sh
 
 services:
   linux-x64:
