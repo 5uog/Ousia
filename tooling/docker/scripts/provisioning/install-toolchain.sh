@@ -26,6 +26,10 @@ esac
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
+# Provisioning runs before the runtime user and its persistent cache exist.
+export npm_config_cache="$work/npm-cache"
+export npm_config_logs_dir="$work/npm-logs"
+
 node_version=$(cat "$source_root/$DOCKER_NODE_DECLARATION")
 node_archive="node-v${node_version}-linux-${node_arch}.tar.xz"
 node_download="$work/$node_archive"

@@ -244,5 +244,7 @@
   "test.docker.toolchain": ["導入済みのNode、npm及びtarを照合し、版の不一致を拒否する。"],
   "test.docker.tar_contract": ["互換性のあるtarの置換を検証し、契約の変更を拒否する。"],
   "test.docker.npm_probe": ["実際のnpm CLIでパッケージ生成と固定依存関係の導入を検証する。"],
-  "test.docker.committed_source": ["正式ビルドの起動処理はコミット済みソースを使用し、起動スクリプトの改変を拒否する。"]
+  "test.docker.committed_source": ["正式ビルドの起動処理はコミット済みソースを使用し、起動スクリプトの改変を拒否する。"],
+  "test.docker.fresh_cache": ["npmの照会による書込みを隔離して空のキャッシュを初期化し、ツールチェーンの不一致を拒否する。"],
+  "test.docker.unregistered_cache": ["識別情報が存在しない使用済みボリュームを拒否する。"]
 }

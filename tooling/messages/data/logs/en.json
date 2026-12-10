@@ -244,5 +244,7 @@
   "test.docker.toolchain": ["Verify installed Node, npm and tar and reject version drift."],
   "test.docker.tar_contract": ["Verify compatible tar replacement and reject changes to its contract."],
   "test.docker.npm_probe": ["Exercise package creation and locked installation with the actual npm CLI."],
-  "test.docker.committed_source": ["Build bootstrap uses the committed source and rejects an altered bootstrap."]
+  "test.docker.committed_source": ["Build bootstrap uses the committed source and rejects an altered bootstrap."],
+  "test.docker.fresh_cache": ["Initialize an empty managed cache without npm query writes and reject toolchain drift."],
+  "test.docker.unregistered_cache": ["Reject populated managed volumes without a cache identity."]
 }

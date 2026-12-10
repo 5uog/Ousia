@@ -6,13 +6,18 @@ set -euo pipefail
 . tooling/docker/config/shell/downloads.env
 . tooling/docker/config/shell/layout.env
 
-npm_directory=$(npm root -g)/npm
+# npm root initializes its log directory even when only querying installation paths.
+# Keep those writes outside the managed volumes until their identity is accepted.
+probe_cache=$(mktemp -d)
+trap 'rm -rf "$probe_cache"' EXIT
+
+npm_directory=$(npm --cache "$probe_cache" --logs-dir "$probe_cache" root -g)/npm
+npm_version=$(npm --cache "$probe_cache" --logs-dir "$probe_cache" --version)
 node tooling/docker/scripts/javascript/verify-node.mjs \
   "$PWD" "$npm_directory" "$NPM_TAR_VERSION" \
-  "$DOCKER_NODE_DECLARATION" "$DOCKER_NPM_TAR_PACKAGE" "$(npm --version)"
+  "$DOCKER_NODE_DECLARATION" "$DOCKER_NPM_TAR_PACKAGE" "$npm_version"
 
 node_version=$(cat "$DOCKER_NODE_DECLARATION")
-npm_version=$(npm --version)
 
 # The image records the toolchain declaration and the inventory installed by Rustup.
 # Reject drift before invoking a proxy that could install an override toolchain.
@@ -64,7 +69,10 @@ else
   for directory in "$cache_root" "${DOCKER_DEVELOPMENT_DIRS[@]}"; do
     if [ -d "$directory" ]; then
       entry=$(find "$directory" -mindepth 1 ! -type d ! -path "$cache_contract" -print -quit)
-      test -z "$entry"
+      if [ -n "$entry" ]; then
+        printf '%s\n' "$entry" >&2
+        exit 1
+      fi
     fi
   done
 

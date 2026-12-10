@@ -94,17 +94,34 @@ done
 # Do not execute or publish images that failed either security scan.
 test "$audit_failed" -eq 0
 
-# Verify that the development container can write diagnostics into the host checkout.
+# Exercise the default development startup instead of overriding the service command.
 (
   mkdir -p logs
   probe=$(mktemp -d logs/docker-mount-XXXXXXXX)
-  trap 'rm -rf "$probe"' EXIT
 
-  docker compose run --rm -T --pull never development bash tooling/docker/scripts/write-mount-probe.sh "$probe"
+  cleanup() {
+    local status=$? diagnostics_status=0 shutdown_status=0
+
+    docker compose logs --no-color development > "$audit_directory/development-startup.log" 2>&1 || diagnostics_status=$?
+    docker compose down || shutdown_status=$?
+    rm -rf "$probe"
+
+    if [ "$status" -ne 0 ]; then
+      return "$status"
+    fi
+
+    test "$diagnostics_status" -eq 0
+    test "$shutdown_status" -eq 0
+  }
+  trap cleanup EXIT
+
+  docker compose up -d --no-build --pull never development
+  docker compose exec -T development bash tooling/docker/scripts/write-mount-probe.sh "$probe"
   test "$(cat "$probe/probe")" = "$probe"
+
+  docker compose exec -T development bash tooling/docker/scripts/check.sh
 )
 
-docker compose run --rm -T --pull never development bash tooling/docker/scripts/check.sh
 docker compose -f "$DOCKER_COMPOSE_BUILD_FILE" run --rm -T --pull never "$BUILD_TARGET"
 
 # Bind the successful validation to the exact archived inputs before publication.
