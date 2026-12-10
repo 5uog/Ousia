@@ -31,6 +31,7 @@ RUN --mount=type=bind,source=.nvmrc,target=/tmp/.nvmrc \
     --mount=type=bind,source=package.json,target=/tmp/package.json \
     --mount=type=bind,source=rust-toolchain.toml,target=/tmp/rust-toolchain.toml \
     --mount=type=bind,source=tooling/docker/config/downloads.env,target=/tmp/downloads.env \
+    --mount=type=bind,source=tooling/docker/scripts/refresh-npm-tar.sh,target=/tmp/refresh-npm-tar.sh \
     set -eu; \
     . /tmp/downloads.env; \
     case "$TARGETARCH" in \
@@ -48,6 +49,9 @@ RUN --mount=type=bind,source=.nvmrc,target=/tmp/.nvmrc \
     test "$(node -p 'require("/tmp/package.json").packageManager')" = "npm@$npm_version"; \
     test "$(node -p 'process.versions.node')" = "$node_version"; \
     test "$(npm --version)" = "$npm_version"; \
+    curl --fail --silent --show-error --location "https://registry.npmjs.org/tar/-/tar-${NPM_TAR_VERSION}.tgz" -o /tmp/npm-tar.tgz; \
+    bash /tmp/refresh-npm-tar.sh /tmp/downloads.env /tmp/npm-tar.tgz; \
+    rm /tmp/npm-tar.tgz; \
     curl --fail --silent --show-error --location "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/${rust_host}/rustup-init" -o /tmp/rustup-init; \
     echo "$rustup_sha  /tmp/rustup-init" | sha256sum --check; \
     chmod +x /tmp/rustup-init; \

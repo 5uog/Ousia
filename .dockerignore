@@ -4,3 +4,4 @@
 !package.json
 !rust-toolchain.toml
 !tooling/docker/config/downloads.env
+!tooling/docker/scripts/refresh-npm-tar.sh

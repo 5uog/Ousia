@@ -12,6 +12,11 @@ test "$(node -p 'require("./package.json").packageManager')" = "npm@$npm_version
 test "$(node -p 'process.versions.node')" = "$node_version"
 test "$(npm --version)" = "$npm_version"
 
+. tooling/docker/config/downloads.env
+
+npm_directory=$(npm root -g)/npm
+test "$(node -p 'require(require.resolve("tar/package.json", { paths: [process.argv[1]] })).version' "$npm_directory")" = "$NPM_TAR_VERSION"
+
 # The image records the toolchain declaration and the inventory installed by Rustup.
 # Reject drift before invoking a proxy that could install an override toolchain.
 sha256sum --check --quiet "$RUSTUP_HOME/ousia-toolchain.sha256"
@@ -44,7 +49,7 @@ esac
 
 cache_contract=$(dirname "$CARGO_HOME")/.ousia-toolchain
 identity=$(
-  printf '%s\n' "$architecture" "$node_version" "$npm_version" "$rust_version" "$(id -u)" "$(id -g)"
+  printf '%s\n' "$architecture" "$node_version" "$npm_version" "$NPM_TAR_VERSION" "$rust_version" "$(id -u)" "$(id -g)"
   sha256sum rust-toolchain.toml
   dpkg-query -W -f='${Package}=${Version}\n' | LC_ALL=C sort | sha256sum
 )

@@ -23,16 +23,16 @@ mkdir -p "$RUNNER_TEMP/ousia-images" "build-artifacts/docker/$BUILD_TARGET"
 context=$(mktemp -d "$RUNNER_TEMP/ousia-context-XXXXXXXX")
 (
   trap 'rm -rf "$context"' EXIT
-  mkdir -p "$context/input/tooling/docker/config" "$context/input/tooling/private" "$context/input/local-data"
+  mkdir -p "$context/input/tooling/docker/config" "$context/input/tooling/docker/scripts" "$context/input/tooling/private" "$context/input/local-data"
   cp .dockerignore "$context/input/"
-  for file in .nvmrc package.json rust-toolchain.toml tooling/docker/config/downloads.env; do
+  for file in .nvmrc package.json rust-toolchain.toml tooling/docker/config/downloads.env tooling/docker/scripts/refresh-npm-tar.sh; do
     cp "$file" "$context/input/$file"
   done
   touch "$context/input/.env" "$context/input/tooling/private/secret.pem" "$context/input/tooling/docker/config/secret.env" "$context/input/local-data/record.sqlite"
 
   printf 'FROM scratch\nCOPY . /\n' | docker buildx build --file - --output "type=local,dest=$context/output" "$context/input"
   find "$context/output" -type f -printf '%P\n' | sort > "$context/actual"
-  printf '%s\n' .nvmrc package.json rust-toolchain.toml tooling/docker/config/downloads.env | sort > "$context/expected"
+  printf '%s\n' .nvmrc package.json rust-toolchain.toml tooling/docker/config/downloads.env tooling/docker/scripts/refresh-npm-tar.sh | sort > "$context/expected"
   diff -u "$context/expected" "$context/actual"
 )
 
