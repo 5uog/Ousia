@@ -16,6 +16,10 @@ package=$(jq -er .name package.json)
 tag="$version-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 owner=${GITHUB_REPOSITORY_OWNER,,}
 
+if [ "$mode" = native ]; then
+  bash tooling/docker/scripts/audit-receipt.sh verify
+fi
+
 verify_visibility() {
   local stage=$1
   local metadata
@@ -43,7 +47,6 @@ printf '%s\n' "$GH_TOKEN" | docker login "$DOCKER_REGISTRY" --username "$GITHUB_
 trap 'docker logout "$DOCKER_REGISTRY"' EXIT
 
 publish_native() {
-  sha256sum --check "$image_directory/$DOCKER_IMAGE_RECEIPT"
   mkdir -p "$RUNNER_TEMP/ousia-digests"
 
   for stage in $DOCKER_STAGES; do

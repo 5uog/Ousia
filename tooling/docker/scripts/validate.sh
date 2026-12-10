@@ -3,6 +3,15 @@
 
 set -euo pipefail
 
+. tooling/docker/config/shell/registry.env
+. tooling/docker/config/shell/scanner.env
+. tooling/docker/config/shell/host.env
+
+image_directory="$RUNNER_TEMP/$DOCKER_IMAGE_WORK_DIRECTORY"
+audit_directory=$DOCKER_AUDIT_DIRECTORY
+mkdir -p "$image_directory" "$audit_directory" "$DOCKER_BUILD_ARTIFACT_DIRECTORY/$BUILD_TARGET"
+rm -f "$image_directory/$DOCKER_IMAGE_RECEIPT"
+
 OUSIA_DOCKER_UID=$(id -u)
 OUSIA_DOCKER_GID=$(id -g)
 export OUSIA_DOCKER_UID OUSIA_DOCKER_GID
@@ -17,25 +26,16 @@ sudo apt-get update
 sudo apt-get install -y --no-install-recommends skopeo
 docker buildx create --driver docker-container --use
 
-. tooling/docker/config/shell/registry.env
-. tooling/docker/config/shell/scanner.env
-. tooling/docker/config/shell/host.env
-
-image_directory="$RUNNER_TEMP/$DOCKER_IMAGE_WORK_DIRECTORY"
-mkdir -p "$image_directory" "$DOCKER_BUILD_ARTIFACT_DIRECTORY/$BUILD_TARGET"
-rm -f "$image_directory/$DOCKER_IMAGE_RECEIPT"
-
 bash tooling/docker/scripts/verify-context.sh
 bash tooling/docker/scripts/verify-compose.sh
 bash tooling/test/docker/shell/queries.test.sh
+bash tooling/test/docker/shell/audit-receipt.test.sh
 node tooling/docker/scripts/javascript/verify-editor.mjs
 
 for archive_test in tooling/test/docker/oci/*.test.py; do
   python3 -E -S -B "$archive_test"
 done
 
-audit_directory=$DOCKER_AUDIT_DIRECTORY
-mkdir -p "$audit_directory"
 audit_failed=0
 
 for stage in $DOCKER_STAGES; do
@@ -87,7 +87,7 @@ for stage in $DOCKER_STAGES; do
     audit_failed=1
   fi
 
-  printf 'vulnerability=%s\nsecret=%s\n' "$vulnerability_status" "$secret_status" > "$audit_directory/$stage-status.txt"
+  printf "$DOCKER_AUDIT_STATUS_FORMAT" "$vulnerability_status" "$secret_status" > "$audit_directory/$stage$DOCKER_AUDIT_STATUS_SUFFIX"
   rm "$RUNNER_TEMP/image.tar"
 done
 
@@ -125,8 +125,4 @@ test "$audit_failed" -eq 0
 docker compose -f "$DOCKER_COMPOSE_BUILD_FILE" run --rm -T --pull never "$BUILD_TARGET"
 
 # Bind the successful validation to the exact archived inputs before publication.
-validated=()
-for stage in $DOCKER_STAGES; do
-  validated+=("$image_directory/$stage.tar" "$image_directory/$stage.json" "$audit_directory/$stage-status.txt")
-done
-sha256sum "${validated[@]}" > "$image_directory/$DOCKER_IMAGE_RECEIPT"
+bash tooling/docker/scripts/audit-receipt.sh record
