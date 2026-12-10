@@ -15,6 +15,8 @@ export const TYPESCRIPT_COMPILER = `${DEPENDENCY_DIRECTORY}/typescript/bin/tsc`;
 export const TYPESCRIPT_PROJECTS = Object.freeze(["tsconfig.main.json", "tsconfig.preload.json", "tsconfig.ui.json", "tsconfig.tooling.json"]);
 export const EXPORT_OUTPUT_PATH = "tooling/exporter/output";
 
+export const DOCKER_PATCH_ROOT = "tooling/docker/patches";
+
 export const TEST_ROOT = "tooling/test";
 export const JAVASCRIPT_FIXTURE_ROOT = `${TEST_ROOT}/javascript/fixtures`;
 export const SOURCE_ROOTS = Object.freeze(["tooling", "src", "eslint.config.mjs"]);

@@ -26,6 +26,7 @@ coverage/
 Thumbs.db
 
 *.patch
+!tooling/docker/patches/*.patch
 *.diff
 *.rej
 *.orig
