@@ -192,6 +192,7 @@
     ["node", "tooling/test/javascript/settings/regional/formatting.test.mjs"],
     ["node", "tooling/test/javascript/settings/regional/preferences.test.mjs"],
     ["node", "tooling/test/javascript/settings/notifications/preferences.test.mjs"],
+    ["node", "tooling/test/javascript/settings/notifications/badge.test.mjs"],
     ["node", "tooling/test/javascript/settings/updates.test.mjs"],
     ["node", "tooling/test/javascript/distribution/update-signature.test.mjs"]
   ],
