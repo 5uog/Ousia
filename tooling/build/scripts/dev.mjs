@@ -11,7 +11,7 @@ import { waitForBuildIdle } from "../src/processes/availability.mjs";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
 import { prepareDesktop } from "../src/desktop/preparation.mjs";
-import { electronExecutable } from "../src/desktop/electron.mjs";
+import { developmentElectronCommand, electronExecutable } from "../src/desktop/electron.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { sectionBoundary } from "../../terminal/src/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
@@ -24,10 +24,11 @@ if (process.argv[2] === sessionArgument) {
 
   prepareDesktop();
 
-  const executable = electronExecutable();
+  const launch = developmentElectronCommand(electronExecutable(), [PROJECT_ROOT, launchArgument]);
+
   sectionBoundary();
   console.log(messages.logText("tooling.dev.launch", PRODUCT_NAME));
-  const result = run(executable, [PROJECT_ROOT, launchArgument], { windowsHide: false }, acceptedStatuses);
+  const result = run(launch.executable, launch.args, { windowsHide: false }, acceptedStatuses);
 
   process.exitCode = result.status === exitCode ? exitCode : 0;
 } else {
