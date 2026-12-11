@@ -171,15 +171,15 @@ test(messages.logText("test.settings.title-bar-observation"), async () => {
   const moduleExports = {};
   const sent = [];
   const pending = [];
-  let failures = 0;
+  const failures = [];
 
   function observeTitleBarRequest(visible) {
     sent.push(visible);
     return new Promise((resolve, reject) => pending.push({ resolve, reject }));
   }
 
-  function reportClientFailure() {
-    failures += 1;
+  function reportClientFailure(error) {
+    failures.push(error);
   }
 
   const transport = {
@@ -206,23 +206,42 @@ test(messages.logText("test.settings.title-bar-observation"), async () => {
   await new Promise((resolve) => setImmediate(resolve));
   geometryChanged();
   assert.deepEqual(sent, [true, false, true]);
-  assert.equal(failures, 1);
+  assert.deepEqual(failures, []);
 
-  pending[2].resolve({ ok: false });
+  pending[2].resolve({
+    ok: false,
+    error: { id: "error.settings.conflict" }
+  });
   await new Promise((resolve) => setImmediate(resolve));
   geometryChanged();
   assert.deepEqual(sent, [true, false, true, true]);
-  pending[3].resolve({ ok: true, value: true });
+  assert.deepEqual(failures, []);
+
+  const currentFailure = new Error();
+  pending[3].reject(currentFailure);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(failures, [currentFailure]);
+  geometryChanged();
+  assert.deepEqual(sent, [true, false, true, true, true]);
+  pending[4].resolve({ ok: true, value: true });
   await new Promise((resolve) => setImmediate(resolve));
   geometryChanged();
-  disconnect();
+  assert.deepEqual(sent, [true, false, true, true, true]);
+
   overlay.visible = false;
   geometryChanged();
-  assert.deepEqual(sent, [true, false, true, true]);
+  assert.deepEqual(sent, [true, false, true, true, true, false]);
+  disconnect();
+  pending[5].reject(new Error());
+  await new Promise((resolve) => setImmediate(resolve));
+  overlay.visible = true;
+  geometryChanged();
+  assert.deepEqual(sent, [true, false, true, true, true, false]);
+  assert.deepEqual(failures, [currentFailure]);
 
   const disconnectUnavailable = observeTitleBar();
-  assert.deepEqual(sent, [true, false, true, true, false]);
-  pending[4].resolve({ ok: true, value: true });
+  assert.deepEqual(sent, [true, false, true, true, true, false, false]);
+  pending[6].resolve({ ok: true, value: true });
   disconnectUnavailable();
 });
 
