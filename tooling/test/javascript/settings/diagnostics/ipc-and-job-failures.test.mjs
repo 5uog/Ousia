@@ -404,6 +404,11 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(iconFailure.message.id, "log.app.icon.failed");
     assert.equal(iconFailure.diagnostic, translate(language, { id: iconError }));
     assert.equal(iconFailure.source, "renderer");
+    const detail = diagnosticOf(raw);
+    const rendererFailure = await invoke("reportClientFailure", { error: null, detail });
+    assert.equal(rendererFailure.ok, true);
+    assert.equal(application.snapshot().logs.at(-1).message.id, "log.request.failed");
+    assert.equal(application.snapshot().logs.at(-1).diagnostic, detail);
 
     storage.fileRoot = () => backgroundDirectory;
     const previousRenderer = invoke("relocateStorage", null);
