@@ -40,3 +40,18 @@ export const releaseFixture = Object.freeze({
   publicKeyFormat: Object.freeze({ format: "pem", type: "spki" }),
   signatureEncoding: "base64"
 });
+
+export const releaseComparisonFixture = Object.freeze({
+  body: "\n## Changes\n\n- Example change.\n",
+  tags: ["v0.1.1-rc.4.9", "v0.1.1-rc.4.10", "v0.1.0", "v0.1.1-rc.4.11", "v0.1.1-rc.4.2", "v0.0.0", "v0.1.1", "v0.1.2-rc.1", "v0.2.0", "v0.1.1-rc.04", "0.1.1-rc.4.12", "unrelated"],
+  cases: [
+    { version: "0.1.1-rc.4.11", firstVersion: "0.1.1-rc.4.11", prerelease: true, previous: "v0.1.1-rc.4.10" },
+    { version: "0.1.1-rc.4.11", firstVersion: "0.1.1-rc.4.10", prerelease: true, previous: "v0.1.1-rc.4.9" },
+    { version: "0.1.1", firstVersion: "0.1.1", prerelease: false, previous: "v0.1.0" },
+    { version: "0.1.1-rc.1", firstVersion: "0.1.1-rc.1", prerelease: true, previous: "v0.1.0" },
+    { version: "0.1.2-rc.1", firstVersion: "0.1.2-rc.1", prerelease: true, previous: "v0.1.1" },
+    { version: "0.0.0", firstVersion: "0.0.0", prerelease: false, previous: null }
+  ],
+  initialTags: ["v0.0.0"],
+  footer: "\n\n---\n\n**Full Changelog**: https://github.com/5uog/Ousia/compare/"
+});

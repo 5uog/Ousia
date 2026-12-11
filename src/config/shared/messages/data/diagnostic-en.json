@@ -398,5 +398,10 @@
   "log.notifications.badge.warning.included": "Included warning logs in the unread badge count.",
   "log.notifications.badge.warning.excluded": "Excluded warning logs from the unread badge count.",
   "log.notifications.badge.error.included": "Included error logs in the unread badge count.",
-  "log.notifications.badge.error.excluded": "Excluded error logs from the unread badge count."
+  "log.notifications.badge.error.excluded": "Excluded error logs from the unread badge count.",
+  "log.notifications.sound.enabled": "Enabled sound effects.",
+  "log.notifications.sound.disabled": "Disabled sound effects.",
+  "log.notifications.sound.selected": "Set {setting} to {source}.",
+  "log.notifications.sound.failed": "Failed to play a sound effect.",
+  "log.notifications.sound.volume.saved": "Set {setting} to {percent}%."
 }

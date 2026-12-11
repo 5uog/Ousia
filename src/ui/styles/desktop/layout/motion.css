@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-:root[data-scrollbars="always"] :is(.workspace, .nav-list, .log-view, .global-search-results, .settings-overflow-menu) {
+:root[data-scrollbars="always"] :is(.workspace, .workspace-scrollbars, .nav-list, .log-view, .global-search-results, .settings-overflow-menu) {
   overflow-y: scroll;
 }
 

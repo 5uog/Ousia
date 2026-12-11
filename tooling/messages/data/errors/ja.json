@@ -168,5 +168,7 @@
   "tooling.sbom.library": ["配布構成目録に無効な依存関係の証跡が存在します。"],
   "tooling.sbom.installers": ["配布構成目録とインストーラー成果物が一致しません。"],
   "tooling.sbom.package": ["配布された依存関係がロック済み目録と一致しません。対象 ", "。"],
-  "tooling.sbom.worker": ["ネイティブ計算ワーカーの依存関係グラフが不完全です。"]
+  "tooling.sbom.worker": ["ネイティブ計算ワーカーの依存関係グラフが不完全です。"],
+  "tooling.build.sound.invalid": ["PCM音源が不正です：", "。"],
+  "tooling.build.sound.copy": ["音源の複製が原本と一致しません：", "。"]
 }

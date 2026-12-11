@@ -7,12 +7,13 @@ import "../../../messages/src/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { TextDecoder } from "node:util";
+import { TEXT_ENCODING } from "../../config/format/text.mjs";
 import { collectFiles, relativeToProject } from "../../src/filesystem/files.mjs";
 import { tokenPattern } from "../../config/format/json.mjs";
 import { LOCK_PATH } from "../../config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
-const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+const decoder = new TextDecoder(TEXT_ENCODING.name, TEXT_ENCODING.lossless);
 
 function tokenize(text) {
   const tokens = [];

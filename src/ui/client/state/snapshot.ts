@@ -59,6 +59,7 @@ export function shareSnapshot(current: Snapshot, next: Snapshot): Snapshot {
 
     badge: current.badge.version === next.badge.version && current.badge.revision === next.badge.revision ? current.badge : next.badge,
     notifications: current.notifications.version === next.notifications.version && current.notifications.revision === next.notifications.revision && current.notifications.supported === next.notifications.supported ? current.notifications : next.notifications,
+    sound: current.sound.version === next.sound.version && current.sound.revision === next.sound.revision ? current.sound : next.sound,
     regional: shareRegional(current.regional, next.regional),
     search: current.search.revision === next.search.revision && current.search.version === next.search.version && current.search.effectiveRevision === next.search.effectiveRevision ? current.search : next.search,
     shortcuts: shareShortcuts(current.shortcuts, next.shortcuts),

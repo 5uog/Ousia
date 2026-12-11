@@ -9,7 +9,7 @@ import { writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { artifactFingerprint } from "../../src/distribution/artifact-fingerprint.mjs";
 import { absolute, displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
-import { BUILD_PATHS } from "../../config/paths.mjs";
+import { BUILD_METADATA, BUILD_PATHS } from "../../config/paths.mjs";
 import { distribution, releaseTargets } from "../../src/distribution/distribution.mjs";
 import { signArtifacts, signDistribution, updateSigner } from "../../src/distribution/update-signature.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
@@ -37,7 +37,7 @@ if (requested.length) {
     report.files.push(fingerprint);
   }
 
-  writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify(report, null, 2)}\n`);
+  writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify(report, null, BUILD_METADATA.indentation)}\n`);
 }
 
 for (const file of files) console.log(messages.logText("tooling.build.update_signed", displayProjectPath(file)));

@@ -6,7 +6,9 @@
 import { ipcRenderer } from "electron";
 import { CONTRACT_VERSION, IPC } from "../config/ipc/channels";
 import type { ConfirmationRequest } from "../config/app/desktop/dialog";
-import type { ChangeEvent, ConfirmationEvent, Snapshot } from "../config/ipc/contract";
+import { isSoundPlayback } from "../config/settings/notifications/sound";
+import type { SoundPlayback } from "../config/settings/notifications/sound";
+import type { ChangeEvent, ConfirmationEvent, Snapshot, SoundEvent } from "../config/ipc/contract";
 
 export function subscribe(listener: (value: Snapshot) => void): () => void {
   const handler = (_event: unknown, event: ChangeEvent) => {
@@ -27,5 +29,16 @@ export function subscribeConfirmation(listener: (value: ConfirmationRequest) => 
 
   return () => {
     ipcRenderer.removeListener(IPC.confirmationRequested, handler);
+  };
+}
+
+export function subscribeSound(listener: (value: SoundPlayback) => void): () => void {
+  const handler = (_event: unknown, event: SoundEvent) => {
+    if (event.version === CONTRACT_VERSION && isSoundPlayback(event.value)) listener(event.value);
+  };
+  ipcRenderer.on(IPC.soundPlayback, handler);
+
+  return () => {
+    ipcRenderer.removeListener(IPC.soundPlayback, handler);
   };
 }

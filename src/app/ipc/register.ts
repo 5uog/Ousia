@@ -10,7 +10,7 @@ import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { KEEP_THEME_BACKGROUND } from "../../config/settings/theme/theme-background";
 import { GIF_MIME } from "../../config/settings/image/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
-import type { ChangeEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
+import type { ChangeEvent, SoundEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
 import { isConfirmationStyle } from "../../config/app/desktop/dialog";
 import type { ConfirmationAction } from "../../config/app/desktop/dialog";
@@ -130,6 +130,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     else if (operation === "themeBackgroundSave" || operation === "themeBackgroundUpload") backgroundUpload.cancel(reference.transferId);
   }
 
+  function isSoundSaveOperation(operation: Operation, request: unknown) {
+    if (operation === "splashImageSave" || operation === "themeBackgroundSave" || operation === "updateRestoreBackup" || operation === "themeImport") return true;
+    if (operation === "applicationIcon" && isRequest("applicationIcon", request)) return request.input.action === "save";
+    if (operation === "themePreset" && isRequest("themePreset", request)) return request.input.action === "save" || request.input.action === "duplicate";
+
+    return false;
+  }
+
   function bind<K extends Operation>(operation: K, handler: (value: Input[K]) => Output[K] | Promise<Output[K]>) {
     const channel = IPC[operation];
     ipcMain.handle(channel, async (event: IpcMainInvokeEvent, ...args: unknown[]): Promise<Result<Output[K]>> => {
@@ -181,6 +189,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         }, "error", diagnostic, "ipc");
         else application.log(message, "error", failureDetailOf(error), "ipc");
 
+        if (isSoundSaveOperation(operation, request)) application.playSound("error");
+
         return failure(message);
       }
     });
@@ -190,6 +200,11 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("globalShortcutChange", application.changeGlobalShortcut);
   bind("badgeChange", application.changeBadge);
   bind("notificationChange", application.changeNotifications);
+  bind("soundChange", application.changeSound);
+  bind("soundFailure", ({ id, detail }) => {
+    application.log({ id: "log.notifications.sound.failed" }, "warning", `${id}\n${detail}`, "renderer");
+    return true;
+  });
   bind("regionalChange", application.changeRegional);
   bind("regionalObserved", application.observeRegional);
   bind("searchChange", application.changeSearch);
@@ -233,6 +248,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     const restored = restoreBackup(selected.filePaths[0], target.filePaths[0]);
     application.log({ id: "log.updates.restore.created" });
     shell.showItemInFolder(restored);
+    application.playSound("success");
     return true;
   });
 
@@ -372,13 +388,16 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       if (dedicated && source.mime === GIF_MIME && splashImage !== current.appearance.splashImage) fixedFrame = source.frame + 1;
     } else splashImageUpload.cancel();
 
-    return application.setAppearance({
+    const saved = application.setAppearance({
       expectedRevision,
       value: { ...current.appearance, [field]: splashImage, ...(field === "splashBackgroundImage" ? { splashBackgroundMode: splashImage === null ? "transparent" as const : "image" as const } : {}) }
     }, fixedFrame === undefined ? undefined : {
       id: "log.splash.gif.frame.saved",
       params: { frame: fixedFrame }
     });
+    if (saved.appearanceRevision !== expectedRevision) application.playSound("success");
+
+    return saved;
   });
   bind("splashImageRead", (field) => {
     splashDownloads.delete(field);
@@ -411,7 +430,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       backgroundImage = storage.appearance.commit(bytes);
     } else backgroundUpload.cancel();
 
-    return application.setAppearance({
+    const saved = application.setAppearance({
       expectedRevision,
       value: {
         ...current.appearance,
@@ -420,6 +439,9 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
         visuals: { ...current.appearance.visuals, ...visuals }
       }
     });
+    if (saved.appearanceRevision !== expectedRevision) application.playSound("success");
+
+    return saved;
   });
   bind("themeBackgroundUpload", backgroundUpload.upload);
   bind("themeBackgroundRead", () => {
@@ -436,7 +458,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return chunk;
   });
 
-  bind("themePreset", application.changeThemePreset);
+  bind("themePreset", (command) => {
+    const saved = application.changeThemePreset(command);
+    if ((command.action === "save" || command.action === "duplicate") && saved.appearanceRevision !== command.expectedRevision) application.playSound("success");
+
+    return saved;
+  });
 
   function currentThemeRequest(expectedRevision: number) {
     if (disposed || resetPending || window.isDestroyed()) throw new ApplicationFailure({ id: "error.settings.conflict" });
@@ -456,7 +483,13 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
 
-  bind("applicationIcon", (command) => application.setApplicationIcon(iconTransfer.resolve(command)));
+  bind("applicationIcon", (command) => {
+    const previous = application.snapshot().applicationIcon.customRevision;
+    const saved = application.setApplicationIcon(iconTransfer.resolve(command));
+    if (command.action === "save" && saved.applicationIcon.customRevision !== previous) application.playSound("success");
+
+    return saved;
+  });
   bind("iconPreview", iconTransfer.describe);
   bind("iconUpload", iconTransfer.upload);
   bind("iconRead", iconTransfer.read);
@@ -499,6 +532,13 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
 
+  const unsubscribeSound = application.subscribeSound((value) => {
+    if (!rendererReady || disposed || window.isDestroyed() || contents.isDestroyed() || contents.isCrashed() || contents.getURL() !== url) return;
+
+    const event: SoundEvent = { version: CONTRACT_VERSION, value };
+    contents.send(IPC.soundPlayback, event);
+  });
+
   const unsubscribe = application.subscribe((value) => {
     appearanceRevision = value.appearanceRevision;
     iconRevision = value.applicationIcon.customRevision;
@@ -524,6 +564,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       contents.removeListener("did-navigate", rendererUnavailable);
     }
 
+    unsubscribeSound();
     unsubscribe();
     clearTransfers();
     application.clearShortcutObservation();

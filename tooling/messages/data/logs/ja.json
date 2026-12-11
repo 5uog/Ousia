@@ -167,6 +167,7 @@
   "test.settings.presentation": ["表示設定は検証及び保存され、リビジョンに従って反映を確認する。"],
   "test.settings.splash-motion": ["スプラッシュ画面のGIF再生は動き軽減設定に従い、終了時に購読を解除する。"],
   "test.settings.geometry-observation": ["描画観測は共通の読込み段階及び書込み段階を維持する。"],
+  "test.settings.workspace-scroll": ["ワークスペースのスクロールバーは移動範囲を保持し、操作を同期して観測を解除する。"],
   "test.settings.motion-scale": ["アニメーション時間は速度及び全体の切替に従う。"],
   "test.settings.native-fade": ["ネイティブ不透明度補間の完了及び取消と失敗を確認する。"],
   "test.settings.splash-contract": ["スプラッシュ寸法・フレーム時間・反復回数・互換読込み及びログ契約"],
@@ -196,6 +197,7 @@
   "test.settings.update-acquisition": ["取得内容の検証と失敗した転送の整理を確認する"],
   "test.settings.update-notes-acknowledgement": ["記録済み実行版とリリースノートの確認状態を検証する"],
   "test.distribution.publication": ["不変リリースの公開とドラフトの復旧及び配布成果物とタグの同一性を検証する。"],
+  "test.distribution.publication-comparison": ["タグの数値順序及び正式版の比較基準を検証する。"],
   "test.distribution.attestation-matrix": ["各ネイティブインストーラー及びインベントリとその分離署名から来歴証明の対象を解決する。"],
   "test.distribution.attestation-verification": ["欠落した構成証明や別の実行に由来する証明及び改変された証明対象とインベントリを拒否する。"],
   "test.distribution.workflow-signing": ["ワークフローの署名用秘密値を環境変数に残さず使用する。"],
@@ -258,5 +260,9 @@
   "test.settings.notifications.migration": ["通知設定の形式更新後も保存済みの値を保持する。"],
   "test.settings.notifications.badge": ["未読バッジの表示と重要度集約及び既読化を検証します。"],
   "test.settings.notifications.badge.migration": ["重要度別集計の導入後もバッジの表示設定を保持する。"],
-  "test.settings.notifications.delivery": ["OS通知の送信とクリック処理及び送信失敗を検証します。"]
+  "test.settings.notifications.delivery": ["OS通知の送信とクリック処理及び送信失敗を検証します。"],
+  "test.settings.sound.catalog": ["音源登録集合及び利得変換とPCM形式を検証します。"],
+  "test.settings.sound.persistence": ["効果音設定の復元及び入力検証と原子的保存を検証します。"],
+  "test.settings.sound.playback": ["通常再生の順序及び試聴の切替と再生失敗の分離を検証します。"],
+  "test.settings.sound.dispatch": ["明示的な再生要求及び診断記録による再帰の防止を検証します。"]
 }

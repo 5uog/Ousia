@@ -41,6 +41,7 @@ test(messages.logText("test.settings.notifications.delivery"), () => {
   let revealed = 0;
   const failures = [];
   let preparations = 0;
+  const sounded = [];
   const service = createDesktopNotifications(() => ({
     preferences: { value, supported },
     language: "en"
@@ -49,7 +50,7 @@ test(messages.logText("test.settings.notifications.delivery"), () => {
   }, (detail) => failures.push(detail), () => {
     preparations += 1;
     return true;
-  });
+  }, (outcome) => sounded.push(outcome));
   service.send("first-job", "completed");
   assert.equal(instances.length, 0);
   assert.equal(preparations, 0);
@@ -61,6 +62,9 @@ test(messages.logText("test.settings.notifications.delivery"), () => {
   assert.equal(instances[0].shown, true);
   assert.equal(instances[0].options.silent, true);
   assert.equal(instances[0].options.body, translate("en", { id: "ui.notifications.job.completed" }));
+  instances[0].emit("show");
+  instances[0].emit("show");
+  assert.deepEqual(sounded, ["completed"]);
   instances[0].emit("click");
   assert.equal(revealed, 1);
   instances[0].emit("close");
@@ -69,6 +73,8 @@ test(messages.logText("test.settings.notifications.delivery"), () => {
   service.send("second-job", "failed");
   instances[1].emit("failed", {}, "fixture failure");
   assert.deepEqual(failures, ["fixture failure"]);
+  instances[1].emit("show");
+  assert.deepEqual(sounded, ["completed"]);
   service.send("second-job", "failed");
   assert.equal(instances.length, 2);
   value = { ...value, enabled: false };

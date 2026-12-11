@@ -8,11 +8,10 @@ import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { ROOT_ID } from "../../config/ui/document";
 import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
 import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contract";
-import { drawIconCrop } from "../client/icons/crop";
+import { animatedIconStyle, drawIconCrop } from "../client/icons/crop";
 import { prepareSplashGif } from "../client/images/splash-gif";
 import { openGifBuffer, decodeGifFrame } from "../client/images/gif";
-import { GIF_MIME, PNG_MIME, ICON_CROP } from "../../config/settings/image/application-icon";
-import { cropGeometry } from "../../config/settings/image/icon-crop";
+import { GIF_MIME, PNG_MIME } from "../../config/settings/image/application-icon";
 import { readBinaryChunks } from "../client/images/binary-read";
 
 declare global {
@@ -163,12 +162,10 @@ async function renderLogo({ fallback, animation, size, dedicated, speed, repetit
     if (!buffer) throw new ApplicationFailure({ id: "error.app.icon.invalid" });
 
     const playback = await prepareSplashGif(buffer, speed, repetition, splash, syncReducedMotion);
-    const { width, height } = cropGeometry(animation.metadata, animation.crop);
-    const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
+    const style = animatedIconStyle(animation.metadata, animation.crop);
 
     const stage = document.createElement("div");
     stage.className = "splash-animation splash-logo";
-    const style = { width: percent(width), height: percent(height), left: percent(ICON_CROP.size / 2 + animation.crop.offsetX), top: percent(ICON_CROP.size / 2 + animation.crop.offsetY), transform: `translate(-50%, -50%) rotate(${animation.crop.rotation}deg)` };
 
     Object.assign(playback.canvas.style, style);
     stage.append(playback.canvas);
