@@ -34,7 +34,7 @@ export function ProjectionForm({ text, language, busy, restored, submit }: Props
   const [scale, setScale] = useState(String(restored?.scale ?? PROJECTION_DEFAULTS.scale));
 
   const fields = [
-    { id: UI_TARGETS.jobs, label: "ui.jobs.initial", value: initial, change: setInitial },
+    { id: UI_TARGETS.projectionInitial, label: "ui.jobs.initial", value: initial, change: setInitial },
     { id: UI_TARGETS.projectionContribution, label: "ui.jobs.contribution", value: contribution, change: setContribution },
     { id: UI_TARGETS.projectionRate, label: "ui.jobs.monthly_rate", value: monthlyRate, change: setMonthlyRate, help: text({
       id: "ui.jobs.help.rate",

@@ -7,6 +7,7 @@ import { SETTING_KEYS } from "../../storage/paths";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { INITIAL_SETTING_REVISION } from "../definition";
 import type { SettingDefinition, StoredSetting } from "../definition";
+import { PAGE_FIND_SHORTCUT } from "./shortcut-keys";
 import { isShortcut } from "./shortcut-key";
 import { SHORTCUT_ACTION_IDS } from "./shortcut-actions";
 import type { ShortcutAction } from "./shortcut-actions";
@@ -41,18 +42,29 @@ export function isShortcutChange(value: unknown): value is ShortcutChange {
   return exactRecord(value, ["action", "expectedRevision", "value"]) && SHORTCUT_ACTION_IDS.some((action) => action === value.action) && isNonnegativeInteger(value.expectedRevision) && (value.value === null || isShortcut(value.value));
 }
 
+function restoreShortcuts(value: unknown) {
+  if (!isShortcuts(value)) return { ok: false as const };
+
+  const restored = { ...value };
+  for (const action of SHORTCUT_ACTION_IDS) {
+    if (restored[action] === PAGE_FIND_SHORTCUT) restored[action] = null;
+  }
+
+  return { ok: true as const, value: restored };
+}
+
 export const SHORTCUTS: SettingDefinition<Shortcuts> = Object.freeze<SettingDefinition<Shortcuts>>({
   key: SETTING_KEYS.shortcuts,
   defaultValue: DEFAULT_SHORTCUTS,
-  version: 1,
+  version: 2,
   location: { category: "operation", section: "shortcuts" },
   timing: "immediate",
   earlyStartup: false,
   importable: true,
   resettable: true,
   validate: isShortcuts,
-  restore: (value) => isShortcuts(value) ? { ok: true, value } : { ok: false },
-  migrate: () => ({ ok: false })
+  restore: restoreShortcuts,
+  migrate: (version, value) => version === 1 ? restoreShortcuts(value) : { ok: false }
 });
 
 export const INITIAL_SHORTCUT_SNAPSHOT: ShortcutSnapshot = Object.freeze({

@@ -4,6 +4,7 @@
  */
 
 import { memo, useLayoutEffect, useRef } from "react";
+import { UI_TARGETS } from "../../config/ui/navigation/navigation";
 import { SCROLL_TAIL_TOLERANCE } from "../../config/ui/logs";
 import type { Snapshot } from "../../config/ipc/contract";
 import type { Message } from "../../config/shared/messages/types";
@@ -28,7 +29,7 @@ export const Logs = memo(function Logs({ logs, logRevision, language, view, text
     if (follow.current && element) element.scrollTop = element.scrollHeight;
   }, [logRevision, language, view.query, view.levels]);
 
-  return (<section id="logs" className="tab-panel log-view" data-panel="logs" role="log" aria-live="polite" aria-relevant="additions text" ref={list} onScroll={(event) => {
+  return (<section id={UI_TARGETS.logs} tabIndex={-1} className="tab-panel log-view" data-panel="logs" role="log" aria-live="polite" aria-relevant="additions text" ref={list} onScroll={(event) => {
     const element = event.currentTarget;
     follow.current = element.scrollHeight - element.clientHeight - element.scrollTop <= SCROLL_TAIL_TOLERANCE;
   }}>

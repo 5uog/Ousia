@@ -36,4 +36,5 @@ export const NAMED_KEYS = {
 export const MODIFIER_ALIASES = { control: "Control", ctrl: "Control", alt: "Alt", option: "Alt", shift: "Shift", super: "Super", meta: "Super", command: "Super", cmd: "Super" } as const;
 
 export const ALT_GRAPH_MODIFIER = "AltGraph";
-export const FOCUS_AND_ACTIVATION_SHORTCUTS = Object.freeze([NAMED_KEYS.Tab, `Shift${SHORTCUT_SEPARATOR}${NAMED_KEYS.Tab}`, NAMED_KEYS.Enter, NAMED_KEYS[" "], NAMED_KEYS.Escape]);
+export const PAGE_FIND_SHORTCUT = `Control${SHORTCUT_SEPARATOR}F`;
+export const FOCUS_AND_ACTIVATION_SHORTCUTS = Object.freeze([NAMED_KEYS.Tab, `Shift${SHORTCUT_SEPARATOR}${NAMED_KEYS.Tab}`, NAMED_KEYS.Enter, NAMED_KEYS[" "], NAMED_KEYS.Escape, PAGE_FIND_SHORTCUT]);

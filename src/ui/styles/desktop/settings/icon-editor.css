@@ -139,6 +139,11 @@
   inset-block-end: var(--settings-action-gap);
   width: fit-content;
   max-width: calc(100% - 2 * var(--settings-action-gap));
+  pointer-events: none;
+}
+
+.application-icon-crop-hint,
+.page-search-trigger {
   padding: var(--icon-choice-gap);
   border-radius: var(--control-radius);
   background: var(--mono-popup-glass);
@@ -146,7 +151,6 @@
   color: var(--theme-text-primary);
   font-size: var(--icon-detail-font-size);
   overflow-wrap: anywhere;
-  pointer-events: none;
   user-select: none;
 }
 

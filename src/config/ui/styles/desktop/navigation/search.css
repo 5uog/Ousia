@@ -9,6 +9,8 @@
 }
 
 :root {
+  --page-search-width: calc(var(--compact-search-width) + var(--control-height) * 2);
+  --page-search-results-height: 50vh;
   --global-search-side-clearance: calc(var(--sidebar-inline-padding) + var(--sidebar-logo-rail) + var(--nav-link-gap));
   --search-control-duration: calc(150ms * var(--ui-motion-scale));
   --search-icon-opacity: 0.72;

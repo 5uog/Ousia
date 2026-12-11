@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { UI_TARGETS } from "../../config/ui/navigation/navigation";
 import { jobSearchTarget } from "../../config/ui/navigation/search-history";
 import { isActiveJob } from "../../config/jobs/contract";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
@@ -149,7 +150,7 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
     }
   }
 
-  return (<section className="tab-panel application-panel" data-panel="jobs">
+  return (<section id={UI_TARGETS.jobs} tabIndex={-1} className="tab-panel application-panel" data-panel="jobs">
     <div className="settings-form">
       <div className="settings-section calculation-layout">
         <div className="calculation-left">
