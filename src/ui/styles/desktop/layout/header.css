@@ -14,40 +14,17 @@
 
 .topbar {
   position: relative;
-  grid-column: 2;
+  grid-column: 1 / -1;
   grid-row: 1;
-  z-index: var(--chrome-header-layer);
-
+  z-index: var(--global-search-layer);
   min-width: 0;
   height: var(--topbar-height);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--topbar-gap);
-  padding: 0 var(--workspace-inline-padding);
-
-  background: transparent;
-  border-radius: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
 
-.topbar-title-region {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-}
-
-.topbar-title-region > h2 {
-  min-width: 0;
-  font-size: var(--topbar-heading-size);
-  white-space: nowrap;
-}
-
-.topbar-version {
-  flex: 0 0 auto;
-  margin-inline-start: auto;
-  color: var(--theme-text-secondary);
-  font: var(--topbar-version-font);
-  font-family: var(--ui-numeric-font, var(--font-family-monospace));
-  font-variant-numeric: var(--ui-numeric-variant, tabular-nums);
+.topbar > .global-search {
+  width: min(var(--compact-search-width), calc(100% - 2 * var(--global-search-side-clearance)));
+  pointer-events: auto;
 }

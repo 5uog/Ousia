@@ -8,29 +8,11 @@
     --workspace-inline-padding: var(--sidebar-inline-padding);
   }
 
-  .topbar {
-    min-height: var(--topbar-height);
-    height: auto;
-    flex-wrap: wrap;
-    gap: var(--settings-action-gap);
-    padding-block: var(--field-label-gap);
-  }
-
 }
 
 @media (max-width: 560px) {
   :root {
     --nav-link-icon-column: var(--sidebar-compact-icon-column);
     --nav-link-gap: var(--settings-action-gap);
-    --search-popup-viewport-inset: calc(2 * var(--sidebar-block-padding) + var(--nav-logo-size) + var(--nav-link-gap) + var(--control-height) + var(--search-popup-offset));
-  }
-
-  .topbar-title-region {
-    flex-wrap: wrap;
-  }
-
-  .topbar-title-region > h2 {
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 }

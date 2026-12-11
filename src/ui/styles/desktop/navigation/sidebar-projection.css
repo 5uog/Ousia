@@ -20,7 +20,7 @@ input[inputmode="decimal"],
   border-left: var(--chrome-divider-width) solid transparent;
 }
 
-.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace, .workspace-scrollbars, .workspace-footer) {
+.app-shell[data-sidebar-placement="right"] > :is(.workspace, .workspace-scrollbars, .workspace-footer) {
   grid-column: 1;
 }
 
@@ -145,21 +145,6 @@ input[inputmode="decimal"],
   gap: var(--nav-item-gap) 0;
 }
 
-.sidebar .global-search {
-  grid-column: 2;
-  grid-row: 1;
-  width: auto;
-  margin-inline-start: var(--nav-link-gap);
-  opacity: 1;
-  transition: opacity var(--sidebar-fade) ease;
-}
-
-@starting-style {
-  .sidebar .global-search {
-    opacity: 0;
-  }
-}
-
 .app-shell[data-sidebar-placement="right"] .sidebar .nav-logo {
   grid-template-columns: minmax(0, 1fr) var(--sidebar-logo-rail);
 }
@@ -167,11 +152,6 @@ input[inputmode="decimal"],
 .app-shell[data-sidebar-placement="right"] .sidebar .nav-logo-image {
   grid-column: 2;
   grid-row: 1;
-}
-
-.app-shell[data-sidebar-placement="right"] .sidebar .global-search {
-  grid-column: 1;
-  margin-inline: 0 var(--nav-link-gap);
 }
 
 :root[data-sidebar-collapsed="true"] .sidebar .nav-link {
@@ -182,9 +162,4 @@ input[inputmode="decimal"],
 :root[data-sidebar-collapsed="true"] .sidebar .nav-link-action {
   min-height: 0;
   grid-template-rows: minmax(0, 1fr);
-}
-
-.sidebar .nav-logo[data-search-exiting="true"] .global-search {
-  opacity: 0;
-  pointer-events: none;
 }

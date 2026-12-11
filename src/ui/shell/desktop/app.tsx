@@ -35,6 +35,7 @@ import { useDesktopActions } from "../../client/settings/operations";
 import { useDesktop } from "../../client/state/desktop-state";
 import { desktop, reportClientFailure, reportRendererOperation, reportSoundFailure } from "../../client/state/transport";
 import { useLogView } from "../../client/logs/view";
+import { GlobalSearch } from "../../components/navigation/search";
 import { Sidebar } from "../../components/navigation/navigation";
 import { ReleaseNotesDialog } from "../../components/overlays/release-notes";
 import { ConfirmationDialog } from "../../components/overlays/confirmation";
@@ -304,7 +305,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
 
   if (!snapshot) return null;
 
-  const sidebar = (<Sidebar changeSearchHistory={changeSearchHistory} language={language} jobRevision={snapshot.jobRevision} search={snapshot.search} logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} product={snapshot.product} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={navigate} quit={quit} quitting={busy} />);
+  const sidebar = (<Sidebar logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={navigate} quit={quit} quitting={busy} />);
 
   return (<PresentationContext.Provider value={presentationContext}>
     <RegionalContext.Provider value={regionalDisplay}>
@@ -313,7 +314,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
         <div className="app-shell" data-context-help={appearance.presentation.contextHelp} data-tooltips={appearance.presentation.tooltips} data-tooltip-delay={appearance.presentation.tooltipDelay} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
           {appearance.sidebar.placement === "left" && sidebar}
           <header className="topbar">
-
+            <GlobalSearch changeSearchHistory={changeSearchHistory} language={language} jobRevision={snapshot.jobRevision} search={snapshot.search} product={snapshot.product} text={text} navigate={navigate} />
           </header>
 
           <main className="workspace">

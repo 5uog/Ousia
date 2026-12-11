@@ -18,7 +18,6 @@ type SidebarStructure = Readonly<{
   visible: readonly string[];
   pinned: readonly string[];
   labels: readonly HTMLElement[];
-  search: Element | null;
   motionTargets: readonly Element[]
 }>;
 
@@ -32,9 +31,8 @@ function readSidebarStructure(root: HTMLElement, previous?: SidebarStructure, di
   const visible = !previous || changed("visible") ? Array.from(sidebar?.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.page) ?? [], (element) => element.dataset.sidebarPage ?? "") : previous.visible;
   const pinned = !previous || changed("pinned") ? Array.from(sidebar?.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.favorite) ?? [], (element) => element.dataset.sidebarFavorite ?? "") : previous.pinned;
   const labels = !previous || changed("labels") ? Array.from(sidebar?.querySelectorAll<HTMLElement>(SIDEBAR_PROJECTION.label) ?? []) : previous.labels;
-  const search = !previous || changed("search") ? sidebar?.querySelector(SIDEBAR_PROJECTION.search) ?? null : previous.search;
   const motionTargets = !previous || changed("motionTargets") ? Array.from(sidebar?.querySelectorAll(SIDEBAR_PROJECTION.visibilityTargets) ?? []) : previous.motionTargets;
-  return { sidebar, shell, visible, pinned, labels, search, motionTargets };
+  return { sidebar, shell, visible, pinned, labels, motionTargets };
 }
 
 function effectiveMode(values: SidebarValues, { sidebar, shell }: SidebarStructure): SidebarMode | null {
@@ -165,10 +163,9 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
   }, { resize: true, frame: true, invalidate: resizeGeometry, failure: reportClientFailure });
 
   function readProjection(measurements: GeometryMeasurements): SidebarObservation | null {
-    const { sidebar, shell, labels, search } = structure;
+    const { sidebar, shell, labels } = structure;
     if (!sidebar || !shell || effective === null || effective === undefined) return { width: false, placement: false, mode: false, autoCollapse: false, order: false, hidden: false, favorites: false };
     if (effects.some((animation) => animation.playState === "running")) return null;
-    if (Boolean(search) !== (effective === "labels")) return null;
 
     const rootStyle = measurements.style(root);
     const requested = Number.parseFloat(rootStyle.getPropertyValue(SIDEBAR_PROJECTION.width));
@@ -260,17 +257,11 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
         if (record.attributeName === "data-sidebar-favorite") dirty.add("pinned");
         if (record.attributeName === "class") {
           const oldClasses = (record.oldValue ?? "").split(/\s+/u);
-          for (const field of ["labels", "search", "motionTargets"] as const) {
+          for (const field of ["labels", "motionTargets"] as const) {
             const selectors = SIDEBAR_STRUCTURE_SELECTORS[field].split(", ");
             if (selectors.some((selector) => target.matches(selector) !== oldClasses.includes(selector.slice(1)))) dirty.add(field);
           }
-          // Search result transitions depend on the search container's class.
           for (const element of structure.motionTargets) if (target === element || target.contains(element)) changedMotionTargets.add(element);
-        }
-
-        if (record.attributeName === "data-search-exiting") {
-          if (structure.search) changedMotionTargets.add(structure.search);
-          labelsRendered = undefined;
         }
 
         if (record.attributeName === "style" || record.attributeName === "hidden" || record.attributeName === "class") {
@@ -303,7 +294,7 @@ export function observeSidebar(root: HTMLElement, values: SidebarValues, observe
     childList: true,
     attributes: true,
     attributeOldValue: true,
-    attributeFilter: [SIDEBAR_PROJECTION.expandedAttribute, "data-sidebar-page", "data-sidebar-favorite", "data-sidebar-placement", "data-sidebar-mode", "data-sidebar-auto", SIDEBAR_PROJECTION.collapsedAttribute, "data-motion-enabled", "data-density", "data-search-exiting", "class", "style", "hidden"]
+    attributeFilter: [SIDEBAR_PROJECTION.expandedAttribute, "data-sidebar-page", "data-sidebar-favorite", "data-sidebar-placement", "data-sidebar-mode", "data-sidebar-auto", SIDEBAR_PROJECTION.collapsedAttribute, "data-motion-enabled", "data-density", "class", "style", "hidden"]
   });
 
   bind(structure);
