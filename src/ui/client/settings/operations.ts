@@ -36,105 +36,53 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
   const busyRef = useRef(false);
 
   const desktopSettings = snapshot?.desktopSettings;
+  const runExclusive = useCallback(async (operation: () => Promise<boolean>) => {
+    if (busyRef.current || busy) return false;
+
+    busyRef.current = true;
+    setBusy(true);
+
+    try {
+      return await operation();
+    } catch (error) {
+      reportClientFailure(error);
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }, [busy]);
+
+  const commitSetting = useCallback((operation: () => Promise<Result<Snapshot>>) => runExclusive(async () => {
+    const result = await operation();
+    if (result.ok) acceptSnapshot(result.value);
+    return result.ok;
+  }), [runExclusive, acceptSnapshot]);
+
   const change = useCallback(async (value: Appearance) => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return;
+    if (appearanceRevision === undefined) return;
+    await commitSetting(() => desktop.setAppearance({ expectedRevision: appearanceRevision, value }));
+  }, [appearanceRevision, commitSetting]);
 
-    busyRef.current = true;
-    setBusy(true);
+  const changeSplashImage = useCallback((field: SplashImageField, data: ArrayBuffer | null): Promise<boolean> => {
+    if (appearanceRevision === undefined) return Promise.resolve(false);
+    const expectedRevision = appearanceRevision;
+    return commitSetting(() => data === null ? desktop.saveSplashImage({ field, expectedRevision, data }) : sendBinary(data, field, expectedRevision, desktop.uploadSplashImage, (reference) => desktop.saveSplashImage({ field, expectedRevision, data: reference })));
+  }, [appearanceRevision, commitSetting]);
 
-    try {
-      const result = await desktop.setAppearance({ expectedRevision: appearanceRevision, value });
-      if (result.ok) acceptSnapshot(result.value);
-    } catch (error) {
-      reportClientFailure(error);
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
+  const changeBackground = useCallback((edit: ThemeBackgroundEdit): Promise<boolean> => appearanceRevision === undefined ? Promise.resolve(false) : commitSetting(() => sendThemeBackground(appearanceRevision, edit)), [appearanceRevision, commitSetting]);
 
-  const changeSplashImage = useCallback(async (field: SplashImageField, data: ArrayBuffer | null): Promise<boolean> => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return false;
+  const changePreset = useCallback((action: ThemePresetAction): Promise<boolean> => appearanceRevision === undefined ? Promise.resolve(false) : commitSetting(() => desktop.changeThemePreset({ expectedRevision: appearanceRevision, ...action })), [appearanceRevision, commitSetting]);
 
-    busyRef.current = true;
-    setBusy(true);
-
-    try {
-      const expectedRevision = appearanceRevision;
-      const result = data === null ? await desktop.saveSplashImage({ field, expectedRevision, data }) : await sendBinary(data, field, expectedRevision, desktop.uploadSplashImage, (reference) => desktop.saveSplashImage({ field, expectedRevision, data: reference }));
-
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch (error) {
-      reportClientFailure(error);
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
-
-  const changeBackground = useCallback(async (edit: ThemeBackgroundEdit): Promise<boolean> => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return false;
-
-    busyRef.current = true;
-    setBusy(true);
-
-    try {
-      const result = await sendThemeBackground(appearanceRevision, edit);
-
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch (error) {
-      reportClientFailure(error);
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
-
-  const changePreset = useCallback(async (action: ThemePresetAction): Promise<boolean> => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return false;
-
-    busyRef.current = true;
-    setBusy(true);
-    try {
-      const result = await desktop.changeThemePreset({ expectedRevision: appearanceRevision, ...action });
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch (error) {
-      reportClientFailure(error);
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
-
-  const transferTheme = useCallback(async (action: "import" | "export", id: string | null): Promise<boolean> => {
-    if (busyRef.current || appearanceRevision === undefined || busy) return false;
-
-    busyRef.current = true;
-    setBusy(true);
-    try {
-      const command = { expectedRevision: appearanceRevision, id };
-      if (action === "export") {
-        const result = await desktop.exportTheme(command);
-        return result.ok && result.value;
-      }
-
-      const result = await desktop.importTheme(command);
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch (error) {
-      reportClientFailure(error);
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [appearanceRevision, busy, acceptSnapshot]);
+  const transferTheme = useCallback((action: "import" | "export", id: string | null): Promise<boolean> => {
+    if (appearanceRevision === undefined) return Promise.resolve(false);
+    const command = { expectedRevision: appearanceRevision, id };
+    if (action === "import") return commitSetting(() => desktop.importTheme(command));
+    return runExclusive(async () => {
+      const result = await desktop.exportTheme(command);
+      return result.ok && result.value;
+    });
+  }, [appearanceRevision, commitSetting, runExclusive]);
 
   const changeDesktop = useCallback(async <K extends DesktopSettingId,>(key: K, value: DesktopValues[K]) => {
     if (busyRef.current || appearanceRevision === undefined || !desktopSettings || busy) return;
@@ -206,25 +154,6 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
       setBusy(false);
     }
   }, [icon.customRevision, acceptSnapshot]);
-
-  const commitSetting = useCallback(async (operation: () => ReturnType<typeof desktop.changeShortcut>) => {
-    if (busyRef.current || busy) return false;
-
-    busyRef.current = true;
-    setBusy(true);
-
-    try {
-      const result = await operation();
-      if (result.ok) acceptSnapshot(result.value);
-      return result.ok;
-    } catch (error) {
-      reportClientFailure(error);
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }, [busy, acceptSnapshot]);
 
   const changeSearchHistory = useCallback(async (change: SearchHistoryChange) => {
     try {
