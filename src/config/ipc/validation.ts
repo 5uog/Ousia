@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { isSoundChange, isSoundFailure } from "../settings/notifications/sound";
 import { isBadgeChange } from "../settings/notifications/badge";
 import { isNotificationChange } from "../settings/notifications/desktop";
 import { isRegionalChange } from "../settings/regional/preferences";
@@ -55,6 +56,8 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "globalShortcutChange": return isGlobalShortcutChange(value.input);
     case "badgeChange": return isBadgeChange(value.input);
     case "notificationChange": return isNotificationChange(value.input);
+    case "soundChange": return isSoundChange(value.input);
+    case "soundFailure": return isSoundFailure(value.input);
     case "regionalChange": return isRegionalChange(value.input);
     case "regionalObserved": return isNonnegativeInteger(value.input);
     case "searchChange": return isSearchChange(value.input);

@@ -4,13 +4,16 @@
  */
 
 export const BRIDGE_KEY = "ousia";
-export const CONTRACT_VERSION = 53;
+export const CONTRACT_VERSION = 54;
 const channel = (name: string) => `${BRIDGE_KEY}:${name}`;
 export const IPC = Object.freeze({
   snapshot: channel("snapshot"),
   globalShortcutChange: channel("shortcuts:global-change"),
   badgeChange: channel("notifications:badge-change"),
   notificationChange: channel("notifications:change"),
+  soundChange: channel("sound:change"),
+  soundFailure: channel("sound:failure"),
+  soundPlayback: channel("sound:playback"),
   regionalChange: channel("regional:change"),
   regionalObserved: channel("regional:observed"),
   searchChange: channel("search:change"),

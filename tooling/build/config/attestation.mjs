@@ -4,9 +4,9 @@
  */
 
 import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
-import { ARTIFACT_DIGEST } from "./release.mjs";
+import { ARTIFACT_DIGEST, RELEASE_PUBLICATION } from "./release.mjs";
 
-const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
+const { repository } = RELEASE_PUBLICATION;
 
 export const RELEASE_ATTESTATION = Object.freeze({
   repository,

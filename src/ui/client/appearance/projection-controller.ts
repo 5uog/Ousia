@@ -71,7 +71,6 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
     projectAttribute(root, "data-theme", activeThemePreview?.base ?? resolvedTheme);
     projectAttribute(root, "data-high-contrast", String(appearance.highContrast));
 
-    projectAttribute(document.body, "data-sidebar-placement", appearance.sidebar.placement);
     projectAttribute(document.body, "data-active-tab", page);
 
     if (appearanceRevision !== undefined) {

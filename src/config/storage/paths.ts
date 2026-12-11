@@ -15,6 +15,7 @@ export const SETTING_KEYS = Object.freeze({
   licenceAcceptance: "licence-acceptance",
 
   notificationPreferences: "notification-preferences",
+  soundPreferences: "sound-preferences",
   badgePreferences: "badge-preferences",
   regionalPreferencePrefix: "regional-preference",
   searchPreferences: "search-preferences",

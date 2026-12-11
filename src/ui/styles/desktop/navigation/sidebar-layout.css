@@ -4,7 +4,7 @@
  */
 
 .sidebar {
-  --sidebar-header-inset: max(0px, calc((var(--topbar-rendered-height) - var(--chrome-divider-width) - var(--sidebar-header-row-height)) / 2));
+  --sidebar-header-inset: max(0px, calc((var(--topbar-rendered-height) - var(--sidebar-header-row-height)) / 2));
   --sidebar-effective-content-width: calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
 
   position: relative;
@@ -19,28 +19,6 @@
   border-right: var(--chrome-divider-width) solid transparent;
   background: transparent;
   border-radius: 0;
-}
-
-body::before {
-  --titlebar-bottom: calc(var(--topbar-rendered-height) + var(--titlebar-inset));
-
-  position: fixed;
-  inset: 0;
-  z-index: var(--chrome-glass-layer);
-  clip-path: polygon(0 0, 100% 0, 100% var(--titlebar-bottom), var(--sidebar-effective-width) var(--titlebar-bottom), var(--sidebar-effective-width) 100%, 0 100%);
-  background: linear-gradient(to right, var(--sidebar-glass-surface) 0 var(--sidebar-effective-width), var(--mono-chrome-glass) var(--sidebar-effective-width));
-  backdrop-filter: var(--chrome-blur);
-  pointer-events: none;
-  content: "";
-}
-
-.sidebar::after {
-  position: absolute;
-  inset: var(--topbar-rendered-height) 0 0 auto;
-  width: var(--chrome-divider-width);
-  background: var(--chrome-divider);
-  pointer-events: none;
-  content: "";
 }
 
 .sidebar-container {

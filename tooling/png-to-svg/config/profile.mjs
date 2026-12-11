@@ -39,4 +39,6 @@ export const PNG_SAMPLE = Object.freeze({ bitsPerByte: 8, wideBitDepth: 16, wide
 export const PNG_METHOD = Object.freeze({ deflate: 0, adaptiveFiltering: 0, nonInterlaced: 0 });
 export const CONTOUR = Object.freeze({ directionCount: 4, minimumVertices: 3, east: 0, south: 1, west: 2, north: 3, rightTurn: 1, straight: 0, leftTurn: 3, reverse: 2 });
 
+export const CONTOUR_TURN_PRIORITY = Object.freeze([CONTOUR.rightTurn, CONTOUR.straight, CONTOUR.leftTurn, CONTOUR.reverse]);
+
 export const ASSET_NAME_PATTERN = SVG_ASSET.stem;

@@ -6,13 +6,13 @@
 .workspace-status {
   grid-column: 2;
   grid-row: 3;
+  position: relative;
+  z-index: var(--chrome-header-layer);
   min-width: 0;
   min-height: var(--control-height);
   display: flex;
   align-items: center;
   padding: var(--log-entry-padding);
-  border-top: var(--chrome-divider-width) solid var(--custom-border, var(--chrome-divider));
-  background: var(--mono-chrome-glass);
   color: var(--theme-text-secondary);
   font-size: var(--field-label-font-size);
   overflow-wrap: anywhere;

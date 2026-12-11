@@ -24,6 +24,7 @@ test(messages.logText("test.settings.presentation"), () => {
   const baseAppearance = { ...DEFAULT_APPEARANCE };
   delete baseAppearance.presentation;
   const { pauseInactive, syncReducedMotion, ...legacyPresentation } = DEFAULT_PRESENTATION;
+
   assert.equal(pauseInactive, false);
   assert.equal(syncReducedMotion, true);
   assert.deepEqual(restoreAppearance({
@@ -40,6 +41,7 @@ test(messages.logText("test.settings.presentation"), () => {
     ...DEFAULT_APPEARANCE,
     presentation: { ...legacyPresentation, pauseInactive: "yes" }
   }), null);
+
   assert.equal(DEFAULT_PRESENTATION.scrollbars, "always");
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
@@ -47,9 +49,11 @@ test(messages.logText("test.settings.presentation"), () => {
   })?.presentation.scrollbars, "auto");
   assert.deepEqual(restoreAppearance(baseAppearance), DEFAULT_APPEARANCE);
   assert.equal(isPresentationValues({ ...DEFAULT_PRESENTATION, statusBar: "yes" }), false);
+
   const presentation = { ...DEFAULT_PRESENTATION, statusBar: true, pauseInactive: true, syncReducedMotion: false };
   const path = join(root, "presentation.sqlite");
   let database = openDatabase(path);
+
   try {
     const settings = createSettings(database);
     settings.write(APPEARANCE_STORAGE.key, { ...DEFAULT_APPEARANCE, presentation: legacyPresentation });
@@ -68,12 +72,14 @@ test(messages.logText("test.settings.presentation"), () => {
     expectedRevision: initial.appearanceRevision,
     value: { ...initial.appearance, presentation }
   });
+
   assert.equal(saved.logs.at(-1).message.id, "log.interface.saved");
   for (const id of ["ui.interface.pauseInactive", "ui.interface.syncReducedMotion"]) {
     const log = saved.logs.find((entry) => entry.message.id === "log.interface.saved" && entry.message.params?.setting?.id === id);
     assert.ok(log);
     assertNaturalLog(log.message);
   }
+
   const observed = { revision: saved.appearanceRevision, values: DEFAULT_INTERFACE, sidebar: sidebarObserved, presentation };
   assert.deepEqual(application.confirmInterface({ ...observed, revision: initial.appearanceRevision }), saved);
   const applied = application.confirmInterface(observed);
@@ -121,6 +127,7 @@ test(messages.logText("test.settings.geometry-observation"), () => {
     events.push("style");
     return { width: "100px" };
   });
+
   const { geometry } = /** @type {ReturnType<typeof load>} */ (moduleExports);
   const first = geometry.register((stage) => {
     events.push("read-first");
@@ -142,8 +149,10 @@ test(messages.logText("test.settings.geometry-observation"), () => {
       events.push("write-second");
     };
   }, { resize: true });
+
   listeners.get("resize")();
   assert.deepEqual(events, ["read-first", "rect", "style", "read-second", "write-first", "write-second", "read-after-write", "rect"]);
+
   first.disconnect();
   second.disconnect();
   assert.equal(listeners.size, 0);
@@ -152,6 +161,7 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   const border = geometry.register((stage) => {
     assert.equal(stage.borderBox(element)?.blockSize, 40);
   });
+
   border.observe(element, "border-box");
   assert.equal(notifications.length, 1);
   notifications[0]([
@@ -163,13 +173,215 @@ test(messages.logText("test.settings.geometry-observation"), () => {
     }
   ]);
   assert.deepEqual(events, []);
+
   border.disconnect();
   assert.deepEqual(events, ["disconnect"]);
   assert.equal(listeners.size, 0);
+
+  const { observeShell } = injected("src/ui/client/layout/shell-observer.js", {
+    "./measurement-coordinator": { geometry }
+  });
+
+  const header = {
+    getBoundingClientRect: () => ({ height: 72 })
+  };
+  let statusHeight = 38;
+  const status = {
+    getBoundingClientRect: () => ({ height: statusHeight })
+  };
+
+  const { SHELL_GEOMETRY_PROJECTION } = load(join(root, "src/config/ui/layout/shell.js"));
+  const { PRESENTATION_PROJECTION } = load(join(root, "src/config/ui/layout/projection.js"));
+  const elements = new Map([
+    [SHELL_GEOMETRY_PROJECTION.header, header],
+    [PRESENTATION_PROJECTION.statusBar, status]
+  ]);
+  const projected = new Map();
+  const documentRoot = {
+    querySelector: (selector) => elements.get(selector) ?? null,
+    style: {
+      getPropertyValue: (property) => projected.get(property) ?? "",
+      setProperty: (property, value) => projected.set(property, value),
+      removeProperty: (property) => projected.delete(property)
+    }
+  };
+
+  const disconnectShell = observeShell(documentRoot);
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.headerHeight), "72px");
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.statusHeight), "38px");
+
+  statusHeight = 54.5;
+  notifications.at(-1)([
+    {
+      target: status,
+      borderBoxSize: [
+        { inlineSize: 100, blockSize: statusHeight }
+      ]
+    }
+  ]);
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.statusHeight), "54.5px");
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.headerHeight), "72px");
+
+  disconnectShell();
+  assert.equal(projected.size, 0);
+  assert.equal(listeners.size, 0);
+
+  elements.delete(PRESENTATION_PROJECTION.statusBar);
+  const disconnectWithoutStatus = observeShell(documentRoot);
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.statusHeight), "0px");
+  disconnectWithoutStatus();
+  assert.equal(projected.size, 0);
+});
+
+test(messages.logText("test.settings.workspace-scroll"), () => {
+  const { WORKSPACE_SCROLL_PROJECTION } = load(join(root, "src/config/ui/layout/shell.js"));
+  const observed = new Set();
+  const properties = new Map();
+  const sourceProperties = new Map();
+  const source = Object.assign(new EventTarget(), {
+    children: [
+      {}
+    ],
+    scrollLeft: 0,
+    scrollTop: 0,
+    scrollWidth: 600,
+    scrollHeight: 900,
+    clientWidth: 300,
+    clientHeight: 400,
+    offsetWidth: 311,
+    style: {
+      getPropertyValue: (property) => sourceProperties.get(property) ?? "",
+      setProperty: (property, value) => sourceProperties.set(property, value),
+      removeProperty: (property) => sourceProperties.delete(property)
+    }
+  });
+
+  const scrollbars = Object.assign(new EventTarget(), {
+    scrollLeft: 0,
+    scrollTop: 0,
+    style: {
+      getPropertyValue: (property) => properties.get(property) ?? "",
+      setProperty: (property, value) => properties.set(property, value),
+      removeProperty: (property) => properties.delete(property)
+    }
+  });
+
+  const style = {
+    borderLeftWidth: "1px",
+    borderRightWidth: "1px",
+    overflowX: "auto",
+    overflowY: "auto",
+    getPropertyValue: (property) => property === WORKSPACE_SCROLL_PROJECTION.scrollbarSize ? "9px" : ""
+  };
+  /** @type {{ mutate?: (records: { target: EventTarget; type: string }[]) => void }} */
+  const callbacks = {};
+  let disconnected = false;
+  let mutationDisconnected = false;
+
+  const geometry = {
+    register(read) {
+      const run = () => {
+        let next = read;
+        while (next) next = next({
+          style: () => style
+        })?.();
+      };
+
+      return {
+        observe: (element) => observed.add(element),
+        unobserve: (element) => observed.delete(element),
+        request: run,
+        run,
+        disconnect() {
+          disconnected = true;
+          observed.clear();
+        }
+      };
+    }
+  };
+
+  class Observer {
+    /** @param {NonNullable<typeof callbacks.mutate>} callback */
+    constructor(callback) {
+      callbacks.mutate = callback;
+    }
+
+    observe() {}
+
+    disconnect() {
+      mutationDisconnected = true;
+    }
+  }
+
+  const filename = join(root, "src/ui/client/layout/workspace-scroll.js");
+  const require = createRequire(filename);
+  const moduleExports = {};
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "require", "MutationObserver"])(moduleExports, (name) => name === "./measurement-coordinator" ? { geometry } : require(name), Observer);
+
+  const { observeWorkspaceScroll } = /** @type {ReturnType<typeof load>} */ (moduleExports);
+  const elements = new Map([
+    [WORKSPACE_SCROLL_PROJECTION.source, source],
+    [WORKSPACE_SCROLL_PROJECTION.scrollbars, scrollbars]
+  ]);
+
+  const disconnect = observeWorkspaceScroll({
+    querySelector: (selector) => elements.get(selector) ?? null
+  });
+
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.inlineRange), "300px");
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.blockRange), "500px");
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.inlineSize), "10px");
+  assert.equal(sourceProperties.get(WORKSPACE_SCROLL_PROJECTION.blockSize), "9px");
+  assert.equal(observed.size, 3);
+
+  source.scrollTop = 120;
+  source.scrollLeft = 70;
+  source.dispatchEvent(new Event("scroll"));
+  assert.equal(scrollbars.scrollTop, 120);
+  assert.equal(scrollbars.scrollLeft, 70);
+
+  scrollbars.scrollTop = 260;
+  scrollbars.scrollLeft = 150;
+  source.dispatchEvent(new Event("scroll"));
+  scrollbars.dispatchEvent(new Event("scroll"));
+  assert.equal(source.scrollTop, 260);
+  assert.equal(source.scrollLeft, 150);
+
+  const previous = source.children[0];
+  source.children = [
+    {}
+  ];
+  source.scrollHeight = 700;
+  source.scrollWidth = 300;
+  source.scrollLeft = 0;
+
+  assert.ok(callbacks.mutate);
+  callbacks.mutate([
+    { target: source, type: "childList" }
+  ]);
+
+  assert.equal(observed.has(previous), false);
+  assert.equal(observed.has(source.children[0]), true);
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.inlineRange), "0px");
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.blockRange), "300px");
+  assert.equal(sourceProperties.get(WORKSPACE_SCROLL_PROJECTION.blockSize), "0px");
+  assert.equal(scrollbars.scrollLeft, 0);
+
+  disconnect();
+  assert.equal(disconnected, true);
+  assert.equal(mutationDisconnected, true);
+  assert.equal(observed.size, 0);
+  assert.equal(properties.size, 0);
+  assert.equal(sourceProperties.size, 0);
+
+  source.scrollTop = 40;
+  source.dispatchEvent(new Event("scroll"));
+  assert.equal(scrollbars.scrollTop, 260);
 });
 
 test(messages.logText("test.settings.motion-scale"), () => {
   const { ANIMATION_SPEEDS, motionScale, motionSuppressed, isAnimationSpeed } = load(join(root, "src/config/settings/interface/presentation.js"));
+
   for (const speed of ANIMATION_SPEEDS) {
     assert.equal(isAnimationSpeed(speed), true);
     assert.equal(motionScale({ uiAnimations: true, animationSpeed: speed }), 1 / speed);
@@ -177,6 +389,7 @@ test(messages.logText("test.settings.motion-scale"), () => {
     assert.equal(motionScale({ uiAnimations: true, animationSpeed: speed }, true), 0);
   }
   assert.equal(isAnimationSpeed(0), false);
+
   let systemReduced = false;
   const { nativeMotionScale } = injected("src/app/lifecycle/windows/presentation/system-motion.js", {
     electron: {
@@ -185,6 +398,7 @@ test(messages.logText("test.settings.motion-scale"), () => {
       }
     }
   });
+
   for (const pauseInactive of [false, true]) {
     for (const syncReducedMotion of [false, true]) {
       for (const active of [false, true]) {
@@ -272,6 +486,7 @@ test(messages.logText("test.settings.splash-motion"), async () => {
   compileFunction(readFileSync(filename, "utf8"), ["exports", "require", "window", "document"])(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), mockWindow, {
     createElement: () => canvas
   });
+
   const { prepareSplashGif } = /** @type {typeof import("../../../../../src/ui/client/images/splash-gif.js")} */ (moduleExports);
   const api = /** @type {import("../../../../../src/config/ipc/contract.js").SplashApi} */ (/** @type {unknown} */ ({
     onStart: (callback) => {
@@ -282,32 +497,39 @@ test(messages.logText("test.settings.splash-motion"), async () => {
     },
     playback: (result) => events.push(result)
   }));
+
   const { SPLASH_PLAYBACK } = load(join(root, "src/config/ipc/channels.js"));
   const player = await prepareSplashGif(new ArrayBuffer(0), 1, "infinite", api, true);
+
   assert.ok(callbacks.started);
   callbacks.started();
   assert.deepEqual(drawn, [0]);
   assert.equal(timers.size, 0);
   assert.deepEqual(events, []);
+
   reduced = false;
   assert.ok(callbacks.motionChanged);
   callbacks.motionChanged();
   assert.equal(timers.size, 1);
   assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
+
   const [id, callback] = timers.entries().next().value;
   timers.delete(id);
   callback();
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(drawn, [0, 1]);
+
   reduced = true;
   assert.ok(callbacks.motionChanged);
   callbacks.motionChanged();
   assert.equal(timers.size, 0);
+
   reduced = false;
   assert.ok(callbacks.motionChanged);
   callbacks.motionChanged();
   assert.equal(timers.size, 1);
   assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
+
   player.close();
   assert.equal(timers.size, 0);
   assert.equal(closed, true);
@@ -322,12 +544,15 @@ test(messages.logText("test.settings.native-fade"), async () => {
     isDestroyed: () => false,
     setOpacity: (value) => values.push(value)
   };
+
   assert.equal(await fade(window, 0, 1, 0), true);
   assert.equal(values.at(-1), 1);
+
   assert.equal(await fade(window, 0, 1, 0, () => false), false);
   assert.equal(values.length, 1);
   assert.equal(await fade(window, 0, 1, 100, undefined, () => true), true);
   assert.equal(values.at(-1), 1);
+
   await assert.rejects(() => fade({
     ...window,
     setOpacity: () => {

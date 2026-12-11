@@ -3,8 +3,16 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { ICON_CROP } from "../../../config/settings/image/application-icon";
 import type { Crop } from "../../../config/settings/image/application-icon";
 import { constrainCrop, cropGeometry, ICON_CROP_TARGET } from "../../../config/settings/image/icon-crop";
+
+export function animatedIconStyle(bitmap: Parameters<typeof cropGeometry>[0], crop: Readonly<Crop>) {
+  const { width, height } = cropGeometry(bitmap, crop);
+  const percent = (value: number) => `${100 * value / ICON_CROP.size}%`;
+
+  return { width: percent(width), height: percent(height), left: percent(ICON_CROP.size / 2 + crop.offsetX), top: percent(ICON_CROP.size / 2 + crop.offsetY), transform: `translate(-50%, -50%) rotate(${crop.rotation}deg)` };
+}
 
 export function drawIconCrop(canvas: HTMLCanvasElement, bitmap: ImageBitmap | null, crop: Readonly<Crop>, target = ICON_CROP_TARGET): boolean {
   const context = canvas.getContext("2d", { alpha: true });

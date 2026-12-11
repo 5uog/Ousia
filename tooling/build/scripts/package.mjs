@@ -14,7 +14,7 @@ import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { dirname, join } from "node:path";
 import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
-import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
+import { BUILD_DIRECTORY_REMOVAL, BUILD_METADATA, BUILD_PATHS } from "../config/paths.mjs";
 import { nativeSigningConfiguration, nativeSigningEnvironment, nativeSigningPolicy } from "../src/distribution/authentication/policy.mjs";
 import { verifyNativeAuthentication } from "../src/distribution/authentication/verify.mjs";
 import { distribution } from "../src/distribution/distribution.mjs";
@@ -45,6 +45,7 @@ requirePath(main);
 
 const builderPath = findPackageJSON("electron-builder", import.meta.url);
 assert.ok(builderPath);
+
 const builder = JSON.parse(readFileSync(builderPath, "utf8"));
 assert.equal(builder.name, "electron-builder");
 
@@ -55,7 +56,7 @@ const executable = requirePath(join(dirname(builderPath), bin));
 
 const path = absolute(BUILD_PATHS.builderConfiguration);
 mkdirSync(dirname(path), { recursive: true });
-writeFileSync(path, `${JSON.stringify(nativeSigningConfiguration(target, nativePolicy, builderEnvironment), null, 2)}\n`);
+writeFileSync(path, `${JSON.stringify(nativeSigningConfiguration(target, nativePolicy, builderEnvironment), null, BUILD_METADATA.indentation)}\n`);
 
 rmSync(absolute(BUILD_PATHS.distributionReport), { force: true });
 for (const file of [...target.installers, target.sbom]) {
@@ -99,7 +100,7 @@ for (const [source, destination] of [
 
 const installers = files.filter(({ file }) => target.installers.includes(file));
 const bom = await createSbom(manifest.version, target, installers);
-writeFileSync(absolute(target.sbom), `${JSON.stringify(bom, null, 2)}\n`);
+writeFileSync(absolute(target.sbom), `${JSON.stringify(bom, null, BUILD_METADATA.indentation)}\n`);
 files.push(await artifactFingerprint(target.sbom));
 
 const report = { version: manifest.version, platform: target.platform, arch: target.arch, licence: licenceIdentity(), nativeAuthentication, files };
@@ -112,4 +113,4 @@ if (signer) {
   }
 } else console.warn(messages.logText("tooling.build.update_unsigned"));
 
-writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify(report, null, 2)}\n`);
+writeFileSync(absolute(BUILD_PATHS.distributionReport), `${JSON.stringify(report, null, BUILD_METADATA.indentation)}\n`);

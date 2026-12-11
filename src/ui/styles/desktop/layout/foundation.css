@@ -4,21 +4,13 @@
  */
 
 body,
-body::before,
 #root,
 .app-shell,
+.app-shell::before,
+.workspace,
+.log-view,
 .sidebar {
   --sidebar-effective-width: inherit;
-}
-
-body,
-body::before,
-#root,
-.app-shell,
-.sidebar,
-.sidebar::after,
-.workspace,
-.workspace > .log-view {
   --topbar-rendered-height: inherit;
 }
 
