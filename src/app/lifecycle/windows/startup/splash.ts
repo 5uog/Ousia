@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { MILLISECONDS_PER_SECOND } from "../../../../config/shared/units";
+
 import { DIAGNOSTIC_LIMIT } from "../../../../config/event-stream/logging";
 import { decodeSplashImage } from "../../../../config/settings/splash/splash-image";
 import { decodeBackgroundAsset } from "../../../../config/settings/theme/theme-background";
@@ -223,7 +225,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
 
     if (presentation === SPLASH_PRESENTATION.animated) window.webContents.send(SPLASH_IPC.start);
 
-    const minimumElapsed = delay(minimumSeconds * SPLASH_DURATION.millisecondsPerSecond);
+    const minimumElapsed = delay(minimumSeconds * MILLISECONDS_PER_SECOND);
     return { window, requestedSize, shown: fade(window, WINDOW_OPACITY.transparent, WINDOW_OPACITY.opaque, SPLASH.fadeIn * motion, undefined, () => appearance !== undefined && nativeMotionScale(appearance.presentation) === 0).then(() => undefined), minimumElapsed, presentation, gifRequested, dedicatedRequested, dedicatedFailure, fixedFrame: dedicated?.mime === GIF_MIME && !gifRequested ? dedicated.frame + 1 : null, backgroundMode, backgroundFailure, speed, repetition, playback };
   } catch (error) {
     if (!window.isDestroyed()) window.destroy();

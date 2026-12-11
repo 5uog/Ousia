@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_DAY } from "../../shared/units";
+
 import manifest from "../../../../package.json";
 import { isReleaseVersion, releaseChannel, UPDATE_CHANNELS } from "./release";
 import type { UpdateChannel } from "./release";
@@ -12,11 +14,9 @@ import type { SettingDefinition } from "../definition";
 
 export const UPDATE_INTERVALS = ["startup", "daily", "weekly"] as const;
 export type UpdateInterval = (typeof UPDATE_INTERVALS)[number];
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
 const WEEK_DAYS = 7;
-export const UPDATE_INTERVAL_MS = { startup: null, daily: DAY_MS, weekly: WEEK_DAYS * DAY_MS } as const satisfies Record<UpdateInterval, number | null>;
-export const UPDATE_BACKOFF_MS = HOUR_MS;
+export const UPDATE_INTERVAL_MS = { startup: null, daily: MILLISECONDS_PER_DAY, weekly: WEEK_DAYS * MILLISECONDS_PER_DAY } as const satisfies Record<UpdateInterval, number | null>;
+export const UPDATE_BACKOFF_MS = MILLISECONDS_PER_HOUR;
 export const UPDATE_INTERVAL_LABELS = { startup: "ui.updates.interval.startup", daily: "ui.updates.interval.daily", weekly: "ui.updates.interval.weekly" } as const;
 export const UPDATE_APPLY_TIMINGS = ["manual", "restart"] as const;
 export type UpdateApplyTiming = (typeof UPDATE_APPLY_TIMINGS)[number];

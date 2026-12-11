@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { PERCENT_FACTOR, MICROSECONDS_PER_MILLISECOND } from "../../shared/units";
+
 import type { BinaryReference } from "../image/binary-transfer";
 import { ICON_CROP } from "../image/application-icon";
 import { DEFAULT_ANIMATION_SPEED } from "../interface/presentation";
@@ -25,18 +27,18 @@ export function splashGifPasses(value: SplashGifRepetition, sourceRepetitions: n
 }
 
 export const DEFAULT_SPLASH_GIF_SPEED = DEFAULT_ANIMATION_SPEED;
-export const GIF_FRAME_TIMING = Object.freeze({ microsecondsPerMillisecond: 1000, defaultDelayMilliseconds: 100, minimumTimerMilliseconds: 1, maximumTimerMilliseconds: 2 ** 31 - 1 });
+export const GIF_FRAME_TIMING = Object.freeze({ defaultDelayMilliseconds: 100, minimumTimerMilliseconds: 1, maximumTimerMilliseconds: 2 ** 31 - 1 });
 
 export function isSplashGifSpeed(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
 export function splashFrameDelay(duration: number | null, speed: number): number {
-  const milliseconds = duration === null ? GIF_FRAME_TIMING.defaultDelayMilliseconds : duration / GIF_FRAME_TIMING.microsecondsPerMillisecond;
+  const milliseconds = duration === null ? GIF_FRAME_TIMING.defaultDelayMilliseconds : duration / MICROSECONDS_PER_MILLISECOND;
   return Math.max(GIF_FRAME_TIMING.minimumTimerMilliseconds, milliseconds / speed);
 }
 
-export const SPLASH_LOGO_VIEWPORT_PERCENT = 100 * SPLASH.logoSize / SPLASH.size;
+export const SPLASH_LOGO_VIEWPORT_PERCENT = PERCENT_FACTOR * SPLASH.logoSize / SPLASH.size;
 export const SPLASH_LOGO_SIZE_PROPERTY = "--splash-logo-size";
 export const DEFAULT_SPLASH_SIZE: WindowSize = Object.freeze({ width: SPLASH.size, height: SPLASH.size });
 

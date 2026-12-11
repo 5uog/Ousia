@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PERCENT_FACTOR } from "./percentage";
+import { PERCENT_FACTOR } from "../../shared/units";
 
 export const DEFAULT_ANNUAL_RETURN = 0.05;
 const MONTHS_PER_YEAR = 12;

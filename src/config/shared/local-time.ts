@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-const MINUTES_PER_HOUR = 60;
+import { MINUTES_PER_HOUR } from "./units";
 const LOCAL_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 
 export function isLocalTime(value: unknown): value is string {

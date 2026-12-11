@@ -15,7 +15,6 @@ export const GITHUB_RELEASE_REQUEST = Object.freeze({
   retryStatuses: [403, 429] as const,
   retryAfter: "retry-after",
   rateLimitReset: "x-ratelimit-reset",
-  millisecondsPerSecond: 1000,
   headers: { Accept: source.apiAccept, [source.apiVersionHeader]: source.apiVersion },
   linkHeader: "link",
   nextLink: /;\s*rel="next"/u

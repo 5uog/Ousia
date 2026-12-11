@@ -26,7 +26,7 @@ import type { InterfaceValues } from "../interface/interface";
 export { THEMES, THEME_MODES } from "../theme/theme-base";
 export type { Theme, ThemeMode } from "../theme/theme-base";
 
-export const SPLASH_DURATION = Object.freeze({ minimum: 5, maximum: 20, initial: 5, step: 1, millisecondsPerSecond: 1000 });
+export const SPLASH_DURATION = Object.freeze({ minimum: 5, maximum: 20, initial: 5, step: 1 });
 
 export const LANGUAGES = ["en", "ja"] as const;
 

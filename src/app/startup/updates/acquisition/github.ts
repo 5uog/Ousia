@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { MILLISECONDS_PER_SECOND } from "../../../../config/shared/units";
+
 import { GITHUB_RELEASE_REQUEST, RELEASE_API, RELEASE_SOURCE } from "../../../../config/settings/updates/release";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 
@@ -23,7 +25,7 @@ function retryDeadline(response: Response): number | null {
   const epoch = reset === null ? NaN : Number(reset);
   const now = Date.now();
 
-  const deadlines = [Number.isFinite(seconds) && seconds >= 0 ? now + seconds * contract.millisecondsPerSecond : date, epoch * contract.millisecondsPerSecond].filter(Number.isFinite);
+  const deadlines = [Number.isFinite(seconds) && seconds >= 0 ? now + seconds * MILLISECONDS_PER_SECOND : date, epoch * MILLISECONDS_PER_SECOND].filter(Number.isFinite);
 
   return deadlines.length ? Math.max(now, ...deadlines) : null;
 }

@@ -12,7 +12,7 @@ import type { CalculationInput, ProjectionInput } from "../../../config/runtime/
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 import { PROJECTION_DEFAULT_MONTHLY_RATE, PROJECTION_DEFAULTS, INVALID_PROJECTION_INTEGER, DEFAULT_ANNUAL_RETURN } from "../../../config/ui/calculation/form";
-import { PERCENT_FACTOR } from "../../../config/ui/calculation/percentage";
+import { PERCENT_FACTOR } from "../../../config/shared/units";
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { ContextualHelp } from "../overlays/contextual-help";
 

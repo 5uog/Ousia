@@ -13,7 +13,7 @@ import { currencyLabel, formatMoney } from "../../client/regional/money-format";
 import { projectionGeometry, principalAt } from "../../client/calculation/chart-geometry";
 import { gainTone } from "../../client/calculation/gain-tone";
 import { PROJECTION_CHART } from "../../../config/ui/calculation/chart";
-import { PERCENT_FACTOR } from "../../../config/ui/calculation/percentage";
+import { PERCENT_FACTOR } from "../../../config/shared/units";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";

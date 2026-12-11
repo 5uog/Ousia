@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { PERCENT_FACTOR } from "../../../config/shared/units";
+
 import { DEBUG_GRID } from "../../../config/ui/layout/grid-diagnostics";
 
 type Bounds = Readonly<{
@@ -31,7 +33,7 @@ function tracks(value: string, gapValue: string, alignment: string, start: numbe
   const sizes = trackSizes(value);
   if (sizes.length === 0) return undefined;
 
-  let gap = gapValue.endsWith("%") ? pixels(gapValue) * extent / 100 : pixels(gapValue);
+  let gap = gapValue.endsWith("%") ? pixels(gapValue) * extent / PERCENT_FACTOR : pixels(gapValue);
   const used = sizes.reduce((total, size) => total + size, 0) + gap * (sizes.length - 1);
   const remaining = extent - used;
   const distributed = Math.max(0, remaining);
