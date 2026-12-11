@@ -21,11 +21,18 @@ pub fn generate(fields: &[(&str, &str, &str)]) {
     let value = match *ty {
       "u32" => value.parse::<u32>().unwrap().to_string(),
       "u64" => value.parse::<u64>().unwrap().to_string(),
-      "&str" => format!("{:?}", value.strip_prefix('"').unwrap().strip_suffix('"').unwrap()),
+      "&str" => format!(
+        "{:?}",
+        value.strip_prefix('"').unwrap().strip_suffix('"').unwrap()
+      ),
       _ => unreachable!(),
     };
     output.push_str(&format!("pub const {constant}: {ty} = {value};\n"));
   }
 
-  fs::write(PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("runtime_contract.rs"), output).unwrap();
+  fs::write(
+    PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("runtime_contract.rs"),
+    output,
+  )
+  .unwrap();
 }

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 use crate::config::reference::{
-  ABSOLUTE_TOLERANCE, MIXTURE_SAMPLE_COUNT, MIXTURE_SEED, MIXTURE_TOLERANCE, RELATIVE_TOLERANCE,
-  REFERENCE_PRICE_INPUT, REFERENCE_VARIANCE_INPUT,
+  ABSOLUTE_TOLERANCE, MIXTURE_SAMPLE_COUNT, MIXTURE_SEED, MIXTURE_TOLERANCE, REFERENCE_PRICE_INPUT,
+  REFERENCE_VARIANCE_INPUT, RELATIVE_TOLERANCE,
 };
 
 fn close(actual: f64, expected: f64) {
@@ -137,10 +137,7 @@ pub fn reference_variance() -> Option<f64> {
 }
 
 pub fn verify() {
-  close(
-    reference_price().unwrap(),
-    106.18365465453596,
-  );
+  close(reference_price().unwrap(), 106.18365465453596);
   assert!(expected_price(100.0, 0.04, -0.04).is_none());
   assert!(garch_expected(0.01, 0.2, 0.8, 0.25, 2).is_none());
   close(garch_expected(0.01, 0.1, 0.8, 0.25, 2).unwrap(), 0.235);
