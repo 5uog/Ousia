@@ -17,9 +17,7 @@ export const DEFAULT_EXCLUDED_RELATIVE_PREFIXES = Object.freeze([EXPORT_OUTPUT_P
 
 export const DEFAULT_EXCLUDED_FILE_NAMES = Object.freeze([".DS_Store", ".env", ".env.development", ".env.development.local", ".env.local", ".env.production", ".env.production.local", ".env.test", ".env.test.local", ".eslintcache", "Thumbs.db", "coverage.xml", "desktop.ini", "lcov.info"]);
 
-export const REPOSITORY_PATCH_EXTENSION = ".patch";
-
-export const DEFAULT_EXCLUDED_EXTENSIONS = Object.freeze([".safetensors", ".ckpt", ".gguf", ".pt", ".pth", ".onnx", ".pyc", ".key", ".pem", ".pfx", ".bak", ".db", ".deb", ".diff", ".dmg", ".exe", ".far", ".gz", ".log", ".map", ".msi", ".orig", REPOSITORY_PATCH_EXTENSION, ".pkg", ".rej", ".rpm", ".sqlite", ".sqlite3", ".swo", ".swp", ".tar", ".temp", ".tgz", ".tmp", ".tsbuildinfo", ".zip", ".7z", ".parquet", ".duckdb", ".wal", ".sqlite-wal", ".sqlite-shm", ".sqlite3-wal", ".sqlite3-shm", ".db-wal", ".db-shm"]);
+export const DEFAULT_EXCLUDED_EXTENSIONS = Object.freeze([".safetensors", ".ckpt", ".gguf", ".pt", ".pth", ".onnx", ".pyc", ".key", ".pem", ".pfx", ".bak", ".db", ".deb", ".diff", ".dmg", ".exe", ".far", ".gz", ".log", ".map", ".msi", ".orig", ".patch", ".pkg", ".rej", ".rpm", ".sqlite", ".sqlite3", ".swo", ".swp", ".tar", ".temp", ".tgz", ".tmp", ".tsbuildinfo", ".zip", ".7z", ".parquet", ".duckdb", ".wal", ".sqlite-wal", ".sqlite-shm", ".sqlite3-wal", ".sqlite3-shm", ".db-wal", ".db-shm"]);
 
 export const DEFAULT_BINARY_EXTENSIONS = Object.freeze([".aac", ".aif", ".aiff", ".ani", ".apng", ".app", ".avif", ".avi", ".bin", ".bmp", ".bz2", ".class", ".cur", ".db", ".deb", ".dds", ".dll", ".dmg", ".doc", ".docx", ".dylib", ".eot", ".exe", ".flac", ".gif", ".gz", ".heic", ".heif", ".icns", ".ico", ".jar", ".jpeg", ".jpg", ".ktx", ".ktx2", ".m4a", ".m4v", ".mid", ".midi", ".mkv", ".mov", ".mp3", ".mp4", ".msi", ".npy", ".npz", ".ogg", ".opus", ".otf", ".pdf", ".pkg", ".pkl", ".png", ".ppt", ".pptx", ".pyd", ".rar", ".rpm", ".sqlite", ".so", ".tar", ".tga", ".tif", ".tiff", ".ttc", ".ttf", ".wasm", ".wav", ".webm", ".webp", ".woff", ".woff2", ".xls", ".xlsx", ".xz", ".7z", ".zip"]);
 

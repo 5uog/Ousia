@@ -5,9 +5,8 @@
 
 import { basename, extname } from "node:path";
 import { Buffer } from "node:buffer";
-import { DOCKER_PATCH_ROOT } from "../../config/paths.mjs";
 import { closeSync, openSync, readSync } from "node:fs";
-import { DEFAULT_BINARY_EXTENSIONS, DEFAULT_EXCLUDED_DIRECTORY_NAMES, RELOCATED_STORAGE_DIRECTORY, DEFAULT_EXCLUDED_EXTENSIONS, REPOSITORY_PATCH_EXTENSION, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES, BINARY_CONTENT_PROBE } from "../../config/exclusions.mjs";
+import { DEFAULT_BINARY_EXTENSIONS, DEFAULT_EXCLUDED_DIRECTORY_NAMES, RELOCATED_STORAGE_DIRECTORY, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES, BINARY_CONTENT_PROBE } from "../../config/exclusions.mjs";
 
 export function normalizePath(value) {
   return String(value || "").replace(/\\/g, "/").replace(/^\.\//u, "").replace(/\/+/g, "/").replace(/\/$/u, "");
@@ -51,10 +50,7 @@ export function shouldExcludeFile(entryName, relativePath, options) {
   if (!options.includeHidden && entryName.startsWith(".")) return true;
   if (DEFAULT_EXCLUDED_FILE_NAMES.includes(entryName) || entryName.startsWith(".env.")) return true;
   if (options.excludedFileNames?.includes(entryName)) return true;
-  const extension = extname(relativePath).toLowerCase();
-  const normalized = normalizePath(relativePath);
-  const repositoryPatch = extension === REPOSITORY_PATCH_EXTENSION && normalized === `${DOCKER_PATCH_ROOT}/${entryName}`;
-  if (!repositoryPatch && DEFAULT_EXCLUDED_EXTENSIONS.includes(extension)) return true;
+  if (DEFAULT_EXCLUDED_EXTENSIONS.includes(extname(relativePath).toLowerCase())) return true;
   if (matchesDefaultRelativePrefix(relativePath)) return true;
 
   const rules = options.excludeRules || [];
