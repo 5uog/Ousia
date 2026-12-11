@@ -16,7 +16,7 @@
   --workspace-frame-left: var(--sidebar-effective-width);
   --workspace-frame-right: calc(100% - var(--scrollbar-size));
   --workspace-frame-top: calc(var(--workspace-top-inset) + var(--titlebar-inset));
-  --workspace-frame-bottom: calc(100% - var(--workspace-bottom-inset));
+  --workspace-frame-bottom: calc(100% - var(--workspace-footer-height));
   --chrome-surface-direction: to right;
 
   position: fixed;
@@ -47,7 +47,7 @@
 .app-shell::after {
   grid-column: 2;
   grid-row: 2;
-  z-index: var(--chrome-header-layer);
+  z-index: var(--chrome-frame-layer);
   min-width: 0;
   min-height: 0;
   margin-inline-end: var(--scrollbar-size);

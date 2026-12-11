@@ -156,7 +156,8 @@
   background: var(--nav-hover-subtle);
 }
 
-.nav-link.active {
+.nav-link.active,
+.page-search-trigger {
   background: var(--mono-nav-selected);
   color: var(--theme-text-primary);
   border-color: var(--theme-nav-edge);

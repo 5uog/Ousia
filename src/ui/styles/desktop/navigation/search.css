@@ -207,9 +207,6 @@
   padding-inline: var(--field-inline-padding);
   border: var(--nav-link-border-width) solid var(--theme-nav-edge);
   border-radius: var(--nav-link-radius);
-  background: var(--mono-nav-selected);
-  box-shadow: var(--mono-field-inset);
-  color: var(--theme-text-primary);
   font-size: var(--nav-label-size);
   cursor: pointer;
   user-select: none;

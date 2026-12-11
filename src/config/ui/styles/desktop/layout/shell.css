@@ -32,7 +32,6 @@
   --titlebar-inset: env(titlebar-area-height, 0px);
   --workspace-top-inset: var(--scrollbar-size);
   --workspace-footer-height: 0px;
-  --workspace-bottom-inset: var(--workspace-footer-height);
   --workspace-scroll-range-inline: 0px;
   --workspace-scroll-range-block: 0px;
   --workspace-scrollbar-inline-size: 0px;
@@ -43,7 +42,7 @@
   --chrome-divider-width: 1px;
   --chrome-glass-layer: 79;
   --workspace-scrollbar-layer: calc(var(--chrome-glass-layer) - 1);
-  --chrome-header-layer: 80;
+  --chrome-frame-layer: 80;
   --chrome-sidebar-layer: 100;
   --global-search-layer: calc(var(--chrome-sidebar-layer) + 1);
   --workspace-top-spacing: 16px;
