@@ -26,12 +26,6 @@
   initial-value: 0;
 }
 
-@property --titlebar-bottom {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-
 @property --sidebar-header-inset {
   syntax: "<length>";
   inherits: false;
@@ -55,6 +49,8 @@
   --topbar-gap: 1.75rem;
   --titlebar-inset: env(titlebar-area-height, 0px);
   --topbar-rendered-height: var(--topbar-height);
+  --workspace-status-height: 0px;
+  --workspace-frame-radius: var(--control-radius);
   --workspace-inline-padding: clamp(24px, 3vw, 48px);
   --topbar-heading-size: clamp(1.4375rem, 2.3vw, 1.9375rem);
   --chrome-divider-width: 1px;

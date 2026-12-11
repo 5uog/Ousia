@@ -9,9 +9,13 @@
   min-width: 0;
   min-height: 0;
   max-width: 100%;
+  margin-inline-end: var(--scrollbar-size);
+  margin-block-end: var(--scrollbar-size);
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--workspace-top-spacing) var(--workspace-inline-padding) var(--workspace-bottom-padding);
+  border: var(--chrome-divider-width) solid var(--custom-border, var(--chrome-divider));
+  border-radius: var(--workspace-frame-radius);
   container: workspace / inline-size;
 }
 

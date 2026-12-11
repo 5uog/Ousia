@@ -13,7 +13,7 @@ import { DEFAULT_ICON } from "../../../config/settings/image/application-icon";
 import { LOGO_URL } from "../../../config/ui/assets";
 import { useApplicationIconPreview } from "../../client/icons/preview";
 import { DEFAULT_APPEARANCE } from "../../../config/settings/appearance/defaults";
-import { observeHeader } from "../../client/layout/header-observer";
+import { observeShell } from "../../client/layout/shell-observer";
 import { observeTitleBar } from "../../client/layout/title-bar-observer";
 import { observeFieldFocus } from "../../client/interaction/field-focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
@@ -146,8 +146,8 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
   useLayoutEffect(() => {
     if (!ready) return;
 
-    return observeHeader(document.documentElement);
-  }, [ready]);
+    return observeShell(document.documentElement);
+  }, [ready, appearance.presentation.statusBar]);
 
   useLayoutEffect(() => {
     document.body.classList.toggle("debug-outline", debugOutline);

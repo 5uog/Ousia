@@ -4,19 +4,11 @@
  */
 
 body,
-body::before,
 #root,
 .app-shell,
+.app-shell::before,
 .sidebar {
   --sidebar-effective-width: inherit;
-}
-
-body,
-body::before,
-#root,
-.app-shell,
-.sidebar,
-.sidebar::after {
   --topbar-rendered-height: inherit;
 }
 

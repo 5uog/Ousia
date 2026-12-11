@@ -11,3 +11,35 @@
   min-height: 0;
   padding-top: var(--titlebar-inset);
 }
+
+.app-shell::before {
+  --workspace-frame-left: var(--sidebar-effective-width);
+  --workspace-frame-right: calc(100% - var(--scrollbar-size));
+  --workspace-frame-top: calc(var(--topbar-rendered-height) + var(--titlebar-inset));
+  --workspace-frame-bottom: calc(100% - var(--scrollbar-size) - var(--workspace-status-height));
+  --chrome-surface-direction: to right;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--chrome-glass-layer);
+  clip-path: shape(evenodd from 0 0, line to 100% 0, line to 100% 100%, line to 0 100%, close,
+    move to calc(var(--workspace-frame-left) + var(--workspace-frame-radius)) var(--workspace-frame-top),
+    line to calc(var(--workspace-frame-right) - var(--workspace-frame-radius)) var(--workspace-frame-top),
+    arc to var(--workspace-frame-right) calc(var(--workspace-frame-top) + var(--workspace-frame-radius)) of var(--workspace-frame-radius) cw,
+    line to var(--workspace-frame-right) calc(var(--workspace-frame-bottom) - var(--workspace-frame-radius)),
+    arc to calc(var(--workspace-frame-right) - var(--workspace-frame-radius)) var(--workspace-frame-bottom) of var(--workspace-frame-radius) cw,
+    line to calc(var(--workspace-frame-left) + var(--workspace-frame-radius)) var(--workspace-frame-bottom),
+    arc to var(--workspace-frame-left) calc(var(--workspace-frame-bottom) - var(--workspace-frame-radius)) of var(--workspace-frame-radius) cw,
+    line to var(--workspace-frame-left) calc(var(--workspace-frame-top) + var(--workspace-frame-radius)),
+    arc to calc(var(--workspace-frame-left) + var(--workspace-frame-radius)) var(--workspace-frame-top) of var(--workspace-frame-radius) cw, close);
+  background: linear-gradient(var(--chrome-surface-direction), var(--sidebar-glass-surface) 0 var(--sidebar-effective-width), var(--mono-chrome-glass) var(--sidebar-effective-width));
+  backdrop-filter: var(--chrome-blur);
+  pointer-events: none;
+  content: "";
+}
+
+.app-shell[data-sidebar-placement="right"]::before {
+  --workspace-frame-left: var(--scrollbar-size);
+  --workspace-frame-right: calc(100% - var(--sidebar-effective-width));
+  --chrome-surface-direction: to left;
+}
