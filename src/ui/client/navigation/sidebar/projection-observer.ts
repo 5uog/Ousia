@@ -21,7 +21,7 @@ type SidebarStructure = Readonly<{
   motionTargets: readonly Element[]
 }>;
 
-type StructureField = "visible" | "pinned" | "labels" | "search" | "motionTargets";
+type StructureField = keyof typeof SIDEBAR_STRUCTURE_SELECTORS;
 const structureFields = Object.keys(SIDEBAR_STRUCTURE_SELECTORS) as StructureField[];
 
 function readSidebarStructure(root: HTMLElement, previous?: SidebarStructure, dirty?: ReadonlySet<StructureField>): SidebarStructure {
