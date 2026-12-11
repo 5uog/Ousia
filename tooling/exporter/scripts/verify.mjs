@@ -18,7 +18,7 @@ import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { collectFiles, relativeToProject } from "../../repository/src/filesystem/files.mjs";
 import { shouldExcludeFile } from "../../repository/src/filesystem/file-policy.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
-import { GENERATED_EXPORT_FILE_NAMES, OUTPUT_ROOT } from "../config/options.mjs";
+import { GENERATED_EXPORT_FILE_NAMES, OUTPUT_ROOT, EXPORT_LAYOUT } from "../config/options.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
 import messages from "../../messages/src/catalog.cjs";
 import { temporaryDirectory } from "../../repository/src/filesystem/temporary.mjs";
@@ -66,7 +66,7 @@ try {
     const match = /^((?:│ {3}| {4})*)(?:├── |└── )(.+)$/u.exec(line);
 
     assert.ok(match, line);
-    const depth = match[1].length / 4;
+    const depth = match[1].length / EXPORT_LAYOUT.treeIndentWidth;
     assert.ok(depth <= parents.length, line);
 
     parents.length = depth;

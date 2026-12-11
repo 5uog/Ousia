@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { EXPORT_DIGEST } from "../../config/options.mjs";
+
 import { createHash } from "node:crypto";
 import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../../repository/config/exclusions.mjs";
@@ -63,7 +65,7 @@ export function renderCodeFiles(files, options) {
     if (!text.endsWith("\n")) blocks.push("<!-- ousia-export: final-newline=false -->");
 
     const bytes = Buffer.from(text, "utf8");
-    blocks.push(`<!-- ousia-export: bytes=${bytes.length}; sha256=${createHash("sha256").update(bytes).digest("hex")} -->`);
+    blocks.push(`<!-- ousia-export: bytes=${bytes.length}; sha256=${createHash(EXPORT_DIGEST.algorithm).update(bytes).digest(EXPORT_DIGEST.encoding)} -->`);
     blocks.push("");
   }
 
@@ -99,7 +101,7 @@ function renderNode(node, prefix = "") {
   entries.forEach((entry, index) => {
     const last = index === entries.length - 1;
     const connector = last ? "└── " : "├── ";
-    const childPrefix = `${prefix}${last ? "    " : "│   "}`;
+    const childPrefix = `${prefix}${last ? EXPORT_LAYOUT.treeBlankPrefix : EXPORT_LAYOUT.treeBranchPrefix}`;
 
     lines.push(`${prefix}${connector}${entry.name}${entry.children.size > 0 ? "/" : ""}`);
     lines.push(...renderNode(entry, childPrefix));
