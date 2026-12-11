@@ -16,9 +16,7 @@ body::before,
 #root,
 .app-shell,
 .sidebar,
-.sidebar::after,
-.workspace,
-.workspace > .log-view {
+.sidebar::after {
   --topbar-rendered-height: inherit;
 }
 

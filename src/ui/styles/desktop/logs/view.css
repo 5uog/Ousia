@@ -16,8 +16,6 @@ body[data-active-tab="logs"] .workspace {
   height: auto;
   min-height: 0;
   margin: 0;
-  padding-block-start: var(--topbar-rendered-height);
-  scroll-padding-block-start: var(--topbar-rendered-height);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
