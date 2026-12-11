@@ -11,6 +11,5 @@
   },
   "sourceDirectory": "source",
   "consumerDirectory": "consumer",
-  "fixture": "tooling/test/javascript/fixtures/npm-tar-probe.fixture.mjs",
-  "changedFixture": "tooling/test/javascript/fixtures/npm-tar-probe-change.fixture.mjs"
+  "fixture": "tooling/test/javascript/fixtures/npm-tar-probe.fixture.mjs"
 }

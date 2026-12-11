@@ -29,8 +29,8 @@ test ! -e "$npm_directory/package-lock.json"
 mkdir "$replacement"
 tar -xzf "$archive" -C "$replacement" --strip-components=1 --no-same-owner --no-same-permissions
 
-node "$source_root/tooling/docker/scripts/javascript/migrate-npm-tar.mjs" \
-  "$source_root" "$npm_directory" "$installed" "$replacement" \
+node "$source_root/tooling/docker/scripts/javascript/verify-tar-replacement.mjs" \
+  "$npm_directory" "$installed" "$replacement" \
   "$NPM_TAR_BUNDLED_VERSION" "$NPM_TAR_VERSION" "$DOCKER_NPM_TAR_PACKAGE"
 
 rm -rf "$installed"
@@ -38,4 +38,3 @@ mv "$replacement" "$installed"
 
 # Exercise the actual npm package creation and extraction paths without network access.
 node "$source_root/tooling/docker/scripts/javascript/probe-npm.mjs" "$source_root" "$work" "$npm_directory"
-node "$source_root/tooling/docker/scripts/javascript/probe-npm-headers.mjs" "$source_root" "$work" "$npm_directory" "$DOCKER_NPM_TAR_PACKAGE"
