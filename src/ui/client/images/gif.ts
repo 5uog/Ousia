@@ -37,9 +37,9 @@ export async function openGifBuffer(data: ArrayBuffer): Promise<GifDecoder | nul
       return null;
     }
     return { metadata, decoder };
-  } catch {
+  } catch (error) {
     decoder?.close();
-    return null;
+    throw error;
   }
 }
 

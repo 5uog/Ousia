@@ -89,7 +89,10 @@ export async function createBackgroundPreview(data: ArrayBuffer, field?: SplashI
   let blob: Blob | null;
   if (target && splashSource?.crop) {
     const decoded = await loadImageSource(new File([splashSource.data], splashSource.name ?? "", { type: splashSource.mime }), splashSource.mime === GIF_MIME ? splashSource.frame : 0, true);
-    if (!decoded.ok) return null;
+    if (!decoded.ok) {
+      if (decoded.error !== undefined) throw decoded.error;
+      return null;
+    }
 
     try {
       const canvas = document.createElement("canvas");
@@ -111,7 +114,8 @@ export type BackgroundFileResult = Readonly<{
   value: BackgroundPreview
 }> | Readonly<{
   ok: false;
-  reason: ImageSourceFailure
+  reason: ImageSourceFailure;
+  error?: unknown
 }>;
 
 export async function prepareBackgroundFile(file: File, playback = DEFAULT_BACKGROUND_GIF_PLAYBACK): Promise<BackgroundFileResult> {

@@ -78,9 +78,9 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
       }
 
       if (result.ok) setDraft(result.value);
-      else reportBackgroundFailure(result.reason);
-    } catch {
-      if (current === request.current) reportBackgroundFailure();
+      else reportBackgroundFailure(result.reason, result.error);
+    } catch (error) {
+      if (current === request.current) reportBackgroundFailure(undefined, error);
     } finally {
       if (current === request.current) setLoading(false);
     }

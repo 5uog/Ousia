@@ -136,7 +136,7 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
       }
 
       if (!result.ok) {
-        reportFailure(result.reason === "source_too_large" ? "error.app.icon.source_too_large" : "error.app.icon.decode_failed");
+        reportFailure(result.reason === "source_too_large" ? "error.app.icon.source_too_large" : "error.app.icon.decode_failed", result.error);
         return;
       }
 
@@ -171,8 +171,8 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
 
       drag.current = null;
       replaceSource({ ...source, bitmap: next, frame });
-    } catch {
-      if (sequence === loading.current) reportFailure("error.app.icon.decode_failed");
+    } catch (error) {
+      if (sequence === loading.current) reportFailure("error.app.icon.decode_failed", error);
     } finally {
       if (sequence === loading.current) setDecoding(false);
     }
@@ -234,8 +234,8 @@ export function useIconEditor(preview: IconAsset | null, change: ((command: Icon
       if (sequence !== loading.current) return;
 
       await apply({ action: "save", pngDataUrl, animation });
-    } catch {
-      if (sequence === loading.current) reportFailure("error.app.icon.decode_failed");
+    } catch (error) {
+      if (sequence === loading.current) reportFailure("error.app.icon.decode_failed", error);
     } finally {
       if (sequence === loading.current) setDecoding(false);
     }

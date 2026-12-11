@@ -18,7 +18,8 @@ export type ImageSourceResult = Readonly<{
   value: ImageSource
 }> | Readonly<{
   ok: false;
-  reason: ImageSourceFailure
+  reason: ImageSourceFailure;
+  error?: unknown
 }>;
 
 export function closeImageSource(source: ImageSource) {
@@ -47,8 +48,8 @@ export async function loadImageSource(file: File, frame = 0, stored = false): Pr
     bitmap = null;
     gif = null;
     return { ok: true, value };
-  } catch {
-    return { ok: false, reason: "decode_failed" };
+  } catch (error) {
+    return { ok: false, reason: "decode_failed", error };
   } finally {
     bitmap?.close();
     gif?.decoder.close();

@@ -9,7 +9,7 @@ import { SPLASH_BACKGROUND_MODES, isSplashBackgroundMode } from "../../../../con
 import { TooltipTarget } from "../../../components/overlays/contextual-help";
 import { prepareBackgroundFile } from "../../../client/images/appearance-image";
 import type { BackgroundPreview } from "../../../client/images/appearance-image";
-import { desktop } from "../../../client/state/transport";
+import { reportIconFailure } from "../../../client/state/transport";
 import { APPEARANCE_SETTINGS } from "../../../../config/settings/appearance/appearance-definition";
 import { UI_TARGETS } from "../../../../config/ui/navigation/navigation";
 import { SettingTiming } from "../../../components/settings/setting-timing";
@@ -37,7 +37,7 @@ export function SplashBackgroundEditor({ appearance, text, busy, change, changeS
     try {
       const result = await prepareBackgroundFile(file, false);
       if (!result.ok) {
-        if (current === request.current) void desktop.reportClientFailure("error.splash.background.invalid").catch(() => {});
+        if (current === request.current) reportIconFailure("error.splash.background.invalid", result.error);
         return;
       }
 
@@ -46,8 +46,8 @@ export function SplashBackgroundEditor({ appearance, text, busy, change, changeS
       } finally {
         URL.revokeObjectURL(result.value.url);
       }
-    } catch {
-      if (current === request.current) void desktop.reportClientFailure("error.splash.background.invalid").catch(() => {});
+    } catch (error) {
+      if (current === request.current) reportIconFailure("error.splash.background.invalid", error);
     } finally {
       if (current === request.current) setLoading(false);
     }

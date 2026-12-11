@@ -18,15 +18,15 @@ import type { EditorSource } from "../../../client/icons/editor";
 import { TooltipTarget } from "../../../components/overlays/contextual-help";
 import { backgroundFrameBlob } from "../../../client/images/appearance-image";
 import type { BackgroundPreview } from "../../../client/images/appearance-image";
-import { desktop, reportRendererOperation } from "../../../client/state/transport";
+import { reportIconFailure, reportRendererOperation } from "../../../client/state/transport";
 import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
 import { APPEARANCE_SETTINGS } from "../../../../config/settings/appearance/appearance-definition";
 import { UI_TARGETS } from "../../../../config/ui/navigation/navigation";
 import { SettingTiming } from "../../../components/settings/setting-timing";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 
-function reportSplashImageFailure() {
-  void desktop.reportClientFailure("error.splash.image.invalid").catch(() => {});
+function reportSplashImageFailure(_id?: Parameters<typeof reportIconFailure>[0], error?: unknown) {
+  reportIconFailure("error.splash.image.invalid", error);
 }
 
 type DedicatedProps = Pick<SettingsProps, "appearance" | "icon" | "iconPreview" | "text" | "busy" | "change" | "changeSplashImage"> & {
