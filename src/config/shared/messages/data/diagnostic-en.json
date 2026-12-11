@@ -101,7 +101,7 @@
   "log.window.startup_state.explicit_reveal": "Restored the window to its normal state.",
   "log.desktop.saved": "Saved {setting} as {value}.",
   "log.desktop.applied": "Confirmed {setting} as {value}.",
-  "log.desktop.adjusted": "The effective value of {setting} is {effective} against the saved value of {stored}.",
+  "log.desktop.adjusted": "The effective value of {setting} is {effective}; the saved value is {stored}.",
   "log.desktop.failed": "Could not confirm application of {setting}.",
   "log.appearance.language.applied.en": "Confirmed that the interface language is English.",
   "log.appearance.language.applied.ja": "Confirmed that the interface language is Japanese.",
