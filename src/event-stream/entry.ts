@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SHA256_DIGEST } from "../config/shared/identity";
+
 import { createHash, randomUUID } from "node:crypto";
 import type { DiagnosticPart, LogDiagnostic, LogEntry, LogSource } from "../config/event-stream/entry";
-import { DIAGNOSTIC_DIGEST, DIAGNOSTIC_DIGEST_ENCODING, DIAGNOSTIC_LIMIT, highestLevel } from "../config/event-stream/logging";
+import { DIAGNOSTIC_LIMIT, highestLevel } from "../config/event-stream/logging";
 import type { Level } from "../config/event-stream/logging";
 import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
 
@@ -35,7 +37,7 @@ function retainDiagnostics(previous: StreamEntry | undefined, diagnostic: LogDia
   const records = [...(previous?.records ?? [])];
 
   if (typeof diagnostic === "string") {
-    const identity = createHash(DIAGNOSTIC_DIGEST).update(diagnostic).digest(DIAGNOSTIC_DIGEST_ENCODING);
+    const identity = createHash(SHA256_DIGEST.algorithm).update(diagnostic).digest(SHA256_DIGEST.encoding);
     const index = records.findIndex((record) => record.identity === identity);
     const existing = records[index];
 
