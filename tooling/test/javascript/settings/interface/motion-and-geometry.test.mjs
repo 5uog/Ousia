@@ -218,6 +218,139 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   assert.equal(projected.size, 0);
 });
 
+test(messages.logText("test.settings.workspace-scroll"), () => {
+  const observed = new Set();
+  const properties = new Map();
+  const sourceProperties = new Map();
+  const source = Object.assign(new EventTarget(), {
+    children: [
+      {}
+    ],
+    scrollLeft: 0,
+    scrollTop: 0,
+    scrollWidth: 600,
+    scrollHeight: 900,
+    clientWidth: 300,
+    clientHeight: 400,
+    offsetWidth: 311,
+    style: {
+      getPropertyValue: (property) => sourceProperties.get(property) ?? "",
+      setProperty: (property, value) => sourceProperties.set(property, value),
+      removeProperty: (property) => sourceProperties.delete(property)
+    }
+  });
+  const scrollbars = Object.assign(new EventTarget(), {
+    scrollLeft: 0,
+    scrollTop: 0,
+    style: {
+      getPropertyValue: (property) => properties.get(property) ?? "",
+      setProperty: (property, value) => properties.set(property, value),
+      removeProperty: (property) => properties.delete(property)
+    }
+  });
+  const style = {
+    borderLeftWidth: "1px",
+    borderRightWidth: "1px",
+    overflowX: "auto",
+    overflowY: "auto",
+    getPropertyValue: () => "9px"
+  };
+  let run;
+  let mutate;
+  let disconnected = false;
+  let mutationDisconnected = false;
+  const geometry = {
+    register(read) {
+      run = () => {
+        let next = read;
+        while (next) next = next({
+          style: () => style
+        })?.();
+      };
+      return {
+        observe: (element) => observed.add(element),
+        unobserve: (element) => observed.delete(element),
+        request: run,
+        run,
+        disconnect() {
+          disconnected = true;
+          observed.clear();
+        }
+      };
+    }
+  };
+
+  class Observer {
+    constructor(callback) {
+      mutate = callback;
+    }
+
+    observe() {}
+
+    disconnect() {
+      mutationDisconnected = true;
+    }
+  }
+
+  const filename = join(root, "src/ui/client/layout/workspace-scroll.js");
+  const require = createRequire(filename);
+  const moduleExports = {};
+  compileFunction(readFileSync(filename, "utf8"), ["exports", "require", "MutationObserver"])(moduleExports, (name) => name === "./measurement-coordinator" ? { geometry } : require(name), Observer);
+  const { observeWorkspaceScroll } = /** @type {ReturnType<typeof load>} */ (moduleExports);
+  const elements = new Map([
+    [".workspace:not(:has(> .log-view)), .workspace > .log-view", source],
+    [".workspace-scrollbars", scrollbars]
+  ]);
+  const disconnect = observeWorkspaceScroll({
+    querySelector: (selector) => elements.get(selector) ?? null
+  });
+  assert.equal(properties.get("--workspace-scroll-range-inline"), "300px");
+  assert.equal(properties.get("--workspace-scroll-range-block"), "500px");
+  assert.equal(properties.get("--workspace-scrollbar-inline-size"), "10px");
+  assert.equal(sourceProperties.get("--workspace-scrollbar-block-size"), "9px");
+  assert.equal(observed.size, 3);
+
+  source.scrollTop = 120;
+  source.scrollLeft = 70;
+  source.dispatchEvent(new Event("scroll"));
+  assert.equal(scrollbars.scrollTop, 120);
+  assert.equal(scrollbars.scrollLeft, 70);
+
+  scrollbars.scrollTop = 260;
+  scrollbars.scrollLeft = 150;
+  source.dispatchEvent(new Event("scroll"));
+  scrollbars.dispatchEvent(new Event("scroll"));
+  assert.equal(source.scrollTop, 260);
+  assert.equal(source.scrollLeft, 150);
+
+  const previous = source.children[0];
+  source.children = [
+    {}
+  ];
+  source.scrollHeight = 700;
+  source.scrollWidth = 300;
+  source.scrollLeft = 0;
+  mutate([
+    { target: source, type: "childList" }
+  ]);
+  assert.equal(observed.has(previous), false);
+  assert.equal(observed.has(source.children[0]), true);
+  assert.equal(properties.get("--workspace-scroll-range-inline"), "0px");
+  assert.equal(properties.get("--workspace-scroll-range-block"), "300px");
+  assert.equal(sourceProperties.get("--workspace-scrollbar-block-size"), "0px");
+  assert.equal(scrollbars.scrollLeft, 0);
+
+  disconnect();
+  assert.equal(disconnected, true);
+  assert.equal(mutationDisconnected, true);
+  assert.equal(observed.size, 0);
+  assert.equal(properties.size, 0);
+  assert.equal(sourceProperties.size, 0);
+  source.scrollTop = 40;
+  source.dispatchEvent(new Event("scroll"));
+  assert.equal(scrollbars.scrollTop, 260);
+});
+
 test(messages.logText("test.settings.motion-scale"), () => {
   const { ANIMATION_SPEEDS, motionScale, motionSuppressed, isAnimationSpeed } = load(join(root, "src/config/settings/interface/presentation.js"));
   for (const speed of ANIMATION_SPEEDS) {
