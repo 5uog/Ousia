@@ -50,7 +50,11 @@ test(messages.logText("test.settings.presentation"), () => {
   assert.deepEqual(restoreAppearance(baseAppearance), DEFAULT_APPEARANCE);
   assert.equal(isPresentationValues({ ...DEFAULT_PRESENTATION, statusBar: "yes" }), false);
 
-  const presentation = { ...DEFAULT_PRESENTATION, statusBar: true, pauseInactive: true, syncReducedMotion: false };
+  for (const legacyVisibility of [true, false]) {
+    assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, presentation: { ...DEFAULT_PRESENTATION, statusBar: legacyVisibility } })?.presentation, DEFAULT_PRESENTATION);
+  }
+
+  const presentation = { ...DEFAULT_PRESENTATION, pauseInactive: true, syncReducedMotion: false };
   const path = join(root, "presentation.sqlite");
   let database = openDatabase(path);
 
@@ -185,16 +189,16 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   const header = {
     getBoundingClientRect: () => ({ height: 72 })
   };
-  let statusHeight = 38;
+  let footerHeight = 38;
   const status = {
-    getBoundingClientRect: () => ({ height: statusHeight })
+    getBoundingClientRect: () => ({ height: footerHeight })
   };
 
   const { SHELL_GEOMETRY_PROJECTION } = load(join(root, "src/config/ui/layout/shell.js"));
   const { PRESENTATION_PROJECTION } = load(join(root, "src/config/ui/layout/projection.js"));
   const elements = new Map([
     [SHELL_GEOMETRY_PROJECTION.header, header],
-    [PRESENTATION_PROJECTION.statusBar, status]
+    [SHELL_GEOMETRY_PROJECTION.footer, status]
   ]);
   const projected = new Map();
   const documentRoot = {
@@ -208,27 +212,27 @@ test(messages.logText("test.settings.geometry-observation"), () => {
 
   const disconnectShell = observeShell(documentRoot);
   assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.headerHeight), "72px");
-  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.statusHeight), "38px");
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), "38px");
 
-  statusHeight = 54.5;
+  footerHeight = 54.5;
   notifications.at(-1)([
     {
       target: status,
       borderBoxSize: [
-        { inlineSize: 100, blockSize: statusHeight }
+        { inlineSize: 100, blockSize: footerHeight }
       ]
     }
   ]);
-  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.statusHeight), "54.5px");
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), "54.5px");
   assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.headerHeight), "72px");
 
   disconnectShell();
   assert.equal(projected.size, 0);
   assert.equal(listeners.size, 0);
 
-  elements.delete(PRESENTATION_PROJECTION.statusBar);
+  elements.delete(SHELL_GEOMETRY_PROJECTION.footer);
   const disconnectWithoutStatus = observeShell(documentRoot);
-  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.statusHeight), "0px");
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), "0px");
   disconnectWithoutStatus();
   assert.equal(projected.size, 0);
 });

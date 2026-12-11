@@ -45,12 +45,12 @@
   --section-heading-size: 1rem;
   --heading-weight: 650;
   --page-heading-tracking: -0.035em;
-  --topbar-version-font: 600 0.6875rem/1.3 var(--font-family-monospace);
+  --footer-version-font: 600 0.6875rem/1.3 var(--font-family-monospace);
   --topbar-gap: 1.75rem;
   --titlebar-inset: env(titlebar-area-height, 0px);
   --topbar-rendered-height: var(--topbar-height);
-  --workspace-status-height: 0px;
-  --workspace-bottom-inset: calc(var(--scrollbar-size) + var(--workspace-status-height));
+  --workspace-footer-height: 0px;
+  --workspace-bottom-inset: calc(var(--scrollbar-size) + var(--workspace-footer-height));
   --workspace-scroll-range-inline: 0px;
   --workspace-scroll-range-block: 0px;
   --workspace-scrollbar-inline-size: 0px;
@@ -64,11 +64,11 @@
   --chrome-header-layer: 80;
   --chrome-sidebar-layer: 100;
   --workspace-top-spacing: 16px;
-  --workspace-bottom-padding: max(0px, calc(64px * var(--ui-density-ratio) - var(--workspace-status-height)));
+  --workspace-bottom-padding: var(--workspace-top-spacing);
   --workspace-panel-max-width: 1120px;
 }
 
 .workspace,
 .log-view {
-  --workspace-scroll-bottom-inset: calc(var(--workspace-bottom-inset) + var(--workspace-scrollbar-block-size));
+  --workspace-scroll-bottom-inset: var(--workspace-scrollbar-block-size);
 }

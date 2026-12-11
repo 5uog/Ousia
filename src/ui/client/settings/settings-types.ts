@@ -30,6 +30,7 @@ import type { IconAsset } from "../icons/preview";
 
 export type SettingsProps = {
   category: SettingsCategory;
+  version: string;
   navigateCategory: (category: SettingsCategory) => void;
   badge: BadgeSnapshot;
   changeBadge: (change: BadgeChange) => Promise<boolean>;

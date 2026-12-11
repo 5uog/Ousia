@@ -5,8 +5,6 @@
 
 import { memo } from "react";
 import { TooltipTarget } from "../overlays/contextual-help";
-import { SearchField } from "../navigation/search-field";
-import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { LEVELS, LOG_LEVEL_LABELS } from "../../../config/event-stream/logging";
 import { LOG_LEVEL_CLASS } from "../../../config/ui/logs";
 import { iconUrl } from "../../../config/ui/assets";
@@ -28,7 +26,6 @@ export const LogToolbar = memo(function LogToolbar({ view, text, clear, exportLo
         <span>{text({ id: LOG_LEVEL_LABELS[level] })}</span>
       </label>))}
     </div>
-    <SearchField id={UI_TARGETS.logs} label={text({ id: "ui.search" })} value={view.query} onChange={view.setQuery} compact />
     <div className="log-actions">
       <TooltipTarget description={text({ id: "ui.log.export" })}><button className="log-icon-action" type="button" aria-label={text({ id: "ui.log.export" })} onClick={exportLogs}>
         <img src={iconUrl("export")} alt="" aria-hidden="true" />

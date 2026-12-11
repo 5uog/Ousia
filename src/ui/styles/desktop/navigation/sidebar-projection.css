@@ -20,7 +20,7 @@ input[inputmode="decimal"],
   border-left: var(--chrome-divider-width) solid transparent;
 }
 
-.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace, .workspace-scrollbars, .workspace-status) {
+.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace, .workspace-scrollbars, .workspace-footer) {
   grid-column: 1;
 }
 

@@ -122,7 +122,6 @@ export const PresentationSettings = memo(function PresentationSettings(props: Pr
     <SettingsSection category="interface" section="auxiliary" text={props.text}>
       <div className="settings-paired-fields settings-aligned-fields">
         <div className="settings-unframed-column">
-          <PresentationSwitch {...props} field="statusBar" />
           <ScrollbarField {...props} />
           <DesktopSelect {...props} setting="confirmationStyle" choices={CONFIRMATION_STYLES.map((value) => ({ value, label: props.text(desktopValueMessage(value, "confirmationStyle")) }))} />
         </div>

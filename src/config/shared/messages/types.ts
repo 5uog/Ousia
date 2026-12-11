@@ -143,7 +143,9 @@ type Parameters = {
   "ui.interface.multiplier": {
     value: number
   };
-  "ui.status.jobs": {
+  "ui.version.full": { version: string };
+  "ui.updates.notes.current": { version: string };
+  "ui.footer.jobs": {
     count: number
   };
   "ui.desktop.startupPage.category": {

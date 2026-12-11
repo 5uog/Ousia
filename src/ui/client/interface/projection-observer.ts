@@ -35,7 +35,6 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
   let shell: HTMLElement | null = null;
   let regions: HTMLElement[] = [];
   let panel: HTMLElement | null = null;
-  let status = false;
   let logo = false;
   let scrollbarsApplied: boolean | undefined;
   let animationName: string | null | undefined;
@@ -144,7 +143,6 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
       if (next && next !== panel) changedEffects.add(next);
       panel = next;
     }
-    if (dirty.has("status")) status = Boolean(root.querySelector(PRESENTATION_PROJECTION.statusBar));
     if (dirty.has("logo")) logo = Boolean(root.querySelector(PRESENTATION_PROJECTION.animatedLogo));
     dirty.clear();
   }
@@ -186,7 +184,7 @@ export function observePresentation(root: HTMLElement, values: PresentationValue
       if (animationName === undefined) animationName = panel ? measurements.style(panel).animationName : null;
       const expectedAnimation = isPageTransition(transition) && motionEnabled ? PRESENTATION_PROJECTION.pageAnimations[transition] : PRESENTATION_PROJECTION.pageAnimations.none;
 
-      return { syncReducedMotion: matchesMotion && root.dataset.syncReducedMotion === String(values.syncReducedMotion) ? values.syncReducedMotion : null, pauseInactive: matchesMotion && root.dataset.pauseInactive === String(values.pauseInactive) ? values.pauseInactive : null, pageTransition: isPageTransition(transition) && animationName === expectedAnimation ? transition : null, animationSpeed: matchesMotion && isAnimationSpeed(speed) ? speed : null, uiAnimations: matchesMotion ? uiAnimations === "true" : null, statusBar: status, tooltips: tooltips === undefined ? null : tooltips === "true", tooltipDelay: isTooltipDelay(delay) ? delay : null, contextHelp: contextHelp === undefined ? null : contextHelp === "true", scrollbars: scrollbarsApplied && isScrollbarMode(scrollbars) ? scrollbars : null };
+      return { syncReducedMotion: matchesMotion && root.dataset.syncReducedMotion === String(values.syncReducedMotion) ? values.syncReducedMotion : null, pauseInactive: matchesMotion && root.dataset.pauseInactive === String(values.pauseInactive) ? values.pauseInactive : null, pageTransition: isPageTransition(transition) && animationName === expectedAnimation ? transition : null, animationSpeed: matchesMotion && isAnimationSpeed(speed) ? speed : null, uiAnimations: matchesMotion ? uiAnimations === "true" : null, tooltips: tooltips === undefined ? null : tooltips === "true", tooltipDelay: isTooltipDelay(delay) ? delay : null, contextHelp: contextHelp === undefined ? null : contextHelp === "true", scrollbars: scrollbarsApplied && isScrollbarMode(scrollbars) ? scrollbars : null };
     },
     disconnect() {
       mutations.disconnect();

@@ -5,15 +5,15 @@
 
 .workspace {
   grid-column: 2;
-  grid-row: 1 / -1;
+  grid-row: 2;
   min-width: 0;
   min-height: 0;
   max-width: 100%;
   margin-inline-end: var(--scrollbar-size);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: calc(var(--topbar-rendered-height) + var(--workspace-top-spacing)) var(--workspace-inline-padding) calc(var(--workspace-scroll-bottom-inset) + var(--workspace-bottom-padding));
-  scroll-padding-block: var(--topbar-rendered-height) var(--workspace-scroll-bottom-inset);
+  padding: var(--workspace-top-spacing) var(--workspace-inline-padding) calc(var(--workspace-scroll-bottom-inset) + var(--workspace-bottom-padding));
+  scroll-padding-block: var(--workspace-top-spacing) var(--workspace-scroll-bottom-inset);
   border-inline: var(--chrome-divider-width) solid transparent;
   container: workspace / inline-size;
 }

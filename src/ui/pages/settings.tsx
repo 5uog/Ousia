@@ -42,7 +42,7 @@ function CategoryContent(props: SettingsProps & { category: SettingsCategory }) 
     case "operation": return <><OperationSettings globalShortcut={props.globalShortcut} changeGlobalShortcut={props.changeGlobalShortcut} shortcuts={props.shortcuts} changeShortcut={props.changeShortcut} text={text} busy={busy} /><SearchSettings changeSearchHistory={props.changeSearchHistory} search={props.search} changeSearch={props.changeSearch} text={text} busy={busy} /></>;
     case "notifications": return <><DesktopNotificationSettings notifications={props.notifications} changeNotifications={props.changeNotifications} text={text} busy={busy} /><SoundSettings sound={props.sound} changeSound={props.changeSound} text={text} busy={busy} /><BadgeSettings badge={props.badge} changeBadge={props.changeBadge} text={text} busy={busy} /></>;
     case "regional": return <RegionalSettings regional={props.regional} changeRegional={props.changeRegional} text={text} busy={busy} />;
-    case "updates": return <UpdateSettings updates={props.updates} busy={busy} text={text} />;
+    case "updates": return <UpdateSettings version={props.version} updates={props.updates} busy={busy} text={text} />;
     case "storage": return <StorageSettings storage={props.storage} maintenance={props.maintenance} busy={busy} text={text} />;
     case "debug": return <DebugSettings maintenance={props.maintenance} debugOutline={props.debugOutline} debugGrid={props.debugGrid} toggleOutline={props.toggleOutline} toggleGrid={props.toggleGrid} text={text} busy={busy} />;
     default: return (<div className="settings-section"><p role="status">{text({ id: "ui.settings.category.empty" })}</p></div>);

@@ -15,7 +15,7 @@ import type { UpdatePreferences } from "../../../../config/settings/updates/pref
 import { UpdateSelect, UpdateSettingLabel, UpdateSwitch } from "./controls";
 import { ContextualHelp } from "../../../components/overlays/contextual-help";
 
-export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text }: Pick<SettingsProps, "updates" | "busy" | "text">) {
+export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text, version }: Pick<SettingsProps, "updates" | "busy" | "text" | "version">) {
   const { preferences } = updates;
   const change = (value: UpdatePreferences) => void desktop.setUpdatePreferences({ expectedRevision: preferences.revision, value }).catch(reportClientFailure);
   const reserved = updates.application.phase !== "idle";
@@ -87,7 +87,7 @@ export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text
     <div className="settings-paired-fields">
       <UpdateSwitch {...control} setting="automaticNotes" />
       <div className="field">
-        <span>{text({ id: "ui.updates.notes.current" })}</span>
+        <span>{text({ id: "ui.updates.notes.current", params: { version } })}</span>
         <button className="quiet-button" type="button" disabled={busy || !updates.supported} onClick={() => void desktop.showReleaseNotes().catch(reportClientFailure)}>{text({ id: "ui.updates.notes.show" })}</button>
       </div>
     </div>

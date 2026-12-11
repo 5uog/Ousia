@@ -48,7 +48,7 @@
 
 .settings-contents.nav-list {
   position: sticky;
-  top: calc(var(--topbar-rendered-height) + var(--workspace-top-spacing));
+  top: var(--workspace-top-spacing);
   margin: 0;
   grid-template-columns: minmax(0, 1fr);
   overflow: clip;

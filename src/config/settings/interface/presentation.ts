@@ -17,7 +17,6 @@ export interface PresentationValues {
   contextHelp: boolean;
   tooltipDelay: number;
   tooltips: boolean;
-  statusBar: boolean;
 }
 
 export const TOOLTIP_DELAY = Object.freeze({ initial: 0, minimum: 0, step: 1, maximum: 2 ** 31 - 1 });
@@ -52,10 +51,10 @@ function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
 
-const VALIDATORS = { pauseInactive: isBoolean, syncReducedMotion: isBoolean, pageTransition: isPageTransition, animationSpeed: isAnimationSpeed, uiAnimations: isBoolean, scrollbars: isScrollbarMode, contextHelp: isBoolean, tooltipDelay: isTooltipDelay, tooltips: isBoolean, statusBar: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
+const VALIDATORS = { pauseInactive: isBoolean, syncReducedMotion: isBoolean, pageTransition: isPageTransition, animationSpeed: isAnimationSpeed, uiAnimations: isBoolean, scrollbars: isScrollbarMode, contextHelp: isBoolean, tooltipDelay: isTooltipDelay, tooltips: isBoolean } satisfies { [K in keyof PresentationValues]: (value: unknown) => value is PresentationValues[K] };
 export const PRESENTATION_FIELDS = Object.keys(VALIDATORS) as (keyof PresentationValues)[];
 export type PresentationField = keyof PresentationValues;
-export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ pauseInactive: false, syncReducedMotion: true, pageTransition: "none", animationSpeed: DEFAULT_ANIMATION_SPEED, uiAnimations: true, scrollbars: "always", contextHelp: true, tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true, statusBar: false });
+export const DEFAULT_PRESENTATION: Readonly<PresentationValues> = Object.freeze({ pauseInactive: false, syncReducedMotion: true, pageTransition: "none", animationSpeed: DEFAULT_ANIMATION_SPEED, uiAnimations: true, scrollbars: "always", contextHelp: true, tooltipDelay: TOOLTIP_DELAY.initial, tooltips: true });
 export const PRESENTATION_LOCATIONS = {
   pauseInactive: { category: "interface", section: "animation" },
   syncReducedMotion: { category: "interface", section: "animation" },
@@ -65,10 +64,9 @@ export const PRESENTATION_LOCATIONS = {
   scrollbars: { category: "interface", section: "auxiliary" },
   contextHelp: { category: "interface", section: "auxiliary" },
   tooltipDelay: { category: "interface", section: "auxiliary" },
-  tooltips: { category: "interface", section: "auxiliary" },
-  statusBar: { category: "interface", section: "auxiliary" }
+  tooltips: { category: "interface", section: "auxiliary" }
 } as const satisfies Record<PresentationField, SettingLocation>;
-export const PRESENTATION_LABELS = { pauseInactive: "ui.interface.pauseInactive", syncReducedMotion: "ui.interface.syncReducedMotion", pageTransition: "ui.interface.pageTransition", animationSpeed: "ui.interface.animationSpeed", uiAnimations: "ui.interface.uiAnimations", scrollbars: "ui.interface.scrollbars", contextHelp: "ui.interface.contextHelp", tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips", statusBar: "ui.interface.statusBar" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
+export const PRESENTATION_LABELS = { pauseInactive: "ui.interface.pauseInactive", syncReducedMotion: "ui.interface.syncReducedMotion", pageTransition: "ui.interface.pageTransition", animationSpeed: "ui.interface.animationSpeed", uiAnimations: "ui.interface.uiAnimations", scrollbars: "ui.interface.scrollbars", contextHelp: "ui.interface.contextHelp", tooltipDelay: "ui.interface.tooltipDelay", tooltips: "ui.interface.tooltips" } as const satisfies Record<PresentationField, ParameterlessMessageId>;
 
 export function presentationTarget(key: PresentationField) {
   return `presentation-${key}`;
@@ -82,7 +80,10 @@ export function restorePresentation(value: unknown): PresentationValues | null {
   if (isPresentationValues(value)) return value;
   if (!isRecord(value)) return null;
 
-  const restored = { pauseInactive: DEFAULT_PRESENTATION.pauseInactive, syncReducedMotion: DEFAULT_PRESENTATION.syncReducedMotion, ...value };
+  const { statusBar: legacyVisibility, ...preferences } = value;
+  if (legacyVisibility !== undefined && typeof legacyVisibility !== "boolean") return null;
+
+  const restored = { pauseInactive: DEFAULT_PRESENTATION.pauseInactive, syncReducedMotion: DEFAULT_PRESENTATION.syncReducedMotion, ...preferences };
   return isPresentationValues(restored) ? restored : null;
 }
 
