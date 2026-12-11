@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { LOG_SOURCE_LABELS } from "../../../config/event-stream/entry";
+
 import { formatGroupedInteger } from "../../client/regional/decimal-format";
 import { useContext } from "react";
 import { RegionalContext } from "../../client/regional/context";
@@ -29,7 +31,7 @@ export function LogEntry({ entry, language, text }: Props) {
     </time>
     <span className="log-level">{text({ id: LOG_LEVEL_LABELS[entry.level] })}</span>
     <span className="log-repeat">{entry.count > 1 ? `${LOG_REPEAT_PREFIX}${formatGroupedInteger(BigInt(entry.count), language, regional)}` : ""}</span>
-    <span className="log-source">{text({ id: `ui.log.source.${entry.source}` })}</span>
+    <span className="log-source">{text({ id: LOG_SOURCE_LABELS[entry.source] })}</span>
     <div className="log-message">
       {entry.diagnostic && entry.diagnosticParts ? (<details className="diagnostic">
         <summary>{text(entry.message)}</summary>
