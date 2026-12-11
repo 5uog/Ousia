@@ -26,14 +26,9 @@
   min-width: 0;
 }
 
-.footer-calculations {
-  margin-inline-start: auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
 .footer-version {
   flex: 0 0 auto;
+  margin-inline-start: auto;
   color: var(--theme-text-secondary);
   font: var(--footer-version-font);
   font-family: var(--ui-numeric-font, var(--font-family-monospace));

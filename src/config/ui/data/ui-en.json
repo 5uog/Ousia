@@ -416,8 +416,6 @@
   "ui.desktop.startupPage.category": "Settings / {category}",
   "ui.desktop.restorePage": "Restore the last screen",
   "ui.desktop.restorePage.help": "Restore the page and settings category saved at normal shutdown. If no valid state exists, use the configured initial screen.",
-  "ui.footer.jobs": "Active calculations: {count}",
-  "ui.footer.unavailable": "Calculation status unavailable",
   "ui.interface.tooltips": "Tooltips",
   "ui.interface.tooltips.help": "Show optional explanations on hover or keyboard focus. Explicit help remains accessible.",
   "ui.interface.tooltipDelay": "Tooltip delay",

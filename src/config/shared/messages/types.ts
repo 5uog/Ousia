@@ -149,9 +149,6 @@ type Parameters = {
   "ui.updates.release.heading": {
     version: string
   };
-  "ui.footer.jobs": {
-    count: number
-  };
   "ui.desktop.startupPage.category": {
     category: SidebarItemReference
   };

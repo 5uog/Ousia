@@ -369,7 +369,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
           <div className="workspace-scrollbars" aria-hidden="true" tabIndex={-1} />
           <div className="workspace-bottom-rail" aria-hidden="true" />
           {pageSearchOpen && <PageSearch key={page} page={page} language={language} jobRevision={snapshot.jobRevision} view={logView} text={text} navigate={navigate} close={dismissPageSearch} />}
-          <Footer revision={snapshot.jobRevision} version={snapshot.version} text={text}>
+          <Footer version={snapshot.version} text={text}>
             <button id={UI_TARGETS.pageSearchTrigger} type="button" className="page-search-trigger" aria-label={text({ id: "ui.search.page" })} aria-keyshortcuts={PAGE_FIND_SHORTCUT} aria-expanded={pageSearchOpen} onClick={openPageSearch}>{text({ id: "ui.search.page.shortcut" })}</button>
             {page === LOG_PAGE && <LogToolbar view={logView} text={text} clear={clear} exportLogs={exportLogs} />}
           </Footer>
