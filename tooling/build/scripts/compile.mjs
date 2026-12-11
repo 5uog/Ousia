@@ -13,7 +13,7 @@ import { RENDERER_BUILD_CONFIG } from "../config/renderer.mjs";
 import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { createDocuments } from "../src/desktop/documents.mjs";
-import { copySoundAssets } from "../src/desktop/sounds.mjs";
+import { copySoundAssets, verifySoundAssets } from "../src/desktop/sounds.mjs";
 import { buildMetadata } from "../src/desktop/build-info.mjs";
 import { sectionBoundary } from "../../terminal/src/render.mjs";
 import { runRepositoryCommand } from "../../repository/src/execution/commands.mjs";
@@ -72,5 +72,6 @@ await buildRenderer(RENDERER_BUILD_CONFIG);
 writeFileSync(join(outdir, files.buildInfo), JSON.stringify(buildMetadata()), "utf8");
 
 cpSync(join(input, files.assets), join(outdir, files.assets), { recursive: true });
+verifySoundAssets(join(outdir, files.assets));
 copyFileSync(join(input, files.brand), join(outdir, files.brand));
 for (const file of [files.html, files.splash, files.splashPreload]) requirePath(`${BUILD_PATHS.appOutput}/${file}`);

@@ -44,10 +44,16 @@ export function validSound(bytes) {
   return format && data && offset === bytes.length;
 }
 
-export function verifySoundAssets() {
+/** @param {string} [assets] */
+export function verifySoundAssets(assets) {
   for (const name of SOUND_ASSETS.filenames) {
     const path = `${SOUND_ASSETS.source}/${name}`;
-    if (!validSound(readFileSync(requirePath(path)))) throw new Error(messages.errorText("tooling.build.sound.invalid", path));
+    const bytes = readFileSync(requirePath(path));
+    if (!validSound(bytes)) throw new Error(messages.errorText("tooling.build.sound.invalid", path));
+    if (assets !== undefined) {
+      const target = join(assets, SOUND_ASSETS.directory, name);
+      if (!bytes.equals(readFileSync(target))) throw new Error(messages.errorText("tooling.build.sound.copy", target));
+    }
   }
 }
 
@@ -61,6 +67,6 @@ export function copySoundAssets(assets) {
     const source = requirePath(`${SOUND_ASSETS.source}/${name}`);
     const target = join(destination, name);
     copyFileSync(source, target);
-    if (!readFileSync(source).equals(readFileSync(target))) throw new Error(messages.errorText("tooling.build.sound.copy", target));
   }
+  verifySoundAssets(assets);
 }
