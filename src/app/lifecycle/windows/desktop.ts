@@ -3,6 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { observeApplicationMenu } from "./presentation/application-menu";
+
+import { installFontPermission } from "./presentation/font-permission";
+
+import { createDisplayObserver } from "./state/display-observer";
+
 import { app, BrowserWindow, dialog, Menu, screen, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -37,7 +43,7 @@ import { createWindowTopmost } from "./state/topmost";
 import { createWindowSizeLock } from "./state/size-lock";
 import { connectWindowOpacity } from "./presentation/opacity";
 import { createWindowTitleBar } from "./presentation/title-bar";
-import { DESKTOP_PLATFORMS, MACOS_QUIT_ACCELERATOR } from "../../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../../config/app/desktop/platform";
 import { SPLASH_PRESENTATION } from "../../../config/ipc/channels";
 import { nativeMotionScale } from "./presentation/system-motion";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop/desktop-label";
@@ -89,25 +95,12 @@ export async function startDesktop(application: Application, onFailure: (error: 
   let startupSplash = initialSplash;
   const login = createLoginRegistration();
 
-  const updateDisplays = () => {
-    application.setDisplays(geometry.displays());
-    const window = current;
-    if (sizeLockReady && window && !window.isDestroyed() && desktopSettings.get("sizeLocked")) {
-      try {
-        geometry.recover(window);
-      } catch (error) {
-        application.log({ id: "log.window.geometry.recovery.failed" }, "warning", failureDiagnostic(application.snapshot().appearance.language, { id: "error.desktop.apply" }, failureDetailOf(error)));
-      }
-    }
-  };
-  updateDisplays();
+  const displays = createDisplayObserver(screen, application, geometry, () => sizeLockReady && desktopSettings.get("sizeLocked") ? current : null);
+  displays.update();
 
   const html = join(__dirname, APP_FILES.html);
   const url = pathToFileURL(html).href;
-  const mayEnumerateFonts = (contents: BrowserWindow["webContents"] | null, permission: string, mainFrame: boolean, requestingUrl?: string) => permission === "local-fonts" && mainFrame && current !== null && !current.isDestroyed() && contents !== null && contents === current.webContents && contents.mainFrame.url === url && (requestingUrl === undefined || requestingUrl === url);
-
-  session.defaultSession.setPermissionCheckHandler((contents, permission, _origin, details) => mayEnumerateFonts(contents, permission, details.isMainFrame, details.requestingUrl));
-  session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => callback(mayEnumerateFonts(contents, permission, details.isMainFrame, details.requestingUrl)));
+  installFontPermission(session.defaultSession, () => current, url);
 
   const exitConfirmation = createExitConfirmation({
     enabled: () => desktopSettings.get("confirmQuit"),
@@ -156,35 +149,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
     void exitConfirmation.request();
   }
 
-  let menuLanguage = application.snapshot().appearance.language;
-  const synchronizeMenu = () => {
-    Menu.setApplicationMenu(process.platform === DESKTOP_PLATFORMS.mac ? Menu.buildFromTemplate([
-      {
-        role: "appMenu",
-        submenu: [
-          { role: "about" },
-          { type: "separator" },
-          { role: "services" },
-          { type: "separator" },
-          { role: "hide" },
-          { role: "hideOthers" },
-          { role: "unhide" },
-          { type: "separator" },
-          { label: translate(menuLanguage, { id: "ui.quit" }), accelerator: MACOS_QUIT_ACCELERATOR, click: quit }
-        ]
-      },
-      { role: "editMenu" },
-      { role: "windowMenu" }
-    ]) : null);
-  };
-  synchronizeMenu();
-
-  const unsubscribeMenu = application.subscribe((snapshot) => {
-    if (snapshot.appearance.language === menuLanguage) return;
-
-    menuLanguage = snapshot.appearance.language;
-    synchronizeMenu();
-  });
+  const unsubscribeMenu = observeApplicationMenu(Menu, application, quit);
 
   function restart(allowUpdate = false) {
     if (quitting || licence?.pending()) return;
@@ -827,18 +792,14 @@ export async function startDesktop(application: Application, onFailure: (error: 
     quitting = true;
   };
 
-  screen.on("display-added", updateDisplays);
-  screen.on("display-removed", updateDisplays);
-  screen.on("display-metrics-changed", updateDisplays);
+  displays.connect();
 
   app.on("before-quit", beforeQuit);
 
   app.once("will-quit", (event) => {
     if (restartDevelopment) event.preventDefault();
 
-    screen.removeListener("display-added", updateDisplays);
-    screen.removeListener("display-removed", updateDisplays);
-    screen.removeListener("display-metrics-changed", updateDisplays);
+    displays.dispose();
     app.removeListener("before-quit", beforeQuit);
     app.removeListener("activate", revealWindow);
     app.removeListener("second-instance", revealWindow);
