@@ -9,6 +9,9 @@ source_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)
 case "$1" in
   common)
     packages=("${DOCKER_COMMON_PACKAGES[@]}")
+    for package in "${DOCKER_BACKPORTS_CURL_PACKAGES[@]}"; do
+      packages+=("$package/$DOCKER_BACKPORTS_SUITE")
+    done
     printf '%s\n' "$DOCKER_BACKPORTS_SOURCE" > "$DOCKER_BACKPORTS_SOURCE_FILE"
     ;;
   build) packages=("${DOCKER_BUILD_PACKAGES[@]}") ;;
@@ -20,9 +23,6 @@ apt-get update
 
 if [ "$1" = common ]; then
   apt-get upgrade -y
-
-  # Resolve the curl dependency chain against backports within its own transaction.
-  apt-get install -y --no-install-recommends --no-remove -t "$DOCKER_BACKPORTS_SUITE" "${DOCKER_BACKPORTS_CURL_PACKAGES[@]}"
 fi
 
 apt-get install -y --no-install-recommends "${packages[@]}"
