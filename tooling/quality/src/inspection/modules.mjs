@@ -43,3 +43,7 @@ export function moduleSpecifiers(file) {
 
   return specifiers;
 }
+
+export function packageName(specifier) {
+  return specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
+}

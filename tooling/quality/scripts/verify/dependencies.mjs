@@ -7,7 +7,7 @@ import "../../../messages/src/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
-import { moduleSpecifiers } from "../../src/inspection/modules.mjs";
+import { moduleSpecifiers, packageName } from "../../src/inspection/modules.mjs";
 import { existsSync } from "node:fs";
 import { createRequire, isBuiltin } from "node:module";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
@@ -46,7 +46,7 @@ const names = new Set(Object.keys(dependencies));
 function inspect(file, specifier) {
   if (specifier.startsWith(".") || isBuiltin(specifier)) return;
 
-  const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
+  const name = packageName(specifier);
   assert.ok(names.has(name), messages.errorText("tooling.dependencies.import", relativeToProject(file), specifier));
   createRequire(file).resolve(specifier);
 }
