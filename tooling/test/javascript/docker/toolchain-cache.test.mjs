@@ -39,9 +39,7 @@ function environment(context) {
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
   };
-  copy(dockerDirectory);
-  const admitted = readFileSync(join(PROJECT_ROOT, ".dockerignore"), "utf8").split("\n").filter((rule) => rule.startsWith("!")).map((rule) => rule.slice(1));
-  for (const path of admitted) copy(path);
+  for (const path of [dockerDirectory, "tooling/repository/config/paths.mjs", "rust-toolchain.toml"]) copy(path);
 
   const discovery = { ...process.env, HOME: home, npm_config_cache: discover, npm_config_logs_dir: discover };
   const npmDirectory = join(execFileSync("npm", ["root", "-g"], { env: discovery, encoding: "utf8" }).trim(), "npm");
