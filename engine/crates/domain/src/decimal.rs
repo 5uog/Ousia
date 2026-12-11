@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 pub use crate::config::decimal::MAX_SCALE;
+use crate::config::decimal::{CURRENCY_MISMATCH, INVALID_DECIMAL, NON_FINITE, OVERFLOW};
 
 use std::{fmt, str::FromStr};
 
@@ -16,10 +17,10 @@ pub enum DecimalError {
 impl DecimalError {
   pub fn code(self) -> &'static str {
     match self {
-      Self::Invalid => "invalid_decimal",
-      Self::Overflow => "overflow",
-      Self::CurrencyMismatch => "currency_mismatch",
-      Self::NonFinite => "non_finite",
+      Self::Invalid => INVALID_DECIMAL,
+      Self::Overflow => OVERFLOW,
+      Self::CurrencyMismatch => CURRENCY_MISMATCH,
+      Self::NonFinite => NON_FINITE,
     }
   }
 }
