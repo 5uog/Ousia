@@ -195,6 +195,15 @@
   gap: var(--settings-action-gap);
 }
 
+.page-search-controls .icon-action img {
+  width: var(--search-icon-size);
+  height: var(--search-icon-size);
+}
+
+.page-search-controls .icon-action:not(:hover, :focus-visible) img {
+  opacity: var(--search-icon-opacity);
+}
+
 .page-search-results {
   max-height: min(var(--search-popup-height), var(--page-search-results-height));
   overflow: auto;
