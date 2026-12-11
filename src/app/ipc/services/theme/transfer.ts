@@ -104,6 +104,7 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
       throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
     });
     let raw: unknown;
+    let failure: ApplicationFailure | undefined;
     try {
       const stat = await file.stat();
       if (!stat.isFile()) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
@@ -114,13 +115,15 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
         throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
       }
     } catch (error) {
-      if (error instanceof ApplicationFailure) throw error;
-      throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
+      failure = error instanceof ApplicationFailure ? error : new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
     } finally {
       await file.close().catch((error: unknown) => {
-        throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
+        const detail = [failure?.diagnostic, transferDiagnostic(error)].filter(Boolean).join("\n");
+        failure = new ApplicationFailure(failure?.error ?? { id: "error.theme.transfer.invalid" }, detail || undefined);
       });
     }
+
+    if (failure) throw failure;
 
     if (!isThemeTransfer(raw)) throw new ApplicationFailure({ id: "error.theme.transfer.invalid" });
 

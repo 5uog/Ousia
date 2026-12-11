@@ -129,14 +129,16 @@ export function createDesktopSettings(settings: Storage["settings"]) {
       if (applications.get(key) !== attempt) return;
 
       let effective: DesktopValue | null;
+      let detail = failureDetailOf(error);
       try {
         effective = effects.get(key)?.read() ?? null;
-      } catch {
+      } catch (readError) {
         effective = null;
+        detail = [detail, failureDetailOf(readError)].filter(Boolean).join("\n") || undefined;
       }
 
       const reason = error instanceof ApplicationFailure ? error.error.id : key === "login" ? "error.desktop.login" : "error.desktop.apply";
-      recordEffective(key, effective, reason, revision, failureDetailOf(error));
+      recordEffective(key, effective, reason, revision, detail);
     }
   }
 
