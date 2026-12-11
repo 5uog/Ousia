@@ -12,11 +12,11 @@
 
 .log-icon-action {
   display: inline-flex;
-  flex: 0 0 var(--log-action-size);
+  flex: 0 0 var(--control-height);
   align-items: center;
   justify-content: center;
-  width: var(--log-action-size);
-  height: var(--log-action-size);
+  width: var(--control-height);
+  height: var(--control-height);
   padding: 0;
 
   border: 0;

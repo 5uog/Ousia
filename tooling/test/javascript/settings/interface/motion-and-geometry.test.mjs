@@ -51,7 +51,10 @@ test(messages.logText("test.settings.presentation"), () => {
   assert.equal(isPresentationValues({ ...DEFAULT_PRESENTATION, statusBar: "yes" }), false);
 
   for (const legacyVisibility of [true, false]) {
-    assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, presentation: { ...DEFAULT_PRESENTATION, statusBar: legacyVisibility } })?.presentation, DEFAULT_PRESENTATION);
+    assert.deepEqual(restoreAppearance({
+      ...DEFAULT_APPEARANCE,
+      presentation: { ...DEFAULT_PRESENTATION, statusBar: legacyVisibility }
+    })?.presentation, DEFAULT_PRESENTATION);
   }
 
   const presentation = { ...DEFAULT_PRESENTATION, pauseInactive: true, syncReducedMotion: false };
@@ -190,15 +193,14 @@ test(messages.logText("test.settings.geometry-observation"), () => {
     getBoundingClientRect: () => ({ height: 72 })
   };
   let footerHeight = 38;
-  const status = {
+  const footer = {
     getBoundingClientRect: () => ({ height: footerHeight })
   };
 
   const { SHELL_GEOMETRY_PROJECTION } = load(join(root, "src/config/ui/layout/shell.js"));
-  const { PRESENTATION_PROJECTION } = load(join(root, "src/config/ui/layout/projection.js"));
   const elements = new Map([
     [SHELL_GEOMETRY_PROJECTION.header, header],
-    [SHELL_GEOMETRY_PROJECTION.footer, status]
+    [SHELL_GEOMETRY_PROJECTION.footer, footer]
   ]);
   const projected = new Map();
   const documentRoot = {
@@ -217,7 +219,7 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   footerHeight = 54.5;
   notifications.at(-1)([
     {
-      target: status,
+      target: footer,
       borderBoxSize: [
         { inlineSize: 100, blockSize: footerHeight }
       ]
@@ -231,9 +233,9 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   assert.equal(listeners.size, 0);
 
   elements.delete(SHELL_GEOMETRY_PROJECTION.footer);
-  const disconnectWithoutStatus = observeShell(documentRoot);
+  const disconnectWithoutFooter = observeShell(documentRoot);
   assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), "0px");
-  disconnectWithoutStatus();
+  disconnectWithoutFooter();
   assert.equal(projected.size, 0);
 });
 

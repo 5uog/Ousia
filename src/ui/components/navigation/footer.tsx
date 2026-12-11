@@ -44,6 +44,12 @@ export function Footer({ revision, version, text, children }: {
       id: "ui.footer.jobs",
       params: { count }
     } : { id: failed ? "ui.footer.unavailable" : "ui.loading" })}</span>
-    <span className="footer-version" aria-label={text({ id: "ui.version.full", params: { version } })}>{text({ id: "ui.version.short", params: { version } })}</span>
+    <span className="footer-version" aria-label={text({
+      id: "ui.version.full",
+      params: { version }
+    })}>{text({
+      id: "ui.version.short",
+      params: { version }
+    })}</span>
   </footer>);
 }
