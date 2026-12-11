@@ -26,8 +26,7 @@
   min-width: 0;
   min-height: calc(var(--control-height) + var(--scrollbar-size));
   margin-block-end: calc(-1 * var(--scrollbar-size));
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: auto hidden;
   overscroll-behavior-inline: contain;
 }
 

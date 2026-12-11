@@ -176,8 +176,7 @@
 .page-search {
   grid-column: 2;
   grid-row: 2;
-  align-self: start;
-  justify-self: end;
+  place-self: start end;
   z-index: var(--global-search-layer);
   width: min(var(--page-search-width), calc(100% - 2 * var(--workspace-inline-padding)));
   margin: var(--workspace-top-spacing) var(--workspace-inline-padding);
