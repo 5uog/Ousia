@@ -17,6 +17,7 @@ export function validSound(bytes) {
 
   let format = false;
   let data = false;
+  /** @type {number} */
   let offset = wave.headerBytes;
   const alignment = wave.channels * wave.bits / wave.byteBits;
 
