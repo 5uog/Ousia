@@ -10,6 +10,7 @@ import messages from "../../../../messages/src/catalog.cjs";
 import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE, READ_ONLY_FIXTURE_SQL } from "../../fixtures/settings/persistence.fixture.mjs";
 import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
 import { SOUND_ASSETS } from "../../../../build/config/sounds.mjs";
 import { validSound } from "../../../../build/src/desktop/sounds.mjs";
@@ -167,5 +168,42 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     player.stop();
   } finally {
     globalThis.Audio = original;
+  }
+});
+
+test(messages.logText("test.settings.sound.dispatch"), () => {
+  const database = openDatabase(MEMORY_DATABASE);
+  try {
+    const service = createSoundSettings(createSettings(database));
+    const application = createApplication(fixtureVersion, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, service);
+    const requests = [];
+    const unsubscribe = application.subscribeSound((request) => requests.push(request));
+    application.playSound("success");
+    assert.deepEqual(requests, []);
+
+    application.changeSound({
+      expectedRevision: 0,
+      value: { ...defaults, enabled: true, volume: 37 }
+    });
+    application.log({ id: "log.started" });
+    application.log({ id: "log.notifications.sound.failed" }, "warning");
+    assert.deepEqual(requests, []);
+    application.playSound("success");
+    assert.deepEqual(requests, [
+      { id: "success-classic", gain: 0.37 }
+    ]);
+    const removeFailingListener = application.subscribeSound(() => {
+      throw "fixture delivery failure";
+    });
+    application.playSound("warning");
+    assert.deepEqual(requests[1], { id: "warning-classic", gain: 0.37 });
+    assert.equal(application.snapshot().logs.at(-1).message.id, "log.notifications.sound.failed");
+    assert.equal(requests.length, 2);
+    removeFailingListener();
+    unsubscribe();
+    application.playSound("error");
+    assert.equal(requests.length, 2);
+  } finally {
+    database.close();
   }
 });

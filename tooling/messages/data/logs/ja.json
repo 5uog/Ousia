@@ -262,5 +262,6 @@
   "test.settings.notifications.delivery": ["OS通知の送信とクリック処理及び送信失敗を検証します。"],
   "test.settings.sound.catalog": ["音源登録集合及び利得変換とPCM形式を検証します。"],
   "test.settings.sound.persistence": ["効果音設定の復元及び入力検証と原子的保存を検証します。"],
-  "test.settings.sound.playback": ["通常再生の順序及び試聴の切替と再生失敗の分離を検証します。"]
+  "test.settings.sound.playback": ["通常再生の順序及び試聴の切替と再生失敗の分離を検証します。"],
+  "test.settings.sound.dispatch": ["明示的な再生要求及び診断記録による再帰の防止を検証します。"]
 }

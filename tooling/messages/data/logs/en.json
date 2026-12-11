@@ -262,5 +262,6 @@
   "test.settings.notifications.delivery": ["Verify native notification dispatch, click handling and delivery failure."],
   "test.settings.sound.catalog": ["Verify the registered sound inventory, gain mapping and PCM format."],
   "test.settings.sound.persistence": ["Verify sound preference restoration, validation and atomic persistence."],
-  "test.settings.sound.playback": ["Verify sound queueing, preview replacement and playback failure isolation."]
+  "test.settings.sound.playback": ["Verify sound queueing, preview replacement and playback failure isolation."],
+  "test.settings.sound.dispatch": ["Verify explicit sound dispatch and prevent diagnostic-triggered recursion."]
 }
