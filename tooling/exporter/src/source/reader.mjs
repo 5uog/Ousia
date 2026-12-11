@@ -5,6 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { TextDecoder } from "node:util";
+import { TEXT_ENCODING } from "../../../repository/config/format/text.mjs";
 import { shouldRenderAsBinaryFile } from "../../../repository/src/filesystem/file-policy.mjs";
 
 export function readExportSource(path, size) {
@@ -12,7 +13,7 @@ export function readExportSource(path, size) {
 
   const bytes = readFileSync(path);
   try {
-    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    return new TextDecoder(TEXT_ENCODING.name, TEXT_ENCODING.lossless).decode(bytes);
   } catch {
     return null;
   }
