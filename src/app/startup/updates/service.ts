@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createUpdateSchedule } from "./schedule";
+
 import type { SoundKind } from "../../../config/settings/notifications/sound";
 import { dirname } from "node:path";
 import { INITIAL_UPDATE_APPLY } from "../../../config/settings/updates/application";
@@ -13,7 +15,7 @@ import { RELEASE_SOURCE, selectRelease } from "../../../config/settings/updates/
 import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../../config/shared/messages/failure";
 import type { ErrorId, LogId, Message } from "../../../config/shared/messages/types";
 import type { Level } from "../../../config/event-stream/logging";
-import { UPDATE_BACKOFF_MS, UPDATE_INTERVAL_MS, UPDATE_PREFERENCES, UPDATE_SETTING_IDS } from "../../../config/settings/updates/preferences";
+import { UPDATE_INTERVAL_MS, UPDATE_PREFERENCES, UPDATE_SETTING_IDS } from "../../../config/settings/updates/preferences";
 import type { UpdatePreferenceChange } from "../../../config/settings/updates/preferences";
 import type { Settings } from "../../../storage/entry";
 import { pruneUpdateCache, removeLegacyDownloads } from "./acquisition/cache";
@@ -21,7 +23,7 @@ import { verifyDownloadedAsset } from "./acquisition/download";
 import { acquireReleaseFiles } from "./acquisition/acquisition";
 import type { ReleaseCandidate } from "../../../config/settings/updates/release";
 import type { ReleaseNotes } from "./notes";
-import { listReleases, ReleaseRequestFailure } from "./acquisition/github";
+import { listReleases } from "./acquisition/github";
 import { createUpdateReservation } from "./installation/reservation";
 
 type Dependencies = {
@@ -48,10 +50,6 @@ export function createUpdateService(dependencies: Dependencies) {
   let pending: Promise<void> | null = null;
   let stopped = false;
   let started = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let retryAt = 0;
-  let attemptedAt: number | null = null;
-  let attemptedWallTime: number | null = null;
   let announcedVersion: string | null = null;
   let generation = 0;
   const lifetime = new AbortController();
@@ -61,6 +59,8 @@ export function createUpdateService(dependencies: Dependencies) {
   const reservations = createUpdateReservation(dependencies);
   let cancelledVersion: string | null = null;
   let reservationAttempt: string | null = null;
+
+  const scheduler = createUpdateSchedule(() => started && !stopped && state.supported && state.preferences.value.automaticCheck && !pending && !downloading && !reservations.isReserved(), () => UPDATE_INTERVAL_MS[state.preferences.value.interval], () => check(false));
 
   function change(next: Partial<UpdateSnapshot>) {
     state = { ...state, ...next };
@@ -72,14 +72,12 @@ export function createUpdateService(dependencies: Dependencies) {
     if (reservations.isReserved()) return Promise.resolve();
     if (pending) return pending;
     if (downloading) return downloading;
-    if (performance.now() < retryAt) {
+    if (scheduler.blocked()) {
       if (manual) dependencies.log({ id: "error.updates.rateLimited" }, "warning");
       return Promise.resolve();
     }
 
-    clearTimeout(timer);
-    attemptedAt = performance.now();
-    attemptedWallTime = Date.now();
+    scheduler.begin();
 
     const requestedGeneration = generation;
     const requestedChannel = state.preferences.value.channel;
@@ -101,7 +99,7 @@ export function createUpdateService(dependencies: Dependencies) {
         }
 
         change({ status: candidate ? "available" : "upToDate", candidate, lastSuccess: Date.now() });
-        retryAt = 0;
+        scheduler.succeeded();
 
         const newlyAvailable = candidate && candidate.version !== announcedVersion && candidate.version !== state.preferences.value.deferredVersion;
         if (manual || newlyAvailable) dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
@@ -118,7 +116,7 @@ export function createUpdateService(dependencies: Dependencies) {
       } catch (error) {
         if (stopped || requestedGeneration !== generation) return;
 
-        retryAt = performance.now() + Math.max(UPDATE_BACKOFF_MS, error instanceof ReleaseRequestFailure && error.retryAt !== null ? error.retryAt - Date.now() : 0);
+        scheduler.failed(error);
 
         change({ status: "failed", candidate: null, download: INITIAL_DOWNLOAD_STATE, application: INITIAL_UPDATE_APPLY });
         downloaded = [];
@@ -127,7 +125,7 @@ export function createUpdateService(dependencies: Dependencies) {
       } finally {
         pending = null;
         autoReserve();
-        schedule();
+        scheduler.schedule();
       }
     })();
     return pending;
@@ -138,21 +136,6 @@ export function createUpdateService(dependencies: Dependencies) {
 
     await dependencies.openRelease(state.candidate.url);
     dependencies.log({ id: "log.updates.release.opened" });
-  }
-
-  function schedule() {
-    clearTimeout(timer);
-    if (!started || stopped || !state.supported || !state.preferences.value.automaticCheck || pending || downloading || reservations.isReserved()) return;
-
-    const interval = UPDATE_INTERVAL_MS[state.preferences.value.interval];
-    if (attemptedAt !== null && interval === null) return;
-
-    const elapsed = attemptedAt === null ? 0 : Math.max(performance.now() - attemptedAt, attemptedWallTime === null ? 0 : Date.now() - attemptedWallTime);
-    const remaining = attemptedAt === null ? 0 : Math.max(0, (interval ?? 0) - elapsed);
-    const delay = Math.max(remaining, retryAt - performance.now());
-
-    if (delay <= 0) void check(false);
-    else timer = setTimeout(schedule, Math.min(delay, UPDATE_BACKOFF_MS));
   }
 
   function start() {
@@ -180,7 +163,7 @@ export function createUpdateService(dependencies: Dependencies) {
         dependencies.log({ id: "error.updates.notes" }, "error", diagnosticOf(error));
       }
     }
-    schedule();
+    scheduler.schedule();
   }
 
   function setPreferences({ expectedRevision, value }: UpdatePreferenceChange) {
@@ -204,7 +187,7 @@ export function createUpdateService(dependencies: Dependencies) {
       downloaded = [];
       cancelledVersion = null;
       reservationAttempt = null;
-      attemptedAt = null;
+      scheduler.reset();
       announcedVersion = null;
 
       change({ preferences, candidate: null, status: "idle", download: INITIAL_DOWNLOAD_STATE, application: INITIAL_UPDATE_APPLY });
@@ -236,10 +219,10 @@ export function createUpdateService(dependencies: Dependencies) {
       dependencies.log({ id: value.automaticNotes ? "log.updates.automaticNotes.enabled" : "log.updates.automaticNotes.disabled" });
       if (!value.automaticNotes && state.notes) acknowledgeNotes(state.notes.version);
     }
-    if (value.automaticCheck && !previous.automaticCheck) attemptedAt = null;
+    if (value.automaticCheck && !previous.automaticCheck) scheduler.reset();
 
     autoReserve();
-    schedule();
+    scheduler.schedule();
   }
 
   function acquire(candidate: ReleaseCandidate): Promise<void> {
@@ -327,7 +310,7 @@ export function createUpdateService(dependencies: Dependencies) {
         downloading = null;
 
         autoReserve();
-        schedule();
+        scheduler.schedule();
       }
     })();
     return downloading;
@@ -365,7 +348,7 @@ export function createUpdateService(dependencies: Dependencies) {
 
     try {
       reservations.reserveApplication(update);
-      clearTimeout(timer);
+      scheduler.cancel();
       change({
         application: { phase: "reserved", capability: "restart" }
       });
@@ -385,7 +368,7 @@ export function createUpdateService(dependencies: Dependencies) {
     change({ application: INITIAL_UPDATE_APPLY });
 
     dependencies.log({ id: "log.updates.apply.cancelled" });
-    if (reschedule) schedule();
+    if (reschedule) scheduler.schedule();
     return true;
   }
 
@@ -402,7 +385,7 @@ export function createUpdateService(dependencies: Dependencies) {
     if (allowUpdate && state.preferences.value.automaticInstall && state.preferences.value.applyTiming === "restart") beginRestart();
 
     stopped = true;
-    clearTimeout(timer);
+    scheduler.cancel();
     lifetime.abort();
   }
 
@@ -429,7 +412,7 @@ export function createUpdateService(dependencies: Dependencies) {
   return {
     snapshot: () => state,
     start,
-    resume: schedule,
+    resume: scheduler.schedule,
     check,
     openRelease,
     setPreferences,
@@ -443,7 +426,7 @@ export function createUpdateService(dependencies: Dependencies) {
     acknowledgeNotes,
     dispose() {
       stopped = true;
-      clearTimeout(timer);
+      scheduler.cancel();
       lifetime.abort();
     }
   };
