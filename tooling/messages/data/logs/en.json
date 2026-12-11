@@ -259,5 +259,8 @@
   "test.settings.notifications.migration": ["Preserve stored preferences across notification schema revisions."],
   "test.settings.notifications.badge": ["Verify unread badge visibility, severity aggregation and read transitions."],
   "test.settings.notifications.badge.migration": ["Preserve badge visibility when severity selection becomes available."],
-  "test.settings.notifications.delivery": ["Verify native notification dispatch, click handling and delivery failure."]
+  "test.settings.notifications.delivery": ["Verify native notification dispatch, click handling and delivery failure."],
+  "test.settings.sound.catalog": ["Verify the registered sound inventory, gain mapping and PCM format."],
+  "test.settings.sound.persistence": ["Verify sound preference restoration, validation and atomic persistence."],
+  "test.settings.sound.playback": ["Verify sound queueing, preview replacement and playback failure isolation."]
 }
