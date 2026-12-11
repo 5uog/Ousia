@@ -5,6 +5,7 @@
 
 import sounds from "../../app/data/sounds.json";
 import type { JobOutcome } from "../../jobs/contract";
+import { DIAGNOSTIC_LIMIT } from "../../event-stream/logging";
 import type { ParameterlessMessageId } from "../../shared/messages/types";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { SETTING_KEYS } from "../../storage/paths";
@@ -36,7 +37,6 @@ export const SOUND_JOB_KIND = { completed: "success", failed: "error" } as const
 export const SOUND_FULL_GAIN = 1;
 export const SOUND_PLAYBACK_MODE = { event: "queue", preview: "replace" } as const;
 export type SoundPlaybackMode = (typeof SOUND_PLAYBACK_MODE)[keyof typeof SOUND_PLAYBACK_MODE];
-export const SOUND_DIAGNOSTIC_LIMIT = 2048;
 
 type SoundSelectionPreferences = Readonly<{
   enabled: boolean
@@ -109,7 +109,7 @@ export function isSoundPlayback(value: unknown): value is SoundPlayback {
 }
 
 export function isSoundFailure(value: unknown): value is SoundFailure {
-  return exactRecord(value, ["id", "detail"]) && isSoundId(value.id) && typeof value.detail === "string" && value.detail.length <= SOUND_DIAGNOSTIC_LIMIT;
+  return exactRecord(value, ["id", "detail"]) && isSoundId(value.id) && typeof value.detail === "string" && value.detail.length <= DIAGNOSTIC_LIMIT;
 }
 
 export function soundPlayback(value: SoundPreferences, kind: SoundKind, preview = false): SoundPlayback | null {

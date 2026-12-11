@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SOUND_DIAGNOSTIC_LIMIT, SOUND_PLAYBACK_MODE } from "../../../config/settings/notifications/sound";
+import { SOUND_PLAYBACK_MODE } from "../../../config/settings/notifications/sound";
 import type { SoundFailure, SoundPlayback, SoundPlaybackMode } from "../../../config/settings/notifications/sound";
+import { DIAGNOSTIC_LIMIT } from "../../../config/event-stream/logging";
 import { soundUrl } from "../../../config/ui/assets";
 import { diagnosticOf } from "../../../config/shared/messages/failure";
 
@@ -39,7 +40,7 @@ export function createSoundPlayer(failed: (failure: SoundFailure) => void, mode:
     try {
       audio = new Audio();
     } catch (error) {
-      failed({ id: value.id, detail: diagnosticOf(error).slice(0, SOUND_DIAGNOSTIC_LIMIT) });
+      failed({ id: value.id, detail: diagnosticOf(error).slice(0, DIAGNOSTIC_LIMIT) });
       advance();
       return;
     }
@@ -49,7 +50,7 @@ export function createSoundPlayer(failed: (failure: SoundFailure) => void, mode:
       if (active !== audio) return;
 
       release();
-      if (detail !== undefined) failed({ id: value.id, detail: detail.slice(0, SOUND_DIAGNOSTIC_LIMIT) });
+      if (detail !== undefined) failed({ id: value.id, detail: detail.slice(0, DIAGNOSTIC_LIMIT) });
       advance();
     }
 
