@@ -95,9 +95,10 @@ export type SearchTarget = (typeof SEARCH_TARGETS)[number];
 
 export type NavigationIntent = Page | Readonly<{
   page: "settings";
-  category: SettingsCategory
+  category: SettingsCategory;
+  observed?: true
 }>;
 
 export function isNavigationIntent(value: unknown): value is NavigationIntent {
-  return isPage(value) || (exactRecord(value, ["page", "category"]) && value.page === "settings" && isSettingsCategory(value.category));
+  return isPage(value) || ((exactRecord(value, ["page", "category"]) || (exactRecord(value, ["page", "category", "observed"]) && value.observed === true)) && value.page === "settings" && isSettingsCategory(value.category));
 }

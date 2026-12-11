@@ -20,6 +20,11 @@ test(messages.logText("test.settings.hierarchy"), () => {
   for (const category of SETTINGS_CATEGORIES) {
     assert.equal(new Set(category.sections.map(({ id }) => id)).size, category.sections.length);
     assert.ok(isNavigationIntent({ page: "settings", category: category.id }));
+    assert.ok(isNavigationIntent({ page: "settings", category: category.id, observed: true }));
+    assert.ok(isRequest("navigate", {
+      version: CONTRACT_VERSION,
+      input: { page: "settings", category: category.id, observed: true }
+    }));
     assert.ok(isRequest("navigate", {
       version: CONTRACT_VERSION,
       input: { page: "settings", category: category.id }
@@ -32,6 +37,8 @@ test(messages.logText("test.settings.hierarchy"), () => {
 
   assert.equal(isNavigationIntent({ page: "settings", category: invalidCategory }), false);
   assert.equal(isNavigationIntent({ page: "jobs", category: DEFAULT_SETTINGS_CATEGORY }), false);
+  assert.equal(isNavigationIntent({ page: "jobs", category: DEFAULT_SETTINGS_CATEGORY, observed: true }), false);
+  assert.equal(isNavigationIntent({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, observed: false }), false);
   assert.equal(isNavigationIntent({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, target: "unknown" }), false);
   assert.equal(Object.hasOwn(IPC, "settingsMenu"), false);
   for (const action of Object.values(RENDERER_OPERATION)) {
@@ -158,7 +165,17 @@ test(messages.logText("test.settings.navigation"), () => {
   assert.throws(() => application.navigate(/** @type {never} */ ({ page: "settings", category: invalidCategory })), errorId("error.invalid.request"));
   assert.deepEqual(application.snapshot(), selected);
   assert.equal(application.navigate("jobs").settingsCategory, selected.settingsCategory);
+  const away = application.snapshot();
+  assert.deepEqual(application.navigate({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, observed: true }), away);
   assert.equal(application.navigate("settings").settingsCategory, selected.settingsCategory);
+
+  const observed = application.navigate({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, observed: true });
+  assert.equal(observed.settingsCategory, DEFAULT_SETTINGS_CATEGORY);
+  assert.deepEqual(observed.logs, selected.logs);
+  assert.equal(observed.unread, selected.unread);
+  assert.deepEqual(application.navigate({ page: "settings", category: DEFAULT_SETTINGS_CATEGORY, observed: true }), observed);
+  assert.equal(application.navigate("jobs").settingsCategory, DEFAULT_SETTINGS_CATEGORY);
+  assert.equal(application.navigate("settings").settingsCategory, DEFAULT_SETTINGS_CATEGORY);
   assert.equal(application.navigate("logs").unread, 0);
   for (const category of SETTINGS_CATEGORIES) {
     const read = application.snapshot();

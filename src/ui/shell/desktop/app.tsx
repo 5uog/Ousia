@@ -17,6 +17,8 @@ import { useApplicationIconPreview } from "../../client/icons/preview";
 import { DEFAULT_APPEARANCE } from "../../../config/settings/appearance/defaults";
 import { observeShell } from "../../client/layout/shell-observer";
 import { observeWorkspaceScroll } from "../../client/layout/workspace-scroll";
+import { observeSettingsAnchor } from "../../client/navigation/settings/anchor-observer";
+import type { SettingsCategory } from "../../../config/ui/navigation/settings-categories";
 import { observeTitleBar } from "../../client/layout/title-bar-observer";
 import { observeFieldFocus } from "../../client/interaction/field-focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
@@ -134,7 +136,9 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
   } | null>(null);
   const navigationRequest = useRef(0);
   const pendingNavigation = useRef<number | null>(null);
-  const displayedCategory = useRef<Snapshot["settingsCategory"] | undefined>(undefined);
+  const displayedPage = useRef<Snapshot["page"] | undefined>(undefined);
+  const [visibleCategory, setVisibleCategory] = useState<SettingsCategory | null>(null);
+  const reportedCategory = useRef<SettingsCategory | null>(null);
 
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
   const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
@@ -223,14 +227,13 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
   const settingsCategory = snapshot?.settingsCategory;
 
   useLayoutEffect(() => {
-    const category = page === "settings" ? settingsCategory : undefined;
-    if (displayedCategory.current === category) return;
+    if (!ready || displayedPage.current === page) return;
 
-    displayedCategory.current = category;
-    if (category === undefined || pendingNavigation.current !== null || target !== null) return;
+    displayedPage.current = page;
+    if (page !== "settings" || settingsCategory === undefined || pendingNavigation.current !== null || target !== null) return;
 
-    document.getElementById(settingsCategoryTarget(category))?.scrollIntoView({ block: "start", behavior: motionEnabled ? "smooth" : "instant" });
-  }, [page, settingsCategory, target, motionEnabled]);
+    document.getElementById(settingsCategoryTarget(settingsCategory))?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [ready, page, settingsCategory, target]);
 
   useLayoutEffect(() => {
     if (!target || !focusReady || jobSearchId(target.id) !== null) return;
@@ -260,6 +263,34 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
     };
   }, [focusReady, page, settingsCategory, target, motionEnabled]);
 
+  useLayoutEffect(() => {
+    if (!ready || page !== "settings") {
+      setVisibleCategory(null);
+      reportedCategory.current = null;
+      return;
+    }
+
+    return observeSettingsAnchor(document.documentElement, setVisibleCategory);
+  }, [ready, page]);
+
+  useLayoutEffect(() => {
+    if (page !== "settings" || visibleCategory === null || pendingNavigation.current !== null || target !== null) return;
+    if (visibleCategory === settingsCategory) {
+      reportedCategory.current = null;
+      return;
+    }
+    if (visibleCategory === reportedCategory.current) return;
+
+    reportedCategory.current = visibleCategory;
+    void desktop.navigate({ page: "settings", category: visibleCategory, observed: true }).then((result) => {
+      if (result.ok) acceptSnapshot(result.value);
+      else if (reportedCategory.current === visibleCategory) reportedCategory.current = null;
+    }).catch(() => {
+      if (reportedCategory.current === visibleCategory) reportedCategory.current = null;
+      reportClientFailure();
+    });
+  }, [page, visibleCategory, settingsCategory, target, acceptSnapshot]);
+
   const regionalRevision = snapshot?.regional.revision;
   const regionalRecords = snapshot?.regional.records;
   const regionalDisplay = useMemo(() => regionalRecords ? regionalValues(regionalRecords) : DEFAULT_REGIONAL, [regionalRecords]);
@@ -287,6 +318,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
   const navigate = useCallback(async (next: NavigationIntent, focusTarget?: string) => {
     const request = ++navigationRequest.current;
     pendingNavigation.current = request;
+    reportedCategory.current = null;
     setTarget(null);
 
     try {
@@ -358,7 +390,8 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
 
   if (!snapshot) return null;
 
-  const sidebar = (<Sidebar changeSearchHistory={changeSearchHistory} language={language} jobRevision={snapshot.jobRevision} search={snapshot.search} product={snapshot.product} logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} preferences={appearance.sidebar} page={page} category={snapshot.settingsCategory} unread={snapshot.unread} text={text} navigate={navigate} quit={quit} quitting={busy} />);
+  const selectedCategory = page === "settings" ? visibleCategory ?? snapshot.settingsCategory : snapshot.settingsCategory;
+  const sidebar = (<Sidebar changeSearchHistory={changeSearchHistory} language={language} jobRevision={snapshot.jobRevision} search={snapshot.search} product={snapshot.product} logo={icon.selection === "custom" ? iconPreview?.url ?? LOGO_URL : LOGO_URL} animation={icon.selection === "custom" ? iconPreview?.animation ?? null : null} preferences={appearance.sidebar} page={page} category={selectedCategory} unread={snapshot.unread} text={text} navigate={navigate} quit={quit} quitting={busy} />);
 
   return (<PresentationContext.Provider value={presentationContext}>
     <RegionalContext.Provider value={regionalDisplay}>
@@ -367,7 +400,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
         <div className="app-shell" data-context-help={appearance.presentation.contextHelp} data-tooltips={appearance.presentation.tooltips} data-tooltip-delay={appearance.presentation.tooltipDelay} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
           {appearance.sidebar.placement === "left" && sidebar}
           <main className="workspace">
-            {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchRequest={focusReady ? target?.request ?? null : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings version={snapshot.version} navigateCategory={(category) => void navigate({ page: "settings", category })} badge={snapshot.badge} changeBadge={changeBadge} notifications={snapshot.notifications} changeNotifications={changeNotifications} sound={snapshot.sound} changeSound={changeSound} regional={snapshot.regional} changeRegional={changeRegional} changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
+            {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchRequest={focusReady ? target?.request ?? null : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings version={snapshot.version} navigateCategory={(category) => void navigate({ page: "settings", category })} badge={snapshot.badge} changeBadge={changeBadge} notifications={snapshot.notifications} changeNotifications={changeNotifications} sound={snapshot.sound} changeSound={changeSound} regional={snapshot.regional} changeRegional={changeRegional} changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={selectedCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
           </main>
           <div className="workspace-scrollbars" aria-hidden="true" tabIndex={-1} />
           {pageSearchOpen && <PageSearch key={page} page={page} language={language} jobRevision={snapshot.jobRevision} view={logView} text={text} navigate={navigate} close={dismissPageSearch} />}

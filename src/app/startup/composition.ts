@@ -400,6 +400,8 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
     navigate(value: NavigationIntent) {
       if (!isNavigationIntent(value)) throw new ApplicationFailure({ id: "error.invalid.request" });
 
+      if (typeof value !== "string" && value.observed && page !== value.page) return snapshot();
+
       const nextPage = typeof value === "string" ? value : value.page;
       const nextCategory = typeof value === "string" ? settingsCategory : value.category;
       if (page === nextPage && settingsCategory === nextCategory) return snapshot();
