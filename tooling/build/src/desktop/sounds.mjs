@@ -1,0 +1,66 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+import { readFileSync, copyFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { SOUND_ASSETS, WAV_STRUCTURE } from "../../config/sounds.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import messages from "../../../messages/src/catalog.cjs";
+
+/** @param {Buffer} bytes */
+export function validSound(bytes) {
+  const wave = WAV_STRUCTURE;
+  const type = (offset) => bytes.toString("ascii", offset, offset + wave.typeBytes);
+  if (bytes.length < wave.headerBytes || type(0) !== wave.riff || type(wave.chunkHeaderBytes) !== wave.wave || bytes.readUInt32LE(wave.typeBytes) !== bytes.length - wave.chunkHeaderBytes) return false;
+
+  let format = false;
+  let data = false;
+  let offset = wave.headerBytes;
+  const alignment = wave.channels * wave.bits / wave.byteBits;
+
+  while (offset + wave.chunkHeaderBytes <= bytes.length) {
+    const kind = type(offset);
+    const size = bytes.readUInt32LE(offset + wave.typeBytes);
+    const start = offset + wave.chunkHeaderBytes;
+    const end = start + size;
+    const next = end + size % 2;
+    if (next > bytes.length) return false;
+
+    if (kind === wave.format) {
+      if (format || size < wave.formatBytes) return false;
+
+      format = bytes.readUInt16LE(start + wave.encodingOffset) === wave.pcm && bytes.readUInt16LE(start + wave.channelsOffset) === wave.channels && bytes.readUInt32LE(start + wave.sampleRateOffset) === wave.sampleRate && bytes.readUInt32LE(start + wave.byteRateOffset) === wave.sampleRate * alignment && bytes.readUInt16LE(start + wave.alignmentOffset) === alignment && bytes.readUInt16LE(start + wave.bitsOffset) === wave.bits;
+      if (!format) return false;
+    } else if (kind === wave.data) {
+      if (data || !format || size === 0 || size % alignment !== 0) return false;
+
+      data = true;
+    }
+    offset = next;
+  }
+
+  return format && data && offset === bytes.length;
+}
+
+export function verifySoundAssets() {
+  for (const name of SOUND_ASSETS.filenames) {
+    const path = `${SOUND_ASSETS.source}/${name}`;
+    if (!validSound(readFileSync(requirePath(path)))) throw new Error(messages.errorText("tooling.build.sound.invalid", path));
+  }
+}
+
+/** @param {string} assets */
+export function copySoundAssets(assets) {
+  const destination = join(assets, SOUND_ASSETS.directory);
+  verifySoundAssets();
+  mkdirSync(destination, { recursive: true });
+
+  for (const name of SOUND_ASSETS.filenames) {
+    const source = requirePath(`${SOUND_ASSETS.source}/${name}`);
+    const target = join(destination, name);
+    copyFileSync(source, target);
+    if (!readFileSync(source).equals(readFileSync(target))) throw new Error(messages.errorText("tooling.build.sound.copy", target));
+  }
+}
