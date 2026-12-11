@@ -25,6 +25,9 @@ test(messages.logText("test.settings.splash-contract"), () => {
   assert.equal(splashLogoSize({ width: 300, height: 450 }), splashLogoSize({ width: 450, height: 300 }));
 
   const { cropGeometry, constrainCrop, INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
+  const { animatedIconStyle } = load(join(root, "src/ui/client/icons/crop.js"));
+  assert.deepEqual(animatedIconStyle({ width: 512, height: 256 }, { zoom: 1, rotation: 0, offsetX: 32, offsetY: -64 }), { width: "200%", height: "100%", left: "62.5%", top: "25%", transform: "translate(-50%, -50%) rotate(0deg)" });
+
   const landscape = splashCropTarget({ width: 640, height: 320 });
   const portrait = splashCropTarget({ width: 320, height: 640 });
 
