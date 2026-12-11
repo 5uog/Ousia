@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { useAppearanceImage } from "../images/appearance-image";
+
 import { settingsCategoryTarget } from "../../../config/ui/navigation/navigation";
 import { projectAttribute } from "../layout/dom-projection";
 import { EMPTY_THEME_COLORS } from "../../../config/settings/theme/theme-colors";
@@ -20,7 +22,7 @@ import type { CustomTheme } from "../../../config/settings/theme/custom-theme";
 import { activeThemeColors, effectiveThemeBackground, effectiveThemeVisuals, resolveTheme, sameAppearanceProjection } from "../../../config/settings/theme/theme";
 import type { AppearanceProjection } from "../../../config/settings/theme/theme";
 import { useLayoutEffect, useRef, useState } from "react";
-import { observeBackground, projectBackground, useThemeBackground } from "../images/theme-background";
+import { observeBackground, projectBackground } from "../images/theme-background";
 import { DEFAULT_APPEARANCE } from "../../../config/settings/appearance/defaults";
 import type { Appearance, Theme } from "../../../config/settings/appearance/appearance";
 import type { Snapshot } from "../../../config/ipc/contract";
@@ -39,7 +41,7 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
   const [themeDefaults, setThemeDefaults] = useState<Readonly<Record<Theme, ThemeColors>>>({ dark: EMPTY_THEME_COLORS, light: EMPTY_THEME_COLORS });
 
   const backgroundId = effectiveThemeBackground(appearance);
-  const loadedBackground = useThemeBackground(ready ? appearance.backgroundImage : null);
+  const loadedBackground = useAppearanceImage(ready ? appearance.backgroundImage : null);
   const background = appearance.highContrast ? null : loadedBackground;
   const projectionRevision = ready ? snapshot.projectionRevision : undefined;
   const { uiScale, fontFamily, fontSize, numericFont, density } = appearance.typography;

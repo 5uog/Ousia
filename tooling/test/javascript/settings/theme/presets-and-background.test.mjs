@@ -111,7 +111,7 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
       pending.push({ index, effect, dependencies });
     }
   };
-  const relative = "src/ui/client/images/theme-background.js";
+  const relative = "src/ui/client/images/appearance-image.js";
   const filename = join(root, relative);
   const require = createRequire(filename);
   const moduleExports = {};
@@ -121,6 +121,9 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
       sendBinary: () => undefined
     },
     "../state/transport": {
+      reportIconFailure(error, reason) {
+        failures.push({ error, reason });
+      },
       desktop: {
         async readSplashImage() {
           reads += 1;
@@ -174,11 +177,11 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
     createObjectURL: () => `blob:fixture/${++nextUrl}`,
     revokeObjectURL: (url) => revoked.push(url)
   });
-  const { useThemeBackground } = /** @type {typeof import("../../../../../src/ui/client/images/theme-background.js")} */ (moduleExports);
+  const { useAppearanceImage } = /** @type {typeof import("../../../../../src/ui/client/images/appearance-image.js")} */ (moduleExports);
 
   function render(assetId, target) {
     cursor = 0;
-    const result = useThemeBackground(assetId, "splashImage", target);
+    const result = useAppearanceImage(assetId, "splashImage", target);
     const effects = pending.splice(0);
     for (const { index } of effects) slots[index]?.cleanup?.();
     for (const { index, effect, dependencies } of effects) slots[index] = { dependencies, cleanup: effect() };
@@ -228,7 +231,9 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
   assert.equal(render(id, first), null);
   await flush();
   assert.equal(render(id, first), null);
-  assert.deepEqual(failures, ["error.splash.image.invalid"]);
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0].error, "error.splash.image.invalid");
+  assert.equal(failures[0].reason.error.id, "error.splash.image.invalid");
   rejectRead = false;
   assert.equal(render(id, second), null);
   await flush();

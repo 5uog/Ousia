@@ -8,7 +8,7 @@ import { WINDOW_SIZE_INPUT } from "../../../../config/settings/desktop/window-ge
 import { splashCropTarget } from "../../../../config/settings/splash/splash";
 import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
 import { reportRendererOperation } from "../../../client/state/transport";
-import { useThemeBackground } from "../../../client/images/theme-background";
+import { useAppearanceImage } from "../../../client/images/appearance-image";
 import { memo, useState } from "react";
 import { isWindowSize } from "../../../../config/settings/desktop/window-geometry";
 import { normalizeSplashMinimumSeconds, SPLASH_DURATION } from "../../../../config/settings/appearance/appearance";
@@ -22,8 +22,8 @@ import type { SettingsProps } from "../../../client/settings/settings-types";
 
 export const SplashSettings = memo(function SplashSettings({ appearance, icon, iconPreview, text, change, busy, changeSplashImage }: Pick<SettingsProps, "appearance" | "icon" | "iconPreview" | "text" | "change" | "busy" | "changeSplashImage">) {
   const target = splashCropTarget(appearance.splashSize);
-  const dedicated = useThemeBackground(appearance.splashImage, "splashImage", target);
-  const background = useThemeBackground(appearance.splashBackgroundImage, "splashBackgroundImage");
+  const dedicated = useAppearanceImage(appearance.splashImage, "splashImage", target);
+  const background = useAppearanceImage(appearance.splashBackgroundImage, "splashBackgroundImage");
 
   return (<>
     <SettingsSection category="splash" section="basic" text={text}>

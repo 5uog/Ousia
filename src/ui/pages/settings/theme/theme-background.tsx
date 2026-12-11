@@ -14,8 +14,8 @@ import { APPEARANCE_SETTINGS } from "../../../../config/settings/appearance/appe
 import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
 import { UI_TARGETS } from "../../../../config/ui/navigation/navigation";
 import { reportRendererOperation } from "../../../client/state/transport";
-import { createBackgroundPreview, prepareBackgroundFile, reportBackgroundFailure } from "../../../client/images/theme-background";
-import type { BackgroundFileResult, BackgroundPreview } from "../../../client/images/theme-background";
+import { createBackgroundPreview, prepareBackgroundFile, reportBackgroundFailure } from "../../../client/images/appearance-image";
+import type { BackgroundFileResult, BackgroundPreview } from "../../../client/images/appearance-image";
 import { ThemeVisualField } from "./theme-visuals";
 import { SettingsSection } from "../../../components/settings/settings-section";
 import { SettingTiming } from "../../../components/settings/setting-timing";

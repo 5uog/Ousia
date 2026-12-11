@@ -16,7 +16,7 @@ import type { StorageSettingsState } from "./storage-settings";
 import type { MaintenanceState } from "./maintenance";
 import type { DisplayOption } from "../../../config/settings/desktop/window-geometry";
 import type { DesktopSettingId, DesktopSettingsSnapshot, DesktopValues } from "../../../config/settings/desktop/desktop";
-import type { BackgroundProjection } from "../images/theme-background";
+import type { BackgroundProjection } from "../images/appearance-image";
 import type { SplashImageField } from "../../../config/settings/splash/splash";
 import type { ThemeBackgroundEdit } from "../../../config/settings/theme/theme-background";
 import type { ThemeColors } from "../../../config/settings/theme/theme-colors";
