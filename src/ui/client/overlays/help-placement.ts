@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { popupOuterHeight } from "./popup-size";
+
 import { HELP_LAYOUT } from "../../../config/ui/overlays/help";
 import { popupAnchorVisible } from "../../../config/ui/overlays/popup";
 import { observePopup } from "./popup-observer";
@@ -32,14 +34,14 @@ export function observeHelp(anchor: HTMLElement, element: HTMLElement, close: ()
     const width = Math.max(minimumDimension, Math.min(maxWidth, viewport.width - margin * 2));
 
     const measureHeight: GeometryRead = (stage) => {
-      const scrollHeight = measured?.scrollHeight ?? element.scrollHeight;
+      const scrollHeight = measured?.scrollHeight ?? popupOuterHeight(element);
       const upwards = below < scrollHeight && above > below;
       const height = Math.max(minimumDimension, upwards ? above : below);
 
       const place: GeometryRead = (finalStage) => {
         if (!measured) {
           const size = finalStage.rect(element);
-          measured = { width: size.width, height: size.height, scrollHeight: element.scrollHeight };
+          measured = { width: size.width, height: size.height, scrollHeight: popupOuterHeight(element) };
         }
 
         const left = Math.max(margin, Math.min(rect.left + (rect.width - measured.width) / 2, viewport.width - margin - measured.width));

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { popupOuterHeight } from "./popup-size";
+
 import { settingsMenuEndPadding, settingsMenuPlacement } from "../../../config/ui/overlays/settings-menu";
 import { POPUP_LAYOUT, popupAnchorVisible } from "../../../config/ui/overlays/popup";
 import type { PopupDimensions } from "../../../config/ui/overlays/popup";
@@ -35,7 +37,7 @@ export function observeSettingsMenu(anchor: HTMLElement, element: HTMLElement, c
 
     const width = Math.max(0, viewport.width - POPUP_LAYOUT.margin * 2);
     const place: GeometryRead = (stage) => {
-      measured ??= { width: stage.rect(element).width, height: element.scrollHeight + element.offsetHeight - element.clientHeight };
+      measured ??= { width: stage.rect(element).width, height: popupOuterHeight(element) };
       const placement = settingsMenuPlacement(anchorBounds, viewport, measured);
       if (!placement) return dismiss;
 
