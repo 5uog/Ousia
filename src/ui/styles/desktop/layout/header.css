@@ -26,7 +26,6 @@
   gap: var(--topbar-gap);
   padding: 0 var(--workspace-inline-padding);
 
-  border-bottom: var(--chrome-divider-width) solid var(--custom-border, var(--chrome-divider));
   background: transparent;
   border-radius: 0;
 }

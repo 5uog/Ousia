@@ -20,17 +20,12 @@ input[inputmode="decimal"],
   border-left: var(--chrome-divider-width) solid transparent;
 }
 
-.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace, .workspace-status) {
+.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace, .workspace-scrollbars, .workspace-status) {
   grid-column: 1;
 }
 
-.app-shell[data-sidebar-placement="right"] .sidebar::after {
-  inset-inline: 0 auto;
-}
-
-body[data-sidebar-placement="right"]::before {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--sidebar-effective-width)) 100%, calc(100% - var(--sidebar-effective-width)) var(--titlebar-bottom), 0 var(--titlebar-bottom));
-  background: linear-gradient(to left, var(--sidebar-glass-surface) 0 var(--sidebar-effective-width), var(--mono-chrome-glass) var(--sidebar-effective-width));
+.app-shell[data-sidebar-placement="right"] > :is(.workspace, .workspace-scrollbars) {
+  margin-inline: var(--scrollbar-size) 0;
 }
 
 /* The icon rail remains stationary while the workspace boundary moves. */

@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync, lstatSync, existsSync } from "node:fs";
 import { TextDecoder } from "node:util";
+import { TEXT_ENCODING } from "../../../repository/config/format/text.mjs";
 import { containsSecret } from "../../../repository/src/secrets.mjs";
 import { ASSET_PATHS, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 import { PNG_ASSET_EXTENSION } from "../../../repository/config/image-formats.mjs";
@@ -60,9 +61,9 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
   if (isBinaryFile(path)) continue;
 
   const bytes = readFileSync(absolutePath);
-  const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  const text = new TextDecoder(TEXT_ENCODING.name, TEXT_ENCODING.strict).decode(bytes);
 
-  assert.ok(!text.includes("\r") && !bytes.subarray(0, 3).equals(Buffer.from([239, 187, 191])), path);
+  assert.ok(!text.includes("\r") && !bytes.subarray(0, TEXT_ENCODING.byteOrderMark.length).equals(Buffer.from(TEXT_ENCODING.byteOrderMark)), path);
   assert.ok(!text.length || text.endsWith("\n"), path);
   assert.ok(!containsSecret(text), path);
 

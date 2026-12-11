@@ -10,6 +10,7 @@ export const SETTING_OPERATION_LABELS: Readonly<Partial<Record<Operation, Messag
   globalShortcutChange: "ui.log.operation.globalShortcut",
   badgeChange: "ui.log.operation.notifications",
   notificationChange: "ui.log.operation.notifications",
+  soundChange: "ui.log.operation.notifications",
   regionalChange: "ui.log.operation.regional",
   regionalObserved: "ui.log.operation.regional",
   searchChange: "ui.log.operation.search",

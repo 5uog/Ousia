@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { RELEASE_API, RELEASE_SOURCE } from "../../../../config/settings/updates/release";
+import { GITHUB_RELEASE_REQUEST, RELEASE_API, RELEASE_SOURCE } from "../../../../config/settings/updates/release";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 
 export class ReleaseRequestFailure extends ApplicationFailure {
@@ -13,38 +13,37 @@ export class ReleaseRequestFailure extends ApplicationFailure {
 }
 
 function retryDeadline(response: Response): number | null {
-  if (response.status !== 403 && response.status !== 429) return null;
+  const contract = GITHUB_RELEASE_REQUEST;
+  if (!contract.retryStatuses.some((status) => status === response.status)) return null;
 
-  const retry = response.headers.get("retry-after");
-  const reset = response.headers.get("x-ratelimit-reset");
+  const retry = response.headers.get(contract.retryAfter);
+  const reset = response.headers.get(contract.rateLimitReset);
   const seconds = retry === null ? NaN : Number(retry);
   const date = retry === null || Number.isFinite(seconds) ? NaN : Date.parse(retry);
   const epoch = reset === null ? NaN : Number(reset);
   const now = Date.now();
-  const deadlines = [Number.isFinite(seconds) && seconds >= 0 ? now + seconds * 1000 : date, epoch * 1000].filter(Number.isFinite);
+
+  const deadlines = [Number.isFinite(seconds) && seconds >= 0 ? now + seconds * contract.millisecondsPerSecond : date, epoch * contract.millisecondsPerSecond].filter(Number.isFinite);
+
   return deadlines.length ? Math.max(now, ...deadlines) : null;
 }
 
 export async function listReleases(request: typeof fetch, signal: AbortSignal): Promise<unknown[]> {
   const releases: unknown[] = [];
-  let page = 1;
+  let page: number = RELEASE_SOURCE.initialPage;
 
   while (true) {
     const url = new URL(RELEASE_API);
-    url.searchParams.set("per_page", String(RELEASE_SOURCE.pageSize));
-    url.searchParams.set("page", String(page));
-    const response = await request(url, {
-      headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": RELEASE_SOURCE.apiVersion },
-      redirect: "error",
-      signal
-    });
+    url.searchParams.set(RELEASE_SOURCE.pageSizeParameter, String(RELEASE_SOURCE.pageSize));
+    url.searchParams.set(RELEASE_SOURCE.pageParameter, String(page));
+    const response = await request(url, { headers: GITHUB_RELEASE_REQUEST.headers, redirect: "error", signal });
     if (!response.ok) throw new ReleaseRequestFailure(response.status, retryDeadline(response));
 
     const batch: unknown = await response.json();
     if (!Array.isArray(batch)) throw new ApplicationFailure({ id: "error.updates.response" });
 
     releases.push(...batch);
-    if (!response.headers.get("link")?.split(",").some((link) => /;\s*rel="next"/u.test(link))) return releases;
+    if (!response.headers.get(GITHUB_RELEASE_REQUEST.linkHeader)?.split(",").some((link) => GITHUB_RELEASE_REQUEST.nextLink.test(link))) return releases;
     page += 1;
   }
 }

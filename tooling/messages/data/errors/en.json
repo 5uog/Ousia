@@ -168,5 +168,7 @@
   "tooling.sbom.library": ["The distribution inventory contains invalid dependency evidence."],
   "tooling.sbom.installers": ["The distribution inventory does not correspond to the installer artifacts."],
   "tooling.sbom.package": ["The packaged dependency does not correspond to the locked inventory: ", "."],
-  "tooling.sbom.worker": ["The native worker dependency graph is incomplete."]
+  "tooling.sbom.worker": ["The native worker dependency graph is incomplete."],
+  "tooling.build.sound.invalid": ["Invalid PCM sound asset: ", "."],
+  "tooling.build.sound.copy": ["Sound asset copy differs from its source: ", "."]
 }

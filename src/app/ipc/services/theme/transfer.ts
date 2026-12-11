@@ -70,9 +70,12 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
     try {
       writeFileSync(result.filePath, data);
     } catch (error) {
+      application.playSound("error");
       throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
     }
+
     application.log({ id: "log.theme.transfer.exported" });
+    application.playSound("success");
     return true;
   }
 
@@ -142,7 +145,10 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
     }
 
     const backgroundImage = data === null ? null : storage.appearance.commit(data);
-    return application.importThemePreset(expectedRevision, id, raw.name, { ...raw.definition, backgroundImage });
+    const saved = application.importThemePreset(expectedRevision, id, raw.name, { ...raw.definition, backgroundImage });
+    if (saved.appearanceRevision !== expectedRevision) application.playSound("success");
+
+    return saved;
   }
 
   return { exportTheme, importTheme };

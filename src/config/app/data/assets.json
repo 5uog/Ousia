@@ -6,6 +6,7 @@
   "export": "export",
   "clear": "delete",
   "undo": "undo",
+  "play": "play",
   "overflow": "overflow",
   "dragHandle": "drag-handle",
   "info": "info"

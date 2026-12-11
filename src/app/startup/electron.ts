@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createSoundSettings } from "./settings/sound";
+import { SOUND_JOB_KIND } from "../../config/settings/notifications/sound";
 import { createBadgeSettings } from "./settings/badge";
 import { createNotificationSettings } from "./settings/notifications";
 import { createDesktopNotifications } from "../lifecycle/notifications/desktop";
@@ -231,6 +233,7 @@ async function bootstrap() {
         if (error) throw new ApplicationFailure({ id: "error.updates.download" }, error);
       },
       changed: () => application?.updatesChanged(),
+      sound: (kind) => application?.playSound(kind),
       log: (message, level, diagnostic) => application?.log(message, level, diagnostic)
     });
 
@@ -242,7 +245,7 @@ async function bootstrap() {
     const windowsShell = process.platform === DESKTOP_PLATFORMS.windows ? createWindowsShellIdentity(process.env.SystemRoot) : undefined;
     let notificationSupported = windowsShell !== undefined || Notification.isSupported();
 
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence, createNotificationSettings(storage.settings, () => notificationSupported), createBadgeSettings(storage.settings));
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence, createNotificationSettings(storage.settings, () => notificationSupported), createBadgeSettings(storage.settings), createSoundSettings(storage.settings));
     const currentApplication = application;
 
     const refreshTheme = () => currentApplication.refreshTheme();
@@ -269,7 +272,7 @@ async function bootstrap() {
       notificationSupported = Notification.isSupported();
 
       return notificationSupported;
-    });
+    }, (outcome) => currentApplication.playSound(SOUND_JOB_KIND[outcome]));
     app.once("will-quit", notifications.dispose);
 
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id, detail) => {

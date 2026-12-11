@@ -398,5 +398,10 @@
   "log.notifications.badge.warning.included": "警告ログをバッジの集計対象に追加しました。",
   "log.notifications.badge.warning.excluded": "警告ログをバッジの集計対象から除外しました。",
   "log.notifications.badge.error.included": "エラーログをバッジの集計対象に追加しました。",
-  "log.notifications.badge.error.excluded": "エラーログをバッジの集計対象から除外しました。"
+  "log.notifications.badge.error.excluded": "エラーログをバッジの集計対象から除外しました。",
+  "log.notifications.sound.enabled": "効果音を有効にしました。",
+  "log.notifications.sound.disabled": "効果音を無効にしました。",
+  "log.notifications.sound.selected": "{setting}を{source}に設定しました。",
+  "log.notifications.sound.failed": "効果音の再生に失敗しました。",
+  "log.notifications.sound.volume.saved": "{setting}を{percent}%に設定しました。"
 }

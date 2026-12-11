@@ -28,8 +28,15 @@ export async function exportLogs(window: BrowserWindow, application: Application
     return false;
   }
 
-  await writeFile(result.filePath, `${JSON.stringify(snapshot.logs, null, LOG_EXPORT.indentation)}\n`, LOG_EXPORT.encoding);
+  try {
+    await writeFile(result.filePath, `${JSON.stringify(snapshot.logs, null, LOG_EXPORT.indentation)}\n`, LOG_EXPORT.encoding);
+  } catch (error) {
+    application.playSound("error");
+    throw error;
+  }
+
   application.log({ id: "log.logs.exported" });
+  application.playSound("success");
 
   return true;
 }

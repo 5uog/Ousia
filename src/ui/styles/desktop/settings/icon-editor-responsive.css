@@ -3,13 +3,6 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-.application-icon-controls input[type="range"] {
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  accent-color: var(--theme-accent);
-}
-
 .application-icon-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

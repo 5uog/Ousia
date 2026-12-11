@@ -26,19 +26,20 @@ function github(token, request) {
       method,
       redirect: SCAM_GITHUB.redirect,
       signal: AbortSignal.timeout(RELEASE_SOURCE.timeoutMs),
-      headers: { Accept: SCAM_GITHUB.accept, Authorization: `${SCAM_GITHUB.authorizationScheme} ${token}`, "X-GitHub-Api-Version": RELEASE_SOURCE.apiVersion, "Content-Type": SCAM_GITHUB.contentType },
+      headers: { Accept: RELEASE_SOURCE.apiAccept, Authorization: `${SCAM_GITHUB.authorizationScheme} ${token}`, [RELEASE_SOURCE.apiVersionHeader]: RELEASE_SOURCE.apiVersion, "Content-Type": SCAM_GITHUB.contentType },
       body: body === undefined ? undefined : JSON.stringify(body)
     });
 
     if (!response.ok && !accepted.includes(response.status)) throw new Error(messages.errorText("tooling.moderation.github", method, response.status));
+
     return response;
   }
 
   /** @param {number} issue */
   async function comments(issue) {
     const entries = [];
-    for (let page = SCAM_GITHUB.pagination.firstPage; ; page += 1) {
-      const response = await call(`${SCAM_GITHUB.issuesPath}/${issue}${SCAM_GITHUB.commentsPath}?${SCAM_GITHUB.pagination.sizeParameter}=${RELEASE_SOURCE.pageSize}&${SCAM_GITHUB.pagination.pageParameter}=${page}`);
+    for (let page = RELEASE_SOURCE.initialPage; ; page += 1) {
+      const response = await call(`${SCAM_GITHUB.issuesPath}/${issue}${SCAM_GITHUB.commentsPath}?${RELEASE_SOURCE.pageSizeParameter}=${RELEASE_SOURCE.pageSize}&${RELEASE_SOURCE.pageParameter}=${page}`);
       const batch = await response.json();
       if (!Array.isArray(batch)) throw new Error(messages.errorText("tooling.moderation.context"));
 
@@ -108,6 +109,7 @@ export async function guardScams(event, environment, request = fetch) {
     await api.call(`${SCAM_GITHUB.issuesPath}/${number}${SCAM_GITHUB.commentsPath}`, SCAM_GITHUB.method.create, { body: `${notice}\n\n${identity}` });
     reviewed.push({ kind, id, findings });
   }
+
   return reviewed;
 }
 
