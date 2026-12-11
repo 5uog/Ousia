@@ -45,8 +45,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
     try {
       const result = await desktop.setAppearance({ expectedRevision: appearanceRevision, value });
       if (result.ok) acceptSnapshot(result.value);
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -65,8 +65,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
 
       if (result.ok) acceptSnapshot(result.value);
       return result.ok;
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
       return false;
     } finally {
       busyRef.current = false;
@@ -85,8 +85,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
 
       if (result.ok) acceptSnapshot(result.value);
       return result.ok;
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
       return false;
     } finally {
       busyRef.current = false;
@@ -103,8 +103,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
       const result = await desktop.changeThemePreset({ expectedRevision: appearanceRevision, ...action });
       if (result.ok) acceptSnapshot(result.value);
       return result.ok;
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
       return false;
     } finally {
       busyRef.current = false;
@@ -127,8 +127,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
       const result = await desktop.importTheme(command);
       if (result.ok) acceptSnapshot(result.value);
       return result.ok;
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
       return false;
     } finally {
       busyRef.current = false;
@@ -182,8 +182,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
       }
 
       await update(key, value);
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -199,8 +199,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
     try {
       const result = await sendApplicationIcon(command, icon.customRevision);
       if (result.ok) acceptSnapshot(result.value);
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -217,8 +217,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
       const result = await operation();
       if (result.ok) acceptSnapshot(result.value);
       return result.ok;
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
       return false;
     } finally {
       busyRef.current = false;
@@ -231,8 +231,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
       const result = await desktop.changeSearchHistory(change);
       if (result.ok) acceptSnapshot(result.value);
       return result.ok;
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
       return false;
     }
   }, [acceptSnapshot]);
@@ -252,8 +252,8 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
 
     try {
       await (restart ? desktop.restart() : desktop.quit());
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
     } finally {
       busyRef.current = false;
       setBusy(false);

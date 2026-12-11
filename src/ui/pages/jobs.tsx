@@ -12,7 +12,7 @@ import type { CalculationInput, ProjectionInput } from "../../config/runtime/con
 import { isCalculationInput } from "../../config/runtime/validation";
 import type { Language } from "../../config/settings/appearance/appearance";
 import type { Message } from "../../config/shared/messages/types";
-import { desktop } from "../client/state/transport";
+import { desktop, reportClientFailure } from "../client/state/transport";
 import { MotionContext } from "../client/interface/projection-context";
 import { ProjectionForm } from "../components/jobs/projection-form";
 import { EmptyProjectionResult } from "../components/jobs/projection-result";
@@ -63,9 +63,10 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
         setLoadError(null);
       } else setLoadError(result.error);
       setResolvedList({ revision, reload, success: result.ok });
-    }).catch(() => {
+    }).catch((error) => {
       if (!active) return;
 
+      reportClientFailure(error);
       setLoadError({ id: "error.request.failed" });
       setResolvedList({ revision, reload, success: false });
     }).finally(() => {
@@ -124,7 +125,8 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
         setSelection(result.value.id);
         setReload((value) => value + 1);
       } else setError(result.error);
-    } catch {
+    } catch (error) {
+      reportClientFailure(error);
       setError({ id: "error.request.failed" });
     } finally {
       submitting.current = false;
@@ -143,7 +145,8 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
       const result = await desktop.jobRemove(id);
       if (!result.ok) setRemovalError(result.error);
       else if (result.value) setJobs((current) => current.filter((job) => job.id !== id));
-    } catch {
+    } catch (error) {
+      reportClientFailure(error);
       setRemovalError({ id: "error.request.failed" });
     } finally {
       removalLock.current.delete(id);

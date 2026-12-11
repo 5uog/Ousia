@@ -22,3 +22,18 @@ export function diagnosticOf(error: unknown): string {
 export function failureDetailOf(error: unknown): string | undefined {
   return error instanceof ApplicationFailure ? error.diagnostic : diagnosticOf(error);
 }
+
+export function safeDiagnostic(detail: string): string {
+  return detail.split("\n").filter((line) => !/(?:authorization|bearer|password|passwd|secret|credential|api[-_ ]?key|access[-_ ]?token|refresh[-_ ]?token|cookie|private[-_ ]?key)/iu.test(line)).map((line) => line.replace(/(?:https?|file):\/\/[^\s)]+/giu, (url) => {
+    try {
+      const parsed = new URL(url);
+      parsed.username = "";
+      parsed.password = "";
+      parsed.search = "";
+      parsed.hash = "";
+      return parsed.href;
+    } catch {
+      return "";
+    }
+  })).join("\n");
+}

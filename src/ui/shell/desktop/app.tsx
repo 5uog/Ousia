@@ -285,9 +285,11 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
     void desktop.navigate({ page: "settings", category: visibleCategory, observed: true }).then((result) => {
       if (result.ok) acceptSnapshot(result.value);
       else if (reportedCategory.current === visibleCategory) reportedCategory.current = null;
-    }).catch(() => {
-      if (reportedCategory.current === visibleCategory) reportedCategory.current = null;
-      reportClientFailure();
+    }).catch((error) => {
+      if (reportedCategory.current !== visibleCategory) return;
+
+      reportedCategory.current = null;
+      reportClientFailure(error);
     });
   }, [page, visibleCategory, settingsCategory, target, acceptSnapshot]);
 
@@ -328,8 +330,8 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
       const destination = result.value.page === "settings" && (focusTarget === undefined || focusTarget === UI_TARGETS.settings) ? settingsCategoryTarget(result.value.settingsCategory) : focusTarget;
       if (destination) setTarget({ id: destination, request, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
       acceptSnapshot(result.value);
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      if (request === navigationRequest.current) reportClientFailure(error);
     } finally {
       if (pendingNavigation.current === request) pendingNavigation.current = null;
     }
@@ -383,8 +385,8 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
   const exportLogs = useCallback(async () => {
     try {
       await desktop.exportLogs();
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
     }
   }, []);
 

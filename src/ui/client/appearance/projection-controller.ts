@@ -75,8 +75,8 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
     if (appearanceRevision !== undefined) {
       try {
         projectedTypography = projectInterface(root, typography, localFonts.families);
-      } catch {
-        reportClientFailure();
+      } catch (error) {
+        reportClientFailure(error);
       }
     }
 
@@ -97,6 +97,7 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
     projectBackground(root, background, appearance.backgroundMode);
 
     let appearanceObserved = false;
+    let activeObservation = true;
 
     function observe(sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements, presentation?: ReturnType<typeof observePresentation>) {
       try {
@@ -110,8 +111,17 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
 
           appearanceObserved = true;
           if (!lastAppearanceReport.current || !sameAppearanceProjection(lastAppearanceReport.current, projected)) {
-            lastAppearanceReport.current = projected;
-            void desktop.confirmAppearance(projected).catch(reportClientFailure);
+            void desktop.confirmAppearance(projected).then((result) => {
+              if (!activeObservation) return;
+
+              if (result.ok) lastAppearanceReport.current = projected;
+              else appearanceObserved = false;
+            }).catch((error) => {
+              if (!activeObservation) return;
+
+              appearanceObserved = false;
+              reportClientFailure(error);
+            });
           }
         }
 
@@ -122,19 +132,26 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
 
         lastInterfaceReport.current = report;
         void desktop.confirmInterface(report).then((result) => {
-          if (!result.ok && lastInterfaceReport.current === report) lastInterfaceReport.current = null;
-        }).catch(() => {
-          if (lastInterfaceReport.current === report) lastInterfaceReport.current = null;
-          reportClientFailure();
+          if (activeObservation && !result.ok && lastInterfaceReport.current === report) lastInterfaceReport.current = null;
+        }).catch((error) => {
+          if (!activeObservation || lastInterfaceReport.current !== report) return;
+
+          lastInterfaceReport.current = null;
+          reportClientFailure(error);
         });
-      } catch {
-        reportClientFailure();
+      } catch (error) {
+        reportClientFailure(error);
       }
     }
 
     projectionObservation.current = observe;
     if (appearanceRevision === undefined) observe();
     else refreshObservation.current?.();
+    return () => {
+      activeObservation = false;
+      projectionObservation.current = null;
+      lastInterfaceReport.current = null;
+    };
   }, [appearanceRevision, projectionRevision, appearance, resolvedTheme, activeThemePreview, backgroundId, background, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, active, reducedMotion, page]);
 
   useLayoutEffect(() => {

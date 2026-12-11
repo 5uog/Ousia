@@ -76,7 +76,20 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationRequested" | "soundPlayback">;
 
-export type IconClientFailure = Extract<ErrorId, "error.splash.background.invalid" | "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
+export const ICON_CLIENT_FAILURE_LOGS = {
+  "error.splash.background.invalid": "log.splash.background.failed",
+  "error.splash.image.invalid": "log.splash.image.failed",
+  "error.app.icon.decode_failed": "log.app.icon.failed",
+  "error.app.icon.source_too_large": "log.app.icon.failed",
+  "error.theme.background.invalid": "log.theme.background.failed",
+  "error.theme.background.decode_failed": "log.theme.background.failed",
+  "error.theme.background.source_too_large": "log.theme.background.failed"
+} as const;
+export type IconClientFailure = keyof typeof ICON_CLIENT_FAILURE_LOGS;
+export type ClientFailure = IconClientFailure | null | Readonly<{
+  error: IconClientFailure | null;
+  detail: string
+}>;
 
 export type Input = {
   badgeChange: BadgeChange;
@@ -135,7 +148,7 @@ export type Input = {
   restart: null;
   quit: null;
   exportLogs: null;
-  reportClientFailure: IconClientFailure | null;
+  reportClientFailure: ClientFailure;
   reportRendererOperation: RendererOperation;
   storageRoot: null;
   relocateStorage: null;
@@ -290,7 +303,7 @@ export interface DesktopApi {
   restart(): Promise<Result<boolean>>;
   quit(): Promise<Result<boolean>>;
   exportLogs(): Promise<Result<boolean>>;
-  reportClientFailure(error?: IconClientFailure): Promise<Result<boolean>>;
+  reportClientFailure(error?: ClientFailure): Promise<Result<boolean>>;
   reportRendererOperation(action: RendererOperation): Promise<Result<boolean>>;
   storageRoot(): Promise<Result<string>>;
   relocateStorage(): Promise<Result<string>>;

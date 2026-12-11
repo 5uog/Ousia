@@ -10,8 +10,8 @@ export async function confirmAction(action: RendererConfirmationAction): Promise
   try {
     const result = await desktop.confirmAction(action);
     return result.ok ? result.value : null;
-  } catch {
-    reportClientFailure();
+  } catch (error) {
+    reportClientFailure(error);
     return null;
   }
 }

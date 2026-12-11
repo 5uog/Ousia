@@ -21,8 +21,8 @@ export function useSearchHistoryJobs(enabled: boolean, revision: number) {
     let active = true;
     void desktop.jobList().then((result) => {
       if (active && result.ok) setLoaded({ revision, jobs: result.value.filter((job) => !isActiveJob(job.state)) });
-    }).catch(() => {
-      if (active) reportClientFailure();
+    }).catch((error) => {
+      if (active) reportClientFailure(error);
     });
 
     return () => {

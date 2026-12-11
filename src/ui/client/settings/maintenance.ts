@@ -20,8 +20,8 @@ export function useMaintenance() {
     try {
       const result = await operation();
       restarting = restartOnSuccess && result.ok && result.value;
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
     } finally {
       if (!restarting) {
         pending.current = false;

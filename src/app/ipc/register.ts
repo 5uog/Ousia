@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { ICON_CLIENT_FAILURE_LOGS } from "../../config/ipc/contract";
+
 import { dialog, ipcMain, nativeImage, shell } from "electron";
 import type { Language } from "../../config/settings/appearance/appearance";
 import type { SplashImageField } from "../../config/settings/splash/splash";
@@ -19,7 +21,7 @@ import { SETTING_OPERATION_LABELS } from "../../config/ipc/operations/operation-
 import { RENDERER_OPERATIONS } from "../../config/ipc/operations/renderer-operation";
 import { failureDiagnostic, translate } from "../../config/shared/messages/catalog";
 import { exactRecord, isNonnegativeInteger, isRecord } from "../../config/shared/validation";
-import { ApplicationFailure, failureDetailOf } from "../../config/shared/messages/failure";
+import { ApplicationFailure, failureDetailOf, safeDiagnostic } from "../../config/shared/messages/failure";
 import type { Message, ErrorId } from "../../config/shared/messages/types";
 import { desktopLogSubject } from "../../config/settings/desktop/desktop-label";
 import type { Jobs } from "../../jobs/entry";
@@ -504,12 +506,11 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     application.log({ id: RENDERER_OPERATIONS[action] }, undefined, undefined, "renderer");
     return true;
   });
-  bind("reportClientFailure", (error) => {
-    if (error === "error.splash.background.invalid") application.log({ id: "log.splash.background.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
-    else if (error === "error.splash.image.invalid") application.log({ id: "log.splash.image.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
-    else if (error === "error.theme.background.invalid" || error === "error.theme.background.decode_failed" || error === "error.theme.background.source_too_large") application.log({ id: "log.theme.background.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
-    else if (error) application.log({ id: "log.app.icon.failed" }, "error", translate(application.snapshot().appearance.language, { id: error }), "renderer");
-    else application.log({ id: "log.request.failed" }, "error", undefined, "renderer");
+  bind("reportClientFailure", (failure) => {
+    const error = failure !== null && typeof failure === "object" ? failure.error : failure;
+    const detail = failure !== null && typeof failure === "object" ? safeDiagnostic(failure.detail) : undefined;
+    const diagnostic = error ? failureDiagnostic(application.snapshot().appearance.language, { id: error }, detail) : detail || undefined;
+    application.log({ id: error ? ICON_CLIENT_FAILURE_LOGS[error] : "log.request.failed" }, "error", diagnostic, "renderer");
     return true;
   });
 

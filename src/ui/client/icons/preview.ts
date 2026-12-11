@@ -81,8 +81,8 @@ export function useApplicationIconPreview(revision: number): IconAsset | null {
 
       const url = objectUrl(new Blob([bytes], { type: PNG_MIME }));
       setPreview({ revision, url, animation: gif });
-    }).catch(() => {
-      if (active) reportClientFailure();
+    }).catch((error) => {
+      if (active) reportClientFailure(error);
     });
 
     return () => {

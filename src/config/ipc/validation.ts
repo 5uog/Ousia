@@ -3,6 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DIAGNOSTIC_LIMIT } from "../event-stream/logging";
+
+import { ICON_CLIENT_FAILURE_LOGS } from "./contract";
+
 import { isSoundChange, isSoundFailure } from "../settings/notifications/sound";
 import { isBadgeChange } from "../settings/notifications/badge";
 import { isNotificationChange } from "../settings/notifications/desktop";
@@ -32,6 +36,14 @@ import { isJobId } from "../jobs/validation";
 import { isCalculationInput } from "../runtime/validation";
 import { isNavigationState } from "../ui/navigation/navigation-pages";
 import { isNavigationIntent } from "../ui/navigation/navigation";
+
+function isClientFailureId(value: unknown): boolean {
+  return value === null || (typeof value === "string" && Object.hasOwn(ICON_CLIENT_FAILURE_LOGS, value));
+}
+
+function isClientFailure(value: unknown): boolean {
+  return isClientFailureId(value) || (exactRecord(value, ["error", "detail"]) && isClientFailureId(value.error) && typeof value.detail === "string" && value.detail.length <= DIAGNOSTIC_LIMIT);
+}
 
 function isIconRead(input: unknown): boolean {
   return exactRecord(input, ["revision", "offset"]) && isNonnegativeInteger(input.revision) && input.revision > DEFAULT_ICON.customRevision && isNonnegativeInteger(input.offset);
@@ -71,7 +83,7 @@ export function isRequest<K extends Operation>(operation: K, value: unknown): va
     case "confirmationResponse": return isConfirmationResponse(value.input);
     case "ready": return isNavigationState(value.input);
     case "reportRendererOperation": return isRendererOperation(value.input);
-    case "reportClientFailure": return value.input === null || value.input === "error.splash.background.invalid" || value.input === "error.splash.image.invalid" || value.input === "error.app.icon.decode_failed" || value.input === "error.app.icon.source_too_large" || value.input === "error.theme.background.invalid" || value.input === "error.theme.background.decode_failed" || value.input === "error.theme.background.source_too_large";
+    case "reportClientFailure": return isClientFailure(value.input);
     case "desktopSetting": return isDesktopSettingChange(value.input);
     case "titleBarObserved": return typeof value.input === "boolean";
     case "themeImport":

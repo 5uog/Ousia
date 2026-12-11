@@ -3,6 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { diagnosticOf, safeDiagnostic } from "../../../config/shared/messages/failure";
+
+import { DIAGNOSTIC_LIMIT } from "../../../config/event-stream/logging";
+
 import type { SoundFailure } from "../../../config/settings/notifications/sound";
 import { BRIDGE_KEY } from "../../../config/ipc/channels";
 import type { RendererOperation } from "../../../config/ipc/operations/renderer-operation";
@@ -19,12 +23,14 @@ export function reportSoundFailure(failure: SoundFailure) {
   void desktop.reportSoundFailure(failure).catch(() => {});
 }
 
-export function reportIconFailure(error: IconClientFailure) {
-  void desktop.reportClientFailure(error).catch(() => {});
+export function reportIconFailure(error: IconClientFailure, reason?: unknown) {
+  const detail = reason === undefined ? "" : safeDiagnostic(diagnosticOf(reason)).slice(0, DIAGNOSTIC_LIMIT);
+  void desktop.reportClientFailure(detail ? { error, detail } : error).catch(() => {});
 }
 
-export function reportClientFailure() {
-  void desktop.reportClientFailure().catch(() => {});
+export function reportClientFailure(reason?: unknown) {
+  const detail = reason === undefined ? "" : safeDiagnostic(diagnosticOf(reason)).slice(0, DIAGNOSTIC_LIMIT);
+  void desktop.reportClientFailure(detail ? { error: null, detail } : null).catch(() => {});
 }
 
 export function reportRendererOperation(action: RendererOperation) {

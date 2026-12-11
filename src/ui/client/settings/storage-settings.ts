@@ -18,8 +18,8 @@ export function useStorageSettings() {
       if (!active) return;
 
       if (result.ok) setRoot(result.value);
-    }).catch(() => {
-      reportClientFailure();
+    }).catch((error) => {
+      if (active) reportClientFailure(error);
     }).finally(() => {
       if (active) setLoading(false);
     });
@@ -38,8 +38,8 @@ export function useStorageSettings() {
     try {
       const result = await desktop.relocateStorage();
       if (result.ok) setRoot(result.value);
-    } catch {
-      reportClientFailure();
+    } catch (error) {
+      reportClientFailure(error);
     } finally {
       pending.current = false;
       setChanging(false);

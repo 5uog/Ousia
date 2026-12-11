@@ -18,7 +18,7 @@ import { closeImageSource, loadImageSource } from "./image-source";
 import type { ImageSourceFailure } from "./image-source";
 import { readBinaryChunks } from "./binary-read";
 import { sendBinary } from "./binary-transfer";
-import { desktop } from "../state/transport";
+import { desktop, reportIconFailure } from "../state/transport";
 
 export type BackgroundPreview = Readonly<{
   data: ArrayBuffer;
@@ -29,9 +29,9 @@ export type BackgroundProjection = BackgroundPreview & Readonly<{
   id: string
 }>;
 
-export function reportBackgroundFailure(reason: ImageSourceFailure = "decode_failed") {
+export function reportBackgroundFailure(reason: ImageSourceFailure = "decode_failed", error?: unknown) {
   const id = reason === "source_too_large" ? "error.theme.background.source_too_large" : "error.theme.background.decode_failed";
-  void desktop.reportClientFailure(id).catch(() => {});
+  reportIconFailure(id, error);
 }
 
 export async function backgroundFrameBlob(bitmap: ImageBitmap): Promise<Blob | null> {
@@ -210,9 +210,9 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
 
     let active = true;
     let preview: BackgroundPreview | null = null;
-    const reportFailure = () => {
-      if (field) void desktop.reportClientFailure(field === "splashImage" ? "error.splash.image.invalid" : "error.splash.background.invalid").catch(() => {});
-      else reportBackgroundFailure();
+    const reportFailure = (error?: unknown) => {
+      if (field) reportIconFailure(field === "splashImage" ? "error.splash.image.invalid" : "error.splash.background.invalid", error);
+      else reportBackgroundFailure(undefined, error);
     };
 
     void current.bytes.then(async (bytes) => {
@@ -232,8 +232,8 @@ export function useThemeBackground(id: ThemeBackground, field?: SplashImageField
         asset: { ...preview, id: current.id }
       });
       else reportFailure();
-    }).catch(() => {
-      if (active) reportFailure();
+    }).catch((error) => {
+      if (active) reportFailure(error);
     });
 
     return () => {

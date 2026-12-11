@@ -22,14 +22,19 @@ export function observeTitleBar(overlay?: WindowControlsOverlay): () => void {
     latest = request;
     void desktop.observeTitleBar(visible).then((result) => {
       if (!result.ok && latest === request) latest = undefined;
-    }).catch(() => {
-      if (latest === request) latest = undefined;
-      reportClientFailure();
+    }).catch((error) => {
+      if (latest !== request) return;
+
+      latest = undefined;
+      reportClientFailure(error);
     });
   }
 
   overlay?.addEventListener("geometrychange", observe);
   observe();
 
-  return () => overlay?.removeEventListener("geometrychange", observe);
+  return () => {
+    latest = undefined;
+    overlay?.removeEventListener("geometrychange", observe);
+  };
 }

@@ -33,8 +33,8 @@ export const DebugSettings = memo(function DebugSettings({ text, busy, maintenan
 
       if (result.ok) setInfo(result.value);
       setInfoLoading(false);
-    }).catch(() => {
-      reportClientFailure();
+    }).catch((error) => {
+      reportClientFailure(error);
       if (active) setInfoLoading(false);
     });
 

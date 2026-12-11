@@ -12,7 +12,7 @@ import { isActiveJob } from "../../../config/jobs/contract";
 import type { JobArtifact, JobRecord } from "../../../config/jobs/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
-import { desktop } from "../../client/state/transport";
+import { desktop, reportClientFailure } from "../../client/state/transport";
 import { ContextualHelp } from "../overlays/contextual-help";
 import { EmptyProjectionResult, ProjectionResult } from "./projection-result";
 
@@ -39,8 +39,11 @@ export function JobResult({ job, language, text }: Props) {
 
         if (result.ok) setArtifact(result.value);
         else setError(result.error);
-      }).catch(() => {
-        if (active) setError({ id: "error.request.failed" });
+      }).catch((error) => {
+        if (!active) return;
+
+        reportClientFailure(error);
+        setError({ id: "error.request.failed" });
       });
     }
 
