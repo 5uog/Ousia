@@ -8,7 +8,7 @@ import { mkdir, mkdtemp, open, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { RELEASE_SOURCE, UPDATE_DOWNLOAD_PREFIX, REDIRECT_STATUSES } from "../../../../config/settings/updates/release";
 import type { ReleaseFile } from "../../../../config/settings/updates/release";
-import { STORAGE_DIGEST } from "../../../../config/storage/contract";
+import { SHA256_DIGEST } from "../../../../config/shared/identity";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import { checkCapacity, hashFile } from "../../../../storage/entry";
 
@@ -61,7 +61,7 @@ export async function downloadAsset(request: typeof fetch, asset: ReleaseFile, r
     try {
       const output = await open(partial, "wx");
       let received = 0;
-      const hash = createHash(STORAGE_DIGEST.algorithm);
+      const hash = createHash(SHA256_DIGEST.algorithm);
       try {
         while (true) {
           const chunk = await reader.read();
@@ -77,7 +77,7 @@ export async function downloadAsset(request: typeof fetch, asset: ReleaseFile, r
         combined.throwIfAborted();
         clearTimeout(timer);
         verifying();
-        if (received !== asset.size || hash.digest(STORAGE_DIGEST.encoding) !== asset.digest) throw new ApplicationFailure({ id: "error.updates.download.integrity" });
+        if (received !== asset.size || hash.digest(SHA256_DIGEST.encoding) !== asset.digest) throw new ApplicationFailure({ id: "error.updates.download.integrity" });
 
         await output.sync();
       } finally {

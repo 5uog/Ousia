@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SHA256_DIGEST } from "../config/shared/identity";
+
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -17,7 +19,7 @@ export function createRuntime(executable: string) {
 
   function identity(): string {
     try {
-      return createHash("sha256").update(readFileSync(executable)).digest("hex");
+      return createHash(SHA256_DIGEST.algorithm).update(readFileSync(executable)).digest(SHA256_DIGEST.encoding);
     } catch {
       throw new ApplicationFailure({ id: "error.runtime.process" });
     }

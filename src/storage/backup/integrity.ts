@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { STORAGE_PATHS } from "../../config/storage/paths";
 import { BACKUP_SCHEMA, SQLITE_INTEGRITY_OK, SQLITE_SIDECAR_SUFFIXES } from "../../config/storage/backup";
-import { SHA256_PATTERN } from "../../config/storage/contract";
+import { SHA256_PATTERN } from "../../config/shared/identity";
 import { exactRecord, isNonnegativeInteger } from "../../config/shared/validation";
 import queries from "../../config/storage/data/queries.json";
 import { ApplicationFailure } from "../../config/shared/messages/failure";

@@ -7,7 +7,7 @@ import contract from "./data/licensing.json";
 import { LANGUAGES } from "../settings/appearance/appearance";
 import type { Language } from "../settings/appearance/appearance";
 import type { SettingCodec } from "../settings/definition";
-import { SHA256_PATTERN } from "../storage/contract";
+import { SHA256_PATTERN } from "../shared/identity";
 import { SETTING_KEYS } from "../storage/paths";
 import { exactRecord } from "../shared/validation";
 

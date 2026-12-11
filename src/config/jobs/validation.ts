@@ -4,7 +4,7 @@
  */
 
 import { exactRecord } from "../shared/validation";
-import { FILE_ID_PATTERN, SHA256_PATTERN } from "../storage/contract";
+import { UUID_PATTERN, SHA256_PATTERN } from "../shared/identity";
 import { isCalculationInput, isCalculationResult, matchesCalculationResult } from "../runtime/validation";
 import { JOB_ARTIFACT, JOB_RESOURCES } from "./contract";
 import type { JobManifest, JobArtifact } from "./contract";
@@ -12,7 +12,7 @@ import diagnostic from "../shared/messages/data/diagnostic-en.json";
 import type { ErrorId } from "../shared/messages/types";
 
 export function isJobId(value: unknown): value is string {
-  return typeof value === "string" && FILE_ID_PATTERN.test(value);
+  return typeof value === "string" && UUID_PATTERN.test(value);
 }
 
 export function isErrorId(value: unknown): value is ErrorId {

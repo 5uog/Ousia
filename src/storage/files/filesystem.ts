@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { closeSync, constants, copyFileSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readSync, realpathSync, statfsSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { STORAGE_PATHS } from "../../config/storage/paths";
-import { FILE_ID_PATTERN, STORAGE_DIGEST } from "../../config/storage/contract";
+import { UUID_PATTERN, SHA256_DIGEST } from "../../config/shared/identity";
 import type { FileRecord } from "../../config/storage/contract";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 
@@ -16,12 +16,12 @@ export function invalidFile(detail?: string): never {
 }
 
 export function objectPath(id: string): string {
-  if (!FILE_ID_PATTERN.test(id)) invalidFile(id);
+  if (!UUID_PATTERN.test(id)) invalidFile(id);
   return `${STORAGE_PATHS.objects}/${id}`;
 }
 
 export function stagingPath(id: string): string {
-  if (!FILE_ID_PATTERN.test(id)) invalidFile(id);
+  if (!UUID_PATTERN.test(id)) invalidFile(id);
   return `${STORAGE_PATHS.staging}/${id}`;
 }
 
@@ -44,7 +44,7 @@ export function layout(root: string, create: boolean): string {
 }
 
 export function hashBytes(data: Uint8Array): string {
-  return createHash(STORAGE_DIGEST.algorithm).update(data).digest(STORAGE_DIGEST.encoding);
+  return createHash(SHA256_DIGEST.algorithm).update(data).digest(SHA256_DIGEST.encoding);
 }
 
 export function hashFile(path: string): {
@@ -53,7 +53,7 @@ export function hashFile(path: string): {
 } {
   if (!lstatSync(path).isFile()) invalidFile(path);
 
-  const hash = createHash(STORAGE_DIGEST.algorithm);
+  const hash = createHash(SHA256_DIGEST.algorithm);
   const buffer = Buffer.allocUnsafe(STORAGE_PATHS.hashBufferBytes);
   const handle = openSync(path, "r");
   let size = 0;
@@ -69,7 +69,7 @@ export function hashFile(path: string): {
     closeSync(handle);
   }
 
-  return { size, sha256: hash.digest(STORAGE_DIGEST.encoding) };
+  return { size, sha256: hash.digest(SHA256_DIGEST.encoding) };
 }
 
 export function matches(path: string, record: FileRecord): boolean {

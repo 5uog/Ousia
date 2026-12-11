@@ -10,7 +10,7 @@ import { LICENSING, LICENCE_STORAGE, installerReceiptMatches, sameLicence } from
 import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
 import { LANGUAGES } from "../../config/settings/appearance/appearance";
 import type { Language } from "../../config/settings/appearance/appearance";
-import { STORAGE_DIGEST } from "../../config/storage/contract";
+import { SHA256_DIGEST } from "../../config/shared/identity";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import type { Settings } from "../../storage/entry";
 
@@ -43,7 +43,7 @@ export function createLicenceAcceptance(settings: Settings, resources: string, v
 
       if (!text.trim()) throw new ApplicationFailure({ id: "error.licence.document" });
 
-      return { text, digest: createHash(STORAGE_DIGEST.algorithm).update(bytes).digest(STORAGE_DIGEST.encoding) };
+      return { text, digest: createHash(SHA256_DIGEST.algorithm).update(bytes).digest(SHA256_DIGEST.encoding) };
     } catch (error) {
       if (error instanceof ApplicationFailure) throw error;
       throw new ApplicationFailure({ id: "error.licence.document" }, diagnosticOf(error));

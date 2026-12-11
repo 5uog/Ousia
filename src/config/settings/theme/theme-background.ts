@@ -8,7 +8,7 @@ import { inspectGif } from "../image/gif";
 import { isBinaryReference } from "../image/binary-transfer";
 import type { BinaryReference } from "../image/binary-transfer";
 import type { GifMetadata } from "../image/application-icon";
-import { FILE_ID_PATTERN } from "../../storage/contract";
+import { UUID_PATTERN } from "../../shared/identity";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { BACKGROUND_VISUAL_KEYS, isThemeVisualValue } from "./theme-visuals";
 import type { ThemeVisuals } from "./theme-visuals";
@@ -62,7 +62,7 @@ export type ThemeBackgroundRead = Readonly<{
 }>;
 
 export function isThemeBackground(value: unknown): value is ThemeBackground {
-  return value === null || (typeof value === "string" && FILE_ID_PATTERN.test(value));
+  return value === null || (typeof value === "string" && UUID_PATTERN.test(value));
 }
 
 export function isThemeBackgroundChange(value: unknown): value is ThemeBackgroundChange {

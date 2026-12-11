@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { FILE_ID_PATTERN } from "../../config/storage/contract";
+import { UUID_PATTERN } from "../../config/shared/identity";
 import type { FileInput, FileRecord, PendingFile } from "../../config/storage/contract";
 import { STORAGE_PATHS } from "../../config/storage/paths";
 import queries from "../../config/storage/data/queries.json";
@@ -64,7 +64,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
   function recoverDeletions(): void {
     for (const row of database.prepare(queries.pendingFileDeletions).all()) {
       const id = row.file_id;
-      if (typeof id !== "string" || !FILE_ID_PATTERN.test(id) || database.prepare(queries.catalogFile).get(id)) invalidFile();
+      if (typeof id !== "string" || !UUID_PATTERN.test(id) || database.prepare(queries.catalogFile).get(id)) invalidFile();
 
       try {
         rmSync(join(root(), objectPath(id)), { force: true });
@@ -101,7 +101,7 @@ export function createCatalog(database: DatabaseSync, root: () => string) {
     // Only generated staging names can be collected; committed files are never removed here.
     const staging = join(root(), STORAGE_PATHS.staging);
     for (const entry of readdirSync(staging, { withFileTypes: true })) {
-      if (entry.isFile() && FILE_ID_PATTERN.test(entry.name)) rmSync(join(staging, entry.name));
+      if (entry.isFile() && UUID_PATTERN.test(entry.name)) rmSync(join(staging, entry.name));
     }
 
     for (const file of list()) verify(join(root(), file.relative_path), file);

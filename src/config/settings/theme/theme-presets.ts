@@ -4,7 +4,7 @@
  */
 
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
-import { FILE_ID_PATTERN } from "../../storage/contract";
+import { UUID_PATTERN } from "../../shared/identity";
 import { THEME_MODES } from "./theme-base";
 import type { ThemeMode } from "./theme-base";
 import { isCustomTheme, sameCustomTheme } from "./custom-theme";
@@ -59,7 +59,7 @@ export function isPresetName(value: unknown): value is string {
 }
 
 function isId(value: unknown): value is string {
-  return typeof value === "string" && FILE_ID_PATTERN.test(value);
+  return typeof value === "string" && UUID_PATTERN.test(value);
 }
 
 export function isThemeDefinition(value: unknown): value is ThemeDefinition {

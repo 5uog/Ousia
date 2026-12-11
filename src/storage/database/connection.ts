@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { STORAGE_DIGEST } from "../../config/storage/contract";
+import { SHA256_DIGEST } from "../../config/shared/identity";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import migrations from "../../config/storage/data/migrations.json";
@@ -24,7 +24,7 @@ export function openDatabase(path: string): DatabaseSync {
       if (history.length > migrations.migrations.length) throw new ApplicationFailure({ id: "error.storage.schema" });
 
       for (const [index, migration] of migrations.migrations.entries()) {
-        const hash = createHash(STORAGE_DIGEST.algorithm).update(JSON.stringify(migration)).digest(STORAGE_DIGEST.encoding);
+        const hash = createHash(SHA256_DIGEST.algorithm).update(JSON.stringify(migration)).digest(SHA256_DIGEST.encoding);
         if (migration.version !== index + 1) throw new ApplicationFailure({ id: "error.storage.schema" });
 
         const applied = history[index];

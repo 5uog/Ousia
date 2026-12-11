@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SHA256_DIGEST } from "../../config/shared/identity";
+
 import { app, shell } from "electron";
 import type { BrowserWindow, NativeImage, ShortcutDetails } from "electron";
 import { createHash } from "node:crypto";
@@ -21,7 +23,7 @@ function windowsIcon(image: NativeImage): string {
 
   const content = Buffer.concat([header, png]);
   const directory = win32.join(app.getPath("userData"), WINDOWS_SHELL.iconDirectory);
-  const path = win32.join(directory, `${createHash("sha256").update(content).digest("hex")}${WINDOWS_SHELL.iconExtension}`);
+  const path = win32.join(directory, `${createHash(SHA256_DIGEST.algorithm).update(content).digest(SHA256_DIGEST.encoding)}${WINDOWS_SHELL.iconExtension}`);
 
   mkdirSync(directory, { recursive: true });
   if (!existsSync(path) || !readFileSync(path).equals(content)) writeFileSync(path, content);

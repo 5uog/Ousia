@@ -14,7 +14,7 @@ import { MSI_UPDATE } from "../../../../config/settings/updates/platforms/msi";
 import { NSIS_UPDATE } from "../../../../config/settings/updates/platforms/nsis";
 import type { Language } from "../../../../config/settings/appearance/appearance";
 import type { ReleaseAsset } from "../../../../config/settings/updates/release";
-import { SHA256_PATTERN } from "../../../../config/storage/contract";
+import { SHA256_PATTERN } from "../../../../config/shared/identity";
 import { exactRecord, isNonnegativeInteger } from "../../../../config/shared/validation";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import { flushPath, flushDirectory } from "../../../../storage/entry";

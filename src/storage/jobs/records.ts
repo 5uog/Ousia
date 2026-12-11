@@ -8,7 +8,7 @@ import { JOB_STATES } from "../../config/jobs/contract";
 import type { ArtifactReference, JobRecord } from "../../config/jobs/contract";
 import { isErrorId, isJobId, isJobManifest } from "../../config/jobs/validation";
 import { isWorkerProgress } from "../../config/runtime/validation";
-import { SHA256_PATTERN } from "../../config/storage/contract";
+import { SHA256_PATTERN } from "../../config/shared/identity";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 
 export function invalidJob(): never {
