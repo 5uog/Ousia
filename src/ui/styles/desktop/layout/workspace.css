@@ -32,7 +32,6 @@
   min-width: 0;
   min-height: 0;
   margin-inline-end: var(--scrollbar-size);
-  margin-block-end: var(--scrollbar-size);
   border-inline: var(--chrome-divider-width) solid transparent;
   overflow: auto;
   overscroll-behavior: contain;

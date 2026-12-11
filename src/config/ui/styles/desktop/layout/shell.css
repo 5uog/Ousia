@@ -49,7 +49,7 @@
   --titlebar-inset: env(titlebar-area-height, 0px);
   --topbar-rendered-height: var(--topbar-height);
   --workspace-footer-height: 0px;
-  --workspace-bottom-inset: calc(var(--scrollbar-size) + var(--workspace-footer-height));
+  --workspace-bottom-inset: var(--workspace-footer-height);
   --workspace-scroll-range-inline: 0px;
   --workspace-scroll-range-block: 0px;
   --workspace-scrollbar-inline-size: 0px;
