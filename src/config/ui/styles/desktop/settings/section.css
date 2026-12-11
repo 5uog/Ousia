@@ -16,6 +16,7 @@
 }
 
 :root {
+  --settings-anchor-tail-min-height: max(0px, calc(100vh - var(--titlebar-inset) - var(--topbar-rendered-height) - var(--workspace-bottom-inset) - 2 * var(--workspace-top-spacing)));
   --settings-contents-width: 15rem;
   --settings-contents-row-height: calc(1.6rem * var(--ui-density-ratio));
   --settings-form-gap: calc(14px * var(--ui-density-ratio));

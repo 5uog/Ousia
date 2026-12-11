@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { settingsCategoryTarget } from "../../../config/ui/navigation/navigation";
 import { projectAttribute } from "../layout/dom-projection";
 import { EMPTY_THEME_COLORS } from "../../../config/settings/theme/theme-colors";
 import type { ThemeColors } from "../../../config/settings/theme/theme-colors";
@@ -43,9 +44,24 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
   const projectionRevision = ready ? snapshot.projectionRevision : undefined;
   const { uiScale, fontFamily, fontSize, numericFont, density } = appearance.typography;
   const customFonts = appearance.typography.fontFamily !== DEFAULT_FONT || numericFontFamily(appearance.typography.numericFont) !== null;
-  const localFonts = useLocalFonts(ready && (customFonts || (page === "settings" && snapshot?.settingsCategory === "interface")));
+  const [interfaceVisible, setInterfaceVisible] = useState(false);
+  const localFonts = useLocalFonts(ready && (customFonts || page === "settings" && (interfaceVisible || snapshot?.settingsCategory === "interface")));
   const resolvedTheme = snapshot?.resolvedTheme ?? resolveTheme(DEFAULT_APPEARANCE, false);
-  const activeThemePreview = !appearance.highContrast && page === "settings" && snapshot?.settingsCategory === "theme" ? themePreview : null;
+  const activeThemePreview = !appearance.highContrast && page === "settings" ? themePreview : null;
+
+  useLayoutEffect(() => {
+    if (page !== "settings" || !ready) {
+      setInterfaceVisible(false);
+      return;
+    }
+
+    const section = document.getElementById(settingsCategoryTarget("interface"))?.parentElement;
+    if (!section) return;
+
+    const observer = new IntersectionObserver((entries) => setInterfaceVisible(entries.some((entry) => entry.isIntersecting)));
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [page, ready]);
 
   useLayoutEffect(() => {
     setThemeDefaults(readThemeDefaults(document.documentElement));

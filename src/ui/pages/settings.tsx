@@ -27,7 +27,9 @@ import { UpdateSettings } from "./settings/updates/updates";
 import { StorageSettings } from "./settings/storage";
 import type { SettingsProps } from "../client/settings/settings-types";
 
-function CategoryContent(props: SettingsProps & { category: SettingsCategory }) {
+function CategoryContent(props: SettingsProps & {
+  category: SettingsCategory
+}) {
   const { appearance, text, change, busy } = props;
   const controls = { appearance, text, change, busy };
   const desktopControls = { desktopSettings: props.desktopSettings, changeDesktop: props.changeDesktop };

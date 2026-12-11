@@ -223,6 +223,12 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
   const settingsCategory = snapshot?.settingsCategory;
 
   useLayoutEffect(() => {
+    if (page !== "settings" || settingsCategory === undefined) return;
+
+    document.getElementById(settingsCategoryTarget(settingsCategory))?.scrollIntoView({ block: "start" });
+  }, [page, settingsCategory]);
+
+  useLayoutEffect(() => {
     if (!target || !focusReady || jobSearchId(target.id) !== null) return;
 
     let active = true;
@@ -236,7 +242,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
       const element = document.getElementById(target.id);
       if (element && page === target.page && settingsCategory === target.category) {
         element.scrollIntoView({ block: target.id === settingsCategoryTarget(target.category) ? "start" : "center" });
-        element.focus();
+        element.focus({ preventScroll: true });
       }
 
       setTarget(null);

@@ -63,6 +63,16 @@
   overflow-wrap: anywhere;
 }
 
+.settings-categories {
+  min-width: 0;
+  container: workspace / inline-size;
+}
+
+.settings-categories > :last-child {
+  min-block-size: var(--settings-anchor-tail-min-height);
+  align-content: start;
+}
+
 .settings-category-heading {
   font-size: var(--topbar-heading-size);
   text-align: left;

@@ -26,7 +26,7 @@
   animation: workspace-slide var(--nav-selection-duration) ease;
 }
 
-:where(.workspace :is(.settings-section, .settings-section :has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip), .sidebar-reorder-row, .calculation-chart-tooltip) > :not(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip, :has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip)), .workspace > .log-view > *) {
+:where(.workspace :is(.settings-section, .settings-section :has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip), .sidebar-reorder-row, .calculation-chart-tooltip) > :not(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip, :has(.application-icon-crop-hint, .sidebar-reorder-row, .calculation-chart-tooltip)), .workspace > .log-view > *, .settings-category-heading, .settings-contents) {
   opacity: var(--workspace-transition-opacity);
 }
 
