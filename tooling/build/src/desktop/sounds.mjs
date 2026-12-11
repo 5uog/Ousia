@@ -13,6 +13,7 @@ import messages from "../../../messages/src/catalog.cjs";
 export function validSound(bytes) {
   const wave = WAV_STRUCTURE;
   const type = (offset) => bytes.toString("ascii", offset, offset + wave.typeBytes);
+
   if (bytes.length < wave.headerBytes || type(0) !== wave.riff || type(wave.chunkHeaderBytes) !== wave.wave || bytes.readUInt32LE(wave.typeBytes) !== bytes.length - wave.chunkHeaderBytes) return false;
 
   let format = false;
@@ -26,7 +27,7 @@ export function validSound(bytes) {
     const size = bytes.readUInt32LE(offset + wave.typeBytes);
     const start = offset + wave.chunkHeaderBytes;
     const end = start + size;
-    const next = end + size % 2;
+    const next = end + size % wave.chunkAlignment;
     if (next > bytes.length) return false;
 
     if (kind === wave.format) {
@@ -39,6 +40,7 @@ export function validSound(bytes) {
 
       data = true;
     }
+
     offset = next;
   }
 
@@ -51,6 +53,7 @@ export function verifySoundAssets(assets) {
     const path = `${SOUND_ASSETS.source}/${name}`;
     const bytes = readFileSync(requirePath(path));
     if (!validSound(bytes)) throw new Error(messages.errorText("tooling.build.sound.invalid", path));
+
     if (assets !== undefined) {
       const target = join(assets, SOUND_ASSETS.directory, name);
       if (!bytes.equals(readFileSync(target))) throw new Error(messages.errorText("tooling.build.sound.copy", target));
@@ -61,6 +64,7 @@ export function verifySoundAssets(assets) {
 /** @param {string} assets */
 export function copySoundAssets(assets) {
   const destination = join(assets, SOUND_ASSETS.directory);
+
   verifySoundAssets();
   mkdirSync(destination, { recursive: true });
 
@@ -69,5 +73,6 @@ export function copySoundAssets(assets) {
     const target = join(destination, name);
     copyFileSync(source, target);
   }
+
   verifySoundAssets(assets);
 }
