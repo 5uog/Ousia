@@ -148,7 +148,7 @@ jobs:
       - name: Collect native installers, inventory and build report
         run: node tooling/build/scripts/release/release-bundle.mjs collect build-artifacts/release-input
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-input-${{ matrix.target }}
           path: build-artifacts/release-input/
@@ -197,7 +197,7 @@ jobs:
         id: targets
         run: node tooling/build/scripts/release/release-bundle.mjs workflow-attestation-matrix
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: bundle
         with:
           name: signed-release-${{ github.sha }}
