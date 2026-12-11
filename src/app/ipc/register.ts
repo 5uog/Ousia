@@ -7,10 +7,7 @@ import { ICON_CLIENT_FAILURE_LOGS } from "../../config/ipc/contract";
 
 import { dialog, ipcMain, nativeImage, shell } from "electron";
 import type { Language } from "../../config/settings/appearance/appearance";
-import type { SplashImageField } from "../../config/settings/splash/splash";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
-import { KEEP_THEME_BACKGROUND } from "../../config/settings/theme/theme-background";
-import { GIF_MIME } from "../../config/settings/image/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
 import type { ChangeEvent, SoundEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
@@ -33,8 +30,7 @@ import { exportLogs } from "./services/dialogs/log-export";
 import { createBuildInfo } from "./services/build-info";
 import type { Runtime } from "../../runtime/entry";
 import { createIconTransfer } from "./services/images/icon-transfer";
-import { createBinaryUpload, readBinaryChunk } from "./services/images/binary-transfer";
-import { validateBackground } from "./services/images/validation";
+import { createAppearanceTransfers } from "./services/images/appearance-transfer";
 import { createThemeTransfer } from "./services/theme/transfer";
 
 function failure(error: Message<ErrorId>): Result<never> {
@@ -81,24 +77,12 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   let appearanceRevision = initial.appearanceRevision;
   let iconRevision = initial.applicationIcon.customRevision;
   const iconTransfer = createIconTransfer(application.iconPreview, () => iconRevision);
-  const splashImageUpload = createBinaryUpload<SplashImageField>(() => appearanceRevision);
-  const backgroundUpload = createBinaryUpload<"themeBackground">(() => appearanceRevision);
-  const splashDownloads = new Map<import("../../config/settings/splash/splash").SplashImageField, {
-    id: string;
-    data: ArrayBuffer
-  }>();
-  let backgroundDownload: {
-    id: string;
-    data: ArrayBuffer
-  } | null = null;
+  const appearanceTransfers = createAppearanceTransfers(application, storage, nativeImage, () => appearanceRevision);
   const buildInfo = createBuildInfo(runtime.identity);
 
   function clearTransfers() {
     iconTransfer.cancel();
-    splashImageUpload.cancel();
-    splashDownloads.clear();
-    backgroundUpload.cancel();
-    backgroundDownload = null;
+    appearanceTransfers.cancel();
   }
 
   function rendererUnavailable() {
@@ -128,8 +112,8 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     if (!isRecord(reference) || !isNonnegativeInteger(reference.transferId)) return;
 
     if (operation === "applicationIcon" || operation === "iconUpload") iconTransfer.cancel(reference.transferId);
-    else if (operation === "splashImageSave" || operation === "splashImageUpload") splashImageUpload.cancel(reference.transferId);
-    else if (operation === "themeBackgroundSave" || operation === "themeBackgroundUpload") backgroundUpload.cancel(reference.transferId);
+    else if (operation === "splashImageSave" || operation === "splashImageUpload") appearanceTransfers.splashImageUpload.cancel(reference.transferId);
+    else if (operation === "themeBackgroundSave" || operation === "themeBackgroundUpload") appearanceTransfers.backgroundUpload.cancel(reference.transferId);
   }
 
   function isSoundSaveOperation(operation: Operation, request: unknown) {
@@ -369,96 +353,14 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
 
-  const validateImage = (data: ArrayBuffer, dedicated = false) => validateBackground(nativeImage, data, dedicated);
-
-  bind("splashImageUpload", splashImageUpload.upload);
-  bind("splashImageSave", ({ expectedRevision, data, field }) => {
-    const current = application.snapshot();
-    if (expectedRevision !== current.appearanceRevision) {
-      if (data) splashImageUpload.cancel(data.transferId);
-      throw new ApplicationFailure({ id: "error.settings.conflict" });
-    }
-
-    let splashImage: string | null = null;
-    let fixedFrame: number | undefined;
-    if (data !== null) {
-      const bytes = splashImageUpload.resolve(data, field);
-      const dedicated = field === "splashImage";
-      const source = validateImage(bytes, dedicated);
-
-      splashImage = storage.appearance.commit(bytes, dedicated);
-      if (dedicated && source.mime === GIF_MIME && splashImage !== current.appearance.splashImage) fixedFrame = source.frame + 1;
-    } else splashImageUpload.cancel();
-
-    const saved = application.setAppearance({
-      expectedRevision,
-      value: { ...current.appearance, [field]: splashImage, ...(field === "splashBackgroundImage" ? { splashBackgroundMode: splashImage === null ? "transparent" as const : "image" as const } : {}) }
-    }, fixedFrame === undefined ? undefined : {
-      id: "log.splash.gif.frame.saved",
-      params: { frame: fixedFrame }
-    });
-    if (saved.appearanceRevision !== expectedRevision) application.playSound("success");
-
-    return saved;
-  });
-  bind("splashImageRead", (field) => {
-    splashDownloads.delete(field);
-    const id = application.snapshot().appearance[field];
-    if (id === null) return null;
-
-    const data = storage.appearance.read(id);
-    splashDownloads.set(field, { id, data });
-    return { id, byteLength: data.byteLength };
-  });
-  bind("splashImageChunk", ({ field, id, offset }) => {
-    const download = splashDownloads.get(field);
-    if (!download || download.id !== id || application.snapshot().appearance[field] !== id) throw new ApplicationFailure({ id: "error.settings.conflict" });
-
-    const chunk = readBinaryChunk(download.data, offset);
-    if (offset + chunk.byteLength === download.data.byteLength) splashDownloads.delete(field);
-    return chunk;
-  });
-  bind("themeBackgroundSave", ({ expectedRevision, data, backgroundMode, visuals }) => {
-    const current = application.snapshot();
-    if (expectedRevision !== current.appearanceRevision) {
-      if (data !== null && data !== KEEP_THEME_BACKGROUND) backgroundUpload.cancel(data.transferId);
-      throw new ApplicationFailure({ id: "error.settings.conflict" });
-    }
-
-    let backgroundImage = data === KEEP_THEME_BACKGROUND ? current.appearance.backgroundImage : null;
-    if (data !== null && data !== KEEP_THEME_BACKGROUND) {
-      const bytes = backgroundUpload.resolve(data, "themeBackground");
-      validateImage(bytes);
-      backgroundImage = storage.appearance.commit(bytes);
-    } else backgroundUpload.cancel();
-
-    const saved = application.setAppearance({
-      expectedRevision,
-      value: {
-        ...current.appearance,
-        backgroundImage,
-        backgroundMode,
-        visuals: { ...current.appearance.visuals, ...visuals }
-      }
-    });
-    if (saved.appearanceRevision !== expectedRevision) application.playSound("success");
-
-    return saved;
-  });
-  bind("themeBackgroundUpload", backgroundUpload.upload);
-  bind("themeBackgroundRead", () => {
-    const id = application.snapshot().appearance.backgroundImage;
-    backgroundDownload = id === null ? null : { id, data: storage.appearance.read(id) };
-
-    return backgroundDownload ? { id: backgroundDownload.id, byteLength: backgroundDownload.data.byteLength } : null;
-  });
-  bind("themeBackgroundChunk", ({ id, offset }) => {
-    if (!backgroundDownload || backgroundDownload.id !== id || application.snapshot().appearance.backgroundImage !== id) throw new ApplicationFailure({ id: "error.settings.conflict" });
-
-    const chunk = readBinaryChunk(backgroundDownload.data, offset);
-    if (offset + chunk.byteLength === backgroundDownload.data.byteLength) backgroundDownload = null;
-    return chunk;
-  });
+  bind("splashImageUpload", appearanceTransfers.splashImageUpload.upload);
+  bind("splashImageSave", appearanceTransfers.saveSplash);
+  bind("splashImageRead", appearanceTransfers.readSplash);
+  bind("splashImageChunk", appearanceTransfers.splashChunk);
+  bind("themeBackgroundSave", appearanceTransfers.saveBackground);
+  bind("themeBackgroundUpload", appearanceTransfers.backgroundUpload.upload);
+  bind("themeBackgroundRead", appearanceTransfers.readBackground);
+  bind("themeBackgroundChunk", appearanceTransfers.backgroundChunk);
 
   bind("themePreset", (command) => {
     const saved = application.changeThemePreset(command);
@@ -475,7 +377,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return current;
   }
 
-  const themeTransfer = createThemeTransfer(window, dialog, application, storage, currentThemeRequest, confirm, validateImage);
+  const themeTransfer = createThemeTransfer(window, dialog, application, storage, currentThemeRequest, confirm, appearanceTransfers.validateImage);
   bind("themeExport", themeTransfer.exportTheme);
   bind("themeImport", themeTransfer.importTheme);
 
@@ -545,10 +447,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     iconRevision = value.applicationIcon.customRevision;
 
     iconTransfer.invalidate();
-    splashImageUpload.invalidate();
-    backgroundUpload.invalidate();
-    for (const [field, download] of splashDownloads) if (value.appearance[field] !== download.id) splashDownloads.delete(field);
-    if (backgroundDownload && value.appearance.backgroundImage !== backgroundDownload.id) backgroundDownload = null;
+    appearanceTransfers.invalidate(value.appearance);
 
     if (window.isDestroyed() || window.webContents.isDestroyed() || window.webContents.isCrashed() || window.webContents.getURL() !== url) return;
 
