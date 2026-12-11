@@ -28,7 +28,9 @@ export function TooltipTarget({ description, children }: {
 }) {
   const anchor = useRef<HTMLElement>(null);
   const tabIndex = description && children.type === "span" ? children.props.tabIndex ?? 0 : children.props.tabIndex;
-  return (<>{cloneElement(children, { ref: anchor, tabIndex })}{description && <ContextualHelp anchor={anchor} label={description} description={description} />}</>);
+  const target = cloneElement(children, tabIndex === undefined ? { ref: anchor } : { ref: anchor, tabIndex });
+
+  return (<>{target}{description && <ContextualHelp anchor={anchor} label={description} description={description} />}</>);
 }
 
 export function ContextualHelp(props: HelpProps) {
