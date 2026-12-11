@@ -11,6 +11,7 @@ import { projectPixelLength, projectStyleProperty } from "./dom-projection";
 export function observeWorkspaceScroll(root: HTMLElement): (() => void) | undefined {
   const source = root.querySelector<HTMLElement>(WORKSPACE_SCROLL_PROJECTION.source);
   const scrollbars = root.querySelector<HTMLElement>(WORKSPACE_SCROLL_PROJECTION.scrollbars);
+
   if (!source || !scrollbars) return;
 
   let sourceLeft = source.scrollLeft;
@@ -21,6 +22,7 @@ export function observeWorkspaceScroll(root: HTMLElement): (() => void) | undefi
   const projectPosition = () => {
     sourceLeft = source.scrollLeft;
     sourceTop = source.scrollTop;
+
     if (scrollbars.scrollLeft !== sourceLeft) scrollbars.scrollLeft = sourceLeft;
     if (scrollbars.scrollTop !== sourceTop) scrollbars.scrollTop = sourceTop;
 
@@ -45,6 +47,7 @@ export function observeWorkspaceScroll(root: HTMLElement): (() => void) | undefi
     const inlineRange = source.scrollWidth - source.clientWidth;
     const blockRange = source.scrollHeight - source.clientHeight;
     const inlineGutter = source.offsetWidth - source.clientWidth - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
+
     const proxyStyle = measurements.style(scrollbars);
     const scrollbarSize = parseFloat(proxyStyle.getPropertyValue(WORKSPACE_SCROLL_PROJECTION.scrollbarSize));
     const inlineSize = Math.max(inlineGutter, blockRange > 0 || style.overflowY === "scroll" ? scrollbarSize : 0);
@@ -64,6 +67,7 @@ export function observeWorkspaceScroll(root: HTMLElement): (() => void) | undefi
       projectPosition();
     };
   };
+
   const observation = geometry.register(read, { resize: true, frame: true });
   observation.observe(source);
   observation.observe(scrollbars);
@@ -77,6 +81,7 @@ export function observeWorkspaceScroll(root: HTMLElement): (() => void) | undefi
       observation.unobserve(child);
       children.delete(child);
     }
+
     for (const child of current) {
       if (children.has(child)) continue;
 
@@ -89,8 +94,10 @@ export function observeWorkspaceScroll(root: HTMLElement): (() => void) | undefi
     if (records.some((record) => record.target === source && record.type === "childList")) refreshChildren();
     observation.request();
   });
+
   mutations.observe(source, { subtree: true, childList: true, characterData: true, attributes: true });
   refreshChildren();
+
   source.addEventListener("scroll", onSourceScroll);
   scrollbars.addEventListener("scroll", applyPosition);
   observation.run();

@@ -11,6 +11,7 @@ import { projectPixelLength, projectStyleProperty } from "./dom-projection";
 export function observeShell(root: HTMLElement): (() => void) | undefined {
   const header = root.querySelector<HTMLElement>(SHELL_GEOMETRY_PROJECTION.header);
   const status = root.querySelector<HTMLElement>(PRESENTATION_PROJECTION.statusBar);
+
   if (!header) return;
 
   const observation = geometry.register((measurements) => {
@@ -22,6 +23,7 @@ export function observeShell(root: HTMLElement): (() => void) | undefined {
       projectPixelLength(root.style, SHELL_GEOMETRY_PROJECTION.statusHeight, statusHeight);
     };
   });
+
   observation.observe(header, "border-box");
   if (status) observation.observe(status, "border-box");
   observation.run();

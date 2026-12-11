@@ -60,9 +60,15 @@
   --topbar-heading-size: clamp(1.4375rem, 2.3vw, 1.9375rem);
   --chrome-divider-width: 1px;
   --chrome-glass-layer: 79;
+  --workspace-scrollbar-layer: calc(var(--chrome-glass-layer) - 1);
   --chrome-header-layer: 80;
   --chrome-sidebar-layer: 100;
   --workspace-top-spacing: 16px;
   --workspace-bottom-padding: calc(64px * var(--ui-density-ratio));
   --workspace-panel-max-width: 1120px;
+}
+
+.workspace,
+.log-view {
+  --workspace-scroll-bottom-inset: calc(var(--workspace-bottom-inset) + var(--workspace-scrollbar-block-size));
 }

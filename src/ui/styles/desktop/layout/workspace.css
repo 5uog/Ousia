@@ -12,8 +12,8 @@
   margin-inline-end: var(--scrollbar-size);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: calc(var(--topbar-rendered-height) + var(--workspace-top-spacing)) var(--workspace-inline-padding) calc(var(--workspace-bottom-inset) + var(--workspace-scrollbar-block-size) + var(--workspace-bottom-padding));
-  scroll-padding-block: var(--topbar-rendered-height) calc(var(--workspace-bottom-inset) + var(--workspace-scrollbar-block-size));
+  padding: calc(var(--topbar-rendered-height) + var(--workspace-top-spacing)) var(--workspace-inline-padding) calc(var(--workspace-scroll-bottom-inset) + var(--workspace-bottom-padding));
+  scroll-padding-block: var(--topbar-rendered-height) var(--workspace-scroll-bottom-inset);
   border-inline: var(--chrome-divider-width) solid transparent;
   container: workspace / inline-size;
 }
@@ -28,7 +28,7 @@
 .workspace-scrollbars {
   grid-column: 2;
   grid-row: 2;
-  z-index: calc(var(--chrome-glass-layer) - 1);
+  z-index: var(--workspace-scrollbar-layer);
   min-width: 0;
   min-height: 0;
   margin-inline-end: var(--scrollbar-size);
