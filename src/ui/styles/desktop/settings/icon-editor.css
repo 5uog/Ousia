@@ -140,9 +140,7 @@
   width: fit-content;
   max-width: calc(100% - 2 * var(--settings-action-gap));
   pointer-events: none;
-}
 
-.application-icon-crop-hint {
   background: var(--mono-popup-glass);
   backdrop-filter: var(--chrome-blur);
   color: var(--theme-text-primary);
