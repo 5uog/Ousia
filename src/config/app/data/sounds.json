@@ -1,0 +1,38 @@
+{
+  "directory": "sounds",
+  "extension": ".wav",
+  "sources": {
+    "success": {
+      "success-classic": "ui.notifications.sound.classic",
+      "success-minimal": "ui.notifications.sound.minimal",
+      "success-glass": "ui.notifications.sound.glass",
+      "success-digital": "ui.notifications.sound.digital",
+      "success-soft": "ui.notifications.sound.soft",
+      "success-wood": "ui.notifications.sound.wood"
+    },
+    "error": {
+      "error-classic": "ui.notifications.sound.classic",
+      "error-minimal": "ui.notifications.sound.minimal",
+      "error-glass": "ui.notifications.sound.glass",
+      "error-digital": "ui.notifications.sound.digital",
+      "error-soft": "ui.notifications.sound.soft",
+      "error-wood": "ui.notifications.sound.wood"
+    },
+    "warning": {
+      "warning-classic": "ui.notifications.sound.classic",
+      "warning-minimal": "ui.notifications.sound.minimal",
+      "warning-glass": "ui.notifications.sound.glass",
+      "warning-digital": "ui.notifications.sound.digital",
+      "warning-soft": "ui.notifications.sound.soft",
+      "warning-wood": "ui.notifications.sound.wood"
+    },
+    "notification": {
+      "notification-classic": "ui.notifications.sound.classic",
+      "notification-minimal": "ui.notifications.sound.minimal",
+      "notification-glass": "ui.notifications.sound.glass",
+      "notification-digital": "ui.notifications.sound.digital",
+      "notification-soft": "ui.notifications.sound.soft",
+      "notification-wood": "ui.notifications.sound.wood"
+    }
+  }
+}

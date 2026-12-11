@@ -167,6 +167,7 @@
   "test.settings.presentation": ["Presentation settings are validated, persisted and confirmed by revision."],
   "test.settings.splash-motion": ["Splash GIF scheduling obeys reduced motion and releases its subscriptions."],
   "test.settings.geometry-observation": ["Geometry observations share read stages and defer writes until measurement is complete."],
+  "test.settings.workspace-scroll": ["Workspace scrollbar projection preserves scroll ranges, synchronizes input and releases observations."],
   "test.settings.motion-scale": ["Motion scale obeys velocity and the master switch."],
   "test.settings.native-fade": ["Native opacity interpolation reports completion, cancellation and failure."],
   "test.settings.splash-contract": ["Splash dimensions, frame timing, repetition, compatibility and diagnostic contracts"],
@@ -196,6 +197,7 @@
   "test.settings.update-acquisition": ["Verify acquired bytes and remove rejected transfers"],
   "test.settings.update-notes-acknowledgement": ["Follow the recorded installed version and release-note acknowledgement"],
   "test.distribution.publication": ["Validate immutable publication, draft recovery, asset integrity and tag identity."],
+  "test.distribution.publication-comparison": ["Validate numerical tag precedence and stable release comparison boundaries."],
   "test.distribution.attestation-matrix": ["Resolve attestation subjects for every native installer, inventory and detached signature."],
   "test.distribution.attestation-verification": ["Reject absent, unrelated or altered release attestations and inventory evidence."],
   "test.distribution.workflow-signing": ["Consume the workflow signing secret without retaining it in the environment."],
@@ -258,5 +260,9 @@
   "test.settings.notifications.migration": ["Preserve stored preferences across notification schema revisions."],
   "test.settings.notifications.badge": ["Verify unread badge visibility, severity aggregation and read transitions."],
   "test.settings.notifications.badge.migration": ["Preserve badge visibility when severity selection becomes available."],
-  "test.settings.notifications.delivery": ["Verify native notification dispatch, click handling and delivery failure."]
+  "test.settings.notifications.delivery": ["Verify native notification dispatch, click handling and delivery failure."],
+  "test.settings.sound.catalog": ["Verify the registered sound inventory, gain mapping and PCM format."],
+  "test.settings.sound.persistence": ["Verify sound preference restoration, validation and atomic persistence."],
+  "test.settings.sound.playback": ["Verify sound queueing, preview replacement and playback failure isolation."],
+  "test.settings.sound.dispatch": ["Verify explicit sound dispatch and prevent diagnostic-triggered recursion."]
 }

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { SoundChange } from "../../../config/settings/notifications/sound";
 import type { BadgeChange } from "../../../config/settings/notifications/badge";
 import type { NotificationChange } from "../../../config/settings/notifications/desktop";
 import type { RegionalChange } from "../../../config/settings/regional/preferences";
@@ -236,6 +237,7 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
     }
   }, [acceptSnapshot]);
   const changeBadge = useCallback((change: BadgeChange) => commitSetting(() => desktop.changeBadge(change)), [commitSetting]);
+  const changeSound = useCallback((change: SoundChange) => commitSetting(() => desktop.changeSound(change)), [commitSetting]);
   const changeNotifications = useCallback((change: NotificationChange) => commitSetting(() => desktop.changeNotifications(change)), [commitSetting]);
   const changeRegional = useCallback((change: RegionalChange) => commitSetting(() => desktop.changeRegional(change)), [commitSetting]);
   const changeSearch = useCallback((change: SearchChange) => commitSetting(() => desktop.changeSearch(change)), [commitSetting]);
@@ -261,5 +263,5 @@ export function useDesktopActions(snapshot: Snapshot | null, appearance: Appeara
   const quit = useCallback(() => void exit(false), [exit]);
   const restart = useCallback(() => void exit(true), [exit]);
 
-  return { storage, maintenance, busy, change, changeSplashImage, changeBackground, changePreset, transferTheme, changeDesktop, changeIcon, changeBadge, changeNotifications, changeRegional, changeSearchHistory, changeSearch, changeShortcut, changeGlobalShortcut, quit, restart };
+  return { storage, maintenance, busy, change, changeSplashImage, changeBackground, changePreset, transferTheme, changeDesktop, changeIcon, changeBadge, changeNotifications, changeSound, changeRegional, changeSearchHistory, changeSearch, changeShortcut, changeGlobalShortcut, quit, restart };
 }

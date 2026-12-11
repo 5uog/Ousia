@@ -9,7 +9,7 @@ import type { DesktopApi, Input, Operation, Output, Request, Result } from "../c
 import { isRecord } from "../config/shared/validation";
 import { ApplicationFailure } from "../config/shared/messages/failure";
 import { isUiScale, UI_SCALE } from "../config/settings/interface/interface";
-import { subscribe, subscribeConfirmation } from "./subscription";
+import { subscribe, subscribeConfirmation, subscribeSound } from "./subscription";
 
 async function invoke<K extends Operation>(operation: K, input: Input[K]): Promise<Result<Output[K]>> {
   const request: Request<K> = { version: CONTRACT_VERSION, input };
@@ -30,6 +30,9 @@ const api: DesktopApi = {
   changeGlobalShortcut: (value) => invoke("globalShortcutChange", value),
   changeBadge: (value) => invoke("badgeChange", value),
   changeNotifications: (value) => invoke("notificationChange", value),
+  changeSound: (value) => invoke("soundChange", value),
+  reportSoundFailure: (value) => invoke("soundFailure", value),
+  subscribeSound,
   changeRegional: (value) => invoke("regionalChange", value),
   observeRegional: (revision) => invoke("regionalObserved", revision),
   changeSearch: (value) => invoke("searchChange", value),

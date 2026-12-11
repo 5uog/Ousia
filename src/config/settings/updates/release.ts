@@ -11,6 +11,16 @@ import { SHA256_PATTERN, STORAGE_DIGEST } from "../../storage/contract";
 import { isNonnegativeInteger, isRecord } from "../../shared/validation";
 import { compareVersions, parseReleaseHeading, parseVersion } from "./version";
 
+export const GITHUB_RELEASE_REQUEST = Object.freeze({
+  retryStatuses: [403, 429] as const,
+  retryAfter: "retry-after",
+  rateLimitReset: "x-ratelimit-reset",
+  millisecondsPerSecond: 1000,
+  headers: { Accept: source.apiAccept, [source.apiVersionHeader]: source.apiVersion },
+  linkHeader: "link",
+  nextLink: /;\s*rel="next"/u
+});
+
 export const REDIRECT_STATUSES = [301, 302, 303, 307, 308] as const;
 export const RELEASE_SOURCE = Object.freeze({ ...source, signaturePublicKey: trust.publicKey });
 export const RELEASE_API = `${source.apiOrigin}/repos/${source.owner}/${source.repo}/releases`;

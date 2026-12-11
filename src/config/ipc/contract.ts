@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { SoundChange, SoundFailure, SoundPlayback, SoundSnapshot } from "../settings/notifications/sound";
 import type { BadgeChange, BadgeSnapshot } from "../settings/notifications/badge";
 import type { NotificationChange, NotificationSnapshot } from "../settings/notifications/desktop";
 import type { RegionalChange, RegionalSnapshot } from "../settings/regional/preferences";
@@ -38,6 +39,7 @@ import type { ErrorId, Message } from "../shared/messages/types";
 export type Snapshot = Readonly<{
   badge: BadgeSnapshot;
   notifications: NotificationSnapshot;
+  sound: SoundSnapshot;
   regional: RegionalSnapshot;
   search: SearchSnapshot;
   shortcuts: ShortcutSnapshot;
@@ -72,13 +74,15 @@ export type Result<T> = {
   ok: false;
   error: Message<ErrorId>
 };
-export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationRequested">;
+export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationRequested" | "soundPlayback">;
 
 export type IconClientFailure = Extract<ErrorId, "error.splash.background.invalid" | "error.splash.image.invalid" | "error.app.icon.decode_failed" | "error.app.icon.source_too_large" | "error.theme.background.invalid" | "error.theme.background.decode_failed" | "error.theme.background.source_too_large">;
 
 export type Input = {
   badgeChange: BadgeChange;
   notificationChange: NotificationChange;
+  soundChange: SoundChange;
+  soundFailure: SoundFailure;
   regionalChange: RegionalChange;
   regionalObserved: number;
   searchChange: SearchChange;
@@ -144,6 +148,8 @@ export type Input = {
 export type Output = {
   badgeChange: Snapshot;
   notificationChange: Snapshot;
+  soundChange: Snapshot;
+  soundFailure: boolean;
   regionalChange: Snapshot;
   regionalObserved: Snapshot;
   searchChange: Snapshot;
@@ -214,6 +220,11 @@ export type ChangeEvent = {
   value: Snapshot
 };
 
+export type SoundEvent = {
+  version: typeof CONTRACT_VERSION;
+  value: SoundPlayback
+};
+
 export type ConfirmationEvent = {
   version: typeof CONTRACT_VERSION;
   value: ConfirmationRequest
@@ -223,6 +234,9 @@ export interface DesktopApi {
   changeGlobalShortcut(value: GlobalShortcutChange): Promise<Result<Snapshot>>;
   changeBadge(value: BadgeChange): Promise<Result<Snapshot>>;
   changeNotifications(value: NotificationChange): Promise<Result<Snapshot>>;
+  changeSound(value: SoundChange): Promise<Result<Snapshot>>;
+  reportSoundFailure(value: SoundFailure): Promise<Result<boolean>>;
+  subscribeSound(listener: (value: SoundPlayback) => void): () => void;
   changeRegional(value: RegionalChange): Promise<Result<Snapshot>>;
   observeRegional(revision: number): Promise<Result<Snapshot>>;
   changeSearch(value: SearchChange): Promise<Result<Snapshot>>;

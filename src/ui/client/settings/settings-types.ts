@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { SoundChange, SoundSnapshot } from "../../../config/settings/notifications/sound";
 import type { BadgeChange, BadgeSnapshot } from "../../../config/settings/notifications/badge";
 import type { NotificationChange, NotificationSnapshot } from "../../../config/settings/notifications/desktop";
 import type { RegionalChange, RegionalSnapshot } from "../../../config/settings/regional/preferences";
@@ -33,6 +34,8 @@ export type SettingsProps = {
   changeBadge: (change: BadgeChange) => Promise<boolean>;
   notifications: NotificationSnapshot;
   changeNotifications: (change: NotificationChange) => Promise<boolean>;
+  sound: SoundSnapshot;
+  changeSound: (change: SoundChange) => Promise<boolean>;
   regional: RegionalSnapshot;
   changeRegional: (change: RegionalChange) => Promise<boolean>;
   search: SearchSnapshot;

@@ -18,6 +18,7 @@ import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS, ICON, MIN_ICON_SIZE, MSI_SCRIPT_P
 import { LICENCE_RESOURCES, PKG_LICENCE } from "../config/licensing.mjs";
 import { PNG_STRUCTURE, SVG_ASSET } from "../../repository/config/image-formats.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
+import { verifySoundAssets } from "../src/desktop/sounds.mjs";
 import { pending, verified } from "../../messages/src/report.mjs";
 
 import { parseReleaseHeading } from "../../../src/config/settings/updates/version.ts";
@@ -109,6 +110,7 @@ if (existsSync(absolute(BUILD_PATHS.main)) || CURRENT_STAGE >= STAGES.desktop) {
   }
 
   for (const stem of Object.values(assets)) requirePath(`${BUILD_PATHS.assets}/${stem}${SVG_ASSET.extension}`);
+  verifySoundAssets();
 } else {
   pending(messages.logText("tooling.pending.desktop", BUILD_PATHS.main));
 }

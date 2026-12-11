@@ -4,7 +4,7 @@
  */
 
 import { createRequire } from "node:module";
-import { PNG_SAMPLE, CONTOUR } from "../config/profile.mjs";
+import { PNG_SAMPLE, CONTOUR, CONTOUR_TURN_PRIORITY } from "../config/profile.mjs";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../../messages/src/catalog.cjs");
@@ -33,18 +33,11 @@ function nextEdge(currentX, currentY, previousDirection, outgoing, remaining) {
   if (candidates.length === 0) return null;
   if (candidates.length === 1) return candidates[0];
 
-  /** @type {Map<number, number>} */
-  const turnPriority = new Map([
-    [CONTOUR.rightTurn, 0],
-    [CONTOUR.straight, 1],
-    [CONTOUR.leftTurn, 2],
-    [CONTOUR.reverse, 3]
-  ]);
-
   return candidates.map((point) => {
     const direction = directionIndex(currentX, currentY, point[0], point[1]);
     const turn = (direction - previousDirection + CONTOUR.directionCount) % CONTOUR.directionCount;
-    return { point, rank: turnPriority.get(turn) ?? CONTOUR.directionCount, direction };
+    const rank = CONTOUR_TURN_PRIORITY.findIndex((candidate) => candidate === turn);
+    return { point, rank: rank < 0 ? CONTOUR.directionCount : rank, direction };
   }).sort((left, right) => left.rank - right.rank || left.direction - right.direction)[0].point;
 }
 
@@ -78,6 +71,7 @@ export function alphaMask(image, alphaThreshold) {
   }
 
   if (occupied === 0) throw new Error(errorText("tooling.png_to_svg.alpha_threshold_empty", () => alphaThreshold));
+
   return mask;
 }
 
@@ -89,6 +83,7 @@ export function representativeColor(image, mask, minimumDominantColorRatio) {
     if (!mask[index]) continue;
 
     occupied += 1;
+
     const offset = index * PNG_SAMPLE.outputChannels;
     const red = image.pixels[offset];
     const green = image.pixels[offset + 1];
@@ -115,6 +110,7 @@ export function representativeColor(image, mask, minimumDominantColorRatio) {
   const red = Math.round(dominant.red / dominant.weight);
   const green = Math.round(dominant.green / dominant.weight);
   const blue = Math.round(dominant.blue / dominant.weight);
+
   return `#${[red, green, blue].map((value) => value.toString(PNG_SAMPLE.hexadecimalRadix).padStart(PNG_SAMPLE.hexadecimalDigits, "0")).join("")}`;
 }
 

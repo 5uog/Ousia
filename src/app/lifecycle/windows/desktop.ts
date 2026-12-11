@@ -10,7 +10,7 @@ import { confirmationContent, showNativeConfirmation, unavailableConfirmation } 
 import { APP_FILES, DEVELOPMENT_RESTART, PRODUCT } from "../../../config/app/paths";
 import { terminalLanguage, TERMINAL_LANGUAGE_ENVIRONMENT } from "../../../config/app/terminal";
 import { failureDiagnostic, translate } from "../../../config/shared/messages/catalog";
-import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY, FOLLOW_ACTIVE_OPACITY, opacityFraction, opacityPercent } from "../../../config/app/desktop/window";
+import { COMPOSITOR_SETTLE, SPLASH, WINDOW, WINDOW_OPACITY, WINDOW_SECURITY, SOUND_AUTOPLAY_POLICY, FOLLOW_ACTIVE_OPACITY, opacityFraction, opacityPercent } from "../../../config/app/desktop/window";
 import { ApplicationFailure, diagnosticOf, failureDetailOf } from "../../../config/shared/messages/failure";
 import type { Jobs } from "../../../jobs/entry";
 import type { Runtime } from "../../../runtime/entry";
@@ -420,7 +420,7 @@ export async function startDesktop(application: Application, onFailure: (error: 
       show: false,
       opacity: supportsFade ? WINDOW_OPACITY.transparent : WINDOW_OPACITY.opaque,
       skipTaskbar: process.platform === DESKTOP_PLATFORMS.windows,
-      webPreferences: { preload: join(__dirname, APP_FILES.preload), ...WINDOW_SECURITY }
+      webPreferences: { preload: join(__dirname, APP_FILES.preload), ...WINDOW_SECURITY, autoplayPolicy: SOUND_AUTOPLAY_POLICY }
     });
 
     window.webContents.setZoomMode("isolated");

@@ -39,7 +39,7 @@ def verify_oci(path, architecture):
       if item.get('platform', {}).get('os') == POLICY['operatingSystem']
       and item['platform']['architecture'] == architecture
     ]
-    assert len(runtime) == 1, descriptors
+    assert len(runtime) == POLICY['runtimeDescriptorCount'], descriptors
     image = runtime[0]
     manifest = document(archive, image)
     config = document(archive, manifest['config'])
@@ -65,7 +65,9 @@ def verify_oci(path, architecture):
       for item in descriptors
       if item.get('annotations', {}).get(POLICY['attestationTypeKey']) == POLICY['attestationType']
     ]
-    assert len(descriptors) == 2 and len(attestations) == 1, descriptors
+    assert len(descriptors) == POLICY['runtimeDescriptorCount'] + POLICY['attestationDescriptorCount'], descriptors
+    assert len(attestations) == POLICY['attestationDescriptorCount'], descriptors
+
     attestation = attestations[0]
     assert attestation['annotations'][POLICY['attestationReferenceKey']] == image['digest'], attestation
     attestation_manifest = document(archive, attestation)
@@ -93,7 +95,7 @@ def verify_saved(path, metadata_path, daemon_layers):
     with archive_file(archive, POLICY['dockerManifest']) as stream:
       manifest = json.load(stream)
 
-    assert len(manifest) == 1, manifest
+    assert len(manifest) == POLICY['savedManifestCount'], manifest
     image = manifest[0]
 
     with archive_file(archive, image['Config']) as stream:
@@ -105,12 +107,13 @@ def verify_saved(path, metadata_path, daemon_layers):
     assert expected == json.loads(daemon_layers), expected
     assert len(image['Layers']) == len(expected), image['Layers']
 
+    signature = bytes(POLICY['gzipSignature'])
     for name, layer_digest in zip(image['Layers'], expected, strict=True):
       with archive_file(archive, name) as stream:
-        magic = stream.read(2)
+        magic = stream.read(len(signature))
         stream.seek(0)
 
-        if magic == b'\x1f\x8b':
+        if magic == signature:
           with gzip.GzipFile(fileobj=stream) as uncompressed:
             actual = digest(uncompressed)
         else:

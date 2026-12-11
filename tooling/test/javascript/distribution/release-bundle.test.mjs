@@ -14,12 +14,14 @@ import { verifyNativeAuthentication } from "../../../build/src/distribution/auth
 import { artifactFingerprint } from "../../../build/src/distribution/artifact-fingerprint.mjs";
 import { verifySbom } from "../../../build/src/distribution/sbom/contract.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
+import { RELEASE_NOTES_PATH } from "../../../build/config/packaging.mjs";
 import { releaseTargets } from "../../../build/src/distribution/distribution.mjs";
 import { referenceFingerprint } from "../fixtures/fingerprint.fixture.mjs";
 import { referenceLicence, referenceSbom } from "../fixtures/release.fixture.mjs";
-import { releaseFixture } from "../fixtures/config/release.fixture.mjs";
+import { releaseComparisonFixture, releaseFixture } from "../fixtures/config/release.fixture.mjs";
 import { nativeSigningFixture } from "../fixtures/config/native-signing.fixture.mjs";
 import { collectReleaseTarget, releaseAssetNames, signReleaseBundle, verifyReleaseBundle } from "../../../build/src/distribution/release-bundle.mjs";
+import { publicationNotes } from "../../../build/src/distribution/release-notes.mjs";
 import { publishRelease, validateReleaseTrigger } from "../../../build/src/distribution/release-publication.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../../build/src/distribution/update-signature.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
@@ -214,6 +216,19 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
   }
 });
 
+test(messages.logText("test.distribution.publication-comparison"), () => {
+  const { body, tags, cases, footer } = releaseComparisonFixture;
+
+  for (const { version, firstVersion, prerelease, previous } of cases) {
+    const tag = `v${version}`;
+    const expected = previous ? `${body.trimEnd()}${footer}${previous}...${tag}\n` : body;
+    assert.equal(publicationNotes(body, firstVersion, tag, prerelease, tags), expected);
+    assert.equal(publicationNotes(body, firstVersion, tag, prerelease, [...tags].reverse()), expected);
+  }
+
+  assert.equal(publicationNotes(body, "0.1.1", "v0.1.1", false, ["v0.1.1-rc.4.11"]), body);
+});
+
 test(messages.logText("test.distribution.publication"), async (t) => {
   const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.publication));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
@@ -226,6 +241,12 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   assert.equal(files.length, releaseFixture.signedAssetCount);
   for (const file of files) writeFileSync(file, basename(file));
 
+  const sourceDocument = readFileSync(RELEASE_NOTES_PATH, "utf8");
+  const [heading, ...bodyLines] = sourceDocument.split("\n");
+  const sourceBody = bodyLines.join("\n");
+  const previousTag = releaseComparisonFixture.initialTags[0];
+  const footer = `${releaseComparisonFixture.footer}${previousTag}...${tag}`;
+  const expectedBody = `${sourceBody.trimEnd()}${footer}\n`;
   const mutations = [];
   const assets = new Map();
   /** @type {{ id: number, tag_name: string, target_commitish: string, name: string, body: string, prerelease: boolean, draft: boolean, immutable: boolean }} */
@@ -237,6 +258,8 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   let failUpload = false;
   let omitAsset = false;
   let omitAfterTag = false;
+  let failTags = false;
+  let malformedTags = false;
   let sequence = 0;
   const execute = /** @type {typeof import("../../../repository/src/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args, options) => {
     const response = (value) => ({ stdout: JSON.stringify(value) });
@@ -278,14 +301,20 @@ test(messages.logText("test.distribution.publication"), async (t) => {
     if (path === `git/tags/${"c".repeat(40)}`) return response({
       object: { type: "commit", sha: remote }
     });
+    if (path.startsWith("tags?")) {
+      assert.ok(args.includes("--paginate"));
+      if (failTags) throw new Error();
+      if (malformedTags) return lines([null]);
+
+      return lines(releaseComparisonFixture.initialTags.map((name) => ({ name })));
+    }
     if (path.startsWith("releases?")) return lines(release ? [release] : []);
     if (path === "releases" && method === "POST") {
       assert.equal(fields.draft, "true");
       assert.equal(fields.tag_name, tag);
       assert.equal(fields.target_commitish, revision);
-      const [heading, ...body] = readFileSync(`docs/releases/${tag}.md`, "utf8").split("\n");
       assert.equal(fields.name, heading.slice(2).trimEnd());
-      assert.equal(fields.body, body.join("\n"));
+      assert.equal(fields.body, expectedBody);
       assert.equal(fields.prerelease, String(version.includes("-rc.")));
       release = { id: 1, tag_name: fields.tag_name, target_commitish: fields.target_commitish, name: fields.name, body: fields.body, prerelease: fields.prerelease === "true", draft: true, immutable: false };
       mutations.push("create");
@@ -312,11 +341,18 @@ test(messages.logText("test.distribution.publication"), async (t) => {
     }
     if (path === "releases/1" && method === "PATCH") {
       assert.equal(release.draft, true);
+      assert.equal(fields.body, expectedBody);
+      if (fields.draft === undefined) {
+        release = { ...release, body: fields.body };
+        mutations.push("notes");
+        return response(release);
+      }
+
       assert.equal(fields.draft, "false");
       assert.equal(remote, revision);
       assert.equal(policy, true);
       assert.equal(assets.size, releaseFixture.signedAssetCount);
-      release = { ...release, draft: false, immutable: true };
+      release = { ...release, body: fields.body, draft: false, immutable: true };
       mutations.push("publish");
       return response(release);
     }
@@ -358,6 +394,14 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   policy = true;
   await assert.rejects(() => publishRelease(files.slice(1), environment, execute));
   assert.deepEqual(mutations, []);
+  failTags = true;
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  assert.deepEqual(mutations, []);
+  failTags = false;
+  malformedTags = true;
+  await assert.rejects(() => publishRelease(files, environment, execute));
+  assert.deepEqual(mutations, []);
+  malformedTags = false;
 
   failUpload = true;
   await assert.rejects(() => publishRelease(files, environment, execute));
@@ -366,8 +410,10 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   assert.equal(remote, undefined);
   assert.deepEqual(mutations, ["create", "upload"]);
   failUpload = false;
+  release.body = sourceBody;
   await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
   assert.equal(release.draft, true);
+  assert.equal(release.body, expectedBody);
   assert.equal(assets.size, releaseFixture.signedAssetCount);
   assert.equal(remote, undefined);
   assert.equal(validateReleaseTrigger(environment, execute), true);
@@ -415,21 +461,23 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   const publishedMutations = mutations.length;
   assert.equal(validateReleaseTrigger(automatic, execute), false);
 
+  failTags = true;
   const publishedBody = release.body;
+  assert.equal(publishedBody, expectedBody);
+  assert.equal(readFileSync(RELEASE_NOTES_PATH, "utf8"), sourceDocument);
   const comparison = `${RELEASE_SOURCE.webOrigin}/${repository}/compare/`;
-  const previousTag = `${RELEASE_SOURCE.tagPrefix}0.0.0`;
-  const footer = `\n\n---\n\n**Full Changelog**: ${comparison}${previousTag}...${tag}`;
-  for (const body of [publishedBody.replace(/\n/gu, "\r\n"), (publishedBody.trimEnd() + footer).replace(/\n/gu, "\r\n")]) {
+  for (const body of [publishedBody.replace(/\n/gu, "\r\n"), sourceBody.replace(/\n/gu, "\r\n")]) {
     release.body = body;
     assert.equal(validateReleaseTrigger(environment, execute), false);
     await publishRelease(files, environment, execute);
   }
-  for (const body of [publishedBody + "\nUnexpected text", publishedBody.trimEnd() + footer.replace(comparison, "https://example.invalid/compare/"), publishedBody.trimEnd() + footer.replace(previousTag, tag), publishedBody.trimEnd() + footer.replace(previousTag, `${previousTag}\n`), publishedBody.trimEnd() + footer.replace(`...${tag}`, `...${previousTag}`), publishedBody.trimEnd() + footer + "\nUnexpected text"]) {
+  for (const body of [publishedBody + "\nUnexpected text", sourceBody.trimEnd() + footer.replace(comparison, "https://example.invalid/compare/"), sourceBody.trimEnd() + footer.replace(previousTag, tag), sourceBody.trimEnd() + footer.replace(previousTag, `${previousTag}\n`), sourceBody.trimEnd() + footer.replace(`...${tag}`, `...${previousTag}`), sourceBody.trimEnd() + footer + "\nUnexpected text"]) {
     release.body = body;
     assert.throws(() => validateReleaseTrigger(environment, execute));
     await assert.rejects(() => publishRelease(files, environment, execute));
   }
   release.body = publishedBody;
+  failTags = false;
 
   resolved = "b".repeat(40);
   const later = { ...automatic, GITHUB_SHA: resolved };
