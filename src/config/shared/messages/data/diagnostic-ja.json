@@ -402,5 +402,6 @@
   "log.notifications.sound.enabled": "効果音を有効にしました。",
   "log.notifications.sound.disabled": "効果音を無効にしました。",
   "log.notifications.sound.selected": "{setting}を{source}に設定しました。",
-  "log.notifications.sound.failed": "効果音の再生に失敗しました。"
+  "log.notifications.sound.failed": "効果音の再生に失敗しました。",
+  "log.notifications.sound.volume.saved": "効果音量を{percent}%に設定しました。"
 }

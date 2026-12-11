@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SOUND_PLAYBACK_MODE } from "../../../config/settings/notifications/sound";
+import { SOUND_PLAYBACK_MODE, DEFAULT_SOUND, soundGain } from "../../../config/settings/notifications/sound";
 import { createSoundPlayer } from "../../client/notifications/sound";
 import { DEFAULT_REGIONAL, regionalValues } from "../../../config/settings/regional/preferences";
 import { RegionalContext } from "../../client/regional/context";
@@ -53,15 +53,19 @@ export function App() {
   const [confirmation, setConfirmation] = useState<ConfirmationRequest | null>(null);
   const confirmationRef = useRef<number | null>(null);
 
+  const player = useMemo(() => createSoundPlayer(reportSoundFailure, SOUND_PLAYBACK_MODE.event), []);
+  const volume = snapshot?.sound.value.volume ?? DEFAULT_SOUND.volume;
+
   useLayoutEffect(() => {
-    const player = createSoundPlayer(reportSoundFailure, SOUND_PLAYBACK_MODE.event);
     const unsubscribe = desktop.subscribeSound(player.play);
 
     return () => {
       unsubscribe();
       player.stop();
     };
-  }, []);
+  }, [player]);
+
+  useLayoutEffect(() => player.setGain(soundGain(volume)), [player, volume]);
 
   useLayoutEffect(() => desktop.subscribeConfirmation((request) => {
     confirmationRef.current = request.id;

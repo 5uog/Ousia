@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { memo, useLayoutEffect, useMemo } from "react";
-import { SOUND_FIELDS, SOUND_KINDS, SOUND_LOCATION, SOUND_NONE, SOUND_PLAYBACK_MODE, SOUND_PREFERENCES, isSoundSelection, soundLabel, soundOptions, soundPlayback } from "../../../../config/settings/notifications/sound";
+import { memo, useLayoutEffect, useMemo, useState } from "react";
+import { SOUND_FIELDS, SOUND_KINDS, SOUND_LOCATION, SOUND_NONE, SOUND_PLAYBACK_MODE, SOUND_PREFERENCES, SOUND_VOLUME, isSoundSelection, isSoundVolume, soundGain, soundLabel, soundOptions, soundPlayback } from "../../../../config/settings/notifications/sound";
 import type { SoundPreferences } from "../../../../config/settings/notifications/sound";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { createSoundPlayer } from "../../../client/notifications/sound";
@@ -19,6 +19,7 @@ export const SoundSettings = memo(function SoundSettings({ sound, changeSound, t
   const { enabled } = SOUND_FIELDS;
   const preview = useMemo(() => createSoundPlayer(reportSoundFailure, SOUND_PLAYBACK_MODE.preview), []);
   useLayoutEffect(() => () => preview.stop(), [preview]);
+  useLayoutEffect(() => preview.setGain(soundGain(value.volume)), [preview, value.volume]);
 
   const change = (next: SoundPreferences) => void changeSound({ expectedRevision: revision, value: next });
 
@@ -48,8 +49,8 @@ export const SoundSettings = memo(function SoundSettings({ sound, changeSound, t
               <button className="quiet-button" type="button" disabled={busy || current === SOUND_NONE} aria-label={text({
                 id: "ui.notifications.sound.preview.label",
                 params: {
-                setting: { id: field.label }
-              }
+                  setting: { id: field.label }
+                }
               })} onClick={() => {
                 const playback = soundPlayback(value, kind, true);
                 if (playback) preview.play(playback);
@@ -58,6 +59,28 @@ export const SoundSettings = memo(function SoundSettings({ sound, changeSound, t
           </div>);
         })}
       </div>
+      <SoundVolumeField key={value.volume} volume={value.volume} text={text} busy={busy} change={(volume) => change({ ...value, volume })} />
     </div>
   </SettingsSection>);
 });
+
+function SoundVolumeField({ volume, text, busy, change }: Pick<Props, "text" | "busy"> & {
+  volume: number;
+  change: (volume: number) => void
+}) {
+  const field = SOUND_FIELDS.volume;
+  const [draft, setDraft] = useState(String(volume));
+  const next = draft.trim() === "" ? NaN : Number(draft);
+  const valid = isSoundVolume(next);
+
+  return (<div className="field">
+    <span className="contextual-help-anchor"><label htmlFor={field.target}>{text({ id: field.label })}</label><SettingTiming timing={SOUND_PREFERENCES.timing} text={text} description={{ id: field.help }} /></span>
+    <form className="field-action-row" onSubmit={(event) => {
+      event.preventDefault();
+      if (!busy && valid && next !== volume) change(next);
+    }}>
+      <input id={field.target} type="number" min={SOUND_VOLUME.minimum} max={SOUND_VOLUME.maximum} step={SOUND_VOLUME.step} value={draft} aria-invalid={!valid} disabled={busy} onChange={(event) => setDraft(event.currentTarget.value)} />
+      <button className="quiet-button" type="submit" disabled={busy || !valid || next === volume}>{text({ id: "ui.desktop.apply" })}</button>
+    </form>
+  </div>);
+}

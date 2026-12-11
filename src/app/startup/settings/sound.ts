@@ -33,6 +33,10 @@ export function createSoundSettings(settings: Storage["settings"]) {
           }
         });
       }
+      if (record.value.volume !== value.volume) messages.push({
+        id: "log.notifications.sound.volume.saved",
+        params: { percent: value.volume }
+      });
       if (!messages.length) return messages;
 
       record = settings.writeVersioned(SOUND_PREFERENCES, record.revision, value);

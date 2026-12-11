@@ -651,5 +651,7 @@
   "ui.notifications.sound.digital": "Digital",
   "ui.notifications.sound.soft": "Soft",
   "ui.notifications.sound.wood": "Wood",
-  "ui.notifications.sound.preview.label": "Preview {setting}"
+  "ui.notifications.sound.preview.label": "Preview {setting}",
+  "ui.notifications.sound.volume": "Sound volume (%)",
+  "ui.notifications.sound.volume.help": "Set the common volume for all sound effects and previews. Zero suppresses audible playback."
 }

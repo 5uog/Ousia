@@ -402,5 +402,6 @@
   "log.notifications.sound.enabled": "Enabled sound effects.",
   "log.notifications.sound.disabled": "Disabled sound effects.",
   "log.notifications.sound.selected": "Set {setting} to {source}.",
-  "log.notifications.sound.failed": "Failed to play a sound effect."
+  "log.notifications.sound.failed": "Failed to play a sound effect.",
+  "log.notifications.sound.volume.saved": "Set sound volume to {percent}%."
 }

@@ -651,5 +651,7 @@
   "ui.notifications.sound.digital": "デジタル",
   "ui.notifications.sound.soft": "ソフト",
   "ui.notifications.sound.wood": "ウッド",
-  "ui.notifications.sound.preview.label": "{setting}を試聴"
+  "ui.notifications.sound.preview.label": "{setting}を試聴",
+  "ui.notifications.sound.volume": "効果音量（%）",
+  "ui.notifications.sound.volume.help": "すべての効果音と試聴に適用する音量です。0%では音が出ません。"
 }

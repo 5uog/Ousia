@@ -19,13 +19,18 @@ export const SOUND_NONE = "none";
 export type SoundSelection = SoundId | typeof SOUND_NONE;
 
 export const SOUND_LOCATION = { category: "notifications", section: "sound" } as const;
-export const SOUND_FIELDS = {
+const SOUND_SELECTION_FIELDS = {
   enabled: { target: "sound-enabled", label: "ui.notifications.sound.enabled", help: "ui.notifications.sound.enabled.help" },
   success: { target: "sound-success", label: "ui.notifications.sound.success", help: "ui.notifications.sound.selection.help" },
   error: { target: "sound-error", label: "ui.notifications.sound.error", help: "ui.notifications.sound.selection.help" },
   warning: { target: "sound-warning", label: "ui.notifications.sound.warning", help: "ui.notifications.sound.selection.help" },
   notification: { target: "sound-notification", label: "ui.notifications.sound.notification", help: "ui.notifications.sound.selection.help" }
 } as const;
+export const SOUND_FIELDS = {
+  ...SOUND_SELECTION_FIELDS,
+  volume: { target: "sound-volume", label: "ui.notifications.sound.volume", help: "ui.notifications.sound.volume.help" }
+} as const;
+export const SOUND_VOLUME = { minimum: 0, maximum: 100, step: 1, default: 50 } as const;
 export const SOUND_SWITCH_LOGS = { enabled: "log.notifications.sound.enabled", disabled: "log.notifications.sound.disabled" } as const;
 export const SOUND_JOB_KIND = { completed: "success", failed: "error" } as const satisfies Record<JobOutcome, SoundKind>;
 export const SOUND_FULL_GAIN = 1;
@@ -33,9 +38,12 @@ export const SOUND_PLAYBACK_MODE = { event: "queue", preview: "replace" } as con
 export type SoundPlaybackMode = (typeof SOUND_PLAYBACK_MODE)[keyof typeof SOUND_PLAYBACK_MODE];
 export const SOUND_DIAGNOSTIC_LIMIT = 2048;
 
-export type SoundPreferences = Readonly<{
+type SoundSelectionPreferences = Readonly<{
   enabled: boolean
 } & Record<SoundKind, SoundSelection>>;
+export type SoundPreferences = SoundSelectionPreferences & Readonly<{
+  volume: number
+}>;
 export type SoundSnapshot = StoredSetting<SoundPreferences>;
 export type SoundChange = Readonly<{
   expectedRevision: number;
@@ -50,7 +58,7 @@ export type SoundFailure = Readonly<{
   detail: string
 }>;
 
-export const DEFAULT_SOUND: SoundPreferences = Object.freeze({ enabled: false, success: "success-classic", error: "error-classic", warning: "warning-classic", notification: "notification-soft" });
+export const DEFAULT_SOUND: SoundPreferences = Object.freeze({ enabled: false, success: "success-classic", error: "error-classic", warning: "warning-classic", notification: "notification-soft", volume: SOUND_VOLUME.default });
 
 export function soundOptions(kind: SoundKind): SoundSelection[] {
   return [SOUND_NONE, ...Object.keys(sounds.sources[kind]) as SoundId[]];
@@ -72,8 +80,24 @@ export function soundLabel(value: SoundSelection): SoundLabel {
   return sources[value] as SoundLabel;
 }
 
+function validSelections(value: Record<string, unknown>): boolean {
+  return typeof value.enabled === "boolean" && SOUND_KINDS.every((kind) => isSoundSelection(kind, value[kind]));
+}
+
+function isSelectionPreferences(value: unknown): value is SoundSelectionPreferences {
+  return exactRecord(value, Object.keys(SOUND_SELECTION_FIELDS)) && validSelections(value);
+}
+
+export function isSoundVolume(value: unknown): value is number {
+  return isNonnegativeInteger(value) && value >= SOUND_VOLUME.minimum && value <= SOUND_VOLUME.maximum;
+}
+
+export function soundGain(volume: number): number {
+  return volume / SOUND_VOLUME.maximum;
+}
+
 export function isSoundPreferences(value: unknown): value is SoundPreferences {
-  return exactRecord(value, Object.keys(SOUND_FIELDS)) && typeof value.enabled === "boolean" && SOUND_KINDS.every((kind) => isSoundSelection(kind, value[kind]));
+  return exactRecord(value, Object.keys(SOUND_FIELDS)) && validSelections(value) && isSoundVolume(value.volume);
 }
 
 export function isSoundChange(value: unknown): value is SoundChange {
@@ -92,13 +116,13 @@ export function soundPlayback(value: SoundPreferences, kind: SoundKind, preview 
   const id = value[kind];
   if ((!preview && !value.enabled) || id === SOUND_NONE) return null;
 
-  return { id, gain: SOUND_FULL_GAIN };
+  return { id, gain: soundGain(value.volume) };
 }
 
 export const SOUND_PREFERENCES: SettingDefinition<SoundPreferences> = Object.freeze<SettingDefinition<SoundPreferences>>({
   key: SETTING_KEYS.soundPreferences,
   defaultValue: DEFAULT_SOUND,
-  version: 1,
+  version: 2,
   location: SOUND_LOCATION,
   timing: "immediate",
   earlyStartup: false,
@@ -106,7 +130,10 @@ export const SOUND_PREFERENCES: SettingDefinition<SoundPreferences> = Object.fre
   resettable: true,
   validate: isSoundPreferences,
   restore: (value) => isSoundPreferences(value) ? { ok: true, value } : { ok: false },
-  migrate: () => ({ ok: false })
+  migrate: (version, value) => version === 1 && isSelectionPreferences(value) ? {
+    ok: true,
+    value: { ...value, volume: SOUND_VOLUME.default }
+  } : { ok: false }
 });
 
 export const INITIAL_SOUND: SoundSnapshot = Object.freeze({ version: SOUND_PREFERENCES.version, revision: INITIAL_SETTING_REVISION, value: DEFAULT_SOUND });

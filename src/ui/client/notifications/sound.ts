@@ -73,5 +73,15 @@ export function createSoundPlayer(failed: (failure: SoundFailure) => void, mode:
     advance();
   }
 
-  return { play, stop };
+  function setGain(gain: number) {
+    if (gain === 0) {
+      stop();
+      return;
+    }
+
+    if (active) active.volume = gain;
+    for (let index = 0; index < pending.length; index += 1) pending[index] = { ...pending[index]!, gain };
+  }
+
+  return { play, stop, setGain };
 }
