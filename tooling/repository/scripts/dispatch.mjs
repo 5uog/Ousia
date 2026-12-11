@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { INVALID_ARGUMENT_STATUS } from "../../messages/config/cli-status.mjs";
+
 import { closeSync, mkdirSync, openSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
@@ -32,7 +34,7 @@ async function runLoggedCommand() {
 
     if (errors.length) {
       for (const { code, values } of errors) writeSync(fd, `${messages.formatExportDiagnostic(code, values, language)}\n`);
-      status = 2;
+      status = INVALID_ARGUMENT_STATUS;
     } else {
       const { executeCommand } = await import("../src/execution/commands.mjs");
       status = executeCommand(name, forwarded, {
