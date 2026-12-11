@@ -7,7 +7,8 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { releaseAssetNames } from "./release-bundle.mjs";
-import { ARTIFACT_DIGEST, RELEASE_WORKFLOW } from "../../config/release.mjs";
+import { publicationNotes } from "./release-notes.mjs";
+import { ARTIFACT_DIGEST, RELEASE_PUBLICATION, RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_NOTES_PATH } from "../../config/packaging.mjs";
 import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { GIT } from "../../../repository/config/git.mjs";
@@ -15,11 +16,10 @@ import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../repository/src/execution/process.mjs";
-import { compareVersions, parseReleaseHeading } from "../../../../src/config/settings/updates/version.ts";
+import { compareVersions, parseReleaseHeading, parseVersion } from "../../../../src/config/settings/updates/version.ts";
 import messages from "../../../messages/src/catalog.cjs";
 
-const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
-const capture = { encoding: /** @type {BufferEncoding} */ ("utf8"), stdio: /** @type {import("node:child_process").StdioOptions} */ (["ignore", "pipe", "inherit"]) };
+const { repository, capture } = RELEASE_PUBLICATION;
 
 /** @param {string} path @param {typeof run} execute @param {string[]} args */
 function api(path, execute, args = []) {
@@ -84,9 +84,10 @@ function releaseContext(environment, execute) {
   const document = readFileSync(requirePath(RELEASE_NOTES_PATH), "utf8");
   const end = document.indexOf("\n");
   const heading = parseReleaseHeading(document, version, RELEASE_SOURCE.tagPrefix, PRODUCT_VERSION_PATTERN);
+
   if (!heading) throw new Error(messages.errorText("tooling.build.release_heading", tag));
 
-  return { revision, tag, firstVersion: heading.label.split(" – ", 1)[0].slice(RELEASE_SOURCE.tagPrefix.length), title: `[${heading.label}] ${heading.subtitle}`, body: end === -1 ? "" : document.slice(end + 1), prerelease: version.includes("-rc.") };
+  return { revision, tag, firstVersion: heading.label.split(" – ", 1)[0].slice(RELEASE_SOURCE.tagPrefix.length), title: `[${heading.label}] ${heading.subtitle}`, body: end === -1 ? "" : document.slice(end + 1), prerelease: Boolean(parseVersion(version, PRODUCT_VERSION_PATTERN)?.rc.length) };
 }
 
 /** @param {ReturnType<typeof releaseContext>} context @param {typeof run} execute */
@@ -105,8 +106,8 @@ function matchesReleaseBody(body, context) {
   const expected = context.body.replace(/\r\n/gu, "\n").trim();
   if (actual === expected) return true;
 
-  const prefix = `${expected}\n\n---\n\n**Full Changelog**: ${RELEASE_SOURCE.webOrigin}/${repository}/compare/${RELEASE_SOURCE.tagPrefix}`;
-  const suffix = `...${context.tag}`;
+  const prefix = `${expected}${RELEASE_PUBLICATION.comparisonPrefix}${RELEASE_SOURCE.tagPrefix}`.trimStart();
+  const suffix = `${RELEASE_PUBLICATION.comparisonSeparator}${context.tag}`;
   if (!actual.startsWith(prefix) || !actual.endsWith(suffix)) return false;
 
   const previous = actual.slice(prefix.length, -suffix.length);
@@ -167,6 +168,8 @@ function currentDraft(release, context, execute) {
   checkMetadata(current, context);
   if (current.id !== release.id || !current.draft) throw new Error(messages.errorText("tooling.build.release_context"));
   checkTag(context, execute);
+
+  return current;
 }
 
 /** @param {Map<string, any>} assets @param {Map<string, Awaited<ReturnType<typeof artifactFingerprint>>>} expected */
@@ -195,11 +198,13 @@ export async function publishRelease(files, environment = process.env, execute =
   const remote = checkTag(context, execute);
   const names = releaseAssetNames();
   const expected = new Map();
+
   for (const file of files) {
     const name = basename(file);
     if (!names.includes(name) || expected.has(name)) throw new Error(messages.errorText("tooling.build.release_inventory"));
     expected.set(name, await artifactFingerprint(file));
   }
+
   if (expected.size !== names.length) throw new Error(messages.errorText("tooling.build.release_inventory"));
 
   let release = findRelease(context.tag, execute);
@@ -215,13 +220,18 @@ export async function publishRelease(files, environment = process.env, execute =
   }
 
   checkPolicy(environment, execute);
+  const tags = list(RELEASE_PUBLICATION.tagsPath, execute).map((entry) => entry?.name);
+  if (tags.some((tag) => typeof tag !== "string")) throw new Error(messages.errorText("tooling.build.release_context"));
+
+  const body = publicationNotes(context.body, context.firstVersion, context.tag, context.prerelease, tags);
   if (!release) {
-    release = api("releases", execute, ["--method", "POST", "--raw-field", `tag_name=${context.tag}`, "--raw-field", `target_commitish=${context.revision}`, "--raw-field", `name=${context.title}`, "--raw-field", `body=${context.body}`, "--field", "draft=true", "--field", `prerelease=${context.prerelease}`, "--raw-field", "make_latest=false"]);
+    release = api("releases", execute, ["--method", "POST", "--raw-field", `tag_name=${context.tag}`, "--raw-field", `target_commitish=${context.revision}`, "--raw-field", `name=${context.title}`, "--raw-field", `body=${body}`, "--field", "draft=true", "--field", `prerelease=${context.prerelease}`, "--raw-field", "make_latest=false"]);
   }
 
   currentDraft(release, context, execute);
   const draftAssets = releaseAssets(release.id, execute);
   const conflicts = conflictingAssets(draftAssets, expected);
+
   for (const asset of conflicts) {
     if (environment[RELEASE_WORKFLOW.replaceDraftVariable] !== "true" || !RELEASE_WORKFLOW.releaseIdPattern.test(String(asset.id))) throw new Error(messages.errorText("tooling.build.release_asset_conflict", asset.name));
     currentDraft(release, context, execute);
@@ -232,17 +242,26 @@ export async function publishRelease(files, environment = process.env, execute =
   }
 
   const missing = missingAssets(releaseAssets(release.id, execute), expected);
+
   for (const file of missing) {
     currentDraft(release, context, execute);
     execute("gh", ["release", "upload", context.tag, file, "--repo", repository]);
   }
 
-  currentDraft(release, context, execute);
+  const draft = currentDraft(release, context, execute);
   const assets = releaseAssets(release.id, execute);
   checkInventory(assets, names);
   if (missingAssets(assets, expected).length) throw new Error(messages.errorText("tooling.build.release_inventory"));
 
-  if (environment[RELEASE_WORKFLOW.publishVariable] !== "true") return;
+  if (environment[RELEASE_WORKFLOW.publishVariable] !== "true") {
+    if (draft.body !== body) {
+      const updated = api(`releases/${release.id}`, execute, ["--method", "PATCH", "--raw-field", `body=${body}`]);
+      checkMetadata(updated, context);
+      if (updated.id !== release.id || !updated.draft || updated.body !== body) throw new Error(messages.errorText("tooling.build.release_context"));
+    }
+
+    return;
+  }
 
   checkPolicy(environment, execute);
   if (checkTag(context, execute) === undefined) {
@@ -256,9 +275,9 @@ export async function publishRelease(files, environment = process.env, execute =
   if (missingAssets(finalAssets, expected).length) throw new Error(messages.errorText("tooling.build.release_inventory"));
 
   checkPolicy(environment, execute);
-  const published = api(`releases/${release.id}`, execute, ["--method", "PATCH", "--field", "draft=false", "--raw-field", `make_latest=${context.prerelease ? "false" : "true"}`]);
+  const published = api(`releases/${release.id}`, execute, ["--method", "PATCH", "--raw-field", `body=${body}`, "--field", "draft=false", "--raw-field", `make_latest=${context.prerelease ? "false" : "true"}`]);
   checkMetadata(published, context);
-  if (published.id !== release.id || published.draft || published.immutable !== true || checkTag(context, execute) !== context.revision) throw new Error(messages.errorText("tooling.build.release_policy"));
+  if (published.id !== release.id || published.body !== body || published.draft || published.immutable !== true || checkTag(context, execute) !== context.revision) throw new Error(messages.errorText("tooling.build.release_policy"));
   const publishedAssets = releaseAssets(release.id, execute);
   checkInventory(publishedAssets, names);
   if (missingAssets(publishedAssets, expected).length) throw new Error(messages.errorText("tooling.build.release_inventory"));

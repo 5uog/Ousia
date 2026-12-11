@@ -197,6 +197,7 @@
   "test.settings.update-acquisition": ["Verify acquired bytes and remove rejected transfers"],
   "test.settings.update-notes-acknowledgement": ["Follow the recorded installed version and release-note acknowledgement"],
   "test.distribution.publication": ["Validate immutable publication, draft recovery, asset integrity and tag identity."],
+  "test.distribution.publication-comparison": ["Validate numerical tag precedence and stable release comparison boundaries."],
   "test.distribution.attestation-matrix": ["Resolve attestation subjects for every native installer, inventory and detached signature."],
   "test.distribution.attestation-verification": ["Reject absent, unrelated or altered release attestations and inventory evidence."],
   "test.distribution.workflow-signing": ["Consume the workflow signing secret without retaining it in the environment."],
