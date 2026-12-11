@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DIAGNOSTIC_LIMIT } from "../config/event-stream/logging";
+
 import { SHA256_DIGEST } from "../config/shared/identity";
 
 import { spawn } from "node:child_process";
@@ -10,7 +12,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { WORKER } from "../config/runtime/contract";
 import type { CalculationInput, CalculationResult, WorkerProgress } from "../config/runtime/contract";
-import { ApplicationFailure } from "../config/shared/messages/failure";
+import { ApplicationFailure, diagnosticOf, failureDetailOf, safeDiagnostic } from "../config/shared/messages/failure";
 import { decodeEvent, encodeRequest } from "./protocol";
 
 export function createRuntime(executable: string) {
@@ -20,8 +22,8 @@ export function createRuntime(executable: string) {
   function identity(): string {
     try {
       return createHash(SHA256_DIGEST.algorithm).update(readFileSync(executable)).digest(SHA256_DIGEST.encoding);
-    } catch {
-      throw new ApplicationFailure({ id: "error.runtime.process" });
+    } catch (error) {
+      throw new ApplicationFailure({ id: "error.runtime.process" }, safeDiagnostic(diagnosticOf(error)));
     }
   }
 
@@ -39,6 +41,7 @@ export function createRuntime(executable: string) {
     let failure: ApplicationFailure | undefined;
     let result: CalculationResult | undefined;
     let buffer = "";
+    let stderr = "";
     let previous: WorkerProgress | undefined;
 
     const cancel = () => {
@@ -54,10 +57,13 @@ export function createRuntime(executable: string) {
         child.kill();
       }
 
-      child.once("error", () => fail(new ApplicationFailure({ id: "error.runtime.process" })));
-      child.stdin.on("error", () => fail(new ApplicationFailure({ id: "error.runtime.process" })));
+      child.once("error", (error) => fail(new ApplicationFailure({ id: "error.runtime.process" }, safeDiagnostic(diagnosticOf(error)))));
+      child.stdin.on("error", (error) => fail(new ApplicationFailure({ id: "error.runtime.process" }, safeDiagnostic(diagnosticOf(error)))));
 
-      child.stderr.resume();
+      child.stderr.setEncoding("utf8");
+      child.stderr.on("data", (chunk: string) => {
+        stderr = (stderr + chunk).slice(-DIAGNOSTIC_LIMIT);
+      });
       child.stdout.setEncoding("utf8");
 
       child.stdout.on("data", (chunk: string) => {
@@ -92,18 +98,21 @@ export function createRuntime(executable: string) {
 
           if (Buffer.byteLength(buffer) >= WORKER.maxFrameBytes) throw new ApplicationFailure({ id: "error.runtime.protocol" });
         } catch (error) {
-          fail(error instanceof ApplicationFailure ? error : new ApplicationFailure({ id: "error.runtime.protocol" }));
+          fail(error instanceof ApplicationFailure ? error : new ApplicationFailure({ id: "error.runtime.protocol" }, safeDiagnostic(diagnosticOf(error))));
         }
       });
 
-      child.once("close", (code) => {
+      child.once("close", (code, signal) => {
         finished = true;
         active.delete(cancel);
 
         if (cancelled) reject(new ApplicationFailure({ id: "error.runtime.cancelled" }));
-        else if (failure) reject(failure);
-        else if (code !== 0) reject(new ApplicationFailure({ id: "error.runtime.process" }));
-        else if (buffer.length || !result) reject(new ApplicationFailure({ id: "error.runtime.protocol" }));
+        else if (failure || code !== 0 || buffer.length || !result) {
+          const error = failure ?? new ApplicationFailure({ id: code !== 0 ? "error.runtime.process" : "error.runtime.protocol" });
+          const termination = code !== 0 ? JSON.stringify({ code, signal }) : undefined;
+          const detail = [failureDetailOf(error), termination, safeDiagnostic(stderr)].filter(Boolean).join("\n");
+          reject(new ApplicationFailure(error.error, detail || undefined));
+        }
         else resolve(result);
       });
       child.stdin.end(encodeRequest(id, input), "utf8");

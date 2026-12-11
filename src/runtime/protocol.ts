@@ -6,7 +6,7 @@
 import { WORKER, WORKER_ERRORS, WORKER_FIELDS } from "../config/runtime/contract";
 import type { CalculationInput, CalculationResult, WorkerErrorCode, WorkerProgress } from "../config/runtime/contract";
 import { isCalculationResult, isWorkerProgress, matchesCalculationResult } from "../config/runtime/validation";
-import { ApplicationFailure } from "../config/shared/messages/failure";
+import { ApplicationFailure, diagnosticOf, safeDiagnostic } from "../config/shared/messages/failure";
 
 export type WorkerEvent = {
   kind: "progress";
@@ -19,8 +19,8 @@ export type WorkerEvent = {
   code: WorkerErrorCode
 };
 
-function invalid(): never {
-  throw new ApplicationFailure({ id: "error.runtime.protocol" });
+function invalid(detail?: string): never {
+  throw new ApplicationFailure({ id: "error.runtime.protocol" }, detail);
 }
 
 export function encodeRequest(id: string, input: CalculationInput): string {
@@ -32,8 +32,8 @@ export function decodeEvent(line: string, requestId: string, input: CalculationI
   let parsed: unknown;
   try {
     parsed = JSON.parse(line);
-  } catch {
-    invalid();
+  } catch (error) {
+    invalid(safeDiagnostic(diagnosticOf(error)));
   }
 
   if (!Array.isArray(parsed) || !parsed.every((value): value is string => typeof value === "string")) invalid();
