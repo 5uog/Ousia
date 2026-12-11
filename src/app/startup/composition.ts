@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { INITIAL_SOUND, soundPlayback } from "../../config/settings/notifications/sound";
+import type { SoundChange, SoundKind, SoundPlayback } from "../../config/settings/notifications/sound";
+import type { SoundSettings } from "./settings/sound";
 import { INITIAL_BADGE } from "../../config/settings/notifications/badge";
 import type { BadgeChange, BadgeSnapshot } from "../../config/settings/notifications/badge";
 import type { BadgeSettings } from "./settings/badge";
@@ -54,7 +57,7 @@ import { createEventStream } from "../../event-stream/stream";
 import type { LicenceAcceptance } from "./licensing";
 import { createAppearanceSettings } from "./settings/appearance/settings";
 
-export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings, search?: SearchSettings, regional?: RegionalSettings, licence?: LicenceAcceptance, notifications?: NotificationSettings, badge?: BadgeSettings) {
+export function createApplication(version: string, initial: Appearance = DEFAULT_APPEARANCE, persistAppearance?: (value: Appearance) => void, initialIcon?: IconSnapshot, persistIcon?: (value: IconSnapshot) => void, desktopSettings?: DesktopSettings, systemDark: () => boolean = () => false, clock: () => Date = () => new Date(), readBackgroundGif?: (id: string) => BackgroundGifSelection | null, lastNavigation: NavigationState | null = null, updates?: UpdateService, shortcuts?: ShortcutSettings, globalShortcut?: GlobalShortcutSettings, search?: SearchSettings, regional?: RegionalSettings, licence?: LicenceAcceptance, notifications?: NotificationSettings, badge?: BadgeSettings, sound?: SoundSettings) {
   let displays: readonly DisplayOption[] = [];
   const startupPreference = desktopSettings?.snapshot().startupPage.record;
   const restorePreference = desktopSettings?.snapshot().restorePage.record;
@@ -70,6 +73,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
   const icons = createApplicationIcons(initialIcon, persistIcon);
   const unread = new Set<string>();
   const listeners = new Set<(snapshot: Snapshot) => void>();
+  const soundListeners = new Set<(value: SoundPlayback) => void>();
   const reading = () => visible && page === LOG_PAGE;
   const appearanceState = createAppearanceSettings(initial, persistAppearance, desktopSettings, systemDark, clock, readBackgroundGif, append, () => snapshot(), publish, log, () => stream.revision);
 
@@ -96,6 +100,7 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
 
       badge: badgeState,
       notifications: notifications?.snapshot() ?? INITIAL_NOTIFICATIONS,
+      sound: sound?.snapshot() ?? INITIAL_SOUND,
       regional: regional?.snapshot() ?? INITIAL_REGIONAL,
       search: search?.snapshot() ?? INITIAL_SEARCH_PREFERENCES,
       globalShortcut: globalShortcut?.snapshot() ?? INITIAL_GLOBAL_SHORTCUT_SNAPSHOT,
@@ -158,6 +163,39 @@ export function createApplication(version: string, initial: Appearance = DEFAULT
       if (!badge) throw new ApplicationFailure({ id: "error.request.failed" });
 
       const messages = badge.change(change);
+      if (!messages.length) return snapshot();
+
+      for (const message of messages) append(message);
+      return publish();
+    },
+    playSound(kind: SoundKind) {
+      const playback = soundPlayback(sound?.snapshot().value ?? INITIAL_SOUND.value, kind);
+      if (!playback) return;
+
+      for (const listener of soundListeners) {
+        try {
+          listener(playback);
+        } catch (error) {
+          append({ id: "log.notifications.sound.failed" }, "warning", failureDetailOf(error), "ipc");
+          try {
+            publish();
+          } catch {
+            // A failed Renderer delivery must not alter the originating operation. The diagnostic is retained in the stream.
+          }
+        }
+      }
+    },
+    subscribeSound(listener: (value: SoundPlayback) => void) {
+      soundListeners.add(listener);
+
+      return () => {
+        soundListeners.delete(listener);
+      };
+    },
+    changeSound(change: SoundChange) {
+      if (!sound) throw new ApplicationFailure({ id: "error.request.failed" });
+
+      const messages = sound.change(change);
       if (!messages.length) return snapshot();
 
       for (const message of messages) append(message);

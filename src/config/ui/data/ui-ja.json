@@ -635,5 +635,21 @@
   "ui.notifications.badge.visible": "未読ログバッジの表示",
   "ui.notifications.badge.visible.help": "ログへの遷移項目に未読件数又はドットを表示します。非表示中も未読状態を保持します。",
   "ui.notifications.badge.levels": "バッジの集計対象",
-  "ui.notifications.badge.levels.help": "選択した重要度に現在該当する未読ログを集計します。"
+  "ui.notifications.badge.levels.help": "選択した重要度に現在該当する未読ログを集計します。",
+  "ui.notifications.sound.enabled": "効果音の有効化",
+  "ui.notifications.sound.enabled.help": "所定のイベントに伴う効果音を有効にします。無効時も試聴できます。",
+  "ui.notifications.sound.success": "成功音",
+  "ui.notifications.sound.error": "エラー音",
+  "ui.notifications.sound.warning": "警告音",
+  "ui.notifications.sound.notification": "通常通知音",
+  "ui.notifications.sound.selection.help": "この種別の同梱効果音を選択します。なしを選択すると再生を抑止します。",
+  "ui.notifications.sound.none": "なし",
+  "ui.notifications.sound.preview": "試聴",
+  "ui.notifications.sound.classic": "クラシック",
+  "ui.notifications.sound.minimal": "ミニマル",
+  "ui.notifications.sound.glass": "グラス",
+  "ui.notifications.sound.digital": "デジタル",
+  "ui.notifications.sound.soft": "ソフト",
+  "ui.notifications.sound.wood": "ウッド",
+  "ui.notifications.sound.preview.label": "{setting}を試聴"
 }

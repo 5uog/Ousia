@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { SOUND_PLAYBACK_MODE } from "../../../config/settings/notifications/sound";
+import { createSoundPlayer } from "../../client/notifications/sound";
 import { DEFAULT_REGIONAL, regionalValues } from "../../../config/settings/regional/preferences";
 import { RegionalContext } from "../../client/regional/context";
 import { jobSearchId } from "../../../config/ui/navigation/search-history";
@@ -31,7 +33,7 @@ import { translate } from "../../../config/shared/messages/catalog";
 import type { Message } from "../../../config/shared/messages/types";
 import { useDesktopActions } from "../../client/settings/operations";
 import { useDesktop } from "../../client/state/desktop-state";
-import { desktop, reportClientFailure, reportRendererOperation } from "../../client/state/transport";
+import { desktop, reportClientFailure, reportRendererOperation, reportSoundFailure } from "../../client/state/transport";
 import { useLogView } from "../../client/logs/view";
 import { SettingsCategorySelect } from "../../components/navigation/settings-category";
 import { Sidebar } from "../../components/navigation/navigation";
@@ -50,6 +52,16 @@ export function App() {
   const { snapshot } = state;
   const [confirmation, setConfirmation] = useState<ConfirmationRequest | null>(null);
   const confirmationRef = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    const player = createSoundPlayer(reportSoundFailure, SOUND_PLAYBACK_MODE.event);
+    const unsubscribe = desktop.subscribeSound(player.play);
+
+    return () => {
+      unsubscribe();
+      player.stop();
+    };
+  }, []);
 
   useLayoutEffect(() => desktop.subscribeConfirmation((request) => {
     confirmationRef.current = request.id;
@@ -118,7 +130,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
   const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
   const acceptSnapshot = state.accept;
-  const { storage, maintenance, busy, change, changeSplashImage, changeBackground, changePreset, transferTheme, changeDesktop, changeIcon, changeBadge, changeNotifications, changeRegional, changeSearchHistory, changeSearch, changeShortcut, changeGlobalShortcut, quit, restart } = useDesktopActions(snapshot, appearance, icon, acceptSnapshot);
+  const { storage, maintenance, busy, change, changeSplashImage, changeBackground, changePreset, transferTheme, changeDesktop, changeIcon, changeBadge, changeNotifications, changeSound, changeRegional, changeSearchHistory, changeSearch, changeShortcut, changeGlobalShortcut, quit, restart } = useDesktopActions(snapshot, appearance, icon, acceptSnapshot);
 
   const [debugOutline, setDebugOutline] = useState(false);
   const [debugGrid, setDebugGrid] = useState(false);
@@ -305,7 +317,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
           </header>
 
           <main className="workspace">
-            {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchRequest={focusReady ? target?.request ?? null : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings badge={snapshot.badge} changeBadge={changeBadge} notifications={snapshot.notifications} changeNotifications={changeNotifications} regional={snapshot.regional} changeRegional={changeRegional} changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
+            {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchRequest={focusReady ? target?.request ?? null : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings badge={snapshot.badge} changeBadge={changeBadge} notifications={snapshot.notifications} changeNotifications={changeNotifications} sound={snapshot.sound} changeSound={changeSound} regional={snapshot.regional} changeRegional={changeRegional} changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
           </main>
           <div className="workspace-scrollbars" aria-hidden="true" tabIndex={-1} />
           <div className="workspace-bottom-rail" aria-hidden="true" />

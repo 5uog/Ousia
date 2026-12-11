@@ -86,11 +86,15 @@ type ShortcutActionReference = SidebarItemReference | {
   id: Extract<MessageId, "ui.shortcuts.search" | "ui.shortcuts.calculate">
 };
 
+type SoundReference = {
+  id: Extract<ParameterlessMessageId, `ui.notifications.sound.${string}`>
+};
+
 type RegionalReference = {
   id: Extract<ParameterlessMessageId, `ui.regional.${string}`>
 };
 
-export type LocalizedParameter = RegionalReference | ShortcutActionReference | InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
+export type LocalizedParameter = SoundReference | RegionalReference | ShortcutActionReference | InterfaceLabelReference | InterfaceValueReference | ThemeColorLabel | DesktopLabelReference | OperationLabelReference | DesktopValueReference | DesktopLogValueReference;
 
 type DesktopSavedParameters = {
   setting: DesktopLabelReference;
@@ -107,6 +111,13 @@ type VisualParameters = {
 };
 
 type Parameters = {
+  "ui.notifications.sound.preview.label": {
+    setting: SoundReference
+  };
+  "log.notifications.sound.selected": {
+    setting: SoundReference;
+    source: SoundReference
+  };
   "log.notifications.quietHours.saved": {
     start: string;
     end: string

@@ -635,5 +635,21 @@
   "ui.notifications.badge.visible": "Show unread log badge",
   "ui.notifications.badge.visible.help": "Show the unread count or compact dot on the log navigation item. Hidden badges continue to track unread entries.",
   "ui.notifications.badge.levels": "Badge counting scope",
-  "ui.notifications.badge.levels.help": "Count unread entries with the selected current severity levels."
+  "ui.notifications.badge.levels.help": "Count unread entries with the selected current severity levels.",
+  "ui.notifications.sound.enabled": "Enable sound effects",
+  "ui.notifications.sound.enabled.help": "Allow sound effects for designated events. Preview remains available when disabled.",
+  "ui.notifications.sound.success": "Success sound",
+  "ui.notifications.sound.error": "Error sound",
+  "ui.notifications.sound.warning": "Warning sound",
+  "ui.notifications.sound.notification": "Notification sound",
+  "ui.notifications.sound.selection.help": "Select a bundled sound for this event category, or None to suppress playback.",
+  "ui.notifications.sound.none": "None",
+  "ui.notifications.sound.preview": "Preview",
+  "ui.notifications.sound.classic": "Classic",
+  "ui.notifications.sound.minimal": "Minimal",
+  "ui.notifications.sound.glass": "Glass",
+  "ui.notifications.sound.digital": "Digital",
+  "ui.notifications.sound.soft": "Soft",
+  "ui.notifications.sound.wood": "Wood",
+  "ui.notifications.sound.preview.label": "Preview {setting}"
 }

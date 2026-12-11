@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createSoundSettings } from "./settings/sound";
 import { createBadgeSettings } from "./settings/badge";
 import { createNotificationSettings } from "./settings/notifications";
 import { createDesktopNotifications } from "../lifecycle/notifications/desktop";
@@ -242,7 +243,7 @@ async function bootstrap() {
     const windowsShell = process.platform === DESKTOP_PLATFORMS.windows ? createWindowsShellIdentity(process.env.SystemRoot) : undefined;
     let notificationSupported = windowsShell !== undefined || Notification.isSupported();
 
-    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence, createNotificationSettings(storage.settings, () => notificationSupported), createBadgeSettings(storage.settings));
+    application = createApplication(app.getVersion(), appearance, storage.appearance.save, storage.icons.load(), storage.icons.save, desktopSettings, () => nativeTheme.shouldUseDarkColors, undefined, storage.appearance.gifSelection, storage.settings.readTyped(NAVIGATION_STATE_STORAGE), updates, createShortcuts(storage.settings), createGlobalShortcut(storage.settings, globalShortcut), createSearchSettings(storage.settings), createRegionalSettings(storage.settings), licence, createNotificationSettings(storage.settings, () => notificationSupported), createBadgeSettings(storage.settings), createSoundSettings(storage.settings));
     const currentApplication = application;
 
     const refreshTheme = () => currentApplication.refreshTheme();

@@ -10,7 +10,7 @@ import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { KEEP_THEME_BACKGROUND } from "../../config/settings/theme/theme-background";
 import { GIF_MIME } from "../../config/settings/image/application-icon";
 import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
-import type { ChangeEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
+import type { ChangeEvent, SoundEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
 import { isConfirmationStyle } from "../../config/app/desktop/dialog";
 import type { ConfirmationAction } from "../../config/app/desktop/dialog";
@@ -190,6 +190,11 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
   bind("globalShortcutChange", application.changeGlobalShortcut);
   bind("badgeChange", application.changeBadge);
   bind("notificationChange", application.changeNotifications);
+  bind("soundChange", application.changeSound);
+  bind("soundFailure", ({ id, detail }) => {
+    application.log({ id: "log.notifications.sound.failed" }, "warning", `${id}\n${detail}`, "renderer");
+    return true;
+  });
   bind("regionalChange", application.changeRegional);
   bind("regionalObserved", application.observeRegional);
   bind("searchChange", application.changeSearch);
@@ -499,6 +504,13 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
     return true;
   });
 
+  const unsubscribeSound = application.subscribeSound((value) => {
+    if (!rendererReady || disposed || window.isDestroyed() || contents.isDestroyed() || contents.isCrashed() || contents.getURL() !== url) return;
+
+    const event: SoundEvent = { version: CONTRACT_VERSION, value };
+    contents.send(IPC.soundPlayback, event);
+  });
+
   const unsubscribe = application.subscribe((value) => {
     appearanceRevision = value.appearanceRevision;
     iconRevision = value.applicationIcon.customRevision;
@@ -524,6 +536,7 @@ export function registerIpc(window: BrowserWindow, url: string, application: App
       contents.removeListener("did-navigate", rendererUnavailable);
     }
 
+    unsubscribeSound();
     unsubscribe();
     clearTransfers();
     application.clearShortcutObservation();
