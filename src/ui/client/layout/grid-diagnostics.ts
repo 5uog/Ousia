@@ -158,8 +158,8 @@ function measureGrid(element: HTMLElement, style: CSSStyleDeclaration, geometry:
 
   const columns = tracks(style.gridTemplateColumns, style.columnGap, style.justifyContent, left, width);
   const rows = tracks(style.gridTemplateRows, style.rowGap, style.alignContent, top, height);
-  const hasColumns = columns && columns.edges.length > 2;
-  const hasRows = rows && rows.edges.length > 2;
+  const hasColumns = columns && columns.edges.length > DEBUG_GRID.minimumInteriorEdges;
+  const hasRows = rows && rows.edges.length > DEBUG_GRID.minimumInteriorEdges;
 
   if (!hasColumns && !hasRows) return;
 

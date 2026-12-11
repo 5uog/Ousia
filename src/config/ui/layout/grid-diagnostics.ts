@@ -3,4 +3,4 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const DEBUG_GRID = Object.freeze({ lineWidth: "--debug-line-width" });
+export const DEBUG_GRID = Object.freeze({ minimumInteriorEdges: 2, lineWidth: "--debug-line-width" });
