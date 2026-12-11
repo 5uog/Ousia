@@ -21,6 +21,7 @@ const { createSoundPlayer } = load(join(root, "src/ui/client/notifications/sound
 const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 const kinds = ["success", "error", "warning", "notification"];
 const styles = ["classic", "minimal", "glass", "digital", "soft", "wood"];
+/** @satisfies {import("../../../../../src/config/settings/notifications/sound.js").SoundPreferences} */
 const defaults = { enabled: false, success: "success-classic", error: "error-classic", warning: "warning-classic", notification: "notification-soft", volume: 50 };
 
 test(messages.logText("test.settings.sound.catalog"), () => {
@@ -108,7 +109,7 @@ test(messages.logText("test.settings.sound.persistence"), () => {
 
 test(messages.logText("test.settings.sound.playback"), async () => {
   const instances = [];
-  const original = globalThis.Audio;
+  const original = Object.getOwnPropertyDescriptor(globalThis, "Audio");
 
   class MockAudio {
     constructor() {
@@ -134,7 +135,8 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     }
   }
 
-  globalThis.Audio = MockAudio;
+  Object.defineProperty(globalThis, "Audio", { configurable: true, writable: true, value: MockAudio });
+
   try {
     const failures = [];
     const player = createSoundPlayer((failure) => failures.push(failure), SOUND_PLAYBACK_MODE.event);
@@ -167,7 +169,8 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     preview.stop();
     player.stop();
   } finally {
-    globalThis.Audio = original;
+    if (original) Object.defineProperty(globalThis, "Audio", original);
+    else Reflect.deleteProperty(globalThis, "Audio");
   }
 });
 
