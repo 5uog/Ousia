@@ -33,3 +33,35 @@
   opacity: var(--disabled-action-opacity);
   cursor: default;
 }
+
+.icon-action {
+  display: inline-flex;
+  flex: 0 0 var(--control-height);
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.icon-action img {
+  width: var(--nav-icon-size);
+  height: var(--nav-icon-size);
+  object-fit: contain;
+  opacity: var(--nav-icon-opacity);
+  pointer-events: none;
+}
+
+.icon-action:hover img,
+.icon-action:focus-visible img {
+  opacity: 1;
+}
+
+:root[data-theme="light"] .icon-action img {
+  filter: var(--icon-filter);
+}

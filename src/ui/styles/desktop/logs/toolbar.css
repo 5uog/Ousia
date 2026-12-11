@@ -10,25 +10,6 @@
   gap: var(--log-actions-gap);
 }
 
-.log-icon-action {
-  display: inline-flex;
-  flex: 0 0 var(--control-height);
-  align-items: center;
-  justify-content: center;
-  width: var(--control-height);
-  height: var(--control-height);
-  padding: 0;
-
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.log-icon-action img {
-  pointer-events: none;
-}
-
 .log-toolbar {
   display: flex;
   flex: 0 1 auto;

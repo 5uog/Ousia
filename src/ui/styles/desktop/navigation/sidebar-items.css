@@ -169,23 +169,17 @@
   box-shadow: none;
 }
 
-.nav-icon,
-.log-icon-action img {
+.nav-icon {
   width: var(--nav-icon-size);
   height: var(--nav-icon-size);
   object-fit: contain;
   opacity: var(--nav-icon-opacity);
-}
-
-.nav-icon {
   justify-self: center;
 }
 
 .nav-link.active .nav-icon,
 .nav-link:hover .nav-icon,
-.nav-link-split:has(:where(.settings-overflow[aria-expanded="true"])) .nav-icon,
-.log-icon-action:hover img,
-.log-icon-action:focus-visible img {
+.nav-link-split:has(:where(.settings-overflow[aria-expanded="true"])) .nav-icon {
   opacity: 1;
 }
 

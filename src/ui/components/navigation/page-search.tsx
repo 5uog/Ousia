@@ -16,6 +16,8 @@ import type { SearchCandidate } from "../../client/navigation/search/candidates"
 import { matchingPageCandidates, normalizeSearch } from "../../client/navigation/search/matching";
 import { useSearchHistoryJobs } from "../../client/navigation/search/history";
 import { SearchField } from "./search-field";
+import { iconUrl } from "../../../config/ui/assets";
+import { TooltipTarget } from "../overlays/contextual-help";
 
 export function PageSearch({ page, language, jobRevision, view, text, navigate, close }: {
   page: Page;
@@ -54,7 +56,9 @@ export function PageSearch({ page, language, jobRevision, view, text, navigate, 
         event.preventDefault();
         select(matches[0]);
       }} />
-      <button type="button" className="quiet-button" onClick={close}>{text({ id: "ui.search.close" })}</button>
+      <TooltipTarget description={text({ id: "ui.search.close" })}><button type="button" className="icon-action" aria-label={text({ id: "ui.search.close" })} onClick={close}>
+        <img src={iconUrl("close")} alt="" aria-hidden="true" />
+      </button></TooltipTarget>
     </div>
     {!logs && normalizeSearch(query) && <div className="page-search-results" aria-label={text({ id: "ui.search.results" })}>
       {matches.length === 0 ? <p className="global-search-status">{text({ id: "ui.search.none" })}</p> : matches.map((candidate) => (<button key={candidate.target} className={SEARCH_INTERACTION.resultButtonClass} type="button" onClick={() => select(candidate)}><span className="search-result-label">{candidate.label}</span></button>))}

@@ -27,10 +27,10 @@ export const LogToolbar = memo(function LogToolbar({ view, text, clear, exportLo
       </label>))}
     </div>
     <div className="log-actions">
-      <TooltipTarget description={text({ id: "ui.log.export" })}><button className="log-icon-action" type="button" aria-label={text({ id: "ui.log.export" })} onClick={exportLogs}>
+      <TooltipTarget description={text({ id: "ui.log.export" })}><button className="icon-action" type="button" aria-label={text({ id: "ui.log.export" })} onClick={exportLogs}>
         <img src={iconUrl("export")} alt="" aria-hidden="true" />
       </button></TooltipTarget>
-      <TooltipTarget description={text({ id: "ui.log.clear" })}><button className="log-icon-action" type="button" aria-label={text({ id: "ui.log.clear" })} onClick={clear}>
+      <TooltipTarget description={text({ id: "ui.log.clear" })}><button className="icon-action" type="button" aria-label={text({ id: "ui.log.clear" })} onClick={clear}>
         <img src={iconUrl("clear")} alt="" aria-hidden="true" />
       </button></TooltipTarget>
     </div>

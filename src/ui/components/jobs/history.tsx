@@ -49,7 +49,7 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
           </span> : <span>{text({ id: `ui.jobs.kind.${input.kind}` })}</span>}
           {(job.state === "failed" || job.state === "cancelled") && <span className="calculation-state" data-state={job.state}>{text({ id: `ui.jobs.state.${job.state}` })}</span>}
         </button>
-        <TooltipTarget description={text({ id: "ui.jobs.remove" })}><button className="log-icon-action calculation-history-remove" type="button" aria-label={text({ id: "ui.jobs.remove" })} disabled={removing.includes(job.id)} onClick={() => remove(job.id)}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></button></TooltipTarget>
+        <TooltipTarget description={text({ id: "ui.jobs.remove" })}><button className="icon-action calculation-history-remove" type="button" aria-label={text({ id: "ui.jobs.remove" })} disabled={removing.includes(job.id)} onClick={() => remove(job.id)}><img src={iconUrl("clear")} alt="" aria-hidden="true" /></button></TooltipTarget>
       </div>);
     })}
   </section>);

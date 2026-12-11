@@ -18,8 +18,7 @@
 }
 
 :root[data-theme="light"] img.nav-icon,
-:root[data-theme="light"] .global-search-icon,
-:root[data-theme="light"] .log-icon-action img {
+:root[data-theme="light"] .global-search-icon {
   filter: var(--icon-filter);
 }
 

@@ -115,7 +115,7 @@ label {
 button:focus-visible,
 input:is([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
 a.quiet-button:focus-visible,
-a.log-icon-action:focus-visible {
+a.icon-action:focus-visible {
   outline: var(--focus-outline-width) solid var(--theme-accent);
   outline-offset: var(--focus-outline-offset);
 }
