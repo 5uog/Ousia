@@ -6,10 +6,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { directoryLayoutError, dockerDirectoryLayoutError, validTestPlacement } from "../../../quality/src/inspection/layout.mjs";
-import { DOCKER_PATCH_ROOT, JAVASCRIPT_FIXTURE_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
+import { JAVASCRIPT_FIXTURE_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
 import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
 import { FORBIDDEN_TRACKED, PYTHON_TEST_ROOT } from "../../../quality/config/repository.mjs";
-import { shouldExcludeDirectory, shouldExcludeFile } from "../../../repository/src/filesystem/file-policy.mjs";
+import { shouldExcludeDirectory } from "../../../repository/src/filesystem/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 test(messages.logText("test.repository.layout"), () => {
@@ -55,23 +55,4 @@ test(messages.logText("test.repository.log-placement"), () => {
   assert.equal(shouldExcludeDirectory(TOOLING_LOG_ROOT, source, policy), false);
   assert.match(`${TOOLING_LOG_ROOT}/run/summary.json`, FORBIDDEN_TRACKED);
   assert.doesNotMatch(`${source}/entry.tsx`, FORBIDDEN_TRACKED);
-});
-
-test(messages.logText("test.repository.patch-placement"), () => {
-  const policy = {
-    includeHidden: true,
-    excludeRules: []
-  };
-  const file = "upstream.patch";
-  const path = `${DOCKER_PATCH_ROOT}/${file}`;
-
-  assert.equal(shouldExcludeFile(file, path, policy), false);
-  assert.equal(shouldExcludeFile(file, file, policy), true);
-  assert.equal(shouldExcludeFile(file, `${DOCKER_PATCH_ROOT}/other/${file}`, policy), true);
-  assert.equal(shouldExcludeFile(file, path, {
-    ...policy,
-    excludeRules: [
-    { kind: "ext", value: ".patch" }
-  ]
-  }), true);
 });

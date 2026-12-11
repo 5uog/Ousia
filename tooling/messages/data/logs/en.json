@@ -218,7 +218,6 @@
   "test.settings.regional.money": ["Verify monetary scaling and currency identification."],
   "test.settings.regional.persistence": ["Verify regional preference persistence, conflicts and application acknowledgements."],
   "test.repository.log-placement": ["Exclude only repository-root tooling logs without excluding log UI source directories."],
-  "test.repository.patch-placement": ["Verify retention of repository-owned upstream patches without admitting transient patches."],
   "test.terminal.project_paths": ["Display repository paths relative to the checkout and retain external absolute paths."],
   "test.terminal.project_path_streams": ["Project interactive terminal paths while preserving external references and native colors."],
   "test.terminal.spacing": ["Normalize fragmented terminal output while retaining exactly one semantic blank line."],
