@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use crate::config::projection::{MAX_MONTHS, MAX_RATE_SCALE, PROGRESS_INTERVAL};
+use crate::config::projection::{MAX_MONTHS, MAX_RATE_SCALE, MIN_MONTHS, PROGRESS_INTERVAL};
 
 use crate::protocol::{MALFORMED, PROJECTION};
 use ousia_domain::{Currency, Decimal, DecimalError, MAX_SCALE, Rounding};
@@ -22,7 +22,7 @@ pub fn calculate(
     .parse::<u32>()
     .map_err(|_| DecimalError::Invalid.code())?;
 
-  if !(1..=MAX_MONTHS).contains(&months) || scale > MAX_SCALE {
+  if !(MIN_MONTHS..=MAX_MONTHS).contains(&months) || scale > MAX_SCALE {
     return Err(DecimalError::Invalid.code());
   }
 

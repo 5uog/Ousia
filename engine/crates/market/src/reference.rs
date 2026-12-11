@@ -3,6 +3,7 @@
 
 use crate::config::reference::{
   ABSOLUTE_TOLERANCE, MIXTURE_SAMPLE_COUNT, MIXTURE_SEED, MIXTURE_TOLERANCE, RELATIVE_TOLERANCE,
+  REFERENCE_PRICE_INPUT, REFERENCE_VARIANCE_INPUT,
 };
 
 fn close(actual: f64, expected: f64) {
@@ -125,15 +126,25 @@ pub fn garch_expected(omega: f64, alpha: f64, beta: f64, initial: f64, period: u
   (result.is_finite() && result > 0.0).then_some(result)
 }
 
+pub fn reference_price() -> Option<f64> {
+  let (initial, mean, variance) = REFERENCE_PRICE_INPUT;
+  expected_price(initial, mean, variance)
+}
+
+pub fn reference_variance() -> Option<f64> {
+  let (omega, alpha, beta, initial, period) = REFERENCE_VARIANCE_INPUT;
+  garch_expected(omega, alpha, beta, initial, period)
+}
+
 pub fn verify() {
   close(
-    expected_price(100.0, 0.04, 0.04).unwrap(),
+    reference_price().unwrap(),
     106.18365465453596,
   );
   assert!(expected_price(100.0, 0.04, -0.04).is_none());
   assert!(garch_expected(0.01, 0.2, 0.8, 0.25, 2).is_none());
   close(garch_expected(0.01, 0.1, 0.8, 0.25, 2).unwrap(), 0.235);
-  close(garch_expected(0.01, 0.1, 0.8, 0.25, 3).unwrap(), 0.2215);
+  close(reference_variance().unwrap(), 0.2215);
 
   let mean = 1.08_f64.ln() - 0.04 / 2.0;
   close(mean, 0.0569610411361284);

@@ -3,6 +3,6 @@
 
 use ousia_domain::MAX_SCALE;
 
-pub(crate) const MAX_MONTHS: u32 = 1200;
-pub(crate) const PROGRESS_INTERVAL: u32 = 12;
-pub(crate) const MAX_RATE_SCALE: u32 = MAX_SCALE - 2;
+pub(crate) use super::runtime_contract::{MAX_MONTHS, MIN_MONTHS, PROGRESS_INTERVAL};
+
+pub(crate) const MAX_RATE_SCALE: u32 = MAX_SCALE - super::runtime_contract::RATE_SCALE_REDUCTION;

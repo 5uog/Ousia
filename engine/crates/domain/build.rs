@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: 2026 Kento Konishi
+// SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+
+#[path = "../../build/runtime_contract.rs"]
+mod runtime_contract;
+
+fn main() {
+  runtime_contract::generate(&[
+    ("MAX_SCALE", "maximumScale", "u32"),
+  ]);
+}

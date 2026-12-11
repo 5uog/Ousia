@@ -1,4 +1,9 @@
 {
   "protocolVersion": "1",
-  "maxFrameBytes": 131072
+  "maxFrameBytes": 131072,
+  "maximumScale": 18,
+  "minimumMonths": 1,
+  "maximumMonths": 1200,
+  "progressInterval": 12,
+  "rateScaleReduction": 2
 }

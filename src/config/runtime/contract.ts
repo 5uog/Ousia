@@ -9,8 +9,8 @@ import layout from "./data/layout.json";
 export const WORKER = Object.freeze({ ...protocol, ...layout });
 export const ROUNDING_MODES = ["half_even", "toward_zero", "floor", "ceiling"] as const;
 export type Rounding = (typeof ROUNDING_MODES)[number];
-export const DECIMAL = Object.freeze({ maximumScale: 18, maximumWholeDigits: 39, radix: 10n });
-export const PROJECTION = Object.freeze({ minimumMonths: 1, maximumMonths: 1200, legacyCheckpointInterval: 12, maximumScale: DECIMAL.maximumScale, maximumRateScale: DECIMAL.maximumScale - 2, minimumRatePercent: -100n });
+export const DECIMAL = Object.freeze({ maximumScale: protocol.maximumScale, maximumWholeDigits: 39, radix: 10n });
+export const PROJECTION = Object.freeze({ minimumMonths: protocol.minimumMonths, maximumMonths: protocol.maximumMonths, legacyCheckpointInterval: protocol.progressInterval, minimumScale: 0, inputStep: 1, maximumScale: DECIMAL.maximumScale, maximumRateScale: DECIMAL.maximumScale - protocol.rateScaleReduction, minimumRatePercent: -100n });
 export const WORKER_FIELDS = Object.freeze({ error: 1, progress: 3, scalarResult: 3, projectionHeader: 4, projectionPoint: 2, minimumProjectionPoints: 2 });
 
 export type ProjectionInput = Readonly<{

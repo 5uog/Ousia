@@ -1,8 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-pub const VERSION: &str = "1";
-pub const MAX_FRAME: u64 = 131072;
+pub use super::runtime_contract::{MAX_FRAME, VERSION};
+pub const ADD: &str = "add";
+pub const MULTIPLY: &str = "multiply";
+pub const HALF_EVEN: &str = "half_even";
+pub const TOWARD_ZERO: &str = "toward_zero";
+pub const FLOOR: &str = "floor";
+pub const CEILING: &str = "ceiling";
+pub const REFERENCE_QUANTITY_INSTRUMENT: &str = "reference";
 pub const PROJECTION: &str = "projection";
 pub const REFERENCE: &str = "reference";
 pub const MONEY: &str = "money";
