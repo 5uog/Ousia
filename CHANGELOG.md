@@ -2,6 +2,7 @@
 
 The individual release documents constitute the authoritative record. After saving a release document, run `npm run changelog:sync` and commit the regenerated index separately.
 
+- [[v0.1.1-rc.9.3] Anchor-Synchronous Configuration Continuity and Contextual Workspace Retrieval](docs/releases/v0.1.1-rc.9.3.md)
 - [[v0.1.1-rc.9.2] Event-Discriminant Acoustic Dispatch with Hierarchical Amplitude Attenuation](docs/releases/v0.1.1-rc.9.2.md)
 - [[v0.1.1-rc.9.1] Continuous Translucent Chrome Enclosure with Biaxial Scrollbar Projection and Adaptive Scrollport Geometry](docs/releases/v0.1.1-rc.9.1.md)
 - [[v0.1.1-rc.9] Revisioned Desktop Notification Dispatch with Windows Shell Icon Concordance and Unread Severity Projection](docs/releases/v0.1.1-rc.9.md)
