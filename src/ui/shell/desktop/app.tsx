@@ -35,7 +35,7 @@ import { useDesktopActions } from "../../client/settings/operations";
 import { useDesktop } from "../../client/state/desktop-state";
 import { desktop, reportClientFailure, reportRendererOperation, reportSoundFailure } from "../../client/state/transport";
 import { useLogView } from "../../client/logs/view";
-import { PageSearch } from "../../components/navigation/page-search";
+import { PageSearch, PageSearchTrigger } from "../../components/navigation/page-search";
 import { PAGE_FIND_SHORTCUT } from "../../../config/settings/operation/shortcut-keys";
 import { shortcutFromEvent } from "../../../config/settings/operation/shortcut-key";
 import { SHORTCUT_INTERACTION } from "../../../config/ui/interaction/shortcuts";
@@ -364,7 +364,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
           <div className="workspace-scrollbars" aria-hidden="true" tabIndex={-1} />
           {pageSearchOpen && <PageSearch key={page} page={page} language={language} jobRevision={snapshot.jobRevision} view={logView} text={text} navigate={navigate} close={dismissPageSearch} />}
           <Footer version={snapshot.version} text={text}>
-            <button id={UI_TARGETS.pageSearchTrigger} type="button" className="page-search-trigger" aria-label={text({ id: "ui.search.page" })} aria-keyshortcuts={PAGE_FIND_SHORTCUT} aria-expanded={pageSearchOpen} onClick={openPageSearch}>{text({ id: "ui.search.page.shortcut" })}</button>
+            <PageSearchTrigger open={pageSearchOpen} text={text} activate={openPageSearch} />
             {page === LOG_PAGE && <LogToolbar view={logView} text={text} clear={clear} exportLogs={exportLogs} />}
           </Footer>
           {appearance.sidebar.placement === "right" && sidebar}

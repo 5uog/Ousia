@@ -142,8 +142,7 @@
   pointer-events: none;
 }
 
-.application-icon-crop-hint,
-.page-search-trigger {
+.application-icon-crop-hint {
   padding: var(--icon-choice-gap);
   border-radius: var(--control-radius);
   background: var(--mono-popup-glass);

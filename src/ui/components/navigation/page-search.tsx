@@ -4,6 +4,7 @@
  */
 
 import { useContext, useLayoutEffect, useState } from "react";
+import { PAGE_FIND_SHORTCUT } from "../../../config/settings/operation/shortcut-keys";
 import { SEARCH_INTERACTION, SEARCH_KEYS } from "../../../config/ui/navigation/search-interaction";
 import { LOG_PAGE, UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import type { NavigationIntent, Page } from "../../../config/ui/navigation/navigation";
@@ -18,6 +19,16 @@ import { useSearchHistoryJobs } from "../../client/navigation/search/history";
 import { SearchField } from "./search-field";
 import { iconUrl } from "../../../config/ui/assets";
 import { TooltipTarget } from "../overlays/contextual-help";
+
+export function PageSearchTrigger({ open, text, activate }: {
+  open: boolean;
+  text: (message: Message) => string;
+  activate: () => void
+}) {
+  const label = text({ id: "ui.search.page" });
+
+  return (<TooltipTarget description={label}><button id={UI_TARGETS.pageSearchTrigger} type="button" className="page-search-trigger" aria-label={label} aria-keyshortcuts={PAGE_FIND_SHORTCUT} aria-expanded={open} onClick={activate}>{text({ id: "ui.search.page.shortcut" })}</button></TooltipTarget>);
+}
 
 export function PageSearch({ page, language, jobRevision, view, text, navigate, close }: {
   page: Page;
