@@ -82,3 +82,5 @@ export const SPLASH_BRIDGE_KEY = `${BRIDGE_KEY}Splash` as const;
 export const SPLASH_IPC = Object.freeze({ logo: channel("splash:logo"), read: channel("splash:read"), background: channel("splash:background"), ready: channel("splash:ready"), start: channel("splash:start"), playback: channel("splash:playback") });
 export const SPLASH_PLAYBACK = Object.freeze({ started: "started", failed: "failed" } as const);
 export const SPLASH_PRESENTATION = Object.freeze({ static: "static", dedicatedFallback: "dedicated-fallback", animated: "animated", failed: "failed" } as const);
+
+export const SPLASH_EVENT_FIELDS = Object.freeze({ ready: 2, playback: 2 });

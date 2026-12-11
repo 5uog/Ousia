@@ -19,7 +19,7 @@ import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
 import { APP_FILES } from "../../../../config/app/paths";
 import { SPLASH, SPLASH_WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../../config/app/desktop/window";
 import { SPLASH_DURATION } from "../../../../config/settings/appearance/appearance";
-import { SPLASH_IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "../../../../config/ipc/channels";
+import { SPLASH_IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK, SPLASH_EVENT_FIELDS } from "../../../../config/ipc/channels";
 import type { SplashLogo, SplashPresentation } from "../../../../config/ipc/contract";
 import { IMAGE_TRANSFER_CHUNK_BYTES } from "../../../../config/settings/image/binary-transfer";
 import { fitSplashSize, splashLogoSize, splashCropTarget, DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_GIF_SPEED, DEFAULT_SPLASH_GIF_REPETITION } from "../../../../config/settings/splash/splash";
@@ -180,7 +180,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   } = { settled: false, presentation: null };
 
   function ready(event: IpcMainEvent, ...args: unknown[]) {
-    if (!trustedSender(window, url, event) || args.length !== 2 || typeof args[1] !== "boolean" || readiness.settled) return;
+    if (!trustedSender(window, url, event) || args.length !== SPLASH_EVENT_FIELDS.ready || typeof args[1] !== "boolean" || readiness.settled) return;
 
     const result = args[0];
     if (result !== SPLASH_PRESENTATION.static && result !== SPLASH_PRESENTATION.animated && result !== SPLASH_PRESENTATION.failed && result !== SPLASH_PRESENTATION.dedicatedFallback) return;
@@ -202,7 +202,7 @@ export async function showSplash(icon: NativeImage, minimumSeconds: number, area
   ipcMain.on(SPLASH_IPC.ready, ready);
 
   function observePlayback(event: IpcMainEvent, ...args: unknown[]) {
-    if (!trustedSender(window, url, event) || args.length !== 2 || readiness.presentation !== SPLASH_PRESENTATION.animated) return;
+    if (!trustedSender(window, url, event) || args.length !== SPLASH_EVENT_FIELDS.playback || readiness.presentation !== SPLASH_PRESENTATION.animated) return;
 
     if (args[0] === SPLASH_PLAYBACK.started) playback.started = true;
     if (args[0] === SPLASH_PLAYBACK.failed) {

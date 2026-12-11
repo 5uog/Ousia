@@ -14,7 +14,7 @@ import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import { compilerOptions } from "../../fixtures/config/compilation.fixture.mjs";
 import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { SPLASH_IPC, SPLASH_PRESENTATION } from "../../fixtures/settings/ipc.fixture.mjs";
-import { DEFAULT_APPEARANCE, IMAGE_TRANSFER_CHUNK_BYTES, SPLASH_DURATION } from "../../fixtures/settings/appearance.fixture.mjs";
+import { DEFAULT_APPEARANCE, IMAGE_TRANSFER_CHUNK_BYTES } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE } from "../../fixtures/settings/persistence.fixture.mjs";
 import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createDesktopSettings, WINDOW_GEOMETRY, SPLASH } from "../../fixtures/settings/desktop.fixture.mjs";
@@ -138,7 +138,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     assert.equal(selected.display.id, secondary.id);
     const splash = await showSplash(icon, minimumSeconds, selected.display.workArea);
     assert.equal(splash.presentation, SPLASH_PRESENTATION.static);
-    assert.deepEqual(delays, [minimumSeconds * SPLASH_DURATION.millisecondsPerSecond]);
+    assert.deepEqual(delays, [minimumSeconds * load(join(root, "src/config/shared/units.js")).MILLISECONDS_PER_SECOND]);
     await splash.minimumElapsed;
     assert.equal(splash.gifRequested, false);
     assert.deepEqual(splash.window.getPosition(), centerSecondary);
