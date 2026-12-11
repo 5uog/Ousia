@@ -17,7 +17,7 @@ type DeliveryState = Readonly<{
   language: Language
 }>;
 
-export function createDesktopNotifications(read: () => DeliveryState, reveal: (outcome: JobOutcome) => void, failed: (detail: string) => void, prepare: () => boolean) {
+export function createDesktopNotifications(read: () => DeliveryState, reveal: (outcome: JobOutcome) => void, failed: (detail: string) => void, prepare: () => boolean, shown?: (outcome: JobOutcome) => void) {
   const active = new Map<string, Notification>();
   const delivered = new Set<string>();
 
@@ -35,6 +35,9 @@ export function createDesktopNotifications(read: () => DeliveryState, reveal: (o
         active.set(id, instance);
         delivered.add(id);
 
+        instance.once("show", () => {
+          if (active.get(id) === instance) shown?.(outcome);
+        });
         instance.once("click", () => {
           active.delete(id);
           reveal(outcome);

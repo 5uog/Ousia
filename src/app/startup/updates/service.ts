@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import type { SoundKind } from "../../../config/settings/notifications/sound";
 import { dirname } from "node:path";
 import { INITIAL_UPDATE_APPLY } from "../../../config/settings/updates/application";
 import type { InstallableUpdate, UpdateInstaller } from "./installation/installer";
@@ -38,6 +39,7 @@ type Dependencies = {
   installer: UpdateInstaller;
   revealDownload: (directory: string) => void | Promise<void>;
   changed: () => void;
+  sound?: (kind: SoundKind) => void;
   log: (message: Message<LogId | ErrorId>, level?: Level, diagnostic?: string) => void
 };
 
@@ -101,7 +103,9 @@ export function createUpdateService(dependencies: Dependencies) {
         change({ status: candidate ? "available" : "upToDate", candidate, lastSuccess: Date.now() });
         retryAt = 0;
 
-        if (manual || (candidate && candidate.version !== announcedVersion && candidate.version !== state.preferences.value.deferredVersion)) dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
+        const newlyAvailable = candidate && candidate.version !== announcedVersion && candidate.version !== state.preferences.value.deferredVersion;
+        if (manual || newlyAvailable) dependencies.log({ id: candidate ? "log.updates.available" : "log.updates.current" });
+        if (newlyAvailable) dependencies.sound?.("notification");
         announcedVersion = candidate?.version ?? null;
 
         if (candidate && (manual || cancelledVersion !== candidate.version)) {
@@ -119,6 +123,7 @@ export function createUpdateService(dependencies: Dependencies) {
         change({ status: "failed", candidate: null, download: INITIAL_DOWNLOAD_STATE, application: INITIAL_UPDATE_APPLY });
         downloaded = [];
         dependencies.log({ id: "error.updates.check" }, "error", diagnosticOf(error));
+        dependencies.sound?.("error");
       } finally {
         pending = null;
         autoReserve();
@@ -242,7 +247,10 @@ export function createUpdateService(dependencies: Dependencies) {
     if (stopped || reservations.isReserved()) return Promise.resolve();
 
     const assets = candidate.assets.filter((asset) => asset.digest !== null);
-    if (assets.length !== candidate.assets.length) dependencies.log({ id: "error.updates.download.digest" }, "warning");
+    if (assets.length !== candidate.assets.length) {
+      dependencies.log({ id: "error.updates.download.digest" }, "warning");
+      dependencies.sound?.("warning");
+    }
 
     const total = assets.reduce((sum, asset) => sum + asset.size, 0);
 
@@ -293,9 +301,12 @@ export function createUpdateService(dependencies: Dependencies) {
             download: { status: "ready", name: selected?.asset.name ?? downloaded[0]!.asset.name, received: downloaded.reduce((sum, item) => sum + item.asset.size, 0), total }
           });
           if (previous.length !== downloaded.length || previous.some((item) => !downloaded.some((next) => next.version === item.version && next.asset.digest === item.asset.digest))) dependencies.log({ id: "log.updates.download.verified" });
-        } else change({
-          download: { ...state.download, status: "failed" }
-        });
+        } else {
+          change({
+            download: { ...state.download, status: "failed" }
+          });
+          dependencies.sound?.("error");
+        }
       } catch (error) {
         if (stopped || requestedGeneration !== generation) return;
         if (controller.signal.aborted) {
@@ -309,6 +320,7 @@ export function createUpdateService(dependencies: Dependencies) {
             download: { ...state.download, status: "failed" }
           });
           dependencies.log({ id: "error.updates.download" }, "error", diagnosticOf(error));
+          dependencies.sound?.("error");
         }
       } finally {
         transfer = null;

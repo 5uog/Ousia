@@ -70,9 +70,12 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
     try {
       writeFileSync(result.filePath, data);
     } catch (error) {
+      application.playSound("error");
       throw new ApplicationFailure({ id: "error.theme.transfer.invalid" }, transferDiagnostic(error));
     }
+
     application.log({ id: "log.theme.transfer.exported" });
+    application.playSound("success");
     return true;
   }
 

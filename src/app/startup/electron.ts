@@ -4,6 +4,7 @@
  */
 
 import { createSoundSettings } from "./settings/sound";
+import { SOUND_JOB_KIND } from "../../config/settings/notifications/sound";
 import { createBadgeSettings } from "./settings/badge";
 import { createNotificationSettings } from "./settings/notifications";
 import { createDesktopNotifications } from "../lifecycle/notifications/desktop";
@@ -232,6 +233,7 @@ async function bootstrap() {
         if (error) throw new ApplicationFailure({ id: "error.updates.download" }, error);
       },
       changed: () => application?.updatesChanged(),
+      sound: (kind) => application?.playSound(kind),
       log: (message, level, diagnostic) => application?.log(message, level, diagnostic)
     });
 
@@ -270,7 +272,7 @@ async function bootstrap() {
       notificationSupported = Notification.isSupported();
 
       return notificationSupported;
-    });
+    }, (outcome) => currentApplication.playSound(SOUND_JOB_KIND[outcome]));
     app.once("will-quit", notifications.dispose);
 
     jobs = createJobs(storage, runtime, currentApplication.jobsChanged, (id, detail) => {

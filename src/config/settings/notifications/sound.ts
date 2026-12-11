@@ -4,6 +4,7 @@
  */
 
 import sounds from "../../app/data/sounds.json";
+import type { JobOutcome } from "../../jobs/contract";
 import type { ParameterlessMessageId } from "../../shared/messages/types";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { SETTING_KEYS } from "../../storage/paths";
@@ -26,6 +27,7 @@ export const SOUND_FIELDS = {
   notification: { target: "sound-notification", label: "ui.notifications.sound.notification", help: "ui.notifications.sound.selection.help" }
 } as const;
 export const SOUND_SWITCH_LOGS = { enabled: "log.notifications.sound.enabled", disabled: "log.notifications.sound.disabled" } as const;
+export const SOUND_JOB_KIND = { completed: "success", failed: "error" } as const satisfies Record<JobOutcome, SoundKind>;
 export const SOUND_FULL_GAIN = 1;
 export const SOUND_PLAYBACK_MODE = { event: "queue", preview: "replace" } as const;
 export type SoundPlaybackMode = (typeof SOUND_PLAYBACK_MODE)[keyof typeof SOUND_PLAYBACK_MODE];
