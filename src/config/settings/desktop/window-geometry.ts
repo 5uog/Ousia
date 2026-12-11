@@ -17,6 +17,7 @@ export type WindowSize = Readonly<{
   height: number
 }>;
 export type WindowRectangle = WindowPosition & WindowSize;
+export const WINDOW_SIZE_INPUT = Object.freeze({ minimum: 1, step: 1 });
 export const DEFAULT_WINDOW_SIZE: WindowSize = Object.freeze({ width: WINDOW.width, height: WINDOW.height });
 
 export function isDefaultWindowSize(value: unknown): value is WindowSize {
@@ -57,7 +58,7 @@ export function isWindowPosition(value: unknown): value is WindowPosition {
 }
 
 export function isWindowSize(value: unknown): value is WindowSize {
-  return exactRecord(value, ["width", "height"]) && typeof value.width === "number" && Number.isSafeInteger(value.width) && value.width > 0 && typeof value.height === "number" && Number.isSafeInteger(value.height) && value.height > 0;
+  return exactRecord(value, ["width", "height"]) && typeof value.width === "number" && Number.isSafeInteger(value.width) && value.width >= WINDOW_SIZE_INPUT.minimum && typeof value.height === "number" && Number.isSafeInteger(value.height) && value.height >= WINDOW_SIZE_INPUT.minimum;
 }
 
 function isWindowGeometry(value: unknown): value is WindowGeometry {

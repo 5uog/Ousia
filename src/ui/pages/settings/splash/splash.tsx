@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { WINDOW_SIZE_INPUT } from "../../../../config/settings/desktop/window-geometry";
+
 import { splashCropTarget } from "../../../../config/settings/splash/splash";
 import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
 import { reportRendererOperation } from "../../../client/state/transport";
@@ -70,8 +72,8 @@ function SplashSizeFields({ appearance, text, change, busy }: Pick<SettingsProps
 
     if (!busy && dirty && isWindowSize(size)) change({ ...appearance, splashSize: size });
   }}>
-    <label className="field"><span>{text({ id: "ui.splash.width" })}</span><input id={UI_TARGETS.splashSize} type="number" min={1} step={1} value={width} disabled={busy || !appearance.showSplash} onChange={(event) => setWidth(event.currentTarget.value)} /></label>
-    <label className="field"><span>{text({ id: "ui.splash.height" })}</span><input type="number" min={1} step={1} value={height} disabled={busy || !appearance.showSplash} onChange={(event) => setHeight(event.currentTarget.value)} /></label>
+    <label className="field"><span>{text({ id: "ui.splash.width" })}</span><input id={UI_TARGETS.splashSize} type="number" min={WINDOW_SIZE_INPUT.minimum} step={WINDOW_SIZE_INPUT.step} value={width} disabled={busy || !appearance.showSplash} onChange={(event) => setWidth(event.currentTarget.value)} /></label>
+    <label className="field"><span>{text({ id: "ui.splash.height" })}</span><input type="number" min={WINDOW_SIZE_INPUT.minimum} step={WINDOW_SIZE_INPUT.step} value={height} disabled={busy || !appearance.showSplash} onChange={(event) => setHeight(event.currentTarget.value)} /></label>
     <div className="field">
       <span className="contextual-help-anchor"><span id={`${UI_TARGETS.splashSize}-label`}>{text({ id: "ui.splash.size" })}</span><SettingTiming timing={APPEARANCE_SETTINGS.splashSize.timing} text={text} description={{ id: "ui.splash.size.help" }} /></span>
       <div className="settings-paired-actions">
