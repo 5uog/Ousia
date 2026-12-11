@@ -41,8 +41,8 @@ const iconFixture = {
 
 compileFunction(readFileSync(composition, "utf8"), ["exports", "require"])(exports, (name) => name === "../icons/state" ? iconFixture : compositionRequire(name));
 
-const { createApplication, createSettingApplication } = /** @type {typeof import("../../../../../src/app/startup/composition.js")} */ (exports);
+const { createApplication } = /** @type {typeof import("../../../../../src/app/startup/composition.js")} */ (exports);
 
 const fixtureVersion = "9.8.7";
 
-export { createApplication, fixtureVersion, createSettingApplication };
+export { createApplication, fixtureVersion };

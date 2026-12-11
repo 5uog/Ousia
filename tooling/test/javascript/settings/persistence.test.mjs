@@ -13,7 +13,6 @@ import { CONTRACT_VERSION, isRequest } from "../fixtures/settings/ipc.fixture.mj
 import { DEFAULT_APPEARANCE, APPEARANCE_STORAGE, INITIAL_SETTING_REVISION } from "../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE, READ_ONLY_FIXTURE_SQL, fixtureSchema, definition } from "../fixtures/settings/persistence.fixture.mjs";
 import { ApplicationFailure, errorId } from "../fixtures/settings/diagnostics.fixture.mjs";
-import { createSettingApplication } from "../fixtures/settings/application.fixture.mjs";
 
 test(messages.logText("test.settings.sqlite"), () => {
   const path = join(root, "settings.sqlite3");
@@ -41,19 +40,26 @@ test(messages.logText("test.settings.sqlite"), () => {
 test(messages.logText("test.settings.application-state"), async () => {
   const database = openDatabase(MEMORY_DATABASE);
   try {
-    const settings = createSettings(database);
+    const service = createDesktopSettings(createSettings(database));
     let effective = false;
     let fail = false;
-    const service = createSettingApplication(settings, definition, () => effective, (value) => {
-      if (fail) throw new ApplicationFailure({ id: "error.request.failed" });
+    let readFail = false;
+    const failures = [];
+    service.setFailureReporter((key, error, detail) => failures.push({ key, error, detail }));
+    service.connect("alwaysOnTop", (value) => {
+      if (fail) throw new ApplicationFailure({ id: "error.request.failed" }, "apply failure");
 
       effective = value;
       return effective;
+    }, () => {
+      if (readFail) throw new Error(messages.errorText("tooling.export.write_failed", "fixture", "read failure"));
+      return effective;
     });
-    const applied = await service.update(service.read().revision, true);
+    const update = (value) => service.update({ key: "alwaysOnTop", expectedRevision: service.snapshot().alwaysOnTop.record.revision, value });
+    const applied = await update(true);
     assert.deepEqual(applied.application, { stored: true, timing: "immediate", status: "applied", effective: true });
     fail = true;
-    const failed = await service.update(applied.record.revision, false);
+    const failed = await update(false);
     assert.deepEqual(failed.application, {
       stored: false,
       timing: "immediate",
@@ -61,9 +67,13 @@ test(messages.logText("test.settings.application-state"), async () => {
       effective: true,
       error: { id: "error.request.failed" }
     });
-    const deferred = createSettingApplication(settings, { ...definition, timing: "next-startup" }, () => effective, () => assert.fail());
-    const pending = await deferred.update(failed.record.revision, false);
-    assert.deepEqual(pending.application, { stored: false, timing: "next-startup", status: "pending", effective: true });
+    readFail = true;
+    await update(false);
+    assert.match(failures.at(-1).detail, /apply failure/);
+    assert.match(failures.at(-1).detail, /read failure/);
+    const revision = service.snapshot().background.record.revision;
+    const pending = await service.update({ key: "background", expectedRevision: revision, value: true });
+    assert.deepEqual(pending.application, { stored: true, timing: "next-startup", status: "pending", effective: null });
   } finally {
     database.close();
   }
