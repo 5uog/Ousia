@@ -58,8 +58,6 @@ export const SCAM_GITHUB = Object.freeze({
   method: { read: "GET", create: "POST" },
   status: { absent: 404, unprocessable: 422 },
   redirect: "error",
-  accept: "application/vnd.github+json",
   contentType: "application/json",
-  authorizationScheme: "Bearer",
-  pagination: { firstPage: 1, sizeParameter: "per_page", pageParameter: "page" }
+  authorizationScheme: "Bearer"
 });
