@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { PAGE_SEARCH_PREFERENCES } from "../../../../config/ui/navigation/search-interaction";
+import type { Page } from "../../../../config/ui/navigation/navigation";
 import { SEARCH_MATCHING } from "../../../../config/ui/navigation/search-matching";
 import type { SearchMode, SearchPreferences } from "../../../../config/settings/operation/search";
 import type { SearchCandidate } from "./candidates";
@@ -66,4 +68,8 @@ export function matchingCandidates(candidates: readonly SearchCandidate[], rawQu
       { candidate, index, score: Math.min(...scores) }
     ];
   }).sort((left, right) => (preferences.mode === "fuzzy" ? left.score - right.score : 0) || left.index - right.index).map(({ candidate }) => candidate);
+}
+
+export function matchingPageCandidates(candidates: readonly SearchCandidate[], page: Page, query: string): SearchCandidate[] {
+  return matchingCandidates(candidates.filter((candidate) => candidate.page === page), query, PAGE_SEARCH_PREFERENCES);
 }

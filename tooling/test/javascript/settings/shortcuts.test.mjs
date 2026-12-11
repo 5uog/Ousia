@@ -9,7 +9,8 @@ import messages from "../../../messages/src/catalog.cjs";
 import { errorId, installShortcutDom, keyEvent, loadShortcutFixture, shortcutDatabase, shortcutModules } from "../fixtures/settings/shortcuts.fixture.mjs";
 
 const { canonicalShortcut, reservedShortcuts, shortcutFromEvent } = loadShortcutFixture(shortcutModules.keys);
-const { DEFAULT_SHORTCUTS, isShortcuts } = loadShortcutFixture(shortcutModules.settings);
+const { DEFAULT_SHORTCUTS, SHORTCUTS, isShortcuts } = loadShortcutFixture(shortcutModules.settings);
+const { GLOBAL_SHORTCUT } = loadShortcutFixture(shortcutModules.globalSettings);
 const { createShortcuts } = loadShortcutFixture(shortcutModules.service);
 const { createSettings } = loadShortcutFixture(shortcutModules.storage);
 const { openDatabase } = loadShortcutFixture(shortcutModules.database);
@@ -48,11 +49,18 @@ test(messages.logText("test.settings.shortcuts.keys"), () => {
   assert.equal(reservedShortcuts(DESKTOP_PLATFORMS.mac).includes("Super+Q"), true);
   assert.equal(reservedShortcuts(DESKTOP_PLATFORMS.windows).includes("Super+Q"), false);
   assert.equal(reservedShortcuts(DESKTOP_PLATFORMS.linux).includes("Tab"), true);
+  for (const platform of Object.values(DESKTOP_PLATFORMS)) assert.ok(reservedShortcuts(platform).includes("Control+F"));
 });
 
 test(messages.logText("test.settings.shortcuts.validation"), () => {
   const binding = "Control+F8";
   assert.equal(isShortcuts(DEFAULT_SHORTCUTS), true);
+  assert.deepEqual(SHORTCUTS.migrate(1, { ...DEFAULT_SHORTCUTS, jobs: "Control+F", logs: binding }), {
+    ok: true,
+    value: { ...DEFAULT_SHORTCUTS, logs: binding }
+  });
+  assert.deepEqual(GLOBAL_SHORTCUT.migrate(1, "Control+F"), { ok: true, value: null });
+  assert.deepEqual(GLOBAL_SHORTCUT.migrate(1, binding), { ok: true, value: binding });
   assert.equal(isShortcuts({ ...DEFAULT_SHORTCUTS, jobs: binding, logs: binding }), false);
   assert.equal(isShortcuts({ ...DEFAULT_SHORTCUTS, jobs: "ctrl+f8" }), false);
   assert.equal(isRequest("shortcutChange", {
@@ -79,6 +87,7 @@ test(messages.logText("test.settings.shortcuts"), () => {
     assert.deepEqual(service.snapshot().record.value, DEFAULT_SHORTCUTS);
     assert.throws(() => service.change({ action: "jobs", expectedRevision: revision, value: "Super+Q" }), errorId("error.shortcuts.conflict"));
     assert.throws(() => service.change({ action: "jobs", expectedRevision: revision, value: "Tab" }), errorId("error.shortcuts.conflict"));
+    assert.throws(() => service.change({ action: "jobs", expectedRevision: revision, value: "Control+F" }), errorId("error.shortcuts.conflict"));
 
     const saved = service.change({ action: "jobs", expectedRevision: revision, value: binding });
     assert.equal(saved.id, "log.shortcuts.saved");

@@ -86,12 +86,6 @@
   display: none;
 }
 
-.compact-search-field {
-  flex: 0 1 var(--compact-search-width);
-  width: var(--compact-search-width);
-  min-width: 0;
-}
-
 .global-search-results {
   position: absolute;
   top: calc(100% + var(--search-popup-offset));

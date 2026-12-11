@@ -39,7 +39,6 @@ import { PageSearch } from "../../components/navigation/page-search";
 import { PAGE_FIND_SHORTCUT } from "../../../config/settings/operation/shortcut-keys";
 import { shortcutFromEvent } from "../../../config/settings/operation/shortcut-key";
 import { SHORTCUT_INTERACTION } from "../../../config/ui/interaction/shortcuts";
-import { SEARCH_KEYS } from "../../../config/ui/navigation/search-interaction";
 import { GlobalSearch } from "../../components/navigation/search";
 import { Sidebar } from "../../components/navigation/navigation";
 import { ReleaseNotesDialog } from "../../components/overlays/release-notes";
@@ -303,6 +302,11 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
     setLogQuery("");
   }, [setLogQuery]);
 
+  const dismissPageSearch = useCallback(() => {
+    closePageSearch();
+    document.getElementById(UI_TARGETS.pageSearchTrigger)?.focus();
+  }, [closePageSearch]);
+
   const openPageSearch = useCallback(() => {
     setPageSearchOpen(true);
     document.getElementById(UI_TARGETS.pageSearch)?.focus();
@@ -318,16 +322,14 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
 
       if (shortcutFromEvent(event) === PAGE_FIND_SHORTCUT) {
         event.preventDefault();
+        event.stopPropagation();
         openPageSearch();
-      } else if (pageSearchOpen && event.key === SEARCH_KEYS.dismiss) {
-        event.preventDefault();
-        closePageSearch();
       }
     }
 
-    window.addEventListener(SHORTCUT_INTERACTION.event, keydown, true);
-    return () => window.removeEventListener(SHORTCUT_INTERACTION.event, keydown, true);
-  }, [pageSearchOpen, openPageSearch, closePageSearch]);
+    window.addEventListener(SHORTCUT_INTERACTION.event, keydown);
+    return () => window.removeEventListener(SHORTCUT_INTERACTION.event, keydown);
+  }, [openPageSearch]);
 
   useShortcuts(snapshot?.shortcuts, navigate);
 
@@ -366,9 +368,9 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
           </main>
           <div className="workspace-scrollbars" aria-hidden="true" tabIndex={-1} />
           <div className="workspace-bottom-rail" aria-hidden="true" />
-          {pageSearchOpen && <PageSearch key={page} page={page} language={language} jobRevision={snapshot.jobRevision} view={logView} text={text} navigate={navigate} close={closePageSearch} />}
+          {pageSearchOpen && <PageSearch key={page} page={page} language={language} jobRevision={snapshot.jobRevision} view={logView} text={text} navigate={navigate} close={dismissPageSearch} />}
           <Footer revision={snapshot.jobRevision} version={snapshot.version} text={text}>
-            <button type="button" className="page-search-trigger" aria-label={text({ id: "ui.search.page" })} aria-keyshortcuts={PAGE_FIND_SHORTCUT} aria-expanded={pageSearchOpen} onClick={openPageSearch}>{text({ id: "ui.search.page.shortcut" })}</button>
+            <button id={UI_TARGETS.pageSearchTrigger} type="button" className="page-search-trigger" aria-label={text({ id: "ui.search.page" })} aria-keyshortcuts={PAGE_FIND_SHORTCUT} aria-expanded={pageSearchOpen} onClick={openPageSearch}>{text({ id: "ui.search.page.shortcut" })}</button>
             {page === LOG_PAGE && <LogToolbar view={logView} text={text} clear={clear} exportLogs={exportLogs} />}
           </Footer>
           {appearance.sidebar.placement === "right" && sidebar}

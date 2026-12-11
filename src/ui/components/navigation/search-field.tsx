@@ -13,11 +13,10 @@ type Props = {
   onChange: (value: string) => void;
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
   controls?: string;
-  compact?: boolean;
 };
 
-export function SearchField({ id, label, value, onChange, onKeyDown, controls, compact }: Props) {
-  return (<label className={`global-search-box${compact ? " compact-search-field" : ""}`}>
+export function SearchField({ id, label, value, onChange, onKeyDown, controls }: Props) {
+  return (<label className="global-search-box">
     <input id={id} type="search" placeholder={label} aria-label={label} aria-controls={controls} autoComplete="off" spellCheck={false} value={value} onChange={(event) => onChange(event.target.value)} onKeyDown={onKeyDown} />
     <img className="global-search-icon" src={iconUrl("search")} alt="" aria-hidden="true" />
   </label>);

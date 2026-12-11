@@ -21,7 +21,7 @@ const { SEARCH_TARGETS } = load(join(root, "src/config/ui/navigation/navigation.
 const { jobSearchId, jobSearchTarget } = load(join(root, "src/config/ui/navigation/search-history.js"));
 const { searchCandidates } = load(join(root, "src/ui/client/navigation/search/candidates.js"));
 const { displayedSuggestions } = load(join(root, "src/ui/client/navigation/search/limit.js"));
-const { matchingCandidates, normalizeSearch } = load(join(root, "src/ui/client/navigation/search/matching.js"));
+const { matchingCandidates, matchingPageCandidates, normalizeSearch } = load(join(root, "src/ui/client/navigation/search/matching.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
 const { CONTRACT_VERSION } = load(join(root, "src/config/ipc/channels.js"));
 const { LANGUAGES } = load(join(root, "src/config/settings/appearance/appearance.js"));
@@ -106,6 +106,10 @@ test(messages.logText("test.settings.search.scope"), () => {
     }
 
     const candidates = searchCandidates(jobs, "en", (message) => translate("en", message));
+    assert.ok(matchingPageCandidates(candidates, "jobs", translate("en", { id: "ui.jobs.history" })).some(({ target }) => target === jobSearchTarget(id)));
+    assert.ok(matchingPageCandidates(candidates, "settings", "theme").every(({ page }) => page === "settings"));
+    assert.deepEqual(matchingPageCandidates(candidates, "settings", ""), []);
+
     const matches = matchingCandidates(candidates, translate("en", { id: "ui.jobs.history" }), service.snapshot().value);
     assert.deepEqual(matches.map(({ target }) => target), [jobSearchTarget(id)]);
 
