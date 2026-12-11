@@ -59,38 +59,7 @@
   visibility: hidden;
 }
 
-@container calculation-form (min-width: 360px) {
-  .calculation-form .calculation-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container calculation-form (min-width: 582px) {
-  .calculation-form .calculation-fields {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .calculation-fields > .field.calculation-action {
-    grid-column: span 2;
-  }
-
-  .calculation-fields > .calculation-action > span {
-    display: none;
-  }
-}
-
 .calculation-submit {
   color: var(--custom-text-primary, var(--mono-light-label));
   background: var(--mono-control-selected);
-}
-
-@container workspace (max-width: 760px) {
-  .calculation-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .calculation-right {
-    border-inline-start: 0;
-    border-block-start: var(--surface-border-width) solid var(--custom-border, var(--settings-glass-edge));
-  }
 }

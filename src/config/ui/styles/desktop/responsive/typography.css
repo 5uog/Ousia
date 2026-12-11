@@ -1,0 +1,23 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+@container typography (max-width: 20rem) {
+  .typography-final-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--settings-field-row-gap);
+  }
+
+  .typography-reset-fonts {
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container typography (max-width: 12rem) {
+  .typography-fonts .field-action-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

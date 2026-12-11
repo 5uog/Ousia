@@ -78,13 +78,3 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-
-@container workspace (max-width: 820px) {
-  .settings-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .settings-contents.nav-list {
-    display: none;
-  }
-}
