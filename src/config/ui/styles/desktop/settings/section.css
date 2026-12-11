@@ -16,6 +16,8 @@
 }
 
 :root {
+  --settings-contents-width: 15rem;
+  --settings-contents-row-height: calc(1.6rem * var(--ui-density-ratio));
   --settings-form-gap: calc(14px * var(--ui-density-ratio));
   --settings-section-blur: if(style(--glass-blur-strength: 0): ; else: blur(calc(26px * var(--glass-blur-ratio)))) saturate(120%);
   --settings-title-spacing: calc(16px * var(--ui-density-ratio));

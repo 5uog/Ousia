@@ -26,7 +26,7 @@ import { useWindowActivity } from "../../client/motion/window-activity";
 import { MotionContext, PresentationContext } from "../../client/interface/projection-context";
 import { PRESENTATION_PROJECTION } from "../../../config/ui/layout/projection";
 import { StatusBar } from "../../components/navigation/status-bar";
-import { DEFAULT_PAGE, LOG_PAGE, PAGES, settingsCategoryTarget } from "../../../config/ui/navigation/navigation";
+import { DEFAULT_PAGE, LOG_PAGE, settingsCategoryTarget } from "../../../config/ui/navigation/navigation";
 import type { Snapshot } from "../../../config/ipc/contract";
 import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
 import { translate } from "../../../config/shared/messages/catalog";
@@ -35,7 +35,6 @@ import { useDesktopActions } from "../../client/settings/operations";
 import { useDesktop } from "../../client/state/desktop-state";
 import { desktop, reportClientFailure, reportRendererOperation, reportSoundFailure } from "../../client/state/transport";
 import { useLogView } from "../../client/logs/view";
-import { SettingsCategorySelect } from "../../components/navigation/settings-category";
 import { Sidebar } from "../../components/navigation/navigation";
 import { ReleaseNotesDialog } from "../../components/overlays/release-notes";
 import { ConfirmationDialog } from "../../components/overlays/confirmation";
@@ -229,7 +228,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
 
       const element = document.getElementById(target.id);
       if (element && page === target.page && settingsCategory === target.category) {
-        element.scrollIntoView({ block: "center" });
+        element.scrollIntoView({ block: target.id === settingsCategoryTarget(target.category) ? "start" : "center" });
         element.focus();
       }
 
@@ -278,7 +277,8 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
 
       acceptSnapshot(result.value);
 
-      if (request === navigationRequest.current && focusTarget) setTarget({ id: focusTarget, request, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
+      const destination = focusTarget ?? (result.value.page === "settings" ? settingsCategoryTarget(result.value.settingsCategory) : undefined);
+      if (request === navigationRequest.current && destination) setTarget({ id: destination, request, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
     } catch {
       reportClientFailure();
     }
@@ -313,7 +313,6 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
         <div className="app-shell" data-context-help={appearance.presentation.contextHelp} data-tooltips={appearance.presentation.tooltips} data-tooltip-delay={appearance.presentation.tooltipDelay} data-sidebar-placement={appearance.sidebar.placement} data-sidebar-mode={appearance.sidebar.mode} data-sidebar-auto={String(appearance.sidebar.autoCollapse)}>
           {appearance.sidebar.placement === "left" && sidebar}
           <header className="topbar">
-            <div className="topbar-title-region"><h2>{text({ id: PAGES.find((item) => item.id === page)?.label ?? "ui.settings" })}</h2>{page === "settings" && (<SettingsCategorySelect category={snapshot.settingsCategory} text={text} select={(category) => void navigate({ page: "settings", category })} />)}</div>
             {page === LOG_PAGE ? (<LogToolbar view={logView} text={text} clear={clear} exportLogs={exportLogs} />) : (<span className="topbar-version" aria-label={`${text({ id: "ui.version" })} ${snapshot.version}`}>{text({
               id: "ui.version.short",
               params: { version: snapshot.version }
@@ -321,7 +320,7 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
           </header>
 
           <main className="workspace">
-            {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchRequest={focusReady ? target?.request ?? null : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings badge={snapshot.badge} changeBadge={changeBadge} notifications={snapshot.notifications} changeNotifications={changeNotifications} sound={snapshot.sound} changeSound={changeSound} regional={snapshot.regional} changeRegional={changeRegional} changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
+            {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchRequest={focusReady ? target?.request ?? null : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings navigateCategory={(category) => void navigate({ page: "settings", category })} badge={snapshot.badge} changeBadge={changeBadge} notifications={snapshot.notifications} changeNotifications={changeNotifications} sound={snapshot.sound} changeSound={changeSound} regional={snapshot.regional} changeRegional={changeRegional} changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
           </main>
           <div className="workspace-scrollbars" aria-hidden="true" tabIndex={-1} />
           <div className="workspace-bottom-rail" aria-hidden="true" />

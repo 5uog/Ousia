@@ -38,3 +38,43 @@
   align-items: center;
   gap: var(--settings-action-gap);
 }
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, var(--settings-contents-width)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--settings-form-gap);
+}
+
+.settings-contents.nav-list {
+  position: sticky;
+  top: calc(var(--topbar-rendered-height) + var(--workspace-top-spacing));
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  scrollbar-gutter: auto;
+}
+
+.settings-contents .nav-link {
+  display: block;
+  min-height: var(--settings-contents-row-height);
+  padding-inline: var(--field-inline-padding);
+  font-size: var(--nav-label-size);
+  overflow-wrap: anywhere;
+}
+
+.settings-category-heading {
+  font-size: var(--topbar-heading-size);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+@container workspace (max-width: 820px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-contents.nav-list {
+    display: none;
+  }
+}

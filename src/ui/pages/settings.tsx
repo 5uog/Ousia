@@ -9,7 +9,10 @@ import { DesktopNotificationSettings } from "./settings/notifications/desktop";
 import { RegionalSettings } from "./settings/regional/regional";
 import { SearchSettings } from "./settings/operation/search";
 import { OperationSettings } from "./settings/operation/shortcuts";
-import { memo } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
+import { SETTINGS_CATEGORIES } from "../../config/ui/navigation/settings-categories";
+import type { SettingsCategory } from "../../config/ui/navigation/settings-categories";
+import { observeNavigationSelection } from "../client/navigation/sidebar/selection-indicator";
 import { UI_TARGETS, settingsCategoryTarget } from "../../config/ui/navigation/navigation";
 import { ApplicationIcon } from "../components/icons/editor";
 import { DebugSettings } from "../components/settings/debug-settings";
@@ -24,7 +27,7 @@ import { UpdateSettings } from "./settings/updates/updates";
 import { StorageSettings } from "./settings/storage";
 import type { SettingsProps } from "../client/settings/settings-types";
 
-function CategoryContent(props: SettingsProps) {
+function CategoryContent(props: SettingsProps & { category: SettingsCategory }) {
   const { appearance, text, change, busy } = props;
   const controls = { appearance, text, change, busy };
   const desktopControls = { desktopSettings: props.desktopSettings, changeDesktop: props.changeDesktop };
@@ -47,9 +50,25 @@ function CategoryContent(props: SettingsProps) {
 }
 
 export const Settings = memo(function Settings(props: SettingsProps) {
-  return (<section id={UI_TARGETS.settings} tabIndex={-1} className="tab-panel application-panel" data-panel="settings">
-    <div key={props.category} id={settingsCategoryTarget(props.category)} tabIndex={-1} className="settings-form">
-      <CategoryContent {...props} />
+  const contents = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    if (!contents.current) return;
+
+    return observeNavigationSelection(contents.current);
+  }, []);
+
+  return (<section id={UI_TARGETS.settings} tabIndex={-1} className="tab-panel application-panel settings-layout" data-panel="settings">
+    <aside className="settings-contents nav-list">
+      <nav className="nav-items" ref={contents} aria-label={props.text({ id: "ui.settings.category.select" })}>
+        {SETTINGS_CATEGORIES.map(({ id, label }) => (<button key={id} className={`nav-link${props.category === id ? " active" : ""}`} type="button" aria-current={props.category === id ? "location" : undefined} onClick={() => props.navigateCategory(id)}>{props.text({ id: label })}</button>))}
+      </nav>
+    </aside>
+    <div className="settings-form settings-categories">
+      {SETTINGS_CATEGORIES.map(({ id, label }) => (<section key={id} className="settings-form" aria-labelledby={settingsCategoryTarget(id)}>
+        <h2 id={settingsCategoryTarget(id)} tabIndex={-1} className="settings-category-heading">{props.text({ id: label })}</h2>
+        <CategoryContent {...props} category={id} />
+      </section>))}
     </div>
   </section>);
 });
