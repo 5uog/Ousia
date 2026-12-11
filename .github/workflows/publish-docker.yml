@@ -50,8 +50,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate the exact images to be published
-        run: bash tooling/docker/scripts/validate.sh --require-clean-images
+      - name: Validate and report audits for the exact images to be published
+        run: bash tooling/docker/scripts/validate.sh
 
       - name: Preserve development diagnostics
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

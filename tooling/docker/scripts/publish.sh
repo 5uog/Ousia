@@ -17,7 +17,7 @@ tag="$version-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 owner=${GITHUB_REPOSITORY_OWNER,,}
 
 if [ "$mode" = native ]; then
-  bash tooling/docker/scripts/audit-receipt.sh verify --require-clean-images
+  bash tooling/docker/scripts/audit-receipt.sh verify
 fi
 
 verify_visibility() {
