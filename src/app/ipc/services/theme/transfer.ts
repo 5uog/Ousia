@@ -145,7 +145,10 @@ export function createThemeTransfer(window: BrowserWindow, dialog: typeof import
     }
 
     const backgroundImage = data === null ? null : storage.appearance.commit(data);
-    return application.importThemePreset(expectedRevision, id, raw.name, { ...raw.definition, backgroundImage });
+    const saved = application.importThemePreset(expectedRevision, id, raw.name, { ...raw.definition, backgroundImage });
+    if (saved.appearanceRevision !== expectedRevision) application.playSound("success");
+
+    return saved;
   }
 
   return { exportTheme, importTheme };
