@@ -14,7 +14,7 @@ import type { WindowRectangle, WindowSize } from "../desktop/window-geometry";
 export type SplashGifRepetition = "source" | "infinite" | number;
 export const DEFAULT_SPLASH_GIF_REPETITION: SplashGifRepetition = "source";
 export const SPLASH_GIF_REPETITION_MODES = ["source", "infinite", "once", "count"] as const;
-export const SPLASH_GIF_COUNTS = Object.freeze({ once: 1, customInitial: 2 });
+export const SPLASH_GIF_COUNTS = Object.freeze({ once: 1, customInitial: 2, step: 1 });
 
 export function isSplashGifRepetition(value: unknown): value is SplashGifRepetition {
   return value === "source" || value === "infinite" || (typeof value === "number" && Number.isSafeInteger(value) && value >= SPLASH_GIF_COUNTS.once);

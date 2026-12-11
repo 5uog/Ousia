@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { GIF_FRAME_INPUT, gifFrameInputMaximum } from "../../../../config/settings/image/application-icon";
+
 import { TooltipTarget } from "../../../components/overlays/contextual-help";
 import { useEffect, useRef, useState } from "react";
 import { GIF_MIME } from "../../../../config/settings/image/application-icon";
@@ -158,11 +160,11 @@ function BackgroundFields({ appearance, backgroundPreview, text, changeBackgroun
             id: "ui.icon.gif_frame",
             params: { frame: frameNumber, count: frameCount }
           })}</span>
-          <input id={UI_TARGETS.themeBackgroundFrame} key={frameNumber} type="number" min={1} max={Math.max(1, frameCount)} step={1} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
+          <input id={UI_TARGETS.themeBackgroundFrame} key={frameNumber} type="number" min={GIF_FRAME_INPUT.minimum} max={gifFrameInputMaximum(frameCount)} step={GIF_FRAME_INPUT.step} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
             const frame = event.currentTarget.valueAsNumber;
             event.currentTarget.value = frameNumber ? String(frameNumber) : "";
 
-            void changeGif(frame - 1, animated);
+            void changeGif(frame - GIF_FRAME_INPUT.minimum, animated);
           }} onKeyDown={(event) => {
             if (event.key === "Enter") event.currentTarget.blur();
           }} />

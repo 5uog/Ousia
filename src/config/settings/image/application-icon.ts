@@ -93,6 +93,12 @@ const pngChunkOverhead = pngChunkHeaderBytes + png.chunk.crcBytes;
 export const PNG_STRUCTURE = Object.freeze({ ...png, chunkHeaderBytes: pngChunkHeaderBytes, chunkOverhead: pngChunkOverhead, minimumBytes: PNG_SIGNATURE.length + png.header.bytes + 2 * pngChunkOverhead });
 
 export const GIF_MIME = "image/gif";
+export const GIF_FRAME_INPUT = Object.freeze({ minimum: 1, step: 1 });
+
+export function gifFrameInputMaximum(frameCount: number): number {
+  return Math.max(GIF_FRAME_INPUT.minimum, frameCount);
+}
+
 export const GIF_LIMITS = Object.freeze({ maxNameLength: 1024 });
 
 export const GIF_SIGNATURES = Object.freeze(["GIF87a", "GIF89a"] as const);

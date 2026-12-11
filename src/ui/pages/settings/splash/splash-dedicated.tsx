@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { GIF_FRAME_INPUT, gifFrameInputMaximum } from "../../../../config/settings/image/application-icon";
+
 import { GIF_MIME } from "../../../../config/settings/image/application-icon";
 import type { Crop } from "../../../../config/settings/image/application-icon";
 import { INITIAL_CROP } from "../../../../config/settings/image/icon-crop";
@@ -111,13 +113,13 @@ export function DedicatedSplashEditor({ saved, appearance, icon, iconPreview, te
               id: "ui.icon.gif_frame",
               params: { frame: frameNumber, count: frameCount }
             })}</span>
-            <input key={frameNumber} type="number" min={1} max={Math.max(1, frameCount)} step={1} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
+            <input key={frameNumber} type="number" min={GIF_FRAME_INPUT.minimum} max={gifFrameInputMaximum(frameCount)} step={GIF_FRAME_INPUT.step} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
               const frame = event.currentTarget.valueAsNumber;
               event.currentTarget.value = frameNumber ? String(frameNumber) : "";
 
-              if (!Number.isInteger(frame) || frame < 1 || frame > frameCount || frame === frameNumber) return;
-              if (source) void selectFrame(frame - 1);
-              else editRegistered(frame - 1);
+              if (!Number.isInteger(frame) || frame < GIF_FRAME_INPUT.minimum || frame > frameCount || frame === frameNumber) return;
+              if (source) void selectFrame(frame - GIF_FRAME_INPUT.minimum);
+              else editRegistered(frame - GIF_FRAME_INPUT.minimum);
             }} onKeyDown={(event) => {
               if (event.key === "Enter") event.currentTarget.blur();
             }} />
@@ -143,7 +145,7 @@ export function DedicatedSplashEditor({ saved, appearance, icon, iconPreview, te
           </div>
           <label className="field">
             <span>{text({ id: "ui.splash.gifRepetition.countLabel" })}</span>
-            <input key={String(repetition)} type="number" min={SPLASH_GIF_COUNTS.customInitial} step={1} defaultValue={typeof repetition === "number" ? repetition : ""} disabled={disabled || !appearance.showSplash || !splashAnimated || repetitionMode !== "count"} onBlur={(event) => {
+            <input key={String(repetition)} type="number" min={SPLASH_GIF_COUNTS.customInitial} step={SPLASH_GIF_COUNTS.step} defaultValue={typeof repetition === "number" ? repetition : ""} disabled={disabled || !appearance.showSplash || !splashAnimated || repetitionMode !== "count"} onBlur={(event) => {
               const count = event.currentTarget.valueAsNumber;
               event.currentTarget.value = typeof repetition === "number" ? String(repetition) : "";
               if (isSplashGifRepetition(count) && count >= SPLASH_GIF_COUNTS.customInitial && count !== repetition) change({ ...appearance, splashGifRepetition: count });

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { GIF_FRAME_INPUT, gifFrameInputMaximum } from "../../../config/settings/image/application-icon";
+
 import { memo } from "react";
 import { ICON_CHOICES, ICON_CROP } from "../../../config/settings/image/application-icon";
 import type { ApplicationIconState, IconCommand } from "../../../config/settings/image/application-icon";
@@ -71,11 +73,11 @@ export const ApplicationIcon = memo(function ApplicationIcon({ icon, preview, te
                   id: "ui.icon.gif_frame",
                   params: { frame: frameNumber, count: frameCount }
                 })}</span>
-                <input key={frameNumber} type="number" min={1} max={Math.max(1, frameCount)} step={1} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
+                <input key={frameNumber} type="number" min={GIF_FRAME_INPUT.minimum} max={gifFrameInputMaximum(frameCount)} step={GIF_FRAME_INPUT.step} defaultValue={frameNumber || ""} disabled={disabled || !canSelectFrame} onBlur={(event) => {
                   const frame = event.currentTarget.valueAsNumber;
                   event.currentTarget.value = frameNumber ? String(frameNumber) : "";
 
-                  void selectFrame(frame - 1);
+                  void selectFrame(frame - GIF_FRAME_INPUT.minimum);
                 }} onKeyDown={(event) => {
                   if (event.key === "Enter") event.currentTarget.blur();
                 }} />
