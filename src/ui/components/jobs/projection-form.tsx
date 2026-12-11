@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { DECIMAL_DISPLAY } from "../../../config/ui/regional/decimal-format";
+
 import { useContext } from "react";
 import { RegionalContext } from "../../client/regional/context";
 import { formatGroupedInteger } from "../../client/regional/decimal-format";
@@ -11,7 +13,7 @@ import { PROJECTION } from "../../../config/runtime/contract";
 import type { CalculationInput, ProjectionInput } from "../../../config/runtime/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
-import { PROJECTION_DEFAULT_MONTHLY_RATE, PROJECTION_DEFAULTS, INVALID_PROJECTION_INTEGER, DEFAULT_ANNUAL_RETURN } from "../../../config/ui/calculation/form";
+import { PROJECTION_FIELD_INPUTS, PROJECTION_DEFAULT_MONTHLY_RATE, PROJECTION_DEFAULTS, INVALID_PROJECTION_INTEGER, DEFAULT_ANNUAL_RETURN } from "../../../config/ui/calculation/form";
 import { PERCENT_FACTOR } from "../../../config/shared/units";
 import { UI_TARGETS } from "../../../config/ui/navigation/navigation";
 import { ContextualHelp } from "../overlays/contextual-help";
@@ -38,7 +40,7 @@ export function ProjectionForm({ text, language, busy, restored, submit }: Props
     { id: UI_TARGETS.projectionContribution, label: "ui.jobs.contribution", value: contribution, change: setContribution },
     { id: UI_TARGETS.projectionRate, label: "ui.jobs.monthly_rate", value: monthlyRate, change: setMonthlyRate, help: text({
       id: "ui.jobs.help.rate",
-      params: { minimumRate: `−${-PROJECTION.minimumRatePercent}`, annualRate: String(DEFAULT_ANNUAL_RETURN * PERCENT_FACTOR) }
+      params: { minimumRate: `${DECIMAL_DISPLAY.minusSign}${-PROJECTION.minimumRatePercent}`, annualRate: String(DEFAULT_ANNUAL_RETURN * PERCENT_FACTOR) }
     }) },
     { id: UI_TARGETS.projectionMonths, label: "ui.jobs.months", value: months, change: setMonths, help: text({
       id: "ui.jobs.help.months",
@@ -61,7 +63,7 @@ export function ProjectionForm({ text, language, busy, restored, submit }: Props
     }}>
       <fieldset className="field-grid calculation-fields" disabled={busy}>
         {fields.map((field) => {
-          const control = (<input id={field.id} required type={field.id === UI_TARGETS.projectionMonths || field.id === UI_TARGETS.projectionScale ? "number" : "text"} inputMode={field.id === UI_TARGETS.projectionCurrency ? "text" : field.id === UI_TARGETS.projectionMonths || field.id === UI_TARGETS.projectionScale ? "numeric" : "decimal"} min={field.id === UI_TARGETS.projectionMonths ? PROJECTION.minimumMonths : field.id === UI_TARGETS.projectionScale ? 0 : undefined} max={field.id === UI_TARGETS.projectionMonths ? PROJECTION.maximumMonths : field.id === UI_TARGETS.projectionScale ? PROJECTION.maximumScale : undefined} step={field.id === UI_TARGETS.projectionMonths || field.id === UI_TARGETS.projectionScale ? 1 : undefined} value={field.value} onChange={(event) => field.change(event.currentTarget.value)} />);
+          const control = (<input id={field.id} required {...PROJECTION_FIELD_INPUTS[field.id]} value={field.value} onChange={(event) => field.change(event.currentTarget.value)} />);
 
           return (<div className="field" key={field.id}>
             <span className="contextual-help-anchor"><label htmlFor={field.id}>{text({ id: field.label })}</label>{"help" in field && <ContextualHelp label={text({ id: "ui.help.info" })} description={field.help} required />}</span>
