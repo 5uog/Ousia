@@ -111,7 +111,9 @@ type VisualParameters = {
 };
 
 type Parameters = {
-  "log.notifications.sound.volume.saved": VisualParameters;
+  "log.notifications.sound.volume.saved": VisualParameters & {
+    setting: SoundReference
+  };
   "ui.notifications.sound.preview.label": {
     setting: SoundReference
   };

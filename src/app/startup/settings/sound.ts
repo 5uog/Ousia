@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SOUND_FIELDS, SOUND_KINDS, SOUND_PREFERENCES, SOUND_SWITCH_LOGS, isSoundChange, soundLabel } from "../../../config/settings/notifications/sound";
+import { SOUND_FIELDS, SOUND_KINDS, SOUND_PREFERENCES, SOUND_SWITCH_LOGS, SOUND_VOLUME_FIELDS, isSoundChange, soundLabel } from "../../../config/settings/notifications/sound";
 import type { SoundChange } from "../../../config/settings/notifications/sound";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";
 import type { LogId, Message } from "../../../config/shared/messages/types";
@@ -33,10 +33,19 @@ export function createSoundSettings(settings: Storage["settings"]) {
           }
         });
       }
-      if (record.value.volume !== value.volume) messages.push({
-        id: "log.notifications.sound.volume.saved",
-        params: { percent: value.volume }
-      });
+
+      for (const field of SOUND_VOLUME_FIELDS) {
+        if (record.value[field] === value[field]) continue;
+
+        messages.push({
+          id: "log.notifications.sound.volume.saved",
+          params: {
+            setting: { id: SOUND_FIELDS[field].label },
+            percent: value[field]
+          }
+        });
+      }
+
       if (!messages.length) return messages;
 
       record = settings.writeVersioned(SOUND_PREFERENCES, record.revision, value);

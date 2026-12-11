@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { memo, useLayoutEffect, useMemo, useState } from "react";
-import { SOUND_FIELDS, SOUND_KINDS, SOUND_LOCATION, SOUND_NONE, SOUND_PLAYBACK_MODE, SOUND_PREFERENCES, SOUND_VOLUME, isSoundSelection, isSoundVolume, soundGain, soundLabel, soundOptions, soundPlayback } from "../../../../config/settings/notifications/sound";
-import type { SoundPreferences } from "../../../../config/settings/notifications/sound";
+import { Fragment, memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { SOUND_FIELDS, SOUND_KINDS, SOUND_LOCATION, SOUND_NONE, SOUND_PLAYBACK_MODE, SOUND_PREFERENCES, SOUND_VOLUME, isSoundSelection, isSoundVolume, soundLabel, soundOptions, soundPlayback, soundVolumeField } from "../../../../config/settings/notifications/sound";
+import type { SoundPreferences, SoundVolumeField } from "../../../../config/settings/notifications/sound";
 import { iconUrl } from "../../../../config/ui/assets";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { createSoundPlayer } from "../../../client/notifications/sound";
@@ -21,36 +21,38 @@ export const SoundSettings = memo(function SoundSettings({ sound, changeSound, t
   const { enabled } = SOUND_FIELDS;
   const preview = useMemo(() => createSoundPlayer(reportSoundFailure, SOUND_PLAYBACK_MODE.preview), []);
   useLayoutEffect(() => () => preview.stop(), [preview]);
-  useLayoutEffect(() => preview.setGain(soundGain(value.volume)), [preview, value.volume]);
+  useLayoutEffect(() => preview.setPreferences(value), [preview, value]);
 
-  const change = (next: SoundPreferences) => void changeSound({ expectedRevision: revision, value: next });
+  const change = (next: SoundPreferences) => changeSound({ expectedRevision: revision, value: next });
+  const volumeField = (key: SoundVolumeField) => <SoundVolumeControl field={key} volume={value[key]} text={text} busy={busy} change={(volume) => change({ ...value, [key]: volume })} />;
 
   return (<SettingsSection {...SOUND_LOCATION} text={text}>
-    <div className="settings-category-fields">
+    <div className="settings-paired-fields settings-aligned-fields settings-sound-fields">
       <div className="field">
         <span className="contextual-help-anchor"><label htmlFor={enabled.target}>{text({ id: enabled.label })}</label><SettingTiming timing={SOUND_PREFERENCES.timing} text={text} description={{ id: enabled.help }} /></span>
-        <button id={enabled.target} type="button" role="switch" className="setting-switch" aria-checked={value.enabled} aria-label={text({ id: enabled.label })} disabled={busy} onClick={() => change({ ...value, enabled: !value.enabled })}>
+        <button id={enabled.target} type="button" role="switch" className="setting-switch" aria-checked={value.enabled} aria-label={text({ id: enabled.label })} disabled={busy} onClick={() => void change({ ...value, enabled: !value.enabled })}>
           <span className="setting-switch-track" aria-hidden="true" />
           <span>{text({ id: value.enabled ? "ui.enabled" : "ui.disabled" })}</span>
         </button>
       </div>
-      <div className="settings-paired-fields settings-aligned-fields">
-        {SOUND_KINDS.map((kind) => {
-          const field = SOUND_FIELDS[kind];
-          const current = value[kind];
-          const previewLabel = text({
-            id: "ui.notifications.sound.preview.label",
-            params: {
-              setting: { id: field.label }
-            }
-          });
+      {volumeField("volume")}
+      {SOUND_KINDS.map((kind) => {
+        const field = SOUND_FIELDS[kind];
+        const current = value[kind];
+        const previewLabel = text({
+          id: "ui.notifications.sound.preview.label",
+          params: {
+            setting: { id: field.label }
+          }
+        });
 
-          return (<div key={kind} className="field">
+        return (<Fragment key={kind}>
+          <div className="field">
             <span className="contextual-help-anchor"><label htmlFor={field.target}>{text({ id: field.label })}</label><SettingTiming timing={SOUND_PREFERENCES.timing} text={text} description={{ id: field.help }} /></span>
             <div className="settings-control-with-undo">
               <select id={field.target} value={current} disabled={busy} onChange={(event) => {
                 const selected = event.currentTarget.value;
-                if (isSoundSelection(kind, selected)) change({ ...value, [kind]: selected });
+                if (isSoundSelection(kind, selected)) void change({ ...value, [kind]: selected });
               }}>
                 {soundOptions(kind).map((option) => <option key={option} value={option}>{text({ id: soundLabel(option) })}</option>)}
               </select>
@@ -59,31 +61,54 @@ export const SoundSettings = memo(function SoundSettings({ sound, changeSound, t
                 if (playback) preview.play(playback);
               }}><img src={iconUrl("play")} alt="" aria-hidden="true" /></button></TooltipTarget>
             </div>
-          </div>);
-        })}
-      </div>
-      <SoundVolumeField key={value.volume} volume={value.volume} text={text} busy={busy} change={(volume) => change({ ...value, volume })} />
+          </div>
+          {volumeField(soundVolumeField(kind))}
+        </Fragment>);
+      })}
     </div>
   </SettingsSection>);
 });
 
-function SoundVolumeField({ volume, text, busy, change }: Pick<Props, "text" | "busy"> & {
+function SoundVolumeControl({ field, volume, text, busy, change }: Pick<Props, "text" | "busy"> & {
+  field: SoundVolumeField;
   volume: number;
-  change: (volume: number) => void
+  change: (volume: number) => Promise<boolean>
 }) {
-  const field = SOUND_FIELDS.volume;
-  const [draft, setDraft] = useState(String(volume));
-  const next = draft.trim() === "" ? NaN : Number(draft);
-  const valid = isSoundVolume(next);
+  const definition = SOUND_FIELDS[field];
+  const input = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState(volume);
+
+  useLayoutEffect(() => setDraft(volume), [volume]);
+  useLayoutEffect(() => {
+    const element = input.current;
+    if (!element) return;
+
+    const commit = () => {
+      const next = element.valueAsNumber;
+      if (busy || !isSoundVolume(next) || next === volume) {
+        setDraft(volume);
+        return;
+      }
+
+      void change(next).then((saved) => {
+        if (!saved) setDraft(volume);
+      });
+    };
+
+    element.addEventListener("change", commit);
+    return () => element.removeEventListener("change", commit);
+  }, [busy, change, volume]);
+
+  const percent = text({
+    id: "ui.interface.percent",
+    params: { value: draft }
+  });
 
   return (<div className="field">
-    <span className="contextual-help-anchor"><label htmlFor={field.target}>{text({ id: field.label })}</label><SettingTiming timing={SOUND_PREFERENCES.timing} text={text} description={{ id: field.help }} /></span>
-    <form className="field-action-row" onSubmit={(event) => {
-      event.preventDefault();
-      if (!busy && valid && next !== volume) change(next);
-    }}>
-      <input id={field.target} type="number" min={SOUND_VOLUME.minimum} max={SOUND_VOLUME.maximum} step={SOUND_VOLUME.step} value={draft} aria-invalid={!valid} disabled={busy} onChange={(event) => setDraft(event.currentTarget.value)} />
-      <button className="quiet-button" type="submit" disabled={busy || !valid || next === volume}>{text({ id: "ui.desktop.apply" })}</button>
-    </form>
+    <span className="contextual-help-anchor"><label htmlFor={definition.target}>{text({ id: definition.label })}</label><SettingTiming timing={SOUND_PREFERENCES.timing} text={text} description={{ id: definition.help }} /></span>
+    <div className="settings-sound-volume">
+      <input ref={input} id={definition.target} type="range" min={SOUND_VOLUME.minimum} max={SOUND_VOLUME.maximum} step={SOUND_VOLUME.step} value={draft} aria-valuetext={percent} disabled={busy} onChange={(event) => setDraft(event.currentTarget.valueAsNumber)} />
+      <output htmlFor={definition.target}>{percent}</output>
+    </div>
   </div>);
 }

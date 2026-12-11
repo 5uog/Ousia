@@ -1,0 +1,23 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+.settings-sound-volume {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--settings-action-gap);
+  min-width: 0;
+  height: var(--control-height);
+}
+
+.settings-sound-volume output {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.settings-sound-volume input:disabled {
+  opacity: var(--disabled-action-opacity);
+  cursor: default;
+}

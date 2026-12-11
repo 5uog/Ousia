@@ -35,6 +35,13 @@
   cursor: default;
 }
 
+.field input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--theme-accent);
+}
+
 .settings-control-with-undo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--settings-undo-size);

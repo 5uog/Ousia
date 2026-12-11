@@ -3,18 +3,21 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SOUND_PLAYBACK_MODE } from "../../../config/settings/notifications/sound";
-import type { SoundFailure, SoundPlayback, SoundPlaybackMode } from "../../../config/settings/notifications/sound";
+import { SOUND_PLAYBACK_MODE, soundGain, soundKind } from "../../../config/settings/notifications/sound";
+import type { SoundFailure, SoundPlayback, SoundPlaybackMode, SoundPreferences } from "../../../config/settings/notifications/sound";
 import { DIAGNOSTIC_LIMIT } from "../../../config/event-stream/logging";
 import { soundUrl } from "../../../config/ui/assets";
 import { diagnosticOf } from "../../../config/shared/messages/failure";
 
 export function createSoundPlayer(failed: (failure: SoundFailure) => void, mode: SoundPlaybackMode) {
-  let active: HTMLAudioElement | null = null;
+  let active: {
+    audio: HTMLAudioElement;
+    id: SoundPlayback["id"]
+  } | null = null;
   const pending: SoundPlayback[] = [];
 
   function release() {
-    const audio = active;
+    const audio = active?.audio;
     if (!audio) return;
 
     active = null;
@@ -44,10 +47,10 @@ export function createSoundPlayer(failed: (failure: SoundFailure) => void, mode:
       advance();
       return;
     }
-    active = audio;
+    active = { audio, id: value.id };
 
     const finish = (detail?: string) => {
-      if (active !== audio) return;
+      if (active?.audio !== audio) return;
 
       release();
       if (detail !== undefined) failed({ id: value.id, detail: detail.slice(0, DIAGNOSTIC_LIMIT) });
@@ -74,15 +77,27 @@ export function createSoundPlayer(failed: (failure: SoundFailure) => void, mode:
     advance();
   }
 
-  function setGain(gain: number) {
-    if (gain === 0) {
+  function setPreferences(preferences: SoundPreferences) {
+    if (preferences.volume === 0) {
       stop();
       return;
     }
 
-    if (active) active.volume = gain;
-    for (let index = 0; index < pending.length; index += 1) pending[index] = { ...pending[index]!, gain };
+    for (let index = pending.length - 1; index >= 0; index -= 1) {
+      const value = pending[index]!;
+      const gain = soundGain(preferences, soundKind(value.id));
+      if (gain === 0) pending.splice(index, 1);
+      else pending[index] = { ...value, gain };
+    }
+
+    if (active) {
+      const gain = soundGain(preferences, soundKind(active.id));
+      if (gain === 0) release();
+      else active.audio.volume = gain;
+    }
+
+    advance();
   }
 
-  return { play, stop, setGain };
+  return { play, stop, setPreferences };
 }

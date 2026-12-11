@@ -651,6 +651,11 @@
   "ui.notifications.sound.soft": "ソフト",
   "ui.notifications.sound.wood": "ウッド",
   "ui.notifications.sound.preview.label": "{setting}を試聴",
-  "ui.notifications.sound.volume": "効果音量（%）",
-  "ui.notifications.sound.volume.help": "すべての効果音と試聴に適用する音量です。0%では音が出ません。"
+  "ui.notifications.sound.volume": "マスター音量",
+  "ui.notifications.sound.volume.help": "すべての効果音と試聴の音量を調整します。0%では個別の設定値を保持したまま全音源を消音します。",
+  "ui.notifications.sound.successVolume": "成功音量",
+  "ui.notifications.sound.errorVolume": "エラー音量",
+  "ui.notifications.sound.warningVolume": "警告音量",
+  "ui.notifications.sound.notificationVolume": "通常通知音量",
+  "ui.notifications.sound.categoryVolume.help": "マスター音量に対するこの種別の相対音量を調整します。0%ではこの種別を消音します。"
 }
