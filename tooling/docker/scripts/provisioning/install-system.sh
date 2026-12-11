@@ -7,13 +7,7 @@ source_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)
 . "$source_root/tooling/docker/config/shell/packages.env"
 
 case "$1" in
-  common)
-    packages=("${DOCKER_COMMON_PACKAGES[@]}")
-    for package in "${DOCKER_BACKPORTS_CURL_PACKAGES[@]}"; do
-      packages+=("$package/$DOCKER_BACKPORTS_SUITE")
-    done
-    printf '%s\n' "$DOCKER_BACKPORTS_SOURCE" > "$DOCKER_BACKPORTS_SOURCE_FILE"
-    ;;
+  common) packages=("${DOCKER_COMMON_PACKAGES[@]}") ;;
   build) packages=("${DOCKER_BUILD_PACKAGES[@]}") ;;
   *) exit 1 ;;
 esac
@@ -26,12 +20,4 @@ if [ "$1" = common ]; then
 fi
 
 apt-get install -y --no-install-recommends "${packages[@]}"
-
-if [ "$1" = common ]; then
-  for package in "${DOCKER_BACKPORTS_CURL_PACKAGES[@]}"; do
-    installed_version=$(dpkg-query -W -f='${Version}' "$package")
-    dpkg --compare-versions "$installed_version" ge "$DOCKER_BACKPORTS_CURL_MINIMUM"
-  done
-fi
-
 rm -rf /var/lib/apt/lists/*
