@@ -89,7 +89,7 @@ export async function createBackgroundPreview(data: ArrayBuffer, field?: SplashI
   let blob: Blob | null;
   if (target && splashSource?.crop) {
     const decoded = await loadImageSource(new File([splashSource.data], splashSource.name ?? "", { type: splashSource.mime }), splashSource.mime === GIF_MIME ? splashSource.frame : 0, true);
-    if (!decoded.ok) {
+    if (decoded.ok === false) {
       if (decoded.error !== undefined) throw decoded.error;
       return null;
     }
