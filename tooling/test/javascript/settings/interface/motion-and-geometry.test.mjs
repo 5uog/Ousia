@@ -166,6 +166,56 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   border.disconnect();
   assert.deepEqual(events, ["disconnect"]);
   assert.equal(listeners.size, 0);
+
+  const { observeShell } = injected("src/ui/client/layout/shell-observer.js", {
+    "./measurement-coordinator": { geometry }
+  });
+  const header = {
+    getBoundingClientRect: () => ({ height: 72 })
+  };
+  let statusHeight = 38;
+  const status = {
+    getBoundingClientRect: () => ({ height: statusHeight })
+  };
+  const elements = new Map([
+    [".topbar", header],
+    [".workspace-status", status]
+  ]);
+  const projected = new Map();
+  const documentRoot = {
+    querySelector: (selector) => elements.get(selector) ?? null,
+    style: {
+      getPropertyValue: (property) => projected.get(property) ?? "",
+      setProperty: (property, value) => projected.set(property, value),
+      removeProperty: (property) => projected.delete(property)
+    }
+  };
+
+  const disconnectShell = observeShell(documentRoot);
+  assert.equal(projected.get("--topbar-rendered-height"), "72px");
+  assert.equal(projected.get("--workspace-status-height"), "38px");
+
+  statusHeight = 54.5;
+  notifications.at(-1)([
+    {
+      target: status,
+      borderBoxSize: [
+        { inlineSize: 100, blockSize: statusHeight }
+      ]
+    }
+  ]);
+  assert.equal(projected.get("--workspace-status-height"), "54.5px");
+  assert.equal(projected.get("--topbar-rendered-height"), "72px");
+
+  disconnectShell();
+  assert.equal(projected.size, 0);
+  assert.equal(listeners.size, 0);
+
+  elements.delete(".workspace-status");
+  const disconnectWithoutStatus = observeShell(documentRoot);
+  assert.equal(projected.get("--workspace-status-height"), "0px");
+  disconnectWithoutStatus();
+  assert.equal(projected.size, 0);
 });
 
 test(messages.logText("test.settings.motion-scale"), () => {
