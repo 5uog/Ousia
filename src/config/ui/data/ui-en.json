@@ -644,7 +644,6 @@
   "ui.notifications.sound.notification": "Notification sound",
   "ui.notifications.sound.selection.help": "Select a bundled sound for this event category, or None to suppress playback.",
   "ui.notifications.sound.none": "None",
-  "ui.notifications.sound.preview": "Preview",
   "ui.notifications.sound.classic": "Classic",
   "ui.notifications.sound.minimal": "Minimal",
   "ui.notifications.sound.glass": "Glass",

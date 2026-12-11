@@ -644,7 +644,6 @@
   "ui.notifications.sound.notification": "通常通知音",
   "ui.notifications.sound.selection.help": "この種別の同梱効果音を選択します。なしを選択すると再生を抑止します。",
   "ui.notifications.sound.none": "なし",
-  "ui.notifications.sound.preview": "試聴",
   "ui.notifications.sound.classic": "クラシック",
   "ui.notifications.sound.minimal": "ミニマル",
   "ui.notifications.sound.glass": "グラス",

@@ -6,11 +6,13 @@
 import { memo, useLayoutEffect, useMemo, useState } from "react";
 import { SOUND_FIELDS, SOUND_KINDS, SOUND_LOCATION, SOUND_NONE, SOUND_PLAYBACK_MODE, SOUND_PREFERENCES, SOUND_VOLUME, isSoundSelection, isSoundVolume, soundGain, soundLabel, soundOptions, soundPlayback } from "../../../../config/settings/notifications/sound";
 import type { SoundPreferences } from "../../../../config/settings/notifications/sound";
+import { iconUrl } from "../../../../config/ui/assets";
 import type { SettingsProps } from "../../../client/settings/settings-types";
 import { createSoundPlayer } from "../../../client/notifications/sound";
 import { reportSoundFailure } from "../../../client/state/transport";
 import { SettingsSection } from "../../../components/settings/settings-section";
 import { SettingTiming } from "../../../components/settings/setting-timing";
+import { TooltipTarget } from "../../../components/overlays/contextual-help";
 
 type Props = Pick<SettingsProps, "sound" | "changeSound" | "text" | "busy">;
 
@@ -36,25 +38,26 @@ export const SoundSettings = memo(function SoundSettings({ sound, changeSound, t
         {SOUND_KINDS.map((kind) => {
           const field = SOUND_FIELDS[kind];
           const current = value[kind];
+          const previewLabel = text({
+            id: "ui.notifications.sound.preview.label",
+            params: {
+              setting: { id: field.label }
+            }
+          });
 
           return (<div key={kind} className="field">
             <span className="contextual-help-anchor"><label htmlFor={field.target}>{text({ id: field.label })}</label><SettingTiming timing={SOUND_PREFERENCES.timing} text={text} description={{ id: field.help }} /></span>
-            <div className="field-action-row">
+            <div className="settings-control-with-undo">
               <select id={field.target} value={current} disabled={busy} onChange={(event) => {
                 const selected = event.currentTarget.value;
                 if (isSoundSelection(kind, selected)) change({ ...value, [kind]: selected });
               }}>
                 {soundOptions(kind).map((option) => <option key={option} value={option}>{text({ id: soundLabel(option) })}</option>)}
               </select>
-              <button className="quiet-button" type="button" disabled={busy || current === SOUND_NONE} aria-label={text({
-                id: "ui.notifications.sound.preview.label",
-                params: {
-                  setting: { id: field.label }
-                }
-              })} onClick={() => {
+              <TooltipTarget description={previewLabel}><button className="settings-undo" type="button" disabled={busy || current === SOUND_NONE} aria-label={previewLabel} onClick={() => {
                 const playback = soundPlayback(value, kind, true);
                 if (playback) preview.play(playback);
-              }}>{text({ id: "ui.notifications.sound.preview" })}</button>
+              }}><img src={iconUrl("play")} alt="" aria-hidden="true" /></button></TooltipTarget>
             </div>
           </div>);
         })}
