@@ -15,17 +15,18 @@ type SectionLocation = { [C in SettingsCategory]: {
 
 type Props = SectionLocation & {
   text: (message: Message) => string;
+  title?: Message;
   titleAction?: ReactNode;
   children: ReactNode
 };
 
-export function SettingsSection({ category, section, text, titleAction, children }: Props) {
+export function SettingsSection({ category, section, text, title, titleAction, children }: Props) {
   const definition = SETTINGS_CATEGORIES.find(({ id }) => id === category)?.sections.find(({ id }) => id === section);
   if (!definition) return null;
 
   return (<section className="settings-section">
     <div className={titleAction ? "settings-section-title settings-section-title--with-action" : "settings-section-title"}>
-      <h3>{text({ id: definition.label })}</h3>
+      <h3>{text(title ?? { id: definition.label })}</h3>
       {titleAction}
     </div>
     {children}

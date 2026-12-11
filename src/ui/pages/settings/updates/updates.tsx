@@ -83,11 +83,14 @@ export const UpdateSettings = memo(function UpdateSettings({ updates, busy, text
       </div>
     </div>
   </SettingsSection>
-  <SettingsSection category="updates" section="release" text={text}>
+  <SettingsSection category="updates" section="release" text={text} title={{
+    id: "ui.updates.release.heading",
+    params: { version }
+  }}>
     <div className="settings-paired-fields">
       <UpdateSwitch {...control} setting="automaticNotes" />
       <div className="field">
-        <span>{text({ id: "ui.updates.notes.current", params: { version } })}</span>
+        <span>{text({ id: "ui.updates.notes.current" })}</span>
         <button className="quiet-button" type="button" disabled={busy || !updates.supported} onClick={() => void desktop.showReleaseNotes().catch(reportClientFailure)}>{text({ id: "ui.updates.notes.show" })}</button>
       </div>
     </div>
