@@ -4,3 +4,5 @@
  */
 
 export const SHELL_GEOMETRY_PROJECTION = Object.freeze({ header: ".topbar", headerHeight: "--topbar-rendered-height", statusHeight: "--workspace-status-height" });
+
+export const WORKSPACE_SCROLL_PROJECTION = Object.freeze({ source: ".workspace:not(:has(> .log-view)), .workspace > .log-view", scrollbars: ".workspace-scrollbars", scrollbarSize: "--scrollbar-size", inlineRange: "--workspace-scroll-range-inline", blockRange: "--workspace-scroll-range-block", inlineSize: "--workspace-scrollbar-inline-size", blockSize: "--workspace-scrollbar-block-size" });

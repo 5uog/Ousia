@@ -5,17 +5,16 @@
 
 .workspace {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 1 / -1;
   min-width: 0;
   min-height: 0;
   max-width: 100%;
   margin-inline-end: var(--scrollbar-size);
-  margin-block-end: var(--scrollbar-size);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: var(--workspace-top-spacing) var(--workspace-inline-padding) var(--workspace-bottom-padding);
-  border: var(--chrome-divider-width) solid var(--custom-border, var(--chrome-divider));
-  border-radius: var(--workspace-frame-radius);
+  padding: calc(var(--topbar-rendered-height) + var(--workspace-top-spacing)) var(--workspace-inline-padding) calc(var(--workspace-bottom-inset) + var(--workspace-scrollbar-block-size) + var(--workspace-bottom-padding));
+  scroll-padding-block: var(--topbar-rendered-height) calc(var(--workspace-bottom-inset) + var(--workspace-scrollbar-block-size));
+  border-inline: var(--chrome-divider-width) solid transparent;
   container: workspace / inline-size;
 }
 
@@ -24,4 +23,42 @@
   min-width: 0;
   max-width: 100%;
   margin: 0 auto;
+}
+
+.workspace-scrollbars {
+  grid-column: 2;
+  grid-row: 2;
+  z-index: calc(var(--chrome-glass-layer) - 1);
+  min-width: 0;
+  min-height: 0;
+  margin-inline-end: var(--scrollbar-size);
+  margin-block-end: var(--scrollbar-size);
+  border-inline: var(--chrome-divider-width) solid transparent;
+  overflow: auto;
+  overscroll-behavior: contain;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 calc(100% - var(--workspace-scrollbar-block-size)), calc(100% - var(--workspace-scrollbar-inline-size)) calc(100% - var(--workspace-scrollbar-block-size)), calc(100% - var(--workspace-scrollbar-inline-size)) 0);
+}
+
+.workspace-scrollbars::before {
+  display: block;
+  width: calc(100% + var(--workspace-scroll-range-inline));
+  height: calc(100% + var(--workspace-scroll-range-block));
+  content: "";
+}
+
+:is(.workspace, .log-view)::-webkit-scrollbar:horizontal {
+  height: 0;
+}
+
+:is(.workspace, .log-view)::-webkit-scrollbar-thumb,
+:is(.workspace, .log-view)::-webkit-scrollbar-thumb:hover {
+  background: transparent;
+}
+
+body[data-active-tab="logs"] .workspace-scrollbars {
+  scrollbar-gutter: stable;
+}
+
+body[data-active-tab="logs"] .workspace:has(.log-empty) + .workspace-scrollbars {
+  scrollbar-gutter: auto;
 }

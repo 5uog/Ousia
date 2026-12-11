@@ -20,11 +20,11 @@ input[inputmode="decimal"],
   border-left: var(--chrome-divider-width) solid transparent;
 }
 
-.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace, .workspace-status) {
+.app-shell[data-sidebar-placement="right"] > :is(.topbar, .workspace, .workspace-scrollbars, .workspace-status) {
   grid-column: 1;
 }
 
-.app-shell[data-sidebar-placement="right"] > .workspace {
+.app-shell[data-sidebar-placement="right"] > :is(.workspace, .workspace-scrollbars) {
   margin-inline: var(--scrollbar-size) 0;
 }
 

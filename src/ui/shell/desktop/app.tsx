@@ -14,6 +14,7 @@ import { LOGO_URL } from "../../../config/ui/assets";
 import { useApplicationIconPreview } from "../../client/icons/preview";
 import { DEFAULT_APPEARANCE } from "../../../config/settings/appearance/defaults";
 import { observeShell } from "../../client/layout/shell-observer";
+import { observeWorkspaceScroll } from "../../client/layout/workspace-scroll";
 import { observeTitleBar } from "../../client/layout/title-bar-observer";
 import { observeFieldFocus } from "../../client/interaction/field-focus";
 import { motionSuppressed } from "../../../config/settings/interface/presentation";
@@ -148,6 +149,12 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
 
     return observeShell(document.documentElement);
   }, [ready, appearance.presentation.statusBar]);
+
+  useLayoutEffect(() => {
+    if (!ready) return;
+
+    return observeWorkspaceScroll(document.documentElement);
+  }, [ready, page]);
 
   useLayoutEffect(() => {
     document.body.classList.toggle("debug-outline", debugOutline);
@@ -300,6 +307,8 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
           <main className="workspace">
             {page === LOG_PAGE ? (<Logs logs={snapshot.logs} logRevision={snapshot.logRevision} language={language} view={logView} text={text} />) : page === "jobs" ? (<JobsPage searchTarget={focusReady && target?.page === "jobs" ? jobSearchId(target.id) : null} searchRequest={focusReady ? target?.request ?? null : null} searchHandled={searchHandled} revision={snapshot.jobRevision} language={appearance.language} text={text} />) : (<Settings badge={snapshot.badge} changeBadge={changeBadge} notifications={snapshot.notifications} changeNotifications={changeNotifications} regional={snapshot.regional} changeRegional={changeRegional} changeSearchHistory={changeSearchHistory} search={snapshot.search} changeSearch={changeSearch} globalShortcut={snapshot.globalShortcut} changeGlobalShortcut={changeGlobalShortcut} shortcuts={snapshot.shortcuts} changeShortcut={changeShortcut} updates={snapshot.updates} localFonts={localFonts} storage={storage} maintenance={maintenance} category={snapshot.settingsCategory} appearance={appearance} previewTheme={setThemePreview} backgroundPreview={loadedBackground} changeSplashImage={changeSplashImage} changeBackground={changeBackground} changePreset={changePreset} transferTheme={transferTheme} themeDefaults={themeDefaults} desktopSettings={snapshot.desktopSettings} displays={snapshot.displays} changeDesktop={changeDesktop} icon={icon} iconPreview={iconPreview} changeIcon={changeIcon} text={text} change={change} busy={busy} restart={restart} debugOutline={debugOutline} debugGrid={debugGrid} toggleOutline={toggleOutline} toggleGrid={toggleGrid} />)}
           </main>
+          <div className="workspace-scrollbars" aria-hidden="true" tabIndex={-1} />
+          <div className="workspace-bottom-rail" aria-hidden="true" />
           {appearance.presentation.statusBar && <StatusBar revision={snapshot.jobRevision} text={text} />}
           {appearance.sidebar.placement === "right" && sidebar}
         </div>

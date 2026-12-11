@@ -50,6 +50,11 @@
   --titlebar-inset: env(titlebar-area-height, 0px);
   --topbar-rendered-height: var(--topbar-height);
   --workspace-status-height: 0px;
+  --workspace-bottom-inset: calc(var(--scrollbar-size) + var(--workspace-status-height));
+  --workspace-scroll-range-inline: 0px;
+  --workspace-scroll-range-block: 0px;
+  --workspace-scrollbar-inline-size: 0px;
+  --workspace-scrollbar-block-size: 0px;
   --workspace-frame-radius: var(--control-radius);
   --workspace-inline-padding: clamp(24px, 3vw, 48px);
   --topbar-heading-size: clamp(1.4375rem, 2.3vw, 1.9375rem);
