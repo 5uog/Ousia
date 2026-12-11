@@ -71,8 +71,14 @@ run_case() (
     test ! -s "$FIXTURE_TRACE"
   fi
 
-  if [ "$expected" = pass ] && [ "$FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS" -eq 0 ] && [ "$FIXTURE_BUILD_VULNERABILITY_STATUS" -eq 0 ]; then
+  if [ "$expected" = pass ]; then
     bash tooling/docker/scripts/audit-receipt.sh verify
+
+    if [ "$FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS" -eq 0 ] && [ "$FIXTURE_BUILD_VULNERABILITY_STATUS" -eq 0 ]; then
+      bash tooling/docker/scripts/audit-receipt.sh verify --require-clean-images
+    elif bash tooling/docker/scripts/audit-receipt.sh verify --require-clean-images >/dev/null 2>&1; then
+      return 1
+    fi
   else
     test ! -e "$receipt"
     if bash tooling/docker/scripts/audit-receipt.sh verify >/dev/null 2>&1; then return 1; fi

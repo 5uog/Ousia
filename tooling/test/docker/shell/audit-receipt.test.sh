@@ -20,6 +20,7 @@ for stage in development build; do
   printf '%s\n' "$stage" > "$image_directory/$stage.tar"
   printf '%s\n' '{}' > "$image_directory/$stage.json"
   printf 'vulnerability=0\nsecret=0\n' > "$DOCKER_AUDIT_DIRECTORY/$stage-status.txt"
+  printf '%s\n' "$stage" > "$DOCKER_AUDIT_DIRECTORY/$stage-vulnerabilities.log"
 done
 
 bash tooling/docker/scripts/audit-receipt.sh record
@@ -27,7 +28,7 @@ bash tooling/docker/scripts/audit-receipt.sh verify
 cp "$receipt" original.sha256
 
 reject() {
-  if bash tooling/docker/scripts/audit-receipt.sh "$1" >/dev/null 2>&1; then return 1; fi
+  if bash tooling/docker/scripts/audit-receipt.sh "$@" >/dev/null 2>&1; then return 1; fi
 }
 
 # A valid digest covering only a subset of the inputs cannot authorize publication.
@@ -40,7 +41,28 @@ reject verify
 printf '%s\n' build > "$image_directory/build.tar"
 bash tooling/docker/scripts/audit-receipt.sh verify
 
+report="$DOCKER_AUDIT_DIRECTORY/build-vulnerabilities.log"
+printf '%s\n' changed >> "$report"
+reject verify
+printf '%s\n' build > "$report"
+bash tooling/docker/scripts/audit-receipt.sh verify
+
 printf 'vulnerability=10\nsecret=0\n' > "$DOCKER_AUDIT_DIRECTORY/build-status.txt"
+reject verify
+bash tooling/docker/scripts/audit-receipt.sh record
+bash tooling/docker/scripts/audit-receipt.sh verify
+GITHUB_ACTIONS=true bash tooling/docker/scripts/audit-receipt.sh verify > verified.log
+grep -Fx "::warning file=$DOCKER_AUDIT_DIRECTORY/build-status.txt::vulnerability=10" verified.log
+reject verify --require-clean-images
+reject record --require-clean-images
+
+rm "$report"
+reject record
+reject verify
+printf '%s\n' build > "$report"
+bash tooling/docker/scripts/audit-receipt.sh verify
+
+printf 'vulnerability=1\nsecret=0\n' > "$DOCKER_AUDIT_DIRECTORY/build-status.txt"
 reject record
 reject verify
 printf 'vulnerability=0\nsecret=1\n' > "$DOCKER_AUDIT_DIRECTORY/build-status.txt"

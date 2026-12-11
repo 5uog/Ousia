@@ -80,7 +80,7 @@ for stage in $DOCKER_STAGES; do
     -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" \
     "$DOCKER_IMAGE_SCANNER" image --input /scan/image.tar \
     --scanners vuln --severity "$DOCKER_VULNERABILITY_SEVERITIES" \
-    --exit-code "$DOCKER_VULNERABILITY_FINDINGS_STATUS" 2>&1 | tee "$audit_directory/$stage-vulnerabilities.log"; then
+    --exit-code "$DOCKER_VULNERABILITY_FINDINGS_STATUS" 2>&1 | tee "$audit_directory/$stage$DOCKER_AUDIT_VULNERABILITY_SUFFIX"; then
     vulnerability_status=0
   else
     scan_status=("${PIPESTATUS[@]}")
@@ -146,7 +146,5 @@ fi
 
 docker compose -f "$DOCKER_COMPOSE_BUILD_FILE" run --rm -T --pull never "$BUILD_TARGET"
 
-# Issue publication evidence only for images without audit findings.
-if [ "$vulnerabilities_found" -eq 0 ]; then
-  bash tooling/docker/scripts/audit-receipt.sh record
-fi
+# Bind the completed audit and functional validation to the exact image archives.
+bash tooling/docker/scripts/audit-receipt.sh record

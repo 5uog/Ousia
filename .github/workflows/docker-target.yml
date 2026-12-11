@@ -37,7 +37,7 @@ jobs:
       - name: Validate container images and distribution contracts
         run: bash tooling/docker/scripts/validate.sh
 
-      - name: Determine clean container audit receipt
+      - name: Verify completed container audit receipt
         id: receipt
         if: ${{ !cancelled() }}
         run: |
@@ -72,7 +72,7 @@ jobs:
     permissions: {}
 
     steps:
-      - name: Require a verified clean audit receipt
+      - name: Require a verified completed audit receipt
         env:
           AUDIT_RECEIPT_VERIFIED: ${{ needs.validate.outputs.audit-receipt }}
         run: test "$AUDIT_RECEIPT_VERIFIED" = true
