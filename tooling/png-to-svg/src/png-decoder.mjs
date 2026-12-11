@@ -121,7 +121,7 @@ function transparentSample(chunk, colorType) {
 
   if (colorType === PNG_COLOR.truecolor) {
     assertPng(chunk.length === PNG_SAMPLE.paletteChannels * PNG_SAMPLE.wideSampleBytes, "tooling.png_to_svg.png.truecolor_trns");
-    return [chunk.readUInt16BE(0), chunk.readUInt16BE(PNG_SAMPLE.wideSampleBytes), chunk.readUInt16BE(2 * PNG_SAMPLE.wideSampleBytes)];
+    return [chunk.readUInt16BE(0), chunk.readUInt16BE(PNG_SAMPLE.wideSampleBytes), chunk.readUInt16BE(PNG_SAMPLE.blueIndex * PNG_SAMPLE.wideSampleBytes)];
   }
 
   return null;
@@ -162,7 +162,7 @@ export function decodePng(bytes) {
     palette = [];
 
     for (let offset = 0; offset < paletteChunk.length; offset += PNG_SAMPLE.paletteChannels) {
-      palette.push([paletteChunk[offset], paletteChunk[offset + 1], paletteChunk[offset + 2], transparencyChunk?.[offset / PNG_SAMPLE.paletteChannels] ?? PNG_SAMPLE.maxByte]);
+      palette.push([paletteChunk[offset + PNG_SAMPLE.redIndex], paletteChunk[offset + PNG_SAMPLE.greenIndex], paletteChunk[offset + PNG_SAMPLE.blueIndex], transparencyChunk?.[offset / PNG_SAMPLE.paletteChannels] ?? PNG_SAMPLE.maxByte]);
     }
   }
 
@@ -185,12 +185,12 @@ export function decodePng(bytes) {
       } else if (colorType === PNG_COLOR.truecolor) {
         const redSample = sampleAt(row, base, bitDepth);
         const greenSample = sampleAt(row, base + 1, bitDepth);
-        const blueSample = sampleAt(row, base + 2, bitDepth);
+        const blueSample = sampleAt(row, base + PNG_SAMPLE.blueIndex, bitDepth);
 
         red = toByte(redSample, bitDepth);
         green = toByte(greenSample, bitDepth);
         blue = toByte(blueSample, bitDepth);
-        if (transparent && redSample === transparent[0] && greenSample === transparent[1] && blueSample === transparent[2])
+        if (transparent && redSample === transparent[0] && greenSample === transparent[PNG_SAMPLE.greenIndex] && blueSample === transparent[PNG_SAMPLE.blueIndex])
           alpha = 0;
       } else if (colorType === PNG_COLOR.indexed) {
         const index = sampleAt(row, base, bitDepth);
@@ -203,13 +203,13 @@ export function decodePng(bytes) {
       } else {
         red = toByte(sampleAt(row, base, bitDepth), bitDepth);
         green = toByte(sampleAt(row, base + 1, bitDepth), bitDepth);
-        blue = toByte(sampleAt(row, base + 2, bitDepth), bitDepth);
-        alpha = toByte(sampleAt(row, base + 3, bitDepth), bitDepth);
+        blue = toByte(sampleAt(row, base + PNG_SAMPLE.blueIndex, bitDepth), bitDepth);
+        alpha = toByte(sampleAt(row, base + PNG_SAMPLE.alphaIndex, bitDepth), bitDepth);
       }
 
-      pixels[outputOffset] = red;
-      pixels[outputOffset + 1] = green;
-      pixels[outputOffset + 2] = blue;
+      pixels[outputOffset + PNG_SAMPLE.redIndex] = red;
+      pixels[outputOffset + PNG_SAMPLE.greenIndex] = green;
+      pixels[outputOffset + PNG_SAMPLE.blueIndex] = blue;
       pixels[outputOffset + PNG_SAMPLE.alphaIndex] = alpha;
       outputOffset += PNG_SAMPLE.outputChannels;
     }

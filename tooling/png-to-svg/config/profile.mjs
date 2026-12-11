@@ -35,7 +35,7 @@ export const ALLOWED_BIT_DEPTHS = new Map([
 ]);
 
 export const PNG_FILTER = Object.freeze({ none: 0, sub: 1, up: 2, average: 3, paeth: 4 });
-export const PNG_SAMPLE = Object.freeze({ bitsPerByte: 8, wideBitDepth: 16, wideSampleBytes: 2, maxByte: 255, paletteChannels: 3, outputChannels: 4, alphaIndex: 3, histogramQuantizationShift: 4, ratioDiagnosticPrecision: 4, hexadecimalRadix: 16, hexadecimalDigits: 2 });
+export const PNG_SAMPLE = Object.freeze({ bitsPerByte: 8, wideBitDepth: 16, wideSampleBytes: 2, maxByte: 255, paletteChannels: 3, outputChannels: 4, redIndex: 0, greenIndex: 1, blueIndex: 2, alphaIndex: 3, histogramQuantizationShift: 4, ratioDiagnosticPrecision: 4, hexadecimalRadix: 16, hexadecimalDigits: 2 });
 export const PNG_METHOD = Object.freeze({ deflate: 0, adaptiveFiltering: 0, nonInterlaced: 0 });
 export const CONTOUR = Object.freeze({ directionCount: 4, minimumVertices: 3, east: 0, south: 1, west: 2, north: 3, rightTurn: 1, straight: 0, leftTurn: 3, reverse: 2 });
 

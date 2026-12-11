@@ -85,9 +85,9 @@ export function representativeColor(image, mask, minimumDominantColorRatio) {
     occupied += 1;
 
     const offset = index * PNG_SAMPLE.outputChannels;
-    const red = image.pixels[offset];
-    const green = image.pixels[offset + 1];
-    const blue = image.pixels[offset + 2];
+    const red = image.pixels[offset + PNG_SAMPLE.redIndex];
+    const green = image.pixels[offset + PNG_SAMPLE.greenIndex];
+    const blue = image.pixels[offset + PNG_SAMPLE.blueIndex];
     const alpha = image.pixels[offset + PNG_SAMPLE.alphaIndex];
 
     const key = `${red >> PNG_SAMPLE.histogramQuantizationShift},${green >> PNG_SAMPLE.histogramQuantizationShift},${blue >> PNG_SAMPLE.histogramQuantizationShift}`;
