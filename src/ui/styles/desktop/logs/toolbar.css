@@ -12,7 +12,7 @@
 
 .log-toolbar {
   display: flex;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   justify-content: flex-end;
   align-items: center;
   min-width: 0;
@@ -45,18 +45,4 @@
 
 .log-filter.error span {
   color: var(--red);
-}
-
-@media (max-width: 820px) {
-  .log-toolbar {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
-
-  .log-level-filters {
-    flex: 0 1 auto;
-    min-width: 0;
-    flex-wrap: wrap;
-  }
 }
