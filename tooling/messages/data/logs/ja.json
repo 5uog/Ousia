@@ -168,6 +168,7 @@
   "test.settings.splash-motion": ["スプラッシュ画面のGIF再生は動き軽減設定に従い、終了時に購読を解除する。"],
   "test.settings.geometry-observation": ["描画観測は共通の読込み段階及び書込み段階を維持する。"],
   "test.settings.workspace-scroll": ["ワークスペースのスクロールバーは移動範囲を保持し、操作を同期して観測を解除する。"],
+  "test.settings.anchor-observation": ["スクロール位置とセクションの寸法変化に応じた閲覧中の設定アンカーを検証します。"],
   "test.settings.motion-scale": ["アニメーション時間は速度及び全体の切替に従う。"],
   "test.settings.native-fade": ["ネイティブ不透明度補間の完了及び取消と失敗を確認する。"],
   "test.settings.splash-contract": ["スプラッシュ寸法・フレーム時間・反復回数・互換読込み及びログ契約"],

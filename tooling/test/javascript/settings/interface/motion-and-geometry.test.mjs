@@ -19,6 +19,7 @@ import { openDatabase, createSettings } from "../../fixtures/settings/persistenc
 import { ApplicationFailure, assertNaturalLog, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { DEFAULT_PRESENTATION, isPresentationValues, sidebarObserved, DEFAULT_INTERFACE } from "../../fixtures/settings/interface.fixture.mjs";
+import { expectedCategories } from "../../fixtures/settings/navigation.fixture.mjs";
 
 test(messages.logText("test.settings.presentation"), () => {
   const baseAppearance = { ...DEFAULT_APPEARANCE };
@@ -375,6 +376,83 @@ test(messages.logText("test.settings.workspace-scroll"), () => {
   source.scrollTop = 40;
   source.dispatchEvent(new Event("scroll"));
   assert.equal(scrollbars.scrollTop, 260);
+});
+
+test(messages.logText("test.settings.anchor-observation"), () => {
+  const { WORKSPACE_SCROLL_PROJECTION } = load(join(root, "src/config/ui/layout/shell.js"));
+  const { settingsCategoryTarget } = load(join(root, "src/config/ui/navigation/navigation.js"));
+  const observed = new Set();
+  const selected = [];
+  let scrollOffset = 0;
+  let sectionHeight = 120;
+  let disconnected = false;
+  const workspace = {
+    clientTop: 0,
+    contains: (heading) => [...headings.values()].includes(heading)
+  };
+  const headings = new Map();
+  for (const [index, category] of expectedCategories.entries()) headings.set(settingsCategoryTarget(category), {
+    index,
+    parentElement: {}
+  });
+  const documentRoot = {
+    querySelector: (selector) => selector === WORKSPACE_SCROLL_PROJECTION.source ? workspace : null,
+    ownerDocument: {
+      getElementById: (id) => headings.get(id) ?? null
+    }
+  };
+
+  const callbacks = {
+    layout: () => {}
+  };
+  const geometry = {
+    register(read, options) {
+      assert.equal(options.resize, true);
+      assert.equal(options.scroll, true);
+      const run = () => {
+        const write = read({
+          rect: (element) => ({ top: element === workspace ? 20 : 36 + element.index * sectionHeight - scrollOffset }),
+          style: () => ({ scrollPaddingTop: "16px" })
+        });
+        write?.();
+      };
+      callbacks.layout = run;
+      return {
+        observe: (element) => observed.add(element),
+        run,
+        disconnect() {
+          disconnected = true;
+          observed.clear();
+        }
+      };
+    }
+  };
+
+  const { observeSettingsAnchor } = injected("src/ui/client/navigation/settings/anchor-observer.js", {
+    "../../layout/measurement-coordinator": { geometry }
+  });
+  const disconnect = observeSettingsAnchor(documentRoot, (category) => selected.push(category));
+  assert.deepEqual(selected, ["general"]);
+  assert.equal(observed.size, 1 + 2 * expectedCategories.length);
+
+  scrollOffset = 240;
+  callbacks.layout();
+  assert.deepEqual(selected, ["general", "interface"]);
+  callbacks.layout();
+  assert.equal(selected.length, 2);
+
+  sectionHeight = 160;
+  callbacks.layout();
+  assert.deepEqual(selected, ["general", "interface", "window"]);
+  scrollOffset = 2400;
+  callbacks.layout();
+  assert.equal(selected.at(-1), "debug");
+
+  disconnect();
+  assert.equal(disconnected, true);
+  assert.equal(observed.size, 0);
+  headings.delete(settingsCategoryTarget("debug"));
+  assert.equal(observeSettingsAnchor(documentRoot, () => {}), undefined);
 });
 
 test(messages.logText("test.settings.motion-scale"), () => {
