@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { formatMonthDuration } from "../../client/regional/projection-format";
+
 import { Money } from "./money";
 import { useContext } from "react";
 import { RegionalContext } from "../../client/regional/context";
@@ -138,7 +140,7 @@ export function ProjectionResult({ input, result, language, text }: Props) {
         </div>
         <div className="calculation-axis-time">
           <span className="calculation-number">{formatDecimal("0", language, regional)}</span>
-          <span><span className="calculation-number">{formatDecimal(String(input.months), language, regional)}</span>{" "}{text({ id: "ui.jobs.month_unit" })}</span>
+          <span><span className="calculation-number">{formatMonthDuration(input.months, language, regional)}</span></span>
         </div>
       </div>
       <figcaption className="calculation-legend">

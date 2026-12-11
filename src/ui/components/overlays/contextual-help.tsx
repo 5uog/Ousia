@@ -22,11 +22,13 @@ type HelpProps = {
 export function TooltipTarget({ description, children }: {
   description: string | null | undefined;
   children: ReactElement<{
-    ref?: Ref<HTMLElement>
+    ref?: Ref<HTMLElement>;
+    tabIndex?: number
   }>
 }) {
   const anchor = useRef<HTMLElement>(null);
-  return (<>{cloneElement(children, { ref: anchor })}{description && <ContextualHelp anchor={anchor} label={description} description={description} />}</>);
+  const tabIndex = description && children.type === "span" ? children.props.tabIndex ?? 0 : children.props.tabIndex;
+  return (<>{cloneElement(children, { ref: anchor, tabIndex })}{description && <ContextualHelp anchor={anchor} label={description} description={description} />}</>);
 }
 
 export function ContextualHelp(props: HelpProps) {

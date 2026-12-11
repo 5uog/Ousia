@@ -315,6 +315,10 @@ type Parameters = {
     minimumRate: string;
     annualRate: string
   };
+  "ui.jobs.month_duration.one": { value: string };
+  "ui.jobs.month_duration.other": { value: string };
+  "ui.jobs.monthly_contribution": { amount: string; unit: string };
+  "ui.jobs.history.conditions": { initial: string; contribution: string; rate: string; duration: string };
   "ui.jobs.help.months": {
     minimum: string;
     maximum: string
