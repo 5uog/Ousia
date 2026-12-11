@@ -17,8 +17,8 @@ export function Footer({ version, text, children }: {
       id: "ui.version.full",
       params: { version }
     })}>{text({
-      id: "ui.version.short",
-      params: { version }
-    })}</span>
+        id: "ui.version.short",
+        params: { version }
+      })}</span>
   </footer>);
 }
