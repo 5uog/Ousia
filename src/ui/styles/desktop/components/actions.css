@@ -3,6 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+.application-icon-crop-hint,
+.page-search-trigger {
+  padding: var(--icon-choice-gap);
+  border-radius: var(--control-radius);
+  font-size: var(--icon-detail-font-size);
+  user-select: none;
+}
+
 .settings-actions {
   display: flex;
   flex-wrap: wrap;

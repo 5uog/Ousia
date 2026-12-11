@@ -201,13 +201,15 @@
   padding-block-start: var(--search-popup-padding);
 }
 
-.page-search-trigger {
+.page-search-trigger-slot {
+  display: grid;
   flex: 0 0 auto;
-  min-height: var(--control-height);
-  padding-inline: var(--field-inline-padding);
-  border: var(--nav-link-border-width) solid var(--theme-nav-edge);
-  border-radius: var(--nav-link-radius);
-  font-size: var(--nav-label-size);
+  place-items: center;
+  block-size: var(--control-height);
+}
+
+.page-search-trigger {
+  border: 0;
   cursor: pointer;
-  user-select: none;
+  white-space: nowrap;
 }

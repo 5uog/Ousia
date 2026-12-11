@@ -27,7 +27,9 @@ export function PageSearchTrigger({ open, text, activate }: {
 }) {
   const label = text({ id: "ui.search.page" });
 
-  return (<TooltipTarget description={label}><button id={UI_TARGETS.pageSearchTrigger} type="button" className="page-search-trigger" aria-label={label} aria-keyshortcuts={PAGE_FIND_SHORTCUT} aria-expanded={open} onClick={activate}>{text({ id: "ui.search.page.shortcut" })}</button></TooltipTarget>);
+  return (<div className="page-search-trigger-slot">
+    <TooltipTarget description={label}><button id={UI_TARGETS.pageSearchTrigger} type="button" className="page-search-trigger" aria-label={label} aria-keyshortcuts={PAGE_FIND_SHORTCUT} aria-expanded={open} onClick={activate}>{text({ id: "ui.search.page.shortcut" })}</button></TooltipTarget>
+  </div>);
 }
 
 export function PageSearch({ page, language, jobRevision, view, text, navigate, close }: {

@@ -143,14 +143,10 @@
 }
 
 .application-icon-crop-hint {
-  padding: var(--icon-choice-gap);
-  border-radius: var(--control-radius);
   background: var(--mono-popup-glass);
   backdrop-filter: var(--chrome-blur);
   color: var(--theme-text-primary);
-  font-size: var(--icon-detail-font-size);
   overflow-wrap: anywhere;
-  user-select: none;
 }
 
 .application-icon-crop-stage canvas {
