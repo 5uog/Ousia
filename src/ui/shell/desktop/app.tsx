@@ -133,6 +133,8 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
     category: Snapshot["settingsCategory"]
   } | null>(null);
   const navigationRequest = useRef(0);
+  const pendingNavigation = useRef<number | null>(null);
+  const displayedCategory = useRef<Snapshot["settingsCategory"] | undefined>(undefined);
 
   const appearance = snapshot?.appearance ?? DEFAULT_APPEARANCE;
   const icon = snapshot?.applicationIcon ?? DEFAULT_ICON;
@@ -221,10 +223,14 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
   const settingsCategory = snapshot?.settingsCategory;
 
   useLayoutEffect(() => {
-    if (page !== "settings" || settingsCategory === undefined) return;
+    const category = page === "settings" ? settingsCategory : undefined;
+    if (displayedCategory.current === category) return;
 
-    document.getElementById(settingsCategoryTarget(settingsCategory))?.scrollIntoView({ block: "start" });
-  }, [page, settingsCategory]);
+    displayedCategory.current = category;
+    if (category === undefined || pendingNavigation.current !== null || target !== null) return;
+
+    document.getElementById(settingsCategoryTarget(category))?.scrollIntoView({ block: "start", behavior: motionEnabled ? "smooth" : "instant" });
+  }, [page, settingsCategory, target, motionEnabled]);
 
   useLayoutEffect(() => {
     if (!target || !focusReady || jobSearchId(target.id) !== null) return;
@@ -239,8 +245,8 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
 
       const element = document.getElementById(target.id);
       if (element && page === target.page && settingsCategory === target.category) {
-        element.scrollIntoView({ block: target.id === settingsCategoryTarget(target.category) ? "start" : "center" });
         element.focus({ preventScroll: true });
+        element.scrollIntoView({ block: target.id === settingsCategoryTarget(target.category) ? "start" : "center", behavior: motionEnabled ? "smooth" : "instant" });
       }
 
       setTarget(null);
@@ -280,18 +286,20 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
 
   const navigate = useCallback(async (next: NavigationIntent, focusTarget?: string) => {
     const request = ++navigationRequest.current;
+    pendingNavigation.current = request;
     setTarget(null);
 
     try {
       const result = await desktop.navigate(next);
-      if (!result.ok) return;
-
-      acceptSnapshot(result.value);
+      if (!result.ok || request !== navigationRequest.current) return;
 
       const destination = result.value.page === "settings" && (focusTarget === undefined || focusTarget === UI_TARGETS.settings) ? settingsCategoryTarget(result.value.settingsCategory) : focusTarget;
-      if (request === navigationRequest.current && destination) setTarget({ id: destination, request, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
+      if (destination) setTarget({ id: destination, request, revision: result.value.revision, page: result.value.page, category: result.value.settingsCategory });
+      acceptSnapshot(result.value);
     } catch {
       reportClientFailure();
+    } finally {
+      if (pendingNavigation.current === request) pendingNavigation.current = null;
     }
   }, [acceptSnapshot]);
 

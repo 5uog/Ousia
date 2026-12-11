@@ -6,13 +6,14 @@
 import { UI_TARGETS } from "../../config/ui/navigation/navigation";
 import { jobSearchTarget } from "../../config/ui/navigation/search-history";
 import { isActiveJob } from "../../config/jobs/contract";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { JobRecord } from "../../config/jobs/contract";
 import type { CalculationInput, ProjectionInput } from "../../config/runtime/contract";
 import { isCalculationInput } from "../../config/runtime/validation";
 import type { Language } from "../../config/settings/appearance/appearance";
 import type { Message } from "../../config/shared/messages/types";
 import { desktop } from "../client/state/transport";
+import { MotionContext } from "../client/interface/projection-context";
 import { ProjectionForm } from "../components/jobs/projection-form";
 import { EmptyProjectionResult } from "../components/jobs/projection-result";
 import { JobResult } from "../components/jobs/result";
@@ -26,6 +27,7 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
   language: Language;
   text: (message: Message) => string
 }) {
+  const { motionEnabled } = useContext(MotionContext);
   const [jobs, setJobs] = useState<JobRecord[]>([]);
   const [restored, setRestored] = useState<{
     revision: number;
@@ -96,11 +98,11 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
       selectHistory(job.id);
 
       const element = document.getElementById(jobSearchTarget(job.id));
-      element?.scrollIntoView({ block: "center" });
-      element?.focus();
+      element?.focus({ preventScroll: true });
+      element?.scrollIntoView({ block: "center", behavior: motionEnabled ? "smooth" : "instant" });
     }
     searchHandled(searchRequest);
-  }, [searchTarget, searchRequest, loading, resolvedList, revision, reload, jobs, searchHandled, selectHistory]);
+  }, [searchTarget, searchRequest, loading, resolvedList, revision, reload, jobs, searchHandled, selectHistory, motionEnabled]);
 
   const selected = jobs.find((job) => job.id === selection);
 
