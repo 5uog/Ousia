@@ -189,9 +189,6 @@ test(messages.logText("test.settings.geometry-observation"), () => {
     "./measurement-coordinator": { geometry }
   });
 
-  const header = {
-    getBoundingClientRect: () => ({ height: 72 })
-  };
   let footerHeight = 38;
   const footer = {
     getBoundingClientRect: () => ({ height: footerHeight })
@@ -199,7 +196,6 @@ test(messages.logText("test.settings.geometry-observation"), () => {
 
   const { SHELL_GEOMETRY_PROJECTION } = load(join(root, "src/config/ui/layout/shell.js"));
   const elements = new Map([
-    [SHELL_GEOMETRY_PROJECTION.header, header],
     [SHELL_GEOMETRY_PROJECTION.footer, footer]
   ]);
   const projected = new Map();
@@ -213,7 +209,6 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   };
 
   const disconnectShell = observeShell(documentRoot);
-  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.headerHeight), "72px");
   assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), "38px");
 
   footerHeight = 54.5;
@@ -226,16 +221,13 @@ test(messages.logText("test.settings.geometry-observation"), () => {
     }
   ]);
   assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), "54.5px");
-  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.headerHeight), "72px");
 
   disconnectShell();
   assert.equal(projected.size, 0);
   assert.equal(listeners.size, 0);
 
   elements.delete(SHELL_GEOMETRY_PROJECTION.footer);
-  const disconnectWithoutFooter = observeShell(documentRoot);
-  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), "0px");
-  disconnectWithoutFooter();
+  assert.equal(observeShell(documentRoot), undefined);
   assert.equal(projected.size, 0);
 });
 

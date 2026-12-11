@@ -4,7 +4,6 @@
  */
 
 .sidebar {
-  --sidebar-header-inset: max(0px, calc((var(--topbar-rendered-height) - var(--sidebar-header-row-height)) / 2));
   --sidebar-effective-content-width: calc(var(--sidebar-effective-width) - 2 * var(--sidebar-inline-padding) - var(--chrome-divider-width));
 
   position: relative;
@@ -14,7 +13,7 @@
 
   min-width: 0;
   min-height: 0;
-  padding: var(--sidebar-header-inset) var(--sidebar-inline-padding) var(--sidebar-block-padding);
+  padding: var(--sidebar-block-padding) var(--sidebar-inline-padding);
   overflow: visible;
   border-right: var(--chrome-divider-width) solid transparent;
   background: transparent;

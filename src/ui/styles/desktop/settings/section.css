@@ -74,7 +74,7 @@
 }
 
 .settings-category-heading {
-  font-size: var(--topbar-heading-size);
+  font-size: var(--settings-category-heading-size);
   text-align: left;
   overflow-wrap: anywhere;
 }

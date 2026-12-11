@@ -11,20 +11,3 @@
   height: var(--titlebar-inset);
   -webkit-app-region: drag;
 }
-
-.topbar {
-  position: relative;
-  grid-column: 1 / -1;
-  grid-row: 1;
-  z-index: var(--global-search-layer);
-  min-width: 0;
-  height: var(--topbar-height);
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.topbar > .global-search {
-  width: min(var(--compact-search-width), calc(100% - 2 * var(--global-search-side-clearance)));
-  pointer-events: auto;
-}

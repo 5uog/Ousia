@@ -7,7 +7,6 @@
   :root {
     --workspace-inline-padding: var(--sidebar-inline-padding);
   }
-
 }
 
 @media (max-width: 560px) {
