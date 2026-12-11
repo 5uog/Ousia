@@ -64,7 +64,7 @@
   --chrome-header-layer: 80;
   --chrome-sidebar-layer: 100;
   --workspace-top-spacing: 16px;
-  --workspace-bottom-padding: calc(64px * var(--ui-density-ratio));
+  --workspace-bottom-padding: max(0px, calc(64px * var(--ui-density-ratio) - var(--workspace-status-height)));
   --workspace-panel-max-width: 1120px;
 }
 
