@@ -100,6 +100,7 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
 
     let appearanceObserved = false;
     let activeObservation = true;
+    let pendingInterface: typeof lastInterfaceReport.current = null;
 
     function observe(sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements, presentation?: ReturnType<typeof observePresentation>) {
       try {
@@ -132,13 +133,16 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
         const report = { revision: appearanceRevision, values: observeInterface(measurements.style(root), projectedTypography), sidebar, presentation: presentation.read(measurements) };
         if (lastInterfaceReport.current && sameInterfaceObservation(lastInterfaceReport.current, report)) return;
 
-        lastInterfaceReport.current = report;
+        if (pendingInterface && sameInterfaceObservation(pendingInterface, report)) return;
+        pendingInterface = report;
         void desktop.confirmInterface(report).then((result) => {
-          if (activeObservation && !result.ok && lastInterfaceReport.current === report) lastInterfaceReport.current = null;
+          if (!activeObservation || pendingInterface !== report) return;
+          pendingInterface = null;
+          if (result.ok) lastInterfaceReport.current = report;
         }).catch((error) => {
-          if (!activeObservation || lastInterfaceReport.current !== report) return;
+          if (!activeObservation || pendingInterface !== report) return;
 
-          lastInterfaceReport.current = null;
+          pendingInterface = null;
           reportClientFailure(error);
         });
       } catch (error) {
@@ -152,7 +156,6 @@ export function useAppearanceProjection(snapshot: Snapshot | null, appearance: A
     return () => {
       activeObservation = false;
       projectionObservation.current = null;
-      lastInterfaceReport.current = null;
     };
   }, [appearanceRevision, projectionRevision, appearance, resolvedTheme, activeThemePreview, backgroundId, background, uiScale, fontFamily, fontSize, numericFont, density, customFonts, localFonts.families, active, reducedMotion, page]);
 

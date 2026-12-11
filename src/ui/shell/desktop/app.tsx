@@ -281,16 +281,21 @@ function DesktopApp({ state, confirmation, respond }: ConfirmationProps & {
     }
     if (visibleCategory === reportedCategory.current) return;
 
+    let active = true;
     reportedCategory.current = visibleCategory;
     void desktop.navigate({ page: "settings", category: visibleCategory, observed: true }).then((result) => {
+      if (!active) return;
       if (result.ok) acceptSnapshot(result.value);
-      else if (reportedCategory.current === visibleCategory) reportedCategory.current = null;
+      else reportedCategory.current = null;
     }).catch((error) => {
-      if (reportedCategory.current !== visibleCategory) return;
-
+      if (!active) return;
       reportedCategory.current = null;
       reportClientFailure(error);
     });
+    return () => {
+      active = false;
+      if (reportedCategory.current === visibleCategory) reportedCategory.current = null;
+    };
   }, [page, visibleCategory, settingsCategory, target, acceptSnapshot]);
 
   const regionalRevision = snapshot?.regional.revision;
