@@ -46,7 +46,10 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
         const contribution = formatMonthlyContribution(input.contribution, input.currency, language, regional);
         const rate = `${formatDecimal(input.monthlyRate, language, regional, regional.percentPrecision)}%`;
         const duration = formatMonthDuration(input.months, language, regional);
-        const description = text({ id: "ui.jobs.history.conditions", params: { initial: `${initial.amount} ${initial.unit}`, contribution, rate, duration } });
+        const description = text({
+          id: "ui.jobs.history.conditions",
+          params: { initial: `${initial.amount} ${initial.unit}`, contribution, rate, duration }
+        });
         return { contribution, rate, duration, description };
       })() : null;
 

@@ -76,15 +76,7 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationRequested" | "soundPlayback">;
 
-export const ICON_CLIENT_FAILURE_LOGS = {
-  "error.splash.background.invalid": "log.splash.background.failed",
-  "error.splash.image.invalid": "log.splash.image.failed",
-  "error.app.icon.decode_failed": "log.app.icon.failed",
-  "error.app.icon.source_too_large": "log.app.icon.failed",
-  "error.theme.background.invalid": "log.theme.background.failed",
-  "error.theme.background.decode_failed": "log.theme.background.failed",
-  "error.theme.background.source_too_large": "log.theme.background.failed"
-} as const;
+export const ICON_CLIENT_FAILURE_LOGS = { "error.splash.background.invalid": "log.splash.background.failed", "error.splash.image.invalid": "log.splash.image.failed", "error.app.icon.decode_failed": "log.app.icon.failed", "error.app.icon.source_too_large": "log.app.icon.failed", "error.theme.background.invalid": "log.theme.background.failed", "error.theme.background.decode_failed": "log.theme.background.failed", "error.theme.background.source_too_large": "log.theme.background.failed" } as const;
 export type IconClientFailure = keyof typeof ICON_CLIENT_FAILURE_LOGS;
 export type ClientFailure = IconClientFailure | null | Readonly<{
   error: IconClientFailure | null;

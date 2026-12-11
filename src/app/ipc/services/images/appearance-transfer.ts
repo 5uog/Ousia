@@ -19,7 +19,10 @@ type ImageField = SplashImageField | "backgroundImage";
 export function createAppearanceTransfers(application: Application, storage: Storage, nativeImage: typeof import("electron").nativeImage, revision: () => number) {
   const splashImageUpload = createBinaryUpload<SplashImageField>(revision);
   const backgroundUpload = createBinaryUpload<"themeBackground">(revision);
-  const downloads = new Map<ImageField, { id: string; data: ArrayBuffer }>();
+  const downloads = new Map<ImageField, {
+    id: string;
+    data: ArrayBuffer
+  }>();
   const validateImage = (data: ArrayBuffer, dedicated = false) => validateBackground(nativeImage, data, dedicated);
 
   function read(field: ImageField) {
