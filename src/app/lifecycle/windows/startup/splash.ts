@@ -18,7 +18,6 @@ import { pathToFileURL } from "node:url";
 import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
 import { APP_FILES } from "../../../../config/app/paths";
 import { SPLASH, SPLASH_WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../../config/app/desktop/window";
-import { SPLASH_DURATION } from "../../../../config/settings/appearance/appearance";
 import { SPLASH_IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK, SPLASH_EVENT_FIELDS } from "../../../../config/ipc/channels";
 import type { SplashLogo, SplashPresentation } from "../../../../config/ipc/contract";
 import { IMAGE_TRANSFER_CHUNK_BYTES } from "../../../../config/settings/image/binary-transfer";
