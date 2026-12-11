@@ -2,7 +2,7 @@
 
 The individual release documents constitute the authoritative record. After saving a release document, run `npm run changelog:sync` and commit the regenerated index separately.
 
-- [[v0.1.1-rc.9.1] Continuous Diaphanous Chrome Enclosure and Curvilinear Scrollport Demarcation](docs/releases/v0.1.1-rc.9.1.md)
+- [[v0.1.1-rc.9.1] Continuous Translucent Chrome Enclosure with Biaxial Scrollbar Projection and Adaptive Scrollport Geometry](docs/releases/v0.1.1-rc.9.1.md)
 - [[v0.1.1-rc.9] Revisioned Desktop Notification Dispatch with Windows Shell Icon Concordance and Unread Severity Projection](docs/releases/v0.1.1-rc.9.md)
 - [[v0.1.1-rc.8.2 – v0.1.1-rc.8.4] Native Distribution Authentication, Cryptographic Provenance and Release Immutability](docs/releases/v0.1.1-rc.8.4.md)
 - [[v0.1.1-rc.8.1] Localized Contractual Assent and Resource Resolution](docs/releases/v0.1.1-rc.8.1.md)
