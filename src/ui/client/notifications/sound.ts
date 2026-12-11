@@ -46,13 +46,13 @@ export function createSoundPlayer(failed: (failure: SoundFailure) => void, mode:
     }
     active = audio;
 
-    function finish(detail?: string) {
+    const finish = (detail?: string) => {
       if (active !== audio) return;
 
       release();
       if (detail !== undefined) failed({ id: value.id, detail: detail.slice(0, DIAGNOSTIC_LIMIT) });
       advance();
-    }
+    };
 
     audio.onended = () => finish();
     audio.onerror = () => finish(audio.error ? `${audio.error.code}: ${audio.error.message}` : "");
