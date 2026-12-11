@@ -194,8 +194,14 @@ test(messages.logText("test.settings.application-failure"), async () => {
     assert.ok(changed.unread >= 1);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "error.app.icon.decode_failed" }), true);
     assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: "arbitrary" }), false);
-    assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: { error: null, detail: "fixture" } }), true);
-    assert.equal(isRequest("reportClientFailure", { version: CONTRACT_VERSION, input: { error: "arbitrary", detail: "fixture" } }), false);
+    assert.equal(isRequest("reportClientFailure", {
+      version: CONTRACT_VERSION,
+      input: { error: null, detail: "fixture" }
+    }), true);
+    assert.equal(isRequest("reportClientFailure", {
+      version: CONTRACT_VERSION,
+      input: { error: "arbitrary", detail: "fixture" }
+    }), false);
   } finally {
     database.close();
   }

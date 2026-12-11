@@ -112,8 +112,7 @@ export function createRuntime(executable: string) {
           const termination = code !== 0 ? JSON.stringify({ code, signal }) : undefined;
           const detail = [failureDetailOf(error), termination, safeDiagnostic(stderr)].filter(Boolean).join("\n");
           reject(new ApplicationFailure(error.error, detail || undefined));
-        }
-        else resolve(result);
+        } else resolve(result);
       });
       child.stdin.end(encodeRequest(id, input), "utf8");
     });
