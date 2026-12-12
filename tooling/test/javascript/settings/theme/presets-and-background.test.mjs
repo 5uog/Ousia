@@ -62,7 +62,7 @@ test(messages.logText("test.settings.theme-managed-background"), () => {
     storage.close();
     storage = openStorage(directory);
     assert.deepEqual(storage.appearance.read(id), image);
-    const destination = join(directory, samples.joinSecondRelocated);
+    const destination = join(directory, samples.relocatedDirectory);
     mkdirSync(destination);
     storage.relocate(destination);
     assert.deepEqual(storage.appearance.read(id), image);
@@ -238,10 +238,10 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
   assert.equal(render(id, second), null);
   await flush();
   assert.ok(render(id, second));
-  assert.equal(reads, samples.expectedReadsValue4);
-  assert.equal(chunks, samples.expectedChunksValue3);
+  assert.equal(reads, samples.expectedReadsAfterRetry);
+  assert.equal(chunks, samples.expectedChunksAfterRetry);
   assert.equal(render(samples.render, second), null);
-  assert.equal(revoked.length, samples.expectedLengthValue5);
+  assert.equal(revoked.length, samples.expectedRevocationsAfterClear);
 });
 
 test(messages.logText("test.settings.theme-background-gif"), async () => {
@@ -297,7 +297,7 @@ test(messages.logText("test.settings.theme-background-gif"), async () => {
   frame.bitmap.close();
   assert.equal(imageClosed, 1);
   failFrame = true;
-  await assert.rejects(decodeTimedGifFrame(source, samples.decodeTimedGifFrameSecondValue1), errorId("error.app.icon.decode_failed"));
+  await assert.rejects(decodeTimedGifFrame(source, samples.failedDecodeFrameIndex), errorId("error.app.icon.decode_failed"));
   assert.equal(imageClosed, samples.expectedImageClosed);
   source.decoder.close();
   assert.equal(decoderClosed, 1);
@@ -310,12 +310,12 @@ test(messages.logText("test.settings.theme-background-gif"), async () => {
 
   const gif = backgroundGifBytes();
   const animated = encodeBackgroundGif(gif, samples.encodeBackgroundGifSecond, samples.encodeBackgroundGifThird);
-  const still = encodeBackgroundGif(gif, samples.encodeBackgroundGifSecondValue1, samples.encodeBackgroundGifThirdDisabled);
+  const still = encodeBackgroundGif(gif, samples.stillFrameIndex, samples.encodeBackgroundGifThirdDisabled);
   assert.ok(animated && still);
   assert.deepEqual(decodeBackgroundAsset(animated), { mime: GIF_MIME, data: gif, metadata: samples.metadata(), frame: samples.frame, animated: samples.animated });
-  assert.deepEqual(decodeBackgroundAsset(still), { mime: GIF_MIME, data: gif, metadata: samples.metadata(), frame: samples.frameValue1, animated: samples.animatedDisabled });
+  assert.deepEqual(decodeBackgroundAsset(still), { mime: GIF_MIME, data: gif, metadata: samples.metadata(), frame: samples.expectedStillFrameIndex, animated: samples.animatedDisabled });
   assert.equal(encodeBackgroundGif(gif, samples.encodeBackgroundGifSecond2, samples.encodeBackgroundGifThirdDisabled), null);
-  assert.equal(encodeBackgroundGif(gif, samples.encodeBackgroundGifSecondValue2, samples.encodeBackgroundGifThirdDisabled), null);
+  assert.equal(encodeBackgroundGif(gif, samples.outOfRangeFrameIndex, samples.encodeBackgroundGifThirdDisabled), null);
   assert.equal(encodeBackgroundGif(backgroundGifBytes(singleFrameGifFixture), samples.encodeBackgroundGifSecond, samples.encodeBackgroundGifThird), null);
   assert.ok(encodeBackgroundGif(backgroundGifBytes(singleFrameGifFixture), samples.encodeBackgroundGifSecond, samples.encodeBackgroundGifThirdDisabled));
   assert.equal(decodeBackgroundAsset(animated.slice(samples.slice, samples.sliceSecond)), null);
@@ -357,7 +357,7 @@ test(messages.logText("test.settings.theme-background-gif"), async () => {
     assert.deepEqual(storage.appearance.read(animatedId), animated);
     assert.deepEqual(storage.appearance.gifSelection(selectedStillId), samples.expectedGifSelection());
     assert.deepEqual(storage.appearance.gifSelection(animatedId), samples.expectedGifSelectionFrameAnimated());
-    const destination = join(directory, samples.joinSecondRelocated);
+    const destination = join(directory, samples.relocatedDirectory);
     mkdirSync(destination);
     storage.relocate(destination);
     assert.deepEqual(storage.appearance.read(selectedStillId), still);
@@ -415,7 +415,7 @@ test(messages.logText("test.settings.theme-contrast-layer"), () => {
   const application = createApplication(fixtureVersion);
   const original = updateTheme(application, samples.updateThemeSecond());
   application.confirmAppearance(observeTheme(original));
-  const enabled = updateTheme(application, samples.updateThemeSecondHighContrast());
+  const enabled = updateTheme(application, samples.enableHighContrast());
   assert.deepEqual(enabled.appearance.customTheme, original.appearance.customTheme);
   assert.deepEqual(enabled.appearance.visuals, original.appearance.visuals);
   assertFixedLog(enabled.logs.find(({ message }) => message.id === "log.appearance.contrast.enabled.saved").message, "log.appearance.contrast.enabled.saved");

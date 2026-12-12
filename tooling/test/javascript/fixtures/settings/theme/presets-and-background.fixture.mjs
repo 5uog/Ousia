@@ -11,7 +11,7 @@ export const presetsAndBackgroundCases = {
     from: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aAxoAAAAASUVORK5CYII=",
     expectedThemeImageDimensions: () => ({ width: 1, height: 1 }),
     fill: 0,
-    joinSecondRelocated: "relocated"
+    relocatedDirectory: "relocated"
   },
 
   settingsBackgroundPreviewReuse: {
@@ -40,10 +40,10 @@ export const presetsAndBackgroundCases = {
     idThird: "third",
     expectedError: /** @type {const} */ ("error.splash.image.invalid"),
     expectedId: /** @type {const} */ ("error.splash.image.invalid"),
-    expectedReadsValue4: /** @type {const} */ (4),
-    expectedChunksValue3: /** @type {const} */ (3),
+    expectedReadsAfterRetry: /** @type {const} */ (4),
+    expectedChunksAfterRetry: /** @type {const} */ (3),
     render: null,
-    expectedLengthValue5: /** @type {const} */ (5)
+    expectedRevocationsAfterClear: /** @type {const} */ (5)
   },
 
   settingsThemeBackgroundGif: {
@@ -56,21 +56,21 @@ export const presetsAndBackgroundCases = {
     applicationFailure: () => ({ id: /** @type {const} */ ("error.app.icon.decode_failed") }),
     decodeTimedGifFrameSecond: 0,
     expectedDuration: /** @type {const} */ (100000),
-    decodeTimedGifFrameSecondValue1: 1,
+    failedDecodeFrameIndex: 1,
     expectedImageClosed: /** @type {const} */ (2),
     fileSecond: "",
     expectedDecoderClosed: /** @type {const} */ (2),
     encodeBackgroundGifSecond: 0,
     encodeBackgroundGifThird: true,
-    encodeBackgroundGifSecondValue1: 1,
+    stillFrameIndex: 1,
     encodeBackgroundGifThirdDisabled: false,
     metadata: () => ({ width: 32, height: 24, frameCount: 2 }),
     frame: 0,
     animated: true,
-    frameValue1: 1,
+    expectedStillFrameIndex: 1,
     animatedDisabled: false,
     encodeBackgroundGifSecond2: -1,
-    encodeBackgroundGifSecondValue2: 2,
+    outOfRangeFrameIndex: 2,
     slice: 0,
     sliceSecond: -1,
     joinSecond: "ousia-theme-",
@@ -79,7 +79,7 @@ export const presetsAndBackgroundCases = {
     expectedParams: () => ({ frame: 2 }),
     expectedGifSelection: () => ({ frame: 1, animated: false }),
     expectedGifSelectionFrameAnimated: () => ({ frame: 0, animated: true }),
-    joinSecondRelocated: "relocated",
+    relocatedDirectory: "relocated",
     backgroundImage: null
   },
 
@@ -93,7 +93,7 @@ export const presetsAndBackgroundCases = {
         colors: { background: "#123abc" }
       }
     }),
-    updateThemeSecondHighContrast: () => ({ highContrast: true }),
+    enableHighContrast: () => ({ highContrast: true }),
     baseCases: () => ["light", "dark"],
     roleCases: () => ["text-primary", "text-secondary", "accent", "gain-positive", "gain-negative"],
     updateThemeSecond2: () => ({ highContrast: false })
