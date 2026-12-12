@@ -19,6 +19,7 @@ import { assertNaturalLog, assertFixedLog } from "../../helpers/diagnostic-asser
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { openStorage } from "../../fixtures/settings/persistence.fixture.mjs";
 import { presetsAndBackgroundCases as testData } from "../../fixtures/settings/theme/presets-and-background.fixture.mjs";
+import { createBackgroundGifMock } from "../../mocks/background-gif.mock.mjs";
 
 test(messages.logText("test.settings.theme-preset-lifecycle"), () => {
   const samples = testData.settingsThemePresetLifecycle;
@@ -250,44 +251,8 @@ test(messages.logText("test.settings.theme-background-gif"), async () => {
   const filename = join(root, "src/ui/client/images/gif.js");
   const require = createRequire(filename);
   const moduleExports = {};
-  let decoderClosed = 0;
-  let imageClosed = 0;
-  let failFrame = false;
-
-  class Decoder {
-    static async isTypeSupported() {
-      return true;
-    }
-    constructor({ data, transfer }) {
-      assert.deepEqual(transfer, [data]);
-      structuredClone(data, { transfer });
-      this.tracks = { ready: Promise.resolve(), selectedTrack: samples.selectedTrack() };
-      this.completed = Promise.resolve();
-    }
-    async decode() {
-      return {
-        complete: samples.complete,
-        image: {
-          displayWidth: samples.displayWidth,
-          displayHeight: samples.displayHeight,
-          duration: samples.duration,
-          close: () => {
-            imageClosed += 1;
-          }
-        }
-      };
-    }
-    close() {
-      decoderClosed += 1;
-    }
-  }
-
-  compileFunction(readFileSync(filename, "utf8"), samples.decoderModuleParameters())(moduleExports, require, Decoder, async () => {
-    if (failFrame) throw new ApplicationFailure(samples.applicationFailure());
-    return {
-      close() {}
-    };
-  });
+  const mock = createBackgroundGifMock(samples);
+  compileFunction(readFileSync(filename, "utf8"), samples.decoderModuleParameters())(moduleExports, require, mock.Decoder, mock.createImageBitmap);
   const { openGifBuffer, openGif, decodeTimedGifFrame } = /** @type {typeof import("../../../../../src/ui/client/images/gif.js")} */ (moduleExports);
   const decoderBuffer = backgroundGifBytes();
   const source = await openGifBuffer(decoderBuffer);
@@ -296,18 +261,20 @@ test(messages.logText("test.settings.theme-background-gif"), async () => {
   const frame = await decodeTimedGifFrame(source, samples.firstDecodedFrameIndex);
   assert.equal(frame.duration, samples.expectedDuration);
   frame.bitmap.close();
-  assert.equal(imageClosed, samples.expectedImageClosedAfterDecode);
-  failFrame = true;
+  assert.equal(mock.imageClosed, samples.expectedImageClosedAfterDecode);
+  mock.rejectFrame();
   await assert.rejects(decodeTimedGifFrame(source, samples.failedDecodeFrameIndex), errorId("error.app.icon.decode_failed"));
-  assert.equal(imageClosed, samples.expectedImageClosed);
+  assert.equal(mock.imageClosed, samples.expectedImageClosed);
   source.decoder.close();
-  assert.equal(decoderClosed, samples.expectedDecoderClosedAfterDecode);
+  assert.equal(mock.decoderClosed, samples.expectedDecoderClosedAfterDecode);
   const file = new File([backgroundGifBytes()], samples.unnamedGifFilename, { type: GIF_MIME });
   const editable = await openGif(file);
   assert.ok(editable);
   assert.deepEqual(await editable.file.arrayBuffer(), backgroundGifBytes());
   editable.decoder.close();
-  assert.equal(decoderClosed, samples.expectedDecoderClosed);
+  assert.equal(mock.decoderClosed, samples.expectedDecoderClosed);
+  assert.equal(mock.transferRequests.length, samples.expectedDecoderClosed);
+  for (const { data, transfer } of mock.transferRequests) assert.deepEqual(transfer, [data]);
 
   const gif = backgroundGifBytes();
   const animated = encodeBackgroundGif(gif, samples.animatedFrameIndex, samples.animatedPlayback);
