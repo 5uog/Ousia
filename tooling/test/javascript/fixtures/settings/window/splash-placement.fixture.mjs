@@ -20,7 +20,7 @@ export const splashPlacementCases = {
       workArea: { x: -1700, y: -100, width: 1700, height: 1160 }
     }),
     moves: 0,
-    emitSecond: () => ({}),
+    readyEvent: () => ({}),
     emitFourth: false,
     nativeMotionScale: 1,
     key: "display",
@@ -30,15 +30,15 @@ export const splashPlacementCases = {
     position: null,
     size: null,
     updateDisplay: "previous",
-    hasOwnSecond: "x",
+    horizontalPositionKey: "x",
     verticalPositionKey: "y",
     replace: () => /\.ts$/u,
-    replaceSecond: ".js",
+    compiledSourceExtension: ".js",
     name: "fixture.gif",
     frame: 0,
     playSidebar: false,
     call: () => ({}),
-    testSecond: -1,
+    negativeChunkOffset: -1,
     misalignedChunkOffset: 1,
     arrayBuffer: 0
   }
