@@ -6,7 +6,7 @@
 import "../../../messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import languageConfig from "../../../messages/config/language.cjs";
+import languageConfig from "../../../messages/language.cjs";
 import messages from "../../../messages/catalog.cjs";
 import { parseJsonSource } from "../../../repository/json-source.mjs";
 import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";

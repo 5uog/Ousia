@@ -14,7 +14,7 @@ import { displayProjectPath } from "../filesystem/paths.mjs";
 import messages from "../../messages/catalog.cjs";
 import { PROJECT_ROOT } from "../config/paths.mjs";
 import { runTerminalSession } from "../../terminal/session.mjs";
-import languageConfig from "../../messages/config/language.cjs";
+import languageConfig from "../../messages/language.cjs";
 
 async function runLoggedCommand() {
   const { args, language, errors } = languageConfig.parseLanguageOptions(process.argv.slice(2));

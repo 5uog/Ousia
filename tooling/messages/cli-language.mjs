@@ -6,7 +6,7 @@
 import { INVALID_ARGUMENT_STATUS } from "./constants/cli-status.mjs";
 
 import messages from "./catalog.cjs";
-import languageConfig from "./config/language.cjs";
+import languageConfig from "./language.cjs";
 
 const { args, language, errors } = languageConfig.parseLanguageOptions(process.argv.slice(2));
 if (errors.length) {

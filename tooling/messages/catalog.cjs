@@ -5,7 +5,7 @@
 
 "use strict";
 
-const { currentLanguage } = require("./config/language.cjs");
+const { currentLanguage } = require("./language.cjs");
 
 function freezeCatalog(entries) {
   return Object.freeze(Object.fromEntries(Object.entries(entries).map(([key, fragments]) => [key, Object.freeze(fragments)])));
