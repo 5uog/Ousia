@@ -42,6 +42,7 @@ test(messages.logText("test.settings.theme-preset-lifecycle"), () => {
     entries: [first, first]
   }), false);
   assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(removed))), removed);
+  assert.equal(isThemePresetLibrary(testData.sparsePresetLibrary()), false);
 });
 
 test(messages.logText("test.settings.theme-managed-background"), () => {

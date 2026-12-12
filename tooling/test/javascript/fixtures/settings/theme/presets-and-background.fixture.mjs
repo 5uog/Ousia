@@ -6,6 +6,8 @@
 export const presetsAndBackgroundCases = {
   settingsThemePresetLifecycle: { name: /** @type {const} */ ("Sample"), action: "save", actionDuplicate: "duplicate", actionRename: "rename", nameSampleCopy: "Sample copy", actionApply: "apply", actionDelete: "delete", expectedName: /** @type {const} */ ("Sample copy"), selected: null },
 
+  sparsePresetLibrary: () => ({ selected: null, entries: new Array(1) }),
+
   settingsThemeManagedBackground: {
     temporaryThemeScope: "ousia-theme-",
     from: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aAxoAAAAASUVORK5CYII=",

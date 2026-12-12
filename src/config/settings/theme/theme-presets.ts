@@ -80,8 +80,11 @@ function isThemePreset(value: unknown): value is ThemePreset {
 }
 
 export function isThemePresetLibrary(value: unknown): value is ThemePresetLibrary {
-  if (!exactRecord(value, ["selected", "entries"]) || !Array.isArray(value.entries) || !value.entries.every(isThemePreset)) return false;
-  const ids = new Set(value.entries.map(({ id }) => id));
+  if (!exactRecord(value, ["selected", "entries"]) || !Array.isArray(value.entries)) return false;
+  const entries = Array.from(value.entries);
+  if (!entries.every(isThemePreset)) return false;
+
+  const ids = new Set(entries.map(({ id }) => id));
   return ids.size === value.entries.length && (value.selected === null || (isId(value.selected) && ids.has(value.selected)));
 }
 
