@@ -22,6 +22,7 @@ import { GATES } from "../../../quality/config/gates.mjs";
 import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../repository/config/commands.mjs";
 import languageConfig from "../../../messages/config/language.cjs";
 import messages from "../../../messages/src/catalog.cjs";
+import { qualityGateCases as testData } from "../fixtures/quality/quality-gate.fixture.mjs";
 
 const require = createRequire(import.meta.url);
 const contextSource = require.resolve("../fixtures/quality/context.fixture.mjs");
@@ -30,24 +31,24 @@ function copyFixture(directory, target, source) {
   const destination = join(directory, target);
   mkdirSync(dirname(destination), { recursive: true });
   cpSync(source, destination);
-  cpSync(contextSource, join(dirname(destination), "context.fixture.mjs"));
+  cpSync(contextSource, join(dirname(destination), testData.setup.joinSecond));
 }
 
 const dependencyCheck = "tooling/repository/scripts/check-dependencies.mjs";
 
-const outputMarker = "quality-fixture-stdout";
-const errorMarker = "quality-fixture-stderr";
+const outputMarker = testData.setup.outputMarker;
+const errorMarker = testData.setup.errorMarker;
 
-const failedStep = "lint:js";
+const failedStep = testData.setup.failedStep;
 const formatSteps = GATES.format;
 const calculationTest = GATES["test:calculation"][0].target;
-const fixtureSteps = GATES.ci.filter(({ name }) => ["format:line-endings:check", failedStep, "test:calculation", "security:audit"].includes(name));
+const fixtureSteps = GATES.ci.filter(({ name }) => [testData.setup.includes, failedStep, testData.setup.includesTestCalculation, testData.setup.includesSecurityAudit].includes(name));
 
 function fixture(t) {
-  const directory = mkdtempSync(join(tmpdir(), "ousia-quality-"));
+  const directory = mkdtempSync(join(tmpdir(), testData.setup.joinSecondOusiaQuality));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/terminal", "tooling/quality/config", "tooling/quality/src/gates", GATE_RUNNER, DISPATCHER, "tooling/messages", "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", "src/config/app/data", "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", "package.json"]) {
+  for (const path of [testData.setup.sample, testData.setup.sampleSrc, testData.setup.sampleTerminal, testData.setup.sampleConfig, testData.setup.sampleGates, GATE_RUNNER, DISPATCHER, testData.setup.sampleMessages, "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", testData.setup.sampleData, "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", testData.setup.samplePackageJson]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
@@ -61,15 +62,15 @@ function fixture(t) {
 
   for (const { target } of [...fixtureSteps, ...formatSteps]) {
     if (target) {
-      if (target.endsWith(".mjs") || target.endsWith(".tsx") || target.endsWith(".toml") || target.endsWith(".json")) write(target, "");
+      if (target.endsWith(testData.setup.endsWith) || target.endsWith(testData.setup.endsWithTsx) || target.endsWith(testData.setup.endsWithToml) || target.endsWith(testData.setup.endsWithJson)) write(target, testData.setup.writeSecond);
       else mkdirSync(join(directory, target), { recursive: true });
     }
   }
 
-  const manifest = JSON.parse(readFileSync(join(PROJECT_ROOT, "package.json"), "utf8"));
-  write("node_modules/eslint/package.json", JSON.stringify({ version: manifest.devDependencies.eslint, bin: "fixture.mjs" }));
-  copyFixture(directory, "node_modules/eslint/fixture.mjs", require.resolve("../fixtures/quality/eslint.fixture.mjs"));
-  copyFixture(directory, "fixture.mjs", require.resolve("../fixtures/quality/command.fixture.mjs"));
+  const manifest = JSON.parse(readFileSync(join(PROJECT_ROOT, testData.setup.joinSecondPackageJson), "utf8"));
+  write(testData.setup.write, JSON.stringify({ version: manifest.devDependencies.eslint, bin: testData.setup.bin }));
+  copyFixture(directory, testData.setup.copyFixtureSecond, require.resolve("../fixtures/quality/eslint.fixture.mjs"));
+  copyFixture(directory, testData.setup.copyFixtureSecondFixtureMjs, require.resolve("../fixtures/quality/command.fixture.mjs"));
   copyFixture(directory, dependencyCheck, require.resolve("../fixtures/quality/dependency-check.fixture.mjs"));
 
   const commands = {};
@@ -77,48 +78,42 @@ function fixture(t) {
 
   for (const step of [...fixtureSteps, ...formatSteps]) {
     commands[step.name] = [
-      ["node", "fixture.mjs", step.name]
+      ["node", testData.setup.sampleFixtureMjs, step.name]
     ];
     gates[step.name] = [step];
   }
 
   copyFixture(directory, "tooling/quality/config/gates.mjs", require.resolve("../fixtures/quality/gates.fixture.mjs"));
 
-  commands[failedStep] = [
-    ["cli", "eslint"]
-  ];
+  commands[failedStep] = testData.setup.commandsFailedStep();
 
   commands["format:line-endings:check"] = [
     ["node", dependencyCheck],
-    ["script", "fixture-alias"]
+    testData.setup.sample2()
   ];
-  commands["fixture-alias"] = [
-    ["node", "fixture.mjs", "nested"]
-  ];
+  commands["fixture-alias"] = testData.setup.commandsFixtureAlias();
 
-  commands["security:audit"] = [
-    ["npm", "audit"]
-  ];
+  commands["security:audit"] = testData.setup.commandsSecurityAudit();
   commands["deps:check"] = [
     ["node", dependencyCheck]
   ];
 
   write(COMMANDS_PATH, JSON.stringify(commands));
 
-  const context = { outputMarker, errorMarker, payloadBytes: 2 * 1024 * 1024, eslintFailure: 7, dependencyFailure: 9, gates, stage: null };
+  const context = { outputMarker, errorMarker, payloadBytes: 2 * 1024 * 1024, eslintFailure: testData.setup.eslintFailure, dependencyFailure: testData.setup.dependencyFailure, gates, stage: testData.setup.stage };
   const updateContext = (changes = {}) => {
     Object.assign(context, changes);
     write(FIXTURE_CONTEXT_FILE, JSON.stringify(context));
   };
 
   updateContext();
-  const environment = { ...process.env, npm_execpath: join(directory, "fixture.mjs"), [languageConfig.LANGUAGE_ENVIRONMENT]: "en", [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
+  const environment = { ...process.env, npm_execpath: join(directory, testData.setup.joinSecondFixtureMjs), [languageConfig.LANGUAGE_ENVIRONMENT]: testData.setup.languageConfigLANGUAGEENVIRONMENT, [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
 
   delete environment[TERMINAL_SESSION.environment];
 
   function run(args, colored = false, entrypoint = GATE_RUNNER) {
     const { force, disable } = TERMINAL_OUTPUT.colorEnvironment;
-    const env = { ...environment, [force]: colored ? "1" : "0" };
+    const env = { ...environment, [force]: colored ? testData.setup.force : testData.setup.forceValue0 };
     delete env[disable];
     const result = spawnSync(process.execPath, [entrypoint, ...args], { cwd: directory, env, encoding: "utf8" });
 
@@ -129,7 +124,7 @@ function fixture(t) {
 
     const root = join(directory, TOOLING_LOG_ROOT);
     const entries = readdirSync(root).sort();
-    const latest = join(root, entries.at(-1));
+    const latest = join(root, entries.at(testData.setup.at));
 
     return { result, latest };
   }
@@ -141,7 +136,7 @@ function assertDiagnosticPath(run, directory, file, key, ...values) {
   const relative = posix.join(TOOLING_LOG_ROOT, basename(run.latest), file);
   const absolute = join(directory, relative);
   const output = stripVTControlCharacters(run.result.stdout + run.result.stderr);
-  const expected = messages.forLanguage("en").logText(key, ...values, relative);
+  const expected = messages.forLanguage(testData.setup.forLanguage).logText(key, ...values, relative);
 
   assert.ok(output.includes(expected));
   assert.ok(!output.includes(absolute));
@@ -149,10 +144,11 @@ function assertDiagnosticPath(run, directory, file, key, ...values) {
 }
 
 test(messages.logText("test.quality-gate.streams"), (t) => {
+  const samples = testData.qualityGateStreams;
   const { run, directory, commands, write, updateContext } = fixture(t);
-  const catalog = messages.forLanguage("en");
+  const catalog = messages.forLanguage(samples.forLanguage);
 
-  const execution = run(["ci"], true);
+  const execution = run(samples.run(), samples.runSecond);
   const { result, latest } = execution;
   assert.equal(result.status, 1);
 
@@ -163,133 +159,131 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   assert.equal(report.total, fixtureSteps.length);
   assert.equal(report.passed, report.total - 1);
   assert.equal(report.failed, 1);
-  const failedSummary = catalog.logText("tooling.quality.summary", "ci", `${ansi.success}${report.passed}${ansi.reset}`, `${ansi.failure}${report.failed}${ansi.reset}`, report.deferred, report.total);
+  const failedSummary = catalog.logText("tooling.quality.summary", samples.logTextSecond, `${ansi.success}${report.passed}${ansi.reset}`, `${ansi.failure}${report.failed}${ansi.reset}`, report.deferred, report.total);
   assert.ok(result.stdout.includes(failedSummary));
   assert.deepEqual(report.results.map(({ name }) => name), fixtureSteps.map(({ name }) => name));
 
   const failed = report.results.find(({ name }) => name === failedStep);
-  assert.equal(failed.exitCode, 7);
-  assertDiagnosticPath(execution, directory, "lint-js.log", "tooling.quality.step_failed", failedStep);
-  assertDiagnosticPath(execution, directory, QUALITY_REPORT.summary, "tooling.quality.report");
+  assert.equal(failed.exitCode, samples.expectedExitCode);
+  assertDiagnosticPath(execution, directory, samples.assertDiagnosticPathThird, samples.assertDiagnosticPathFourth, failedStep);
+  assertDiagnosticPath(execution, directory, QUALITY_REPORT.summary, samples.assertDiagnosticPathFourthToolingQualityReport);
 
   const log = readFileSync(failed.log, "utf8");
   assert.ok(log.includes(outputMarker) && log.includes(errorMarker));
   assert.ok(log.length > 2 * 1024 * 1024);
 
-  const nested = readFileSync(join(latest, "format-line-endings-check.log"), "utf8");
-  assert.ok(nested.includes("nested") && !nested.includes(dependencyCheck));
-  assert.ok(readFileSync(join(latest, "security-audit.log"), "utf8").includes("audit"));
+  const nested = readFileSync(join(latest, samples.joinSecond), "utf8");
+  assert.ok(nested.includes(samples.includes) && !nested.includes(dependencyCheck));
+  assert.ok(readFileSync(join(latest, samples.joinSecondSecurityAuditLog), "utf8").includes(samples.includesAudit));
 
-  commands[failedStep] = [
-    ["node", "fixture.mjs"]
-  ];
+  commands[failedStep] = samples.commandsFailedStep();
   write(COMMANDS_PATH, JSON.stringify(commands));
-  const success = run(["ci"], true).result;
+  const success = run(samples.run(), samples.runSecond).result;
   assert.equal(success.status, 0);
-  const successSummary = catalog.logText("tooling.quality.summary", "ci", `${ansi.success}${report.total}${ansi.reset}`, 0, 0, report.total);
+  const successSummary = catalog.logText("tooling.quality.summary", samples.logTextSecond, `${ansi.success}${report.total}${ansi.reset}`, samples.logTextFourth, samples.logTextFifth, report.total);
   assert.ok(success.stdout.includes(successSummary));
 
   rmSync(join(directory, calculationTest));
-  const missing = run(["test:calculation"]);
+  const missing = run(samples.run2());
 
   assert.equal(missing.result.status, 1);
-  assert.ok(readFileSync(join(missing.latest, "test-calculation.log"), "utf8").includes(calculationTest));
-  assertDiagnosticPath(missing, directory, "test-calculation.log", "tooling.quality.step_failed", "test:calculation");
+  assert.ok(readFileSync(join(missing.latest, samples.joinSecondTestCalculationLog), "utf8").includes(calculationTest));
+  assertDiagnosticPath(missing, directory, samples.assertDiagnosticPathThirdTestCalculationLog, samples.assertDiagnosticPathFourth, samples.assertDiagnosticPathFifth);
 
   copyFixture(directory, "tooling/repository/config/stage.mjs", require.resolve("../fixtures/quality/stage.fixture.mjs"));
   updateContext({
     stage: { STAGES, STAGE_NUMBER_WIDTH, CURRENT_STAGE: STAGES.jobs - 1 }
   });
 
-  const deferred = run(["test:calculation"]);
+  const deferred = run(samples.run2());
   const deferredReport = JSON.parse(readFileSync(join(deferred.latest, QUALITY_REPORT.summary), "utf8"));
 
   assert.equal(deferred.result.status, 0);
   assert.equal(deferredReport.deferred, 1);
   assert.equal(deferredReport.passed, 0);
 
-  const deferredAggregate = run(["ci"], true).result;
-  const deferredSummary = catalog.logText("tooling.quality.summary", "ci", `${ansi.success}${report.total - 1}${ansi.reset}`, 0, `${ansi.warning}1${ansi.reset}`, report.total);
+  const deferredAggregate = run(samples.run(), samples.runSecond).result;
+  const deferredSummary = catalog.logText("tooling.quality.summary", samples.logTextSecond, `${ansi.success}${report.total - 1}${ansi.reset}`, samples.logTextFourth, `${ansi.warning}1${ansi.reset}`, report.total);
   assert.equal(deferredAggregate.status, 0);
   assert.ok(deferredAggregate.stdout.includes(deferredSummary));
 });
 
 test(messages.logText("test.quality-gate.diagnostics"), (t) => {
+  const samples = testData.qualityGateDiagnostics;
   const { run, write, directory } = fixture(t);
 
   const direct = run([failedStep]);
-  assert.equal(direct.result.status, 7);
-  assertDiagnosticPath(direct, directory, "lint-js.log", "tooling.quality.step_failed", failedStep);
-  assertDiagnosticPath(direct, directory, QUALITY_REPORT.summary, "tooling.quality.report");
+  assert.equal(direct.result.status, samples.expectedStatus);
+  assertDiagnosticPath(direct, directory, samples.assertDiagnosticPathThird, samples.assertDiagnosticPathFourth, failedStep);
+  assertDiagnosticPath(direct, directory, QUALITY_REPORT.summary, samples.assertDiagnosticPathFourthToolingQualityReport);
 
-  const dispatched = run(["deps:check"], false, DISPATCHER);
-  assert.equal(dispatched.result.status, 9);
-  assertDiagnosticPath(dispatched, directory, "deps-check.log", "tooling.quality.step_failed", "deps:check");
+  const dispatched = run(samples.run(), samples.runSecond, DISPATCHER);
+  assert.equal(dispatched.result.status, samples.expectedStatusValue9);
+  assertDiagnosticPath(dispatched, directory, samples.assertDiagnosticPathThirdDepsCheckLog, samples.assertDiagnosticPathFourth, samples.assertDiagnosticPathFifth);
 
-  const missing = run(["deps:check"]);
-  assert.equal(missing.result.status, 9);
+  const missing = run(samples.run());
+  assert.equal(missing.result.status, samples.expectedStatusValue9);
 
-  const invalid = run(["ci", "--lang", "invalid"]);
+  const invalid = run(samples.run2());
   assert.equal(invalid.result.status, 1);
-  assert.match(readFileSync(join(invalid.latest, QUALITY_REPORT.initializationLog), "utf8"), /invalid/u);
-  assertDiagnosticPath(invalid, directory, QUALITY_REPORT.initializationLog, "tooling.quality.step_failed", "ci");
+  assert.match(readFileSync(join(invalid.latest, QUALITY_REPORT.initializationLog), "utf8"), samples.expectedReadFileSync());
+  assertDiagnosticPath(invalid, directory, QUALITY_REPORT.initializationLog, samples.assertDiagnosticPathFourth, samples.assertDiagnosticPathFifthCi);
 
-  write(COMMANDS_PATH, "{");
+  write(COMMANDS_PATH, samples.writeSecond);
 
-  const broken = run(["ci"]);
+  const broken = run(samples.run3());
 
   assert.equal(broken.result.status, 1);
-  assert.match(readFileSync(join(broken.latest, QUALITY_REPORT.initializationLog), "utf8"), /SyntaxError/u);
+  assert.match(readFileSync(join(broken.latest, QUALITY_REPORT.initializationLog), "utf8"), samples.expectedReadFileSync2());
 });
 
 test(messages.logText("test.quality-gate.format"), (t) => {
+  const samples = testData.qualityGateFormat;
   const { run, write, commands, updateContext } = fixture(t);
-  const names = ["deps:check", "format:line-endings", "format:prettier", "format:json", "format:js", "format:python", "format:css", "format:rust"];
+  const names = samples.names();
 
   assert.deepEqual(formatSteps.map(({ name }) => name), names);
 
-  updateContext({ dependencyFailure: 0 });
-  const success = run(["format"]);
+  updateContext(samples.updateContext());
+  const success = run(samples.run());
   const report = JSON.parse(readFileSync(join(success.latest, QUALITY_REPORT.summary), "utf8"));
 
   assert.equal(success.result.status, 0);
   assert.equal(report.complete, true);
   assert.equal(report.passed, names.length);
   assert.deepEqual(report.results.map(({ name }) => name), names);
-  assert.deepEqual(report.remaining, []);
+  assert.deepEqual(report.remaining, samples.expectedRemaining());
 
   for (const name of names) assert.ok(success.result.stdout.includes(` ${name}\n> `));
-  for (const name of names.slice(1)) assert.ok(success.result.stdout.includes(`${outputMarker} ${name}`));
+  for (const name of names.slice(samples.slice)) assert.ok(success.result.stdout.includes(`${outputMarker} ${name}`));
 
-  for (const entry of report.results.slice(1)) assert.ok(readFileSync(entry.log, "utf8").includes(outputMarker));
+  for (const entry of report.results.slice(samples.slice)) assert.ok(readFileSync(entry.log, "utf8").includes(outputMarker));
 
-  commands["format:json"] = [
-    ["cli", "eslint"]
-  ];
+  commands["format:json"] = samples.commandsFormatJson();
   write(COMMANDS_PATH, JSON.stringify(commands));
 
-  const failure = run(["format"]);
+  const failure = run(samples.run());
   const incomplete = JSON.parse(readFileSync(join(failure.latest, QUALITY_REPORT.summary), "utf8"));
 
   assert.equal(failure.result.status, 1);
   assert.equal(incomplete.complete, false);
   assert.equal(incomplete.failed, 1);
-  assert.deepEqual(incomplete.remaining, names.slice(4));
-  assert.equal(incomplete.results.at(-1).exitCode, 7);
-  assert.ok(readFileSync(incomplete.results.at(-1).log, "utf8").includes(errorMarker));
+  assert.deepEqual(incomplete.remaining, names.slice(samples.sliceValue4));
+  assert.equal(incomplete.results.at(samples.at).exitCode, samples.expectedExitCode);
+  assert.ok(readFileSync(incomplete.results.at(samples.at).log, "utf8").includes(errorMarker));
   assert.ok(!failure.result.stdout.includes(`${outputMarker}x`));
 });
 
 function dependencyInstallationFixture(t) {
-  const directory = mkdtempSync(join(tmpdir(), "ousia-dependency-installation-"));
+  const directory = mkdtempSync(join(tmpdir(), testData.setup.joinSecondOusiaDependencyInstallation));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
   const installer = "tooling/build/scripts/install-dependencies.mjs";
   const availability = "tooling/build/src/processes/availability.mjs";
-  const npm = "npm-fixture.mjs";
-  const calls = "calls.jsonl";
+  const npm = testData.setup.npm;
+  const calls = testData.setup.calls;
 
-  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/terminal", "tooling/messages", "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
+  for (const path of [testData.setup.sample, testData.setup.sampleSrc, testData.setup.sampleTerminal, testData.setup.sampleMessages, "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
@@ -297,8 +291,8 @@ function dependencyInstallationFixture(t) {
 
   const manifest = JSON.parse(readFileSync(join(directory, MANIFEST_PATH), "utf8"));
   const npmVersion = manifest.engines.npm;
-  const npmFailure = 7;
-  const guardCall = ["requireDependencyIdle"];
+  const npmFailure = testData.setup.npmFailure;
+  const guardCall = testData.setup.guardCall();
 
   function write(path, content) {
     const destination = join(directory, path);
@@ -309,7 +303,7 @@ function dependencyInstallationFixture(t) {
   copyFixture(directory, availability, require.resolve("../fixtures/quality/availability.fixture.mjs"));
   copyFixture(directory, npm, require.resolve("../fixtures/quality/npm.fixture.mjs"));
 
-  function run({ language = "en", requiredNode = process.versions.node, detectedNpm = npmVersion, versionFails = false, installFails = false, missingNpm = false, missingManifest = false } = {}) {
+  function run({ language = testData.setup.sampleEn, requiredNode = process.versions.node, detectedNpm = npmVersion, versionFails = testData.setup.sampleDisabled, installFails = testData.setup.sampleDisabled, missingNpm = testData.setup.sampleDisabled, missingManifest = testData.setup.sampleDisabled } = {}) {
     write(MANIFEST_PATH, JSON.stringify({
       ...manifest,
       engines: { ...manifest.engines, node: requiredNode }
@@ -322,7 +316,7 @@ function dependencyInstallationFixture(t) {
       npmFailure,
       scenario: { npmVersion: detectedNpm, versionFails, installFails }
     }));
-    write(calls, "");
+    write(calls, testData.setup.writeSecond);
 
     const env = { ...process.env, npm_execpath: join(directory, npm), [languageConfig.LANGUAGE_ENVIRONMENT]: language, [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
     if (missingNpm) delete env.npm_execpath;
@@ -330,7 +324,7 @@ function dependencyInstallationFixture(t) {
     const result = spawnSync(process.execPath, [installer], { cwd: directory, env, encoding: "utf8" });
     assert.ifError(result.error);
 
-    const invocations = readFileSync(join(directory, calls), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+    const invocations = readFileSync(join(directory, calls), "utf8").split(testData.setup.split).filter(Boolean).map((line) => JSON.parse(line));
     return { result, invocations };
   }
 
@@ -338,66 +332,56 @@ function dependencyInstallationFixture(t) {
 }
 
 test(messages.logText("test.quality-gate.toolchains"), (t) => {
+  const samples = testData.qualityGateToolchains;
   const { run, npmVersion } = dependencyInstallationFixture(t);
-  const mismatch = "0.0.0";
+  const mismatch = samples.mismatch;
 
   for (const language of languageConfig.LANGUAGES) {
     const catalog = messages.forLanguage(language);
     const nodeMismatch = run({ language, requiredNode: mismatch });
 
     assert.equal(nodeMismatch.result.status, 1);
-    assert.deepEqual(nodeMismatch.invocations, []);
+    assert.deepEqual(nodeMismatch.invocations, samples.expectedInvocations());
     assert.equal(nodeMismatch.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.node_version_mismatch", mismatch, process.versions.node)));
 
     const npmMismatch = run({ language, detectedNpm: mismatch });
     assert.equal(npmMismatch.result.status, 1);
-    assert.deepEqual(npmMismatch.invocations, [
-      ["--version"]
-    ]);
+    assert.deepEqual(npmMismatch.invocations, samples.expectedInvocations2());
     assert.equal(npmMismatch.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.npm_version_mismatch", npmVersion, mismatch)));
   }
 });
 
 test(messages.logText("test.quality-gate.dependency-failure"), (t) => {
+  const samples = testData.qualityGateDependencyFailure;
   const { run, npmFailure, guardCall } = dependencyInstallationFixture(t);
 
   for (const language of languageConfig.LANGUAGES) {
     const catalog = messages.forLanguage(language);
     const npmError = catalog.errorText("tooling.command", process.execPath, npmFailure);
-    const versionFailure = run({ language, versionFails: true });
+    const versionFailure = run({ language, versionFails: samples.versionFails });
 
     assert.equal(versionFailure.result.status, 1);
-    assert.deepEqual(versionFailure.invocations, [
-      ["--version"]
-    ]);
+    assert.deepEqual(versionFailure.invocations, samples.expectedInvocations());
     assert.equal(versionFailure.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.npm_version_failed", npmError)));
 
-    const missing = run({ language, missingNpm: true });
+    const missing = run({ language, missingNpm: samples.missingNpm });
     assert.equal(missing.result.status, 1);
-    assert.deepEqual(missing.invocations, []);
-    assert.equal(missing.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.npm_version_failed", catalog.errorText("tooling.requirement", "npm_execpath"))));
+    assert.deepEqual(missing.invocations, samples.expectedInvocations2());
+    assert.equal(missing.result.stderr.trim(), catalog.errorText("tooling.dependencies.preflight_failed", catalog.errorText("tooling.dependencies.npm_version_failed", catalog.errorText("tooling.requirement", samples.errorTextSecond))));
 
-    const broken = run({ language, missingManifest: true });
+    const broken = run({ language, missingManifest: samples.missingManifest });
     assert.equal(broken.result.status, 1);
-    assert.deepEqual(broken.invocations, []);
-    assert.ok(broken.result.stderr.startsWith(catalog.errorText("tooling.dependencies.preflight_failed", "")));
+    assert.deepEqual(broken.invocations, samples.expectedInvocations2());
+    assert.ok(broken.result.stderr.startsWith(catalog.errorText("tooling.dependencies.preflight_failed", samples.errorTextSecondEmpty)));
 
-    const failedInstall = run({ language, installFails: true });
+    const failedInstall = run({ language, installFails: samples.installFails });
     assert.equal(failedInstall.result.status, 1);
-    assert.deepEqual(failedInstall.invocations, [
-      ["--version"],
-      guardCall,
-      ["ci", "--include=dev"]
-    ]);
+    assert.deepEqual(failedInstall.invocations, [samples.expectedInvocations3(), guardCall, samples.expectedInvocations4()]);
     assert.equal(failedInstall.result.stderr.trim(), catalog.errorText("tooling.dependencies.install_failed", npmError));
 
     const success = run({ language });
     assert.equal(success.result.status, 0);
-    assert.deepEqual(success.invocations, [
-      ["--version"],
-      guardCall,
-      ["ci", "--include=dev"]
-    ]);
-    assert.equal(success.result.stderr, "");
+    assert.deepEqual(success.invocations, [samples.expectedInvocations3(), guardCall, samples.expectedInvocations4()]);
+    assert.equal(success.result.stderr, samples.expectedStderr);
   }
 });
