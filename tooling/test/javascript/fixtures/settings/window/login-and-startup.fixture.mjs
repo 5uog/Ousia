@@ -5,14 +5,14 @@
 
 export const loginAndStartupCases = {
   settingsLinuxLogin: {
-    joinSecond: "login-home",
+    loginHomeDirectory: "login-home",
     systemConfigDirectory: "system",
     split: () => /\r?\n/u,
     expectedGroup: /** @type {const} */ ("[Desktop Entry]"),
     expectedLength: /** @type {const} */ (5),
     set: "Type=Application",
     write: true,
-    verifyEntrySecond: false,
+    visibleAutostartEntry: false,
     reconcile: true,
     writeDisabled: false,
     hiddenAutostartEntry: true,
@@ -53,7 +53,7 @@ export const loginAndStartupCases = {
     enabledDisabled: false,
     scopeMachine: "machine",
     name: "other-entry",
-    args2: () => ["--other-mode"],
+    unrecognizedStartupArguments: () => ["--other-mode"],
     writeDisabled: false,
     expectedWrites: /** @type {const} */ (2)
   }

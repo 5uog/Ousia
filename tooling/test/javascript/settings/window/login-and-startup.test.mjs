@@ -16,7 +16,7 @@ import { loginAndStartupCases as testData } from "../../fixtures/settings/window
 
 test(messages.logText("test.settings.linux-login"), () => {
   const samples = testData.settingsLinuxLogin;
-  const home = join(root, samples.joinSecond);
+  const home = join(root, samples.loginHomeDirectory);
   const oldPath = `/opt/Old ${PRODUCT.name}.AppImage`;
   const newPath = `/opt/New ${PRODUCT.name}.AppImage`;
   const directory = join(home, LOGIN_ENTRY.defaultConfigDirectory, LOGIN_ENTRY.autostartDirectory);
@@ -33,12 +33,12 @@ test(messages.logText("test.settings.linux-login"), () => {
   const previous = createLinuxLogin(home, undefined, oldPath, system);
   assert.equal(previous.read(), false);
   assert.equal(previous.write(samples.write), true);
-  verifyEntry(oldPath, samples.verifyEntrySecond);
+  verifyEntry(oldPath, samples.visibleAutostartEntry);
   assert.equal(previous.read(), true);
   const relocated = createLinuxLogin(home, undefined, newPath, system);
   assert.equal(relocated.read(), null);
   assert.equal(relocated.reconcile(samples.reconcile), true);
-  verifyEntry(newPath, samples.verifyEntrySecond);
+  verifyEntry(newPath, samples.visibleAutostartEntry);
   assert.equal(relocated.write(samples.writeDisabled), false);
   verifyEntry(newPath, samples.hiddenAutostartEntry);
   assert.equal(relocated.reconcile(samples.reconcile), false);
@@ -155,7 +155,7 @@ test(messages.logText("test.settings.windows-login"), () => {
   for (const unrelated of [
     { ...entry, scope: samples.scopeMachine },
     { ...entry, name: samples.name },
-    { ...entry, args: samples.args2() },
+    { ...entry, args: samples.unrecognizedStartupArguments() },
     { ...entry, path: `C:\\Other\\${PRODUCT.name}.exe` }
   ]) {
     items = [unrelated];
