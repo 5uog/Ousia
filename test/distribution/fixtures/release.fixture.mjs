@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { TEST_ROOT } from "../../../tooling/repository/config/paths.mjs";
+import { TEST_ROOT } from "../../../tooling/shared/repository/config/paths.mjs";
 
 export const releaseFixture = Object.freeze({
   licenceContract: "src/config/app/data/licensing.json",

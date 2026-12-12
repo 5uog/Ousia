@@ -14,7 +14,7 @@ import { TextDecoder } from "node:util";
 import { TEXT_ENCODING } from "../config/format/text.mjs";
 import { collectFiles, PROJECT_ROOT, relativeToProject } from "../filesystem/files.mjs";
 import { isBinaryFile, shouldExcludeFile, shouldExcludeDirectory } from "../filesystem/file-policy.mjs";
-import { GENERATED_EXPORT_FILE_NAMES } from "../../exporter/config/options.mjs";
+import { GENERATED_EXPORT_FILE_NAMES } from "../../../exporter/config/options.mjs";
 
 const require = createRequire(import.meta.url);
 const { errorText, logText } = require("../../messages/catalog.cjs");

@@ -9,15 +9,15 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
-import { RELEASE_SOURCE } from "../../tooling/repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../tooling/repository/config/paths.mjs";
-import { readJson } from "../../tooling/repository/metadata/manifest.mjs";
+import { RELEASE_SOURCE } from "../../tooling/shared/repository/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../tooling/shared/repository/config/paths.mjs";
+import { readJson } from "../../tooling/shared/repository/metadata/manifest.mjs";
 import { distribution } from "../../tooling/automation/build/distribution/distribution.mjs";
 import { referenceFingerprint } from "./helpers/fingerprint.mjs";
 import { referenceLicence } from "./fixtures/release-reference.fixture.mjs";
 import { releaseFixture } from "./fixtures/release.fixture.mjs";
 import { signArtifacts, signDistribution, signingKeyPath, updateSigner } from "../../tooling/automation/build/distribution/update-signature.mjs";
-import messages from "../../tooling/messages/catalog.cjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { updateSignatureCases as testData } from "./fixtures/update-signature.fixture.mjs";
 
 const { version } = readJson(MANIFEST_PATH);

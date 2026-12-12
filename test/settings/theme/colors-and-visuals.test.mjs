@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { root } from "../fixtures/runtime.fixture.mjs";
 import { gainTone, THEME_COLOR_ROLES, isThemeColors, themeContrast, THEME_VISUALS, THEME_VISUAL_KEYS, isThemeVisuals, isThemeVisualValue, sameAppearanceProjection, observeTheme, updateTheme } from "../fixtures/theme.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, APPEARANCE_STORAGE } from "../fixtures/appearance.fixture.mjs";

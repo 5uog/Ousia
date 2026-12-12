@@ -6,10 +6,10 @@
 import { createRequire } from "node:module";
 import { inflateSync } from "node:zlib";
 import { PNG_COLOR, PNG_FILTER, PNG_SAMPLE, PNG_METHOD, CHANNELS_BY_COLOR_TYPE, ALLOWED_BIT_DEPTHS } from "./constants/png.mjs";
-import { PNG_STRUCTURE } from "../repository/config/image-formats.mjs";
+import { PNG_STRUCTURE } from "../shared/repository/config/image-formats.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../messages/catalog.cjs");
+const { errorText } = require("../shared/messages/catalog.cjs");
 
 const PNG_SIGNATURE = Buffer.from(PNG_STRUCTURE.signature);
 

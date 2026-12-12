@@ -9,14 +9,14 @@ import { readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { basename, join, posix } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { createRequire } from "node:module";
-import { TOOLING_LOG_ROOT } from "../../tooling/repository/config/logging.mjs";
+import { TOOLING_LOG_ROOT } from "../../tooling/shared/repository/config/logging.mjs";
 import { QUALITY_REPORT } from "../../tooling/automation/quality/config/report.mjs";
-import { STAGES, STAGE_NUMBER_WIDTH } from "../../tooling/repository/config/stage.mjs";
+import { STAGES, STAGE_NUMBER_WIDTH } from "../../tooling/shared/repository/config/stage.mjs";
 import { ansi } from "./fixtures/terminal-protocol.fixture.mjs";
 import { GATES } from "../../tooling/automation/quality/config/gates.mjs";
-import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../tooling/repository/config/commands.mjs";
-import languageConfig from "../../tooling/messages/config/language.cjs";
-import messages from "../../tooling/messages/catalog.cjs";
+import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../tooling/shared/repository/config/commands.mjs";
+import languageConfig from "../../tooling/shared/messages/config/language.cjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { qualityGateCases as testData, copyFixture, createQualityGateFixture, createDependencyInstallationFixture } from "./fixtures/quality-gate.fixture.mjs";
 
 const require = createRequire(import.meta.url);
@@ -108,7 +108,7 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   assert.ok(readFileSync(join(missing.latest, samples.calculationLogFilename), "utf8").includes(calculationTest));
   assertDiagnosticPath(missing, directory, samples.missingCalculationLogFilename, samples.stepFailedMessage, samples.calculationGateName);
 
-  copyFixture(directory, "tooling/repository/config/stage.mjs", require.resolve("./fixtures/stage.fixture.mjs"));
+  copyFixture(directory, "tooling/shared/repository/config/stage.mjs", require.resolve("./fixtures/stage.fixture.mjs"));
   updateContext({
     stage: { STAGES, STAGE_NUMBER_WIDTH, CURRENT_STAGE: STAGES.jobs - 1 }
   });

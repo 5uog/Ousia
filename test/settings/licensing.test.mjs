@@ -9,8 +9,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { requirePath } from "../../tooling/repository/filesystem/paths.mjs";
-import messages from "../../tooling/messages/catalog.cjs";
+import { requirePath } from "../../tooling/shared/repository/filesystem/paths.mjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { root, load } from "./fixtures/runtime.fixture.mjs";
 import { openDatabase, createSettings, READ_ONLY_FIXTURE_SQL } from "./fixtures/persistence.fixture.mjs";
 import { fixtureVersion } from "./fixtures/application.fixture.mjs";

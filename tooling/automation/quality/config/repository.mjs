@@ -4,11 +4,11 @@
  */
 
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, TEST_ROOT, DOCKER_TEST_ROOT, NATIVE_SOURCE_ROOTS } from "../../../repository/config/paths.mjs";
-import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
-import { RELOCATED_STORAGE_DIRECTORY } from "../../../repository/config/exclusions.mjs";
-import { RUST_FORMAT } from "../../../repository/config/format/rust.mjs";
-import { PYTHON_SOURCE_PATTERN } from "../../../repository/config/format/python.mjs";
+import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, TEST_ROOT, DOCKER_TEST_ROOT, NATIVE_SOURCE_ROOTS } from "../../../shared/repository/config/paths.mjs";
+import { TOOLING_LOG_ROOT } from "../../../shared/repository/config/logging.mjs";
+import { RELOCATED_STORAGE_DIRECTORY } from "../../../shared/repository/config/exclusions.mjs";
+import { RUST_FORMAT } from "../../../shared/repository/config/format/rust.mjs";
+import { PYTHON_SOURCE_PATTERN } from "../../../shared/repository/config/format/python.mjs";
 
 export const SOURCE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
 export const SPDX_HEADER_SPACING = /^(?:\/\*\n \* SPDX-FileCopyrightText:[^\n]+\n \* SPDX-License-Identifier:[^\n]+\n \*\/|(?:\/\/|#) SPDX-FileCopyrightText:[^\n]+\n(?:\/\/|#) SPDX-License-Identifier:[^\n]+)\n\n(?=[^\n])/u;

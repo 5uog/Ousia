@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
-import messages from "../../tooling/messages/catalog.cjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { root } from "./fixtures/runtime.fixture.mjs";
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, createDesktopSettings } from "./fixtures/desktop.fixture.mjs";
 import { CONTRACT_VERSION, isRequest } from "./fixtures/ipc.fixture.mjs";

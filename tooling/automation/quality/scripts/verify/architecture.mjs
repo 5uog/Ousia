@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { directoryLayoutError, dockerDirectoryLayoutError } from "../../inspection/layout.mjs";
@@ -14,18 +14,18 @@ import { resolve, relative, sep, dirname } from "node:path";
 import { createRequire, isBuiltin } from "node:module";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { BUILD_CONFIG } from "../../../build/config/packaging.mjs";
-import { absolute, displayProjectPath } from "../../../../repository/filesystem/paths.mjs";
-import { pending, verified } from "../../../../messages/report.mjs";
+import { absolute, displayProjectPath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { pending, verified } from "../../../../shared/messages/report.mjs";
 import { SOURCE_PATTERN, SOURCE_NAME_PATTERN, DOCKER_LAYOUT_ROOTS } from "../../config/repository.mjs";
 import { PUBLIC_ENTRY, UI_OWNERS } from "../../config/architecture.mjs";
 import { TOOLING_OWNER_ROOTS, TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, TOOLING_PRODUCT_CONTRACTS, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
-import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../../repository/config/exclusions.mjs";
-import { CURRENT_STAGE, STAGES } from "../../../../repository/config/stage.mjs";
-import { collectFiles, relativeToProject } from "../../../../repository/filesystem/files.mjs";
-import messages from "../../../../messages/catalog.cjs";
+import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../../shared/repository/config/exclusions.mjs";
+import { CURRENT_STAGE, STAGES } from "../../../../shared/repository/config/stage.mjs";
+import { collectFiles, relativeToProject } from "../../../../shared/repository/filesystem/files.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
 import { DOCKER_ENTRYPOINTS } from "../../../docker/config/entrypoints.mjs";
-import { commandEntrypoints } from "../../../../repository/execution/commands.mjs";
-import { MANIFEST_PATH, SOURCE_ROOTS, TEST_ROOT } from "../../../../repository/config/paths.mjs";
+import { commandEntrypoints } from "../../../../shared/repository/execution/commands.mjs";
+import { MANIFEST_PATH, SOURCE_ROOTS, TEST_ROOT } from "../../../../shared/repository/config/paths.mjs";
 
 const ts = (await import("typescript")).default;
 const root = absolute(BUILD_PATHS.source);

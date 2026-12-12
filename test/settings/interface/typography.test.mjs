@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { DEFAULT_APPEARANCE, restoreAppearance } from "../fixtures/appearance.fixture.mjs";
 import { assertNaturalLog } from "../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../fixtures/application.fixture.mjs";

@@ -5,14 +5,14 @@
 
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
-import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
+import { MANIFEST_PATH } from "../../../shared/repository/config/paths.mjs";
 import { CONTAINER_COMPATIBILITY } from "../config/process.mjs";
 import { ELECTRON_DEPENDENCY } from "../config/paths.mjs";
-import { readJson } from "../../../repository/metadata/manifest.mjs";
-import { requirePath } from "../../../repository/filesystem/paths.mjs";
-import { run } from "../../../repository/execution/process.mjs";
-import { sectionBoundary } from "../../../terminal/render.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { requirePath } from "../../../shared/repository/filesystem/paths.mjs";
+import { run } from "../../../shared/repository/execution/process.mjs";
+import { sectionBoundary } from "../../../shared/terminal/render.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 const require = createRequire(import.meta.url);
 

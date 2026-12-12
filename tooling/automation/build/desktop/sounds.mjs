@@ -7,8 +7,8 @@ import { readFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { SOUND_ASSETS, SOUND_WAVE_PROFILE } from "../config/sounds.mjs";
 import { WAV_STRUCTURE } from "../constants/wave.mjs";
-import { requirePath } from "../../../repository/filesystem/paths.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { requirePath } from "../../../shared/repository/filesystem/paths.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 /** @param {Buffer} bytes */
 export function validSound(bytes) {

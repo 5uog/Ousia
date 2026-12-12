@@ -9,7 +9,7 @@ import { TextDecoder } from "node:util";
 import { TEXT_ENCODING } from "./config/format/text.mjs";
 import { CHANGELOG } from "./config/changelog.mjs";
 import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "./config/manifest.mjs";
-import { compareVersions, parseReleaseHeading } from "../../src/helpers/version.ts";
+import { compareVersions, parseReleaseHeading } from "../../../src/helpers/version.ts";
 import messages from "../messages/catalog.cjs";
 
 const decoder = new TextDecoder(TEXT_ENCODING.name, TEXT_ENCODING.lossless);

@@ -5,11 +5,11 @@
 
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
+import { RELEASE_SOURCE } from "../../shared/repository/config/manifest.mjs";
 import { SCAM_GUARD } from "./config/scam.mjs";
 import { SCAM_GITHUB } from "./constants/github-api.mjs";
 import { detectScam } from "./scam-detect.mjs";
-import messages from "../../messages/catalog.cjs";
+import messages from "../../shared/messages/catalog.cjs";
 
 const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
 const apiRoot = `${SCAM_GITHUB.repositoryPath}/${repository}`;

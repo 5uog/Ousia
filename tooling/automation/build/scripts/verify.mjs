@@ -3,26 +3,26 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/cli-language.mjs";
+import "../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { createPublicKey } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
-import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
-import { absolute, requirePath } from "../../../repository/filesystem/paths.mjs";
-import { readJson } from "../../../repository/metadata/manifest.mjs";
-import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { CURRENT_STAGE, STAGES } from "../../../shared/repository/config/stage.mjs";
+import { absolute, requirePath } from "../../../shared/repository/filesystem/paths.mjs";
+import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../shared/repository/config/manifest.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
 import { BUILD_PROCESS_POLICY } from "../config/process.mjs";
 import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS, ICON, MIN_ICON_SIZE, MSI_SCRIPT_PATHS, RELEASE_NOTES_PATH, WINDOWS_PROGRAMS_SCRIPT } from "../config/packaging.mjs";
 import { LICENCE_RESOURCES, PKG_LICENCE } from "../config/licensing.mjs";
-import { PNG_STRUCTURE, SVG_ASSET } from "../../../repository/config/image-formats.mjs";
-import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
+import { PNG_STRUCTURE, SVG_ASSET } from "../../../shared/repository/config/image-formats.mjs";
+import { MANIFEST_PATH } from "../../../shared/repository/config/paths.mjs";
 import { verifySoundAssets } from "../desktop/sounds.mjs";
-import { pending, verified } from "../../../messages/report.mjs";
+import { pending, verified } from "../../../shared/messages/report.mjs";
 
 import { parseReleaseHeading } from "../../../../src/helpers/version.ts";
-import messages from "../../../messages/catalog.cjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 const manifest = readJson(MANIFEST_PATH);
 const png = readFileSync(requirePath(ICON));

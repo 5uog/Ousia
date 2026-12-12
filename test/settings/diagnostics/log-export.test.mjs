@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { root, load } from "../fixtures/runtime.fixture.mjs";
 import { DEFAULT_APPEARANCE } from "../fixtures/appearance.fixture.mjs";
 import { assertFixedLog } from "../helpers/diagnostic-assertions.mjs";

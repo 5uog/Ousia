@@ -3,18 +3,18 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import { writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { artifactFingerprint } from "../../distribution/artifact-fingerprint.mjs";
-import { absolute, displayProjectPath } from "../../../../repository/filesystem/paths.mjs";
+import { absolute, displayProjectPath } from "../../../../shared/repository/filesystem/paths.mjs";
 import { BUILD_METADATA, BUILD_PATHS } from "../../config/paths.mjs";
 import { distribution, releaseTargets } from "../../distribution/distribution.mjs";
 import { signArtifacts, signDistribution, updateSigner } from "../../distribution/update-signature.mjs";
-import { readJson } from "../../../../repository/metadata/manifest.mjs";
-import { MANIFEST_PATH } from "../../../../repository/config/paths.mjs";
-import messages from "../../../../messages/catalog.cjs";
+import { readJson } from "../../../../shared/repository/metadata/manifest.mjs";
+import { MANIFEST_PATH } from "../../../../shared/repository/config/paths.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
 
 const signer = updateSigner();
 const { version } = readJson(MANIFEST_PATH);

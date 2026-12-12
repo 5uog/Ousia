@@ -12,9 +12,9 @@ import { ARTIFACT_DIGEST } from "../../tooling/automation/build/config/release.m
 import { MSI_SCRIPT_PATHS } from "../../tooling/automation/build/config/packaging.mjs";
 import { CONTAINER_COMPATIBILITY } from "../../tooling/automation/build/config/process.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "../../tooling/automation/build/config/paths.mjs";
-import { requirePath } from "../../tooling/repository/filesystem/paths.mjs";
-import { temporaryDirectory } from "../../tooling/repository/filesystem/temporary.mjs";
-import { run } from "../../tooling/repository/execution/process.mjs";
+import { requirePath } from "../../tooling/shared/repository/filesystem/paths.mjs";
+import { temporaryDirectory } from "../../tooling/shared/repository/filesystem/temporary.mjs";
+import { run } from "../../tooling/shared/repository/execution/process.mjs";
 
 import { waitForBuildIdle } from "../../tooling/automation/build/processes/availability.mjs";
 import { electronExecutable } from "../../tooling/automation/build/desktop/electron.mjs";

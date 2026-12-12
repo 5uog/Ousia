@@ -9,10 +9,10 @@ export const TOOLING_OWNER_ROOTS = Object.freeze({
   exporter: "tooling/exporter",
   "png-to-svg": "tooling/png-to-svg",
   quality: "tooling/automation/quality",
-  repository: "tooling/repository",
+  repository: "tooling/shared/repository",
   moderation: "tooling/automation/moderation",
-  messages: "tooling/messages",
-  terminal: "tooling/terminal"
+  messages: "tooling/shared/messages",
+  terminal: "tooling/shared/terminal"
 });
 
 export const TOOLING_OWNERS = Object.freeze({
@@ -32,7 +32,7 @@ export const SCRIPT_CONFIG_DEPENDENCIES = Object.freeze({
   quality: ["docker"]
 });
 
-export const TOOLING_PRODUCT_CONTRACTS = Object.freeze({ "tooling/repository/changelog.mjs": "src/helpers/version.ts", "tooling/automation/build/scripts/verify.mjs": "src/helpers/version.ts", "tooling/automation/build/distribution/release-publication.mjs": "src/helpers/version.ts", "tooling/automation/build/distribution/release-notes.mjs": "src/helpers/version.ts" });
+export const TOOLING_PRODUCT_CONTRACTS = Object.freeze({ "tooling/shared/repository/changelog.mjs": "src/helpers/version.ts", "tooling/automation/build/scripts/verify.mjs": "src/helpers/version.ts", "tooling/automation/build/distribution/release-publication.mjs": "src/helpers/version.ts", "tooling/automation/build/distribution/release-notes.mjs": "src/helpers/version.ts" });
 
 export const RUST_OWNERS = Object.freeze({
   "ousia-compatibility": ["ousia-market"],
@@ -67,7 +67,7 @@ export const APPLICATION_EXTERNALS = Object.freeze({
   "event-stream": []
 });
 
-export const CANONICAL_DEFINITIONS = Object.freeze({ TOOLING_LOG_ROOT: "tooling/repository/config/logging.mjs", COMMAND_LOG: "tooling/repository/config/logging.mjs", QUALITY_REPORT: "tooling/automation/quality/config/report.mjs", TERMINAL_OUTPUT: "tooling/terminal/config/presentation.mjs", TERMINAL_SESSION: "tooling/terminal/config/presentation.mjs", TEST_ROOT: "tooling/repository/config/paths.mjs", TEST_AREAS: "tooling/repository/config/paths.mjs", CURRENT_STAGE: "tooling/repository/config/stage.mjs", SOURCE_ROOTS: "tooling/repository/config/paths.mjs", RUST_OWNERS: "tooling/automation/quality/config/architecture.mjs", APPLICATION_OWNERS: "tooling/automation/quality/config/architecture.mjs", PROJECT_ROOT: "tooling/repository/config/paths.mjs", PRODUCT_NAME: "tooling/repository/config/manifest.mjs", PRODUCT_VERSION_PATTERN: "tooling/repository/config/manifest.mjs", COMMANDS: "tooling/repository/config/commands.mjs", DISPATCHER: "tooling/repository/config/commands.mjs", MANIFEST_PATH: "tooling/repository/config/paths.mjs", LOCK_PATH: "tooling/repository/config/paths.mjs", ASSET_PATHS: "tooling/repository/config/paths.mjs", SVG_ASSET_PATH: "tooling/repository/config/paths.mjs", TYPESCRIPT_PROJECTS: "tooling/repository/config/paths.mjs", BUILD_PATHS: "tooling/automation/build/config/paths.mjs", BUILD_PROCESS_POLICY: "tooling/automation/build/config/process.mjs", RELEASE_WORKFLOW: "tooling/automation/build/config/release.mjs", RELEASE_PUBLICATION: "tooling/automation/build/config/release.mjs", LINUX_ELECTRON_SANDBOX: "tooling/automation/build/config/process.mjs", COMMANDS_PATH: "tooling/repository/config/commands.mjs", DISTRIBUTION_FIXTURE_ROOT: "tooling/repository/config/paths.mjs", WORKER_LAYOUT: "tooling/automation/build/config/paths.mjs", BUILD_CONFIG: "tooling/automation/build/config/packaging.mjs", GATES: "tooling/automation/quality/config/gates.mjs", DEFAULT_EXCLUDED_DIRECTORY_NAMES: "tooling/repository/config/exclusions.mjs", DEFAULT_EXCLUDED_RELATIVE_PREFIXES: "tooling/repository/config/exclusions.mjs" });
+export const CANONICAL_DEFINITIONS = Object.freeze({ TOOLING_LOG_ROOT: "tooling/shared/repository/config/logging.mjs", COMMAND_LOG: "tooling/shared/repository/config/logging.mjs", QUALITY_REPORT: "tooling/automation/quality/config/report.mjs", TERMINAL_OUTPUT: "tooling/shared/terminal/config/presentation.mjs", TERMINAL_SESSION: "tooling/shared/terminal/config/presentation.mjs", TEST_ROOT: "tooling/shared/repository/config/paths.mjs", TEST_AREAS: "tooling/shared/repository/config/paths.mjs", CURRENT_STAGE: "tooling/shared/repository/config/stage.mjs", SOURCE_ROOTS: "tooling/shared/repository/config/paths.mjs", RUST_OWNERS: "tooling/automation/quality/config/architecture.mjs", APPLICATION_OWNERS: "tooling/automation/quality/config/architecture.mjs", PROJECT_ROOT: "tooling/shared/repository/config/paths.mjs", PRODUCT_NAME: "tooling/shared/repository/config/manifest.mjs", PRODUCT_VERSION_PATTERN: "tooling/shared/repository/config/manifest.mjs", COMMANDS: "tooling/shared/repository/config/commands.mjs", DISPATCHER: "tooling/shared/repository/config/commands.mjs", MANIFEST_PATH: "tooling/shared/repository/config/paths.mjs", LOCK_PATH: "tooling/shared/repository/config/paths.mjs", ASSET_PATHS: "tooling/shared/repository/config/paths.mjs", SVG_ASSET_PATH: "tooling/shared/repository/config/paths.mjs", TYPESCRIPT_PROJECTS: "tooling/shared/repository/config/paths.mjs", BUILD_PATHS: "tooling/automation/build/config/paths.mjs", BUILD_PROCESS_POLICY: "tooling/automation/build/config/process.mjs", RELEASE_WORKFLOW: "tooling/automation/build/config/release.mjs", RELEASE_PUBLICATION: "tooling/automation/build/config/release.mjs", LINUX_ELECTRON_SANDBOX: "tooling/automation/build/config/process.mjs", COMMANDS_PATH: "tooling/shared/repository/config/commands.mjs", DISTRIBUTION_FIXTURE_ROOT: "tooling/shared/repository/config/paths.mjs", WORKER_LAYOUT: "tooling/automation/build/config/paths.mjs", BUILD_CONFIG: "tooling/automation/build/config/packaging.mjs", GATES: "tooling/automation/quality/config/gates.mjs", DEFAULT_EXCLUDED_DIRECTORY_NAMES: "tooling/shared/repository/config/exclusions.mjs", DEFAULT_EXCLUDED_RELATIVE_PREFIXES: "tooling/shared/repository/config/exclusions.mjs" });
 
 export const UI_OWNERS = Object.freeze({
   client: ["client"],

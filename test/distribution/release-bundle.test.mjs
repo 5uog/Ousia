@@ -24,10 +24,10 @@ import { collectReleaseTarget, releaseAssetNames, signReleaseBundle, verifyRelea
 import { publicationNotes } from "../../tooling/automation/build/distribution/release-notes.mjs";
 import { publishRelease, validateReleaseTrigger } from "../../tooling/automation/build/distribution/release-publication.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../tooling/automation/build/distribution/update-signature.mjs";
-import { RELEASE_SOURCE } from "../../tooling/repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../tooling/repository/config/paths.mjs";
-import { readJson } from "../../tooling/repository/metadata/manifest.mjs";
-import messages from "../../tooling/messages/catalog.cjs";
+import { RELEASE_SOURCE } from "../../tooling/shared/repository/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../tooling/shared/repository/config/paths.mjs";
+import { readJson } from "../../tooling/shared/repository/metadata/manifest.mjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { releaseBundleCases as testData } from "./fixtures/release-bundle.fixture.mjs";
 
 const { version } = readJson(MANIFEST_PATH);
@@ -253,7 +253,7 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   let failTags = false;
   let malformedTags = false;
   let sequence = 0;
-  const execute = /** @type {typeof import("../../tooling/repository/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args, options) => {
+  const execute = /** @type {typeof import("../../tooling/shared/repository/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args, options) => {
     const response = (value) => ({ stdout: JSON.stringify(value) });
     const lines = (values) => ({ stdout: values.map((value) => JSON.stringify(value)).join(samples.bodyLineSeparator) });
     if (command === "git") return { stdout: resolved };

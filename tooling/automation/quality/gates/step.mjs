@@ -5,13 +5,13 @@
 
 import { existsSync, openSync, closeSync, readSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
-import { absolute, displayProjectPath } from "../../../repository/filesystem/paths.mjs";
-import { executeCommand, CommandLaunchError } from "../../../repository/execution/commands.mjs";
-import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
-import { COMMAND_LOG } from "../../../repository/config/logging.mjs";
-import { commandRunLabel } from "../../../repository/execution/run-directory.mjs";
+import { absolute, displayProjectPath } from "../../../shared/repository/filesystem/paths.mjs";
+import { executeCommand, CommandLaunchError } from "../../../shared/repository/execution/commands.mjs";
+import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../../shared/repository/config/stage.mjs";
+import { COMMAND_LOG } from "../../../shared/repository/config/logging.mjs";
+import { commandRunLabel } from "../../../shared/repository/execution/run-directory.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
-import messages from "../../../messages/catalog.cjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 /** @param {number} source @param {number} destination @param {boolean} visible */
 function copyOutput(source, destination, visible) {

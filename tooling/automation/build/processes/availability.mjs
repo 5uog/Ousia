@@ -7,12 +7,12 @@ import { setTimeout as delay } from "node:timers/promises";
 import { realpathSync } from "node:fs";
 import { BUILD_PROCESS_POLICY } from "../config/process.mjs";
 import { distribution } from "../distribution/distribution.mjs";
-import { DEPENDENCY_DIRECTORY } from "../../../repository/config/paths.mjs";
-import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
-import { absolute } from "../../../repository/filesystem/paths.mjs";
+import { DEPENDENCY_DIRECTORY } from "../../../shared/repository/config/paths.mjs";
+import { PRODUCT_NAME } from "../../../shared/repository/config/manifest.mjs";
+import { absolute } from "../../../shared/repository/filesystem/paths.mjs";
 import { windowsProcesses, posixProcesses } from "./inventory.mjs";
 import { hasActiveApplication, hasActivePosixApplication, dependencyExecutables } from "./selection.mjs";
-import messages from "../../../messages/catalog.cjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 /** @param {string} path */
 function pathAliases(path) {

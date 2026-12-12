@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { reportRepositoryCommand } from "../../../repository/execution/commands.mjs";
-import { displayProjectPath } from "../../../repository/filesystem/paths.mjs";
+import { reportRepositoryCommand } from "../../../shared/repository/execution/commands.mjs";
+import { displayProjectPath } from "../../../shared/repository/filesystem/paths.mjs";
 import { GATES } from "../config/gates.mjs";
-import { sectionBoundary } from "../../../terminal/render.mjs";
-import { terminalColors, paintTerminalText } from "../../../terminal/colors.mjs";
-import messages from "../../../messages/catalog.cjs";
-import languageConfig from "../../../messages/language.cjs";
+import { sectionBoundary } from "../../../shared/terminal/render.mjs";
+import { terminalColors, paintTerminalText } from "../../../shared/terminal/colors.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
+import languageConfig from "../../../shared/messages/language.cjs";
 import { runStep } from "./step.mjs";
 import { createGateReport } from "./report.mjs";
 

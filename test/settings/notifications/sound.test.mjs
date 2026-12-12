@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { root, load } from "../fixtures/runtime.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE, READ_ONLY_FIXTURE_SQL } from "../fixtures/persistence.fixture.mjs";
 import { errorId } from "../fixtures/diagnostics.fixture.mjs";

@@ -8,11 +8,11 @@ import { test } from "node:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CHANGELOG } from "../../tooling/repository/config/changelog.mjs";
-import { RELEASE_SOURCE } from "../../tooling/repository/config/manifest.mjs";
-import { reconcileChangelog } from "../../tooling/repository/changelog.mjs";
+import { CHANGELOG } from "../../tooling/shared/repository/config/changelog.mjs";
+import { RELEASE_SOURCE } from "../../tooling/shared/repository/config/manifest.mjs";
+import { reconcileChangelog } from "../../tooling/shared/repository/changelog.mjs";
 import { changelogFixture, expectedOrder, releaseInputs, malformedDocuments } from "./fixtures/changelog.fixture.mjs";
-import messages from "../../tooling/messages/catalog.cjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { changelogCases as testData } from "./fixtures/changelog.fixture.mjs";
 
 /** @param {import("node:test").TestContext} t */

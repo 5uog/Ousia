@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { root, load } from "../fixtures/runtime.fixture.mjs";
 import { compositingCases as testData } from "../fixtures/window/compositing.fixture.mjs";
 import { createCommandLineMock } from "../mocks/compositing.mock.mjs";

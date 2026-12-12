@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { INITIAL_SETTING_REVISION } from "../fixtures/appearance.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE } from "../fixtures/persistence.fixture.mjs";
 import { assertNaturalLog } from "../helpers/diagnostic-assertions.mjs";

@@ -5,9 +5,9 @@
 
 import { EXPORT_FORMAT, EXPORT_FORMATS } from "../constants/cli.mjs";
 import { resolve } from "node:path";
-import { EXPORT_OUTPUT_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
-import languageConfig from "../../messages/config/language.cjs";
-import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
+import { EXPORT_OUTPUT_PATH, PROJECT_ROOT } from "../../shared/repository/config/paths.mjs";
+import languageConfig from "../../shared/messages/config/language.cjs";
+import { PRODUCT_NAME } from "../../shared/repository/config/manifest.mjs";
 
 export { PROJECT_ROOT };
 

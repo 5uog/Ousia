@@ -3,18 +3,18 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { scriptDefinition } from "../../../../repository/execution/commands.mjs";
-import { COMMANDS, DISPATCHER } from "../../../../repository/config/commands.mjs";
-import { readJson } from "../../../../repository/metadata/manifest.mjs";
-import { PRODUCT_VERSION_PATTERN } from "../../../../repository/config/manifest.mjs";
-import { requirePath } from "../../../../repository/filesystem/paths.mjs";
+import { scriptDefinition } from "../../../../shared/repository/execution/commands.mjs";
+import { COMMANDS, DISPATCHER } from "../../../../shared/repository/config/commands.mjs";
+import { readJson } from "../../../../shared/repository/metadata/manifest.mjs";
+import { PRODUCT_VERSION_PATTERN } from "../../../../shared/repository/config/manifest.mjs";
+import { requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
 import { readFileSync } from "node:fs";
 import { GATES } from "../../config/gates.mjs";
-import { verified } from "../../../../messages/report.mjs";
-import { MANIFEST_PATH, LOCK_PATH } from "../../../../repository/config/paths.mjs";
+import { verified } from "../../../../shared/messages/report.mjs";
+import { MANIFEST_PATH, LOCK_PATH } from "../../../../shared/repository/config/paths.mjs";
 
 const manifest = readJson(MANIFEST_PATH);
 const lock = readJson(LOCK_PATH);

@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { PROJECT_ROOT } from "../../../tooling/repository/config/paths.mjs";
+import { PROJECT_ROOT } from "../../../tooling/shared/repository/config/paths.mjs";
 
 const original = readFileSync(new URL("./python/original.py.txt", import.meta.url), "utf8");
 const canonical = readFileSync(new URL("./python/canonical.py.txt", import.meta.url), "utf8");
@@ -28,9 +28,9 @@ export const pythonFormatCases = {
   setup: {
     temporaryPrefix: "ousia-python-format-",
     dependency: "@astral-sh/ruff-wasm-nodejs",
-    workspaceFiles: () => ["tooling/repository/config", "tooling/repository", "tooling/messages", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json"],
+    workspaceFiles: () => ["tooling/shared/repository/config", "tooling/shared/repository", "tooling/shared/messages", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json"],
     dependenciesDirectory: "node_modules",
-    formatter: "tooling/repository/scripts/format/python.mjs",
+    formatter: "tooling/shared/repository/scripts/format/python.mjs",
     linter: "tooling/automation/quality/scripts/lint/python.mjs",
     validFilename: "first.py",
     invalidFilename: "second.py",

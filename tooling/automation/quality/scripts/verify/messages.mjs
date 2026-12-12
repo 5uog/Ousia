@@ -3,19 +3,19 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import languageConfig from "../../../../messages/language.cjs";
-import messages from "../../../../messages/catalog.cjs";
-import { parseJsonSource } from "../../../../repository/json-source.mjs";
-import { TEST_ROOT } from "../../../../repository/config/paths.mjs";
-import { PRODUCT_NAME } from "../../../../repository/config/manifest.mjs";
+import languageConfig from "../../../../shared/messages/language.cjs";
+import messages from "../../../../shared/messages/catalog.cjs";
+import { parseJsonSource } from "../../../../shared/repository/json-source.mjs";
+import { TEST_ROOT } from "../../../../shared/repository/config/paths.mjs";
+import { PRODUCT_NAME } from "../../../../shared/repository/config/manifest.mjs";
 import { readFileSync, existsSync } from "node:fs";
-import { absolute } from "../../../../repository/filesystem/paths.mjs";
-import { CURRENT_STAGE, STAGES } from "../../../../repository/config/stage.mjs";
-import { collectFiles, relativeToProject } from "../../../../repository/filesystem/files.mjs";
-import { pending, verified } from "../../../../messages/report.mjs";
+import { absolute } from "../../../../shared/repository/filesystem/paths.mjs";
+import { CURRENT_STAGE, STAGES } from "../../../../shared/repository/config/stage.mjs";
+import { collectFiles, relativeToProject } from "../../../../shared/repository/filesystem/files.mjs";
+import { pending, verified } from "../../../../shared/messages/report.mjs";
 import { SOURCE_PATTERN } from "../../config/repository.mjs";
 import { DIAGNOSTIC_POLICY } from "../../config/messages.mjs";
 import ts from "typescript";
@@ -30,8 +30,8 @@ function readCatalog(path) {
 const toolingCatalogues = new Map();
 
 for (const kind of ["errors", "logs"]) {
-  const base = readCatalog(`tooling/messages/data/${kind}/en.json`),
-    translated = readCatalog(`tooling/messages/data/${kind}/ja.json`);
+  const base = readCatalog(`tooling/shared/messages/data/${kind}/en.json`),
+    translated = readCatalog(`tooling/shared/messages/data/${kind}/ja.json`);
   toolingCatalogues.set(kind, base);
   assert.deepEqual(Object.keys(base).sort(), Object.keys(translated).sort());
 
@@ -42,8 +42,8 @@ for (const kind of ["errors", "logs"]) {
   }
 }
 
-const helpEn = readCatalog("tooling/messages/data/help/en.json");
-const helpJa = readCatalog("tooling/messages/data/help/ja.json");
+const helpEn = readCatalog("tooling/shared/messages/data/help/en.json");
+const helpJa = readCatalog("tooling/shared/messages/data/help/ja.json");
 
 assert.deepEqual(Object.keys(helpEn).sort(), Object.keys(helpJa).sort());
 for (const key of ["labels", "targetDescriptions"]) {

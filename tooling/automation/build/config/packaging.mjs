@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readJson } from "../../../repository/metadata/manifest.mjs";
-import { PRODUCT_NAME, RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { PRODUCT_NAME, RELEASE_SOURCE } from "../../../shared/repository/config/manifest.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "./paths.mjs";
 import { LICENCE_RESOURCES, PKG_LICENCE } from "./licensing.mjs";
 import { NATIVE_SIGNING } from "./native-signing.mjs";
 import { MSI_LOCALIZATION } from "./msi.mjs";
 import { NSIS_LICENCE_LANGUAGES } from "./nsis.mjs";
-import { absolute } from "../../../repository/filesystem/paths.mjs";
-import { MANIFEST_PATH, ASSET_PATHS } from "../../../repository/config/paths.mjs";
+import { absolute } from "../../../shared/repository/filesystem/paths.mjs";
+import { MANIFEST_PATH, ASSET_PATHS } from "../../../shared/repository/config/paths.mjs";
 
 export const ICON = `${ASSET_PATHS.applicationIcons}/${PRODUCT_NAME}.png`;
 export const MIN_ICON_SIZE = 256;

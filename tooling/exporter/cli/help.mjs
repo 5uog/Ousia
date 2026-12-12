@@ -5,10 +5,10 @@
 
 import { EXPORT_TARGETS, DEFAULT_EXPORT_OPTIONS, EXPORT_LAYOUT } from "../config/options.mjs";
 import { createRequire } from "node:module";
-import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
+import { PRODUCT_NAME } from "../../shared/repository/config/manifest.mjs";
 
 const require = createRequire(import.meta.url);
-const { formatExportDiagnostic, helpMessagesFor } = require("../../messages/catalog.cjs");
+const { formatExportDiagnostic, helpMessagesFor } = require("../../shared/messages/catalog.cjs");
 
 export { formatExportDiagnostic };
 

@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import messages from "../../tooling/messages/catalog.cjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { errorId, loadShortcutFixture, shortcutDatabase, shortcutModules } from "./fixtures/shortcuts.fixture.mjs";
 import { shortcutsCases as testData } from "./fixtures/shortcuts.fixture.mjs";
 import { installShortcutDom, keyEvent } from "./mocks/shortcut-dom.mock.mjs";

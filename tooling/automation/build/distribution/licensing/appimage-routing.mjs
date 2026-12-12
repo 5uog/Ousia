@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { TextDecoder } from "node:util";
 import { APPIMAGE_LICENCE } from "../../config/licensing.mjs";
 import { APPIMAGE_BUILDER_ANCHOR } from "./constants/appimage-anchors.mjs";
-import { requirePath } from "../../../../repository/filesystem/paths.mjs";
+import { requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
 
 export function appImageBuilderArguments(executable, args) {
   const preload = new URL(import.meta.url);

@@ -3,18 +3,18 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/cli-language.mjs";
+import "../../../shared/messages/cli-language.mjs";
 
 import { fileURLToPath } from "node:url";
 import { DEVELOPMENT_RESTART } from "../config/paths.mjs";
 import { waitForBuildIdle } from "../processes/availability.mjs";
-import { PROJECT_ROOT } from "../../../repository/config/paths.mjs";
-import { run } from "../../../repository/execution/process.mjs";
+import { PROJECT_ROOT } from "../../../shared/repository/config/paths.mjs";
+import { run } from "../../../shared/repository/execution/process.mjs";
 import { prepareDesktop } from "../desktop/preparation.mjs";
 import { developmentElectronCommand, electronExecutable } from "../desktop/electron.mjs";
-import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
-import { sectionBoundary } from "../../../terminal/render.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { PRODUCT_NAME } from "../../../shared/repository/config/manifest.mjs";
+import { sectionBoundary } from "../../../shared/terminal/render.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 const { sessionArgument, restartArgument, launchArgument, exitCode } = DEVELOPMENT_RESTART;
 const acceptedStatuses = [0, exitCode];

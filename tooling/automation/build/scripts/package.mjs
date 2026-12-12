@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/cli-language.mjs";
+import "../../../shared/messages/cli-language.mjs";
 
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { createSbom } from "../distribution/sbom/inventory.mjs";
 import { SBOM } from "../config/sbom.mjs";
 import { artifactFingerprint } from "../distribution/artifact-fingerprint.mjs";
 import { signDistribution, signingKeyPath, updateSigner } from "../distribution/update-signature.mjs";
-import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { RELEASE_SOURCE } from "../../../shared/repository/config/manifest.mjs";
 import { dirname, join } from "node:path";
 import { findPackageJSON } from "node:module";
 import assert from "node:assert/strict";
@@ -26,12 +26,12 @@ import { prepareMsiLicence } from "../distribution/licensing/msi.mjs";
 import { prepareNsisLicence } from "../distribution/licensing/nsis.mjs";
 import { appImageBuilderArguments } from "../distribution/licensing/appimage-routing.mjs";
 import { builderArguments } from "../distribution/nsis/routing.mjs";
-import { absolute, requirePath, displayProjectPath } from "../../../repository/filesystem/paths.mjs";
-import { readJson } from "../../../repository/metadata/manifest.mjs";
-import { run } from "../../../repository/execution/process.mjs";
-import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
-import { sectionBoundary } from "../../../terminal/render.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { absolute, requirePath, displayProjectPath } from "../../../shared/repository/filesystem/paths.mjs";
+import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { run } from "../../../shared/repository/execution/process.mjs";
+import { MANIFEST_PATH, PROJECT_ROOT } from "../../../shared/repository/config/paths.mjs";
+import { sectionBoundary } from "../../../shared/terminal/render.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 const target = distribution();
 const builderEnvironment = nativeSigningEnvironment();

@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { readJson } from "../../../../repository/metadata/manifest.mjs";
-import { requirePath } from "../../../../repository/filesystem/paths.mjs";
-import { verified } from "../../../../messages/report.mjs";
+import { readJson } from "../../../../shared/repository/metadata/manifest.mjs";
+import { requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { verified } from "../../../../shared/messages/report.mjs";
 import { verifySvgAssets } from "../../svg-assets.mjs";
 
 const directory = requirePath(BUILD_PATHS.assets);

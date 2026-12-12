@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, createDesktopSettings, WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY } from "../fixtures/desktop.fixture.mjs";
 import { CONTRACT_VERSION, isRequest } from "../fixtures/ipc.fixture.mjs";
 import { DEFAULT_APPEARANCE, INITIAL_SETTING_REVISION, LANGUAGES } from "../fixtures/appearance.fixture.mjs";

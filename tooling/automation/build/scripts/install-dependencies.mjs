@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/cli-language.mjs";
+import "../../../shared/messages/cli-language.mjs";
 
-import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import { npmCommand } from "../../../repository/execution/process.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { MANIFEST_PATH } from "../../../shared/repository/config/paths.mjs";
+import { npmCommand } from "../../../shared/repository/execution/process.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 function npmVersion() {
   try {
@@ -18,7 +18,7 @@ function npmVersion() {
 }
 
 try {
-  const { readJson } = await import("../../../repository/metadata/manifest.mjs");
+  const { readJson } = await import("../../../shared/repository/metadata/manifest.mjs");
   const { engines } = readJson(MANIFEST_PATH);
   const node = process.versions.node;
 

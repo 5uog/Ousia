@@ -4,13 +4,13 @@
  */
 
 import assert from "node:assert/strict";
-import messages from "../../tooling/messages/catalog.cjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { test } from "node:test";
 import { mkdtempSync, mkdirSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { requirePath } from "../../tooling/repository/filesystem/paths.mjs";
+import { requirePath } from "../../tooling/shared/repository/filesystem/paths.mjs";
 import { buildMetadata } from "../../tooling/automation/build/desktop/build-info.mjs";
 import { distribution } from "../../tooling/automation/build/distribution/distribution.mjs";
 import { buildInfoCases as testData, createBuildInfoFixture } from "./fixtures/build-info.fixture.mjs";

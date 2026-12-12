@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/cli-language.mjs";
+import "../../../shared/messages/cli-language.mjs";
 
 import { prepareDesktop } from "../desktop/preparation.mjs";
 

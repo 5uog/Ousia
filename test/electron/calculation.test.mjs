@@ -4,7 +4,7 @@
  */
 
 import assert from "node:assert/strict";
-import messages from "../../tooling/messages/catalog.cjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { randomUUID, createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, renameSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,8 +15,8 @@ import { setImmediate as immediate } from "node:timers/promises";
 import { DatabaseSync } from "node:sqlite";
 import { buildWorker } from "../../tooling/automation/build/rust.mjs";
 import { BUILD_PATHS } from "../../tooling/automation/build/config/paths.mjs";
-import { requirePath } from "../../tooling/repository/filesystem/paths.mjs";
-import { runCargo } from "../../tooling/repository/execution/cargo.mjs";
+import { requirePath } from "../../tooling/shared/repository/filesystem/paths.mjs";
+import { runCargo } from "../../tooling/shared/repository/execution/cargo.mjs";
 import { compileSources } from "./helpers/compile.mjs";
 import { createControlledRuntime } from "./mocks/calculation-runtime.mock.mjs";
 import { calculationCases as testData } from "./fixtures/calculation.fixture.mjs";

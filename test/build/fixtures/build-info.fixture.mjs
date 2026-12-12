@@ -11,7 +11,7 @@ import { compileFunction } from "node:vm";
 import { createHash } from "node:crypto";
 import { after } from "node:test";
 import ts from "typescript";
-import { requirePath } from "../../../tooling/repository/filesystem/paths.mjs";
+import { requirePath } from "../../../tooling/shared/repository/filesystem/paths.mjs";
 import { compileSources } from "../../electron/helpers/compile.mjs";
 import { compilerOptions } from "../../electron/config/compilation.mjs";
 import { createBuildInfoDependencies } from "../mocks/build-info.mock.mjs";
@@ -76,7 +76,7 @@ export const buildInfoCases = {
     gitExecutable: "git",
     initializeArguments: () => ["init", "--quiet"],
     commitArguments: () => ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--quiet", "-m", "fixture"],
-    archivedSourcePaths: () => ["tooling/automation/build/desktop/build-info.mjs", "tooling/repository/config/paths.mjs", "tooling/repository/config/git.mjs"]
+    archivedSourcePaths: () => ["tooling/automation/build/desktop/build-info.mjs", "tooling/shared/repository/config/paths.mjs", "tooling/shared/repository/config/git.mjs"]
   }
 };
 

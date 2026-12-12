@@ -7,11 +7,11 @@ import { electronExecutable } from "../../build/desktop/electron.mjs";
 import { distribution } from "../../build/distribution/distribution.mjs";
 import { nativeExecutable } from "../../build/rust.mjs";
 import { WORKER_LAYOUT } from "../../build/config/paths.mjs";
-import { collectFiles } from "../../../repository/filesystem/files.mjs";
-import { displayProjectPath, requirePath } from "../../../repository/filesystem/paths.mjs";
-import { run } from "../../../repository/execution/process.mjs";
+import { collectFiles } from "../../../shared/repository/filesystem/files.mjs";
+import { displayProjectPath, requirePath } from "../../../shared/repository/filesystem/paths.mjs";
+import { run } from "../../../shared/repository/execution/process.mjs";
 import { NATIVE_LIBRARIES } from "../config/validation.mjs";
-import messages from "../../../messages/catalog.cjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 /** @param {string} mode */
 export function verifyRuntime(mode) {

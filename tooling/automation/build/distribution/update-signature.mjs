@@ -8,11 +8,11 @@ import { readFileSync, writeFileSync, rmSync, existsSync, openSync, closeSync } 
 import { basename, join } from "node:path";
 import { homedir } from "node:os";
 import { RELEASE_WORKFLOW } from "../config/release.mjs";
-import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
-import { absolute, displayProjectPath } from "../../../repository/filesystem/paths.mjs";
+import { RELEASE_SOURCE } from "../../../shared/repository/config/manifest.mjs";
+import { absolute, displayProjectPath } from "../../../shared/repository/filesystem/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { licenceIdentity } from "./licensing/documents.mjs";
-import messages from "../../../messages/catalog.cjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 export function signingKeyPath(environment = process.env, home = homedir()) {
   const configured = environment[RELEASE_SOURCE.signingKeyEnvironment];

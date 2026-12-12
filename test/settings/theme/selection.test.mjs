@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { RENDERER_OPERATION, CONTRACT_VERSION, isRequest, isErrorId } from "../fixtures/ipc.fixture.mjs";
 import { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme, DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme, resolveTheme } from "../fixtures/theme.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, LANGUAGES } from "../fixtures/appearance.fixture.mjs";

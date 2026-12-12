@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { cargoMetadata } from "../../../build/rust.mjs";
-import { verified } from "../../../../messages/report.mjs";
+import { verified } from "../../../../shared/messages/report.mjs";
 import { RUST_OWNERS } from "../../config/architecture.mjs";
 
 const graph = cargoMetadata();

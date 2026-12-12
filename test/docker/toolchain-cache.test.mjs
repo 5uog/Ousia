@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { DEPENDENCY_DIRECTORY } from "../../tooling/repository/config/paths.mjs";
-import messages from "../../tooling/messages/catalog.cjs";
+import { DEPENDENCY_DIRECTORY } from "../../tooling/shared/repository/config/paths.mjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { toolchainCacheCases as testData, createToolchainCacheFixture, bootstrap, verifier } from "./fixtures/toolchain/toolchain-cache.fixture.mjs";
 
 test(messages.logText("test.docker.fresh_cache"), (context) => {

@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { STAGES } from "../../../repository/config/stage.mjs";
+import { STAGES } from "../../../shared/repository/config/stage.mjs";
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { COMMANDS } from "../../../repository/config/commands.mjs";
+import { COMMANDS } from "../../../shared/repository/config/commands.mjs";
 
 /** @param {string} name @param {string | null} target @param {number} requiredFrom */
 const step = (name, target = null, requiredFrom = STAGES.tooling) => Object.freeze({ name, target, requiredFrom });

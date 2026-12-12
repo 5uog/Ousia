@@ -14,7 +14,7 @@ import { verifyNativeAuthentication } from "../../tooling/automation/build/distr
 import { verifyWindowsAuthentication } from "../../tooling/automation/build/distribution/authentication/windows.mjs";
 import { verifyMacAuthentication } from "../../tooling/automation/build/distribution/authentication/macos.mjs";
 import { nativeSigningFixture as fixture } from "./fixtures/native-signing.fixture.mjs";
-import messages from "../../tooling/messages/catalog.cjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { nativeAuthenticationCases as testData } from "./fixtures/native-authentication.fixture.mjs";
 
 const windowsEnvironment = { OUSIA_NATIVE_RELEASE: testData.setup.nativeReleaseFlag, ...fixture.windowsPolicyEnvironment, OUSIA_WINDOWS_SIGNER_SHA1: fixture.windows.thumbprint.toLowerCase() };
@@ -135,7 +135,7 @@ test(messages.logText("test.distribution.authenticode"), (t) => {
 
   const expected = [target.executable, target.worker, ...target.installers, library, nested];
   let invalid = (record) => record;
-  const execute = /** @type {typeof import("../../tooling/repository/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, _args, options) => {
+  const execute = /** @type {typeof import("../../tooling/shared/repository/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, _args, options) => {
     assert.equal(command, samples.powershellCommand);
     const paths = JSON.parse(options.input);
     assert.deepEqual(new Set(paths), new Set(expected));
@@ -170,7 +170,7 @@ test(messages.logText("test.distribution.developer-id"), (t) => {
   const calls = [];
   let identity = fixture.mac.installer;
   let fail = samples.initialFailureSelector;
-  const execute = /** @type {typeof import("../../tooling/repository/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
+  const execute = /** @type {typeof import("../../tooling/shared/repository/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
     calls.push([command, ...args]);
     if (`${command}:${args.at(samples.lastArgumentIndex)}` === fail) throw new Error();
     return { stdout: command === "pkgutil" ? `Certificate Chain:\n 1. ${identity}\n` : samples.emptyCommandOutput };

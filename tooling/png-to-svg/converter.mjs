@@ -11,11 +11,11 @@ import { alphaMask, representativeColor, traceMask } from "./contour-tracer.mjs"
 import { decodePng } from "./png-decoder.mjs";
 import { renderSvg } from "./svg-renderer.mjs";
 import { outputNameFor, writeOutputs } from "./output-writer.mjs";
-import { displayProjectPath } from "../repository/filesystem/paths.mjs";
+import { displayProjectPath } from "../shared/repository/filesystem/paths.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../messages/catalog.cjs");
-const { logText } = require("../messages/catalog.cjs");
+const { errorText } = require("../shared/messages/catalog.cjs");
+const { logText } = require("../shared/messages/catalog.cjs");
 
 function sourceNames(sourceRoot) {
   return readdirSync(sourceRoot, { withFileTypes: true }).filter((entry) => entry.isFile() && extname(entry.name).toLowerCase() === PNG_TO_SVG_PROFILE.sourceExtension).map((entry) => entry.name).sort((left, right) => left.localeCompare(right));

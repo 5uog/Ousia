@@ -16,7 +16,7 @@ const { sqlite, parquet, readParquet, copyParquet } = require("./fixtures/runtim
 
 const { compatibilityFixture } = require("../build/fixtures/compatibility.fixture.mjs");
 const { ARTIFACT_DIGEST } = require("../../tooling/automation/build/config/release.mjs");
-const { MANIFEST_PATH } = require("../../tooling/repository/config/paths.mjs");
+const { MANIFEST_PATH } = require("../../tooling/shared/repository/config/paths.mjs");
 
 const [directory, executable, mode, packageRoot, scripts] = process.argv.slice(-compatibilityFixture.runtimeArgumentCount);
 const packaged = packageRoot !== compatibilityFixture.developmentPackageRoot;

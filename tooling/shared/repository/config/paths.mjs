@@ -5,7 +5,7 @@
 
 import { fileURLToPath } from "node:url";
 
-export const PROJECT_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+export const PROJECT_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 export const MANIFEST_PATH = "package.json";
 export const DEPENDENCY_DIRECTORY = "node_modules";
 export const LOCK_PATH = "package-lock.json";

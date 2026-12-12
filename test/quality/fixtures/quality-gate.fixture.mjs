@@ -9,15 +9,15 @@ import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { FIXTURE_CONTEXT_ENV, FIXTURE_CONTEXT_FILE } from "./context.fixture.mjs";
-import { PROJECT_ROOT, MANIFEST_PATH } from "../../../tooling/repository/config/paths.mjs";
-import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../../tooling/terminal/config/presentation.mjs";
+import { PROJECT_ROOT, MANIFEST_PATH } from "../../../tooling/shared/repository/config/paths.mjs";
+import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../../tooling/shared/terminal/config/presentation.mjs";
 import { GATES } from "../../../tooling/automation/quality/config/gates.mjs";
-import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../tooling/repository/config/commands.mjs";
-import languageConfig from "../../../tooling/messages/config/language.cjs";
+import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../tooling/shared/repository/config/commands.mjs";
+import languageConfig from "../../../tooling/shared/messages/config/language.cjs";
 
 export const qualityGateCases = {
   setup: {
-    dependencyCheck: "tooling/repository/scripts/check-dependencies.mjs",
+    dependencyCheck: "tooling/shared/repository/scripts/check-dependencies.mjs",
     payloadBytes: 2 * 1024 * 1024,
     contextFixtureFilename: "context.fixture.mjs",
     outputMarker: /** @type {const} */ ("quality-fixture-stdout"),
@@ -27,11 +27,11 @@ export const qualityGateCases = {
     includesTestCalculation: "test:calculation",
     includesSecurityAudit: "security:audit",
     temporaryPrefix: "ousia-quality-",
-    sampleRepository: "tooling/repository",
-    sampleTerminal: "tooling/terminal",
+    sampleRepository: "tooling/shared/repository",
+    sampleTerminal: "tooling/shared/terminal",
     sampleConfig: "tooling/automation/quality/config",
     sampleGates: "tooling/automation/quality/gates",
-    sampleMessages: "tooling/messages",
+    sampleMessages: "tooling/shared/messages",
     sampleData: "src/config/app/data",
     samplePackageJson: "package.json",
     endsWith: ".mjs",

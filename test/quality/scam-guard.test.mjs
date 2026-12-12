@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { detectScam, officialReleaseUrl } from "../../tooling/automation/moderation/scam-detect.mjs";
 import { guardScams } from "../../tooling/automation/moderation/scam-guard.mjs";
 import { official, invalidUrls, detectionCases, moderationEvent } from "./fixtures/moderation.fixture.mjs";
-import messages from "../../tooling/messages/catalog.cjs";
+import messages from "../../tooling/shared/messages/catalog.cjs";
 import { scamGuardCases as testData } from "./fixtures/scam-guard.fixture.mjs";
 
 test(messages.logText("test.moderation.detection"), () => {

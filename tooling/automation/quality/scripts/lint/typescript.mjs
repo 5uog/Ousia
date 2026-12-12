@@ -3,17 +3,17 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import ts from "typescript";
-import { collectFiles, relativeToProject } from "../../../../repository/filesystem/files.mjs";
-import { requirePath } from "../../../../repository/filesystem/paths.mjs";
-import { run, runChecks } from "../../../../repository/execution/process.mjs";
-import { CURRENT_STAGE, STAGES } from "../../../../repository/config/stage.mjs";
+import { collectFiles, relativeToProject } from "../../../../shared/repository/filesystem/files.mjs";
+import { requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { run, runChecks } from "../../../../shared/repository/execution/process.mjs";
+import { CURRENT_STAGE, STAGES } from "../../../../shared/repository/config/stage.mjs";
 import { SOURCE_PATTERN } from "../../config/repository.mjs";
-import messages from "../../../../messages/catalog.cjs";
-import { SOURCE_ROOTS, TYPESCRIPT_COMPILER, TYPESCRIPT_PROJECTS } from "../../../../repository/config/paths.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
+import { SOURCE_ROOTS, TYPESCRIPT_COMPILER, TYPESCRIPT_PROJECTS } from "../../../../shared/repository/config/paths.mjs";
 
 const covered = new Set();
 const compiler = requirePath(TYPESCRIPT_COMPILER);

@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { root, load, injected } from "../fixtures/runtime.fixture.mjs";
 import { deliveryCases as testData } from "../fixtures/notifications/delivery.fixture.mjs";
 import { createNotificationMock } from "../mocks/desktop-notification.mock.mjs";

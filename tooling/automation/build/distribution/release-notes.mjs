@@ -4,7 +4,7 @@
  */
 
 import { RELEASE_PUBLICATION } from "../config/release.mjs";
-import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
+import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../shared/repository/config/manifest.mjs";
 import { compareVersions, parseVersion } from "../../../../src/helpers/version.ts";
 
 /** @param {string} body @param {string} firstVersion @param {string} tag @param {boolean} prerelease @param {readonly string[]} tags */

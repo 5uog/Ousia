@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import { statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { LINUX_ELECTRON_SANDBOX } from "../../config/process.mjs";
 import { electronExecutable } from "../../desktop/electron.mjs";
-import { run } from "../../../../repository/execution/process.mjs";
-import messages from "../../../../messages/catalog.cjs";
+import { run } from "../../../../shared/repository/execution/process.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
 
 const { filename, owner, group, mode, permissionMask, privilegeCommand } = LINUX_ELECTRON_SANDBOX;
 if (process.platform !== "linux") throw new Error(messages.errorText("tooling.build.sandbox_platform"));

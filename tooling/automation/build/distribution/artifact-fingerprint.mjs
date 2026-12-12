@@ -6,8 +6,8 @@
 import { createHash } from "node:crypto";
 import { createReadStream, statSync } from "node:fs";
 import { ARTIFACT_DIGEST } from "../config/release.mjs";
-import { requirePath, displayProjectPath } from "../../../repository/filesystem/paths.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { requirePath, displayProjectPath } from "../../../shared/repository/filesystem/paths.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 export async function artifactFingerprint(file, { allowEmpty = false } = {}) {
   const path = requirePath(file);

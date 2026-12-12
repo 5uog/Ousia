@@ -7,7 +7,7 @@
 
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
-const { languageEnvironment: LANGUAGE_ENVIRONMENT } = JSON.parse(readFileSync(resolve(__dirname, "../../../src/config/app/data/terminal.json"), "utf8"));
+const { languageEnvironment: LANGUAGE_ENVIRONMENT } = JSON.parse(readFileSync(resolve(__dirname, "../../../../src/config/app/data/terminal.json"), "utf8"));
 const LANGUAGES = Object.freeze(["en", "ja"]);
 const DEFAULT_LANGUAGE = "en";
 

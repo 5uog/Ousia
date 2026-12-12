@@ -3,17 +3,17 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { HtmlValidate } from "html-validate";
-import { readJson } from "../../../../repository/metadata/manifest.mjs";
-import { PRODUCT_NAME } from "../../../../repository/config/manifest.mjs";
+import { readJson } from "../../../../shared/repository/metadata/manifest.mjs";
+import { PRODUCT_NAME } from "../../../../shared/repository/config/manifest.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { createDocuments } from "../../../build/desktop/documents.mjs";
-import { collectFiles } from "../../../../repository/filesystem/files.mjs";
-import { verified } from "../../../../messages/report.mjs";
-import messages from "../../../../messages/catalog.cjs";
+import { collectFiles } from "../../../../shared/repository/filesystem/files.mjs";
+import { verified } from "../../../../shared/messages/report.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
 
 assert.equal(collectFiles(["src"], (file) => file.endsWith(".html")).length, 0, messages.errorText("tooling.html.handwritten"));
 const files = readJson(BUILD_PATHS.desktopFiles);

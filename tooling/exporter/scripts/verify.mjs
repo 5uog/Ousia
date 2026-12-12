@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../messages/cli-language.mjs";
+import "../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -12,16 +12,16 @@ import { scanExportFiles } from "../input/scanner.mjs";
 import { renderCodeFiles } from "../rendering/renderer.mjs";
 import { readFileSync, rmSync, statSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { readExportSource } from "../input/reader.mjs";
-import { containsSecret } from "../../repository/secrets.mjs";
+import { containsSecret } from "../../shared/repository/secrets.mjs";
 import { basename, join } from "node:path";
-import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
-import { collectFiles, relativeToProject } from "../../repository/filesystem/files.mjs";
-import { shouldExcludeFile } from "../../repository/filesystem/file-policy.mjs";
-import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
+import { PROJECT_ROOT } from "../../shared/repository/config/paths.mjs";
+import { collectFiles, relativeToProject } from "../../shared/repository/filesystem/files.mjs";
+import { shouldExcludeFile } from "../../shared/repository/filesystem/file-policy.mjs";
+import { PRODUCT_NAME } from "../../shared/repository/config/manifest.mjs";
 import { GENERATED_EXPORT_FILE_NAMES, OUTPUT_ROOT, EXPORT_LAYOUT } from "../config/options.mjs";
-import { run } from "../../repository/execution/process.mjs";
-import messages from "../../messages/catalog.cjs";
-import { temporaryDirectory } from "../../repository/filesystem/temporary.mjs";
+import { run } from "../../shared/repository/execution/process.mjs";
+import messages from "../../shared/messages/catalog.cjs";
+import { temporaryDirectory } from "../../shared/repository/filesystem/temporary.mjs";
 
 const temp = temporaryDirectory("export");
 const output = join(temp, "root.md");

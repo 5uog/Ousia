@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import messages from "../../../tooling/messages/catalog.cjs";
+import messages from "../../../tooling/shared/messages/catalog.cjs";
 import { compileSources } from "../../electron/helpers/compile.mjs";
 import { formattingCases as testData } from "../fixtures/regional/formatting.fixture.mjs";
 

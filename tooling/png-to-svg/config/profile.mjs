@@ -6,9 +6,9 @@
 import { CONTOUR } from "../constants/contour.mjs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PROJECT_ROOT, ASSET_PATHS, SVG_ASSET_PATH } from "../../repository/config/paths.mjs";
+import { PROJECT_ROOT, ASSET_PATHS, SVG_ASSET_PATH } from "../../shared/repository/config/paths.mjs";
 
-import { PNG_ASSET_EXTENSION, SVG_ASSET } from "../../repository/config/image-formats.mjs";
+import { PNG_ASSET_EXTENSION, SVG_ASSET } from "../../shared/repository/config/image-formats.mjs";
 
 const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 export const TOOL_ROOT = resolve(sourceDirectory, "..");

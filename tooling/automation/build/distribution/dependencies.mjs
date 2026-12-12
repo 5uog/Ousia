@@ -6,9 +6,9 @@
 import { DEPENDENCY_SCOPE } from "../config/dependencies.mjs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import { readJson } from "../../../repository/metadata/manifest.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../../../shared/repository/config/paths.mjs";
+import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 export function npmInventory(root, packages) {
   return Object.entries(packages).filter(([path]) => path !== "").map(([path, entry]) => {

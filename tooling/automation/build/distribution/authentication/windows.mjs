@@ -6,9 +6,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
 import { NATIVE_SIGNING } from "../../config/native-signing.mjs";
-import { requirePath, displayProjectPath } from "../../../../repository/filesystem/paths.mjs";
-import { run } from "../../../../repository/execution/process.mjs";
-import messages from "../../../../messages/catalog.cjs";
+import { requirePath, displayProjectPath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { run } from "../../../../shared/repository/execution/process.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
 
 function executableFiles(directory) {
   const files = [];

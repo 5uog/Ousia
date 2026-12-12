@@ -5,7 +5,7 @@
 
 import { DEFAULT_TARGET, DEFAULT_EXPORT_OPTIONS, EXPORT_TARGETS, EXPORT_LANGUAGES } from "../config/options.mjs";
 import { EXPORT_FORMATS, EXPORT_OPTION } from "../constants/cli.mjs";
-import languageConfig from "../../messages/language.cjs";
+import languageConfig from "../../shared/messages/language.cjs";
 import { parseExcludeRules } from "./exclusions.mjs";
 import { exportIssue } from "./help.mjs";
 

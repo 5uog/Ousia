@@ -7,10 +7,10 @@ import { SBOM } from "../config/sbom.mjs";
 import { join } from "node:path";
 import { WORKER_LAYOUT } from "../config/paths.mjs";
 import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS } from "../config/packaging.mjs";
-import { readJson } from "../../../repository/metadata/manifest.mjs";
-import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { PRODUCT_NAME } from "../../../shared/repository/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../../shared/repository/config/paths.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 /** Resolve a native distribution; never silently select a foreign architecture. */
 export function distribution(platform = process.platform, arch = process.arch) {

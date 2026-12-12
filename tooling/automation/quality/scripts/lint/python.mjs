@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import { readFileSync } from "node:fs";
-import { pythonFiles, withPythonWorkspace } from "../../../../repository/python-source.mjs";
-import { displayProjectPath } from "../../../../repository/filesystem/paths.mjs";
-import messages from "../../../../messages/catalog.cjs";
+import { pythonFiles, withPythonWorkspace } from "../../../../shared/repository/python-source.mjs";
+import { displayProjectPath } from "../../../../shared/repository/filesystem/paths.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
 
 const violations = withPythonWorkspace((workspace) => {
   let count = 0;

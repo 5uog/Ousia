@@ -4,7 +4,7 @@
  */
 
 import { posix, win32 } from "node:path";
-import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
+import { PRODUCT_NAME } from "../../../shared/repository/config/manifest.mjs";
 
 const windowsPath = (path) => win32.normalize(path).toLowerCase();
 

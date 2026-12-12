@@ -6,12 +6,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
-import { commandRunDirectory, commandRunLabel } from "../../../repository/execution/run-directory.mjs";
-import { displayProjectPath } from "../../../repository/filesystem/paths.mjs";
+import { commandRunDirectory, commandRunLabel } from "../../../shared/repository/execution/run-directory.mjs";
+import { displayProjectPath } from "../../../shared/repository/filesystem/paths.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
-import { PROJECT_ROOT } from "../../../repository/config/paths.mjs";
-import { runTerminalSession } from "../../../terminal/session.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { PROJECT_ROOT } from "../../../shared/repository/config/paths.mjs";
+import { runTerminalSession } from "../../../shared/terminal/session.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
 
 async function runLoggedGate() {
   const argv = process.argv.slice(2);

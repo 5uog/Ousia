@@ -1,10 +1,10 @@
 {
   "dev": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/automation/build/scripts/dev.mjs"]
   ],
   "build": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["script", "build:preflight"],
     ["node", "tooling/automation/build/scripts/package.mjs"]
   ],
@@ -12,17 +12,17 @@
     ["node", "tooling/automation/build/scripts/release/sign-release.mjs"]
   ],
   "changelog:sync": [
-    ["node", "tooling/repository/scripts/changelog.mjs", "sync"]
+    ["node", "tooling/shared/repository/scripts/changelog.mjs", "sync"]
   ],
   "release:bundle": [
     ["node", "tooling/automation/build/scripts/release/release-bundle.mjs"]
   ],
   "build:preflight": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/automation/build/scripts/preflight.mjs"]
   ],
   "build:compile": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/automation/build/scripts/compile.mjs"]
   ],
   "build:native": [
@@ -41,10 +41,10 @@
     ["node", "tooling/automation/quality/scripts/run.mjs", "format:check"]
   ],
   "format:line-endings": [
-    ["node", "tooling/repository/scripts/normalize.mjs"]
+    ["node", "tooling/shared/repository/scripts/normalize.mjs"]
   ],
   "format:line-endings:check": [
-    ["node", "tooling/repository/scripts/normalize.mjs", "check"]
+    ["node", "tooling/shared/repository/scripts/normalize.mjs", "check"]
   ],
   "format:prettier": [
     ["cli", "prettier", "--write", "."]
@@ -53,45 +53,45 @@
     ["cli", "prettier", "--check", "."]
   ],
   "format:json": [
-    ["node", "tooling/repository/scripts/format/json.mjs"]
+    ["node", "tooling/shared/repository/scripts/format/json.mjs"]
   ],
   "format:json:check": [
-    ["node", "tooling/repository/scripts/format/json.mjs", "check"]
+    ["node", "tooling/shared/repository/scripts/format/json.mjs", "check"]
   ],
   "format:js": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/repository/scripts/format/javascript.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/format/javascript.mjs"],
     ["cli", "eslint", "tooling", "test", "eslint.config.mjs", "src", "--fix", "--fix-type", "layout"]
   ],
   "format:js:check": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/repository/scripts/format/javascript.mjs", "check"]
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/format/javascript.mjs", "check"]
   ],
   "format:python": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/repository/scripts/format/python.mjs"]
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/format/python.mjs"]
   ],
   "format:python:check": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/repository/scripts/format/python.mjs", "check"]
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/format/python.mjs", "check"]
   ],
   "format:css": [
     ["cli", "stylelint", "src/**/*.css", "--fix"]
   ],
   "format:rust": [
-    ["node", "tooling/repository/scripts/format/native.mjs", "rust"]
+    ["node", "tooling/shared/repository/scripts/format/native.mjs", "rust"]
   ],
   "format:rust:check": [
-    ["node", "tooling/repository/scripts/format/native.mjs", "rust", "check"]
+    ["node", "tooling/shared/repository/scripts/format/native.mjs", "rust", "check"]
   ],
   "format:rust:stdin": [
-    ["node", "tooling/repository/scripts/format/native.mjs", "rust", "stdin"]
+    ["node", "tooling/shared/repository/scripts/format/native.mjs", "rust", "stdin"]
   ],
   "lint": [
     ["node", "tooling/automation/quality/scripts/run.mjs", "lint"]
   ],
   "lint:python": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/automation/quality/scripts/lint/python.mjs"]
   ],
   "lint:js": [
@@ -107,7 +107,7 @@
     ["node", "tooling/automation/quality/scripts/lint/css.mjs"]
   ],
   "lint:html": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/automation/quality/scripts/lint/html.mjs"]
   ],
   "lint:md": [
@@ -120,7 +120,7 @@
     ["node", "tooling/automation/quality/scripts/lint/workers.mjs", "rust"]
   ],
   "typecheck": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/automation/quality/scripts/lint/typescript.mjs"]
   ],
   "verify": [
@@ -134,11 +134,11 @@
     ["node", "test/quality/python-format.test.mjs"]
   ],
   "verify:dependencies": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/automation/quality/scripts/verify/dependencies.mjs"]
   ],
   "verify:changelog": [
-    ["node", "tooling/repository/scripts/changelog.mjs", "check"],
+    ["node", "tooling/shared/repository/scripts/changelog.mjs", "check"],
     ["node", "test/quality/changelog.test.mjs"]
   ],
   "verify:repository": [
@@ -148,11 +148,11 @@
     ["node", "test/quality/scam-guard.test.mjs"]
   ],
   "verify:architecture": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/automation/quality/scripts/verify/architecture.mjs"]
   ],
   "verify:messages": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"],
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"],
     ["node", "tooling/automation/quality/scripts/verify/messages.mjs"]
   ],
   "verify:cargo": [
@@ -231,7 +231,7 @@
     ["node", "tooling/automation/build/scripts/install-dependencies.mjs"]
   ],
   "deps:check": [
-    ["node", "tooling/repository/scripts/check-dependencies.mjs"]
+    ["node", "tooling/shared/repository/scripts/check-dependencies.mjs"]
   ],
   "assets:svg": [
     ["node", "tooling/png-to-svg/scripts/run.mjs"]

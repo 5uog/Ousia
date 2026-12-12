@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/cli-language.mjs";
+import "../../../shared/messages/cli-language.mjs";
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import assert from "node:assert/strict";
-import { readJson } from "../../../repository/metadata/manifest.mjs";
-import { DEPENDENCY_DIRECTORY, LOCK_PATH, MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
-import { absolute } from "../../../repository/filesystem/paths.mjs";
+import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { DEPENDENCY_DIRECTORY, LOCK_PATH, MANIFEST_PATH, PROJECT_ROOT } from "../../../shared/repository/config/paths.mjs";
+import { absolute } from "../../../shared/repository/filesystem/paths.mjs";
 import { BUILD_METADATA } from "../config/paths.mjs";
 import { npmInventory } from "../distribution/dependencies.mjs";
 import { cargoMetadata } from "../rust.mjs";

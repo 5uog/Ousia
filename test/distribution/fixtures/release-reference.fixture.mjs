@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readJson } from "../../../tooling/repository/metadata/manifest.mjs";
+import { readJson } from "../../../tooling/shared/repository/metadata/manifest.mjs";
 import { referenceFingerprint } from "../helpers/fingerprint.mjs";
 import { releaseFixture } from "./release.fixture.mjs";
 
