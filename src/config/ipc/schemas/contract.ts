@@ -32,6 +32,7 @@ import type { JobRecord, JobArtifact } from "../../jobs/contract";
 import type { NavigationState } from "../../ui/navigation/navigation-pages";
 import type { SettingsCategory } from "../../ui/navigation/settings-categories";
 import type { NavigationIntent, Page } from "../../ui/navigation/navigation";
+import type { ICON_CLIENT_FAILURE_LOGS } from "../data/client-failure-labels";
 import type { RendererOperation } from "./renderer-operation";
 import type { ConfirmationRequest, ConfirmationResponse, RendererConfirmationAction } from "../../app/desktop/dialog";
 import type { ErrorId, Message } from "../../shared/messages/types";
@@ -76,7 +77,6 @@ export type Result<T> = {
 };
 export type Operation = Exclude<keyof typeof IPC, "changed" | "confirmationRequested" | "soundPlayback">;
 
-export const ICON_CLIENT_FAILURE_LOGS = { "error.splash.background.invalid": "log.splash.background.failed", "error.splash.image.invalid": "log.splash.image.failed", "error.app.icon.decode_failed": "log.app.icon.failed", "error.app.icon.source_too_large": "log.app.icon.failed", "error.theme.background.invalid": "log.theme.background.failed", "error.theme.background.decode_failed": "log.theme.background.failed", "error.theme.background.source_too_large": "log.theme.background.failed" } as const;
 export type IconClientFailure = keyof typeof ICON_CLIENT_FAILURE_LOGS;
 export type ClientFailure = IconClientFailure | null | Readonly<{
   error: IconClientFailure | null;

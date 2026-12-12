@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ICON_CLIENT_FAILURE_LOGS } from "../../config/ipc/schemas/contract";
+import { ICON_CLIENT_FAILURE_LOGS } from "../../config/ipc/data/client-failure-labels";
 
 import { dialog, ipcMain, nativeImage, shell } from "electron";
 import type { Language } from "../../config/settings/appearance/appearance";

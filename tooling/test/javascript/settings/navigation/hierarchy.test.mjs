@@ -8,7 +8,7 @@ import { test } from "node:test";
 import messages from "../../../../messages/src/catalog.cjs";
 import { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY, SEARCH_TARGETS, isNavigationIntent, settingsMenuPlacement, settingsMenuEndPadding, projectStyleProperty, projectPixelLength, projectAttribute, POPUP_LAYOUT, expectedCategories, invalidCategory } from "../../fixtures/settings/navigation.fixture.mjs";
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } from "../../fixtures/settings/desktop.fixture.mjs";
-import { RENDERER_OPERATION, CONTRACT_VERSION, IPC, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
+import { RENDERER_OPERATION, RENDERER_OPERATIONS, CONTRACT_VERSION, IPC, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
 import { translate, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { LANGUAGES } from "../../fixtures/settings/appearance.fixture.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
@@ -43,6 +43,7 @@ test(messages.logText("test.settings.hierarchy"), () => {
   assert.equal(isNavigationIntent({ page: samples.page, category: DEFAULT_SETTINGS_CATEGORY, observed: samples.observedDisabled }), false);
   assert.equal(isNavigationIntent({ page: samples.page, category: DEFAULT_SETTINGS_CATEGORY, target: samples.target }), false);
   assert.equal(Object.hasOwn(IPC, samples.hasOwnSecond), false);
+  assert.deepEqual(Object.keys(RENDERER_OPERATIONS).sort(), Object.values(RENDERER_OPERATION).sort());
   for (const action of Object.values(RENDERER_OPERATION)) {
     assert.equal(isRequest(samples.isRequestReportRendererOperation, { version: CONTRACT_VERSION, input: action }), true);
   }

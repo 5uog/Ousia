@@ -5,7 +5,7 @@
 
 import { DIAGNOSTIC_LIMIT } from "../../event-stream/logging";
 
-import { ICON_CLIENT_FAILURE_LOGS } from "./contract";
+import { ICON_CLIENT_FAILURE_LOGS } from "../data/client-failure-labels";
 
 import { isSoundChange, isSoundFailure } from "../../settings/notifications/sound";
 import { isBadgeChange } from "../../settings/notifications/badge";
