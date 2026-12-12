@@ -10,8 +10,8 @@ import { JAVASCRIPT_FIXTURE_ROOT } from "../../../tooling/repository/config/path
 import { requirePath } from "../../../tooling/repository/src/filesystem/paths.mjs";
 import ts from "typescript";
 import { SQL_LITERAL_PATTERN } from "../../../tooling/quality/config/architecture.mjs";
-import { containsEmbeddedSql } from "../../../tooling/quality/src/inspection/sql.mjs";
-import { directoryLayoutError, dockerDirectoryLayoutError, validDockerResourcePlacement, validTestPlacement } from "../../../tooling/quality/src/inspection/layout.mjs";
+import { containsEmbeddedSql } from "../../../tooling/quality/inspection/sql.mjs";
+import { directoryLayoutError, dockerDirectoryLayoutError, validDockerResourcePlacement, validTestPlacement } from "../../../tooling/quality/inspection/layout.mjs";
 import { TOOLING_LOG_ROOT } from "../../../tooling/repository/config/logging.mjs";
 import { FORBIDDEN_TRACKED } from "../../../tooling/quality/config/repository.mjs";
 import { shouldExcludeDirectory } from "../../../tooling/repository/src/filesystem/file-policy.mjs";

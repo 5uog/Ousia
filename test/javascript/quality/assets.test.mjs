@@ -13,7 +13,7 @@ import { BUILD_PATHS } from "../../../tooling/build/config/paths.mjs";
 import { SVG_ASSET } from "../../../tooling/repository/config/image-formats.mjs";
 import { readJson } from "../../../tooling/repository/src/metadata/manifest.mjs";
 import { absolute, requirePath } from "../../../tooling/repository/src/filesystem/paths.mjs";
-import { verifySvgAssets } from "../../../tooling/quality/src/svg-assets.mjs";
+import { verifySvgAssets } from "../../../tooling/quality/svg-assets.mjs";
 import { writeOutputs } from "../../../tooling/png-to-svg/output-writer.mjs";
 import { syncSvgAssets } from "../../../tooling/png-to-svg/converter.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";

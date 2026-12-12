@@ -6,9 +6,9 @@
 import "../../../messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { directoryLayoutError, dockerDirectoryLayoutError } from "../../src/inspection/layout.mjs";
-import { moduleSpecifiers, packageName } from "../../src/inspection/modules.mjs";
-import { containsEmbeddedSql } from "../../src/inspection/sql.mjs";
+import { directoryLayoutError, dockerDirectoryLayoutError } from "../../inspection/layout.mjs";
+import { moduleSpecifiers, packageName } from "../../inspection/modules.mjs";
+import { containsEmbeddedSql } from "../../inspection/sql.mjs";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, relative, sep, dirname } from "node:path";
 import { createRequire, isBuiltin } from "node:module";

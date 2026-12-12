@@ -9,7 +9,7 @@ import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { verified } from "../../../messages/report.mjs";
-import { verifySvgAssets } from "../../src/svg-assets.mjs";
+import { verifySvgAssets } from "../../svg-assets.mjs";
 
 const directory = requirePath(BUILD_PATHS.assets);
 const stems = Object.values(readJson(BUILD_PATHS.assetManifest));

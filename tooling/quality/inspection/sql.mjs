@@ -4,7 +4,7 @@
  */
 
 import ts from "typescript";
-import { SQL_LITERAL_PATTERN, SQL_TRANSACTION_COMMAND_PATTERN, SQL_EXECUTION_METHODS } from "../../config/architecture.mjs";
+import { SQL_LITERAL_PATTERN, SQL_TRANSACTION_COMMAND_PATTERN, SQL_EXECUTION_METHODS } from "../config/architecture.mjs";
 
 /** @param {ts.Node} node */
 function sqlExecutionArgument(node) {

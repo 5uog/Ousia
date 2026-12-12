@@ -31,7 +31,7 @@ export const qualityGateCases = {
     sampleSrc: "tooling/repository/src",
     sampleTerminal: "tooling/terminal",
     sampleConfig: "tooling/quality/config",
-    sampleGates: "tooling/quality/src/gates",
+    sampleGates: "tooling/quality/gates",
     sampleMessages: "tooling/messages",
     sampleData: "src/config/app/data",
     samplePackageJson: "package.json",

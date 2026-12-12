@@ -20,7 +20,7 @@ async function runLoggedGate() {
 
   try {
     mkdirSync(directory, { recursive: true });
-    const { runGate } = await import("../src/gates/runner.mjs");
+    const { runGate } = await import("../gates/runner.mjs");
     return runGate(argv, directory);
   } catch (error) {
     const label = commandRunLabel(argv[0]);
