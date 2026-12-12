@@ -18,7 +18,7 @@ const { DEFAULT_NOTIFICATIONS, NOTIFICATION_PREFERENCES, isNotificationChange, n
 const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 
 function localTime(hour, minute) {
-  return new Date(testData.setup.date, testData.setup.dateSecond, testData.setup.dateThird, hour, minute);
+  return new Date(testData.setup.date, testData.setup.calendarMonthIndex, testData.setup.calendarDay, hour, minute);
 }
 
 test(messages.logText("test.settings.notifications.policy"), () => {
@@ -27,23 +27,23 @@ test(messages.logText("test.settings.notifications.policy"), () => {
   const overnight = { ...enabled, quietHours: samples.quietHours() };
   const daytime = { ...enabled, quietHours: samples.quietHoursStartEnd() };
 
-  assert.equal(notificationAllowed(DEFAULT_NOTIFICATIONS, samples.notificationAllowedSecond, localTime(samples.localTime, samples.localTimeSecond)), false);
-  assert.equal(notificationAllowed(enabled, samples.notificationAllowedSecond, localTime(samples.localTime, samples.localTimeSecond)), true);
-  assert.equal(notificationAllowed({ ...enabled, completed: samples.completed }, samples.notificationAllowedSecond, localTime(samples.localTime, samples.localTimeSecond)), false);
-  assert.equal(notificationAllowed({ ...enabled, failed: samples.failed }, samples.failureNotification, localTime(samples.localTime, samples.localTimeSecond)), false);
+  assert.equal(notificationAllowed(DEFAULT_NOTIFICATIONS, samples.completionNotification, localTime(samples.localTime, samples.wholeHourMinute)), false);
+  assert.equal(notificationAllowed(enabled, samples.completionNotification, localTime(samples.localTime, samples.wholeHourMinute)), true);
+  assert.equal(notificationAllowed({ ...enabled, completed: samples.completed }, samples.completionNotification, localTime(samples.localTime, samples.wholeHourMinute)), false);
+  assert.equal(notificationAllowed({ ...enabled, failed: samples.failed }, samples.failureNotification, localTime(samples.localTime, samples.wholeHourMinute)), false);
   assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.beforeOvernightStartHour, samples.lastMinuteOfHour)), true);
-  assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.overnightStartHour, samples.localTimeSecond)), false);
+  assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.overnightStartHour, samples.wholeHourMinute)), false);
   assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.beforeOvernightEndHour, samples.lastMinuteOfHour)), false);
-  assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.overnightEndHour, samples.localTimeSecond)), true);
-  assert.equal(notificationAllowed(daytime, samples.notificationAllowedSecond, localTime(samples.daytimeStartHour, samples.localTimeSecond)), false);
-  assert.equal(notificationAllowed(daytime, samples.notificationAllowedSecond, localTime(samples.daytimeEndHour, samples.localTimeSecond)), true);
+  assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.overnightEndHour, samples.wholeHourMinute)), true);
+  assert.equal(notificationAllowed(daytime, samples.completionNotification, localTime(samples.daytimeStartHour, samples.wholeHourMinute)), false);
+  assert.equal(notificationAllowed(daytime, samples.completionNotification, localTime(samples.daytimeEndHour, samples.wholeHourMinute)), true);
   assert.equal(isNotificationChange({
     expectedRevision: samples.expectedRevision,
-    value: { ...enabled, quietHours: samples.quietHours2() }
+    value: { ...enabled, quietHours: samples.invalidMidnightHour() }
   }), false);
   assert.equal(isNotificationChange({
     expectedRevision: samples.expectedRevision,
-    value: { ...enabled, quietHours: samples.quietHours3() }
+    value: { ...enabled, quietHours: samples.equalQuietHoursBounds() }
   }), false);
   assert.equal(isNotificationChange({
     expectedRevision: samples.expectedRevision,
@@ -78,8 +78,8 @@ test(messages.logText("test.settings.notifications.persistence"), () => {
     assert.throws(() => service.change(change), errorId("error.settings.conflict"));
     assert.deepEqual(service.change({ ...change, expectedRevision: samples.savedRevision }), samples.expectedChange());
     for (const entry of entries) {
-      assert.notEqual(translate(samples.translate, entry), translate(samples.translate, samples.translateSecond()));
-      assert.notEqual(translate(samples.translateJa, entry), translate(samples.translateJa, samples.translateSecond()));
+      assert.notEqual(translate(samples.translate, entry), translate(samples.translate, samples.unknownLabelMessage()));
+      assert.notEqual(translate(samples.translateJa, entry), translate(samples.translateJa, samples.unknownLabelMessage()));
     }
 
     database.exec(READ_ONLY_FIXTURE_SQL);
@@ -99,13 +99,13 @@ test(messages.logText("test.settings.notifications.migration"), () => {
   try {
     const settings = createSettings(database);
     const key = NOTIFICATION_PREFERENCES.key;
-    settings.write(key, samples.writeSecond());
+    settings.write(key, samples.legacyEnabledPreference());
     assert.deepEqual(createNotificationSettings(settings, () => true).snapshot().value, samples.expectedValue());
 
     settings.write(key, samples.legacyCompletionPreferences());
     assert.deepEqual(createNotificationSettings(settings, () => true).snapshot().value, samples.expectedValueEnabledCompletedFailed());
 
-    settings.write(key, samples.writeSecond2());
+    settings.write(key, samples.legacyEventPreferences());
     const service = createNotificationSettings(settings, () => true);
     assert.equal(service.snapshot().revision, samples.expectedRevision);
     assert.deepEqual(service.snapshot().value, samples.migratedDisabledEventPreferences());

@@ -4,15 +4,15 @@
  */
 
 export const preferencesCases = {
-  setup: { date: 2026, dateSecond: 0, dateThird: 15 },
+  setup: { date: 2026, calendarMonthIndex: 0, calendarDay: 15 },
 
   notificationsPolicy: {
     enabled: true,
     quietHours: () => ({ start: "22:00", end: "07:00" }),
     quietHoursStartEnd: () => ({ start: "09:00", end: "17:00" }),
-    notificationAllowedSecond: "completed",
+    completionNotification: "completed",
     localTime: 12,
-    localTimeSecond: 0,
+    wholeHourMinute: 0,
     completed: false,
     failed: false,
     failureNotification: "failed",
@@ -24,8 +24,8 @@ export const preferencesCases = {
     daytimeStartHour: 9,
     daytimeEndHour: 17,
     expectedRevision: 0,
-    quietHours2: () => ({ start: "24:00", end: "07:00" }),
-    quietHours3: () => ({ start: "07:00", end: "07:00" }),
+    invalidMidnightHour: () => ({ start: "24:00", end: "07:00" }),
+    equalQuietHoursBounds: () => ({ start: "07:00", end: "07:00" }),
     unexpected: true
   },
 
@@ -43,13 +43,13 @@ export const preferencesCases = {
     savedRevision: 1,
     expectedChange: () => [],
     translate: "en",
-    translateSecond: () => ({ id: "ui.unknown" }),
+    unknownLabelMessage: () => ({ id: "ui.unknown" }),
     translateJa: "ja",
     enabledDisabled: false
   },
 
   notificationsMigration: {
-    writeSecond: () => ({
+    legacyEnabledPreference: () => ({
       version: 1,
       revision: 2,
       value: { enabled: true }
@@ -61,7 +61,7 @@ export const preferencesCases = {
       value: { enabled: true, completed: false }
     }),
     expectedValueEnabledCompletedFailed: () => ({ enabled: true, completed: false, failed: true, quietHours: null }),
-    writeSecond2: () => ({
+    legacyEventPreferences: () => ({
       version: 3,
       revision: 4,
       value: { enabled: true, completed: false, failed: false }
