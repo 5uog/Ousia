@@ -128,6 +128,12 @@ export const calculationCases = {
       { month: 1, amount: "11100" },
       { month: 2, amount: "12211" }
     ],
+    sparseMonthlyPoints: () => {
+      const points = new Array(3);
+      points[0] = { month: 0, amount: "10000" };
+      points[2] = { month: 2, amount: "12211" };
+      return points;
+    },
     monthlyResultTail: () => ["result", "projection", "JPY", "12000", "211", "0", "10000", "1", "11100", "2", "12211"],
     expectedEvent: "result",
     intermediateMonthFieldIndex: 9,

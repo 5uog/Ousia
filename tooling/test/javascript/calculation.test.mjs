@@ -267,6 +267,11 @@ test(messages.logText("test.calculation.monthly"), () => {
   const id = randomUUID();
   const monthly = { ...projectionResult, points: samples.expectedMonthlyPoints() };
   const frame = [WORKER_VERSION, id, ...samples.monthlyResultTail()];
+  const { isCalculationResult, matchesCalculationResult } = load("config/runtime/schemas/validation.js");
+  const sparse = { ...projectionResult, points: samples.sparseMonthlyPoints() };
+  assert.equal(isCalculationResult(monthly), true);
+  assert.equal(isCalculationResult(sparse), false);
+  assert.equal(matchesCalculationResult(projection, sparse), false);
 
   assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: samples.expectedEvent, value: monthly });
   const invalid = [...frame];
