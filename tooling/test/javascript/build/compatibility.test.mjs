@@ -18,17 +18,18 @@ import { run } from "../../../repository/src/execution/process.mjs";
 import { waitForBuildIdle } from "../../../build/src/processes/availability.mjs";
 import { electronExecutable } from "../../../build/src/desktop/electron.mjs";
 import { buildCompatibility } from "../../../build/src/rust.mjs";
+import { compatibilityCases as testData } from "../fixtures/build/compatibility.fixture.mjs";
 
 const executable = buildCompatibility();
-run(executable, ["math"]);
-const directory = temporaryDirectory("compatibility");
+run(executable, testData.setup.nativeMathArguments());
+const directory = temporaryDirectory(testData.setup.temporaryScope);
 const scripts = MSI_SCRIPT_PATHS.map((path) => ({ path, sha256: createHash("sha256").update(readFileSync(requirePath(path))).digest("hex") }));
-const packageRoot = process.argv.includes("--packaged") ? requirePath(join(distribution().resources, SBOM.archive)) : "development";
+const packageRoot = process.argv.includes(testData.setup.packagedArgument) ? requirePath(join(distribution().resources, SBOM.archive)) : testData.setup.developmentPackageRoot;
 try {
   const electron = electronExecutable();
-  const args = process.platform === "linux" && process.env[CONTAINER_COMPATIBILITY.environment] === CONTAINER_COMPATIBILITY.enabled ? [CONTAINER_COMPATIBILITY.sandboxArgument] : [];
+  const args = process.platform === "linux" && process.env[CONTAINER_COMPATIBILITY.environment] === CONTAINER_COMPATIBILITY.enabled ? [CONTAINER_COMPATIBILITY.sandboxArgument] : testData.setup.nonContainerArguments();
 
-  for (const mode of ["write", "read"]) {
+  for (const mode of testData.setup.runtimeModes()) {
     run(electron, [...args, requirePath(BUILD_PATHS.runtimeTest), directory, executable, mode, packageRoot, JSON.stringify(scripts)], { timeout: WORKER_LAYOUT.compatibilityTimeout });
     await waitForBuildIdle();
   }
