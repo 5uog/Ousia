@@ -5,7 +5,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { PNG_MIME, DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/image/application-icon";
+import { DEFAULT_SIDEBAR_ANIMATION } from "../../../config/settings/image/application-icon";
+import { PNG_MIME } from "../../../constants/png";
 import type { Crop, IconCommand } from "../../../config/settings/image/application-icon";
 import { reportIconFailure } from "../state/transport";
 import { ICON_EDITOR_PREVIEW_SIZE_PROPERTY } from "../../../config/ui/assets";

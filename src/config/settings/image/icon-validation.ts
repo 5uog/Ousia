@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_ICON, GIF_LIMITS, ICON_CHOICES, MAX_PNG_DATA_URL_LENGTH, PNG_DATA_URL_PREFIX } from "./application-icon";
+import { DEFAULT_ICON, GIF_LIMITS, ICON_CHOICES, MAX_PNG_DATA_URL_LENGTH } from "./application-icon";
+import { PNG_DATA_URL_PREFIX } from "../../../constants/png";
 import type { ApplicationIconState, IconAnimationDescriptor, IconAnimationSettings, IconChoice } from "./application-icon";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { isCrop } from "./icon-crop";

@@ -5,7 +5,7 @@
 
 import { readJson } from "../src/metadata/manifest.mjs";
 
-const png = readJson("src/config/app/data/png.json");
+const png = readJson("src/constants/image-formats/png.json");
 const chunkHeaderBytes = png.chunk.lengthBytes + png.chunk.typeBytes;
 
 export const PNG_STRUCTURE = Object.freeze({ ...png, chunkHeaderBytes, chunkOverhead: chunkHeaderBytes + png.chunk.crcBytes });

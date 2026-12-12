@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import png from "../../app/data/png.json";
+import { PNG_DATA_URL_PREFIX } from "../../../constants/png";
 import type { BinaryReference } from "./binary-transfer";
 
 export const ICON_CHOICES = ["default", "custom"] as const;
@@ -84,13 +84,7 @@ export type IconRead = Readonly<{
 export const DEFAULT_ICON: ApplicationIconState = Object.freeze({ selection: "default", customRevision: 0 });
 export const ICON_CROP = Object.freeze({ size: 256, zoomMin: 1, zoomMax: 4, zoomStep: 0.01, rotationMin: -180, rotationMax: 180, rotationStep: 1, maxSourceBytes: 20 * 1024 * 1024, maxSourcePixels: 64 * 1024 * 1024 });
 export const MAX_CUSTOM_ICON_BYTES = 1024 * 1024;
-export const PNG_MIME = "image/png";
-export const PNG_DATA_URL_PREFIX = `data:${PNG_MIME};base64,`;
 export const MAX_PNG_DATA_URL_LENGTH = PNG_DATA_URL_PREFIX.length + Math.ceil(MAX_CUSTOM_ICON_BYTES / 3) * 4;
-export const PNG_SIGNATURE = Object.freeze(png.signature);
-const pngChunkHeaderBytes = png.chunk.lengthBytes + png.chunk.typeBytes;
-const pngChunkOverhead = pngChunkHeaderBytes + png.chunk.crcBytes;
-export const PNG_STRUCTURE = Object.freeze({ ...png, chunkHeaderBytes: pngChunkHeaderBytes, chunkOverhead: pngChunkOverhead, minimumBytes: PNG_SIGNATURE.length + png.header.bytes + 2 * pngChunkOverhead });
 
 export const GIF_MIME = "image/gif";
 export const GIF_FRAME_INPUT = Object.freeze({ minimum: 1, step: 1 });

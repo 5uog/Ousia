@@ -11,7 +11,8 @@ import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contr
 import { animatedIconStyle, drawIconCrop } from "../client/icons/crop";
 import { prepareSplashGif } from "../client/images/splash-gif";
 import { openGifBuffer, decodeGifFrame } from "../client/images/gif";
-import { GIF_MIME, PNG_MIME } from "../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../config/settings/image/application-icon";
+import { PNG_MIME } from "../../constants/png";
 import { readBinaryChunks } from "../client/images/binary-read";
 
 declare global {

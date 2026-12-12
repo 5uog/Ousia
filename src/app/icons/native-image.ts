@@ -7,7 +7,8 @@ import { app, nativeImage } from "electron";
 import { join } from "node:path";
 import { ICON_DIRECTORY, PRODUCT } from "../../config/app/paths";
 import type { NativeImage } from "electron";
-import { ICON_CROP, MAX_CUSTOM_ICON_BYTES, PNG_DATA_URL_PREFIX, PNG_SIGNATURE, PNG_STRUCTURE } from "../../config/settings/image/application-icon";
+import { ICON_CROP, MAX_CUSTOM_ICON_BYTES } from "../../config/settings/image/application-icon";
+import { PNG_DATA_URL_PREFIX, PNG_SIGNATURE, PNG_STRUCTURE } from "../../constants/png";
 import { isPngDataUrl } from "../../config/settings/image/icon-validation";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 

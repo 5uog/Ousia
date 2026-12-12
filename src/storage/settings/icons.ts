@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_ICON, PNG_DATA_URL_PREFIX } from "../../config/settings/image/application-icon";
+import { DEFAULT_ICON } from "../../config/settings/image/application-icon";
+import { PNG_DATA_URL_PREFIX } from "../../constants/png";
 import type { IconAnimationSettings, IconSnapshot } from "../../config/settings/image/application-icon";
 import { isAnimationSettings, isIconState, isPngDataUrl } from "../../config/settings/image/icon-validation";
 import { inspectGif } from "../../config/settings/image/gif";
