@@ -9,7 +9,7 @@ export const preferencesCases = {
   },
 
   regionalPersistence: {
-    joinSecond: "regional.sqlite3",
+    regionalDatabaseFilename: "regional.sqlite3",
     expectedSize: /** @type {const} */ (12),
     observe: 0,
     expectedObserve: () => [],
@@ -21,9 +21,9 @@ export const preferencesCases = {
     expectedLength: /** @type {const} */ (12),
     isRegionalChange: () => ({ expectedRevision: 0, field: "timeZone", value: "Invalid/Zone" }),
     isRegionalChangeExpectedRevisionFieldValue: () => ({ expectedRevision: 0, field: "moneyPrecision", value: "19" }),
-    isRegionalChange2: () => ({ expectedRevision: 0, field: "grouping", value: "comma", extra: true }),
+    unexpectedFieldRequest: () => ({ expectedRevision: 0, field: "grouping", value: "comma", extra: true }),
     regionalOptions: "timeZone",
-    regionalOptionsSecond: "Asia/Tokyo",
+    regionalTimezone: "Asia/Tokyo",
     includes: "Asia/Tokyo",
     change: () => ({ field: "grouping", value: "comma", expectedRevision: 1 })
   }

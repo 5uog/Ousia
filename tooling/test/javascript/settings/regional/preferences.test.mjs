@@ -20,7 +20,7 @@ const selected = testData.setup.selected();
 
 test(messages.logText("test.settings.regional.persistence"), () => {
   const samples = testData.regionalPersistence;
-  const path = join(root, samples.joinSecond);
+  const path = join(root, samples.regionalDatabaseFilename);
   let database = openDatabase(path);
   let service = createRegionalSettings(createSettings(database));
   try {
@@ -51,8 +51,8 @@ test(messages.logText("test.settings.regional.persistence"), () => {
     assert.deepEqual(service.observe(revision), samples.expectedObserve());
     assert.equal(isRegionalChange(samples.isRegionalChange()), false);
     assert.equal(isRegionalChange(samples.isRegionalChangeExpectedRevisionFieldValue()), false);
-    assert.equal(isRegionalChange(samples.isRegionalChange2()), false);
-    assert.ok(regionalOptions(samples.regionalOptions, samples.regionalOptionsSecond).includes(samples.includes));
+    assert.equal(isRegionalChange(samples.unexpectedFieldRequest()), false);
+    assert.ok(regionalOptions(samples.regionalOptions, samples.regionalTimezone).includes(samples.includes));
 
     const beforeFailure = service.snapshot();
     database.exec(READ_ONLY_FIXTURE_SQL);
