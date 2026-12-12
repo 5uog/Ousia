@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { electronExecutable } from "../../build/src/desktop/electron.mjs";
-import { distribution } from "../../build/src/distribution/distribution.mjs";
-import { nativeExecutable } from "../../build/src/rust.mjs";
+import { electronExecutable } from "../../build/desktop/electron.mjs";
+import { distribution } from "../../build/distribution/distribution.mjs";
+import { nativeExecutable } from "../../build/rust.mjs";
 import { WORKER_LAYOUT } from "../../build/config/paths.mjs";
 import { collectFiles } from "../../repository/filesystem/files.mjs";
 import { displayProjectPath, requirePath } from "../../repository/filesystem/paths.mjs";

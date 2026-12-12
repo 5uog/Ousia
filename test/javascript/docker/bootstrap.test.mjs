@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { PROJECT_ROOT, TEST_ROOT } from "../../../tooling/repository/config/paths.mjs";
-import { developmentElectronCommand } from "../../../tooling/build/src/desktop/electron.mjs";
+import { developmentElectronCommand } from "../../../tooling/build/desktop/electron.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";
 import { bootstrapCases as testData } from "../fixtures/docker/bootstrap.fixture.mjs";
 

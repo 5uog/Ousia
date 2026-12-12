@@ -7,11 +7,11 @@ import "../../messages/cli-language.mjs";
 
 import { fileURLToPath } from "node:url";
 import { DEVELOPMENT_RESTART } from "../config/paths.mjs";
-import { waitForBuildIdle } from "../src/processes/availability.mjs";
+import { waitForBuildIdle } from "../processes/availability.mjs";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { run } from "../../repository/execution/process.mjs";
-import { prepareDesktop } from "../src/desktop/preparation.mjs";
-import { developmentElectronCommand, electronExecutable } from "../src/desktop/electron.mjs";
+import { prepareDesktop } from "../desktop/preparation.mjs";
+import { developmentElectronCommand, electronExecutable } from "../desktop/electron.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { sectionBoundary } from "../../terminal/render.mjs";
 import messages from "../../messages/catalog.cjs";

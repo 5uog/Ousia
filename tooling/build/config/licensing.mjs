@@ -20,10 +20,10 @@ export const LICENCE_RESOURCES = Object.freeze({
   appImageMarker: posix.join(directory, "appimage-licence-ready"),
   notices: posix.join(directory, "THIRD-PARTY-NOTICES.txt"),
   noticesDestination: posix.join(contract.directory, "THIRD-PARTY-NOTICES.txt"),
-  msiHook: "./tooling/build/src/distribution/licensing/msi.mjs"
+  msiHook: "./tooling/build/distribution/licensing/msi.mjs"
 });
 
-const templates = "tooling/build/src/distribution/licensing/templates";
+const templates = "tooling/build/distribution/licensing/templates";
 
 export const LICENCE_TEMPLATES = Object.freeze({
   appImage: posix.join(templates, "bash", "assent.sh.in"),
@@ -42,7 +42,7 @@ export const LICENCE_TEMPLATES = Object.freeze({
 
 export const LICENCE_LABELS = Object.freeze(Object.fromEntries(Object.keys(contract.documents).map((language) => [language, readJson(`src/config/ui/data/ui-${language}.json`)])));
 
-export const PKG_LICENCE = Object.freeze({ resources: posix.join(directory, "pkg-resources"), filename: "License.rtf", localizationSuffix: ".lproj", mimeType: "text/rtf", templateLanguage: "en", hook: "./tooling/build/src/distribution/licensing/pkg.mjs", archive: readJson("src/config/app/data/distribution/macos-package.json") });
+export const PKG_LICENCE = Object.freeze({ resources: posix.join(directory, "pkg-resources"), filename: "License.rtf", localizationSuffix: ".lproj", mimeType: "text/rtf", templateLanguage: "en", hook: "./tooling/build/distribution/licensing/pkg.mjs", archive: readJson("src/config/app/data/distribution/macos-package.json") });
 
 export const APPIMAGE_LICENCE = Object.freeze({
   dialogDirectory: "/usr/bin",

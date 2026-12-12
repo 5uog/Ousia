@@ -12,8 +12,8 @@ import { readJson } from "../../repository/metadata/manifest.mjs";
 import { DEPENDENCY_DIRECTORY, LOCK_PATH, MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { absolute } from "../../repository/filesystem/paths.mjs";
 import { BUILD_METADATA } from "../config/paths.mjs";
-import { npmInventory } from "../src/distribution/dependencies.mjs";
-import { cargoMetadata } from "../src/rust.mjs";
+import { npmInventory } from "../distribution/dependencies.mjs";
+import { cargoMetadata } from "../rust.mjs";
 
 const lock = readJson(LOCK_PATH);
 const manifest = readJson(MANIFEST_PATH);

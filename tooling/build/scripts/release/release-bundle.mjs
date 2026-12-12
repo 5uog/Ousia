@@ -7,13 +7,13 @@ import "../../../messages/cli-language.mjs";
 
 import { appendFileSync } from "node:fs";
 
-import { collectReleaseTarget, signReleaseBundle, verifyReleaseBundle } from "../../src/distribution/release-bundle.mjs";
-import { publishRelease, validateReleaseTrigger } from "../../src/distribution/release-publication.mjs";
-import { releaseAttestationMatrix, verifyReleaseAttestations } from "../../src/distribution/release-attestation.mjs";
+import { collectReleaseTarget, signReleaseBundle, verifyReleaseBundle } from "../../distribution/release-bundle.mjs";
+import { publishRelease, validateReleaseTrigger } from "../../distribution/release-publication.mjs";
+import { releaseAttestationMatrix, verifyReleaseAttestations } from "../../distribution/release-attestation.mjs";
 import { RELEASE_ATTESTATION } from "../../config/attestation.mjs";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
-import { updateSigner, workflowUpdateSigner } from "../../src/distribution/update-signature.mjs";
+import { updateSigner, workflowUpdateSigner } from "../../distribution/update-signature.mjs";
 import { displayProjectPath } from "../../../repository/filesystem/paths.mjs";
 import messages from "../../../messages/catalog.cjs";
 

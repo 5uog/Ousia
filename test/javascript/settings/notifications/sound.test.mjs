@@ -13,7 +13,7 @@ import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
 import { SOUND_ASSETS } from "../../../../tooling/build/config/sounds.mjs";
-import { validSound } from "../../../../tooling/build/src/desktop/sounds.mjs";
+import { validSound } from "../../../../tooling/build/desktop/sounds.mjs";
 import { soundCases as testData, installSoundPlaybackFixture } from "../../fixtures/settings/notifications/sound.fixture.mjs";
 
 const { DEFAULT_SOUND, SOUND_PREFERENCES, soundOptions, soundPlayback, isSoundChange, SOUND_PLAYBACK_MODE } = load(join(root, "src/config/settings/notifications/sound.js"));

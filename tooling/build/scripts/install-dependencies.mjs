@@ -27,7 +27,7 @@ try {
   const npm = npmVersion();
   if (npm !== engines.npm) throw new Error(messages.errorText("tooling.dependencies.npm_version_mismatch", engines.npm, npm));
 
-  const { requireDependencyIdle } = await import("../src/processes/availability.mjs");
+  const { requireDependencyIdle } = await import("../processes/availability.mjs");
   requireDependencyIdle();
 } catch (error) {
   console.error(messages.errorText("tooling.dependencies.preflight_failed", error instanceof Error ? error.message : String(error)));

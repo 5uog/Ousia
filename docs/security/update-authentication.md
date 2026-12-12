@@ -30,7 +30,7 @@ Before reservation or installation, the candidate must satisfy the following pre
 
 Reservation copies the artifact into a separate managed directory and verifies the copied bytes. Restored reservations and the launch path undergo renewed authentication. Failure precludes installation through this machinery and is reported through application diagnostics. Installation undertaken independently of the updater requires independent verification.
 
-The publisher implements the detached instrument in [`update-signature.mjs`](../../tooling/build/src/distribution/update-signature.mjs) and applies it to the candidate bundle in [`release-bundle.mjs`](../../tooling/build/src/distribution/release-bundle.mjs). Runtime admission is governed by [`src/app/startup/updates/`](../../src/app/startup/updates/).
+The publisher implements the detached instrument in [`update-signature.mjs`](../../tooling/build/distribution/update-signature.mjs) and applies it to the candidate bundle in [`release-bundle.mjs`](../../tooling/build/distribution/release-bundle.mjs). Runtime admission is governed by [`src/app/startup/updates/`](../../src/app/startup/updates/).
 
 ## Native Distribution Authentication
 

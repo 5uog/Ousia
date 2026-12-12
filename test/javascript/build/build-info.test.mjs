@@ -11,8 +11,8 @@ import { join, dirname } from "node:path";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { requirePath } from "../../../tooling/repository/filesystem/paths.mjs";
-import { buildMetadata } from "../../../tooling/build/src/desktop/build-info.mjs";
-import { distribution } from "../../../tooling/build/src/distribution/distribution.mjs";
+import { buildMetadata } from "../../../tooling/build/desktop/build-info.mjs";
+import { distribution } from "../../../tooling/build/distribution/distribution.mjs";
 import { buildInfoCases as testData, createBuildInfoFixture } from "../fixtures/build/build-info.fixture.mjs";
 
 const { root, load, build, executable, digest, diagnostics } = createBuildInfoFixture();

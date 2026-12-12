@@ -257,7 +257,7 @@ export function createDependencyInstallationFixture(t) {
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
   const installer = "tooling/build/scripts/install-dependencies.mjs";
-  const availability = "tooling/build/src/processes/availability.mjs";
+  const availability = "tooling/build/processes/availability.mjs";
   const npm = testData.setup.npm;
   const calls = testData.setup.calls;
 

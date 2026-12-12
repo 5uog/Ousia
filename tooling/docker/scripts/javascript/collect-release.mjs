@@ -4,6 +4,6 @@
  */
 
 import { RELEASE_WORKFLOW } from "../../../build/config/release.mjs";
-import { collectReleaseTarget } from "../../../build/src/distribution/release-bundle.mjs";
+import { collectReleaseTarget } from "../../../build/distribution/release-bundle.mjs";
 
 await collectReleaseTarget(RELEASE_WORKFLOW.input);

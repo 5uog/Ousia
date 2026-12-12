@@ -5,7 +5,7 @@
 
 import { SBOM } from "../../../tooling/build/config/sbom.mjs";
 import { readFileSync, rmSync } from "node:fs";
-import { distribution } from "../../../tooling/build/src/distribution/distribution.mjs";
+import { distribution } from "../../../tooling/build/distribution/distribution.mjs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { ARTIFACT_DIGEST } from "../../../tooling/build/config/release.mjs";
@@ -16,9 +16,9 @@ import { requirePath } from "../../../tooling/repository/filesystem/paths.mjs";
 import { temporaryDirectory } from "../../../tooling/repository/filesystem/temporary.mjs";
 import { run } from "../../../tooling/repository/execution/process.mjs";
 
-import { waitForBuildIdle } from "../../../tooling/build/src/processes/availability.mjs";
-import { electronExecutable } from "../../../tooling/build/src/desktop/electron.mjs";
-import { buildCompatibility } from "../../../tooling/build/src/rust.mjs";
+import { waitForBuildIdle } from "../../../tooling/build/processes/availability.mjs";
+import { electronExecutable } from "../../../tooling/build/desktop/electron.mjs";
+import { buildCompatibility } from "../../../tooling/build/rust.mjs";
 import { compatibilityFixture } from "../fixtures/build/compatibility.fixture.mjs";
 
 const executable = buildCompatibility();

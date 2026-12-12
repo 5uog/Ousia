@@ -5,7 +5,7 @@
 
 import "../../../messages/cli-language.mjs";
 
-import { buildCompatibility, buildWorker } from "../../src/rust.mjs";
+import { buildCompatibility, buildWorker } from "../../rust.mjs";
 
 buildCompatibility();
 buildWorker();

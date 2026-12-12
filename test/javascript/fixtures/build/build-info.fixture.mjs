@@ -76,7 +76,7 @@ export const buildInfoCases = {
     gitExecutable: "git",
     initializeArguments: () => ["init", "--quiet"],
     commitArguments: () => ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--quiet", "-m", "fixture"],
-    archivedSourcePaths: () => ["tooling/build/src/desktop/build-info.mjs", "tooling/repository/config/paths.mjs", "tooling/repository/config/git.mjs"]
+    archivedSourcePaths: () => ["tooling/build/desktop/build-info.mjs", "tooling/repository/config/paths.mjs", "tooling/repository/config/git.mjs"]
   }
 };
 

@@ -56,8 +56,8 @@ export const layoutCases = {
     [`${PYTHON_TEST_ROOT}/image.test.py`, true],
     [`${PYTHON_TEST_ROOT}/unclassified.py`, false],
     ["tooling/docker/oci/fixtures.py", false],
-    ["tooling/build/src/settings.fixture.mjs", false],
-    ["tooling/build/src/settings.mjs", true],
+    ["tooling/build/settings.fixture.mjs", false],
+    ["tooling/build/settings.mjs", true],
     ["engine/crates/domain/src/domain.fixture.rs", false]
   ],
 
