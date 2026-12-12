@@ -2,36 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 import gzip
-import hashlib
-import io
-import json
-import pathlib
-import subprocess
-import sys
-import tarfile
-import tempfile
 
-
-ROOT = pathlib.Path(__file__).resolve().parents[3]
-VERIFIER = ROOT / 'tooling/docker/oci/verify-archive.py'
-
-
-def sha(data):
-  return 'sha256:' + hashlib.sha256(data).hexdigest()
-
-
-def encode(value):
-  return json.dumps(value).encode()
-
-
-def archive_bytes(files):
-  stream = io.BytesIO()
-  with tarfile.open(fileobj=stream, mode='w') as archive:
-    for name, data in files:
-      member = tarfile.TarInfo(name)
-      member.size = len(data)
-      archive.addfile(member, io.BytesIO(data))
-  return stream.getvalue()
+from helpers.archive import archive_bytes, encode, sha
 
 
 ARCHIVE_MEMBER_CONTENT = b'fixture'
@@ -39,20 +11,6 @@ IMAGE_ARCHITECTURE = 'amd64'
 IMAGE_ALLOWED_MEMBER = 'usr/share/example'
 IMAGE_DENIED_MEMBERS = ('workspace/source', 'home/ousia/.ssh/key', 'root/.npmrc', '../workspace/source')
 IMAGE_MANIFEST_COUNT = 2
-EMPTY_LAYER_DIGESTS = '[]'
-WRONG_CONFIG_DIGEST = encode({'config': sha(b'other')})
-
-
-def archive_layer():
-  return archive_bytes([(IMAGE_ALLOWED_MEMBER, ARCHIVE_MEMBER_CONTENT)])
-
-
-def saved_encodings(layer):
-  return layer, gzip.compress(layer)
-
-
-def saved_rejection_cases(layer):
-  return (layer + b'bad', False), (layer, True)
 
 
 def oci_archive(root, member, include_sbom=True):
@@ -105,33 +63,3 @@ def oci_archive(root, member, include_sbom=True):
   path = root / 'oci.tar'
   path.write_bytes(archive_bytes(files.items()))
   return path
-
-
-def saved_archive(root, layer, expected, duplicate=False):
-  config = encode({'rootfs': {'diff_ids': [expected]}})
-  metadata = root / 'metadata.json'
-  metadata.write_bytes(encode({'config': sha(config)}))
-  files = [
-    ('manifest.json', encode([{'Config': 'config.json', 'Layers': ['layer.tar']}])),
-    ('config.json', config),
-    ('layer.tar', layer),
-  ]
-
-  if duplicate:
-    files.append(('layer.tar', layer))
-
-  archive = root / 'saved.tar'
-  archive.write_bytes(archive_bytes(files))
-  return archive, metadata
-
-
-class ArchiveFixture:
-  def setUp(self):
-    self.work = tempfile.TemporaryDirectory()
-    self.addCleanup(self.work.cleanup)
-    self.root = pathlib.Path(self.work.name)
-
-  def verify(self, mode, *args):
-    return subprocess.run(
-      [sys.executable, '-E', '-S', '-B', str(VERIFIER), mode, *map(str, args)], cwd=ROOT, capture_output=True, text=True
-    )

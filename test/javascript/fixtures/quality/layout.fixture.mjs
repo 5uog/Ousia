@@ -4,7 +4,7 @@
  */
 
 import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT, JAVASCRIPT_HELPER_ROOT, JAVASCRIPT_MOCK_ROOT, NATIVE_FIXTURE_ROOT } from "../../../../tooling/repository/config/paths.mjs";
-import { PYTHON_TEST_ROOT } from "../../../../tooling/quality/config/repository.mjs";
+import { PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_ROOT, PYTHON_TEST_HELPER_ROOT } from "../../../../tooling/quality/config/repository.mjs";
 
 export const layoutCases = {
   repositoryLayout: {
@@ -52,7 +52,11 @@ export const layoutCases = {
     [`${NATIVE_FIXTURE_ROOT}/misplaced.test.rs`, false],
     [`${TEST_ROOT}/native/misplaced.fixture.rs`, false],
     [`${JAVASCRIPT_FIXTURE_ROOT}/misplaced.fixture.rs`, false],
-    [`${PYTHON_TEST_ROOT}/fixtures.py`, true],
+    [`${PYTHON_TEST_ROOT}/fixtures.py`, false],
+    [`${PYTHON_TEST_FIXTURE_ROOT}/workspace.py`, true],
+    [`${PYTHON_TEST_HELPER_ROOT}/archive.py`, true],
+    [`${PYTHON_TEST_FIXTURE_ROOT}/misplaced.test.py`, false],
+    [`${PYTHON_TEST_HELPER_ROOT}/misplaced.test.py`, false],
     [`${PYTHON_TEST_ROOT}/image.test.py`, true],
     [`${PYTHON_TEST_ROOT}/unclassified.py`, false],
     ["tooling/docker/oci/fixtures.py", false],
