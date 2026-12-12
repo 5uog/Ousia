@@ -131,7 +131,7 @@ export const REQUIRED_FILES = Object.freeze([
 ]);
 
 export const STORAGE_REQUIRED_FILES = Object.freeze([
-  "src/config/storage/data/migrations.json",
+  "src/storage/database/schemas/migrations.json",
   "src/config/storage/data/queries.json",
   "src/storage/entry.ts",
 

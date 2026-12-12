@@ -36,7 +36,7 @@ const { ApplicationFailure } = load("config/shared/messages/failure.js");
 const { JOB_ARTIFACT } = load("config/jobs/contract.js");
 const { WORKER } = load("config/runtime/contract.js");
 const queries = load("config/storage/data/queries.json");
-const migrations = load("config/storage/data/migrations.json");
+const migrations = load("storage/database/schemas/migrations.json");
 const { SETTING_KEYS, STORAGE_PATHS } = load("config/storage/paths.js");
 
 const fresh = () => mkdtempSync(join(root, testData.setup.joinSecondState));
