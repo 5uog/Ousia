@@ -1,0 +1,74 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+export const preferencesCases = {
+  setup: { date: 2026, dateSecond: 0, dateThird: 15 },
+
+  notificationsPolicy: {
+    enabled: true,
+    quietHours: () => ({ start: "22:00", end: "07:00" }),
+    quietHoursStartEnd: () => ({ start: "09:00", end: "17:00" }),
+    notificationAllowedSecond: "completed",
+    localTime: 12,
+    localTimeSecond: 0,
+    completed: false,
+    failed: false,
+    notificationAllowedSecondFailed: "failed",
+    localTimeValue21: 21,
+    localTimeSecondValue59: 59,
+    localTimeValue22: 22,
+    localTimeValue6: 6,
+    localTimeValue7: 7,
+    localTimeValue9: 9,
+    localTimeValue17: 17,
+    expectedRevision: 0,
+    quietHours2: () => ({ start: "24:00", end: "07:00" }),
+    quietHours3: () => ({ start: "07:00", end: "07:00" }),
+    unexpected: true
+  },
+
+  notificationsPersistence: {
+    value: () => ({
+      enabled: true,
+      completed: false,
+      failed: true,
+      quietHours: { start: "22:00", end: "07:00" }
+    }),
+    expectedRevision: 0,
+    isRequest: "notificationChange",
+    enabled: "true",
+    expectedMap: () => ["log.notifications.enabled.enabled", "log.notifications.completed.disabled", "log.notifications.quietHours.saved"],
+    expectedRevisionValue1: 1,
+    expectedChange: () => [],
+    translate: "en",
+    translateSecond: () => ({ id: "ui.unknown" }),
+    translateJa: "ja",
+    enabledDisabled: false
+  },
+
+  notificationsMigration: {
+    writeSecond: () => ({
+      version: 1,
+      revision: 2,
+      value: { enabled: true }
+    }),
+    expectedValue: () => ({ enabled: true, completed: true, failed: true, quietHours: null }),
+    writeSecondVersionRevisionValue: () => ({
+      version: 2,
+      revision: 3,
+      value: { enabled: true, completed: false }
+    }),
+    expectedValueEnabledCompletedFailed: () => ({ enabled: true, completed: false, failed: true, quietHours: null }),
+    writeSecond2: () => ({
+      version: 3,
+      revision: 4,
+      value: { enabled: true, completed: false, failed: false }
+    }),
+    expectedRevision: /** @type {const} */ (4),
+    expectedValue2: () => ({ enabled: true, completed: false, failed: false, quietHours: null }),
+    quietHours: () => ({ start: "21:00", end: "06:00" }),
+    expectedRevisionValue4: 4
+  }
+};
