@@ -23,6 +23,7 @@ run_case() (
   local directory="$root/$name" status=0
   mkdir -p "$directory/runner/$DOCKER_IMAGE_WORK_DIRECTORY"
   ln -s "$repository/tooling" "$directory/tooling"
+  ln -s "$repository/test" "$directory/test"
   cd "$directory"
 
   export RUNNER_TEMP="$directory/runner" BUILD_ARCHITECTURE="$architecture" BUILD_TARGET="$target"
