@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT, NATIVE_FIXTURE_ROOT } from "../../../../repository/config/paths.mjs";
+import { PYTHON_TEST_ROOT } from "../../../../quality/config/repository.mjs";
+
 export const layoutCases = {
   repositoryLayout: {
     directoryLayoutError: () => ["commands.mjs", "commands.json"],
@@ -25,6 +28,28 @@ export const layoutCases = {
     dockerDirectoryLayoutErrorSecondValue1: 1,
     dockerDirectoryLayoutError4: () => ["archive.py", "verify.py"]
   },
+
+  /** @returns {[string, boolean][]} */
+  fixturePlacement: () => [
+    [`${TEST_ROOT}/javascript/settings.fixture.mjs`, false],
+    [`${JAVASCRIPT_FIXTURE_ROOT}/settings.test.mjs`, false],
+    [`${JAVASCRIPT_FIXTURE_ROOT}/settings.fixture.mjs`, true],
+    [`${JAVASCRIPT_FIXTURE_ROOT}/quality/command.fixture.mjs`, true],
+    [`${TEST_ROOT}/javascript/quality/layout.test.mjs`, true],
+    [`${TEST_ROOT}/native/compatibility.test.rs`, true],
+    [`${NATIVE_FIXTURE_ROOT}/domain.fixture.rs`, true],
+    [`${NATIVE_FIXTURE_ROOT}/parquet.fixture.rs`, true],
+    [`${NATIVE_FIXTURE_ROOT}/misplaced.test.rs`, false],
+    [`${TEST_ROOT}/native/misplaced.fixture.rs`, false],
+    [`${JAVASCRIPT_FIXTURE_ROOT}/misplaced.fixture.rs`, false],
+    [`${PYTHON_TEST_ROOT}/fixtures.py`, true],
+    [`${PYTHON_TEST_ROOT}/image.test.py`, true],
+    [`${PYTHON_TEST_ROOT}/unclassified.py`, false],
+    ["tooling/docker/src/oci/fixtures.py", false],
+    ["tooling/build/src/settings.fixture.mjs", false],
+    ["tooling/build/src/settings.mjs", true],
+    ["engine/crates/domain/src/domain.fixture.rs", false]
+  ],
 
   repositoryLogPlacement: {
     policy: () => ({

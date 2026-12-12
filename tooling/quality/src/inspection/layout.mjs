@@ -4,8 +4,8 @@
  */
 
 import { extname } from "node:path";
-import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
-import { DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_PATTERN } from "../../config/repository.mjs";
+import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT, NATIVE_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
+import { DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, NATIVE_TEST_FIXTURE_PATTERN, PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_PATTERN } from "../../config/repository.mjs";
 
 /** @param {readonly string[]} files */
 export function directoryLayoutError(files) {
@@ -29,6 +29,10 @@ export function dockerDirectoryLayoutError(files, childCount) {
 /** @param {string} path */
 export function validTestPlacement(path) {
   if (PYTHON_TEST_FIXTURE_PATTERN.test(path)) return path.startsWith(`${PYTHON_TEST_ROOT}/`);
+
+  const nativeFixture = NATIVE_TEST_FIXTURE_PATTERN.test(path);
+  const inNativeFixtures = path.startsWith(`${NATIVE_FIXTURE_ROOT}/`);
+  if (nativeFixture || inNativeFixtures) return nativeFixture && inNativeFixtures;
 
   const testName = TEST_SOURCE_PATTERN.test(path);
   const fixtureName = TEST_FIXTURE_PATTERN.test(path);
