@@ -4,7 +4,7 @@
  */
 
 import { translate } from "../../../config/shared/messages/catalog";
-import { DECIMAL } from "../../../config/runtime/policy";
+import { DECIMAL_RADIX } from "../../../constants/decimal";
 import { DEFAULT_REGIONAL } from "../../../config/settings/regional/preferences";
 import type { RegionalValues } from "../../../config/settings/regional/preferences";
 import { DECIMAL_DISPLAY, DISPLAY_DECIMAL_PATTERN, FINITE_EXPONENT, SCIENTIFIC_DISPLAY } from "../../../config/ui/regional/decimal-format";
@@ -40,7 +40,7 @@ function roundedMagnitude(whole: string, fraction: string, precision: number): s
   const removed = fraction.length - precision;
   if (removed <= 0) return digits + "0".repeat(-removed);
 
-  const divisor = DECIMAL.radix ** BigInt(removed);
+  const divisor = DECIMAL_RADIX ** BigInt(removed);
   const magnitude = BigInt(digits);
   const quotient = magnitude / divisor;
   const remainder = magnitude % divisor;

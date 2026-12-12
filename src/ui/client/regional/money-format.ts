@@ -4,7 +4,7 @@
  */
 
 import { translate } from "../../../config/shared/messages/catalog";
-import { DECIMAL } from "../../../config/runtime/policy";
+import { DECIMAL_RADIX } from "../../../constants/decimal";
 import { MONEY_DISPLAY_UNITS, YEN_CURRENCY } from "../../../config/ui/regional/money-format";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { RegionalValues } from "../../../config/settings/regional/preferences";
@@ -23,8 +23,8 @@ function moneyUnit(value: string, currency: string, requested: string): string {
   if (requested !== "auto") return requested;
 
   const whole = BigInt(value.replace(/^-/, "").split(".")[0] ?? "0");
-  if (whole >= DECIMAL.radix ** BigInt(MONEY_DISPLAY_UNITS.millions)) return "millions";
-  return whole >= DECIMAL.radix ** BigInt(MONEY_DISPLAY_UNITS.tenThousands) ? "tenThousands" : "base";
+  if (whole >= DECIMAL_RADIX ** BigInt(MONEY_DISPLAY_UNITS.millions)) return "millions";
+  return whole >= DECIMAL_RADIX ** BigInt(MONEY_DISPLAY_UNITS.tenThousands) ? "tenThousands" : "base";
 }
 
 export function formatMoney(value: string | null, currency: string, language: Language, regional: RegionalValues) {

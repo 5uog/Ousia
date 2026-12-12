@@ -4,12 +4,13 @@
  */
 
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
+import { DECIMAL_RADIX, DECIMAL_MAX_WHOLE_DIGITS } from "../../constants/decimal";
 import { DECIMAL, PROJECTION } from "./policy";
-import { ROUNDING_MODES } from "../../constants/worker";
+import { ROUNDING_MODES, WORKER_FIELDS } from "../../constants/worker";
 import { scaledInteger } from "./decimal-conversion";
 import type { CalculationInput, CalculationResult, WorkerProgress } from "./schemas/contract";
 
-const decimalPattern = new RegExp(`^-?(?:0|[1-9][0-9]{0,${DECIMAL.maximumWholeDigits - 1}})(?:\\.[0-9]{1,${DECIMAL.maximumScale}})?$`, "u");
+const decimalPattern = new RegExp(`^-?(?:0|[1-9][0-9]{0,${DECIMAL_MAX_WHOLE_DIGITS - 1}})(?:\\.[0-9]{1,${DECIMAL.maximumScale}})?$`, "u");
 
 export function isDecimal(value: unknown): value is string {
   return typeof value === "string" && decimalPattern.test(value);
@@ -29,7 +30,7 @@ function nonnegativeDecimal(value: unknown): value is string {
 
 export function isCalculationInput(value: unknown): value is CalculationInput {
   if (exactRecord(value, ["kind", "currency", "initial", "contribution", "monthlyRate", "months", "scale"])) {
-    return value.kind === "projection" && isCurrency(value.currency) && isNonnegativeInteger(value.scale) && value.scale >= PROJECTION.minimumScale && value.scale <= PROJECTION.maximumScale && isNonnegativeInteger(value.months) && value.months >= PROJECTION.minimumMonths && value.months <= PROJECTION.maximumMonths && nonnegativeDecimal(value.initial) && decimalScale(value.initial) <= value.scale && nonnegativeDecimal(value.contribution) && decimalScale(value.contribution) <= value.scale && isDecimal(value.monthlyRate) && decimalScale(value.monthlyRate) <= PROJECTION.maximumRateScale && scaledInteger(value.monthlyRate, PROJECTION.maximumRateScale) >= PROJECTION.minimumRatePercent * DECIMAL.radix ** BigInt(PROJECTION.maximumRateScale);
+    return value.kind === "projection" && isCurrency(value.currency) && isNonnegativeInteger(value.scale) && value.scale >= PROJECTION.minimumScale && value.scale <= PROJECTION.maximumScale && isNonnegativeInteger(value.months) && value.months >= PROJECTION.minimumMonths && value.months <= PROJECTION.maximumMonths && nonnegativeDecimal(value.initial) && decimalScale(value.initial) <= value.scale && nonnegativeDecimal(value.contribution) && decimalScale(value.contribution) <= value.scale && isDecimal(value.monthlyRate) && decimalScale(value.monthlyRate) <= PROJECTION.maximumRateScale && scaledInteger(value.monthlyRate, PROJECTION.maximumRateScale) >= PROJECTION.minimumRatePercent * DECIMAL_RADIX ** BigInt(PROJECTION.maximumRateScale);
   }
   if (exactRecord(value, ["kind"])) return value.kind === "reference";
   if (exactRecord(value, ["kind", "currency", "amount", "otherCurrency", "otherAmount"])) return value.kind === "add" && isCurrency(value.currency) && isDecimal(value.amount) && isCurrency(value.otherCurrency) && isDecimal(value.otherAmount);
@@ -42,7 +43,7 @@ function finitePositive(value: unknown): value is string {
 
 export function isCalculationResult(value: unknown): value is CalculationResult {
   if (exactRecord(value, ["kind", "currency", "contributed", "gain", "points"])) {
-    return value.kind === "projection" && isCurrency(value.currency) && nonnegativeDecimal(value.contributed) && isDecimal(value.gain) && Array.isArray(value.points) && value.points.length >= 2 && value.points.length <= PROJECTION.maximumMonths + 1 && value.points.every((point: unknown) => exactRecord(point, ["month", "amount"]) && isNonnegativeInteger(point.month) && point.month <= PROJECTION.maximumMonths && nonnegativeDecimal(point.amount));
+    return value.kind === "projection" && isCurrency(value.currency) && nonnegativeDecimal(value.contributed) && isDecimal(value.gain) && Array.isArray(value.points) && value.points.length >= WORKER_FIELDS.minimumProjectionPoints && value.points.length <= PROJECTION.maximumMonths + 1 && value.points.every((point: unknown) => exactRecord(point, ["month", "amount"]) && isNonnegativeInteger(point.month) && point.month <= PROJECTION.maximumMonths && nonnegativeDecimal(point.amount));
   }
   if (exactRecord(value, ["kind", "currency", "amount"])) return value.kind === "money" && isCurrency(value.currency) && isDecimal(value.amount);
   return exactRecord(value, ["kind", "expectedPrice", "thirdPeriodVariance"]) && value.kind === "reference" && finitePositive(value.expectedPrice) && finitePositive(value.thirdPeriodVariance);
