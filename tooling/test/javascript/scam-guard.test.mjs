@@ -9,6 +9,7 @@ import { detectScam, officialReleaseUrl } from "../../moderation/scam-detect.mjs
 import { guardScams } from "../../moderation/scam-guard.mjs";
 import { official, invalidUrls, detectionCases, moderationEvent } from "./fixtures/config/moderation.fixture.mjs";
 import messages from "../../messages/src/catalog.cjs";
+import { scamGuardCases as testData } from "./fixtures/scam-guard.fixture.mjs";
 
 test(messages.logText("test.moderation.detection"), () => {
   assert.ok(officialReleaseUrl(official));
@@ -18,6 +19,7 @@ test(messages.logText("test.moderation.detection"), () => {
 });
 
 test(messages.logText("test.moderation.events"), async () => {
+  const samples = testData.moderationEvents;
   const { environment, event, issue } = moderationEvent;
   const comments = structuredClone(moderationEvent.comments);
   const writes = [];
@@ -33,7 +35,7 @@ test(messages.logText("test.moderation.events"), async () => {
     if (method === moderationEvent.readMethod) {
       if (path.endsWith(moderationEvent.issuePath)) return Response.json(issue);
       if (path.endsWith(moderationEvent.commentsPath)) return Response.json(comments);
-      if (path.endsWith(moderationEvent.labelPath)) return new Response(null, { status: labelExists ? moderationEvent.labelStatus.exists : moderationEvent.labelStatus.missing });
+      if (path.endsWith(moderationEvent.labelPath)) return new Response(samples.response, { status: labelExists ? moderationEvent.labelStatus.exists : moderationEvent.labelStatus.missing });
     }
 
     assert.equal(method, moderationEvent.writeMethod);
@@ -47,7 +49,7 @@ test(messages.logText("test.moderation.events"), async () => {
       body: body.body
     });
 
-    return Response.json({});
+    return Response.json(samples.json());
   });
 
   const first = await guardScams(event, environment, request);
@@ -56,7 +58,7 @@ test(messages.logText("test.moderation.events"), async () => {
   assert.deepEqual(writes[moderationEvent.labelWriteIndex].body, moderationEvent.labelBody);
   assert.ok(writes.slice(moderationEvent.noticeWriteStart).every(({ body }) => moderationEvent.excludedNoticeText.every((text) => !body.body.includes(text)) && body.body.includes(moderationEvent.noticeMention)));
 
-  assert.deepEqual(await guardScams(event, environment, request), []);
+  assert.deepEqual(await guardScams(event, environment, request), samples.expectedValue());
   assert.equal(writes.length, moderationEvent.expectedWrites);
 
   await assert.rejects(() => guardScams({
@@ -70,11 +72,8 @@ test(messages.logText("test.moderation.events"), async () => {
 
   const pullRequestEvent = {
     ...event,
-    issue: {
-      ...event.issue,
-      pull_request: {}
-    }
+    issue: { ...event.issue, pull_request: samples.pullRequest() }
   };
-  assert.deepEqual(await guardScams(pullRequestEvent, environment, request), []);
+  assert.deepEqual(await guardScams(pullRequestEvent, environment, request), samples.expectedValue());
   assert.equal(writes.length, moderationEvent.expectedWrites);
 });
