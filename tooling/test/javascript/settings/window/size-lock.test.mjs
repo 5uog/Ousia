@@ -10,8 +10,10 @@ import { INITIAL_SETTING_REVISION } from "../../fixtures/settings/appearance.fix
 import { openDatabase, createSettings, MEMORY_DATABASE } from "../../fixtures/settings/persistence.fixture.mjs";
 import { assertNaturalLog } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createDesktopSettings, createWindowSizeLock } from "../../fixtures/settings/desktop.fixture.mjs";
+import { sizeLockCases as testData } from "../../fixtures/settings/window/size-lock.fixture.mjs";
 
 test(messages.logText("test.settings.size-lock"), async () => {
+  const samples = testData.settingsSizeLock;
   const database = openDatabase(MEMORY_DATABASE);
   try {
     const preferences = createDesktopSettings(createSettings(database));
@@ -35,33 +37,31 @@ test(messages.logText("test.settings.size-lock"), async () => {
       }
     };
     const lock = createWindowSizeLock(() => window);
-    preferences.connect("sizeLocked", lock.apply, lock.read);
-    const pending = await preferences.update({ key: "sizeLocked", expectedRevision: INITIAL_SETTING_REVISION, value: true });
-    assert.equal(pending.application.status, "pending");
+    preferences.connect(samples.connect, lock.apply, lock.read);
+    const pending = await preferences.update({ key: samples.key, expectedRevision: INITIAL_SETTING_REVISION, value: samples.value });
+    assert.equal(pending.application.status, samples.expectedStatus);
     assert.equal(resizable, true);
     maximized = false;
-    await preferences.applyStored("sizeLocked");
+    await preferences.applyStored(samples.applyStored);
     assert.equal(resizable, false);
     assert.equal(preferences.snapshot().sizeLocked.application.effective, true);
 
     fullscreen = true;
-    assert.equal(lock.apply(false), undefined);
+    assert.equal(lock.apply(samples.apply), undefined);
     fullscreen = false;
     minimized = true;
-    assert.equal(lock.apply(false), undefined);
+    assert.equal(lock.apply(samples.apply), undefined);
     minimized = false;
     accept = false;
-    const rejected = await preferences.update({ key: "sizeLocked", expectedRevision: pending.record.revision, value: false });
-    assert.equal(rejected.application.status, "failed");
+    const rejected = await preferences.update({ key: samples.key, expectedRevision: pending.record.revision, value: samples.valueDisabled });
+    assert.equal(rejected.application.status, samples.expectedStatusFailed);
     assert.equal(rejected.application.effective, true);
-    assert.deepEqual(failures, [
-      { key: "sizeLocked", error: "error.desktop.apply" }
-    ]);
-    assert.equal(createDesktopSettings(createSettings(database)).get("sizeLocked"), false);
+    assert.deepEqual(failures, samples.expectedFailures());
+    assert.equal(createDesktopSettings(createSettings(database)).get(samples.get), false);
     accept = true;
-    await preferences.applyStored("sizeLocked");
+    await preferences.applyStored(samples.applyStored);
     assert.equal(resizable, true);
-    assert.equal(preferences.snapshot().sizeLocked.application.status, "applied");
+    assert.equal(preferences.snapshot().sizeLocked.application.status, samples.expectedStatusApplied);
     for (const message of operations) assertNaturalLog(message);
   } finally {
     database.close();
