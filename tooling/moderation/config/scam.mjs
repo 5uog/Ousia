@@ -28,7 +28,6 @@ export const SCAM_RULES = Object.freeze({
   encodedSeparator: /%(?:2f|5c|00)/iu
 });
 
-
 export const SCAM_GUARD = Object.freeze({
   events: ["issues", "issue_comment"],
   tokenVariable: "GH_TOKEN",
