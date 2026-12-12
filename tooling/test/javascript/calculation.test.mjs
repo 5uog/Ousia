@@ -18,6 +18,7 @@ import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { runCargo } from "../../repository/src/execution/cargo.mjs";
 import { compileSources } from "./helpers/compile.mjs";
+import { createControlledRuntime } from "./mocks/calculation-runtime.mock.mjs";
 import { calculationCases as testData } from "./fixtures/calculation.fixture.mjs";
 
 const root = mkdtempSync(join(tmpdir(), testData.setup.temporaryScope));
@@ -155,31 +156,9 @@ test(messages.logText("test.calculation.file-commit"), () => {
 test(messages.logText("test.calculation.queue-cancel"), async () => {
   const samples = testData.calculationQueueCancel;
   const storage = openStorage(fresh());
-  const controls = [];
   const errors = [];
 
-  const runtime = {
-    identity: () => identity,
-    execute(id) {
-      let resolve, reject;
-      const promise = new Promise((yes, no) => {
-        resolve = yes;
-        reject = no;
-      });
-      const control = { id, resolve, reject, cancelled: samples.initialCancellationState };
-
-      controls.push(control);
-
-      return {
-        requestId: id,
-        promise,
-        cancel() {
-          control.cancelled = true;
-        }
-      };
-    },
-    async close() {}
-  };
+  const { runtime, controls } = createControlledRuntime(identity, samples.initialCancellationState);
 
   const operations = [];
   const outcomes = [];
