@@ -4,11 +4,11 @@
  */
 
 import { createRequire } from "node:module";
-import { CONTOUR, CONTOUR_TURN_PRIORITY, MONOCHROME_PROFILE } from "../config/profile.mjs";
-import { PNG_SAMPLE } from "../constants/png.mjs";
+import { CONTOUR, CONTOUR_TURN_PRIORITY, MONOCHROME_PROFILE } from "./config/profile.mjs";
+import { PNG_SAMPLE } from "./constants/png.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/catalog.cjs");
+const { errorText } = require("../messages/catalog.cjs");
 
 function pointKey(x, y) {
   return `${x},${y}`;

@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PNG_TO_SVG_PROFILE } from "../config/profile.mjs";
+import { PNG_TO_SVG_PROFILE } from "./config/profile.mjs";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/catalog.cjs");
-const template = readFileSync(new URL("../templates/icon.svg.template", import.meta.url), "utf8");
+const { errorText } = require("../messages/catalog.cjs");
+const template = readFileSync(new URL("./templates/icon.svg.template", import.meta.url), "utf8");
 
 function formatNumber(value) {
   const normalized = Math.abs(value) < PNG_TO_SVG_PROFILE.coordinateZeroTolerance ? 0 : value;

@@ -14,8 +14,8 @@ import { SVG_ASSET } from "../../../tooling/repository/config/image-formats.mjs"
 import { readJson } from "../../../tooling/repository/src/metadata/manifest.mjs";
 import { absolute, requirePath } from "../../../tooling/repository/src/filesystem/paths.mjs";
 import { verifySvgAssets } from "../../../tooling/quality/src/svg-assets.mjs";
-import { writeOutputs } from "../../../tooling/png-to-svg/src/output-writer.mjs";
-import { syncSvgAssets } from "../../../tooling/png-to-svg/src/converter.mjs";
+import { writeOutputs } from "../../../tooling/png-to-svg/output-writer.mjs";
+import { syncSvgAssets } from "../../../tooling/png-to-svg/converter.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";
 import { assetsCases as testData } from "../fixtures/quality/assets.fixture.mjs";
 

@@ -6,16 +6,16 @@
 import { createRequire } from "node:module";
 import { readFileSync, readdirSync } from "node:fs";
 import { extname, join, parse, resolve } from "node:path";
-import { ASSET_NAME_PATTERN, PNG_TO_SVG_PROFILE } from "../config/profile.mjs";
+import { ASSET_NAME_PATTERN, PNG_TO_SVG_PROFILE } from "./config/profile.mjs";
 import { alphaMask, representativeColor, traceMask } from "./contour-tracer.mjs";
 import { decodePng } from "./png-decoder.mjs";
 import { renderSvg } from "./svg-renderer.mjs";
 import { outputNameFor, writeOutputs } from "./output-writer.mjs";
-import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
+import { displayProjectPath } from "../repository/src/filesystem/paths.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/catalog.cjs");
-const { logText } = require("../../messages/catalog.cjs");
+const { errorText } = require("../messages/catalog.cjs");
+const { logText } = require("../messages/catalog.cjs");
 
 function sourceNames(sourceRoot) {
   return readdirSync(sourceRoot, { withFileTypes: true }).filter((entry) => entry.isFile() && extname(entry.name).toLowerCase() === PNG_TO_SVG_PROFILE.sourceExtension).map((entry) => entry.name).sort((left, right) => left.localeCompare(right));

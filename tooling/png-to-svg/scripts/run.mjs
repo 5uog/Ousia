@@ -6,7 +6,7 @@
 import "../../messages/cli-language.mjs";
 
 import { OUTPUT_ROOT, SOURCE_ROOT } from "../config/profile.mjs";
-import { syncSvgAssets } from "../src/converter.mjs";
+import { syncSvgAssets } from "../converter.mjs";
 
 try {
   process.exitCode = syncSvgAssets({ sourceRoot: SOURCE_ROOT, outputRoot: OUTPUT_ROOT }).exitCode;

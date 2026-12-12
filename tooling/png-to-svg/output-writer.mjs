@@ -5,7 +5,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
-import { PNG_TO_SVG_PROFILE } from "../config/profile.mjs";
+import { PNG_TO_SVG_PROFILE } from "./config/profile.mjs";
 
 export function outputNameFor(sourceName) {
   return `${basename(sourceName, extname(sourceName))}${PNG_TO_SVG_PROFILE.outputExtension}`;
