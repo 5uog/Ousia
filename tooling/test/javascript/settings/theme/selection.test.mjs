@@ -36,16 +36,16 @@ test(messages.logText("test.settings.system-theme"), () => {
   const confirmed = application.confirmAppearance(observe(changed));
   assertFixedLog(confirmed.logs.at(samples.at).message, "log.appearance.theme.applied.light");
   assert.deepEqual(application.refreshTheme(), confirmed);
-  assert.equal(resolveTheme({ ...DEFAULT_APPEARANCE, theme: samples.themeLight }, samples.resolveThemeSecond), samples.expectedResolveTheme);
+  assert.equal(resolveTheme({ ...DEFAULT_APPEARANCE, theme: samples.themeLight }, samples.systemDarkPreference), samples.expectedResolveTheme);
 
   assert.equal(isErrorId(samples.isErrorId), true);
   assert.equal(isErrorId(samples.isErrorIdDiagnosticAppearanceProjection), false);
   for (const language of LANGUAGES) {
-    const localized = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, language, theme: samples.theme2 });
+    const localized = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, language, theme: samples.localizedLightTheme });
     const before = localized.snapshot();
-    const expected = translate(language, samples.translateSecond());
+    const expected = translate(language, samples.lightThemeLabel());
     const observed = translate(language, samples.darkThemeLabel());
-    const detail = diagnosticCatalogs[language]["diagnostic.appearance.projection"].replace(samples.replace, expected).replace(samples.replace2, observed);
+    const detail = diagnosticCatalogs[language]["diagnostic.appearance.projection"].replace(samples.replace, expected).replace(samples.observedThemePlaceholder, observed);
 
     assert.throws(() => localized.confirmAppearance({ ...observe(before), theme: samples.themeDark }), (error) => {
       assert.ok(error instanceof ApplicationFailure);
@@ -65,13 +65,13 @@ test(messages.logText("test.settings.system-theme"), () => {
 
 test(messages.logText("test.settings.theme-schedule"), () => {
   const samples = testData.settingsThemeSchedule;
-  const at = (hour, minute) => new Date(samples.date, samples.dateSecond, samples.dateThird, hour, minute);
-  for (const [hour, minute, expected] of /** @type {[number, number, string][]} */ (samples.testSecond())) {
+  const at = (hour, minute) => new Date(samples.date, samples.calendarMonthIndex, samples.calendarDay, hour, minute);
+  for (const [hour, minute, expected] of /** @type {[number, number, string][]} */ (samples.daytimeBoundaryCases())) {
     assert.equal(scheduledTheme(DEFAULT_THEME_SCHEDULE, at(hour, minute)), expected);
   }
   const overnight = samples.overnight();
-  assert.equal(scheduledTheme(overnight, at(samples.at, samples.atSecond)), samples.expectedScheduledTheme);
-  assert.equal(scheduledTheme(overnight, at(samples.overnightEndHour, samples.atSecond)), samples.expectedScheduledThemeDark);
+  assert.equal(scheduledTheme(overnight, at(samples.at, samples.wholeHourMinute)), samples.expectedScheduledTheme);
+  assert.equal(scheduledTheme(overnight, at(samples.overnightEndHour, samples.wholeHourMinute)), samples.expectedScheduledThemeDark);
   assert.equal(isThemeSchedule(samples.isThemeSchedule()), false);
   assert.equal(isThemeSchedule(samples.isThemeScheduleLightDark()), false);
   const { themeSchedule: _schedule, ...legacy } = DEFAULT_APPEARANCE;
@@ -83,7 +83,7 @@ test(messages.logText("test.settings.theme-schedule"), () => {
     expectedRevision: initial.appearanceRevision,
     value: { ...initial.appearance, themeSchedule: overnight }
   });
-  assertNaturalLog(next.logs.at(samples.at2).message);
+  assertNaturalLog(next.logs.at(samples.latestLogIndex).message);
   assert.equal(next.resolvedTheme, initial.resolvedTheme);
   assert.deepEqual(application.setAppearance({ expectedRevision: next.appearanceRevision, value: structuredClone(next.appearance) }), next);
   let now = at(samples.overnightEndHour, samples.lastMinuteBeforeTransition);
@@ -91,14 +91,14 @@ test(messages.logText("test.settings.theme-schedule"), () => {
   const before = scheduled.snapshot();
   const observed = { revision: before.projectionRevision, language: before.appearance.language, theme: before.resolvedTheme, visuals: DEFAULT_APPEARANCE.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors: samples.colors() };
   scheduled.confirmAppearance(observed);
-  now = at(samples.daytimeTransitionHour, samples.atSecond);
+  now = at(samples.daytimeTransitionHour, samples.wholeHourMinute);
   scheduled.refreshScheduledTheme();
   const transitioned = scheduled.snapshot();
   assert.equal(transitioned.resolvedTheme, samples.expectedResolvedTheme);
   assert.equal(transitioned.appearanceRevision, before.appearanceRevision);
   assert.deepEqual(scheduled.confirmAppearance(observed), transitioned);
   const applied = scheduled.confirmAppearance({ ...observed, revision: transitioned.projectionRevision, theme: samples.themeLight });
-  assertFixedLog(applied.logs.at(samples.at2).message, "log.appearance.theme.applied.light");
+  assertFixedLog(applied.logs.at(samples.latestLogIndex).message, "log.appearance.theme.applied.light");
   scheduled.refreshScheduledTheme();
   assert.deepEqual(scheduled.snapshot(), applied);
 });
