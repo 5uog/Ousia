@@ -44,23 +44,23 @@ test(messages.logText("test.settings.compositing"), () => {
   ]) {
     values.clear();
     values.set(enabled, existing);
-    writes.length = samples.length;
+    writes.length = samples.emptyWriteCount;
     configureCompositing(commandLine, platform);
     assert.deepEqual(writes, [
       [enabled, [existing, ...expected].join(samples.join)]
     ]);
     configureCompositing(commandLine, platform);
-    assert.equal(writes.length, 1);
+    assert.equal(writes.length, samples.expectedWriteCount);
 
     values.set(enabled, existing);
     values.set(disabled, expected.join(samples.join));
     configureCompositing(commandLine, platform);
-    assert.equal(writes.length, 1);
+    assert.equal(writes.length, samples.expectedWriteCount);
 
     values.delete(disabled);
-    values.set(enabled, [existing, ...expected.map((feature) => `${feature}<Trial:parameter/value`)].join(samples.join));
+    values.set(enabled, [existing, ...expected.map((feature) => `${feature}${samples.trialSuffix}`)].join(samples.join));
     configureCompositing(commandLine, platform);
-    assert.equal(writes.length, 1);
+    assert.equal(writes.length, samples.expectedWriteCount);
   }
 
   values.clear();

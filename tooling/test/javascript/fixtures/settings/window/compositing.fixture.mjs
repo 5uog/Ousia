@@ -4,5 +4,5 @@
  */
 
 export const compositingCases = {
-  settingsCompositing: { existing: /** @type {const} */ ("ExistingFeature<Trial:parameter/value"), length: 0, join: "," }
+  settingsCompositing: { existing: /** @type {const} */ ("ExistingFeature<Trial:parameter/value"), emptyWriteCount: 0, expectedWriteCount: 1, join: ",", trialSuffix: "<Trial:parameter/value" }
 };
