@@ -5,9 +5,11 @@
 
 import { PNG_TO_SVG_PROFILE } from "../config/profile.mjs";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../../messages/src/catalog.cjs");
+const template = readFileSync(new URL("../templates/icon.svg.template", import.meta.url), "utf8");
 
 function formatNumber(value) {
   const normalized = Math.abs(value) < PNG_TO_SVG_PROFILE.coordinateZeroTolerance ? 0 : value;
@@ -59,5 +61,6 @@ export function renderSvg({ loops, fill, targetSize, maxExtent }) {
     return commands.join(" ");
   });
 
-  return ['<svg xmlns="http://www.w3.org/2000/svg"', `     width="${formatNumber(targetSize)}"`, `     height="${formatNumber(targetSize)}"`, `     viewBox="0 0 ${formatNumber(targetSize)} ${formatNumber(targetSize)}"`, '     fill="none">', `  <path d="${subpaths.join(" ")}" fill="${fill}" fill-rule="evenodd" clip-rule="evenodd" />`, "</svg>", ""].join("\n");
+  const values = { size: formatNumber(targetSize), path: subpaths.join(" "), fill };
+  return template.replace(/\{\{(size|path|fill)\}\}/gu, (_, key) => values[key]);
 }
