@@ -4,7 +4,8 @@
  */
 
 import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../repository/config/manifest.mjs";
-import { SCAM_RULES, SCAM_FINDINGS, SCAM_GUARD } from "./config/scam.mjs";
+import { SCAM_RULES, SCAM_GUARD } from "./config/scam.mjs";
+import { SCAM_FINDINGS } from "./constants/findings.mjs";
 
 /** @param {string} value */
 export function officialReleaseUrl(value) {
