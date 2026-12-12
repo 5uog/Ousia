@@ -39,7 +39,7 @@ import { isNavigationIntent } from "../../config/ui/navigation/navigation";
 import { failureDiagnostic } from "../../config/shared/messages/catalog";
 import { ApplicationFailure, failureDetailOf } from "../../config/shared/messages/failure";
 import type { NavigationIntent, Page } from "../../config/ui/navigation/navigation";
-import type { Snapshot } from "../../config/ipc/contract";
+import type { Snapshot } from "../../config/ipc/schemas/contract";
 import type { LogDiagnostic, LogSource } from "../../config/event-stream/entry";
 import { DEFAULT_LOG_LEVEL } from "../../config/event-stream/logging";
 import { DEFAULT_LOG_SOURCE } from "../../config/event-stream/entry";

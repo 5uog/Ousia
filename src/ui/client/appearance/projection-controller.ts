@@ -25,7 +25,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { observeBackground, projectBackground } from "../images/theme-background";
 import { DEFAULT_APPEARANCE } from "../../../config/settings/appearance/defaults";
 import type { Appearance, Theme } from "../../../config/settings/appearance/appearance";
-import type { Snapshot } from "../../../config/ipc/contract";
+import type { Snapshot } from "../../../config/ipc/schemas/contract";
 import { desktop, reportClientFailure } from "../state/transport";
 
 type ProjectionObservation = (sidebar?: SidebarObservation | null, measurements?: GeometryMeasurements, presentation?: ReturnType<typeof observePresentation>) => void;

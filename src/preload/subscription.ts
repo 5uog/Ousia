@@ -8,7 +8,7 @@ import { CONTRACT_VERSION, IPC } from "../constants/ipc";
 import type { ConfirmationRequest } from "../config/app/desktop/dialog";
 import { isSoundPlayback } from "../config/settings/notifications/sound";
 import type { SoundPlayback } from "../config/settings/notifications/sound";
-import type { ChangeEvent, ConfirmationEvent, Snapshot, SoundEvent } from "../config/ipc/contract";
+import type { ChangeEvent, ConfirmationEvent, Snapshot, SoundEvent } from "../config/ipc/schemas/contract";
 
 export function subscribe(listener: (value: Snapshot) => void): () => void {
   const handler = (_event: unknown, event: ChangeEvent) => {

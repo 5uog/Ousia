@@ -42,7 +42,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       "./platform": platform
     });
     const handlers = new Map();
-    /** @type {() => import("../../../../../src/config/ipc/contract.js").SplashPresentation | Promise<import("../../../../../src/config/ipc/contract.js").SplashPresentation>} */
+    /** @type {() => import("../../../../../src/config/ipc/schemas/contract.js").SplashPresentation | Promise<import("../../../../../src/config/ipc/schemas/contract.js").SplashPresentation>} */
     let inspectSplash = () => SPLASH_PRESENTATION.static;
     const ipcMain = Object.assign(new EventEmitter(), {
       handle(channel, handler) {

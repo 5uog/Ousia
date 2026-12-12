@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { Input } from "../../../../config/ipc/contract";
+import type { Input } from "../../../../config/ipc/schemas/contract";
 import type { SplashImageField } from "../../../../config/settings/splash/splash";
 import type { Appearance } from "../../../../config/settings/appearance/appearance";
 import { KEEP_THEME_BACKGROUND } from "../../../../config/settings/theme/theme-background";

@@ -13,7 +13,7 @@ import { GIF_MIME } from "../../../../constants/gif";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import { translate } from "../../../../config/shared/messages/catalog";
 import type { ConfirmationAction } from "../../../../config/app/desktop/dialog";
-import type { Snapshot } from "../../../../config/ipc/contract";
+import type { Snapshot } from "../../../../config/ipc/schemas/contract";
 import type { Application } from "../../../startup/composition";
 import type { Storage } from "../../../../storage/entry";
 import type { validateBackground } from "../images/validation";

@@ -5,7 +5,7 @@
 
 import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
 import { TITLE_BAR_COLORS, TITLE_BAR_OPTIONS } from "../../../../config/app/desktop/window";
-import type { Snapshot } from "../../../../config/ipc/contract";
+import type { Snapshot } from "../../../../config/ipc/schemas/contract";
 import { activeThemeColors } from "../../../../config/settings/theme/theme";
 import { themeContrast } from "../../../../config/settings/theme/theme-colors";
 import type { TitleBarStyle } from "../../../../config/settings/desktop/window-behavior";

@@ -557,7 +557,7 @@ test(messages.logText("test.settings.splash-motion"), async () => {
   });
 
   const { prepareSplashGif } = /** @type {typeof import("../../../../../src/ui/client/images/splash-gif.js")} */ (moduleExports);
-  const api = /** @type {import("../../../../../src/config/ipc/contract.js").SplashApi} */ (/** @type {unknown} */ ({
+  const api = /** @type {import("../../../../../src/config/ipc/schemas/contract.js").SplashApi} */ (/** @type {unknown} */ ({
     onStart: (callback) => {
       callbacks.started = callback;
       return () => {

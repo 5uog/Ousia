@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ICON_CLIENT_FAILURE_LOGS } from "../../config/ipc/contract";
+import { ICON_CLIENT_FAILURE_LOGS } from "../../config/ipc/schemas/contract";
 
 import { dialog, ipcMain, nativeImage, shell } from "electron";
 import type { Language } from "../../config/settings/appearance/appearance";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import { CONTRACT_VERSION, IPC } from "../../constants/ipc";
-import type { ChangeEvent, SoundEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
-import { isRequest } from "../../config/ipc/validation";
+import type { ChangeEvent, SoundEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/schemas/contract";
+import { isRequest } from "../../config/ipc/schemas/validation";
 import { isConfirmationStyle } from "../../config/app/desktop/dialog";
 import type { ConfirmationAction } from "../../config/app/desktop/dialog";
 import { confirmationContent, createConfirmationBroker, licenceConfirmation, showNativeConfirmation, showNativeLicenceConfirmation, unavailableConfirmation } from "./services/dialogs/confirmation";

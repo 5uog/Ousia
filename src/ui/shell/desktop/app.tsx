@@ -29,7 +29,7 @@ import { MotionContext, PresentationContext } from "../../client/interface/proje
 import { PRESENTATION_PROJECTION } from "../../../config/ui/layout/projection";
 import { Footer } from "../../components/navigation/footer";
 import { DEFAULT_PAGE, LOG_PAGE, UI_TARGETS, settingsCategoryTarget } from "../../../config/ui/navigation/navigation";
-import type { Snapshot } from "../../../config/ipc/contract";
+import type { Snapshot } from "../../../config/ipc/schemas/contract";
 import type { NavigationIntent } from "../../../config/ui/navigation/navigation";
 import { translate } from "../../../config/shared/messages/catalog";
 import type { Message } from "../../../config/shared/messages/types";

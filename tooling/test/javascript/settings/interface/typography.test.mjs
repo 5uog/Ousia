@@ -15,7 +15,7 @@ import { typographyCases as testData } from "../../fixtures/settings/interface/t
 
 test(messages.logText("test.settings.interface-scaling"), () => {
   const samples = testData.settingsInterfaceScaling;
-  /** @type {{ bridge?: import("../../../../../src/config/ipc/contract.js").DesktopApi }} */
+  /** @type {{ bridge?: import("../../../../../src/config/ipc/schemas/contract.js").DesktopApi }} */
   const exposed = {};
   let effective = 1;
   const zoomWrites = [];

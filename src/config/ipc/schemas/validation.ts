@@ -3,39 +3,39 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DIAGNOSTIC_LIMIT } from "../event-stream/logging";
+import { DIAGNOSTIC_LIMIT } from "../../event-stream/logging";
 
 import { ICON_CLIENT_FAILURE_LOGS } from "./contract";
 
-import { isSoundChange, isSoundFailure } from "../settings/notifications/sound";
-import { isBadgeChange } from "../settings/notifications/badge";
-import { isNotificationChange } from "../settings/notifications/desktop";
-import { isRegionalChange } from "../settings/regional/preferences";
-import { isSearchChange, isSearchHistoryChange } from "../settings/operation/search";
-import { isGlobalShortcutChange } from "../settings/operation/global-shortcut";
-import { isShortcutChange } from "../settings/operation/shortcuts";
-import { isReleaseVersion } from "../settings/updates/release";
-import { isUpdatePreferenceChange } from "../settings/updates/preferences";
-import { isConfirmationResponse, isRendererConfirmationAction } from "../app/desktop/dialog";
-import { isSplashImageField } from "../settings/splash/splash";
-import { CONTRACT_VERSION } from "../../constants/ipc";
-import { isRendererOperation } from "./operations/renderer-operation";
+import { isSoundChange, isSoundFailure } from "../../settings/notifications/sound";
+import { isBadgeChange } from "../../settings/notifications/badge";
+import { isNotificationChange } from "../../settings/notifications/desktop";
+import { isRegionalChange } from "../../settings/regional/preferences";
+import { isSearchChange, isSearchHistoryChange } from "../../settings/operation/search";
+import { isGlobalShortcutChange } from "../../settings/operation/global-shortcut";
+import { isShortcutChange } from "../../settings/operation/shortcuts";
+import { isReleaseVersion } from "../../settings/updates/release";
+import { isUpdatePreferenceChange } from "../../settings/updates/preferences";
+import { isConfirmationResponse, isRendererConfirmationAction } from "../../app/desktop/dialog";
+import { isSplashImageField } from "../../settings/splash/splash";
+import { CONTRACT_VERSION } from "../../../constants/ipc";
+import { isRendererOperation } from "../operations/renderer-operation";
 import type { Operation, Request } from "./contract";
-import { exactRecord, isNonnegativeInteger } from "../shared/validation";
-import { isDesktopSettingChange } from "../settings/desktop/desktop";
-import { isThemeTransferCommand } from "../settings/theme/theme-transfer";
-import { isThemePresetCommand } from "../settings/theme/theme-presets";
-import { isThemeBackground, isThemeBackgroundChange } from "../settings/theme/theme-background";
-import { FONT_DISCOVERY_ERRORS, isInterfaceObservation } from "../settings/interface/interface";
-import { isAppearanceProjection } from "../settings/theme/theme";
-import { isAppearance } from "../settings/appearance/appearance";
-import { isBinaryReference, isBinaryUpload } from "../settings/image/binary-transfer";
-import { DEFAULT_ICON } from "../settings/image/application-icon";
-import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../settings/image/icon-validation";
-import { isJobId } from "../jobs/validation";
-import { isCalculationInput } from "../runtime/validation";
-import { isNavigationState } from "../ui/navigation/navigation-pages";
-import { isNavigationIntent } from "../ui/navigation/navigation";
+import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
+import { isDesktopSettingChange } from "../../settings/desktop/desktop";
+import { isThemeTransferCommand } from "../../settings/theme/theme-transfer";
+import { isThemePresetCommand } from "../../settings/theme/theme-presets";
+import { isThemeBackground, isThemeBackgroundChange } from "../../settings/theme/theme-background";
+import { FONT_DISCOVERY_ERRORS, isInterfaceObservation } from "../../settings/interface/interface";
+import { isAppearanceProjection } from "../../settings/theme/theme";
+import { isAppearance } from "../../settings/appearance/appearance";
+import { isBinaryReference, isBinaryUpload } from "../../settings/image/binary-transfer";
+import { DEFAULT_ICON } from "../../settings/image/application-icon";
+import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../../settings/image/icon-validation";
+import { isJobId } from "../../jobs/validation";
+import { isCalculationInput } from "../../runtime/validation";
+import { isNavigationState } from "../../ui/navigation/navigation-pages";
+import { isNavigationIntent } from "../../ui/navigation/navigation";
 
 function isClientFailureId(value: unknown): boolean {
   return value === null || (typeof value === "string" && Object.hasOwn(ICON_CLIENT_FAILURE_LOGS, value));

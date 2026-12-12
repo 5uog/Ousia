@@ -7,7 +7,7 @@ import { shareAppearance } from "../../../config/settings/appearance/appearance"
 import type { GlobalShortcutSnapshot } from "../../../config/settings/operation/global-shortcut";
 import type { ShortcutSnapshot } from "../../../config/settings/operation/shortcuts";
 import type { RegionalSnapshot } from "../../../config/settings/regional/preferences";
-import type { Snapshot } from "../../../config/ipc/contract";
+import type { Snapshot } from "../../../config/ipc/schemas/contract";
 import { DESKTOP_SETTING_IDS, sameDesktopApplication } from "../../../config/settings/desktop/desktop";
 import type { DesktopSettingsSnapshot } from "../../../config/settings/desktop/desktop";
 import { sameDisplays } from "../../../config/settings/desktop/window-geometry";

@@ -20,7 +20,7 @@ import { isAppearance, sameAppearance } from "../../../../config/settings/appear
 import type { Appearance } from "../../../../config/settings/appearance/appearance";
 import { isNonnegativeInteger } from "../../../../config/shared/validation";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
-import type { Snapshot } from "../../../../config/ipc/contract";
+import type { Snapshot } from "../../../../config/ipc/schemas/contract";
 import type { LogId, Message } from "../../../../config/shared/messages/types";
 import type { DesktopSettings } from "../desktop-settings";
 import type { LogAppender } from "../../../../config/event-stream/entry";

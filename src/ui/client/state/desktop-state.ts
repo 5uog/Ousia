@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { shareSnapshot } from "./snapshot";
-import type { Snapshot } from "../../../config/ipc/contract";
+import type { Snapshot } from "../../../config/ipc/schemas/contract";
 import type { Message } from "../../../config/shared/messages/types";
 import { desktop } from "./transport";
 

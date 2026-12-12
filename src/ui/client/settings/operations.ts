@@ -23,7 +23,7 @@ import { useMaintenance } from "./maintenance";
 import { confirmAction } from "../state/confirmation";
 import { useCallback, useRef, useState } from "react";
 import { sendApplicationIcon } from "../icons/preview";
-import type { Result, Snapshot } from "../../../config/ipc/contract";
+import type { Result, Snapshot } from "../../../config/ipc/schemas/contract";
 import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
 import { desktop, reportClientFailure, reportRendererOperation } from "../state/transport";
 

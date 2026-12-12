@@ -19,7 +19,7 @@ import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
 import { APP_FILES } from "../../../../config/app/paths";
 import { SPLASH, SPLASH_WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../../config/app/desktop/window";
 import { SPLASH_IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK, SPLASH_EVENT_FIELDS } from "../../../../constants/ipc";
-import type { SplashLogo, SplashPresentation } from "../../../../config/ipc/contract";
+import type { SplashLogo, SplashPresentation } from "../../../../config/ipc/schemas/contract";
 import { IMAGE_TRANSFER_CHUNK_BYTES } from "../../../../config/settings/image/binary-transfer";
 import { fitSplashSize, splashLogoSize, splashCropTarget, DEFAULT_SPLASH_SIZE, DEFAULT_SPLASH_BACKGROUND_COLOR, DEFAULT_SPLASH_BACKGROUND_MODE, DEFAULT_SPLASH_GIF_SPEED, DEFAULT_SPLASH_GIF_REPETITION } from "../../../../config/settings/splash/splash";
 import type { SplashBackgroundMode, SplashGifRepetition } from "../../../../config/settings/splash/splash";

@@ -10,7 +10,7 @@ import { GIF_FRAME_TIMING, splashFrameDelay, splashGifPasses } from "../../../co
 import type { SplashGifRepetition } from "../../../config/settings/splash/splash";
 import { ApplicationFailure, diagnosticOf } from "../../../config/shared/messages/failure";
 import { decodeTimedGifFrame, openGifBuffer } from "./gif";
-import type { SplashApi } from "../../../config/ipc/contract";
+import type { SplashApi } from "../../../config/ipc/schemas/contract";
 import { readReducedMotion, subscribeReducedMotion } from "../motion/system-preference";
 import { SPLASH_PLAYBACK } from "../../../constants/ipc";
 

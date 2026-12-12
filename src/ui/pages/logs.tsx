@@ -6,7 +6,7 @@
 import { memo, useLayoutEffect, useRef } from "react";
 import { UI_TARGETS } from "../../config/ui/navigation/navigation";
 import { SCROLL_TAIL_TOLERANCE } from "../../config/ui/logs";
-import type { Snapshot } from "../../config/ipc/contract";
+import type { Snapshot } from "../../config/ipc/schemas/contract";
 import type { Message } from "../../config/shared/messages/types";
 import type { LogView } from "../client/logs/view";
 import { LogEntry } from "../components/logs/entry";

@@ -8,7 +8,7 @@ import { LOG_SOURCE_LABELS } from "../../../config/event-stream/entry";
 import { useCallback, useMemo, useState } from "react";
 import { LEVELS } from "../../../config/event-stream/logging";
 import type { Level } from "../../../config/event-stream/logging";
-import type { Snapshot } from "../../../config/ipc/contract";
+import type { Snapshot } from "../../../config/ipc/schemas/contract";
 import type { Message } from "../../../config/shared/messages/types";
 
 export function useLogView() {
