@@ -15,14 +15,14 @@ export const preferencesCases = {
     localTimeSecond: 0,
     completed: false,
     failed: false,
-    notificationAllowedSecondFailed: "failed",
-    localTimeValue21: 21,
-    localTimeSecondValue59: 59,
-    localTimeValue22: 22,
-    localTimeValue6: 6,
-    localTimeValue7: 7,
-    localTimeValue9: 9,
-    localTimeValue17: 17,
+    failureNotification: "failed",
+    beforeOvernightStartHour: 21,
+    lastMinuteOfHour: 59,
+    overnightStartHour: 22,
+    beforeOvernightEndHour: 6,
+    overnightEndHour: 7,
+    daytimeStartHour: 9,
+    daytimeEndHour: 17,
     expectedRevision: 0,
     quietHours2: () => ({ start: "24:00", end: "07:00" }),
     quietHours3: () => ({ start: "07:00", end: "07:00" }),
@@ -40,7 +40,7 @@ export const preferencesCases = {
     isRequest: "notificationChange",
     enabled: "true",
     expectedMap: () => ["log.notifications.enabled.enabled", "log.notifications.completed.disabled", "log.notifications.quietHours.saved"],
-    expectedRevisionValue1: 1,
+    savedRevision: 1,
     expectedChange: () => [],
     translate: "en",
     translateSecond: () => ({ id: "ui.unknown" }),
@@ -55,7 +55,7 @@ export const preferencesCases = {
       value: { enabled: true }
     }),
     expectedValue: () => ({ enabled: true, completed: true, failed: true, quietHours: null }),
-    writeSecondVersionRevisionValue: () => ({
+    legacyCompletionPreferences: () => ({
       version: 2,
       revision: 3,
       value: { enabled: true, completed: false }
@@ -67,8 +67,8 @@ export const preferencesCases = {
       value: { enabled: true, completed: false, failed: false }
     }),
     expectedRevision: /** @type {const} */ (4),
-    expectedValue2: () => ({ enabled: true, completed: false, failed: false, quietHours: null }),
+    migratedDisabledEventPreferences: () => ({ enabled: true, completed: false, failed: false, quietHours: null }),
     quietHours: () => ({ start: "21:00", end: "06:00" }),
-    expectedRevisionValue4: 4
+    migrationWriteRevision: 4
   }
 };

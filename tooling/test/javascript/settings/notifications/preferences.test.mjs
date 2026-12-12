@@ -30,13 +30,13 @@ test(messages.logText("test.settings.notifications.policy"), () => {
   assert.equal(notificationAllowed(DEFAULT_NOTIFICATIONS, samples.notificationAllowedSecond, localTime(samples.localTime, samples.localTimeSecond)), false);
   assert.equal(notificationAllowed(enabled, samples.notificationAllowedSecond, localTime(samples.localTime, samples.localTimeSecond)), true);
   assert.equal(notificationAllowed({ ...enabled, completed: samples.completed }, samples.notificationAllowedSecond, localTime(samples.localTime, samples.localTimeSecond)), false);
-  assert.equal(notificationAllowed({ ...enabled, failed: samples.failed }, samples.notificationAllowedSecondFailed, localTime(samples.localTime, samples.localTimeSecond)), false);
-  assert.equal(notificationAllowed(overnight, samples.notificationAllowedSecondFailed, localTime(samples.localTimeValue21, samples.localTimeSecondValue59)), true);
-  assert.equal(notificationAllowed(overnight, samples.notificationAllowedSecondFailed, localTime(samples.localTimeValue22, samples.localTimeSecond)), false);
-  assert.equal(notificationAllowed(overnight, samples.notificationAllowedSecondFailed, localTime(samples.localTimeValue6, samples.localTimeSecondValue59)), false);
-  assert.equal(notificationAllowed(overnight, samples.notificationAllowedSecondFailed, localTime(samples.localTimeValue7, samples.localTimeSecond)), true);
-  assert.equal(notificationAllowed(daytime, samples.notificationAllowedSecond, localTime(samples.localTimeValue9, samples.localTimeSecond)), false);
-  assert.equal(notificationAllowed(daytime, samples.notificationAllowedSecond, localTime(samples.localTimeValue17, samples.localTimeSecond)), true);
+  assert.equal(notificationAllowed({ ...enabled, failed: samples.failed }, samples.failureNotification, localTime(samples.localTime, samples.localTimeSecond)), false);
+  assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.beforeOvernightStartHour, samples.lastMinuteOfHour)), true);
+  assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.overnightStartHour, samples.localTimeSecond)), false);
+  assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.beforeOvernightEndHour, samples.lastMinuteOfHour)), false);
+  assert.equal(notificationAllowed(overnight, samples.failureNotification, localTime(samples.overnightEndHour, samples.localTimeSecond)), true);
+  assert.equal(notificationAllowed(daytime, samples.notificationAllowedSecond, localTime(samples.daytimeStartHour, samples.localTimeSecond)), false);
+  assert.equal(notificationAllowed(daytime, samples.notificationAllowedSecond, localTime(samples.daytimeEndHour, samples.localTimeSecond)), true);
   assert.equal(isNotificationChange({
     expectedRevision: samples.expectedRevision,
     value: { ...enabled, quietHours: samples.quietHours2() }
@@ -76,7 +76,7 @@ test(messages.logText("test.settings.notifications.persistence"), () => {
     assert.equal(restored.supported, true);
     assert.deepEqual(restored.value, value);
     assert.throws(() => service.change(change), errorId("error.settings.conflict"));
-    assert.deepEqual(service.change({ ...change, expectedRevision: samples.expectedRevisionValue1 }), samples.expectedChange());
+    assert.deepEqual(service.change({ ...change, expectedRevision: samples.savedRevision }), samples.expectedChange());
     for (const entry of entries) {
       assert.notEqual(translate(samples.translate, entry), translate(samples.translate, samples.translateSecond()));
       assert.notEqual(translate(samples.translateJa, entry), translate(samples.translateJa, samples.translateSecond()));
@@ -84,7 +84,7 @@ test(messages.logText("test.settings.notifications.persistence"), () => {
 
     database.exec(READ_ONLY_FIXTURE_SQL);
     assert.throws(() => service.change({
-      expectedRevision: samples.expectedRevisionValue1,
+      expectedRevision: samples.savedRevision,
       value: { ...value, enabled: samples.enabledDisabled }
     }), errorId("error.storage.settings"));
     assert.deepEqual(service.snapshot().value, value);
@@ -102,15 +102,15 @@ test(messages.logText("test.settings.notifications.migration"), () => {
     settings.write(key, samples.writeSecond());
     assert.deepEqual(createNotificationSettings(settings, () => true).snapshot().value, samples.expectedValue());
 
-    settings.write(key, samples.writeSecondVersionRevisionValue());
+    settings.write(key, samples.legacyCompletionPreferences());
     assert.deepEqual(createNotificationSettings(settings, () => true).snapshot().value, samples.expectedValueEnabledCompletedFailed());
 
     settings.write(key, samples.writeSecond2());
     const service = createNotificationSettings(settings, () => true);
     assert.equal(service.snapshot().revision, samples.expectedRevision);
-    assert.deepEqual(service.snapshot().value, samples.expectedValue2());
+    assert.deepEqual(service.snapshot().value, samples.migratedDisabledEventPreferences());
     const value = { ...service.snapshot().value, quietHours: samples.quietHours() };
-    service.change({ expectedRevision: samples.expectedRevisionValue4, value });
+    service.change({ expectedRevision: samples.migrationWriteRevision, value });
     assert.deepEqual(createNotificationSettings(settings, () => true).snapshot().value, value);
   } finally {
     database.close();
