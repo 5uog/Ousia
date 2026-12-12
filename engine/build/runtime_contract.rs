@@ -6,15 +6,19 @@ use std::{env, fs, path::PathBuf};
 pub fn generate(sources: &[&str], fields: &[(&str, &str, &str)]) {
   let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
   println!("cargo:rerun-if-changed=../../build/runtime_contract.rs");
-  let documents: Vec<String> = sources.iter().map(|source| {
+  let mut documents = Vec::new();
+
+  for source in sources {
     let path = manifest.join(source);
     println!("cargo:rerun-if-changed={}", path.display());
-    fs::read_to_string(path).unwrap()
-  }).collect();
+    documents.push(fs::read_to_string(path).unwrap());
+  }
+
   let mut output = String::new();
 
   for (constant, key, ty) in fields {
-    let mut matches = documents.iter().flat_map(|document| document.lines()).filter_map(|line| {
+    let lines = documents.iter().flat_map(|document| document.lines());
+    let mut matches = lines.filter_map(|line| {
       let (name, value) = line.trim().split_once(':')?;
       (name.trim().trim_matches('"') == *key).then(|| value.trim().trim_end_matches(','))
     });
