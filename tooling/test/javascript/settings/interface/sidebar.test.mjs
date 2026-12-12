@@ -25,9 +25,9 @@ test(messages.logText("test.settings.sidebar-width"), () => {
   assert.equal(saved.logs.at(samples.at).message.id, samples.expectedId);
   assertNaturalLog(saved.logs.at(samples.at).message);
   assert.deepEqual(observeSidebar(application, initial), saved);
-  const failed = observeSidebar(application, saved, samples.observeSidebarThird());
+  const failed = observeSidebar(application, saved, samples.failedWidthObservation());
   assert.equal(failed.logs.at(samples.at).message.id, samples.expectedIdLogInterfaceFailed);
-  assert.deepEqual(observeSidebar(application, saved, samples.observeSidebarThird()), failed);
+  assert.deepEqual(observeSidebar(application, saved, samples.failedWidthObservation()), failed);
   const applied = observeSidebar(application, saved, { width });
   assert.equal(applied.logs.at(samples.at).message.id, samples.expectedIdLogSidebarApplied);
   assertNaturalLog(applied.logs.at(samples.at).message);
@@ -38,7 +38,7 @@ test(messages.logText("test.settings.sidebar-width"), () => {
   assert.deepEqual(observeSidebar(application, saved, { width: SIDEBAR_WIDTH.initial }), applied);
   assert.deepEqual(observeSidebar(application, saved, { width }), applied);
   assert.equal(publications.length, 0);
-  const lost = observeSidebar(application, saved, samples.observeSidebarThird());
+  const lost = observeSidebar(application, saved, samples.failedWidthObservation());
   assert.equal(lost.logs.at(samples.at).message.id, samples.expectedIdLogInterfaceFailed);
   const restored = observeSidebar(application, saved, { width: SIDEBAR_WIDTH.initial });
   assert.equal(restored.logs.at(samples.at).message.id, samples.expectedIdLogSidebarWidthAdjusted);
@@ -54,7 +54,7 @@ test(messages.logText("test.settings.sidebar-width"), () => {
 test(messages.logText("test.settings.sidebar-placement"), () => {
   const samples = testData.settingsSidebarPlacement;
   const application = createApplication(fixtureVersion);
-  const saved = changeSidebar(application, samples.changeSidebarSecond());
+  const saved = changeSidebar(application, samples.rightPlacement());
   assert.equal(saved.appearance.sidebar.placement, samples.expectedPlacement);
   const applied = observeSidebar(application, saved);
   assert.equal(applied.logs.at(samples.at).message.id, samples.expectedId);
@@ -67,7 +67,7 @@ test(messages.logText("test.settings.sidebar-mode"), () => {
   const application = createApplication(fixtureVersion);
   const width = SIDEBAR_WIDTH.choices.at(samples.at);
   const saved = changeSidebar(application, { mode: "icons", width });
-  const applied = observeSidebar(application, saved, samples.observeSidebarThird());
+  const applied = observeSidebar(application, saved, samples.unmeasuredWidth());
   assert.equal(applied.logs.at(samples.at).message.id, samples.expectedId);
   const expanded = changeSidebar(application, { mode: "labels" });
   const observed = observeSidebar(application, expanded, { width });
@@ -78,8 +78,8 @@ test(messages.logText("test.settings.sidebar-mode"), () => {
 test(messages.logText("test.settings.sidebar-collapse"), () => {
   const samples = testData.settingsSidebarCollapse;
   const application = createApplication(fixtureVersion);
-  const saved = changeSidebar(application, samples.changeSidebarSecond());
-  const contracted = observeSidebar(application, saved, samples.observeSidebarThird());
+  const saved = changeSidebar(application, samples.enableAutoCollapse());
+  const contracted = observeSidebar(application, saved, samples.unmeasuredWidthAndMode());
   assert.equal(contracted.appearance.sidebar.mode, DEFAULT_SIDEBAR.mode);
   assert.equal(contracted.logs.at(samples.at).message.id, samples.expectedId);
   const expanded = observeSidebar(application, saved);
@@ -94,7 +94,7 @@ test(messages.logText("test.settings.sidebar-collapse"), () => {
   assert.ok(changes.some(({ message }) => message.id === "log.interface.saved" && message.params.setting.id === "ui.sidebar.autoCollapse"));
   for (const { message } of changes) assertNaturalLog(message);
 
-  const applied = observeSidebar(application, compact, samples.observeSidebarThirdWidth());
+  const applied = observeSidebar(application, compact, samples.unmeasuredWidth());
   assert.ok(applied.logs.slice(compact.logs.length).some(({ message }) => message.id === "log.sidebar.applied" && message.params.setting.id === "ui.sidebar.autoCollapse"));
   assert.deepEqual(restoreAppearance(applied.appearance), applied.appearance);
 });
@@ -114,10 +114,10 @@ test(messages.logText("test.settings.sidebar-order"), () => {
   const [first, ...following] = DEFAULT_PAGE_ORDER;
   const moved = moveSidebarItem(DEFAULT_PAGE_ORDER, first, DEFAULT_PAGE_ORDER.length - 1);
   assert.deepEqual(moved, [...following, first]);
-  assert.deepEqual(moveSidebarItem(moved, first, samples.moveSidebarItemThird), DEFAULT_PAGE_ORDER);
-  assert.equal(moveSidebarItem(DEFAULT_PAGE_ORDER, first, samples.moveSidebarItemThird2), DEFAULT_PAGE_ORDER);
+  assert.deepEqual(moveSidebarItem(moved, first, samples.firstPosition), DEFAULT_PAGE_ORDER);
+  assert.equal(moveSidebarItem(DEFAULT_PAGE_ORDER, first, samples.negativePosition), DEFAULT_PAGE_ORDER);
   assert.equal(moveSidebarItem(DEFAULT_PAGE_ORDER, first, DEFAULT_PAGE_ORDER.length), DEFAULT_PAGE_ORDER);
-  assert.equal(moveSidebarItem(DEFAULT_PAGE_ORDER, first, samples.moveSidebarItemThird), DEFAULT_PAGE_ORDER);
+  assert.equal(moveSidebarItem(DEFAULT_PAGE_ORDER, first, samples.firstPosition), DEFAULT_PAGE_ORDER);
   const withHidden = changeSidebar(application, {
     hidden: [first],
     order: moved
@@ -157,7 +157,7 @@ test(messages.logText("test.settings.sidebar-hidden"), () => {
   };
   assert.deepEqual(restoreAppearance(legacy), saved.appearance);
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, hidden: protectedPages }), false);
-  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, hidden: samples.hidden2() }), false);
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, hidden: samples.unknownHiddenPages() }), false);
 });
 
 test(messages.logText("test.settings.sidebar-favorites"), () => {
@@ -184,6 +184,6 @@ test(messages.logText("test.settings.sidebar-favorites"), () => {
   assert.deepEqual(moved.appearance.sidebar.favorites, [...following, first]);
   assertNaturalLog(observeSidebar(application, moved).logs.at(samples.at).message);
   assert.deepEqual(restoreSidebar({ favorites: reordered }).favorites, reordered);
-  const removed = changeSidebar(application, samples.changeSidebarSecond());
+  const removed = changeSidebar(application, samples.clearFavorites());
   assert.deepEqual(removed.appearance.sidebar.favorites, samples.expectedFavorites());
 });

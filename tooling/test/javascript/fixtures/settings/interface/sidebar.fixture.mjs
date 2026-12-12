@@ -7,7 +7,7 @@ export const sidebarCases = {
   settingsSidebarWidth: {
     at: -1,
     expectedId: /** @type {const} */ ("log.interface.saved"),
-    observeSidebarThird: () => ({ width: false }),
+    failedWidthObservation: () => ({ width: false }),
     expectedIdLogInterfaceFailed: /** @type {const} */ ("log.interface.failed"),
     expectedIdLogSidebarApplied: /** @type {const} */ ("log.sidebar.applied"),
     expectedIdLogSidebarWidthAdjusted: /** @type {const} */ ("log.sidebar.width.adjusted"),
@@ -17,7 +17,7 @@ export const sidebarCases = {
   },
 
   settingsSidebarPlacement: {
-    changeSidebarSecond: () => ({ placement: "right" }),
+    rightPlacement: () => ({ placement: "right" }),
     expectedPlacement: /** @type {const} */ ("right"),
     at: -1,
     expectedId: /** @type {const} */ ("log.sidebar.applied"),
@@ -26,35 +26,35 @@ export const sidebarCases = {
 
   settingsSidebarMode: {
     at: -1,
-    observeSidebarThird: () => ({ width: null }),
+    unmeasuredWidth: () => ({ width: null }),
     expectedId: /** @type {const} */ ("log.sidebar.applied")
   },
 
   settingsSidebarCollapse: {
-    changeSidebarSecond: () => ({ autoCollapse: true }),
-    observeSidebarThird: () => ({ width: null, mode: null }),
+    enableAutoCollapse: () => ({ autoCollapse: true }),
+    unmeasuredWidthAndMode: () => ({ width: null, mode: null }),
     at: -1,
     expectedId: /** @type {const} */ ("log.sidebar.applied"),
     autoCollapse: 1,
     autoCollapseEnabled: true,
     autoCollapseDisabled: false,
     fixedIconMode: () => ({ mode: "icons", autoCollapse: false }),
-    observeSidebarThirdWidth: () => ({ width: null })
+    unmeasuredWidth: () => ({ width: null })
   },
 
-  settingsSidebarOrder: { at: -1, order: "obsolete", moveSidebarItemThird: 0, moveSidebarItemThird2: -1 },
+  settingsSidebarOrder: { at: -1, order: "obsolete", firstPosition: 0, negativePosition: -1 },
 
   settingsSidebarHidden: {
     expectedProtectedPages: () => ["settings"],
     at: -1,
     hidden: "obsolete",
-    hidden2: () => ["obsolete"]
+    unknownHiddenPages: () => ["obsolete"]
   },
 
   settingsSidebarFavorites: {
     at: -1,
     favorites: "obsolete",
-    changeSidebarSecond: () => ({
+    clearFavorites: () => ({
       favorites: []
     }),
     expectedFavorites: () => []
