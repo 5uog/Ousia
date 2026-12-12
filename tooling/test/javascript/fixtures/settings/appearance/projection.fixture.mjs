@@ -18,7 +18,7 @@ export const projectionCases = {
   },
 
   settingsIconLogs: {
-    staticImage: () => ({ action: /** @type {const} */ (/** @type {const} */ ("save")), pngDataUrl: "", animation: null }),
+    staticImage: () => ({ action: /** @type {const} */ ("save"), pngDataUrl: "", animation: null }),
     at: -1,
     expectedCount: /** @type {const} */ (2),
     setApplicationIcon: () => ({ action: /** @type {const} */ ("select"), selection: /** @type {const} */ ("default") }),
