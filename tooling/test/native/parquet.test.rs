@@ -4,16 +4,19 @@
 #[path = "fixtures/parquet.fixture.rs"]
 mod fixture;
 
+use self::fixture::{
+  AMOUNT_COLUMN, AMOUNT_FIELD, AMOUNTS, DAY_COLUMN, DAY_FIELD, DAYS, PRECISION, SCALE,
+};
 use arrow_array::{Array, Date32Array, Decimal128Array, RecordBatch};
 use arrow_schema::{DataType, Field, Schema};
-use self::fixture::{AMOUNT_COLUMN, AMOUNT_FIELD, AMOUNTS, DAY_COLUMN, DAY_FIELD, DAYS, PRECISION, SCALE};
 use parquet::arrow::{ArrowWriter, arrow_reader::ParquetRecordBatchReaderBuilder};
 use std::{fs::File, sync::Arc};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 pub fn write(path: &str) -> Result<()> {
-  let amounts = Decimal128Array::from(AMOUNTS.to_vec()).with_precision_and_scale(PRECISION, SCALE)?;
+  let amounts =
+    Decimal128Array::from(AMOUNTS.to_vec()).with_precision_and_scale(PRECISION, SCALE)?;
   let dates = Date32Array::from(DAYS.to_vec());
   let schema = Arc::new(Schema::new(vec![
     Field::new(AMOUNT_FIELD, DataType::Decimal128(PRECISION, SCALE), true),
