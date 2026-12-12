@@ -20,10 +20,11 @@ import { buildMetadata } from "../../../build/src/desktop/build-info.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { compileSources } from "../fixtures/compile.fixture.mjs";
 import { compilerOptions } from "../fixtures/config/compilation.fixture.mjs";
+import { buildInfoCases as testData } from "../fixtures/build/build-info.fixture.mjs";
 
-const root = mkdtempSync(join(tmpdir(), "ousia-build-info-"));
+const root = mkdtempSync(join(tmpdir(), testData.setup.joinSecond));
 after(() => rmSync(root, { recursive: true, force: true }));
-const compiled = compileSources(["config", "runtime"], join(root, "compiled"));
+const compiled = compileSources(testData.setup.compileSources(), join(root, testData.setup.joinSecondCompiled));
 const load = createRequire(import.meta.url);
 
 const { APP_FILES } = load(join(compiled, "src/config/app/paths.js"));
@@ -37,21 +38,21 @@ const source = ts.transpileModule(readFileSync(requirePath("src/app/ipc/services
 const entry = join(compiled, "src/app/ipc/services/build-info.js");
 const entryRequire = createRequire(entry);
 
-const fixtureVersion = "9.8.7-rc.6";
-const observedAt = "2026-12-04T12:34:56.789Z";
-const revision = "0123456789abcdef0123456789abcdef01234567";
-const build = { gitCommit: revision, sourceDirty: false, compiledAt: observedAt };
+const fixtureVersion = testData.setup.fixtureVersion;
+const observedAt = testData.setup.observedAt;
+const revision = testData.setup.revision;
+const build = { gitCommit: revision, sourceDirty: testData.setup.sourceDirty, compiledAt: observedAt };
 
-const executable = join(root, "worker-fixture");
-const bytes = Buffer.from("worker fixture");
+const executable = join(root, testData.setup.joinSecondWorkerFixture);
+const bytes = Buffer.from(testData.setup.from);
 const digest = createHash("sha256").update(bytes).digest("hex");
 writeFileSync(executable, bytes);
 
 function diagnostics(packaged, metadata, identity, versions) {
-  const directory = mkdtempSync(join(root, "metadata-"));
+  const directory = mkdtempSync(join(root, testData.setup.joinSecondMetadata));
   if (metadata !== undefined) writeFileSync(join(directory, APP_FILES.buildInfo), metadata);
 
-  let copied = "";
+  let copied = testData.setup.copied;
   const app = {
     isPackaged: packaged,
     getVersion: () => fixtureVersion
@@ -63,15 +64,15 @@ function diagnostics(packaged, metadata, identity, versions) {
 
   const clipboard = { writeText };
   const runtimeProcess = {
-    platform: "win32",
-    arch: "x64",
-    getSystemVersion: () => "10.0.26100",
+    platform: testData.setup.platform,
+    arch: testData.setup.arch,
+    getSystemVersion: () => testData.setup.getSystemVersion,
     versions
   };
 
   const exports = {};
   const require = (name) => name === "electron" ? { app, clipboard } : entryRequire(name);
-  compileFunction(source, ["exports", "require", "__dirname", "process"])(exports, require, directory, runtimeProcess);
+  compileFunction(source, testData.setup.compileFunctionSecond())(exports, require, directory, runtimeProcess);
 
   const service = /** @type {{ createBuildInfo: (identity: () => string) => { read: () => Promise<import("../../../../src/config/app/build-info.js").BuildInfo>, copy: (language: string) => Promise<boolean> } }} */ (exports).createBuildInfo(identity);
   return {
@@ -80,10 +81,11 @@ function diagnostics(packaged, metadata, identity, versions) {
   };
 }
 
-const versions = { electron: "44.9.1", node: "24.18.0", chrome: "150.0.0.0", v8: "15.0.0", sqlite: "3.51.0" };
+const versions = testData.setup.versions();
 
-for (const packaged of [false, true]) {
-  test(messages.logText(packaged ? "test.build-info.packaged" : "test.build-info.development"), async () => {
+for (const packaged of testData.setup.packagedCases()) {
+  test(messages.logText(packaged ? testData.setup.logText : testData.setup.logTextTestBuildInfoDevelopment), async () => {
+    const samples = testData.setup;
     const runtime = createRuntime(executable);
     const service = diagnostics(packaged, JSON.stringify(build), runtime.identity, versions);
     const info = await service.read();
@@ -99,26 +101,27 @@ for (const packaged of [false, true]) {
     assert.equal(info.chromium, versions.chrome);
     assert.equal(info.v8, versions.v8);
     assert.equal(info.sqlite, versions.sqlite);
-    assert.equal(Object.hasOwn(info, "number"), false);
-    assert.equal(Object.hasOwn(info, "model"), false);
+    assert.equal(Object.hasOwn(info, samples.hasOwnSecond), false);
+    assert.equal(Object.hasOwn(info, samples.hasOwnSecondModel), false);
 
-    for (const language of ["ja", "en"]) {
+    for (const language of samples.languageCases()) {
       const rows = buildInfoRows(info, (message) => translate(language, message));
-      assert.equal(rows.length, 15);
-      assert.equal(rows.find(({ key }) => key === "sourceDirty")?.value, translate(language, { id: "ui.debug.no" }));
+      assert.equal(rows.length, samples.expectedLength);
+      assert.equal(rows.find(({ key }) => key === "sourceDirty")?.value, translate(language, samples.translateSecond()));
 
       assert.equal(await service.copy(language), true);
-      assert.equal(service.clipboard(), rows.map(({ label, value }) => `${label}: ${value}`).join("\n"));
+      assert.equal(service.clipboard(), rows.map(({ label, value }) => `${label}: ${value}`).join(samples.join));
     }
 
     await runtime.close();
   });
 }
 
-for (const metadata of [undefined, "{", JSON.stringify({ gitCommit: "invalid", sourceDirty: true, compiledAt: "invalid", number: "123", model: "fixture" })]) {
-  test(messages.logText(metadata === undefined ? "test.build-info.missing" : metadata === "{" ? "test.build-info.malformed" : "test.build-info.invalid"), async () => {
-    const runtime = createRuntime(join(root, "absent-worker"));
-    const service = diagnostics(false, metadata, runtime.identity, { node: versions.node, chrome: " " });
+for (const metadata of [undefined, testData.setup.sample, JSON.stringify(testData.setup.stringify())]) {
+  test(messages.logText(metadata === undefined ? testData.setup.logTextTestBuildInfoMissing : metadata === "{" ? testData.setup.logTextTestBuildInfoMalformed : testData.setup.logTextTestBuildInfoInvalid), async () => {
+    const samples = testData.setup;
+    const runtime = createRuntime(join(root, samples.joinSecondAbsentWorker));
+    const service = diagnostics(samples.diagnostics, metadata, runtime.identity, { node: versions.node, chrome: samples.chrome });
     const info = await service.read();
 
     assert.equal(info.gitCommit, null);
@@ -126,14 +129,14 @@ for (const metadata of [undefined, "{", JSON.stringify({ gitCommit: "invalid", s
     assert.equal(info.compiledAt, null);
     assert.equal(info.workerSha256, null);
 
-    for (const language of ["ja", "en"]) {
+    for (const language of samples.languageCases()) {
       const rows = buildInfoRows(info, (message) => translate(language, message));
-      assert.deepEqual(rows.map(({ key }) => key), ["version", "os", "architecture", "node", "workerProtocol", "ipcVersion", "packaged"]);
-      assert.equal(rows.at(-1)?.value, translate(language, { id: "ui.debug.no" }));
+      assert.deepEqual(rows.map(({ key }) => key), samples.expectedMap());
+      assert.equal(rows.at(samples.at)?.value, translate(language, samples.translateSecond()));
 
       await service.copy(language);
-      assert.equal(service.clipboard(), rows.map(({ label, value }) => `${label}: ${value}`).join("\n"));
-      assert.ok(!service.clipboard().includes(translate(language, { id: "ui.debug.unavailable" })));
+      assert.equal(service.clipboard(), rows.map(({ label, value }) => `${label}: ${value}`).join(samples.join));
+      assert.ok(!service.clipboard().includes(translate(language, samples.translateSecondId())));
     }
 
     await runtime.close();
@@ -141,17 +144,18 @@ for (const metadata of [undefined, "{", JSON.stringify({ gitCommit: "invalid", s
 }
 
 test(messages.logText("test.build-info.ci-number"), () => {
+  const samples = testData.buildInfoCiNumber;
   const prior = process.env.BUILD_NUMBER;
   try {
-    process.env.BUILD_NUMBER = "123";
+    process.env.BUILD_NUMBER = samples.bUILDNUMBER;
     const metadata = buildMetadata();
 
-    assert.deepEqual(Object.keys(metadata).sort(), ["compiledAt", "gitCommit", "sourceDirty"]);
+    assert.deepEqual(Object.keys(metadata).sort(), samples.expectedSort());
     assert.equal(new Date(metadata.compiledAt).toISOString(), metadata.compiledAt);
 
-    assert.equal(Object.hasOwn(distribution("win32", "x64").configuration, "buildNumber"), false);
-    assert.equal(parseBuildMetadata({ ...build, sourceDirty: true }).sourceDirty, true);
-    assert.deepEqual(parseBuildMetadata({ gitCommit: null, sourceDirty: null, compiledAt: observedAt }), { gitCommit: null, sourceDirty: null, compiledAt: observedAt });
+    assert.equal(Object.hasOwn(distribution(samples.distribution, samples.distributionSecond).configuration, samples.hasOwnSecond), false);
+    assert.equal(parseBuildMetadata({ ...build, sourceDirty: samples.sourceDirty }).sourceDirty, true);
+    assert.deepEqual(parseBuildMetadata({ gitCommit: samples.gitCommit, sourceDirty: samples.sourceDirtyNull, compiledAt: observedAt }), { gitCommit: samples.gitCommit, sourceDirty: samples.sourceDirtyNull, compiledAt: observedAt });
   } finally {
     if (prior === undefined) delete process.env.BUILD_NUMBER;
     else process.env.BUILD_NUMBER = prior;
@@ -159,18 +163,19 @@ test(messages.logText("test.build-info.ci-number"), () => {
 });
 
 test(messages.logText("test.build-info.archive"), async () => {
-  const parent = mkdtempSync(join(root, "parent-repository-"));
-  const project = join(parent, "archive");
-  const git = (args) => execFileSync("git", args, {
+  const samples = testData.buildInfoArchive;
+  const parent = mkdtempSync(join(root, samples.joinSecond));
+  const project = join(parent, samples.joinSecondArchive);
+  const git = (args) => execFileSync(samples.execFileSync, args, {
     cwd: parent,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"]
   });
 
-  git(["init", "--quiet"]);
-  git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--quiet", "-m", "fixture"]);
+  git(samples.git());
+  git(samples.git2());
 
-  const paths = ["tooling/build/src/desktop/build-info.mjs", "tooling/repository/config/paths.mjs", "tooling/repository/config/git.mjs"];
+  const paths = samples.paths();
   for (const relative of paths) {
     const destination = join(project, relative);
     mkdirSync(dirname(destination), { recursive: true });
