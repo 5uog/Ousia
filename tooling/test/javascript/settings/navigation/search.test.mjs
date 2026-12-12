@@ -50,6 +50,7 @@ test(messages.logText("test.settings.search.scope"), () => {
 
     assert.equal(isSearchChange(request(service, samples.duplicateScopeChange())), false);
     assert.equal(isSearchChange(request(service, samples.unknownScopeChange())), false);
+    assert.equal(isSearchChange(request(service, samples.sparseScopeChange())), false);
     assert.equal(isRequest(samples.changeOperation, { version: CONTRACT_VERSION, input: request(service, samples.emptyScopeChange()) }), true);
 
     const logs = service.change(request(service, samples.historyOnlyChange()));
@@ -103,6 +104,7 @@ test(messages.logText("test.settings.search.scope"), () => {
 
 test(messages.logText("test.settings.search.history"), () => {
   const samples = testData.searchHistory;
+  assert.equal(SEARCH_PREFERENCES.validate({ ...SEARCH_PREFERENCES.defaultValue, ...samples.enableHistoryChange(), history: samples.sparseHistory() }), false);
   const path = join(root, samples.databaseFilename);
   let database = openDatabase(path);
 

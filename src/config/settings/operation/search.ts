@@ -48,7 +48,7 @@ export type SearchChange = Readonly<{
 }>;
 
 function isSearchScopes(value: unknown): value is readonly SearchScope[] {
-  return Array.isArray(value) && value.every((scope) => SEARCH_SCOPES.some((candidate) => candidate === scope)) && new Set(value).size === value.length;
+  return Array.isArray(value) && Array.from(value).every((scope) => SEARCH_SCOPES.some((candidate) => candidate === scope)) && new Set(value).size === value.length;
 }
 
 export const SEARCH_RESULT_LIMIT = Object.freeze({ minimum: 1, step: 1 });
@@ -73,7 +73,7 @@ function isSearchStoredValue(value: unknown): value is SearchStoredValue {
   if (!exactRecord(value, ["scopes", "saveHistory", "history", "limit", "mode"])) return false;
 
   const { history, ...preferences } = value;
-  return isSearchPreferences(preferences) && Array.isArray(history) && history.every((query) => typeof query === "string" && query.trim() === query && query.length > 0) && new Set(history).size === history.length && (preferences.saveHistory || history.length === 0);
+  return isSearchPreferences(preferences) && Array.isArray(history) && Array.from(history).every((query) => typeof query === "string" && query.trim() === query && query.length > 0) && new Set(history).size === history.length && (preferences.saveHistory || history.length === 0);
 }
 
 export function searchPreferences(value: SearchStoredValue): SearchPreferences {

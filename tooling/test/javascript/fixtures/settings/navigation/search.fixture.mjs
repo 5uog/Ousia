@@ -16,6 +16,7 @@ export const searchCases = {
     duplicateScopeChange: () => ({
       scopes: ["history", "history"]
     }),
+    sparseScopeChange: () => ({ scopes: new Array(1) }),
     unknownScopeChange: () => ({
       scopes: ["unknown"]
     }),
@@ -49,6 +50,7 @@ export const searchCases = {
     databaseFilename: "search-history.sqlite3",
     privateQuery: "private",
     emptyHistory: () => [],
+    sparseHistory: () => new Array(1),
     enableHistoryChange: () => ({ saveHistory: true }),
     firstQuery: "first",
     secondQuery: "second",
