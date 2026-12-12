@@ -32,8 +32,8 @@ test(messages.logText("test.settings.hierarchy"), () => {
       input: { page: samples.page, category: category.id }
     }));
     for (const language of LANGUAGES) {
-      assert.notEqual(translate(language, { id: category.label }), translate(language, samples.translateSecond()));
-      for (const section of category.sections) assert.notEqual(translate(language, { id: section.label }), translate(language, samples.translateSecond()));
+      assert.notEqual(translate(language, { id: category.label }), translate(language, samples.unknownLabelMessage()));
+      for (const section of category.sections) assert.notEqual(translate(language, { id: section.label }), translate(language, samples.unknownLabelMessage()));
     }
   }
 
@@ -42,7 +42,7 @@ test(messages.logText("test.settings.hierarchy"), () => {
   assert.equal(isNavigationIntent({ page: samples.pageJobs, category: DEFAULT_SETTINGS_CATEGORY, observed: samples.observed }), false);
   assert.equal(isNavigationIntent({ page: samples.page, category: DEFAULT_SETTINGS_CATEGORY, observed: samples.observedDisabled }), false);
   assert.equal(isNavigationIntent({ page: samples.page, category: DEFAULT_SETTINGS_CATEGORY, target: samples.target }), false);
-  assert.equal(Object.hasOwn(IPC, samples.hasOwnSecond), false);
+  assert.equal(Object.hasOwn(IPC, samples.settingsMenuMember), false);
   assert.deepEqual(Object.keys(RENDERER_OPERATIONS).sort(), Object.values(RENDERER_OPERATION).sort());
   for (const action of Object.values(RENDERER_OPERATION)) {
     assert.equal(isRequest(samples.isRequestReportRendererOperation, { version: CONTRACT_VERSION, input: action }), true);
@@ -80,12 +80,12 @@ test(messages.logText("test.settings.menu-placement"), () => {
 
 test(messages.logText("test.settings.menu-insets"), () => {
   const samples = testData.settingsMenuInsets;
-  assert.equal(settingsMenuEndPadding(samples.settingsMenuEndPadding, samples.settingsMenuEndPaddingSecond, samples.settingsMenuEndPaddingThird, samples.settingsMenuEndPaddingFourth), 0);
+  assert.equal(settingsMenuEndPadding(samples.settingsMenuEndPadding, samples.basePixelRatio, samples.baseStartInset, samples.baseEndInset), 0);
   assert.equal(settingsMenuEndPadding(samples.adjustedBasePadding, samples.scaledPixelRatio, samples.largerStartInset, samples.smallerEndInset), samples.expectedSettingsMenuEndPadding);
-  assert.equal(settingsMenuEndPadding(samples.adjustedBasePadding, samples.settingsMenuEndPaddingSecond, samples.settingsMenuEndPaddingThird, samples.equalEndInset), null);
-  assert.equal(settingsMenuEndPadding(samples.adjustedBasePadding, samples.settingsMenuEndPaddingSecond, samples.settingsMenuEndPaddingThird, samples.subpixelEndInset), null);
-  assert.equal(settingsMenuEndPadding(samples.adjustedBasePadding, samples.invalidZeroScale, samples.settingsMenuEndPaddingThird, samples.unequalEndInset), null);
-  assert.equal(settingsMenuEndPadding(Number.NaN, samples.settingsMenuEndPaddingSecond, samples.settingsMenuEndPaddingThird, samples.unequalEndInset), null);
+  assert.equal(settingsMenuEndPadding(samples.adjustedBasePadding, samples.basePixelRatio, samples.baseStartInset, samples.equalEndInset), null);
+  assert.equal(settingsMenuEndPadding(samples.adjustedBasePadding, samples.basePixelRatio, samples.baseStartInset, samples.subpixelEndInset), null);
+  assert.equal(settingsMenuEndPadding(samples.adjustedBasePadding, samples.invalidZeroScale, samples.baseStartInset, samples.unequalEndInset), null);
+  assert.equal(settingsMenuEndPadding(Number.NaN, samples.basePixelRatio, samples.baseStartInset, samples.unequalEndInset), null);
 });
 
 test(messages.logText("test.settings.style-projection"), () => {
@@ -105,12 +105,12 @@ test(messages.logText("test.settings.style-projection"), () => {
     }
   };
   const property = samples.property;
-  projectPixelLength(style, property, samples.projectPixelLengthThird);
-  projectPixelLength(style, property, samples.projectPixelLengthThird);
+  projectPixelLength(style, property, samples.wholePixelLength);
+  projectPixelLength(style, property, samples.wholePixelLength);
   projectPixelLength(style, property, samples.fractionalPixelLength);
-  projectStyleProperty(style, property, samples.projectStylePropertyThird);
-  projectStyleProperty(style, property, samples.projectStylePropertyThirdNull);
-  projectStyleProperty(style, property, samples.projectStylePropertyThirdNull);
+  projectStyleProperty(style, property, samples.unchangedProjectedStyle);
+  projectStyleProperty(style, property, samples.removedStyleValue);
+  projectStyleProperty(style, property, samples.removedStyleValue);
   assert.deepEqual(writes, [
     [property, samples.expectedWrites],
     [property, samples.expectedFractionalPixelStyle],
@@ -131,10 +131,10 @@ test(messages.logText("test.settings.style-projection"), () => {
     }
   };
   const attribute = samples.attribute;
-  projectAttribute(element, attribute, samples.projectAttributeThird);
-  projectAttribute(element, attribute, samples.projectAttributeThird);
-  projectAttribute(element, attribute, samples.projectAttributeThirdNull);
-  projectAttribute(element, attribute, samples.projectAttributeThirdNull);
+  projectAttribute(element, attribute, samples.compactDensityAttribute);
+  projectAttribute(element, attribute, samples.compactDensityAttribute);
+  projectAttribute(element, attribute, samples.removedAttributeValue);
+  projectAttribute(element, attribute, samples.removedAttributeValue);
   assert.deepEqual(mutations, [
     [attribute, samples.expectedMutations],
     [attribute, samples.expectedMutationsNull]

@@ -8,11 +8,11 @@ export const hierarchyCases = {
     page: "settings",
     observed: true,
     isRequest: "navigate",
-    translateSecond: () => ({ id: "ui.unknown" }),
+    unknownLabelMessage: () => ({ id: "ui.unknown" }),
     pageJobs: "jobs",
     observedDisabled: false,
     target: "unknown",
-    hasOwnSecond: "settingsMenu",
+    settingsMenuMember: "settingsMenu",
     isRequestReportRendererOperation: "reportRendererOperation",
     inputCases: () => [
       null,
@@ -38,9 +38,9 @@ export const hierarchyCases = {
 
   settingsMenuInsets: {
     settingsMenuEndPadding: 1,
-    settingsMenuEndPaddingSecond: 1,
-    settingsMenuEndPaddingThird: 5,
-    settingsMenuEndPaddingFourth: 7,
+    basePixelRatio: 1,
+    baseStartInset: 5,
+    baseEndInset: 7,
 
     adjustedBasePadding: 2,
     scaledPixelRatio: 2,
@@ -59,17 +59,17 @@ export const hierarchyCases = {
     returnedValue: "",
 
     property: /** @type {const} */ ("--test-length"),
-    projectPixelLengthThird: 20,
+    wholePixelLength: 20,
     fractionalPixelLength: 21.5,
-    projectStylePropertyThird: "21.5px",
-    projectStylePropertyThirdNull: null,
+    unchangedProjectedStyle: "21.5px",
+    removedStyleValue: null,
     expectedWrites: "20px",
     expectedFractionalPixelStyle: "21.5px",
     expectedWritesNull: null,
 
     attribute: /** @type {const} */ ("data-density"),
-    projectAttributeThird: "compact",
-    projectAttributeThirdNull: null,
+    compactDensityAttribute: "compact",
+    removedAttributeValue: null,
     expectedMutations: "compact",
     expectedMutationsNull: null
   },
