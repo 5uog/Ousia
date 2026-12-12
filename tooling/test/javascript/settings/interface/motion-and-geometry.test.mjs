@@ -20,6 +20,8 @@ import { DEFAULT_PRESENTATION, isPresentationValues, sidebarObserved, DEFAULT_IN
 import { expectedCategories } from "../../fixtures/settings/navigation.fixture.mjs";
 import { motionAndGeometryCases as testData, createSplashMotionFixture } from "../../fixtures/settings/interface/motion-and-geometry.fixture.mjs";
 
+import { createGeometryObservationMock, createShellGeometryMock } from "../../mocks/geometry-observation.mock.mjs";
+
 test(messages.logText("test.settings.presentation"), () => {
   const samples = testData.settingsPresentation;
   const baseAppearance = { ...DEFAULT_APPEARANCE };
@@ -105,37 +107,8 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   const samples = testData.settingsGeometryObservation;
   const filename = join(root, "src/ui/client/layout/measurement-coordinator.js");
   const moduleExports = {};
-  const listeners = new Map();
-  const notifications = [];
-  const events = [];
-  const element = {
-    getBoundingClientRect() {
-      events.push(samples.rectangleEvent);
-      return samples.elementRectangle();
-    }
-  };
-  const mockWindow = {
-    innerWidth: samples.innerWidth,
-    innerHeight: samples.innerHeight,
-    addEventListener: (name, callback) => listeners.set(name, callback),
-    removeEventListener: (name) => listeners.delete(name)
-  };
-
-  class Observer {
-    constructor(callback) {
-      notifications.push(callback);
-    }
-    observe() {}
-    unobserve() {}
-    disconnect() {
-      events.push(samples.disconnectEvent);
-    }
-  }
-
-  compileFunction(readFileSync(filename, "utf8"), samples.coordinatorModuleParameters())(moduleExports, mockWindow, Observer, () => {
-    events.push(samples.styleReadEvent);
-    return samples.elementComputedStyle();
-  });
+  const { listeners, notifications, events, element, mockWindow, Observer, getComputedStyle } = createGeometryObservationMock(samples);
+  compileFunction(readFileSync(filename, "utf8"), samples.coordinatorModuleParameters())(moduleExports, mockWindow, Observer, getComputedStyle);
 
   const { geometry } = /** @type {ReturnType<typeof load>} */ (moduleExports);
   const first = geometry.register((stage) => {
@@ -186,29 +159,13 @@ test(messages.logText("test.settings.geometry-observation"), () => {
     "./measurement-coordinator": { geometry }
   });
 
-  let footerHeight = samples.initialFooterHeight;
-  const footer = {
-    getBoundingClientRect: () => ({ height: footerHeight })
-  };
-
   const { SHELL_GEOMETRY_PROJECTION } = load(join(root, "src/config/ui/layout/shell.js"));
-  const elements = new Map([
-    [SHELL_GEOMETRY_PROJECTION.footer, footer]
-  ]);
-  const projected = new Map();
-  const documentRoot = {
-    querySelector: (selector) => elements.get(selector) ?? null,
-    style: {
-      getPropertyValue: (property) => projected.get(property) ?? "",
-      setProperty: (property, value) => projected.set(property, value),
-      removeProperty: (property) => projected.delete(property)
-    }
-  };
+  const { footer, elements, projected, documentRoot, resizeFooter } = createShellGeometryMock(samples, SHELL_GEOMETRY_PROJECTION);
 
   const disconnectShell = observeShell(documentRoot);
   assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), samples.initialFooterProjection);
 
-  footerHeight = samples.resizedFooterHeight;
+  const footerHeight = resizeFooter(samples.resizedFooterHeight);
   notifications.at(samples.latestObserverIndex)([
     {
       target: footer,
