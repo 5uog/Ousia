@@ -13,57 +13,40 @@ import { DEFAULT_APPEARANCE, restoreAppearance, APPEARANCE_STORAGE } from "../..
 import { openDatabase, createSettings, READ_ONLY_FIXTURE_SQL } from "../../fixtures/settings/persistence.fixture.mjs";
 import { assertNaturalLog, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
+import { colorsAndVisualsCases as testData } from "../../fixtures/settings/theme/colors-and-visuals.fixture.mjs";
 
 test(messages.logText("test.settings.theme-accent"), () => {
-  assert.ok(THEME_COLOR_ROLES.includes("accent"));
-  assert.equal(isThemeColors({ accent: "#123abc" }), true);
-  for (const invalid of ["red", "url(https://invalid)", "#123", "#123456; color: red"]) assert.equal(isThemeColors({ accent: invalid }), false);
-  assert.equal(isThemeColors({ unsupported: "#123abc" }), false);
+  const samples = testData.settingsThemeAccent;
+  assert.ok(THEME_COLOR_ROLES.includes(samples.includes));
+  assert.equal(isThemeColors(samples.isThemeColors()), true);
+  for (const invalid of samples.invalidCases()) assert.equal(isThemeColors({ accent: invalid }), false);
+  assert.equal(isThemeColors(samples.isThemeColorsUnsupported()), false);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
   /** @type {import("../../../../../src/config/settings/appearance/appearance.js").Appearance} */
-  const value = {
-    ...initial.appearance,
-    theme: "custom",
-    customTheme: {
-      base: "dark",
-      colors: { accent: "#123abc" }
-    }
-  };
+  const value = { ...initial.appearance, theme: samples.theme, customTheme: samples.customTheme() };
   const saved = application.setAppearance({ expectedRevision: initial.appearanceRevision, value });
-  assert.equal(saved.logs.at(-1).message.id, "log.appearance.color.saved");
-  assertNaturalLog(saved.logs.at(-1).message);
-  const observed = {
-    revision: saved.projectionRevision,
-    language: saved.appearance.language,
-    theme: saved.resolvedTheme,
-    visuals: DEFAULT_APPEARANCE.visuals,
-    backgroundImage: null,
-    backgroundMode: DEFAULT_APPEARANCE.backgroundMode,
-    highContrast: false,
-    colors: {}
-  };
+  assert.equal(saved.logs.at(samples.at).message.id, samples.expectedId);
+  assertNaturalLog(saved.logs.at(samples.at).message);
+  const observed = { revision: saved.projectionRevision, language: saved.appearance.language, theme: saved.resolvedTheme, visuals: DEFAULT_APPEARANCE.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors: samples.colors() };
   assert.throws(() => application.confirmAppearance(observed), errorId("error.appearance.projection"));
   const applied = application.confirmAppearance({ ...observed, colors: value.customTheme.colors });
-  assert.equal(applied.logs.at(-1).message.id, "log.appearance.color.applied");
-  assertNaturalLog(applied.logs.at(-1).message);
+  assert.equal(applied.logs.at(samples.at).message.id, samples.expectedIdLogAppearanceColorApplied);
+  assertNaturalLog(applied.logs.at(samples.at).message);
   assert.deepEqual(application.confirmAppearance({ ...observed, colors: value.customTheme.colors }), applied);
   const reset = application.setAppearance({
     expectedRevision: saved.appearanceRevision,
     value: {
       ...value,
-      customTheme: {
-        ...value.customTheme,
-        colors: {}
-      }
+      customTheme: { ...value.customTheme, colors: samples.colors() }
     }
   });
-  assert.equal(reset.logs.at(-1).message.id, "log.appearance.color.reset.saved");
+  assert.equal(reset.logs.at(samples.at).message.id, samples.expectedIdLogAppearanceColorResetSaved);
   assert.deepEqual(application.confirmAppearance({ ...observed, colors: value.customTheme.colors }), reset);
   const confirmed = application.confirmAppearance({ ...observed, revision: reset.projectionRevision });
-  assert.equal(confirmed.logs.at(-1).message.id, "log.appearance.color.reset.applied");
-  assertNaturalLog(confirmed.logs.at(-1).message);
-  const path = join(root, "theme-settings.sqlite3");
+  assert.equal(confirmed.logs.at(samples.at).message.id, samples.expectedIdLogAppearanceColorResetApplied);
+  assertNaturalLog(confirmed.logs.at(samples.at).message);
+  const path = join(root, samples.joinSecond);
   let database = openDatabase(path);
   try {
     const settings = createSettings(database);
@@ -71,23 +54,14 @@ test(messages.logText("test.settings.theme-accent"), () => {
     const before = persisted.snapshot();
     const stored = persisted.setAppearance({
       expectedRevision: before.appearanceRevision,
-      value: { ...value, theme: "dark" }
+      value: { ...value, theme: samples.themeDark }
     });
-    const inactive = persisted.confirmAppearance({
-      revision: stored.projectionRevision,
-      language: stored.appearance.language,
-      theme: stored.resolvedTheme,
-      visuals: DEFAULT_APPEARANCE.visuals,
-      backgroundImage: null,
-      backgroundMode: DEFAULT_APPEARANCE.backgroundMode,
-      highContrast: false,
-      colors: {}
-    });
+    const inactive = persisted.confirmAppearance({ revision: stored.projectionRevision, language: stored.appearance.language, theme: stored.resolvedTheme, visuals: DEFAULT_APPEARANCE.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors: samples.colors() });
     assert.equal(inactive.logs.some(({ message }) => message.id === "log.appearance.color.applied"), false);
     database.exec(READ_ONLY_FIXTURE_SQL);
     assert.throws(() => persisted.setAppearance({
       expectedRevision: stored.appearanceRevision,
-      value: { ...value, theme: "custom" }
+      value: { ...value, theme: samples.theme }
     }), errorId("error.storage.settings"));
     assert.deepEqual(persisted.snapshot(), inactive);
     database.close();
@@ -99,7 +73,8 @@ test(messages.logText("test.settings.theme-accent"), () => {
 });
 
 test(messages.logText("test.settings.theme-background"), () => {
-  const colors = { "background": "#123abc" };
+  const samples = testData.settingsThemeBackground;
+  const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
@@ -107,14 +82,14 @@ test(messages.logText("test.settings.theme-background"), () => {
     expectedRevision: initial.appearanceRevision,
     value: {
       ...initial.appearance,
-      theme: "custom",
+      theme: samples.theme,
       customTheme: { ...initial.appearance.customTheme, colors }
     }
   });
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: false, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -124,7 +99,8 @@ test(messages.logText("test.settings.theme-background"), () => {
 });
 
 test(messages.logText("test.settings.theme-panel"), () => {
-  const colors = { "panel": "#123abc" };
+  const samples = testData.settingsThemePanel;
+  const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
@@ -132,14 +108,14 @@ test(messages.logText("test.settings.theme-panel"), () => {
     expectedRevision: initial.appearanceRevision,
     value: {
       ...initial.appearance,
-      theme: "custom",
+      theme: samples.theme,
       customTheme: { ...initial.appearance.customTheme, colors }
     }
   });
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: false, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -149,7 +125,8 @@ test(messages.logText("test.settings.theme-panel"), () => {
 });
 
 test(messages.logText("test.settings.theme-sidebar"), () => {
-  const colors = { "sidebar": "#123abc" };
+  const samples = testData.settingsThemeSidebar;
+  const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
@@ -157,14 +134,14 @@ test(messages.logText("test.settings.theme-sidebar"), () => {
     expectedRevision: initial.appearanceRevision,
     value: {
       ...initial.appearance,
-      theme: "custom",
+      theme: samples.theme,
       customTheme: { ...initial.appearance.customTheme, colors }
     }
   });
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: false, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -174,9 +151,10 @@ test(messages.logText("test.settings.theme-sidebar"), () => {
 });
 
 test(messages.logText("test.settings.theme-text-primary"), () => {
-  assert.equal(themeContrast("#000000", "#ffffff"), 21);
-  assert.equal(themeContrast("#ffffff", "#ffffff"), 1);
-  const colors = { "text-primary": "#123abc", "text-secondary": "#abcdef" };
+  const samples = testData.settingsThemeTextPrimary;
+  assert.equal(themeContrast(samples.themeContrast, samples.themeContrastSecond), samples.expectedThemeContrast);
+  assert.equal(themeContrast(samples.themeContrast2, samples.themeContrastSecond), 1);
+  const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
@@ -184,14 +162,14 @@ test(messages.logText("test.settings.theme-text-primary"), () => {
     expectedRevision: initial.appearanceRevision,
     value: {
       ...initial.appearance,
-      theme: "custom",
+      theme: samples.theme,
       customTheme: { ...initial.appearance.customTheme, colors }
     }
   });
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: false, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -201,7 +179,8 @@ test(messages.logText("test.settings.theme-text-primary"), () => {
 });
 
 test(messages.logText("test.settings.theme-border"), () => {
-  const colors = { "border": "#123abc" };
+  const samples = testData.settingsThemeBorder;
+  const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
@@ -209,14 +188,14 @@ test(messages.logText("test.settings.theme-border"), () => {
     expectedRevision: initial.appearanceRevision,
     value: {
       ...initial.appearance,
-      theme: "custom",
+      theme: samples.theme,
       customTheme: { ...initial.appearance.customTheme, colors }
     }
   });
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: false, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -226,11 +205,12 @@ test(messages.logText("test.settings.theme-border"), () => {
 });
 
 test(messages.logText("test.settings.theme-gain-positive"), () => {
-  assert.equal(gainTone("0.00000000"), "neutral");
-  assert.equal(gainTone("-0.00000000"), "neutral");
-  assert.equal(gainTone("0.00000001"), "positive");
-  assert.equal(gainTone("-0.00000001"), "negative");
-  const colors = { "gain-positive": "#123abc", "gain-negative": "#abcdef", "gain-neutral": "#123abc" };
+  const samples = testData.settingsThemeGainPositive;
+  assert.equal(gainTone(samples.gainTone), samples.expectedGainTone);
+  assert.equal(gainTone(samples.gainToneValue000000000), samples.expectedGainTone);
+  assert.equal(gainTone(samples.gainToneValue000000001), samples.expectedGainTonePositive);
+  assert.equal(gainTone(samples.gainTone2), samples.expectedGainToneNegative);
+  const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
@@ -238,14 +218,14 @@ test(messages.logText("test.settings.theme-gain-positive"), () => {
     expectedRevision: initial.appearanceRevision,
     value: {
       ...initial.appearance,
-      theme: "custom",
+      theme: samples.theme,
       customTheme: { ...initial.appearance.customTheme, colors }
     }
   });
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: false, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -255,7 +235,8 @@ test(messages.logText("test.settings.theme-gain-positive"), () => {
 });
 
 test(messages.logText("test.settings.theme-badge-background"), () => {
-  const colors = { "badge-background": "#123abc", "badge-foreground": "#abcdef" };
+  const samples = testData.settingsThemeBadgeBackground;
+  const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
@@ -263,14 +244,14 @@ test(messages.logText("test.settings.theme-badge-background"), () => {
     expectedRevision: initial.appearanceRevision,
     value: {
       ...initial.appearance,
-      theme: "custom",
+      theme: samples.theme,
       customTheme: { ...initial.appearance.customTheme, colors }
     }
   });
   const saved = next.logs.filter(({ message }) => message.id === "log.appearance.color.saved");
   assert.equal(saved.length, Object.keys(colors).length);
   for (const entry of saved) assertNaturalLog(entry.message);
-  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: null, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: false, colors };
+  const observed = { revision: next.projectionRevision, language: next.appearance.language, theme: next.resolvedTheme, visuals: next.appearance.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors };
   const applied = application.confirmAppearance(observed);
   const confirmed = applied.logs.filter(({ message }) => message.id === "log.appearance.color.applied");
   assert.equal(confirmed.length, Object.keys(colors).length);
@@ -280,6 +261,7 @@ test(messages.logText("test.settings.theme-badge-background"), () => {
 });
 
 test(messages.logText("test.settings.theme-visual-boundaries"), () => {
+  const samples = testData.settingsThemeVisualBoundaries;
   for (const key of THEME_VISUAL_KEYS) {
     const { minimum, maximum } = THEME_VISUALS[key];
     for (const valid of [minimum, maximum]) assert.ok(isThemeVisualValue(key, valid));
@@ -287,20 +269,21 @@ test(messages.logText("test.settings.theme-visual-boundaries"), () => {
   }
   const { visuals, backgroundImage, backgroundMode, themePresets, highContrast, ...legacy } = DEFAULT_APPEARANCE;
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
-  assert.equal(isThemeVisuals({ ...visuals, unrecognised: 0 }), false);
-  assert.equal(restoreAppearance({ ...DEFAULT_APPEARANCE, highContrast: "true" }), null);
+  assert.equal(isThemeVisuals({ ...visuals, unrecognised: samples.unrecognised }), false);
+  assert.equal(restoreAppearance({ ...DEFAULT_APPEARANCE, highContrast: samples.highContrast }), null);
 });
 
 test(messages.logText("test.settings.theme-projection-observation"), () => {
+  const samples = testData.settingsThemeProjectionObservation;
   const application = createApplication(fixtureVersion);
   const first = observeTheme(application.snapshot());
   assert.ok(sameAppearanceProjection(first, structuredClone(first)));
-  assert.equal(sameAppearanceProjection(first, { ...first, backgroundMode: "repeat" }), false);
+  assert.equal(sameAppearanceProjection(first, { ...first, backgroundMode: samples.backgroundMode }), false);
   const next = updateTheme(application, {
     visuals: { ...DEFAULT_APPEARANCE.visuals, glassBlur: THEME_VISUALS.glassBlur.minimum }
   });
   assert.equal(sameAppearanceProjection(first, observeTheme(next)), false);
-  assert.throws(() => application.confirmAppearance({ ...observeTheme(next), backgroundMode: null }), errorId("error.appearance.projection"));
+  assert.throws(() => application.confirmAppearance({ ...observeTheme(next), backgroundMode: samples.backgroundModeNull }), errorId("error.appearance.projection"));
 
   const confirmed = application.confirmAppearance(observeTheme(next));
   assert.deepEqual(application.confirmAppearance(structuredClone(observeTheme(confirmed))).logs, confirmed.logs);
