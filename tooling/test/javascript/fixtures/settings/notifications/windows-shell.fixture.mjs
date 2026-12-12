@@ -11,7 +11,7 @@ export const windowsShellCases = {
     source: /** @type {const} */ ("C:\\Source"),
     programsScript: "src/app/icons/scripts/programs.ps1",
     encodedCommandIndex: -1,
-    scriptEncoding: "utf16le",
+    scriptEncoding: /** @type {const} */ ("utf16le"),
     userData: /** @type {const} */ ("C:\\User\\Ousia"),
 
     applicationId: /** @type {const} */ ("io.ousia.desktop"),
