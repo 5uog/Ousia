@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { EXPORT_DIGEST } from "../config/options.mjs";
+import { EXPORT_DIGEST } from "../constants/digest.mjs";
 
 import { createHash } from "node:crypto";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../repository/config/exclusions.mjs";
-import { DEFAULT_EXPORT_OPTIONS, EXPORT_FORMAT, EXPORT_LAYOUT } from "../config/options.mjs";
+import { DEFAULT_EXPORT_OPTIONS, EXPORT_LAYOUT } from "../config/options.mjs";
+import { EXPORT_FORMAT } from "../constants/cli.mjs";
 import messages from "../../messages/catalog.cjs";
 
 function languageFor(path) {
