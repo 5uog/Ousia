@@ -6,8 +6,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import messages from "../../../messages/src/catalog.cjs";
-import { errorId, installShortcutDom, keyEvent, loadShortcutFixture, shortcutDatabase, shortcutModules } from "../fixtures/settings/shortcuts.fixture.mjs";
+import { errorId, loadShortcutFixture, shortcutDatabase, shortcutModules } from "../fixtures/settings/shortcuts.fixture.mjs";
 import { shortcutsCases as testData } from "../fixtures/settings/shortcuts.fixture.mjs";
+import { installShortcutDom, keyEvent } from "../mocks/shortcut-dom.mock.mjs";
 
 const { canonicalShortcut, reservedShortcuts, shortcutFromEvent } = loadShortcutFixture(shortcutModules.keys);
 const { DEFAULT_SHORTCUTS, SHORTCUTS, isShortcuts } = loadShortcutFixture(shortcutModules.settings);
@@ -23,6 +24,7 @@ const { DESKTOP_PLATFORMS } = loadShortcutFixture(shortcutModules.platform);
 const { LANGUAGES } = loadShortcutFixture(shortcutModules.appearance);
 const { dispatchShortcut } = loadShortcutFixture(shortcutModules.dispatch);
 const { UI_TARGETS } = loadShortcutFixture(shortcutModules.navigation);
+const { SHORTCUT_INTERACTION } = loadShortcutFixture(shortcutModules.interaction);
 
 test(messages.logText("test.settings.shortcuts.keys"), () => {
   const samples = testData.shortcutsKeys;
@@ -130,7 +132,7 @@ test(messages.logText("test.settings.shortcuts"), () => {
 
 test(messages.logText("test.settings.shortcuts.dispatch"), (context) => {
   const samples = testData.shortcutsDispatch;
-  const { state, targets, Element, Input, Button } = installShortcutDom(context);
+  const { state, targets, Element, Input, Button } = installShortcutDom(context, SHORTCUT_INTERACTION);
   const assignments = { ...DEFAULT_SHORTCUTS, jobs: samples.jobs, search: samples.search, calculate: samples.calculate };
   const reserved = reservedShortcuts(DESKTOP_PLATFORMS.windows);
   const navigation = [];

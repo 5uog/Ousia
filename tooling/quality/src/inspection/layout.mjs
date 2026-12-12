@@ -4,8 +4,8 @@
  */
 
 import { extname } from "node:path";
-import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT, JAVASCRIPT_HELPER_ROOT, NATIVE_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
-import { DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, NATIVE_TEST_FIXTURE_PATTERN, PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_PATTERN } from "../../config/repository.mjs";
+import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT, JAVASCRIPT_HELPER_ROOT, JAVASCRIPT_MOCK_ROOT, NATIVE_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
+import { DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, TEST_MOCK_PATTERN, NATIVE_TEST_FIXTURE_PATTERN, PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_PATTERN } from "../../config/repository.mjs";
 
 /** @param {readonly string[]} files */
 export function directoryLayoutError(files) {
@@ -33,6 +33,10 @@ export function validTestPlacement(path) {
   const nativeFixture = NATIVE_TEST_FIXTURE_PATTERN.test(path);
   const inNativeFixtures = path.startsWith(`${NATIVE_FIXTURE_ROOT}/`);
   if (nativeFixture || inNativeFixtures) return nativeFixture && inNativeFixtures;
+
+  const mockName = TEST_MOCK_PATTERN.test(path);
+  const inMocks = path.startsWith(`${JAVASCRIPT_MOCK_ROOT}/`);
+  if (mockName || inMocks) return mockName && inMocks;
 
   const testName = TEST_SOURCE_PATTERN.test(path);
   const fixtureName = TEST_FIXTURE_PATTERN.test(path);
