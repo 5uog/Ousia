@@ -3,11 +3,16 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createRequire } from "node:module";
+
 export const ansi = Object.freeze({ success: "\u001b[32m", failure: "\u001b[31m", warning: "\u001b[33m", information: "\u001b[36m", reset: "\u001b[0m" });
 export const plain = { output: false, diagnostic: false };
 export const colored = { output: true, diagnostic: true };
 
-export const nativeColor = Object.freeze({ text: "native output", expected: "\u001b[35mnative output\u001b[39m", command: Object.freeze(["--input-type=module", "-e", 'import { styleText } from "node:util"; process.stdout.write(styleText("magenta", "native output") + "\\n");']), argument: "native-color" });
+const require = createRequire(import.meta.url);
+const nativeColorText = "native output";
+
+export const nativeColor = Object.freeze({ text: nativeColorText, expected: "\u001b[35mnative output\u001b[39m", command: Object.freeze([require.resolve("../native-color.fixture.mjs"), nativeColorText]), argument: "native-color" });
 
 export const externalColors = Object.freeze([
   ["\u2713 built in 1.06s", "success"],
