@@ -12,45 +12,49 @@ import messages from "../../../../messages/src/catalog.cjs";
 import { root, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createLinuxLogin, LOGIN_ENTRY, desktopEntryExec, PRODUCT, DESKTOP_PLATFORMS, applyStartupWindowState } from "../../fixtures/settings/desktop.fixture.mjs";
+import { loginAndStartupCases as testData } from "../../fixtures/settings/window/login-and-startup.fixture.mjs";
 
 test(messages.logText("test.settings.linux-login"), () => {
-  const home = join(root, "login-home");
+  const samples = testData.settingsLinuxLogin;
+  const home = join(root, samples.joinSecond);
   const oldPath = `/opt/Old ${PRODUCT.name}.AppImage`;
   const newPath = `/opt/New ${PRODUCT.name}.AppImage`;
   const directory = join(home, LOGIN_ENTRY.defaultConfigDirectory, LOGIN_ENTRY.autostartDirectory);
   const file = join(directory, LOGIN_ENTRY.file);
-  const system = join(home, "system");
+  const system = join(home, samples.joinSecondSystem);
 
   function verifyEntry(executable, hidden) {
-    const [group, ...entries] = readFileSync(file, "utf8").trimEnd().split(/\r?\n/u);
-    assert.equal(group, "[Desktop Entry]");
-    assert.equal(entries.length, 5);
-    assert.deepEqual(new Set(entries), new Set(["Type=Application", `Name=${PRODUCT.name}`, `Exec="${executable}"`, `Hidden=${hidden}`, `X-Ousia-Managed=${PRODUCT.appId}`]));
+    const [group, ...entries] = readFileSync(file, "utf8").trimEnd().split(samples.split());
+    assert.equal(group, samples.expectedGroup);
+    assert.equal(entries.length, samples.expectedLength);
+    assert.deepEqual(new Set(entries), new Set([samples.set, `Name=${PRODUCT.name}`, `Exec="${executable}"`, `Hidden=${hidden}`, `X-Ousia-Managed=${PRODUCT.appId}`]));
   }
 
   const previous = createLinuxLogin(home, undefined, oldPath, system);
   assert.equal(previous.read(), false);
-  assert.equal(previous.write(true), true);
-  verifyEntry(oldPath, false);
+  assert.equal(previous.write(samples.write), true);
+  verifyEntry(oldPath, samples.verifyEntrySecond);
   assert.equal(previous.read(), true);
   const relocated = createLinuxLogin(home, undefined, newPath, system);
   assert.equal(relocated.read(), null);
-  assert.equal(relocated.reconcile(true), true);
-  verifyEntry(newPath, false);
-  assert.equal(relocated.write(false), false);
-  verifyEntry(newPath, true);
-  assert.equal(relocated.reconcile(true), false);
-  const foreign = "[Desktop Entry]\nType=Application\n";
+  assert.equal(relocated.reconcile(samples.reconcile), true);
+  verifyEntry(newPath, samples.verifyEntrySecond);
+  assert.equal(relocated.write(samples.writeDisabled), false);
+  verifyEntry(newPath, samples.verifyEntrySecondEnabled);
+  assert.equal(relocated.reconcile(samples.reconcile), false);
+  const foreign = samples.foreign;
   writeFileSync(file, foreign);
-  assert.throws(() => relocated.write(true), errorId("error.desktop.login.conflict"));
+  assert.throws(() => relocated.write(samples.write), errorId("error.desktop.login.conflict"));
   assert.equal(readFileSync(file, "utf8"), foreign);
   assert.equal(desktopEntryExec(`/tmp/100% ${PRODUCT.name}.AppImage`), `"/tmp/100%% ${PRODUCT.name}.AppImage"`);
 });
 
 test(messages.logText("test.settings.startup-state"), async () => {
+  const samples = testData.settingsStartupState;
+
   class WindowFixture extends EventEmitter {
-    state = "normal";
-    destroyed = false;
+    state = samples.state;
+    destroyed = samples.destroyed;
     isDestroyed() {
       return this.destroyed;
     }
@@ -64,47 +68,42 @@ test(messages.logText("test.settings.startup-state"), async () => {
       return this.state === "minimized";
     }
     maximize() {
-      this.state = "maximized";
+      this.state = samples.stateMaximized;
       this.emit("maximize");
     }
     minimize() {
-      this.state = "minimized";
+      this.state = samples.stateMinimized;
       this.emit("minimize");
     }
     restore() {
-      this.state = "normal";
+      this.state = samples.state;
       this.emit("restore");
     }
     setFullScreen(value) {
       setImmediate(() => {
-        this.state = value ? "fullscreen" : "normal";
-        this.emit(value ? "enter-full-screen" : "leave-full-screen");
+        this.state = value ? samples.setImmediate : samples.setImmediateNormal;
+        this.emit(value ? samples.emit : samples.emitLeaveFullScreen);
       });
     }
   }
 
   const window = new WindowFixture();
-  assert.equal(await applyStartupWindowState(window, "maximized"), "maximized");
-  assert.equal(await applyStartupWindowState(window, "minimized"), "minimized");
-  assert.equal(await applyStartupWindowState(window, "normal"), "normal");
-  const fullscreen = applyStartupWindowState(window, "fullscreen");
+  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecond), samples.expectedValue);
+  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecondMinimized), samples.expectedValueMinimized);
+  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecondNormal), samples.expectedValueNormal);
+  const fullscreen = applyStartupWindowState(window, samples.applyStartupWindowStateSecondFullscreen);
   assert.equal(window.isFullScreen(), false);
-  assert.equal(await fullscreen, "fullscreen");
-  assert.equal(await applyStartupWindowState(window, "normal"), "normal");
+  assert.equal(await fullscreen, samples.expectedValueFullscreen);
+  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecondNormal), samples.expectedValueNormal);
   window.destroyed = true;
-  assert.equal(await applyStartupWindowState(window, "fullscreen"), null);
+  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecondFullscreen), null);
 });
 
 test(messages.logText("test.settings.windows-login"), () => {
+  const samples = testData.settingsWindowsLogin;
   const executable = `C:\\Program Files\\${PRODUCT.name}\\${PRODUCT.name}.exe`;
   const quoted = `"${executable}"`;
-  const entry = {
-    name: PRODUCT.appId,
-    path: executable,
-    scope: "user",
-    args: [],
-    enabled: true
-  };
+  const entry = { name: PRODUCT.appId, path: executable, scope: samples.scope, args: samples.args(), enabled: samples.enabled };
   let items = [];
   let writes = 0;
   let packaged = true;
@@ -115,26 +114,23 @@ test(messages.logText("test.settings.windows-login"), () => {
     getPath: () => executable,
     getLoginItemSettings(options) {
       assert.equal(options.path, quoted);
-      assert.deepEqual(options.args, []);
-      return { openAtLogin: false, executableWillLaunchAtLogin: items.some((item) => item.enabled), launchItems: items };
+      assert.deepEqual(options.args, samples.expectedArgs());
+      return { openAtLogin: samples.openAtLogin, executableWillLaunchAtLogin: items.some((item) => item.enabled), launchItems: items };
     },
     setLoginItemSettings(options) {
       assert.equal(options.path, quoted);
       assert.equal(options.name, PRODUCT.appId);
-      assert.deepEqual(options.args, []);
+      assert.deepEqual(options.args, samples.expectedArgs());
 
       writes += 1;
       items = options.openAtLogin ? [
         { ...entry }
-      ] : [];
+      ] : samples.app();
     }
   };
   const { createLoginRegistration } = injected("src/app/lifecycle/login/login.js", {
     electron: { app },
-    "node:process": {
-      platform: DESKTOP_PLATFORMS.windows,
-      env: {}
-    },
+    "node:process": { platform: DESKTOP_PLATFORMS.windows, env: samples.env() },
     "node:fs": {
       existsSync: (path) => path === executable
     }
@@ -143,26 +139,23 @@ test(messages.logText("test.settings.windows-login"), () => {
 
   assert.equal(login.available(), true);
   assert.equal(login.read(), false);
-  assert.equal(login.write(true), true);
-  assert.equal(login.reconcile(true), true);
+  assert.equal(login.write(samples.write), true);
+  assert.equal(login.reconcile(samples.reconcile), true);
   items = [
     { ...entry, name: entry.name.toUpperCase(), path: executable.toUpperCase() }
   ];
   assert.equal(login.read(), true);
 
   items = [
-    { ...entry, enabled: false }
+    { ...entry, enabled: samples.enabledDisabled }
   ];
-  assert.equal(login.reconcile(true), false);
+  assert.equal(login.reconcile(samples.reconcile), false);
   assert.equal(writes, 1);
 
   for (const unrelated of [
-    { ...entry, scope: "machine" },
-    { ...entry, name: "other-entry" },
-    {
-      ...entry,
-      args: ["--other-mode"]
-    },
+    { ...entry, scope: samples.scopeMachine },
+    { ...entry, name: samples.name },
+    { ...entry, args: samples.args2() },
     { ...entry, path: `C:\\Other\\${PRODUCT.name}.exe` }
   ]) {
     items = [unrelated];
@@ -172,12 +165,12 @@ test(messages.logText("test.settings.windows-login"), () => {
   items = [
     { ...entry }
   ];
-  assert.equal(login.write(false), false);
-  assert.equal(writes, 2);
+  assert.equal(login.write(samples.writeDisabled), false);
+  assert.equal(writes, samples.expectedWrites);
 
   packaged = false;
   assert.equal(login.available(), false);
   assert.equal(login.read(), null);
-  assert.throws(() => login.write(true), errorId("error.desktop.unsupported"));
-  assert.equal(writes, 2);
+  assert.throws(() => login.write(samples.write), errorId("error.desktop.unsupported"));
+  assert.equal(writes, samples.expectedWrites);
 });
