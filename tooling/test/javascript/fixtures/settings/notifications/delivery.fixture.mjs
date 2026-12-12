@@ -5,6 +5,12 @@
 
 export const deliveryCases = {
   notificationsDelivery: {
+    initiallyShown: false,
+    shown: true,
+    expectedUnsupportedNotifications: 0,
+    expectedUnsupportedPreparations: 0,
+    expectedDeduplicatedNotifications: 1,
+    expectedRevealCount: 1,
     notificationsEnabled: true,
     notificationLanguage: "en",
     firstJobId: "first-job",

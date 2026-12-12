@@ -8,35 +8,17 @@ import { test } from "node:test";
 import { join } from "node:path";
 import messages from "../../../../messages/src/catalog.cjs";
 import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";
-import { EventEmitter } from "node:events";
 import { deliveryCases as testData } from "../../fixtures/settings/notifications/delivery.fixture.mjs";
+import { createNotificationMock } from "../../mocks/desktop-notification.mock.mjs";
 
 const { DEFAULT_NOTIFICATIONS } = load(join(root, "src/config/settings/notifications/desktop.js"));
 const { translate } = load(join(root, "src/config/shared/messages/catalog.js"));
 
 test(messages.logText("test.settings.notifications.delivery"), () => {
   const samples = testData.notificationsDelivery;
-  const instances = [];
-
-  class MockNotification extends EventEmitter {
-    constructor(options) {
-      super();
-      this.options = options;
-      this.shown = false;
-      instances.push(this);
-    }
-
-    show() {
-      this.shown = true;
-    }
-
-    close() {
-      this.emit("close");
-    }
-  }
-
+  const { Notification, instances } = createNotificationMock(samples);
   const { createDesktopNotifications } = injected("src/app/lifecycle/notifications/desktop.js", {
-    electron: { Notification: MockNotification }
+    electron: { Notification }
   });
   let supported = false;
   let value = { ...DEFAULT_NOTIFICATIONS, enabled: samples.notificationsEnabled };
@@ -54,13 +36,13 @@ test(messages.logText("test.settings.notifications.delivery"), () => {
     return true;
   }, (outcome) => sounded.push(outcome));
   service.send(samples.firstJobId, samples.completedOutcome);
-  assert.equal(instances.length, 0);
-  assert.equal(preparations, 0);
+  assert.equal(instances.length, samples.expectedUnsupportedNotifications);
+  assert.equal(preparations, samples.expectedUnsupportedPreparations);
   supported = true;
   service.send(samples.firstJobId, samples.completedOutcome);
-  assert.equal(instances.length, 1);
+  assert.equal(instances.length, samples.expectedDeduplicatedNotifications);
   service.send(samples.firstJobId, samples.completedOutcome);
-  assert.equal(instances.length, 1);
+  assert.equal(instances.length, samples.expectedDeduplicatedNotifications);
   assert.equal(instances[0].shown, true);
   assert.equal(instances[0].options.silent, true);
   assert.equal(instances[0].options.body, translate(samples.expectedMessageLanguage, samples.completedMessage()));
@@ -68,10 +50,10 @@ test(messages.logText("test.settings.notifications.delivery"), () => {
   instances[0].emit("show");
   assert.deepEqual(sounded, samples.expectedCompletedSounds());
   instances[0].emit("click");
-  assert.equal(revealed, 1);
+  assert.equal(revealed, samples.expectedRevealCount);
   instances[0].emit("close");
   service.send(samples.firstJobId, samples.completedOutcome);
-  assert.equal(instances.length, 1);
+  assert.equal(instances.length, samples.expectedDeduplicatedNotifications);
   service.send(samples.secondJobId, samples.failedOutcome);
   instances[1].emit("failed", samples.failedEvent(), samples.deliveryFailureDetail);
   assert.deepEqual(failures, samples.expectedFailureDetails());
