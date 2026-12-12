@@ -18,7 +18,7 @@ import { logExportCases as testData } from "../../fixtures/settings/diagnostics/
 test(messages.logText("test.settings.log-export"), async () => {
   const samples = testData.settingsLogExport;
   const { exportLogs } = load(join(root, "src/app/ipc/services/dialogs/log-export.js"));
-  const directory = mkdtempSync(join(tmpdir(), samples.joinSecond));
+  const directory = mkdtempSync(join(tmpdir(), samples.temporaryExportScope));
   try {
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE);
     application.log(samples.log());

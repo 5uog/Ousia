@@ -5,7 +5,7 @@
 
 export const logExportCases = {
   settingsLogExport: {
-    joinSecond: "ousia-log-export-",
+    temporaryExportScope: "ousia-log-export-",
     log: () => ({ id: /** @type {const} */ ("log.started") }),
     exportedLogFilename: "logs.json",
     exportLogs: () => ({}),
