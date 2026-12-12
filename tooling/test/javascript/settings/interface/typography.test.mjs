@@ -46,16 +46,16 @@ test(messages.logText("test.settings.interface-scaling"), () => {
   assert.deepEqual(zoomWrites, samples.expectedZoomWrites());
   assert.equal(bridge.projectUiScale(samples.projectUiScale), samples.expectedProjectUiScale);
   assert.equal(bridge.projectUiScale(samples.projectUiScale), samples.expectedProjectUiScale);
-  assert.deepEqual(zoomWrites, samples.expectedZoomWrites2());
+  assert.deepEqual(zoomWrites, samples.writesAfterIdempotentProjection());
   effective = samples.effective;
   assert.equal(bridge.projectUiScale(samples.projectUiScale), samples.expectedProjectUiScale);
-  assert.deepEqual(zoomWrites, samples.expectedZoomWrites2());
-  effective = samples.effectiveValue1;
+  assert.deepEqual(zoomWrites, samples.writesAfterIdempotentProjection());
+  effective = samples.unscaledExternalZoom;
   assert.equal(bridge.projectUiScale(samples.projectUiScale), samples.expectedProjectUiScale);
-  assert.deepEqual(zoomWrites, samples.expectedZoomWrites3());
-  assert.equal(bridge.projectUiScale(samples.projectUiScaleValue133), samples.expectedProjectUiScaleValue133);
-  assert.equal(bridge.projectUiScale(samples.projectUiScaleValue124), null);
-  assert.deepEqual(zoomWrites, samples.expectedZoomWrites4());
+  assert.deepEqual(zoomWrites, samples.writesAfterExternalZoomReset());
+  assert.equal(bridge.projectUiScale(samples.alternateSupportedScale), samples.expectedAlternateSupportedScale);
+  assert.equal(bridge.projectUiScale(samples.unsupportedScale), null);
+  assert.deepEqual(zoomWrites, samples.writesAfterAlternateProjection());
 
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
@@ -85,28 +85,28 @@ test(messages.logText("test.settings.interface-scaling"), () => {
   assertNaturalLog(applied.logs.at(samples.at).message);
   assert.deepEqual(application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: saved.appearanceRevision, values }), applied);
   assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(applied.appearance))), applied.appearance);
-  assert.equal(isInterfaceValues({ ...values, uiScale: samples.uiScaleValue200 }), false);
+  assert.equal(isInterfaceValues({ ...values, uiScale: samples.aboveMaximumScale }), false);
   for (const uiScale of samples.uiScaleCases()) {
     assert.equal(isInterfaceValues({ ...values, uiScale }), true);
   }
   for (const uiScale of samples.uiScaleCases2()) {
     const typography = { ...values, uiScale, fontSize: BASE_FONT_SIZE.maximum, density: UI_DENSITIES[0] };
     assert.equal(isInterfaceValues(typography), false);
-    assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, typography }).typography, { ...typography, uiScale: samples.uiScaleValue50 });
+    assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, typography }).typography, { ...typography, uiScale: samples.migratedMinimumScale });
   }
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    typography: { ...values, uiScale: samples.uiScaleValue26 }
+    typography: { ...values, uiScale: samples.unsupportedLegacyScale }
   }), null);
-  assert.equal(isInterfaceValues({ ...values, uiScale: samples.uiScaleValue124 }), false);
+  assert.equal(isInterfaceValues({ ...values, uiScale: samples.invalidStoredScale }), false);
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    typography: { ...values, uiScale: samples.uiScaleValue124 }
+    typography: { ...values, uiScale: samples.invalidStoredScale }
   }).typography.uiScale, samples.expectedUiScale);
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    typography: { ...values, uiScale: samples.uiScaleValue200 }
-  }).typography.uiScale, samples.expectedUiScaleValue175);
+    typography: { ...values, uiScale: samples.aboveMaximumScale }
+  }).typography.uiScale, samples.maximumSupportedScale);
   const legacy = { ...DEFAULT_APPEARANCE };
   delete legacy.typography;
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
