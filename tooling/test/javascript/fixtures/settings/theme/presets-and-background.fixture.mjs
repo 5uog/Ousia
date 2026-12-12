@@ -7,7 +7,7 @@ export const presetsAndBackgroundCases = {
   settingsThemePresetLifecycle: { name: /** @type {const} */ ("Sample"), action: "save", actionDuplicate: "duplicate", actionRename: "rename", nameSampleCopy: "Sample copy", actionApply: "apply", actionDelete: "delete", expectedName: /** @type {const} */ ("Sample copy"), selected: null },
 
   settingsThemeManagedBackground: {
-    joinSecond: "ousia-theme-",
+    temporaryThemeScope: "ousia-theme-",
     from: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aAxoAAAAASUVORK5CYII=",
     expectedThemeImageDimensions: () => ({ width: 1, height: 1 }),
     fill: 0,
@@ -27,17 +27,17 @@ export const presetsAndBackgroundCases = {
         bitmap: {}
       }
     }),
-    compileFunctionSecond: () => ["exports", "require", "document", "Image", "URL"],
+    previewModuleParameters: () => ["exports", "require", "document", "Image", "URL"],
     cursor: 0,
-    useAppearanceImageSecond: /** @type {const} */ ("splashImage"),
+    splashImageField: /** @type {const} */ ("splashImage"),
     splice: 0,
     first: () => ({ width: 128, height: 256 }),
     second: () => ({ width: 256, height: 128 }),
-    idSecond: "second",
+    replacementImageId: "second",
     expectedReads: /** @type {const} */ (2),
     expectedChunks: /** @type {const} */ (2),
     expectedLength: /** @type {const} */ (3),
-    idThird: "third",
+    retryImageId: "third",
     expectedError: /** @type {const} */ ("error.splash.image.invalid"),
     expectedId: /** @type {const} */ ("error.splash.image.invalid"),
     expectedReadsAfterRetry: /** @type {const} */ (4),
@@ -52,30 +52,30 @@ export const presetsAndBackgroundCases = {
     displayWidth: 32,
     displayHeight: 24,
     duration: 100000,
-    compileFunctionSecond: () => ["exports", "require", "ImageDecoder", "createImageBitmap"],
+    decoderModuleParameters: () => ["exports", "require", "ImageDecoder", "createImageBitmap"],
     applicationFailure: () => ({ id: /** @type {const} */ ("error.app.icon.decode_failed") }),
-    decodeTimedGifFrameSecond: 0,
+    firstDecodedFrameIndex: 0,
     expectedDuration: /** @type {const} */ (100000),
     failedDecodeFrameIndex: 1,
     expectedImageClosed: /** @type {const} */ (2),
-    fileSecond: "",
+    unnamedGifFilename: "",
     expectedDecoderClosed: /** @type {const} */ (2),
-    encodeBackgroundGifSecond: 0,
-    encodeBackgroundGifThird: true,
+    animatedFrameIndex: 0,
+    animatedPlayback: true,
     animatedAssetHeader: () => [79, 117, 115, 105, 97, 66, 71, 49, 0, 0, 0, 0, 1],
     stillAssetHeader: () => [79, 117, 115, 105, 97, 66, 71, 49, 0, 0, 0, 1, 0],
     stillFrameIndex: 1,
-    encodeBackgroundGifThirdDisabled: false,
+    stillPlayback: false,
     metadata: () => ({ width: 32, height: 24, frameCount: 2 }),
     frame: 0,
     animated: true,
     expectedStillFrameIndex: 1,
     animatedDisabled: false,
-    encodeBackgroundGifSecond2: -1,
+    negativeFrameIndex: -1,
     outOfRangeFrameIndex: 2,
     slice: 0,
-    sliceSecond: -1,
-    joinSecond: "ousia-theme-",
+    truncatedAssetEnd: -1,
+    temporaryThemeScope: "ousia-theme-",
     action: /** @type {const} */ ("save"),
     name: "GIF",
     expectedParams: () => ({ frame: 2 }),
@@ -85,10 +85,10 @@ export const presetsAndBackgroundCases = {
     backgroundImage: null
   },
 
-  settingsThemeTransferValidation: { name: "Sample", backgroundPng: null, backgroundImage: "../outside.png", extra: true, backgroundPngOutsidePng: "../outside.png", encodeBackgroundGifSecond: 1, encodeBackgroundGifThird: false, backgroundAsset: "../outside.gif", backgroundAssetNull: null },
+  settingsThemeTransferValidation: { name: "Sample", backgroundPng: null, backgroundImage: "../outside.png", extra: true, backgroundPngOutsidePng: "../outside.png", selectedGifFrame: 1, stillPlayback: false, backgroundAsset: "../outside.gif", backgroundAssetNull: null },
 
   settingsThemeContrastLayer: {
-    updateThemeSecond: () => ({
+    customBackgroundTheme: () => ({
       theme: "custom",
       customTheme: {
         base: "dark",
@@ -98,6 +98,6 @@ export const presetsAndBackgroundCases = {
     enableHighContrast: () => ({ highContrast: true }),
     baseCases: () => ["light", "dark"],
     roleCases: () => ["text-primary", "text-secondary", "accent", "gain-positive", "gain-negative"],
-    updateThemeSecond2: () => ({ highContrast: false })
+    disableHighContrast: () => ({ highContrast: false })
   }
 };
