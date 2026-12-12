@@ -6,23 +6,24 @@
 import { writeSync } from "node:fs";
 import { StringDecoder } from "node:string_decoder";
 import { stripVTControlCharacters } from "node:util";
+import { ANSI_ESCAPE, ANSI_SGR_SUFFIX } from "./constants/ansi.mjs";
 import { TERMINAL_OUTPUT } from "./config/presentation.mjs";
 import { paintTerminalText } from "./colors.mjs";
 import { classifyCatalogueLine, classifyExternalLine } from "./classify.mjs";
 import { removePathPrefixes } from "./paths.mjs";
 
-const { ansiEscape, sgrSuffixPattern, encoding, lineBreak } = TERMINAL_OUTPUT;
+const { encoding, lineBreak } = TERMINAL_OUTPUT;
 
 /** @param {string} value */
 function splitSgr(value) {
   const segments = [];
   let boundary = 0;
 
-  for (const match of value.matchAll(sgrSuffixPattern)) {
+  for (const match of value.matchAll(ANSI_SGR_SUFFIX)) {
     if (match.index === undefined) continue;
-    const start = match.index - ansiEscape.length;
+    const start = match.index - ANSI_ESCAPE.length;
 
-    if (start < boundary || value.slice(start, match.index) !== ansiEscape) continue;
+    if (start < boundary || value.slice(start, match.index) !== ANSI_ESCAPE) continue;
 
     const end = match.index + match[0].length;
     segments.push(value.slice(boundary, start), value.slice(start, end));
