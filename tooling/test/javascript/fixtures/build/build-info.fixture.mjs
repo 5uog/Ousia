@@ -3,13 +3,27 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createRequire } from "node:module";
+import { compileFunction } from "node:vm";
+import { createHash } from "node:crypto";
+import { after } from "node:test";
+import ts from "typescript";
+import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
+import { compileSources } from "../../helpers/compile.mjs";
+import { compilerOptions } from "../../helpers/config/compilation.mjs";
+import { createBuildInfoDependencies } from "../../mocks/build-info.mock.mjs";
 
 export const buildInfoCases = {
   setup: {
     temporaryScope: "ousia-build-info-",
     compileSources: () => ["config", "constants", "runtime"],
     compiledDirectory: "compiled",
+    buildInfoSource: "src/app/ipc/services/build-info.ts",
+    buildInfoEntry: "src/app/ipc/services/build-info.js",
+    applicationPathsEntry: "src/config/app/paths.js",
     fixtureVersion: /** @type {const} */ ("9.8.7-rc.6"),
     observedAt: /** @type {const} */ ("2026-12-04T12:34:56.789Z"),
     revision: /** @type {const} */ ("0123456789abcdef0123456789abcdef01234567"),
@@ -65,3 +79,37 @@ export const buildInfoCases = {
     archivedSourcePaths: () => ["tooling/build/src/desktop/build-info.mjs", "tooling/repository/config/paths.mjs", "tooling/repository/config/git.mjs"]
   }
 };
+
+export function createBuildInfoFixture() {
+  const samples = buildInfoCases.setup;
+  const root = mkdtempSync(join(tmpdir(), samples.temporaryScope));
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  const compiled = compileSources(samples.compileSources(), join(root, samples.compiledDirectory));
+  const require = createRequire(import.meta.url);
+  const load = (path) => require(join(compiled, path));
+  const { APP_FILES } = load(samples.applicationPathsEntry);
+  const source = ts.transpileModule(readFileSync(requirePath(samples.buildInfoSource), "utf8"), { compilerOptions }).outputText;
+  const entryRequire = createRequire(join(compiled, samples.buildInfoEntry));
+  const build = { gitCommit: samples.revision, sourceDirty: samples.sourceDirty, compiledAt: samples.observedAt };
+  const executable = join(root, samples.workerFilename);
+  const bytes = Buffer.from(samples.workerContent);
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  writeFileSync(executable, bytes);
+
+  /** @param {boolean} packaged @param {string | undefined} metadata @param {() => string} identity @param {Record<string, string>} versions */
+  function diagnostics(packaged, metadata, identity, versions) {
+    const directory = mkdtempSync(join(root, samples.metadataScope));
+    if (metadata !== undefined) writeFileSync(join(directory, APP_FILES.buildInfo), metadata);
+
+    const { electron, runtimeProcess, clipboardText } = createBuildInfoDependencies({ packaged, version: samples.fixtureVersion, platform: samples.platform, architecture: samples.arch, systemVersion: samples.getSystemVersion, versions, initialClipboardText: samples.initialClipboardText });
+    const exports = {};
+    const require = (name) => name === "electron" ? electron : entryRequire(name);
+    compileFunction(source, samples.moduleParameters())(exports, require, directory, runtimeProcess);
+
+    const service = /** @type {{ createBuildInfo: (identity: () => string) => { read: () => Promise<import("../../../../../src/config/app/build-info.js").BuildInfo>, copy: (language: string) => Promise<boolean> } }} */ (exports).createBuildInfo(identity);
+    return { ...service, clipboard: clipboardText };
+  }
+
+  return { root, load, build, executable, digest, diagnostics };
+}

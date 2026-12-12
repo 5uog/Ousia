@@ -5,81 +5,23 @@
 
 import assert from "node:assert/strict";
 import messages from "../../../messages/src/catalog.cjs";
-import { test, after } from "node:test";
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { test } from "node:test";
+import { mkdtempSync, mkdirSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { createRequire } from "node:module";
-import { compileFunction } from "node:vm";
-import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { buildMetadata } from "../../../build/src/desktop/build-info.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
-import { compileSources } from "../helpers/compile.mjs";
-import { compilerOptions } from "../helpers/config/compilation.mjs";
-import { buildInfoCases as testData } from "../fixtures/build/build-info.fixture.mjs";
+import { buildInfoCases as testData, createBuildInfoFixture } from "../fixtures/build/build-info.fixture.mjs";
 
-const root = mkdtempSync(join(tmpdir(), testData.setup.temporaryScope));
-after(() => rmSync(root, { recursive: true, force: true }));
-const compiled = compileSources(testData.setup.compileSources(), join(root, testData.setup.compiledDirectory));
-const load = createRequire(import.meta.url);
-
-const { APP_FILES } = load(join(compiled, "src/config/app/paths.js"));
-const { parseBuildMetadata, buildInfoRows } = load(join(compiled, "src/config/app/build-info.js"));
-const { translate } = load(join(compiled, "src/config/shared/messages/catalog.js"));
-const { WORKER_VERSION } = load(join(compiled, "src/constants/worker.js"));
-const { CONTRACT_VERSION } = load(join(compiled, "src/constants/ipc.js"));
-const { createRuntime } = load(join(compiled, "src/runtime/entry.js"));
-
-const source = ts.transpileModule(readFileSync(requirePath("src/app/ipc/services/build-info.ts"), "utf8"), { compilerOptions }).outputText;
-const entry = join(compiled, "src/app/ipc/services/build-info.js");
-const entryRequire = createRequire(entry);
-
-const fixtureVersion = testData.setup.fixtureVersion;
-const observedAt = testData.setup.observedAt;
-const revision = testData.setup.revision;
-const build = { gitCommit: revision, sourceDirty: testData.setup.sourceDirty, compiledAt: observedAt };
-
-const executable = join(root, testData.setup.workerFilename);
-const bytes = Buffer.from(testData.setup.workerContent);
-const digest = createHash("sha256").update(bytes).digest("hex");
-writeFileSync(executable, bytes);
-
-function diagnostics(packaged, metadata, identity, versions) {
-  const directory = mkdtempSync(join(root, testData.setup.metadataScope));
-  if (metadata !== undefined) writeFileSync(join(directory, APP_FILES.buildInfo), metadata);
-
-  let copied = testData.setup.initialClipboardText;
-  const app = {
-    isPackaged: packaged,
-    getVersion: () => fixtureVersion
-  };
-
-  function writeText(value) {
-    copied = value;
-  }
-
-  const clipboard = { writeText };
-  const runtimeProcess = {
-    platform: testData.setup.platform,
-    arch: testData.setup.arch,
-    getSystemVersion: () => testData.setup.getSystemVersion,
-    versions
-  };
-
-  const exports = {};
-  const require = (name) => name === "electron" ? { app, clipboard } : entryRequire(name);
-  compileFunction(source, testData.setup.moduleParameters())(exports, require, directory, runtimeProcess);
-
-  const service = /** @type {{ createBuildInfo: (identity: () => string) => { read: () => Promise<import("../../../../src/config/app/build-info.js").BuildInfo>, copy: (language: string) => Promise<boolean> } }} */ (exports).createBuildInfo(identity);
-  return {
-    ...service,
-    clipboard: () => copied
-  };
-}
+const { root, load, build, executable, digest, diagnostics } = createBuildInfoFixture();
+const { parseBuildMetadata, buildInfoRows } = load("src/config/app/build-info.js");
+const { translate } = load("src/config/shared/messages/catalog.js");
+const { WORKER_VERSION } = load("src/constants/worker.js");
+const { CONTRACT_VERSION } = load("src/constants/ipc.js");
+const { createRuntime } = load("src/runtime/entry.js");
+const { fixtureVersion, observedAt } = testData.setup;
 
 const versions = testData.setup.versions();
 
