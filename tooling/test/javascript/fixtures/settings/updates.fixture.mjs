@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { readFileSync } from "node:fs";
+
 export const updatesCases = {
   setup: {
     compileSources: () => ["config", "constants", "storage", "app/startup/updates"],
@@ -124,14 +126,7 @@ export const updatesCases = {
     moduleExports: () => ({ ReleaseNotesDialog: undefined }),
     moduleParameters: () => ["exports", "require"],
     version: /** @type {const} */ ("0.1.1-rc.5.1"),
-    blankLine: "",
-    sectionHeading: "## Changes",
-    boldAndCodeItem: "- **Bold** and `code`",
-    emphasisItem: "- *Emphasis*",
-    orderedListItem: "1. Numbered",
-    unsafeHtml: "<script>alert(1)</script>",
-    unsafeLink: "[Unsafe](javascript:alert(1))",
-    lineSeparator: "\n",
+    document: readFileSync(new URL("./data/release-notes-rendering.md.txt", import.meta.url), "utf8").trimEnd(),
     expectedAccessibleDialog: () => /<dialog[^>]*aria-labelledby="[^"]+"/u,
     expectedVersionHeading: () => /<h1[^>]*>\[v0\.1\.1-rc\.5\.1\] Fixture<\/h1>/u,
     expectedHeadingSplitLength: /** @type {const} */ (2),

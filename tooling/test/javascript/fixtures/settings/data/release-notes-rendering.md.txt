@@ -1,0 +1,12 @@
+# [v0.1.1-rc.5.1] Fixture
+
+## Changes
+
+- **Bold** and `code`
+- *Emphasis*
+
+1. Numbered
+
+<script>alert(1)</script>
+
+[Unsafe](javascript:alert(1))

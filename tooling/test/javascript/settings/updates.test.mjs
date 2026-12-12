@@ -173,7 +173,7 @@ test(messages.logText("test.settings.update-notes-rendering"), async () => {
 
   const version = samples.version;
   const title = `[v${version}] Fixture`;
-  const body = [`# ${title}`, samples.blankLine, samples.sectionHeading, samples.blankLine, samples.boldAndCodeItem, samples.emphasisItem, samples.blankLine, samples.orderedListItem, samples.blankLine, samples.unsafeHtml, samples.blankLine, samples.unsafeLink].join(samples.lineSeparator);
+  const body = samples.document;
   const props = {
     notes: { version, body },
     text: ({ id }) => id,
