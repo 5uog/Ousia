@@ -97,7 +97,6 @@
   "tooling.storage.empty_sql": ["Empty storage SQL: ", ""],
   "tooling.storage.missing_sql": ["Missing storage SQL: ", ""],
   "tooling.format.python.invalid": ["Cannot format Python source: ", "\n", ""],
-  "tooling.format.python.layout": ["", ": noncanonical Python formatting"],
   "tooling.lint.python.diagnostic": ["", ":", ":", ": ", ": ", ""],
   "tooling.format.rust.config": ["Invalid Rust formatter configuration: ", ""],
   "tooling.format.rust.empty": ["Rust formatting returned no source for a nonempty input."],

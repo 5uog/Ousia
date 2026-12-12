@@ -97,7 +97,6 @@
   "tooling.storage.empty_sql": ["ストレージSQLが空です: ", ""],
   "tooling.storage.missing_sql": ["ストレージSQLが存在しません: ", ""],
   "tooling.format.python.invalid": ["Pythonソースを整形できません: ", "\n", ""],
-  "tooling.format.python.layout": ["", ": Pythonの書式規律に違反しています"],
   "tooling.lint.python.diagnostic": ["", ":", ":", ": ", ": ", ""],
   "tooling.format.rust.config": ["Rustの整形設定が不正です: ", ""],
   "tooling.format.rust.empty": ["空でないRustソースに対する整形結果が空です。"],
