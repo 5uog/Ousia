@@ -3,6 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+
 export const cargoFixture = Object.freeze({
   temporaryPrefix: "ousia-cargo-",
   home: "cargo-home",
@@ -12,5 +16,6 @@ export const cargoFixture = Object.freeze({
   pathEnvironment: "PATH",
   arguments: ["--version"],
   exitCode: 17,
-  exitProgram: "require('node:fs').appendFileSync(process.argv[1], 'x'); process.exit(Number(process.argv[2]));"
+  exitScript: require.resolve("../quality/cargo-exit.fixture.cjs"),
+  markerContent: "x"
 });

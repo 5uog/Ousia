@@ -5,39 +5,16 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CARGO_EXECUTION } from "../../../repository/config/cargo.mjs";
 import { runCargo } from "../../../repository/src/execution/cargo.mjs";
 import { cargoFixture } from "../fixtures/config/cargo.fixture.mjs";
 import messages from "../../../messages/src/catalog.cjs";
-import { cargoExecutionCases as testData } from "../fixtures/quality/cargo-execution.fixture.mjs";
-
-function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), cargoFixture.temporaryPrefix));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-
-  const home = join(root, cargoFixture.home);
-  const bin = join(home, CARGO_EXECUTION.binaryDirectory);
-  const empty = join(root, cargoFixture.empty);
-  const extension = process.platform === "win32" ? CARGO_EXECUTION.windowsExtension : testData.setup.extension;
-  const executable = join(bin, `${CARGO_EXECUTION.command}${extension}`);
-  mkdirSync(bin, { recursive: true });
-  mkdirSync(empty);
-  copyFileSync(process.execPath, executable);
-
-  /** @type {string[]} */
-  const excluded = [cargoFixture.pathEnvironment, CARGO_EXECUTION.overrideEnvironment, CARGO_EXECUTION.homeEnvironment];
-  const environment = Object.fromEntries(Object.entries(process.env).filter(([name]) => !excluded.includes(name.toUpperCase())));
-  const env = { ...environment, [cargoFixture.pathEnvironment]: empty, [CARGO_EXECUTION.homeEnvironment]: home };
-
-  return { root, bin, env };
-}
+import { createCargoExecutionFixture } from "../fixtures/quality/cargo-execution.fixture.mjs";
 
 test(messages.logText("test.cargo.execution"), (t) => {
-  const samples = testData.cargoExecution;
-  const { root, bin, env } = fixture(t);
+  const { root, bin, env } = createCargoExecutionFixture(t);
   const args = [...cargoFixture.arguments];
   /** @type {import("node:child_process").SpawnSyncOptionsWithStringEncoding} */
   const options = {
@@ -66,10 +43,10 @@ test(messages.logText("test.cargo.execution"), (t) => {
   }), notFound);
 
   const marker = join(root, cargoFixture.marker);
-  const failing = [samples.failing, cargoFixture.exitProgram, marker, String(cargoFixture.exitCode)];
+  const failing = [cargoFixture.exitScript, marker, String(cargoFixture.exitCode), cargoFixture.markerContent];
   assert.throws(() => runCargo(failing, {
     ...options,
     env: { ...env, [cargoFixture.pathEnvironment]: bin }
   }), { message: messages.errorText("tooling.command", CARGO_EXECUTION.command, cargoFixture.exitCode) });
-  assert.equal(readFileSync(marker, "utf8"), samples.expectedReadFileSync);
+  assert.equal(readFileSync(marker, "utf8"), cargoFixture.markerContent);
 });
