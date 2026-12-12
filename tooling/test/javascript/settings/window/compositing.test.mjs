@@ -8,14 +8,16 @@ import { test } from "node:test";
 import { join } from "node:path";
 import messages from "../../../../messages/src/catalog.cjs";
 import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
+import { compositingCases as testData } from "../../fixtures/settings/window/compositing.fixture.mjs";
 
 test(messages.logText("test.settings.compositing"), () => {
+  const samples = testData.settingsCompositing;
   const { CHROMIUM_FEATURE_SWITCH, CHROMIUM_COMPOSITING } = load(join(root, "src/config/app/desktop/compositing.js"));
   const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
   const { configureCompositing } = load(join(root, "src/app/startup/compositing.js"));
   const { enabled, disabled } = CHROMIUM_FEATURE_SWITCH;
   const { reuseRenderPasses, bufferQueue, bypassOutdatedSurfaceActivation: activation } = CHROMIUM_COMPOSITING;
-  const existing = "ExistingFeature<Trial:parameter/value";
+  const existing = samples.existing;
   const values = new Map();
   const writes = [];
   const commandLine = {
@@ -42,21 +44,21 @@ test(messages.logText("test.settings.compositing"), () => {
   ]) {
     values.clear();
     values.set(enabled, existing);
-    writes.length = 0;
+    writes.length = samples.length;
     configureCompositing(commandLine, platform);
     assert.deepEqual(writes, [
-      [enabled, [existing, ...expected].join(",")]
+      [enabled, [existing, ...expected].join(samples.join)]
     ]);
     configureCompositing(commandLine, platform);
     assert.equal(writes.length, 1);
 
     values.set(enabled, existing);
-    values.set(disabled, expected.join(","));
+    values.set(disabled, expected.join(samples.join));
     configureCompositing(commandLine, platform);
     assert.equal(writes.length, 1);
 
     values.delete(disabled);
-    values.set(enabled, [existing, ...expected.map((feature) => `${feature}<Trial:parameter/value`)].join(","));
+    values.set(enabled, [existing, ...expected.map((feature) => `${feature}<Trial:parameter/value`)].join(samples.join));
     configureCompositing(commandLine, platform);
     assert.equal(writes.length, 1);
   }
