@@ -68,8 +68,8 @@ export const colorsAndVisualsCases = {
   settingsThemeGainPositive: {
     gainTone: "0.00000000",
     expectedGainTone: /** @type {const} */ ("neutral"),
-    gainToneValue000000000: "-0.00000000",
-    gainToneValue000000001: "0.00000001",
+    negativeZeroAmount: "-0.00000000",
+    smallestPositiveTestAmount: "0.00000001",
     expectedGainTonePositive: /** @type {const} */ ("positive"),
     gainTone2: "-0.00000001",
     expectedGainToneNegative: /** @type {const} */ ("negative"),

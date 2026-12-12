@@ -208,8 +208,8 @@ test(messages.logText("test.settings.theme-border"), () => {
 test(messages.logText("test.settings.theme-gain-positive"), () => {
   const samples = testData.settingsThemeGainPositive;
   assert.equal(gainTone(samples.gainTone), samples.expectedGainTone);
-  assert.equal(gainTone(samples.gainToneValue000000000), samples.expectedGainTone);
-  assert.equal(gainTone(samples.gainToneValue000000001), samples.expectedGainTonePositive);
+  assert.equal(gainTone(samples.negativeZeroAmount), samples.expectedGainTone);
+  assert.equal(gainTone(samples.smallestPositiveTestAmount), samples.expectedGainTonePositive);
   assert.equal(gainTone(samples.gainTone2), samples.expectedGainToneNegative);
   const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
