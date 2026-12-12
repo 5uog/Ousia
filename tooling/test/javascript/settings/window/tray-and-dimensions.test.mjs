@@ -120,11 +120,11 @@ test(messages.logText("test.settings.normal-bounds"), async () => {
       displayId: display.id
     });
     assert.deepEqual(createWindowGeometry(settings, preferences).initialOptions().options, { ...normal, minWidth: WINDOW.minWidth, minHeight: WINDOW.minHeight });
-    await update(samples.update, samples.updateSecondDisabled);
+    await update(samples.update, samples.disableGeometryPersistence);
     geometry.save(window);
     assert.equal(settings.readTyped(WINDOW_GEOMETRY).position, null);
     assert.equal(settings.readTyped(WINDOW_GEOMETRY).size.width, normal.width);
-    await update(samples.updateRememberSize, samples.updateSecondDisabled);
+    await update(samples.updateRememberSize, samples.disableGeometryPersistence);
     geometry.save(window);
     assert.equal(settings.readTyped(WINDOW_GEOMETRY).size, null);
   } finally {
@@ -239,7 +239,7 @@ test(messages.logText("test.settings.default-size"), async () => {
     assert.equal(events.listenerCount(samples.listenerCountClosed), 0);
     deferBounds = false;
 
-    await update(samples.update, samples.updateSecondDisabled);
+    await update(samples.update, samples.disableGeometryPersistence);
     bounds = { ...bounds, ...manual };
     geometry.save(window);
     assert.equal(settings.readTyped(WINDOW_GEOMETRY).size, null);

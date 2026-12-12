@@ -28,7 +28,7 @@ export const trayAndDimensionsCases = {
     updateSecond: true,
     updateRememberSize: "rememberSize",
     normal: () => ({ x: 25, y: 40, width: 1300, height: 960 }),
-    updateSecondDisabled: false
+    disableGeometryPersistence: false
   },
 
   settingsDefaultSize: {
@@ -54,6 +54,6 @@ export const trayAndDimensionsCases = {
     pendingSize: () => ({ width: 1500, height: 1020 }),
     listenerCount: "resize",
     listenerCountClosed: "closed",
-    updateSecondDisabled: false
+    disableGeometryPersistence: false
   }
 };
