@@ -3,6 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { createRequire } from "node:module";
+import { compileFunction } from "node:vm";
+import ts from "typescript";
+import { requirePath } from "../../../../../repository/src/filesystem/paths.mjs";
+import { compilerOptions } from "../../../helpers/config/compilation.mjs";
+import { createSplashPlaybackDependencies } from "../../../mocks/splash-playback.mock.mjs";
+
 export const motionAndGeometryCases = {
   settingsPresentation: {
     enabledInactivePause: true,
@@ -136,6 +145,12 @@ export const motionAndGeometryCases = {
   },
 
   settingsSplashMotion: {
+    sourcePath: "src/ui/client/images/splash-gif.ts",
+    initialReducedMotion: true,
+    reducedMotionDisabled: false,
+    reducedMotionEnabled: true,
+    pausedTimerCount: 0,
+    scheduledTimerCount: 1,
     typescriptExtensionPattern: () => /\.ts$/u,
     compiledExtension: ".js",
     initialCanvasWidth: 0,
@@ -164,3 +179,21 @@ export const motionAndGeometryCases = {
     opacityFailure: () => ({ id: /** @type {const} */ ("error.desktop.apply") })
   }
 };
+
+/** @param {string} root */
+export async function createSplashMotionFixture(root) {
+  const samples = motionAndGeometryCases.settingsSplashMotion;
+  const filename = join(root, samples.sourcePath.replace(samples.typescriptExtensionPattern(), samples.compiledExtension));
+  mkdirSync(dirname(filename), { recursive: true });
+  writeFileSync(filename, ts.transpileModule(readFileSync(requirePath(samples.sourcePath), "utf8"), { compilerOptions }).outputText);
+  const require = createRequire(filename);
+  const moduleExports = {};
+  const dependencies = createSplashPlaybackDependencies({ initialReducedMotion: samples.initialReducedMotion, canvasWidth: samples.initialCanvasWidth, canvasHeight: samples.initialCanvasHeight, metadata: samples.gifMetadata(), tracks: samples.gifTracks(), frameDuration: samples.frameDuration });
+  const { substitutions, window, document, api } = dependencies;
+  compileFunction(readFileSync(filename, "utf8"), samples.playerModuleParameters())(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), window, document);
+
+  const { prepareSplashGif } = /** @type {typeof import("../../../../../../src/ui/client/images/splash-gif.js")} */ (moduleExports);
+  const player = await prepareSplashGif(new ArrayBuffer(samples.emptyBufferLength), samples.playbackSpeed, samples.loopPolicy, api, samples.respectReducedMotion);
+
+  return { player, ...dependencies };
+}

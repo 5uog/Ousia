@@ -5,14 +5,11 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
-import ts from "typescript";
 import messages from "../../../../messages/src/catalog.cjs";
-import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
-import { compilerOptions } from "../../helpers/config/compilation.mjs";
 import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, APPEARANCE_STORAGE } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings } from "../../fixtures/settings/persistence.fixture.mjs";
@@ -21,7 +18,7 @@ import { assertNaturalLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { DEFAULT_PRESENTATION, isPresentationValues, sidebarObserved, DEFAULT_INTERFACE } from "../../fixtures/settings/interface.fixture.mjs";
 import { expectedCategories } from "../../fixtures/settings/navigation.fixture.mjs";
-import { motionAndGeometryCases as testData } from "../../fixtures/settings/interface/motion-and-geometry.fixture.mjs";
+import { motionAndGeometryCases as testData, createSplashMotionFixture } from "../../fixtures/settings/interface/motion-and-geometry.fixture.mjs";
 
 test(messages.logText("test.settings.presentation"), () => {
   const samples = testData.settingsPresentation;
@@ -490,97 +487,19 @@ test(messages.logText("test.settings.motion-scale"), () => {
 
 test(messages.logText("test.settings.splash-motion"), async () => {
   const samples = testData.settingsSplashMotion;
-  const relative = "src/ui/client/images/splash-gif.ts";
-  const filename = join(root, relative.replace(samples.typescriptExtensionPattern(), samples.compiledExtension));
-  mkdirSync(dirname(filename), { recursive: true });
-  writeFileSync(filename, ts.transpileModule(readFileSync(requirePath(relative), "utf8"), { compilerOptions }).outputText);
-  const require = createRequire(filename);
-  const moduleExports = {};
-  let reduced = true;
-  /** @type {{ started?: () => void; motionChanged?: () => void }} */
-  const callbacks = {};
-  let closed = false;
-  let nextTimer = 0;
-  const timers = new Map();
-  const drawn = [];
-  const events = [];
-  const canvas = {
-    width: samples.initialCanvasWidth,
-    height: samples.initialCanvasHeight,
-    getContext: () => ({
-      clearRect() {},
-      drawImage: (frame) => drawn.push(frame.index)
-    })
-  };
-  const substitutions = {
-    "../icons/crop": {
-      drawIconCrop: () => true
-    },
-    "./gif": {
-      openGifBuffer: async () => ({
-        metadata: samples.gifMetadata(),
-        decoder: {
-          tracks: samples.gifTracks(),
-          close: () => {
-            closed = true;
-          }
-        }
-      }),
-      decodeTimedGifFrame: async (_source, index) => ({
-        duration: samples.frameDuration,
-        bitmap: {
-          index,
-          close() {}
-        }
-      })
-    },
-    "../motion/system-preference": {
-      readReducedMotion: () => reduced,
-      subscribeReducedMotion: (callback) => {
-        callbacks.motionChanged = callback;
-        return () => {
-          callbacks.motionChanged = undefined;
-        };
-      }
-    }
-  };
-  const mockWindow = {
-    setTimeout: (callback) => {
-      timers.set(++nextTimer, callback);
-      return nextTimer;
-    },
-    clearTimeout: (id) => timers.delete(id),
-    addEventListener() {},
-    removeEventListener() {}
-  };
-  compileFunction(readFileSync(filename, "utf8"), samples.playerModuleParameters())(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), mockWindow, {
-    createElement: () => canvas
-  });
-
-  const { prepareSplashGif } = /** @type {typeof import("../../../../../src/ui/client/images/splash-gif.js")} */ (moduleExports);
-  const api = /** @type {import("../../../../../src/config/ipc/schemas/contract.js").SplashApi} */ (/** @type {unknown} */ ({
-    onStart: (callback) => {
-      callbacks.started = callback;
-      return () => {
-        callbacks.started = undefined;
-      };
-    },
-    playback: (result) => events.push(result)
-  }));
-
+  const { player, callbacks, timers, drawn, events, decoderClosed, setReducedMotion } = await createSplashMotionFixture(root);
   const { SPLASH_PLAYBACK } = load(join(root, "src/constants/ipc.js"));
-  const player = await prepareSplashGif(new ArrayBuffer(samples.emptyBufferLength), samples.playbackSpeed, samples.loopPolicy, api, samples.respectReducedMotion);
 
   assert.ok(callbacks.started);
   callbacks.started();
   assert.deepEqual(drawn, samples.initialDrawnFrames());
-  assert.equal(timers.size, 0);
+  assert.equal(timers.size, samples.pausedTimerCount);
   assert.deepEqual(events, samples.initialPlaybackEvents());
 
-  reduced = false;
+  setReducedMotion(samples.reducedMotionDisabled);
   assert.ok(callbacks.motionChanged);
   callbacks.motionChanged();
-  assert.equal(timers.size, 1);
+  assert.equal(timers.size, samples.scheduledTimerCount);
   assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
 
   const [id, callback] = timers.entries().next().value;
@@ -589,20 +508,20 @@ test(messages.logText("test.settings.splash-motion"), async () => {
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(drawn, samples.advancedDrawnFrames());
 
-  reduced = true;
+  setReducedMotion(samples.reducedMotionEnabled);
   assert.ok(callbacks.motionChanged);
   callbacks.motionChanged();
-  assert.equal(timers.size, 0);
+  assert.equal(timers.size, samples.pausedTimerCount);
 
-  reduced = false;
+  setReducedMotion(samples.reducedMotionDisabled);
   assert.ok(callbacks.motionChanged);
   callbacks.motionChanged();
-  assert.equal(timers.size, 1);
+  assert.equal(timers.size, samples.scheduledTimerCount);
   assert.deepEqual(events, [SPLASH_PLAYBACK.started]);
 
   player.close();
-  assert.equal(timers.size, 0);
-  assert.equal(closed, true);
+  assert.equal(timers.size, samples.pausedTimerCount);
+  assert.equal(decoderClosed(), true);
   assert.equal(callbacks.started, undefined);
   assert.equal(callbacks.motionChanged, undefined);
 });
