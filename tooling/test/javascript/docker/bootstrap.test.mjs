@@ -12,58 +12,61 @@ import { test } from "node:test";
 import { PROJECT_ROOT, TEST_ROOT } from "../../../repository/config/paths.mjs";
 import { developmentElectronCommand } from "../../../build/src/desktop/electron.mjs";
 import messages from "../../../messages/src/catalog.cjs";
+import { bootstrapCases as testData } from "../fixtures/docker/bootstrap.fixture.mjs";
 
 test(messages.logText("test.docker.committed_source"), context => {
-  const root = mkdtempSync(join(tmpdir(), "ousia-build-bootstrap-"));
+  const samples = testData.dockerCommittedSource;
+  const root = mkdtempSync(join(tmpdir(), samples.joinSecond));
   context.after(() => rmSync(root, { recursive: true, force: true }));
 
-  const repository = join(root, "repository");
-  const scripts = join(repository, "tooling/docker/scripts");
-  const bootstrap = join(scripts, "start-build.sh");
-  const payload = join(repository, "payload.txt");
-  const home = join(root, "home");
+  const repository = join(root, samples.joinSecondRepository);
+  const scripts = join(repository, samples.joinSecondScripts);
+  const bootstrap = join(scripts, samples.joinSecondStartBuildSh);
+  const payload = join(repository, samples.joinSecondPayloadTxt);
+  const home = join(root, samples.joinSecondHome);
   mkdirSync(scripts, { recursive: true });
   mkdirSync(home);
 
-  const env = { ...process.env, HOME: home, GIT_CONFIG_GLOBAL: join(home, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1" };
-  const git = args => execFileSync("git", args, { cwd: repository, env, stdio: "pipe" });
+  const env = { ...process.env, HOME: home, GIT_CONFIG_GLOBAL: join(home, samples.joinSecondGitconfig), GIT_CONFIG_NOSYSTEM: samples.gITCONFIGNOSYSTEM };
+  const git = args => execFileSync(samples.execFileSync, args, { cwd: repository, env, stdio: "pipe" });
 
-  git(["init"]);
+  git(samples.git());
   copyFileSync(join(PROJECT_ROOT, "tooling/docker/scripts/start-build.sh"), bootstrap);
-  copyFileSync(join(PROJECT_ROOT, TEST_ROOT, "docker/shell/build.fixture.sh"), join(scripts, "build.sh"));
-  writeFileSync(payload, "committed\n");
+  copyFileSync(join(PROJECT_ROOT, TEST_ROOT, samples.joinThird), join(scripts, samples.joinSecondBuildSh));
+  writeFileSync(payload, samples.writeFileSyncSecond);
 
-  git(["add", "."]);
-  git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "fixture"]);
-  writeFileSync(payload, "modified\n");
+  git(samples.git2());
+  git(samples.git3());
+  writeFileSync(payload, samples.writeFileSyncSecond2);
 
-  const workspace = join(root, "workspace");
-  const run = destination => spawnSync("bash", [bootstrap, join(repository, ".git"), destination], { env, encoding: "utf8" });
+  const workspace = join(root, samples.joinSecondWorkspace);
+  const run = destination => spawnSync(samples.spawnSync, [bootstrap, join(repository, samples.joinSecondGit), destination], { env, encoding: "utf8" });
   const result = run(workspace);
 
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, "committed\n");
-  assert.equal(readFileSync(join(workspace, "payload.txt"), "utf8"), "committed\n");
+  assert.equal(result.stdout, samples.expectedStdout);
+  assert.equal(readFileSync(join(workspace, samples.joinSecondPayloadTxt), "utf8"), samples.expectedReadFileSync);
 
   writeFileSync(bootstrap, `${readFileSync(bootstrap, "utf8")}\n`);
-  assert.notEqual(run(join(root, "rejected")).status, 0);
+  assert.notEqual(run(join(root, samples.joinSecondRejected)).status, 0);
 });
 
 test(messages.logText("test.docker.development_launch"), () => {
-  const executable = "/fixture/electron";
-  const args = ["/fixture/application", "--development"];
+  const samples = testData.dockerDevelopmentLaunch;
+  const executable = samples.executable;
+  const args = samples.args();
   const host = { executable, args };
-  const container = { OUSIA_DOCKER_HEADLESS: "1" };
+  const container = samples.container();
 
-  assert.deepEqual(developmentElectronCommand(executable, args, "linux", {}), host);
-  assert.deepEqual(developmentElectronCommand(executable, args, "win32", container), host);
-  assert.deepEqual(developmentElectronCommand(executable, args, "darwin", container), host);
-  assert.deepEqual(developmentElectronCommand(executable, args, "linux", { ...container, DISPLAY: ":1" }), {
+  assert.deepEqual(developmentElectronCommand(executable, args, samples.developmentElectronCommandThird, samples.developmentElectronCommandFourth()), host);
+  assert.deepEqual(developmentElectronCommand(executable, args, samples.developmentElectronCommandThirdWin32, container), host);
+  assert.deepEqual(developmentElectronCommand(executable, args, samples.developmentElectronCommandThirdDarwin, container), host);
+  assert.deepEqual(developmentElectronCommand(executable, args, samples.developmentElectronCommandThird, { ...container, DISPLAY: samples.dISPLAY }), {
     executable,
-    args: ["--no-sandbox", ...args]
+    args: [samples.argsNoSandbox, ...args]
   });
-  assert.deepEqual(developmentElectronCommand(executable, args, "linux", container), {
-    executable: "xvfb-run",
-    args: ["-a", executable, "--no-sandbox", ...args]
+  assert.deepEqual(developmentElectronCommand(executable, args, samples.developmentElectronCommandThird, container), {
+    executable: samples.executableXvfbRun,
+    args: [samples.argsA, executable, samples.argsNoSandbox, ...args]
   });
 });
