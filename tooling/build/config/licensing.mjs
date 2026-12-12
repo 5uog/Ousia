@@ -23,7 +23,7 @@ export const LICENCE_RESOURCES = Object.freeze({
   msiHook: "./tooling/build/src/distribution/licensing/msi.mjs"
 });
 
-const templates = "tooling/build/src/distribution/licensing";
+const templates = "tooling/build/src/distribution/licensing/templates";
 
 export const LICENCE_TEMPLATES = Object.freeze({
   appImage: posix.join(templates, "bash", "assent.sh.in"),
