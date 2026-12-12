@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/src/catalog.cjs");
+const { errorText } = require("../../messages/catalog.cjs");
 const template = readFileSync(new URL("../templates/icon.svg.template", import.meta.url), "utf8");
 
 function formatNumber(value) {

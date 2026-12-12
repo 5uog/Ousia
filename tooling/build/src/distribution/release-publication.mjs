@@ -17,7 +17,7 @@ import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../repository/src/execution/process.mjs";
 import { compareVersions, parseReleaseHeading, parseVersion } from "../../../../src/config/settings/updates/version.ts";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 const { repository, capture } = RELEASE_PUBLICATION;
 

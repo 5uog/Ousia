@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../messages/src/cli-language.mjs";
+import "../../messages/cli-language.mjs";
 
 import { CHANGELOG } from "../config/changelog.mjs";
 import { PROJECT_ROOT } from "../config/paths.mjs";
 import { reconcileChangelog } from "../src/changelog.mjs";
-import { verified } from "../../messages/src/report.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import { verified } from "../../messages/report.mjs";
+import messages from "../../messages/catalog.cjs";
 
 const [mode, ...extra] = process.argv.slice(2);
 if (extra.length || (mode !== CHANGELOG.sync && mode !== CHANGELOG.check)) throw new Error(messages.errorText("tooling.invalid", process.argv.slice(2).join(" ")));

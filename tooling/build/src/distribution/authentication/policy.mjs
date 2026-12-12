@@ -5,7 +5,7 @@
 
 import { NATIVE_SIGNING } from "../../../config/native-signing.mjs";
 import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
-import messages from "../../../../messages/src/catalog.cjs";
+import messages from "../../../../messages/catalog.cjs";
 
 function required(environment, variable, pattern) {
   const value = environment[variable];

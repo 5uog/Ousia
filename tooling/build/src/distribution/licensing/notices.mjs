@@ -11,7 +11,7 @@ import { LICENCE_RESOURCES, NOTICE_FILENAME } from "../../../config/licensing.mj
 import { LOCK_PATH, PROJECT_ROOT } from "../../../../repository/config/paths.mjs";
 import { absolute } from "../../../../repository/src/filesystem/paths.mjs";
 import { readJson } from "../../../../repository/src/metadata/manifest.mjs";
-import messages from "../../../../messages/src/catalog.cjs";
+import messages from "../../../../messages/catalog.cjs";
 
 export function collectRuntimeNotices(root, packages) {
   const sections = [];

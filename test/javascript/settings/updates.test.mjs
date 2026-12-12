@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
 import ts from "typescript";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { requirePath } from "../../../tooling/repository/src/filesystem/paths.mjs";
 import { compileSources } from "../helpers/compile.mjs";
 import { compilerOptions } from "../helpers/config/compilation.mjs";

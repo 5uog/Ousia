@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../messages/src/cli-language.mjs";
+import "../../messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -20,7 +20,7 @@ import { shouldExcludeFile } from "../../repository/src/filesystem/file-policy.m
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { GENERATED_EXPORT_FILE_NAMES, OUTPUT_ROOT, EXPORT_LAYOUT } from "../config/options.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 import { temporaryDirectory } from "../../repository/src/filesystem/temporary.mjs";
 
 const temp = temporaryDirectory("export");

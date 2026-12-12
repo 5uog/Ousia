@@ -11,7 +11,7 @@ import process from "node:process";
 import { COMMAND_LOG } from "../config/logging.mjs";
 import { commandRunDirectory, commandRunLabel } from "../src/execution/run-directory.mjs";
 import { displayProjectPath } from "../src/filesystem/paths.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 import { PROJECT_ROOT } from "../config/paths.mjs";
 import { runTerminalSession } from "../../terminal/session.mjs";
 import languageConfig from "../../messages/config/language.cjs";

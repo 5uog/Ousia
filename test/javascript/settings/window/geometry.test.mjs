@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { WINDOW_GEOMETRY, fitWindowGeometry, resolveDisplay, WINDOW } from "../../fixtures/settings/desktop.fixture.mjs";
 import { geometryCases as testData } from "../../fixtures/settings/window/geometry.fixture.mjs";
 

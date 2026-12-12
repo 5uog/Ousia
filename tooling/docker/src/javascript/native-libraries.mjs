@@ -11,7 +11,7 @@ import { collectFiles } from "../../../repository/src/filesystem/files.mjs";
 import { displayProjectPath, requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../repository/src/execution/process.mjs";
 import { NATIVE_LIBRARIES } from "../../config/validation.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 /** @param {string} mode */
 export function verifyRuntime(mode) {

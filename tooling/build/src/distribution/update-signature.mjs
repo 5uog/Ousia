@@ -12,7 +12,7 @@ import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { absolute, displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { licenceIdentity } from "./licensing/documents.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 export function signingKeyPath(environment = process.env, home = homedir()) {
   const configured = environment[RELEASE_SOURCE.signingKeyEnvironment];

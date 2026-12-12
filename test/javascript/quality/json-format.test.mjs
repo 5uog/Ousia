@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseJsonSource } from "../../../tooling/repository/src/json-source.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { jsonFormatCases as testData } from "../fixtures/quality/json-format.fixture.mjs";
 
 test(messages.logText("test.json-format.unique_keys"), () => {

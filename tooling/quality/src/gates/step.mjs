@@ -11,7 +11,7 @@ import { CURRENT_STAGE, STAGE_NUMBER_WIDTH } from "../../../repository/config/st
 import { COMMAND_LOG } from "../../../repository/config/logging.mjs";
 import { commandRunLabel } from "../../../repository/src/execution/run-directory.mjs";
 import { QUALITY_REPORT } from "../../config/report.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 /** @param {number} source @param {number} destination @param {boolean} visible */
 function copyOutput(source, destination, visible) {

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/src/cli-language.mjs";
+import "../../../messages/cli-language.mjs";
 
 import { buildCompatibility, buildWorker } from "../../src/rust.mjs";
 

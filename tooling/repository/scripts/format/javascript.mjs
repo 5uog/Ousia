@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/src/cli-language.mjs";
+import "../../../messages/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
@@ -11,7 +11,7 @@ import { K, listOwners, expressionOwners, opening, blockOwners, collectionKinds,
 import { collectFiles } from "../../src/filesystem/files.mjs";
 import { SOURCE_ROOTS } from "../../config/paths.mjs";
 import { displayProjectPath } from "../../src/filesystem/paths.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 function parse(file, text) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);

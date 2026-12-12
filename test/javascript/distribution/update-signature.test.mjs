@@ -17,7 +17,7 @@ import { referenceFingerprint } from "../helpers/fingerprint.mjs";
 import { referenceLicence } from "../fixtures/release.fixture.mjs";
 import { releaseFixture } from "../fixtures/config/release.fixture.mjs";
 import { signArtifacts, signDistribution, signingKeyPath, updateSigner } from "../../../tooling/build/src/distribution/update-signature.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { updateSignatureCases as testData } from "../fixtures/distribution/update-signature.fixture.mjs";
 
 const { version } = readJson(MANIFEST_PATH);

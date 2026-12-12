@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { win32 } from "node:path";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { mockIconImage } from "../../mocks/windows-shell.mock.mjs";
 import { windowsShellCases as testData, createWindowsShellFixture } from "../../fixtures/settings/notifications/windows-shell.fixture.mjs";
 

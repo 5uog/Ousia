@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { test } from "node:test";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { INITIAL_SETTING_REVISION } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE } from "../../fixtures/settings/persistence.fixture.mjs";
 import { translate, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";

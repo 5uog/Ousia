@@ -4,7 +4,7 @@
  */
 
 import { TERMINAL_OUTPUT } from "./config/presentation.mjs";
-import messages from "../messages/src/catalog.cjs";
+import messages from "../messages/catalog.cjs";
 import languageConfig from "../messages/config/language.cjs";
 
 /** @type {Array<[string, string[][]]>} */

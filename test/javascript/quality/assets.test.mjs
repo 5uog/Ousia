@@ -16,7 +16,7 @@ import { absolute, requirePath } from "../../../tooling/repository/src/filesyste
 import { verifySvgAssets } from "../../../tooling/quality/src/svg-assets.mjs";
 import { writeOutputs } from "../../../tooling/png-to-svg/src/output-writer.mjs";
 import { syncSvgAssets } from "../../../tooling/png-to-svg/src/converter.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { assetsCases as testData } from "../fixtures/quality/assets.fixture.mjs";
 
 const { overflow, dragHandle } = readJson(BUILD_PATHS.assetManifest);

@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, APPEARANCE_STORAGE } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings } from "../../fixtures/settings/persistence.fixture.mjs";

@@ -9,7 +9,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { MANIFEST_PATH } from "../../../../tooling/repository/config/paths.mjs";
 import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { CONTRACT_VERSION, IPC } from "../../fixtures/settings/ipc.fixture.mjs";

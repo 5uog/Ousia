@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { compileFunction } from "node:vm";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DESKTOP_SETTINGS, createDesktopSettings, WINDOW_OPACITY_PERCENT, FOLLOW_ACTIVE_OPACITY, opacityFraction, createWindowOpacity, connectWindowOpacity } from "../../fixtures/settings/desktop.fixture.mjs";
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";

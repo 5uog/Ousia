@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { themeContrast, activeThemeColors, BACKGROUND_MODES, decodeBackgroundAsset, encodeBackgroundGif, themeImageDimensions, themeDefinition, isThemePresetLibrary, THEME_TRANSFER, isThemeTransfer, themeTransferImage, observeTheme, updateTheme, singleFrameGifFixture, backgroundGifBytes } from "../../fixtures/settings/theme.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, GIF_MIME } from "../../fixtures/settings/appearance.fixture.mjs";

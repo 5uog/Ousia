@@ -9,7 +9,7 @@ import { DEPENDENCY_SCOPE } from "../../../config/dependencies.mjs";
 import { ARTIFACT_DIGEST } from "../../../config/release.mjs";
 import { SBOM } from "../../../config/sbom.mjs";
 import { PRODUCT_NAME } from "../../../../repository/config/manifest.mjs";
-import messages from "../../../../messages/src/catalog.cjs";
+import messages from "../../../../messages/catalog.cjs";
 
 export function property(name, value) {
   return { name, value: String(value) };

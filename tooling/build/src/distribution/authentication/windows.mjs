@@ -8,7 +8,7 @@ import { extname, join } from "node:path";
 import { NATIVE_SIGNING } from "../../../config/native-signing.mjs";
 import { requirePath, displayProjectPath } from "../../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../../repository/src/execution/process.mjs";
-import messages from "../../../../messages/src/catalog.cjs";
+import messages from "../../../../messages/catalog.cjs";
 
 function executableFiles(directory) {
   const files = [];

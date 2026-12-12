@@ -6,7 +6,7 @@
 import { existsSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { PROJECT_ROOT } from "../../config/paths.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 /** @param {string} relativePath */
 export function toPosix(relativePath) {

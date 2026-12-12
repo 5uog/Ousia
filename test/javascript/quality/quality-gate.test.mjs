@@ -16,7 +16,7 @@ import { ansi } from "../fixtures/config/terminal.fixture.mjs";
 import { GATES } from "../../../tooling/quality/config/gates.mjs";
 import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../tooling/repository/config/commands.mjs";
 import languageConfig from "../../../tooling/messages/config/language.cjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { qualityGateCases as testData, copyFixture, createQualityGateFixture, createDependencyInstallationFixture } from "../fixtures/quality/quality-gate.fixture.mjs";
 
 const require = createRequire(import.meta.url);

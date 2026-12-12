@@ -4,7 +4,7 @@
  */
 
 import assert from "node:assert/strict";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { test } from "node:test";
 import { mkdtempSync, mkdirSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";

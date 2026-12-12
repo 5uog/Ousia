@@ -10,7 +10,7 @@ import { PKG_LICENCE, LICENCE_RESOURCES, LICENCE_TEMPLATES } from "../../../conf
 import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import { temporaryDirectory } from "../../../../repository/src/filesystem/temporary.mjs";
 import { run } from "../../../../repository/src/execution/process.mjs";
-import messages from "../../../../messages/src/catalog.cjs";
+import messages from "../../../../messages/catalog.cjs";
 import { licenceTemplate } from "./template.mjs";
 
 export function preparePkgLicence() {

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../messages/src/cli-language.mjs";
+import "../../messages/cli-language.mjs";
 
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { createSbom } from "../src/distribution/sbom/inventory.mjs";
@@ -31,7 +31,7 @@ import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { sectionBoundary } from "../../terminal/render.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 
 const target = distribution();
 const builderEnvironment = nativeSigningEnvironment();

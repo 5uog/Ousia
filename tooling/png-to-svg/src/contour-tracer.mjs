@@ -8,7 +8,7 @@ import { CONTOUR, CONTOUR_TURN_PRIORITY, MONOCHROME_PROFILE } from "../config/pr
 import { PNG_SAMPLE } from "../constants/png.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/src/catalog.cjs");
+const { errorText } = require("../../messages/catalog.cjs");
 
 function pointKey(x, y) {
   return `${x},${y}`;

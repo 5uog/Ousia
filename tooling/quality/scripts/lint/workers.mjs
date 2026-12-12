@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/src/cli-language.mjs";
+import "../../../messages/cli-language.mjs";
 
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { runCargo } from "../../../repository/src/execution/cargo.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 const language = process.argv[2];
 

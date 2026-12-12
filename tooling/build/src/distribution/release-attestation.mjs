@@ -13,7 +13,7 @@ import { run } from "../../../repository/src/execution/process.mjs";
 import { releaseTargets } from "./distribution.mjs";
 import { releaseAssetNames } from "./release-bundle.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 export function releaseAttestationMatrix() {
   const signedPath = (file) => posix.join(RELEASE_WORKFLOW.signed, basename(file));

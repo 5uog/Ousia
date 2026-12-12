@@ -15,7 +15,7 @@ import { directoryLayoutError, dockerDirectoryLayoutError, validDockerResourcePl
 import { TOOLING_LOG_ROOT } from "../../../tooling/repository/config/logging.mjs";
 import { FORBIDDEN_TRACKED } from "../../../tooling/quality/config/repository.mjs";
 import { shouldExcludeDirectory } from "../../../tooling/repository/src/filesystem/file-policy.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { layoutCases as testData } from "../fixtures/quality/layout.fixture.mjs";
 
 test(messages.logText("test.repository.layout"), () => {

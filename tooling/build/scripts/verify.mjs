@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../messages/src/cli-language.mjs";
+import "../../messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { createPublicKey } from "node:crypto";
@@ -19,10 +19,10 @@ import { LICENCE_RESOURCES, PKG_LICENCE } from "../config/licensing.mjs";
 import { PNG_STRUCTURE, SVG_ASSET } from "../../repository/config/image-formats.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { verifySoundAssets } from "../src/desktop/sounds.mjs";
-import { pending, verified } from "../../messages/src/report.mjs";
+import { pending, verified } from "../../messages/report.mjs";
 
 import { parseReleaseHeading } from "../../../src/config/settings/updates/version.ts";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 
 const manifest = readJson(MANIFEST_PATH);
 const png = readFileSync(requirePath(ICON));

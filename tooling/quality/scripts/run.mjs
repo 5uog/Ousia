@@ -11,7 +11,7 @@ import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { runTerminalSession } from "../../terminal/session.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 
 async function runLoggedGate() {
   const argv = process.argv.slice(2);

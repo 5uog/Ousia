@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { requirePath } from "../../../tooling/repository/src/filesystem/paths.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { root, load } from "../fixtures/settings/runtime.fixture.mjs";
 import { openDatabase, createSettings, READ_ONLY_FIXTURE_SQL } from "../fixtures/settings/persistence.fixture.mjs";
 import { fixtureVersion } from "../fixtures/settings/application.fixture.mjs";

@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { OUTPUT_ROOT, PROJECT_ROOT } from "../../config/options.mjs";
 import { displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 const { formatExportDiagnostic } = messages;
 

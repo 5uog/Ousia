@@ -12,7 +12,7 @@ import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { run } from "../../../repository/src/execution/process.mjs";
 import { sectionBoundary } from "../../../terminal/render.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 const require = createRequire(import.meta.url);
 

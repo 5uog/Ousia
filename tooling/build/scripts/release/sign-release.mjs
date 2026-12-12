@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/src/cli-language.mjs";
+import "../../../messages/cli-language.mjs";
 
 import { writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -14,7 +14,7 @@ import { distribution, releaseTargets } from "../../src/distribution/distributio
 import { signArtifacts, signDistribution, updateSigner } from "../../src/distribution/update-signature.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 const signer = updateSigner();
 const { version } = readJson(MANIFEST_PATH);

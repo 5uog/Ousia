@@ -4,7 +4,7 @@
  */
 
 import assert from "node:assert/strict";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { test } from "node:test";
 import { join } from "node:path";
 import { distribution } from "../../../tooling/build/src/distribution/distribution.mjs";

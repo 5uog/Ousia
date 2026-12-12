@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/src/cli-language.mjs";
+import "../../../messages/cli-language.mjs";
 
 import { createRequire } from "node:module";
 import path from "node:path";
 import { collectFiles, readUtf8, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../../messages/src/catalog.cjs");
-const { logText } = require("../../../messages/src/catalog.cjs");
+const { errorText } = require("../../../messages/catalog.cjs");
+const { logText } = require("../../../messages/catalog.cjs");
 
 const cssFiles = collectFiles(["src"], (filePath) => path.extname(filePath) === ".css");
 const failures = [];

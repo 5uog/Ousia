@@ -12,7 +12,7 @@ import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { windowsProcesses, posixProcesses } from "./inventory.mjs";
 import { hasActiveApplication, hasActivePosixApplication, dependencyExecutables } from "./selection.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 /** @param {string} path */
 function pathAliases(path) {

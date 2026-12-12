@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/src/cli-language.mjs";
+import "../../../messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { directoryLayoutError, dockerDirectoryLayoutError } from "../../src/inspection/layout.mjs";
@@ -15,14 +15,14 @@ import { createRequire, isBuiltin } from "node:module";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { BUILD_CONFIG } from "../../../build/config/packaging.mjs";
 import { absolute, displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
-import { pending, verified } from "../../../messages/src/report.mjs";
+import { pending, verified } from "../../../messages/report.mjs";
 import { SOURCE_PATTERN, SOURCE_NAME_PATTERN, DOCKER_LAYOUT_ROOTS } from "../../config/repository.mjs";
 import { PUBLIC_ENTRY, UI_OWNERS } from "../../config/architecture.mjs";
 import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, TOOLING_PRODUCT_CONTRACTS, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { collectFiles, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 import { DOCKER_ENTRYPOINTS } from "../../../docker/config/entrypoints.mjs";
 import { commandEntrypoints } from "../../../repository/src/execution/commands.mjs";
 import { MANIFEST_PATH, SOURCE_ROOTS, TEST_ROOT } from "../../../repository/config/paths.mjs";

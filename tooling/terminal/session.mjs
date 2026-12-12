@@ -9,7 +9,7 @@ import { TERMINAL_SESSION } from "./config/presentation.mjs";
 import { createTerminalRenderer } from "./render.mjs";
 import { createPathPrefixProjection } from "./paths.mjs";
 import { terminalColors, terminalChildEnvironment } from "./colors.mjs";
-import messages from "../messages/src/catalog.cjs";
+import messages from "../messages/catalog.cjs";
 
 /** @param {string} [projectRoot] @returns {Promise<number | null>} */
 export async function runTerminalSession(projectRoot) {

@@ -9,7 +9,7 @@ import { EXPORT_TARGETS, PROJECT_ROOT } from "../config/options.mjs";
 import { renderDirectoryMarkdown } from "./output/renderer.mjs";
 import { defaultOutputPath, writeExportOutput } from "./output/writer.mjs";
 import { scanExportFiles } from "./source/scanner.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 
 const { formatExportDiagnostic } = messages;
 

@@ -27,7 +27,7 @@ import { updateSigner, workflowUpdateSigner } from "../../../tooling/build/src/d
 import { RELEASE_SOURCE } from "../../../tooling/repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../tooling/repository/config/paths.mjs";
 import { readJson } from "../../../tooling/repository/src/metadata/manifest.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { releaseBundleCases as testData } from "../fixtures/distribution/release-bundle.fixture.mjs";
 
 const { version } = readJson(MANIFEST_PATH);

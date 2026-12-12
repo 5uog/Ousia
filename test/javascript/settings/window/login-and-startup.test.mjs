@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { root, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createLinuxLogin, LOGIN_ENTRY, desktopEntryExec, PRODUCT, DESKTOP_PLATFORMS, applyStartupWindowState } from "../../fixtures/settings/desktop.fixture.mjs";

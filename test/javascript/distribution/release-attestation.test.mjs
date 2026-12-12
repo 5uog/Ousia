@@ -18,7 +18,7 @@ import { attestationFixture } from "../fixtures/config/attestation.fixture.mjs";
 import { releaseFixture } from "../fixtures/config/release.fixture.mjs";
 import { referenceFingerprint } from "../helpers/fingerprint.mjs";
 import { referenceSbom } from "../fixtures/release.fixture.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { releaseAttestationCases as testData } from "../fixtures/distribution/release-attestation.fixture.mjs";
 
 const { version } = readJson(MANIFEST_PATH);

@@ -18,7 +18,7 @@ import { MANIFEST_PATH, PROJECT_ROOT } from "../../tooling/repository/config/pat
 import { PRODUCT_NAME } from "../../tooling/repository/config/manifest.mjs";
 import { readJson } from "../../tooling/repository/src/metadata/manifest.mjs";
 import languageConfig from "../../tooling/messages/config/language.cjs";
-import messages from "../../tooling/messages/src/catalog.cjs";
+import messages from "../../tooling/messages/catalog.cjs";
 import { ansi, plain, colored, nativeColor, externalColors } from "./fixtures/config/terminal.fixture.mjs";
 import { terminalCases as testData } from "./fixtures/terminal.fixture.mjs";
 

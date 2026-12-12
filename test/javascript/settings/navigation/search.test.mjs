@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { compileSources } from "../../helpers/compile.mjs";
 import { searchCases as testData, searchCandidate } from "../../fixtures/settings/navigation/search.fixture.mjs";
 

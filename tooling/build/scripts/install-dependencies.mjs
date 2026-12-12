@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../messages/src/cli-language.mjs";
+import "../../messages/cli-language.mjs";
 
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { npmCommand } from "../../repository/src/execution/process.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 
 function npmVersion() {
   try {

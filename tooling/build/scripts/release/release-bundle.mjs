@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/src/cli-language.mjs";
+import "../../../messages/cli-language.mjs";
 
 import { appendFileSync } from "node:fs";
 
@@ -15,7 +15,7 @@ import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../src/distribution/update-signature.mjs";
 import { displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 const [command, input, output, ...extra] = process.argv.slice(2);
 if (command === "collect" && input && !output && extra.length === 0) await collectReleaseTarget(input);

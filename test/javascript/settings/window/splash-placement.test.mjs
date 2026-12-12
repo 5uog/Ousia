@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import ts from "typescript";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { requirePath } from "../../../../tooling/repository/src/filesystem/paths.mjs";
 import { compilerOptions } from "../../helpers/config/compilation.mjs";
 import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";

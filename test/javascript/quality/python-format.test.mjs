@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { withPythonWorkspace } from "../../../tooling/repository/src/python-source.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { createPythonFormatFixture, pythonFormatCases as testData } from "../fixtures/quality/python-format.fixture.mjs";
 
 const original = testData.original;

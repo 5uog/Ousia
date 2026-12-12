@@ -11,7 +11,7 @@ import { reportRepositoryCommand } from "../../../tooling/repository/src/executi
 import { PROJECT_ROOT } from "../../../tooling/repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../../tooling/repository/config/manifest.mjs";
 import languageConfig from "../../../tooling/messages/config/language.cjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 
 const status = await runTerminalSession(PROJECT_ROOT);
 

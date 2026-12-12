@@ -14,7 +14,7 @@ import { verifyNativeAuthentication } from "../../../tooling/build/src/distribut
 import { verifyWindowsAuthentication } from "../../../tooling/build/src/distribution/authentication/windows.mjs";
 import { verifyMacAuthentication } from "../../../tooling/build/src/distribution/authentication/macos.mjs";
 import { nativeSigningFixture as fixture } from "../fixtures/config/native-signing.fixture.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { nativeAuthenticationCases as testData } from "../fixtures/distribution/native-authentication.fixture.mjs";
 
 const windowsEnvironment = { OUSIA_NATIVE_RELEASE: testData.setup.nativeReleaseFlag, ...fixture.windowsPolicyEnvironment, OUSIA_WINDOWS_SIGNER_SHA1: fixture.windows.thumbprint.toLowerCase() };

@@ -20,7 +20,7 @@ import { LICENCE_LABELS, LICENCE_RESOURCES, PKG_LICENCE } from "../../../tooling
 import { distribution } from "../../../tooling/build/src/distribution/distribution.mjs";
 import { JAVASCRIPT_FIXTURE_ROOT } from "../../../tooling/repository/config/paths.mjs";
 import { absolute } from "../../../tooling/repository/src/filesystem/paths.mjs";
-import messages from "../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../tooling/messages/catalog.cjs";
 import { licensingCases as testData } from "../fixtures/distribution/licensing.fixture.mjs";
 
 test(messages.logText("test.distribution.licence-documents"), () => {

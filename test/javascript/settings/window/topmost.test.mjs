@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { INITIAL_SETTING_REVISION } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE } from "../../fixtures/settings/persistence.fixture.mjs";
 import { createDesktopSettings, TOPMOST_CONFIRMATION, createWindowTopmost, topmostFixture } from "../../fixtures/settings/desktop.fixture.mjs";

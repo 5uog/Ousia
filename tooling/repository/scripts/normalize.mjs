@@ -4,7 +4,7 @@
  */
 
 import { GIT } from "../config/git.mjs";
-import "../../messages/src/cli-language.mjs";
+import "../../messages/cli-language.mjs";
 
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -17,7 +17,7 @@ import { isBinaryFile, shouldExcludeFile, shouldExcludeDirectory } from "../src/
 import { GENERATED_EXPORT_FILE_NAMES } from "../../exporter/config/options.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText, logText } = require("../../messages/src/catalog.cjs");
+const { errorText, logText } = require("../../messages/catalog.cjs");
 
 const options = {
   includeHidden: true,

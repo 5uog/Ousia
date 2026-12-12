@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../messages/src/cli-language.mjs";
+import "../../messages/cli-language.mjs";
 
 import { fileURLToPath } from "node:url";
 import { DEVELOPMENT_RESTART } from "../config/paths.mjs";
@@ -14,7 +14,7 @@ import { prepareDesktop } from "../src/desktop/preparation.mjs";
 import { developmentElectronCommand, electronExecutable } from "../src/desktop/electron.mjs";
 import { PRODUCT_NAME } from "../../repository/config/manifest.mjs";
 import { sectionBoundary } from "../../terminal/render.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 
 const { sessionArgument, restartArgument, launchArgument, exitCode } = DEVELOPMENT_RESTART;
 const acceptedStatuses = [0, exitCode];

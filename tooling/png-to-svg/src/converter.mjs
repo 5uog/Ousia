@@ -14,8 +14,8 @@ import { outputNameFor, writeOutputs } from "./output-writer.mjs";
 import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
 
 const require = createRequire(import.meta.url);
-const { errorText } = require("../../messages/src/catalog.cjs");
-const { logText } = require("../../messages/src/catalog.cjs");
+const { errorText } = require("../../messages/catalog.cjs");
+const { logText } = require("../../messages/catalog.cjs");
 
 function sourceNames(sourceRoot) {
   return readdirSync(sourceRoot, { withFileTypes: true }).filter((entry) => entry.isFile() && extname(entry.name).toLowerCase() === PNG_TO_SVG_PROFILE.sourceExtension).map((entry) => entry.name).sort((left, right) => left.localeCompare(right));

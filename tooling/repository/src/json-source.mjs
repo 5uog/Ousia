@@ -4,7 +4,7 @@
  */
 
 import { tokenPattern } from "../config/format/json.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 
 export function tokenizeJson(text) {
   const tokens = [];

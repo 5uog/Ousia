@@ -9,7 +9,7 @@ import { NATIVE_SOURCE_ROOTS } from "../config/paths.mjs";
 import { collectFiles } from "./filesystem/files.mjs";
 import { requirePath } from "./filesystem/paths.mjs";
 import { runRustfmt } from "./execution/cargo.mjs";
-import messages from "../../messages/src/catalog.cjs";
+import messages from "../../messages/catalog.cjs";
 
 export function rustFiles() {
   return collectFiles([...NATIVE_SOURCE_ROOTS], (file) => RUST_FORMAT.sourcePattern.test(file));

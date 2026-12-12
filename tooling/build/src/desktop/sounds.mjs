@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { SOUND_ASSETS, SOUND_WAVE_PROFILE } from "../../config/sounds.mjs";
 import { WAV_STRUCTURE } from "../../constants/wave.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 /** @param {Buffer} bytes */
 export function validSound(bytes) {

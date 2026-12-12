@@ -5,7 +5,7 @@
 
 import { readJson } from "./manifest.mjs";
 import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../../config/paths.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 export function requireDevelopmentDependencies() {
   const manifest = readJson(MANIFEST_PATH);

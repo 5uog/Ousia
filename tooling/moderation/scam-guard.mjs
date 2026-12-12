@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { RELEASE_SOURCE } from "../repository/config/manifest.mjs";
 import { SCAM_GUARD, SCAM_GITHUB } from "./config/scam.mjs";
 import { detectScam } from "./scam-detect.mjs";
-import messages from "../messages/src/catalog.cjs";
+import messages from "../messages/catalog.cjs";
 
 const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
 const apiRoot = `${SCAM_GITHUB.repositoryPath}/${repository}`;

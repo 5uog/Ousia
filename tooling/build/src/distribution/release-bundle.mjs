@@ -20,7 +20,7 @@ import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import messages from "../../../messages/src/catalog.cjs";
+import messages from "../../../messages/catalog.cjs";
 
 const reportName = basename(BUILD_PATHS.distributionReport);
 const { version } = readJson(MANIFEST_PATH);

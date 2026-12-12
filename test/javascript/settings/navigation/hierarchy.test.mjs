@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import messages from "../../../../tooling/messages/src/catalog.cjs";
+import messages from "../../../../tooling/messages/catalog.cjs";
 import { SETTINGS_CATEGORIES, DEFAULT_SETTINGS_CATEGORY, SEARCH_TARGETS, isNavigationIntent, settingsMenuPlacement, settingsMenuEndPadding, projectStyleProperty, projectPixelLength, projectAttribute, POPUP_LAYOUT, expectedCategories, invalidCategory } from "../../fixtures/settings/navigation.fixture.mjs";
 import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, desktopSettingTarget } from "../../fixtures/settings/desktop.fixture.mjs";
 import { RENDERER_OPERATION, RENDERER_OPERATIONS, CONTRACT_VERSION, IPC, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";

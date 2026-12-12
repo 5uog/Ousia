@@ -4,7 +4,7 @@
  */
 
 import assert from "node:assert/strict";
-import messages from "../../tooling/messages/src/catalog.cjs";
+import messages from "../../tooling/messages/catalog.cjs";
 import { randomUUID, createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, renameSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
