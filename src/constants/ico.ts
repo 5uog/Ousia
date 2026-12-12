@@ -9,5 +9,3 @@ export const ICO_FORMAT = Object.freeze({
   lengthOffset: 14,
   imageOffset: 18
 });
-
-export const WINDOWS_SHORTCUT_EXTENSION = ".lnk";

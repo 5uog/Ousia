@@ -4,7 +4,8 @@
  */
 
 import { SHA256_DIGEST } from "../../constants/identity";
-import { ICO_FORMAT, WINDOWS_SHORTCUT_EXTENSION } from "../../constants/ico";
+import { ICO_FORMAT } from "../../constants/ico";
+import { POWERSHELL_ENCODED_COMMAND, WINDOWS_SHORTCUT_EXTENSION } from "../../constants/windows-shell";
 
 import { app, shell } from "electron";
 import type { BrowserWindow, NativeImage, ShortcutDetails } from "electron";
@@ -46,7 +47,7 @@ export function createWindowsShellIdentity(systemRoot: string | undefined) {
       if (!systemRoot || !win32.isAbsolute(systemRoot)) throw new ApplicationFailure({ id: "error.app.icon.shell" });
 
       const tool = win32.join(systemRoot, ...WINDOWS_POWERSHELL.path);
-      const query = Buffer.from(readFileSync(win32.join(app.getAppPath(), APP_FILES.windowsProgramsScript), "utf8").trimEnd(), "utf16le").toString("base64");
+      const query = Buffer.from(readFileSync(win32.join(app.getAppPath(), APP_FILES.windowsProgramsScript), POWERSHELL_ENCODED_COMMAND.sourceEncoding).trimEnd(), POWERSHELL_ENCODED_COMMAND.commandEncoding).toString(POWERSHELL_ENCODED_COMMAND.argumentEncoding);
       const directory = runSystemTool(tool, [...WINDOWS_POWERSHELL.arguments, query], "error.app.icon.shell").trim();
       if (!win32.isAbsolute(directory)) throw new ApplicationFailure({ id: "error.app.icon.shell" }, directory);
 
