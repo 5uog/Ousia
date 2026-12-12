@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join, win32 } from "node:path";
 import { createHash } from "node:crypto";
 import { LICENSING, LICENCE_STORAGE, installerReceiptMatches, sameLicence } from "../../config/app/licensing";
-import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../constants/desktop-platform";
 import { LANGUAGES } from "../../config/settings/appearance/appearance";
 import type { Language } from "../../config/settings/appearance/appearance";
 import { SHA256_DIGEST } from "../../constants/identity";

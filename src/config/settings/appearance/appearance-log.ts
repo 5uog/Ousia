@@ -11,7 +11,7 @@ import { sameThemeSchedule, scheduleParameters } from "../theme/theme-schedule";
 import type { Appearance } from "./appearance";
 import type { LogId, Message, ThemeColorLabel } from "../../shared/messages/types";
 import type { BackgroundGifSelection } from "../theme/theme-background";
-import { DESKTOP_PLATFORMS } from "../../app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../../constants/desktop-platform";
 
 export function appearanceMessages(previous: Appearance, value: Appearance, platform: string, gif: BackgroundGifSelection | null = null): Message<LogId>[] {
   const messages: Message<LogId>[] = [];

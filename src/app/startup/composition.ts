@@ -24,7 +24,7 @@ import type { GlobalShortcutSettings } from "./settings/global-shortcut";
 import { INITIAL_SHORTCUT_SNAPSHOT, hasShortcutConflict } from "../../config/settings/operation/shortcuts";
 import type { ShortcutChange } from "../../config/settings/operation/shortcuts";
 import type { ShortcutSettings } from "./settings/shortcuts";
-import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../constants/desktop-platform";
 import { PRODUCT } from "../../config/app/paths";
 import { DEFAULT_APPEARANCE } from "../../config/settings/appearance/defaults";
 import type { IconCommand, IconSnapshot } from "../../config/settings/image/application-icon";

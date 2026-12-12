@@ -43,7 +43,7 @@ import { createWindowTopmost } from "./state/topmost";
 import { createWindowSizeLock } from "./state/size-lock";
 import { connectWindowOpacity } from "./presentation/opacity";
 import { createWindowTitleBar } from "./presentation/title-bar";
-import { DESKTOP_PLATFORMS } from "../../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../../constants/desktop-platform";
 import { SPLASH_PRESENTATION } from "../../../constants/ipc";
 import { nativeMotionScale } from "./presentation/system-motion";
 import { desktopLogValue, presenceLogSubject } from "../../../config/settings/desktop/desktop-label";

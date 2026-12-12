@@ -15,7 +15,7 @@ import { BrowserWindow, ipcMain, screen } from "electron";
 import type { BrowserWindowConstructorOptions, IpcMainEvent, NativeImage } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../../../constants/desktop-platform";
 import { APP_FILES } from "../../../../config/app/paths";
 import { SPLASH, SPLASH_WINDOW, WINDOW_OPACITY, WINDOW_SECURITY } from "../../../../config/app/desktop/window";
 import { SPLASH_IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK, SPLASH_EVENT_FIELDS } from "../../../../constants/ipc";

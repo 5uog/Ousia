@@ -20,7 +20,7 @@ const { createLinuxLogin } = load(join(root, "src/app/lifecycle/login/linux-logi
 const { LOGIN_ENTRY, desktopEntryExec } = load(join(root, "src/config/app/desktop/login.js"));
 
 const { PRODUCT } = load(join(root, "src/config/app/paths.js"));
-const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
+const { DESKTOP_PLATFORMS } = load(join(root, "src/constants/desktop-platform.js"));
 
 const { applyStartupWindowState } = load(join(root, "src/app/lifecycle/windows/state/startup-state.js"));
 

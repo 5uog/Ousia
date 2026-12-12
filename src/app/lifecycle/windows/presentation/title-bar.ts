@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../../../constants/desktop-platform";
 import { TITLE_BAR_COLORS, TITLE_BAR_OPTIONS } from "../../../../config/app/desktop/window";
 import type { Snapshot } from "../../../../config/ipc/schemas/contract";
 import { activeThemeColors } from "../../../../config/settings/theme/theme";

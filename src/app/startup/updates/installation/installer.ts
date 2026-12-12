@@ -7,7 +7,7 @@ import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync
 import { basename, join } from "node:path";
 import { sameLicence } from "../../../../config/app/licensing";
 import type { LicenceIdentity } from "../../../../config/app/licensing";
-import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../../../constants/desktop-platform";
 import { RELEASE_SOURCE, artifactNames, compareProductVersions, isReleaseVersion, releaseAssetUrl } from "../../../../config/settings/updates/release";
 import { MAC_UPDATE } from "../../../../config/settings/updates/platforms/macos";
 import { MSI_UPDATE } from "../../../../config/settings/updates/platforms/msi";

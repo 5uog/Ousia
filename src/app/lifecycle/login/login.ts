@@ -7,7 +7,7 @@ import { app } from "electron";
 import { isAbsolute, win32 } from "node:path";
 import { env, platform } from "node:process";
 import { existsSync } from "node:fs";
-import { DESKTOP_PLATFORMS } from "../../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../../constants/desktop-platform";
 import { LOGIN_ENTRY } from "../../../config/app/desktop/login";
 import { PRODUCT } from "../../../config/app/paths";
 import { ApplicationFailure } from "../../../config/shared/messages/failure";

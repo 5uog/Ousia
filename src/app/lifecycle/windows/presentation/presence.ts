@@ -5,7 +5,7 @@
 
 import { app } from "electron";
 import type { BrowserWindow, NativeImage } from "electron";
-import { DESKTOP_PLATFORMS } from "../../../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../../../constants/desktop-platform";
 
 const mac = process.platform === DESKTOP_PLATFORMS.mac;
 let pendingDock = Promise.resolve();

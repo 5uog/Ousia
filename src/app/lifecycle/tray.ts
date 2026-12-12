@@ -5,7 +5,8 @@
 
 import { Menu, Tray } from "electron";
 import type { NativeImage } from "electron";
-import { DESKTOP_PLATFORMS, MACOS_TRAY_ICON_SIZE } from "../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../constants/desktop-platform";
+import { MACOS_TRAY_ICON_SIZE } from "../../config/app/desktop/platform";
 import { translate } from "../../config/shared/messages/catalog";
 import type { Application } from "../startup/composition";
 

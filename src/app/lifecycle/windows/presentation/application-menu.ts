@@ -5,7 +5,8 @@
 
 import type { Menu } from "electron";
 import type { Application } from "../../../startup/composition";
-import { DESKTOP_PLATFORMS, MACOS_QUIT_ACCELERATOR } from "../../../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../../../constants/desktop-platform";
+import { MACOS_QUIT_ACCELERATOR } from "../../../../config/app/desktop/platform";
 import { translate } from "../../../../config/shared/messages/catalog";
 
 export function observeApplicationMenu(menu: typeof Menu, application: Application, quit: () => void) {

@@ -14,7 +14,7 @@ import { app, dialog, globalShortcut, nativeTheme, Notification, powerMonitor, s
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCT } from "../../config/app/paths";
-import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
+import { DESKTOP_PLATFORMS } from "../../constants/desktop-platform";
 import { configureCompositing } from "./compositing";
 import { setDockVisibility } from "../lifecycle/windows/presentation/presence";
 import { createJobs } from "../../jobs/entry";

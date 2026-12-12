@@ -135,7 +135,7 @@ test(messages.logText("test.settings.appearance-logs"), () => {
   const { appearanceMessages } = load(join(root, "src/config/settings/appearance/appearance-log.js"));
   const { SPLASH_DURATION } = load(join(root, "src/config/settings/appearance/appearance.js"));
   const { DEFAULT_APPEARANCE } = load(join(root, "src/config/settings/appearance/defaults.js"));
-  const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
+  const { DESKTOP_PLATFORMS } = load(join(root, "src/constants/desktop-platform.js"));
   const previous = { ...DEFAULT_APPEARANCE, language: samples.language, theme: samples.theme, showTaskbar: samples.showTaskbar, showSplash: samples.showSplash, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: samples.playSplashGif };
   const value = { ...DEFAULT_APPEARANCE, language: samples.languageEn, theme: samples.themeDark, showTaskbar: samples.showTaskbarDisabled, showSplash: samples.showSplashDisabled, splashMinimumSeconds: SPLASH_DURATION.initial + SPLASH_DURATION.step, playSplashGif: samples.playSplashGifDisabled };
   assert.deepEqual(appearanceMessages(previous, previous, DESKTOP_PLATFORMS.windows), samples.expectedAppearanceMessages());

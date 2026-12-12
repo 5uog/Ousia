@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DESKTOP_PLATFORMS } from "./platform";
+import { DESKTOP_PLATFORMS } from "../../../constants/desktop-platform";
 
 export const CHROMIUM_FEATURE_SWITCH = Object.freeze({ enabled: "enable-features", disabled: "disable-features" });
 export const CHROMIUM_COMPOSITING = Object.freeze({ reuseRenderPasses: "AllowUndamagedNonrootRenderPassToSkip", bufferQueue: "BufferQueue", bypassOutdatedSurfaceActivation: "BypassOutdatedSurfaceActivation" });
