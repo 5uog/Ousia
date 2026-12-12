@@ -4,7 +4,8 @@
  */
 
 import type { app } from "electron";
-import { CHROMIUM_FEATURE_SWITCH, compositingFeatures } from "../../config/app/desktop/compositing";
+import { compositingFeatures } from "../../config/app/desktop/compositing";
+import { CHROMIUM_FEATURE_SWITCH } from "../../constants/chromium";
 
 type CommandLine = Pick<typeof app.commandLine, "getSwitchValue" | "appendSwitch">;
 

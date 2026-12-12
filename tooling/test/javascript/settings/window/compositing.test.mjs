@@ -12,7 +12,7 @@ import { compositingCases as testData } from "../../fixtures/settings/window/com
 
 test(messages.logText("test.settings.compositing"), () => {
   const samples = testData.settingsCompositing;
-  const { CHROMIUM_FEATURE_SWITCH, CHROMIUM_COMPOSITING } = load(join(root, "src/config/app/desktop/compositing.js"));
+  const { CHROMIUM_FEATURE_SWITCH, CHROMIUM_COMPOSITING } = load(join(root, "src/constants/chromium.js"));
   const { DESKTOP_PLATFORMS } = load(join(root, "src/constants/desktop-platform.js"));
   const { configureCompositing } = load(join(root, "src/app/startup/compositing.js"));
   const { enabled, disabled } = CHROMIUM_FEATURE_SWITCH;

@@ -4,9 +4,7 @@
  */
 
 import { DESKTOP_PLATFORMS } from "../../../constants/desktop-platform";
-
-export const CHROMIUM_FEATURE_SWITCH = Object.freeze({ enabled: "enable-features", disabled: "disable-features" });
-export const CHROMIUM_COMPOSITING = Object.freeze({ reuseRenderPasses: "AllowUndamagedNonrootRenderPassToSkip", bufferQueue: "BufferQueue", bypassOutdatedSurfaceActivation: "BypassOutdatedSurfaceActivation" });
+import { CHROMIUM_COMPOSITING } from "../../../constants/chromium";
 
 export function compositingFeatures(platform: string): readonly string[] {
   const activation = CHROMIUM_COMPOSITING.bypassOutdatedSurfaceActivation;
