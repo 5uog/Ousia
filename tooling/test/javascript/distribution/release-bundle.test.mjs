@@ -276,7 +276,7 @@ test(messages.logText("test.distribution.publication"), async (t) => {
 
     const path = args.find((value) => value.startsWith(`repos/${repository}/`)).slice(`repos/${repository}/`.length);
     const method = args.includes(samples.methodArgument) ? args[args.indexOf(samples.methodOption) + 1] : samples.defaultHttpMethod;
-    const fields = Object.fromEntries(args.filter((value, index) => samples.fieldArguments().includes(args[index - 1])).map((value) => {
+    const fields = Object.fromEntries(args.filter((_value, index) => samples.fieldArguments().includes(args[index - 1])).map((value) => {
       const index = value.indexOf(samples.fieldAssignmentSeparator);
       return [value.slice(samples.fieldNameStart, index), value.slice(index + 1)];
     }));
