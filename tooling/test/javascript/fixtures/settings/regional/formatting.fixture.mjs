@@ -46,7 +46,6 @@ export const formattingCases = {
     formatDecimalSecond: "en",
     grouping: "space",
     expectedFormatDecimal: /** @type {const} */ ("1 234 567.89"),
-
     formatDecimalSecondJa: "ja",
     groupingNone: "none",
     expectedFormatDecimalValue123456789: /** @type {const} */ ("1234567.89"),
@@ -54,21 +53,18 @@ export const formattingCases = {
     formatDecimalValue1005: "1.005",
     formatDecimalFourth: "2",
     expectedFormatDecimalValue100: /** @type {const} */ ("1.00"),
-
     formatDecimalValue1015: "1.015",
     expectedFormatDecimalValue102: /** @type {const} */ ("1.02"),
 
     formatDecimalValue0001: "-0.001",
     zeroFormat: "dash",
     expectedFormatDecimal2: /** @type {const} */ ("–"),
-
     formatDecimalNull: null,
     expectedFormatDecimal3: /** @type {const} */ ("—"),
 
     formatDecimalValue12345: "-123.45",
     negativeFormat: "parentheses",
     expectedFormatDecimal4: /** @type {const} */ ("(123.45)"),
-
     negativeFormatTriangle: "triangle",
     expectedFormatDecimal5: /** @type {const} */ ("△123.45"),
 
@@ -79,7 +75,6 @@ export const formattingCases = {
     formatDecimalValue0: "0",
     zeroFormatFixed: "fixed",
     expectedFormatDecimalValue000: /** @type {const} */ ("0.00"),
-
     formatDecimalValue0000: "0.000",
     zeroFormatInteger: "integer",
     expectedFormatDecimalValue0: /** @type {const} */ ("0"),
@@ -89,24 +84,18 @@ export const formattingCases = {
     expectedFormatDecimalValue0123: /** @type {const} */ ("0.123"),
 
     scientific: "auto",
-
     formatDecimalValue1000000000: "1000000000",
     expectedFormatDecimalValue100000e9: /** @type {const} */ ("1.00000e9"),
-
     formatDecimalValue999999999: "999999999",
     expectedFormatDecimal7: /** @type {const} */ ("999,999,999"),
-
     formatDecimalValue00000001: "0.0000001",
     expectedFormatDecimalValue100000e7: /** @type {const} */ ("1.00000e-7"),
-
     formatDecimalValue0000001: "0.000001",
     expectedFormatDecimalValue0000001: /** @type {const} */ ("0.000001"),
-
     formatDecimalValue9999995000: "9999995000",
     expectedFormatDecimalValue100000e10: /** @type {const} */ ("1.00000e10"),
 
     formatDecimalValue1e7: "1e-7",
-
     formatDecimalInfinity: "Infinity"
   },
 
