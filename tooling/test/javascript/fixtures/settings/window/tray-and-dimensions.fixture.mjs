@@ -6,6 +6,10 @@
 export const trayAndDimensionsCases = {
   settingsTray: {
     destroyed: false,
+    expectedActiveTrayCount: 1,
+    expectedRevealCount: 1,
+    expectedQuitCount: 1,
+    quitMenuIndex: 2,
     image: null,
     menu: () => [],
     resize: () => ({}),

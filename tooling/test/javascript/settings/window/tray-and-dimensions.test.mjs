@@ -14,40 +14,14 @@ import { createApplication, fixtureVersion } from "../../fixtures/settings/appli
 import { createDesktopSettings, WINDOW_GEOMETRY, WINDOW } from "../../fixtures/settings/desktop.fixture.mjs";
 import { injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { trayAndDimensionsCases as testData } from "../../fixtures/settings/window/tray-and-dimensions.fixture.mjs";
+import { createTrayMock } from "../../mocks/tray.mock.mjs";
 
 test(messages.logText("test.settings.tray"), () => {
   const samples = testData.settingsTray;
-  /** @type {TrayFixture[]} */
-  const instances = [];
-
-  class TrayFixture extends EventEmitter {
-    destroyed = samples.destroyed;
-    image = samples.image;
-    /** @type {{ click?: () => void; label?: string }[]} */
-    menu = samples.menu();
-    constructor(image) {
-      super();
-      this.image = image;
-      instances.push(this);
-    }
-    setToolTip() {}
-    setContextMenu(menu) {
-      this.menu = menu;
-    }
-    setImage(image) {
-      this.image = image;
-    }
-    isDestroyed() {
-      return this.destroyed;
-    }
-    destroy() {
-      this.destroyed = true;
-    }
-  }
-
+  const { Tray, instances } = createTrayMock(samples);
   const { createTrayController } = injected("src/app/lifecycle/tray.js", {
     electron: {
-      Tray: TrayFixture,
+      Tray,
       Menu: {
         buildFromTemplate: (items) => items
       }
@@ -63,19 +37,19 @@ test(messages.logText("test.settings.tray"), () => {
   const tray = createTrayController(() => icon, application, () => reveals++, () => quits++);
   assert.equal(tray.setVisible(samples.setVisible), true);
   assert.equal(tray.setVisible(samples.setVisible), true);
-  assert.equal(instances.length, 1);
+  assert.equal(instances.length, samples.expectedActiveTrayCount);
   const first = instances[0];
   first.emit("click");
-  first.menu[2].click();
-  assert.equal(reveals, 1);
-  assert.equal(quits, 1);
+  first.menu[samples.quitMenuIndex].click();
+  assert.equal(reveals, samples.expectedRevealCount);
+  assert.equal(quits, samples.expectedQuitCount);
   const { appearance, appearanceRevision } = application.snapshot();
   icon = makeImage();
   application.setAppearance({
     expectedRevision: appearanceRevision,
     value: { ...appearance, language: samples.language }
   });
-  assert.equal(first.menu[2].label, translate(samples.translate, samples.quitMenuMessage()));
+  assert.equal(first.menu[samples.quitMenuIndex].label, translate(samples.translate, samples.quitMenuMessage()));
   assert.equal(tray.setVisible(samples.setVisibleDisabled), false);
   assert.equal(first.destroyed, true);
   assert.equal(tray.setVisible(samples.setVisible), true);
