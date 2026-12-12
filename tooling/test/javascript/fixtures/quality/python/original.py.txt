@@ -1,0 +1,7 @@
+def sample(flag):
+    value = 'first'
+
+    if flag:
+        return value
+
+    return 'second'
