@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { readFileSync } from "node:fs";
+
 export const licensingCases = {
   distributionLicenceDocuments: {
     encodeAgreementRtf: "A{\\}\n日\u{20BB7}",
@@ -30,7 +32,7 @@ export const licensingCases = {
     joinSecondJaLproj: "ja.lproj",
     joinSecondLicenseRtf: "License.rtf",
     joinSecondDistributionXml: "distribution.xml",
-    distribution: /** @type {const} */ ('<installer-gui-script minSpecVersion="2"><license file="/tmp/agreement-en.rtf"/><pkg-ref id="io.ousia.desktop">io.ousia.desktop.pkg</pkg-ref></installer-gui-script>'),
+    distribution: readFileSync(new URL("./pkg/distribution.fixture.xml", import.meta.url), "utf8").trimEnd(),
     expectedResult: () => /<license\b[^>]*\bfile="License\.rtf"[^>]*\/>/u,
     expectedResult2: () => /<license\b[^>]*\bmime-type="text\/rtf"[^>]*\/>/u,
     expectedResult3: () => /<pkg-ref id="io\.ousia\.desktop">io\.ousia\.desktop\.pkg<\/pkg-ref>/u,
@@ -38,8 +40,8 @@ export const licensingCases = {
     replaceSecond: 'mime-type="text/plain"',
     replace2: 'file="License.rtf"',
     replaceSecond2: 'file="en.lproj/License.rtf"',
-    bindPkgLicence: "<installer-gui-script/>",
-    bindPkgLicence2: '<license file="a"/><license file="b"/>'
+    bindPkgLicence: readFileSync(new URL("./pkg/missing-license.fixture.xml", import.meta.url), "utf8").trimEnd(),
+    bindPkgLicence2: readFileSync(new URL("./pkg/duplicate-license.xml.invalid", import.meta.url), "utf8").trimEnd()
   },
 
   distributionLicenceMsi: {
@@ -72,7 +74,7 @@ export const licensingCases = {
     expectedTransformed5: () => /Action="OusiaRequireLicence" Before="InstallInitialize"/u,
     installerReceiptSecond: "en",
     installerReceiptSecondJa: "ja",
-    bindMsiLicence: "<Wix/>",
+    bindMsiLicence: readFileSync(new URL("./wix/missing-license-dialog.fixture.xml", import.meta.url), "utf8").trimEnd(),
     joinSecond: "ousia-msi-licence-",
     joinSecondProjectWxs: "project.wxs",
     expectedResult: () => /<DialogRef Id="InstallScopeDlg"\/>/u
@@ -119,7 +121,7 @@ export const licensingCases = {
     writeFileSyncSecond: "old-revision",
     installerReceiptSecond: "ja",
     writeFileSyncSecondModified: "modified",
-    anchor: /** @type {const} */ ('if [ -z "$APPIMAGE_EXIT_AFTER_INSTALL" ] ; then\n  trap atexit EXIT\nfi'),
+    anchor: readFileSync(new URL("./bash/appimage-exit-anchor.fixture.sh", import.meta.url), "utf8").trimEnd(),
     indexOf: "sha256sum",
     indexOfTrapAtexit: "trap atexit",
     bindAppImageLicence: ""
