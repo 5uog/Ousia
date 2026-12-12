@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use crate::config::protocol::{ADD, CEILING, FLOOR, HALF_EVEN, MONEY, MULTIPLY, REFERENCE, REFERENCE_QUANTITY_INSTRUMENT, TOWARD_ZERO, UNKNOWN_OPERATION};
+use crate::constants::protocol::{ADD, CEILING, FLOOR, HALF_EVEN, MONEY, MULTIPLY, REFERENCE, REFERENCE_QUANTITY_INSTRUMENT, TOWARD_ZERO, UNKNOWN_OPERATION};
 use ousia_domain::{Currency, Decimal, DecimalError, Money, Quantity, Rounding};
 
 fn money(currency: &str, amount: &str) -> Result<Money, &'static str> {

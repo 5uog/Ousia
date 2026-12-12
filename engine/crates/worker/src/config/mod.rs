@@ -4,6 +4,6 @@
 pub(crate) mod projection;
 pub(crate) mod protocol;
 
-mod runtime_contract {
+pub(crate) mod runtime_contract {
   include!(concat!(env!("OUT_DIR"), "/runtime_contract.rs"));
 }

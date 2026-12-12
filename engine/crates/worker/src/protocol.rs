@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-pub use crate::config::protocol::{CALCULATION, ERROR, MALFORMED, MAX_FRAME, PROGRESS, PROJECTION, REFERENCE_MISMATCH, RESULT, VERSION, VERSION_MISMATCH};
-use crate::config::protocol::{UUID_LENGTH, UUID_SEPARATOR_POSITIONS};
+pub use crate::config::protocol::MAX_FRAME;
+pub use crate::constants::protocol::{CALCULATION, ERROR, MALFORMED, PROGRESS, PROJECTION, REFERENCE_MISMATCH, RESULT, VERSION, VERSION_MISMATCH};
+use crate::constants::protocol::{UUID_LENGTH, UUID_SEPARATOR_POSITIONS};
 
 // The wire grammar is a JSON array of canonical ASCII strings. All tokens are
 // identifiers or decimal literals, so escaping and arbitrary JSON objects are excluded.
