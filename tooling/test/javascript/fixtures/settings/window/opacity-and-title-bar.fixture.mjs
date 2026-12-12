@@ -19,7 +19,7 @@ export const opacityAndTitleBarCases = {
       { key: "opacity", error: "error.desktop.apply" }
     ],
     expectedStatusPending: /** @type {const} */ ("pending"),
-    createWindowOpacitySecondDisabled: false
+    unsupportedOpacityPlatform: false
   },
 
   settingsInactiveOpacity: {
@@ -41,9 +41,9 @@ export const opacityAndTitleBarCases = {
     expectedEffective: /** @type {const} */ ("system"),
     get: "titleBar",
     expectedGet: /** @type {const} */ ("custom"),
-    recordEffectiveSecondCustom: "custom",
+    effectiveCustomTitleBar: "custom",
     expectedStatusApplied: /** @type {const} */ ("applied"),
-    expectedMap2: () => ["log.desktop.saved", "log.desktop.applied"],
+    expectedSavedAndAppliedLogs: () => ["log.desktop.saved", "log.desktop.applied"],
     isRequest: "titleBarObserved",
     input: true,
     inputDisabled: false,
@@ -55,16 +55,16 @@ export const opacityAndTitleBarCases = {
     assignSecond: () => ({ visible: true }),
     event: "geometrychange",
     expectedSent: () => [true],
-    expectedSent2: () => [true, false, true],
+    requestsAfterVisibilityChanges: () => [true, false, true],
     ok: true,
     value: true,
     expectedFailures: () => [],
     okDisabled: false,
     error: () => ({ id: "error.settings.conflict" }),
-    expectedSent3: () => [true, false, true, true],
-    expectedSent4: () => [true, false, true, true, true],
-    expectedSent5: () => [true, false, true, true, true, false],
-    expectedSent6: () => [true, false, true, true, true, false, false]
+    requestsAfterRejectedObservation: () => [true, false, true, true],
+    requestsAfterRetry: () => [true, false, true, true, true],
+    requestsBeforeDisconnect: () => [true, false, true, true, true, false],
+    requestsAfterUnavailableOverlay: () => [true, false, true, true, true, false, false]
   },
 
   settingsTitleBarPalette: {
@@ -85,8 +85,8 @@ export const opacityAndTitleBarCases = {
     update2: () => ({ theme: /** @type {const} */ ("system") }),
     update3: () => ({ theme: /** @type {const} */ ("scheduled") }),
     expectedLength: /** @type {const} */ (4),
-    dateFourthValue7: 7,
-    dateFifthValue0: 0,
+    scheduledTransitionHour: 7,
+    scheduledTransitionMinute: 0,
     at: -1,
     updateThemeCustomTheme: () => ({
       theme: /** @type {const} */ ("custom"),
@@ -107,7 +107,7 @@ export const opacityAndTitleBarCases = {
         colors: { background: "#101010" }
       }
     }),
-    expectedLengthValue8: /** @type {const} */ (8),
+    expectedPaletteSubmissionCount: /** @type {const} */ (8),
     assertFixedLog: () => ({ id: "log.window.title_bar.palette.failed" })
   }
 };

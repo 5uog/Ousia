@@ -66,7 +66,7 @@ test(messages.logText("test.settings.opacity"), async () => {
     await preferences.applyStored(samples.applyStored);
     assert.equal(preferences.snapshot().opacity.application.effective, minimum);
 
-    const unsupported = createWindowOpacity(() => window, samples.createWindowOpacitySecondDisabled);
+    const unsupported = createWindowOpacity(() => window, samples.unsupportedOpacityPlatform);
     assert.throws(() => unsupported.apply(minimum), errorId("error.desktop.unsupported"));
     assert.equal(DESKTOP_SETTINGS.opacity.validate(minimum - 1), false);
     assert.equal(DESKTOP_SETTINGS.opacity.validate(maximum + 1), false);
@@ -157,9 +157,9 @@ test(messages.logText("test.settings.title-bar"), async () => {
 
     const restored = createDesktopSettings(createSettings(database));
     assert.equal(restored.get(samples.get), samples.expectedGet);
-    preferences.recordEffective(samples.recordEffective, samples.recordEffectiveSecondCustom, undefined, pending.record.revision);
+    preferences.recordEffective(samples.recordEffective, samples.effectiveCustomTitleBar, undefined, pending.record.revision);
     assert.equal(preferences.snapshot().titleBar.application.status, samples.expectedStatusApplied);
-    assert.deepEqual(operations.map(({ id }) => id), samples.expectedMap2());
+    assert.deepEqual(operations.map(({ id }) => id), samples.expectedSavedAndAppliedLogs());
     assert.ok(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.input }));
     assert.ok(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.inputDisabled }));
     assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.inputCustom }), false);
@@ -203,19 +203,19 @@ test(messages.logText("test.settings.title-bar-observation"), async () => {
   geometryChanged();
   overlay.visible = true;
   geometryChanged();
-  assert.deepEqual(sent, samples.expectedSent2());
+  assert.deepEqual(sent, samples.requestsAfterVisibilityChanges());
 
   pending[0].reject(new Error());
   pending[1].resolve({ ok: samples.ok, value: samples.value });
   await new Promise((resolve) => setImmediate(resolve));
   geometryChanged();
-  assert.deepEqual(sent, samples.expectedSent2());
+  assert.deepEqual(sent, samples.requestsAfterVisibilityChanges());
   assert.deepEqual(failures, samples.expectedFailures());
 
   pending[2].resolve({ ok: samples.okDisabled, error: samples.error() });
   await new Promise((resolve) => setImmediate(resolve));
   geometryChanged();
-  assert.deepEqual(sent, samples.expectedSent3());
+  assert.deepEqual(sent, samples.requestsAfterRejectedObservation());
   assert.deepEqual(failures, samples.expectedFailures());
 
   const currentFailure = new Error();
@@ -223,25 +223,25 @@ test(messages.logText("test.settings.title-bar-observation"), async () => {
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(failures, [currentFailure]);
   geometryChanged();
-  assert.deepEqual(sent, samples.expectedSent4());
+  assert.deepEqual(sent, samples.requestsAfterRetry());
   pending[4].resolve({ ok: samples.ok, value: samples.value });
   await new Promise((resolve) => setImmediate(resolve));
   geometryChanged();
-  assert.deepEqual(sent, samples.expectedSent4());
+  assert.deepEqual(sent, samples.requestsAfterRetry());
 
   overlay.visible = false;
   geometryChanged();
-  assert.deepEqual(sent, samples.expectedSent5());
+  assert.deepEqual(sent, samples.requestsBeforeDisconnect());
   disconnect();
   pending[5].reject(new Error());
   await new Promise((resolve) => setImmediate(resolve));
   overlay.visible = true;
   geometryChanged();
-  assert.deepEqual(sent, samples.expectedSent5());
+  assert.deepEqual(sent, samples.requestsBeforeDisconnect());
   assert.deepEqual(failures, [currentFailure]);
 
   const disconnectUnavailable = observeTitleBar();
-  assert.deepEqual(sent, samples.expectedSent6());
+  assert.deepEqual(sent, samples.requestsAfterUnavailableOverlay());
   pending[6].resolve({ ok: samples.ok, value: samples.value });
   disconnectUnavailable();
 });
@@ -298,7 +298,7 @@ test(messages.logText("test.settings.title-bar-palette"), () => {
     assert.deepEqual(submitted, [light, dark, light, dark]);
     update(samples.update3());
     assert.equal(submitted.length, samples.expectedLength);
-    now = new Date(samples.date, samples.dateSecond, samples.dateThird, samples.dateFourthValue7, samples.dateFifthValue0);
+    now = new Date(samples.date, samples.dateSecond, samples.dateThird, samples.scheduledTransitionHour, samples.scheduledTransitionMinute);
     application.refreshScheduledTheme();
     assert.deepEqual(submitted.at(samples.at), light);
     update(samples.updateThemeCustomTheme());
@@ -307,10 +307,10 @@ test(messages.logText("test.settings.title-bar-palette"), () => {
     assert.deepEqual(submitted.at(samples.at), light);
     update(samples.update4());
     assert.deepEqual(submitted.at(samples.at), dark);
-    assert.equal(submitted.length, samples.expectedLengthValue8);
+    assert.equal(submitted.length, samples.expectedPaletteSubmissionCount);
     application.desktopChanged();
     titleBar.synchronize(manualLight, () => assert.fail());
-    assert.equal(submitted.length, samples.expectedLengthValue8);
+    assert.equal(submitted.length, samples.expectedPaletteSubmissionCount);
 
     const current = application.snapshot();
     const failure = new Error();
