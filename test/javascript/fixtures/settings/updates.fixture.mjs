@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 
 export const updatesCases = {
   setup: {
-    compileSources: () => ["config", "constants", "storage", "app/startup/updates"],
+    compileSources: () => ["config", "constants", "helpers", "storage", "app/startup/updates"],
     fixtureDigest: /** @type {const} */ ("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
     draft: false,
     includes: "-rc.",

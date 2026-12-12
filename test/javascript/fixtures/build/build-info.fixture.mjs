@@ -19,7 +19,7 @@ import { createBuildInfoDependencies } from "../../mocks/build-info.mock.mjs";
 export const buildInfoCases = {
   setup: {
     temporaryScope: "ousia-build-info-",
-    compileSources: () => ["config", "constants", "runtime"],
+    compileSources: () => ["config", "constants", "helpers", "runtime"],
     compiledDirectory: "compiled",
     buildInfoSource: "src/app/ipc/services/build-info.ts",
     buildInfoEntry: "src/app/ipc/services/build-info.js",

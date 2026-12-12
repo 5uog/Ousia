@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
 import { compileSources } from "../../helpers/compile.mjs";
 
-const root = compileSources(["config", "constants", "event-stream", "storage", "app/startup", "app/icons", "app/lifecycle", "app/ipc", "jobs", "ui/client", "preload"]);
+const root = compileSources(["config", "constants", "helpers", "event-stream", "storage", "app/startup", "app/icons", "app/lifecycle", "app/ipc", "jobs", "ui/client", "preload"]);
 const load = createRequire(import.meta.url);
 
 /** @param {string} relative @param {Record<string, unknown>} substitutions */

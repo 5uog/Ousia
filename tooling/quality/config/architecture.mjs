@@ -35,8 +35,9 @@ export const APPLICATION_OWNERS = Object.freeze({
   jobs: ["jobs", "config", "constants", "runtime", "storage"],
   storage: ["storage", "config", "constants"],
   preload: ["preload", "config", "constants"],
-  ui: ["ui", "config", "constants"],
-  config: ["config", "constants"],
+  ui: ["ui", "config", "constants", "helpers"],
+  config: ["config", "constants", "helpers"],
+  helpers: ["helpers", "constants"],
   constants: ["constants"],
   "event-stream": ["event-stream", "config", "constants"]
 });
@@ -49,6 +50,7 @@ export const APPLICATION_EXTERNALS = Object.freeze({
   preload: ["electron"],
   ui: ["react", "react-dom", "micromark"],
   config: [],
+  helpers: [],
   constants: [],
   "event-stream": []
 });
@@ -61,7 +63,7 @@ export const UI_OWNERS = Object.freeze({
   pages: ["pages", "components", "client"],
   shell: ["shell", "pages", "components", "client"]
 });
-export const PUBLIC_ENTRY = /^src\/(?:event-stream\/stream|storage\/entry|runtime\/entry|jobs\/entry|constants\/(?:identity|chromium|units|png|gif|ico|ipc|worker|jobs|decimal|windows-shell|desktop-platform|background-image|splash-image|shortcut-keys))\.ts$/u;
+export const PUBLIC_ENTRY = /^src\/(?:event-stream\/stream|storage\/entry|runtime\/entry|jobs\/entry|helpers\/decimal-conversion|constants\/(?:identity|chromium|units|png|gif|ico|ipc|worker|jobs|decimal|windows-shell|desktop-platform|background-image|splash-image|shortcut-keys))\.ts$/u;
 export const SQL_LITERAL_PATTERN = /^\s*(?:SELECT\s+(?:.+\bFROM\b|\d+\b|['"*?])|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b|(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|PRAGMA\s+\w+|COPY\s*\(|BEGIN(?:\s+(?:IMMEDIATE|TRANSACTION|DEFERRED|EXCLUSIVE)\b|\s*;)|(?:COMMIT|ROLLBACK)\s*;?\s*$)/isu;
 export const SQL_TRANSACTION_COMMAND_PATTERN = /^\s*(?:BEGIN|COMMIT|ROLLBACK)\s*$/iu;
 export const SQL_EXECUTION_METHODS = Object.freeze(["exec", "prepare", "run", "runAndReadAll"]);

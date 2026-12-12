@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 import { compileSources } from "../../helpers/compile.mjs";
 
-const root = compileSources(["config", "constants", "storage", "app/startup/settings", "ui/client"]);
+const root = compileSources(["config", "constants", "helpers", "storage", "app/startup/settings", "ui/client"]);
 const load = createRequire(import.meta.url);
 
 export const shortcutModules = Object.freeze({ keys: "src/config/settings/operation/shortcut-key.js", settings: "src/config/settings/operation/shortcuts.js", globalSettings: "src/config/settings/operation/global-shortcut.js", service: "src/app/startup/settings/shortcuts.js", storage: "src/storage/settings/values.js", database: "src/storage/database/connection.js", catalog: "src/config/shared/messages/catalog.js", failures: "src/config/shared/messages/failure.js", validation: "src/config/ipc/schemas/validation.js", ipc: "src/constants/ipc.js", dispatch: "src/ui/client/interaction/shortcut-dispatch.js", navigation: "src/config/ui/navigation/navigation.js", interaction: "src/config/ui/interaction/shortcuts.js", definition: "src/config/settings/definition.js", platform: "src/constants/desktop-platform.js", appearance: "src/config/settings/appearance/appearance.js" });

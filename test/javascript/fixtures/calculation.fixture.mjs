@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 export const calculationCases = {
   setup: {
     temporaryScope: "ousia-calculation-",
-    compileSources: () => ["config", "constants", "storage", "runtime", "jobs"],
+    compileSources: () => ["config", "constants", "helpers", "storage", "runtime", "jobs"],
     compiledDirectory: "compiled",
     sourceDirectory: "src",
     storageScope: "state-",
