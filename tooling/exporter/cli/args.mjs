@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEFAULT_TARGET, DEFAULT_EXPORT_OPTIONS, EXPORT_TARGETS, EXPORT_FORMATS, EXPORT_LANGUAGES, EXPORT_OPTION } from "../../config/options.mjs";
-import languageConfig from "../../../messages/config/language.cjs";
+import { DEFAULT_TARGET, DEFAULT_EXPORT_OPTIONS, EXPORT_TARGETS, EXPORT_FORMATS, EXPORT_LANGUAGES, EXPORT_OPTION } from "../config/options.mjs";
+import languageConfig from "../../messages/config/language.cjs";
 import { parseExcludeRules } from "./exclusions.mjs";
 import { exportIssue } from "./help.mjs";
 

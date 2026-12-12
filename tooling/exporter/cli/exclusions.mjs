@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { EXPORT_EXCLUDE_KINDS } from "../../config/options.mjs";
-import { normalizePath } from "../../../repository/src/filesystem/file-policy.mjs";
+import { EXPORT_EXCLUDE_KINDS } from "../config/options.mjs";
+import { normalizePath } from "../../repository/src/filesystem/file-policy.mjs";
 import { exportIssue } from "./help.mjs";
 
 const EXCLUDE_KINDS = new Set(EXPORT_EXCLUDE_KINDS);

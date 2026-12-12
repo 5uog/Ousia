@@ -5,12 +5,12 @@
 
 import { relative, resolve } from "node:path";
 import { readdirSync, statSync } from "node:fs";
-import { displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
+import messages from "../../messages/catalog.cjs";
 import { readExportSource } from "./reader.mjs";
-import { containsSecret } from "../../../repository/src/secrets.mjs";
-import { GENERATED_EXPORT_FILE_NAMES } from "../../config/options.mjs";
-import { normalizePath, shouldExcludeDirectory, shouldExcludeFile } from "../../../repository/src/filesystem/file-policy.mjs";
+import { containsSecret } from "../../repository/src/secrets.mjs";
+import { GENERATED_EXPORT_FILE_NAMES } from "../config/options.mjs";
+import { normalizePath, shouldExcludeDirectory, shouldExcludeFile } from "../../repository/src/filesystem/file-policy.mjs";
 
 const { formatExportDiagnostic } = messages;
 

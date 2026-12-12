@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { INVALID_ARGUMENT_STATUS } from "../../../messages/constants/cli-status.mjs";
+import { INVALID_ARGUMENT_STATUS } from "../../messages/constants/cli-status.mjs";
 
 import { parseExportArgs, validateExportArgs } from "./args.mjs";
 import { renderExportErrors, renderExportHelp } from "./help.mjs";

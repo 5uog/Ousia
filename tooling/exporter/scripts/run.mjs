@@ -5,7 +5,7 @@
 
 import "../../messages/cli-language.mjs";
 
-import { runExportDirectoryMarkdownCli } from "../src/cli/entry.mjs";
+import { runExportDirectoryMarkdownCli } from "../cli/entry.mjs";
 
 function formatScriptError(error) {
   return error?.stack || error?.message || String(error);
