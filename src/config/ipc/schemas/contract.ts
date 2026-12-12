@@ -32,7 +32,7 @@ import type { JobRecord, JobArtifact } from "../../jobs/contract";
 import type { NavigationState } from "../../ui/navigation/navigation-pages";
 import type { SettingsCategory } from "../../ui/navigation/settings-categories";
 import type { NavigationIntent, Page } from "../../ui/navigation/navigation";
-import type { RendererOperation } from "../operations/renderer-operation";
+import type { RendererOperation } from "./renderer-operation";
 import type { ConfirmationRequest, ConfirmationResponse, RendererConfirmationAction } from "../../app/desktop/dialog";
 import type { ErrorId, Message } from "../../shared/messages/types";
 

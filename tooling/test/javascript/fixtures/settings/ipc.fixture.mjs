@@ -6,7 +6,7 @@
 import { join } from "node:path";
 import { root, load } from "./runtime.fixture.mjs";
 
-const { RENDERER_OPERATION } = load(join(root, "src/config/ipc/operations/renderer-operation.js"));
+const { RENDERER_OPERATION } = load(join(root, "src/constants/ipc.js"));
 const { CONTRACT_VERSION, IPC, SPLASH_IPC, SPLASH_PRESENTATION } = load(join(root, "src/constants/ipc.js"));
 const { isRequest } = load(join(root, "src/config/ipc/schemas/validation.js"));
 const { isErrorId } = load(join(root, "src/config/jobs/validation.js"));

@@ -7,7 +7,7 @@ import { TooltipTarget } from "../../../components/overlays/contextual-help";
 import { useState } from "react";
 import { iconUrl } from "../../../../config/ui/assets";
 import type { ThemeVisualKey } from "../../../../config/settings/theme/theme-visuals";
-import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
+import { RENDERER_OPERATION } from "../../../../constants/ipc";
 import { reportRendererOperation } from "../../../client/state/transport";
 import { CORNER_PRESETS, isThemeVisualValue, sameThemeVisuals, THEME_PERCENT, THEME_EFFECT_KEYS, THEME_VISUALS } from "../../../../config/settings/theme/theme-visuals";
 import { APPEARANCE_SETTINGS } from "../../../../config/settings/appearance/appearance-definition";

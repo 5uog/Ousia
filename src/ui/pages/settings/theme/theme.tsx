@@ -12,7 +12,7 @@ import { isThemeSchedule, sameThemeSchedule } from "../../../../config/settings/
 import { isThemeColor, THEME_COLOR_ROLES, THEME_CONTRAST, themeColorTarget, themeContrast } from "../../../../config/settings/theme/theme-colors";
 import type { ThemeColorRole } from "../../../../config/settings/theme/theme-colors";
 import { sameCustomTheme } from "../../../../config/settings/theme/custom-theme";
-import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
+import { RENDERER_OPERATION } from "../../../../constants/ipc";
 import { reportRendererOperation } from "../../../client/state/transport";
 import { THEMES, THEME_MODES } from "../../../../config/settings/appearance/appearance";
 import { UI_TARGETS } from "../../../../config/ui/navigation/navigation";

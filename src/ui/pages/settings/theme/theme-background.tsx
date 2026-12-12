@@ -11,7 +11,7 @@ import { GIF_MIME } from "../../../../constants/gif";
 import { BACKGROUND_MODES, encodeBackgroundGif, isBackgroundMode, KEEP_THEME_BACKGROUND } from "../../../../config/settings/theme/theme-background";
 import { isThemeVisualValue } from "../../../../config/settings/theme/theme-visuals";
 import { APPEARANCE_SETTINGS } from "../../../../config/settings/appearance/appearance-definition";
-import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
+import { RENDERER_OPERATION } from "../../../../constants/ipc";
 import { UI_TARGETS } from "../../../../config/ui/navigation/navigation";
 import { reportRendererOperation } from "../../../client/state/transport";
 import { createBackgroundPreview, prepareBackgroundFile, reportBackgroundFailure } from "../../../client/images/appearance-image";

@@ -6,7 +6,7 @@
 import { WINDOW_SIZE_INPUT } from "../../../../config/settings/desktop/window-geometry";
 
 import { splashCropTarget } from "../../../../config/settings/splash/splash";
-import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
+import { RENDERER_OPERATION } from "../../../../constants/ipc";
 import { reportRendererOperation } from "../../../client/state/transport";
 import { useAppearanceImage } from "../../../client/images/appearance-image";
 import { memo, useState } from "react";

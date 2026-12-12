@@ -9,7 +9,7 @@ import { DEFAULT_REGIONAL, regionalValues } from "../../../config/settings/regio
 import { RegionalContext } from "../../client/regional/context";
 import { jobSearchId } from "../../../config/ui/navigation/search-history";
 import { useShortcuts } from "../../client/interaction/shortcut-subscription";
-import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
+import { RENDERER_OPERATION } from "../../../constants/ipc";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { DEFAULT_ICON } from "../../../config/settings/image/application-icon";
 import { LOGO_URL } from "../../../config/ui/assets";

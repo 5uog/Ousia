@@ -84,3 +84,5 @@ export const SPLASH_PLAYBACK = Object.freeze({ started: "started", failed: "fail
 export const SPLASH_PRESENTATION = Object.freeze({ static: "static", dedicatedFallback: "dedicated-fallback", animated: "animated", failed: "failed" } as const);
 
 export const SPLASH_EVENT_FIELDS = Object.freeze({ ready: 2, playback: 2 });
+
+export const RENDERER_OPERATION = Object.freeze({ outlineEnabled: "outline-enabled", outlineDisabled: "outline-disabled", gridEnabled: "grid-enabled", gridDisabled: "grid-disabled", trayCancelled: "tray-cancelled", themeCancelled: "theme-cancelled", visualsCancelled: "visuals-cancelled", splashSizeCancelled: "splash-size-cancelled", splashImageCancelled: "splash-image-cancelled", backgroundCancelled: "background-cancelled" } as const);

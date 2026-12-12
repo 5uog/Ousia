@@ -24,7 +24,7 @@ import { confirmAction } from "../state/confirmation";
 import { useCallback, useRef, useState } from "react";
 import { sendApplicationIcon } from "../icons/preview";
 import type { Result, Snapshot } from "../../../config/ipc/schemas/contract";
-import { RENDERER_OPERATION } from "../../../config/ipc/operations/renderer-operation";
+import { RENDERER_OPERATION } from "../../../constants/ipc";
 import { desktop, reportClientFailure, reportRendererOperation } from "../state/transport";
 
 export function useDesktopActions(snapshot: Snapshot | null, appearance: Appearance, icon: ApplicationIconState, acceptSnapshot: (snapshot: Snapshot) => void) {

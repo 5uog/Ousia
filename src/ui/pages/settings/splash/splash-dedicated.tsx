@@ -19,7 +19,7 @@ import { TooltipTarget } from "../../../components/overlays/contextual-help";
 import { backgroundFrameBlob } from "../../../client/images/appearance-image";
 import type { BackgroundPreview } from "../../../client/images/appearance-image";
 import { reportIconFailure, reportRendererOperation } from "../../../client/state/transport";
-import { RENDERER_OPERATION } from "../../../../config/ipc/operations/renderer-operation";
+import { RENDERER_OPERATION } from "../../../../constants/ipc";
 import { APPEARANCE_SETTINGS } from "../../../../config/settings/appearance/appearance-definition";
 import { UI_TARGETS } from "../../../../config/ui/navigation/navigation";
 import { SettingTiming } from "../../../components/settings/setting-timing";
