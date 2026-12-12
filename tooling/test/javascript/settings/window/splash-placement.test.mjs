@@ -19,24 +19,14 @@ import { openDatabase, createSettings, MEMORY_DATABASE } from "../../fixtures/se
 import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createDesktopSettings, WINDOW_GEOMETRY, SPLASH } from "../../fixtures/settings/desktop.fixture.mjs";
 import { singleFrameGifFixture, backgroundGifBytes, largeBackgroundGif } from "../../fixtures/settings/theme.fixture.mjs";
+import { splashPlacementCases as testData } from "../../fixtures/settings/window/splash-placement.fixture.mjs";
 
 test(messages.logText("test.settings.splash-placement"), async () => {
+  const samples = testData.settingsSplashPlacement;
   const database = openDatabase(MEMORY_DATABASE);
   try {
-    const primary = {
-      id: 1,
-      label: "Primary",
-      scaleFactor: 1,
-      bounds: { x: 0, y: 0, width: 1920, height: 1080 },
-      workArea: { x: 0, y: 0, width: 1920, height: 1040 }
-    };
-    const secondary = {
-      id: 2,
-      label: "Secondary",
-      scaleFactor: 1.5,
-      bounds: { x: -1700, y: -100, width: 1700, height: 1200 },
-      workArea: { x: -1700, y: -100, width: 1700, height: 1160 }
-    };
+    const primary = samples.primary();
+    const secondary = samples.secondary();
     let connected = [primary, secondary];
     let positioning = true;
     const screen = {
@@ -68,7 +58,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
         send: () => undefined,
         isDestroyed: () => false
       });
-      moves = 0;
+      moves = samples.moves;
       constructor(options) {
         super();
         this.options = options;
@@ -95,7 +85,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       show() {}
       async loadFile() {
         this.emit("ready-to-show");
-        ipcMain.emit(SPLASH_IPC.ready, {}, await inspectSplash(), false);
+        ipcMain.emit(SPLASH_IPC.ready, samples.emitSecond(), await inspectSplash(), samples.emitFourth);
       }
     }
 
@@ -110,7 +100,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
         trustedSender: () => true
       },
       "../presentation/system-motion": {
-        nativeMotionScale: () => 1
+        nativeMotionScale: () => samples.nativeMotionScale
       },
       "../presentation/animation": {
         delay: async (milliseconds) => {
@@ -121,17 +111,17 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     });
     const settings = createSettings(database);
     const preferences = createDesktopSettings(settings);
-    const updateDisplay = (value) => preferences.update({ key: "display", value, expectedRevision: preferences.snapshot().display.record.revision });
+    const updateDisplay = (value) => preferences.update({ key: samples.key, value, expectedRevision: preferences.snapshot().display.record.revision });
     const geometry = createWindowGeometry(settings, preferences);
     const resizedIcon = {
-      toDataURL: () => "data:image/png;base64,"
+      toDataURL: () => samples.toDataURL
     };
     const icon = {
       resize: () => resizedIcon
     };
     const minimumSeconds = DEFAULT_APPEARANCE.splashMinimumSeconds;
-    const centerPrimary = [810, 370];
-    const centerSecondary = [-1000, 330];
+    const centerPrimary = samples.centerPrimary();
+    const centerSecondary = samples.centerSecondary();
 
     await updateDisplay(secondary.id);
     const selected = geometry.initialOptions();
@@ -151,8 +141,8 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     assert.deepEqual(splash.window.getPosition(), centerPrimary);
     assert.equal(splash.window.moves, 1);
 
-    settings.writeTyped(WINDOW_GEOMETRY, { position: null, size: null, displayId: secondary.id });
-    await updateDisplay("previous");
+    settings.writeTyped(WINDOW_GEOMETRY, { position: samples.position, size: samples.size, displayId: secondary.id });
+    await updateDisplay(samples.updateDisplay);
     const previous = createWindowGeometry(settings, preferences);
     assert.equal(previous.initialOptions().display.id, secondary.id);
     positionSplash(splash.window, previous.initialOptions().display.workArea);
@@ -165,8 +155,8 @@ test(messages.logText("test.settings.splash-placement"), async () => {
 
     positioning = false;
     const unmanaged = await showSplash(icon, minimumSeconds, primary.workArea);
-    assert.equal(Object.hasOwn(unmanaged.window.options, "x"), false);
-    assert.equal(Object.hasOwn(unmanaged.window.options, "y"), false);
+    assert.equal(Object.hasOwn(unmanaged.window.options, samples.hasOwnSecond), false);
+    assert.equal(Object.hasOwn(unmanaged.window.options, samples.hasOwnSecondY), false);
     positionSplash(unmanaged.window, secondary.workArea);
     assert.equal(unmanaged.window.moves, 0);
     assert.equal(handlers.size, 0);
@@ -174,7 +164,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     const { inspectGif } = load(join(root, "src/config/settings/image/gif.js"));
     const { INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
     const readModule = "src/ui/client/images/binary-read.ts";
-    const readPath = join(root, readModule.replace(/\.ts$/u, ".js"));
+    const readPath = join(root, readModule.replace(samples.replace(), samples.replaceSecond));
     mkdirSync(dirname(readPath), { recursive: true });
     writeFileSync(readPath, ts.transpileModule(readFileSync(requirePath(readModule), "utf8"), { compilerOptions }).outputText);
     const { readBinaryChunks } = load(readPath);
@@ -193,17 +183,17 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     for (const data of [backgroundGifBytes(), largeBackgroundGif()]) {
       const metadata = inspectGif(new Uint8Array(data));
       assert.ok(metadata && metadata.frameCount > 1);
-      const animation = { data, metadata, name: "fixture.gif", frame: 0, crop: INITIAL_CROP, playSidebar: false };
+      const animation = { data, metadata, name: samples.name, frame: samples.frame, crop: INITIAL_CROP, playSidebar: samples.playSidebar };
 
       inspectSplash = async () => {
-        const logo = handlers.get(SPLASH_IPC.logo)({});
+        const logo = handlers.get(SPLASH_IPC.logo)(samples.call());
         assert.deepEqual(logo.animation, { byteLength: data.byteLength, metadata, crop: INITIAL_CROP });
-        const read = async (offset) => handlers.get(SPLASH_IPC.read)({}, offset);
-        for (const offset of [-1, 1, data.byteLength, Math.ceil(data.byteLength / IMAGE_TRANSFER_CHUNK_BYTES) * IMAGE_TRANSFER_CHUNK_BYTES]) await assert.rejects(read(offset), errorId("error.invalid.request"));
+        const read = async (offset) => handlers.get(SPLASH_IPC.read)(samples.call(), offset);
+        for (const offset of [samples.testSecond, samples.testSecondValue1, data.byteLength, Math.ceil(data.byteLength / IMAGE_TRANSFER_CHUNK_BYTES) * IMAGE_TRANSFER_CHUNK_BYTES]) await assert.rejects(read(offset), errorId("error.invalid.request"));
 
         const buffer = await readBinaryChunks(logo.animation.byteLength, read);
         assert.deepEqual(buffer, data);
-        await assert.rejects(readBinaryChunks(data.byteLength, async () => new ArrayBuffer(0)), errorId("error.invalid.request"));
+        await assert.rejects(readBinaryChunks(data.byteLength, async () => new ArrayBuffer(samples.arrayBuffer)), errorId("error.invalid.request"));
         assert.equal(await readBinaryChunks(data.byteLength, async () => null), null);
         assert.equal(await readBinaryChunks(data.byteLength, read, () => false), null);
         return SPLASH_PRESENTATION.animated;
@@ -219,10 +209,10 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     const metadata = inspectGif(new Uint8Array(data));
     assert.equal(metadata.frameCount, 1);
     inspectSplash = () => {
-      assert.equal(handlers.get(SPLASH_IPC.logo)({}).animation, null);
+      assert.equal(handlers.get(SPLASH_IPC.logo)(samples.call()).animation, null);
       return SPLASH_PRESENTATION.static;
     };
-    const still = await showSplash(icon, minimumSeconds, primary.workArea, { data, metadata, name: "fixture.gif", frame: 0, crop: INITIAL_CROP, playSidebar: false });
+    const still = await showSplash(icon, minimumSeconds, primary.workArea, { data, metadata, name: samples.name, frame: samples.frame, crop: INITIAL_CROP, playSidebar: samples.playSidebar });
     assert.equal(still.presentation, SPLASH_PRESENTATION.static);
     assert.equal(still.gifRequested, false);
     assert.equal(handlers.size, 0);
