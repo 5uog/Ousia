@@ -3,18 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const TOOLING_OWNER_ROOTS = Object.freeze({
-  docker: "tooling/automation/docker",
-  build: "tooling/automation/build",
-  exporter: "tooling/exporter",
-  "png-to-svg": "tooling/png-to-svg",
-  quality: "tooling/automation/quality",
-  repository: "tooling/automation/repository",
-  project: "tooling/shared/project",
-  moderation: "tooling/automation/moderation",
-  messages: "tooling/shared/messages",
-  terminal: "tooling/shared/terminal"
-});
+export const TOOLING_OWNER_ROOTS = Object.freeze({ docker: "tooling/automation/docker", build: "tooling/automation/build", exporter: "tooling/exporter", "png-to-svg": "tooling/png-to-svg", quality: "tooling/automation/quality", repository: "tooling/automation/repository", project: "tooling/shared/project", moderation: "tooling/automation/moderation", messages: "tooling/shared/messages", terminal: "tooling/shared/terminal" });
 
 export const TOOLING_OWNERS = Object.freeze({
   docker: ["docker", "build", "project", "messages"],
