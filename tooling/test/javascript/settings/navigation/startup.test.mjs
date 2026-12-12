@@ -14,8 +14,10 @@ import { openDatabase, createSettings, MEMORY_DATABASE } from "../../fixtures/se
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createDesktopSettings } from "../../fixtures/settings/desktop.fixture.mjs";
+import { startupCases as testData } from "../../fixtures/settings/navigation/startup.fixture.mjs";
 
 test(messages.logText("test.settings.initial-navigation"), async () => {
+  const samples = testData.settingsInitialNavigation;
   const { initialNavigation, NAVIGATION_DESTINATIONS, isNavigationDestination } = load(join(root, "src/config/ui/navigation/navigation-pages.js"));
   const database = openDatabase(MEMORY_DATABASE);
   try {
@@ -25,33 +27,31 @@ test(messages.logText("test.settings.initial-navigation"), async () => {
       assert.equal(isNavigationDestination(id), true);
       assert.equal(state.page, typeof intent === "string" ? intent : intent.page);
     }
-    assert.equal(isNavigationDestination("unregistered"), false);
-    const updated = await preferences.update({ key: "startupPage", expectedRevision: INITIAL_SETTING_REVISION, value: "settings:theme" });
+    assert.equal(isNavigationDestination(samples.isNavigationDestination), false);
+    const updated = await preferences.update({ key: samples.key, expectedRevision: INITIAL_SETTING_REVISION, value: samples.value });
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
-    assert.equal(application.snapshot().settingsCategory, "theme");
-    assert.throws(() => application.confirmStartupNavigation({ page: "jobs", category: "general" }), errorId("error.desktop.apply"));
-    application.confirmStartupNavigation({ page: "settings", category: "theme" });
-    assert.equal(preferences.snapshot().startupPage.application.status, "applied");
+    assert.equal(application.snapshot().settingsCategory, samples.expectedSettingsCategory);
+    assert.throws(() => application.confirmStartupNavigation(samples.confirmStartupNavigation()), errorId("error.desktop.apply"));
+    application.confirmStartupNavigation(samples.confirmStartupNavigationPageCategory());
+    assert.equal(preferences.snapshot().startupPage.application.status, samples.expectedStatus);
     assert.equal(preferences.snapshot().startupPage.record.revision, updated.record.revision);
-    assert.equal(isRequest("ready", {
-      version: CONTRACT_VERSION,
-      input: { page: "settings", category: "theme" }
-    }), true);
+    assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.input() }), true);
   } finally {
     database.close();
   }
 });
 
 test(messages.logText("test.settings.restore-navigation"), async () => {
+  const samples = testData.settingsRestoreNavigation;
   const { NAVIGATION_STATE_STORAGE } = load(join(root, "src/config/settings/desktop/navigation-state.js"));
   const database = openDatabase(MEMORY_DATABASE);
   try {
     const settings = createSettings(database);
     const preferences = createDesktopSettings(settings);
-    await preferences.update({ key: "startupPage", expectedRevision: INITIAL_SETTING_REVISION, value: "jobs" });
-    await preferences.update({ key: "restorePage", expectedRevision: INITIAL_SETTING_REVISION, value: true });
-    for (const page of /** @type {const} */ (["jobs", "logs", "settings"])) {
-      const state = /** @type {const} */ ({ page, category: "theme" });
+    await preferences.update({ key: samples.key, expectedRevision: INITIAL_SETTING_REVISION, value: samples.value });
+    await preferences.update({ key: samples.keyRestorePage, expectedRevision: INITIAL_SETTING_REVISION, value: samples.valueEnabled });
+    for (const page of samples.pageCases()) {
+      const state = /** @type {const} */ ({ page, category: samples.category });
       settings.writeTyped(NAVIGATION_STATE_STORAGE, state);
       const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences, undefined, undefined, undefined, settings.readTyped(NAVIGATION_STATE_STORAGE));
       assert.equal(application.snapshot().page, page);
@@ -59,10 +59,10 @@ test(messages.logText("test.settings.restore-navigation"), async () => {
       application.confirmStartupNavigation(state);
       assert.equal(preferences.snapshot().restorePage.application.effective, true);
     }
-    settings.write(NAVIGATION_STATE_STORAGE.key, { page: "obsolete", category: "theme" });
+    settings.write(NAVIGATION_STATE_STORAGE.key, samples.writeSecond());
     assert.equal(settings.readTyped(NAVIGATION_STATE_STORAGE), null);
     const fallback = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences, undefined, undefined, undefined, settings.readTyped(NAVIGATION_STATE_STORAGE));
-    assert.equal(fallback.snapshot().page, "jobs");
+    assert.equal(fallback.snapshot().page, samples.expectedPage);
   } finally {
     database.close();
   }
