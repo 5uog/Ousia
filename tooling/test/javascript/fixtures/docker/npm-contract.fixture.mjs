@@ -5,22 +5,22 @@
 
 export const npmContractCases = {
   setup: {
-    execFileSync: "npm",
-    execFileSyncSecond: () => ["root", "-g"],
-    joinSecond: "npm",
-    joinThird: "tar",
-    joinSecondOusiaNpmContract: "ousia-npm-contract-"
+    npmExecutable: "npm",
+    globalNpmRootArguments: () => ["root", "-g"],
+    npmDirectory: "npm",
+    tarPackageDirectory: "tar",
+    temporaryPrefix: "ousia-npm-contract-"
   },
 
-  dockerToolchain: { declaration: /** @type {const} */ (".nvmrc"), verifyNodeThird: "0.0.0", verifyNodeSixth: "0.0.0" },
+  dockerToolchain: { declaration: /** @type {const} */ (".nvmrc"), incompatibleTarVersion: "0.0.0", incompatibleNpmVersion: "0.0.0" },
 
   dockerTarContract: {
-    joinSecond: "replacement",
-    exports: () => ({}),
-    dependencies: () => ({}),
-    expectedValue: () => ({ code: "ERR_ASSERTION" }),
-    expectedValueCode: () => ({ code: "ENOENT" })
+    replacementDirectory: "replacement",
+    missingExports: () => ({}),
+    missingDependencies: () => ({}),
+    missingSemverFailure: () => ({ code: "ERR_ASSERTION" }),
+    missingPackageFailure: () => ({ code: "ENOENT" })
   },
 
-  dockerNpmProbe: { joinSecond: "cache" }
+  dockerNpmProbe: { cacheDirectory: "cache" }
 };
