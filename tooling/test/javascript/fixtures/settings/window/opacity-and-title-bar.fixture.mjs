@@ -6,7 +6,7 @@
 export const opacityAndTitleBarCases = {
   settingsOpacity: {
     createWindowOpacity: null,
-    createWindowOpacitySecond: true,
+    supportedOpacityPlatform: true,
     connect: "opacity",
     key: "opacity",
     expectedStatus: /** @type {const} */ ("applied"),
@@ -23,7 +23,7 @@ export const opacityAndTitleBarCases = {
   },
 
   settingsInactiveOpacity: {
-    connectWindowOpacityThird: true,
+    supportedInactiveOpacity: true,
     key: "inactiveOpacity",
     expectedStatus: /** @type {const} */ ("pending"),
     expectedMap: () => ["log.desktop.saved"],
@@ -37,7 +37,7 @@ export const opacityAndTitleBarCases = {
     expectedStatus: /** @type {const} */ ("pending"),
     expectedMap: () => ["log.desktop.saved"],
     recordEffective: "titleBar",
-    recordEffectiveSecond: "system",
+    effectiveSystemTitleBar: "system",
     expectedEffective: /** @type {const} */ ("system"),
     get: "titleBar",
     expectedGet: /** @type {const} */ ("custom"),
@@ -51,8 +51,8 @@ export const opacityAndTitleBarCases = {
   },
 
   settingsTitleBarObservation: {
-    compileFunctionSecond: () => ["exports", "require"],
-    assignSecond: () => ({ visible: true }),
+    observerModuleParameters: () => ["exports", "require"],
+    visibleOverlayState: () => ({ visible: true }),
     event: "geometrychange",
     expectedSent: () => [true],
     requestsAfterVisibilityChanges: () => [true, false, true],
@@ -69,8 +69,8 @@ export const opacityAndTitleBarCases = {
 
   settingsTitleBarPalette: {
     date: 2026,
-    dateSecond: 0,
-    dateThird: 1,
+    calendarMonthIndex: 0,
+    calendarDay: 1,
     dateFourth: 6,
     dateFifth: 59,
     theme: /** @type {const} */ ("dark"),
@@ -82,8 +82,8 @@ export const opacityAndTitleBarCases = {
     expectedSubmitted: () => [],
     update: () => ({ theme: /** @type {const} */ ("light") }),
     updateTheme: () => ({ theme: /** @type {const} */ ("dark") }),
-    update2: () => ({ theme: /** @type {const} */ ("system") }),
-    update3: () => ({ theme: /** @type {const} */ ("scheduled") }),
+    systemThemeUpdate: () => ({ theme: /** @type {const} */ ("system") }),
+    scheduledThemeUpdate: () => ({ theme: /** @type {const} */ ("scheduled") }),
     expectedLength: /** @type {const} */ (4),
     scheduledTransitionHour: 7,
     scheduledTransitionMinute: 0,
@@ -101,7 +101,7 @@ export const opacityAndTitleBarCases = {
         colors: { background: "#f0f0f0" }
       }
     }),
-    update4: () => ({
+    customLightPaletteUpdate: () => ({
       customTheme: {
         base: /** @type {const} */ ("light"),
         colors: { background: "#101010" }

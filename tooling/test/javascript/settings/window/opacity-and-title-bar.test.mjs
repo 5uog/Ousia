@@ -40,7 +40,7 @@ test(messages.logText("test.settings.opacity"), async () => {
         if (accept) effective = value;
       }
     };
-    const opacity = createWindowOpacity(() => available ? window : samples.createWindowOpacity, samples.createWindowOpacitySecond);
+    const opacity = createWindowOpacity(() => available ? window : samples.createWindowOpacity, samples.supportedOpacityPlatform);
     preferences.connect(samples.connect, opacity.apply, opacity.read);
 
     const applied = await preferences.update({ key: samples.key, expectedRevision: INITIAL_SETTING_REVISION, value: minimum });
@@ -99,7 +99,7 @@ test(messages.logText("test.settings.inactive-opacity"), async () => {
         effective = value;
       }
     };
-    const opacity = connectWindowOpacity(preferences, () => window, samples.connectWindowOpacityThird);
+    const opacity = connectWindowOpacity(preferences, () => window, samples.supportedInactiveOpacity);
     const pending = await preferences.update({ key: samples.key, expectedRevision: INITIAL_SETTING_REVISION, value: minimum });
     assert.equal(pending.application.status, samples.expectedStatus);
     assert.deepEqual(operations.map(({ id }) => id), samples.expectedMap());
@@ -150,7 +150,7 @@ test(messages.logText("test.settings.title-bar"), async () => {
     assert.equal(pending.application.status, samples.expectedStatus);
     assert.deepEqual(operations.map(({ id }) => id), samples.expectedMap());
 
-    preferences.recordEffective(samples.recordEffective, samples.recordEffectiveSecond, undefined, initial.revision);
+    preferences.recordEffective(samples.recordEffective, samples.effectiveSystemTitleBar, undefined, initial.revision);
     assert.equal(preferences.snapshot().titleBar.application.status, samples.expectedStatus);
     assert.equal(preferences.snapshot().titleBar.application.effective, samples.expectedEffective);
     assert.equal(operations.length, 1);
@@ -190,10 +190,10 @@ test(messages.logText("test.settings.title-bar-observation"), async () => {
     desktop: { observeTitleBar: observeTitleBarRequest },
     reportClientFailure
   };
-  compileFunction(readFileSync(filename, "utf8"), samples.compileFunctionSecond())(moduleExports, () => transport);
+  compileFunction(readFileSync(filename, "utf8"), samples.observerModuleParameters())(moduleExports, () => transport);
   const { observeTitleBar } = /** @type {typeof import("../../../../../src/ui/client/layout/title-bar-observer.js")} */ (moduleExports);
 
-  const overlay = Object.assign(new EventTarget(), samples.assignSecond());
+  const overlay = Object.assign(new EventTarget(), samples.visibleOverlayState());
   const geometryChanged = () => overlay.dispatchEvent(new Event(samples.event));
   const disconnect = observeTitleBar(overlay);
   geometryChanged();
@@ -252,7 +252,7 @@ test(messages.logText("test.settings.title-bar-palette"), () => {
   const { DESKTOP_PLATFORMS } = load(join(root, "src/constants/desktop-platform.js"));
   const { TITLE_BAR_OPTIONS } = load(join(root, "src/config/app/desktop/window.js"));
   let systemDark = false;
-  let now = new Date(samples.date, samples.dateSecond, samples.dateThird, samples.dateFourth, samples.dateFifth);
+  let now = new Date(samples.date, samples.calendarMonthIndex, samples.calendarDay, samples.dateFourth, samples.dateFifth);
   const application = createApplication(fixtureVersion, { ...DEFAULT_APPEARANCE, theme: samples.theme }, undefined, undefined, undefined, undefined, () => systemDark, () => now);
   const initial = application.snapshot();
   const titleBar = createWindowTitleBar(samples.createWindowTitleBar, DESKTOP_PLATFORMS.windows, initial);
@@ -291,21 +291,21 @@ test(messages.logText("test.settings.title-bar-palette"), () => {
     assert.deepEqual(createWindowTitleBar(samples.createWindowTitleBar, DESKTOP_PLATFORMS.windows, manualLight).options.titleBarOverlay, light);
     update(samples.updateTheme());
     assert.deepEqual(submitted, [light, dark]);
-    update(samples.update2());
+    update(samples.systemThemeUpdate());
     assert.deepEqual(submitted, [light, dark, light]);
     systemDark = true;
     application.refreshTheme();
     assert.deepEqual(submitted, [light, dark, light, dark]);
-    update(samples.update3());
+    update(samples.scheduledThemeUpdate());
     assert.equal(submitted.length, samples.expectedLength);
-    now = new Date(samples.date, samples.dateSecond, samples.dateThird, samples.scheduledTransitionHour, samples.scheduledTransitionMinute);
+    now = new Date(samples.date, samples.calendarMonthIndex, samples.calendarDay, samples.scheduledTransitionHour, samples.scheduledTransitionMinute);
     application.refreshScheduledTheme();
     assert.deepEqual(submitted.at(samples.at), light);
     update(samples.updateThemeCustomTheme());
     assert.deepEqual(submitted.at(samples.at), dark);
     update(samples.updateCustomTheme());
     assert.deepEqual(submitted.at(samples.at), light);
-    update(samples.update4());
+    update(samples.customLightPaletteUpdate());
     assert.deepEqual(submitted.at(samples.at), dark);
     assert.equal(submitted.length, samples.expectedPaletteSubmissionCount);
     application.desktopChanged();
