@@ -4,8 +4,8 @@
  */
 
 import { extname } from "node:path";
-import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT, JAVASCRIPT_HELPER_ROOT, JAVASCRIPT_MOCK_ROOT, NATIVE_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
-import { DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, TEST_MOCK_PATTERN, NATIVE_TEST_FIXTURE_PATTERN, PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_PATTERN } from "../../config/repository.mjs";
+import { TEST_ROOT, DOCKER_TEST_ROOT, DOCKER_TEST_FIXTURE_ROOT, DOCKER_TEST_MOCK_ROOT, JAVASCRIPT_FIXTURE_ROOT, JAVASCRIPT_HELPER_ROOT, JAVASCRIPT_MOCK_ROOT, NATIVE_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
+import { DOCKER_TEST_FIXTURE_PATTERN, DOCKER_TEST_MOCK_PATTERN, DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, TEST_MOCK_PATTERN, NATIVE_TEST_FIXTURE_PATTERN, PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_PATTERN } from "../../config/repository.mjs";
 
 /** @param {readonly string[]} files */
 export function directoryLayoutError(files) {
@@ -43,4 +43,15 @@ export function validTestPlacement(path) {
   if (path.startsWith(`${JAVASCRIPT_HELPER_ROOT}/`)) return !testName && !fixtureName;
 
   return (testName || fixtureName) === path.startsWith(`${TEST_ROOT}/`) && fixtureName === path.startsWith(`${JAVASCRIPT_FIXTURE_ROOT}/`);
+}
+
+/** @param {string} path */
+export function validDockerResourcePlacement(path) {
+  if (!path.startsWith(`${DOCKER_TEST_ROOT}/`)) return true;
+  if (DOCKER_TEST_MOCK_PATTERN.test(path)) return path.startsWith(`${DOCKER_TEST_MOCK_ROOT}/`);
+
+  const inFixtures = path.startsWith(`${DOCKER_TEST_FIXTURE_ROOT}/`);
+  const inMocks = path.startsWith(`${DOCKER_TEST_MOCK_ROOT}/`);
+
+  return !inMocks && DOCKER_TEST_FIXTURE_PATTERN.test(path) === inFixtures;
 }

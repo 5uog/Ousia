@@ -4,7 +4,7 @@
  */
 
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, TEST_ROOT, NATIVE_SOURCE_ROOTS } from "../../repository/config/paths.mjs";
+import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, TEST_ROOT, DOCKER_TEST_ROOT, NATIVE_SOURCE_ROOTS } from "../../repository/config/paths.mjs";
 import { TOOLING_LOG_ROOT } from "../../repository/config/logging.mjs";
 import { RELOCATED_STORAGE_DIRECTORY } from "../../repository/config/exclusions.mjs";
 import { RUST_FORMAT } from "../../repository/config/format/rust.mjs";
@@ -17,8 +17,10 @@ export const TEST_SOURCE_PATTERN = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs|py)$/u;
 export const TEST_FIXTURE_PATTERN = /\.fixture\.[cm]?js$/u;
 export const TEST_MOCK_PATTERN = /\.mock\.[cm]?js$/u;
 export const NATIVE_TEST_FIXTURE_PATTERN = /\.fixture\.rs$/u;
-export const DOCKER_LAYOUT_ROOTS = Object.freeze(["tooling/docker", `${TEST_ROOT}/docker`, `${TEST_ROOT}/javascript/docker`]);
-export const PYTHON_TEST_ROOT = `${TEST_ROOT}/docker/oci`;
+export const DOCKER_LAYOUT_ROOTS = Object.freeze(["tooling/docker", DOCKER_TEST_ROOT, `${TEST_ROOT}/javascript/docker`]);
+export const DOCKER_TEST_FIXTURE_PATTERN = /(?:\.fixture\.sh|\.(?:json|jq|Dockerfile))$/u;
+export const DOCKER_TEST_MOCK_PATTERN = /\.mock\.sh$/u;
+export const PYTHON_TEST_ROOT = `${DOCKER_TEST_ROOT}/oci`;
 export const PYTHON_TEST_FIXTURE_PATTERN = /(?:^|\/)fixtures\.py$/u;
 export const DIRECTORY_DATA_PATTERN = /\.jsonc?$/u;
 export const DIRECTORY_SOURCE_LANGUAGES = Object.freeze([/\.[cm]?js$/u, /\.(?:[cm]?ts|tsx)$/u, /\.rs$/u, /\.ps1$/u, /\.(?:sh|bash)$/u, /\.(?:cmd|bat)$/u, PYTHON_SOURCE_PATTERN, /\.css$/u]);

@@ -16,6 +16,9 @@ export const TYPESCRIPT_PROJECTS = Object.freeze(["tsconfig.main.json", "tsconfi
 export const EXPORT_OUTPUT_PATH = "tooling/exporter/output";
 
 export const TEST_ROOT = "tooling/test";
+export const DOCKER_TEST_ROOT = `${TEST_ROOT}/docker`;
+export const DOCKER_TEST_FIXTURE_ROOT = `${DOCKER_TEST_ROOT}/fixtures`;
+export const DOCKER_TEST_MOCK_ROOT = `${DOCKER_TEST_ROOT}/mocks`;
 export const JAVASCRIPT_FIXTURE_ROOT = `${TEST_ROOT}/javascript/fixtures`;
 export const JAVASCRIPT_HELPER_ROOT = `${TEST_ROOT}/javascript/helpers`;
 export const JAVASCRIPT_MOCK_ROOT = `${TEST_ROOT}/javascript/mocks`;

@@ -11,7 +11,7 @@ import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import ts from "typescript";
 import { SQL_LITERAL_PATTERN } from "../../../quality/config/architecture.mjs";
 import { containsEmbeddedSql } from "../../../quality/src/inspection/sql.mjs";
-import { directoryLayoutError, dockerDirectoryLayoutError, validTestPlacement } from "../../../quality/src/inspection/layout.mjs";
+import { directoryLayoutError, dockerDirectoryLayoutError, validDockerResourcePlacement, validTestPlacement } from "../../../quality/src/inspection/layout.mjs";
 import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
 import { FORBIDDEN_TRACKED } from "../../../quality/config/repository.mjs";
 import { shouldExcludeDirectory } from "../../../repository/src/filesystem/file-policy.mjs";
@@ -38,6 +38,7 @@ test(messages.logText("test.repository.layout"), () => {
 
 test(messages.logText("test.repository.fixture-layout"), () => {
   for (const [path, expected] of testData.fixturePlacement()) assert.equal(validTestPlacement(path), expected);
+  for (const [path, expected] of testData.dockerResourcePlacement()) assert.equal(validDockerResourcePlacement(path), expected);
 });
 
 test(messages.logText("test.repository.sql-placement"), () => {

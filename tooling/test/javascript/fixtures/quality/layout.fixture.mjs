@@ -61,6 +61,24 @@ export const layoutCases = {
     ["engine/crates/domain/src/domain.fixture.rs", false]
   ],
 
+  /** @returns {[string, boolean][]} */
+  dockerResourcePlacement: () => [
+    ["tooling/test/docker/fixtures/data/compose.json", true],
+    ["tooling/test/docker/data/compose.json", false],
+    ["tooling/test/docker/fixtures/queries/release.jq", true],
+    ["tooling/test/docker/queries/release.jq", false],
+    ["tooling/test/docker/fixtures/context.Dockerfile", true],
+    ["tooling/test/docker/context.Dockerfile", false],
+    ["tooling/test/docker/fixtures/shell/build.fixture.sh", true],
+    ["tooling/test/docker/shell/build.fixture.sh", false],
+    ["tooling/test/docker/mocks/audit.mock.sh", true],
+    ["tooling/test/docker/fixtures/audit.mock.sh", false],
+    ["tooling/test/docker/mocks/audit.test.sh", false],
+    ["tooling/test/docker/shell/audit.test.sh", true],
+    ["tooling/docker/src/audit.mock.sh", true],
+    ["tooling/docker/config/build.json", true]
+  ],
+
   sqlPlacement: {
     statements: () => ["build/sql/foreign-keys.sql", "build/sql/create-probe.sql", "build/sql/invalid-child.sql", "build/sql/rollback-parent.sql", "build/sql/parent-count.sql", "build/sql/read-parquet.sql", "build/sql/copy-parquet.sql", "settings/sql/read-only.sql"],
     ordinaryLiterals: () => ["settings.sqlite3", "copy", "selection", "transaction", "log.started"],
