@@ -289,7 +289,7 @@ const fixtureLicence = {
 
 function signedUpdateFixture(platform = "win32", extension = platform === "win32" ? testData.setup.sample : platform === "darwin" ? testData.setup.samplePkg : testData.setup.sampleAppImage, licence = fixtureLicence) {
   const version = testData.setup.version;
-  const name = artifactNames(platform, testData.setup.artifactNamesSecond, version).find((entry) => entry.endsWith(`.${extension}`));
+  const name = artifactNames(platform, testData.setup.x64Architecture, version).find((entry) => entry.endsWith(`.${extension}`));
   assert.ok(name);
   const asset = { name, size: testData.setup.size, digest: fixtureDigest, url: `${RELEASE_WEB}/download/v${version}/${name}` };
   const { privateKey, publicKey } = generateKeyPairSync(testData.setup.generateKeyPairSync);

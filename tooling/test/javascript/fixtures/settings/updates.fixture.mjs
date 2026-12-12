@@ -21,7 +21,7 @@ export const updatesCases = {
     samplePkg: "pkg",
     sampleAppImage: "AppImage",
     version: /** @type {const} */ ("0.1.1-rc.5"),
-    artifactNamesSecond: "x64",
+    x64Architecture: "x64",
     generateKeyPairSync: /** @type {const} */ ("ed25519"),
     sign: null,
     prerelease: true,
