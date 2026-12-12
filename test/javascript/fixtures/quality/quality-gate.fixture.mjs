@@ -27,8 +27,7 @@ export const qualityGateCases = {
     includesTestCalculation: "test:calculation",
     includesSecurityAudit: "security:audit",
     temporaryPrefix: "ousia-quality-",
-    sample: "tooling/repository/config",
-    sampleSrc: "tooling/repository",
+    sampleRepository: "tooling/repository",
     sampleTerminal: "tooling/terminal",
     sampleConfig: "tooling/quality/config",
     sampleGates: "tooling/quality/gates",
@@ -178,7 +177,7 @@ export function createQualityGateFixture(t) {
   const directory = mkdtempSync(join(tmpdir(), testData.setup.temporaryPrefix));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  for (const path of [testData.setup.sample, testData.setup.sampleSrc, testData.setup.sampleTerminal, testData.setup.sampleConfig, testData.setup.sampleGates, GATE_RUNNER, DISPATCHER, testData.setup.sampleMessages, "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", testData.setup.sampleData, "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", testData.setup.samplePackageJson]) {
+  for (const path of [testData.setup.sampleRepository, testData.setup.sampleTerminal, testData.setup.sampleConfig, testData.setup.sampleGates, GATE_RUNNER, DISPATCHER, testData.setup.sampleMessages, "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", testData.setup.sampleData, "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", testData.setup.samplePackageJson]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
@@ -246,7 +245,6 @@ export function createQualityGateFixture(t) {
     const env = { ...environment, [force]: colored ? testData.setup.force : testData.setup.disableColorValue };
     delete env[disable];
     return spawnSync(process.execPath, [entrypoint, ...args], { cwd: directory, env, encoding: "utf8" });
-
   }
 
   return { directory, write, commands, execute, updateContext };
@@ -261,7 +259,7 @@ export function createDependencyInstallationFixture(t) {
   const npm = testData.setup.npm;
   const calls = testData.setup.calls;
 
-  for (const path of [testData.setup.sample, testData.setup.sampleSrc, testData.setup.sampleTerminal, testData.setup.sampleMessages, "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
+  for (const path of [testData.setup.sampleRepository, testData.setup.sampleTerminal, testData.setup.sampleMessages, "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
