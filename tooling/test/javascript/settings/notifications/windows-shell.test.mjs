@@ -5,6 +5,8 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import { win32 } from "node:path";
 import messages from "../../../../messages/src/catalog.cjs";
 import { injected } from "../../fixtures/settings/runtime.fixture.mjs";
@@ -19,6 +21,9 @@ function fixture(packaged) {
   const applicationId = testData.setup.applicationId;
   const clsid = testData.setup.clsid;
   const paths = { exe: executable, userData };
+  const scriptPath = win32.join(source, testData.setup.programsScript);
+  const script = readFileSync(requirePath(testData.setup.programsScript), "utf8").trimEnd();
+  const commands = [];
   const links = new Map();
   const files = new Map();
   const writes = [];
@@ -46,11 +51,14 @@ function fixture(packaged) {
     "node:fs": {
       existsSync: (path) => links.has(path) || files.has(path),
       mkdirSync: () => {},
-      readFileSync: (path) => files.get(path),
+      readFileSync: (path) => path === scriptPath ? script : files.get(path),
       writeFileSync: (path, data) => files.set(path, data)
     },
     "../../runtime/entry": {
-      runSystemTool: () => programs
+      runSystemTool: (tool, args) => {
+        commands.push({ tool, args });
+        return programs;
+      }
     }
   });
   const window = {
@@ -59,7 +67,7 @@ function fixture(packaged) {
   const identity = createWindowsShellIdentity(testData.setup.createWindowsShellIdentity);
   const path = win32.join(programs, packaged ? testData.setup.joinSecond : testData.setup.joinSecondElectronLnk);
 
-  return { identity, window, path, programs, source, executable, applicationId, clsid, links, files, writes, appDetails };
+  return { identity, window, path, programs, source, executable, applicationId, clsid, links, files, writes, appDetails, commands, script };
 }
 
 /** @param {Buffer} png */
@@ -79,13 +87,15 @@ function image(png) {
 test(messages.logText("test.settings.windows-shell-icon"), () => {
   const samples = testData.settingsWindowsShellIcon;
   for (const packaged of samples.packagedCases()) {
-    const { identity, window, path, programs, source, executable, applicationId, clsid, links, files, writes, appDetails } = fixture(packaged);
+    const { identity, window, path, programs, source, executable, applicationId, clsid, links, files, writes, appDetails, commands, script } = fixture(packaged);
     const initial = Buffer.from(samples.from());
     const custom = Buffer.concat([initial, Buffer.from(samples.from2())]);
     const foreignPath = win32.join(programs, packaged ? samples.joinSecond : samples.joinSecondOusiaLnk);
     const foreign = samples.foreign();
     links.set(foreignPath, foreign);
     identity.synchronize(window, image(initial));
+    assert.equal(commands.length, 1);
+    assert.equal(Buffer.from(commands[0].args.at(testData.setup.encodedCommandIndex), "base64").toString(testData.setup.scriptEncoding), script);
     assert.equal(writes.length, 0);
     assert.equal(links.has(path), false);
     assert.equal(appDetails[0].appId, applicationId);

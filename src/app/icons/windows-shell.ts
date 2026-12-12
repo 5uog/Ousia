@@ -10,7 +10,7 @@ import type { BrowserWindow, NativeImage, ShortcutDetails } from "electron";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { win32 } from "node:path";
-import { PRODUCT } from "../../config/app/paths";
+import { APP_FILES, PRODUCT } from "../../config/app/paths";
 import { WINDOWS_ICO, WINDOWS_POWERSHELL, WINDOWS_SHELL } from "../../config/app/desktop/windows-shell";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { runSystemTool } from "../../runtime/entry";
@@ -45,7 +45,7 @@ export function createWindowsShellIdentity(systemRoot: string | undefined) {
       if (!systemRoot || !win32.isAbsolute(systemRoot)) throw new ApplicationFailure({ id: "error.app.icon.shell" });
 
       const tool = win32.join(systemRoot, ...WINDOWS_POWERSHELL.path);
-      const query = Buffer.from(WINDOWS_SHELL.programsQuery, "utf16le").toString("base64");
+      const query = Buffer.from(readFileSync(win32.join(app.getAppPath(), APP_FILES.windowsProgramsScript), "utf8").trimEnd(), "utf16le").toString("base64");
       const directory = runSystemTool(tool, [...WINDOWS_POWERSHELL.arguments, query], "error.app.icon.shell").trim();
       if (!win32.isAbsolute(directory)) throw new ApplicationFailure({ id: "error.app.icon.shell" }, directory);
 

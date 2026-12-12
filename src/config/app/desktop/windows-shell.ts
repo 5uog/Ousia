@@ -8,7 +8,7 @@ export const WINDOWS_POWERSHELL = Object.freeze({
   arguments: ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand"]
 });
 
-export const WINDOWS_SHELL = Object.freeze({ developmentProductName: "Electron", shortcutExtension: ".lnk", iconDirectory: "shell-icons", iconExtension: ".ico", iconIndex: 0, programsQuery: "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs)" });
+export const WINDOWS_SHELL = Object.freeze({ developmentProductName: "Electron", shortcutExtension: ".lnk", iconDirectory: "shell-icons", iconExtension: ".ico", iconIndex: 0 });
 
 export const WINDOWS_ICO = Object.freeze({
   size: 256,

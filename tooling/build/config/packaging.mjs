@@ -30,6 +30,7 @@ const releaseVersion = readJson(MANIFEST_PATH).version;
 export const RELEASE_NOTES_PATH = `${RELEASE_SOURCE.notesDirectory}/${RELEASE_SOURCE.tagPrefix}${releaseVersion}${RELEASE_SOURCE.notesExtension}`;
 
 const { directory: msiScriptDirectory, ...msiScriptNames } = RELEASE_SOURCE.msiScripts;
+export const WINDOWS_PROGRAMS_SCRIPT = readJson(BUILD_PATHS.desktopFiles).windowsProgramsScript;
 export const MSI_SCRIPT_PATHS = Object.freeze(Object.values(msiScriptNames).map((name) => `${msiScriptDirectory}/${name}`));
 
 export const BUILD_CONFIG = Object.freeze({
@@ -39,7 +40,7 @@ export const BUILD_CONFIG = Object.freeze({
   asar: true,
   toolsets: { nsis: "2.0.4" },
   fileOptions: {
-    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, RELEASE_NOTES_PATH, ...MSI_SCRIPT_PATHS],
+    files: [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, RELEASE_NOTES_PATH, WINDOWS_PROGRAMS_SCRIPT, ...MSI_SCRIPT_PATHS],
     extraResources: [
       { from: LICENCE_RESOURCES.documents.en, to: LICENCE_RESOURCES.documents.en },
       { from: LICENCE_RESOURCES.documents.ja, to: LICENCE_RESOURCES.documents.ja },

@@ -14,7 +14,7 @@ import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
 import { BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
 import { BUILD_PROCESS_POLICY } from "../config/process.mjs";
-import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS, ICON, MIN_ICON_SIZE, MSI_SCRIPT_PATHS, RELEASE_NOTES_PATH } from "../config/packaging.mjs";
+import { BUILD_CONFIG, DISTRIBUTION_PLATFORMS, ICON, MIN_ICON_SIZE, MSI_SCRIPT_PATHS, RELEASE_NOTES_PATH, WINDOWS_PROGRAMS_SCRIPT } from "../config/packaging.mjs";
 import { LICENCE_RESOURCES, PKG_LICENCE } from "../config/licensing.mjs";
 import { PNG_STRUCTURE, SVG_ASSET } from "../../repository/config/image-formats.mjs";
 import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
@@ -40,9 +40,9 @@ assert.equal(BUILD_CONFIG.appId, readJson(BUILD_PATHS.identity).appId);
 assert.equal(manifest.desktopName, BUILD_CONFIG.appId);
 assert.equal(BUILD_CONFIG.nsis.shortcutName, PRODUCT_NAME);
 assert.equal(BUILD_CONFIG.publish, null);
-assert.deepEqual(BUILD_CONFIG.fileOptions.files, [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, RELEASE_NOTES_PATH, ...MSI_SCRIPT_PATHS]);
+assert.deepEqual(BUILD_CONFIG.fileOptions.files, [`${BUILD_PATHS.appOutput}/**/*`, ICON, MANIFEST_PATH, RELEASE_NOTES_PATH, WINDOWS_PROGRAMS_SCRIPT, ...MSI_SCRIPT_PATHS]);
 
-for (const script of MSI_SCRIPT_PATHS) requirePath(script);
+for (const script of [WINDOWS_PROGRAMS_SCRIPT, ...MSI_SCRIPT_PATHS]) requirePath(script);
 requirePath(BUILD_PROCESS_POLICY.queryScript);
 assert.ok(parseReleaseHeading(readFileSync(requirePath(RELEASE_NOTES_PATH), "utf8"), manifest.version, RELEASE_SOURCE.tagPrefix, PRODUCT_VERSION_PATTERN), RELEASE_NOTES_PATH);
 

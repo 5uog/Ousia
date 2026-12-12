@@ -9,6 +9,9 @@ export const windowsShellCases = {
     executable: "C:\\Ousia\\Ousia.exe",
     executable2: "C:\\Source\\node_modules\\electron\\dist\\electron.exe",
     source: /** @type {const} */ ("C:\\Source"),
+    programsScript: "src/app/icons/scripts/programs.ps1",
+    encodedCommandIndex: -1,
+    scriptEncoding: "utf16le",
     userData: /** @type {const} */ ("C:\\User\\Ousia"),
 
     applicationId: /** @type {const} */ ("io.ousia.desktop"),
