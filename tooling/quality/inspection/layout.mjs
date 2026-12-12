@@ -4,7 +4,7 @@
  */
 
 import { extname } from "node:path";
-import { TEST_ROOT, DOCKER_TEST_ROOT, DOCKER_TEST_FIXTURE_ROOT, DOCKER_TEST_MOCK_ROOT, JAVASCRIPT_FIXTURE_ROOT, JAVASCRIPT_HELPER_ROOT, JAVASCRIPT_MOCK_ROOT, NATIVE_FIXTURE_ROOT } from "../../repository/config/paths.mjs";
+import { TEST_ROOT, DOCKER_TEST_ROOT, DOCKER_TEST_FIXTURE_ROOT, DOCKER_TEST_MOCK_ROOT, TEST_AREAS, NATIVE_FIXTURE_ROOT } from "../../repository/config/paths.mjs";
 import { DOCKER_TEST_FIXTURE_PATTERN, DOCKER_TEST_MOCK_PATTERN, DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, TEST_MOCK_PATTERN, NATIVE_TEST_FIXTURE_PATTERN, PYTHON_TEST_FIXTURE_ROOT, PYTHON_TEST_HELPER_ROOT, PYTHON_TEST_MODULE_PATTERN, LEGACY_PYTHON_FIXTURE_PATTERN } from "../config/repository.mjs";
 
 /** @param {readonly string[]} files */
@@ -35,15 +35,24 @@ export function validTestPlacement(path) {
   const inNativeFixtures = path.startsWith(`${NATIVE_FIXTURE_ROOT}/`);
   if (nativeFixture || inNativeFixtures) return nativeFixture && inNativeFixtures;
 
-  const mockName = TEST_MOCK_PATTERN.test(path);
-  const inMocks = path.startsWith(`${JAVASCRIPT_MOCK_ROOT}/`);
-  if (mockName || inMocks) return mockName && inMocks;
-
   const testName = TEST_SOURCE_PATTERN.test(path);
   const fixtureName = TEST_FIXTURE_PATTERN.test(path);
-  if (path.startsWith(`${JAVASCRIPT_HELPER_ROOT}/`)) return !testName && !fixtureName;
+  const mockName = TEST_MOCK_PATTERN.test(path);
+  if (!path.startsWith(`${TEST_ROOT}/`)) return !testName && !fixtureName && !mockName;
 
-  return (testName || fixtureName) === path.startsWith(`${TEST_ROOT}/`) && fixtureName === path.startsWith(`${JAVASCRIPT_FIXTURE_ROOT}/`);
+  const [, area, ...segments] = path.split("/");
+  if (!TEST_AREAS.includes(area)) return false;
+
+  const inFixtures = segments.includes("fixtures");
+  const inMocks = segments.includes("mocks");
+  const inHelpers = segments.includes("helpers");
+  const inConfig = segments.includes("config");
+
+  if (inMocks || mockName) return inMocks && mockName && !inFixtures && !inHelpers && !inConfig;
+  if (inFixtures || fixtureName) return inFixtures && fixtureName && !inHelpers && !inConfig;
+  if (inHelpers || inConfig) return !testName;
+
+  return testName;
 }
 
 /** @param {string} path */

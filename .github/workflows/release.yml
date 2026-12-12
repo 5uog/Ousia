@@ -111,7 +111,7 @@ jobs:
       - run: npm run ci
 
       - name: Verify distribution and release authentication
-        run: node --test test/javascript/distribution/distribution.test.mjs test/javascript/distribution/update-signature.test.mjs test/javascript/distribution/release-bundle.test.mjs test/javascript/distribution/release-attestation.test.mjs test/javascript/distribution/native-authentication.test.mjs
+        run: node --test test/distribution/distribution.test.mjs test/distribution/update-signature.test.mjs test/distribution/release-bundle.test.mjs test/distribution/release-attestation.test.mjs test/distribution/native-authentication.test.mjs
 
       - name: Verify runtime compatibility
         if: runner.os != 'Linux'

@@ -12,9 +12,9 @@ const assert = require("node:assert/strict");
 const { join } = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-const { sqlite, parquet, readParquet, copyParquet } = require("../javascript/fixtures/build/runtime.fixture.cjs");
+const { sqlite, parquet, readParquet, copyParquet } = require("./fixtures/runtime.fixture.cjs");
 
-const { compatibilityFixture } = require("../javascript/fixtures/build/compatibility.fixture.mjs");
+const { compatibilityFixture } = require("../build/fixtures/compatibility.fixture.mjs");
 const { ARTIFACT_DIGEST } = require("../../tooling/build/config/release.mjs");
 const { MANIFEST_PATH } = require("../../tooling/repository/config/paths.mjs");
 
