@@ -91,8 +91,8 @@ export const qualityGateCases = {
     commandsFailedStep: () => [
       ["node", "fixture.mjs"]
     ],
-    logTextFourth: 0,
-    logTextFifth: 0,
+    expectedFailedSteps: 0,
+    expectedDeferredSteps: 0,
     calculationGateArguments: () => ["test:calculation"],
     calculationLogFilename: "test-calculation.log",
     missingCalculationLogFilename: "test-calculation.log",

@@ -98,7 +98,7 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   write(COMMANDS_PATH, JSON.stringify(commands));
   const success = run(samples.run(), samples.forceColoredOutput).result;
   assert.equal(success.status, 0);
-  const successSummary = catalog.logText("tooling.quality.summary", samples.aggregateGateName, `${ansi.success}${report.total}${ansi.reset}`, samples.logTextFourth, samples.logTextFifth, report.total);
+  const successSummary = catalog.logText("tooling.quality.summary", samples.aggregateGateName, `${ansi.success}${report.total}${ansi.reset}`, samples.expectedFailedSteps, samples.expectedDeferredSteps, report.total);
   assert.ok(success.stdout.includes(successSummary));
 
   rmSync(join(directory, calculationTest));
@@ -121,7 +121,7 @@ test(messages.logText("test.quality-gate.streams"), (t) => {
   assert.equal(deferredReport.passed, 0);
 
   const deferredAggregate = run(samples.run(), samples.forceColoredOutput).result;
-  const deferredSummary = catalog.logText("tooling.quality.summary", samples.aggregateGateName, `${ansi.success}${report.total - 1}${ansi.reset}`, samples.logTextFourth, `${ansi.warning}1${ansi.reset}`, report.total);
+  const deferredSummary = catalog.logText("tooling.quality.summary", samples.aggregateGateName, `${ansi.success}${report.total - 1}${ansi.reset}`, samples.expectedFailedSteps, `${ansi.warning}1${ansi.reset}`, report.total);
   assert.equal(deferredAggregate.status, 0);
   assert.ok(deferredAggregate.stdout.includes(deferredSummary));
 });
