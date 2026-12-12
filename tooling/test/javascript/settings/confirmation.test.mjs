@@ -10,8 +10,10 @@ import messages from "../../../messages/src/catalog.cjs";
 import { root, load } from "../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_APPEARANCE, LANGUAGES } from "../fixtures/settings/appearance.fixture.mjs";
 import { translate, errorId } from "../fixtures/settings/diagnostics.fixture.mjs";
+import { confirmationCases as testData } from "../fixtures/settings/confirmation.fixture.mjs";
 
 test(messages.logText("test.settings.exit-confirmation-cancel"), async () => {
+  const samples = testData.settingsExitConfirmationCancel;
   const { createExitConfirmation } = load(join(root, "src/app/lifecycle/exit-confirmation.js"));
   let enabled = false;
   let stopping = false;
@@ -43,15 +45,16 @@ test(messages.logText("test.settings.exit-confirmation-cancel"), async () => {
 
   accepted = true;
   await controller.request();
-  assert.equal(exits, 2);
+  assert.equal(exits, samples.expectedExits);
   stopping = true;
   await controller.request();
-  assert.equal(confirmations, 2);
-  assert.deepEqual(logs, ["log.app.quit.requested", "log.app.quit.cancelled", "log.app.quit.confirmed"]);
-  assert.deepEqual(errors, []);
+  assert.equal(confirmations, samples.expectedConfirmations);
+  assert.deepEqual(logs, samples.expectedLogs());
+  assert.deepEqual(errors, samples.expectedErrors());
 });
 
 test(messages.logText("test.settings.exit-confirmation-stale"), async () => {
+  const samples = testData.settingsExitConfirmationStale;
   const { createExitConfirmation } = load(join(root, "src/app/lifecycle/exit-confirmation.js"));
   let stopping = false;
   let rejectDialog = false;
@@ -75,7 +78,7 @@ test(messages.logText("test.settings.exit-confirmation-stale"), async () => {
   stopping = true;
   await request;
   assert.equal(exits, 0);
-  assert.deepEqual(logs, []);
+  assert.deepEqual(logs, samples.expectedLogs());
   stopping = false;
   rejectDialog = true;
   await controller.request();
@@ -84,6 +87,7 @@ test(messages.logText("test.settings.exit-confirmation-stale"), async () => {
 });
 
 test(messages.logText("test.settings.confirmation-dialog"), async () => {
+  const samples = testData.settingsConfirmationDialog;
   const { CONFIRMATION_ACTIONS, CONFIRMATION_STYLES, DEFAULT_CONFIRMATION_STYLE, CONFIRMATION_DIALOG } = load(join(root, "src/config/app/desktop/dialog.js"));
   const { confirmationContent, createConfirmationBroker, showNativeConfirmation } = load(join(root, "src/app/ipc/services/dialogs/confirmation.js"));
   let style = DEFAULT_CONFIRMATION_STYLE;
@@ -99,8 +103,8 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
   });
 
   const flush = () => new Promise((resolve) => setImmediate(resolve));
-  assert.equal(DEFAULT_CONFIRMATION_STYLE, "application");
-  assert.deepEqual(CONFIRMATION_STYLES, ["application", "system"]);
+  assert.equal(DEFAULT_CONFIRMATION_STYLE, samples.expectedDEFAULTCONFIRMATIONSTYLE);
+  assert.deepEqual(CONFIRMATION_STYLES, samples.expectedCONFIRMATIONSTYLES());
 
   for (const action of Object.keys(CONFIRMATION_ACTIONS)) {
     for (const language of LANGUAGES) {
@@ -108,40 +112,40 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
       const definition = CONFIRMATION_ACTIONS[action];
       assert.equal(content.message, translate(language, { id: definition.message }));
       assert.equal(content.accept, translate(language, { id: definition.accept }));
-      assert.equal(content.cancel, translate(language, { id: action === "licence" ? "ui.licence.decline" : "ui.cancel" }));
+      assert.equal(content.cancel, translate(language, { id: action === "licence" ? samples.id : samples.idUiCancel }));
       if ("detail" in definition) assert.equal(content.detail, translate(language, { id: definition.detail }));
     }
   }
 
-  const content = confirmationContent(DEFAULT_APPEARANCE.language, "quit");
+  const content = confirmationContent(DEFAULT_APPEARANCE.language, samples.confirmationContentSecond);
   const first = broker.request(content);
   const second = broker.request(content);
   await flush();
   assert.equal(requests.length, 1);
   const firstId = requests[0].id;
-  assert.equal(broker.respond({ id: firstId + 1, accepted: true }), false);
-  assert.equal(broker.respond({ id: firstId, accepted: false }), true);
+  assert.equal(broker.respond({ id: firstId + 1, accepted: samples.accepted }), false);
+  assert.equal(broker.respond({ id: firstId, accepted: samples.acceptedDisabled }), true);
 
   assert.equal(await first, false);
   await flush();
-  assert.equal(requests.length, 2);
+  assert.equal(requests.length, samples.expectedLength);
   const secondId = requests[1].id;
-  assert.equal(broker.respond({ id: firstId, accepted: true }), false);
-  assert.equal(broker.respond({ id: secondId, accepted: true }), true);
+  assert.equal(broker.respond({ id: firstId, accepted: samples.accepted }), false);
+  assert.equal(broker.respond({ id: secondId, accepted: samples.accepted }), true);
   assert.equal(await second, true);
 
   const failed = broker.request(content);
   await flush();
-  assert.equal(broker.respond({ id: requests.at(-1).id, accepted: null }), true);
+  assert.equal(broker.respond({ id: requests.at(samples.at).id, accepted: samples.acceptedNull }), true);
   await assert.rejects(failed, errorId("error.app.confirmation.unavailable"));
 
   const interrupted = broker.request(content);
   await flush();
   broker.invalidate();
   await assert.rejects(interrupted, errorId("error.app.confirmation.unavailable"));
-  assert.equal(broker.respond({ id: requests.at(-1).id, accepted: true }), false);
+  assert.equal(broker.respond({ id: requests.at(samples.at).id, accepted: samples.accepted }), false);
 
-  style = "system";
+  style = samples.style;
   const requestCount = requests.length;
   assert.equal(await broker.request(content), true);
   assert.deepEqual(nativeRequests, [content]);
@@ -154,7 +158,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
       return { response: CONFIRMATION_DIALOG.cancel };
     }
   };
-  assert.equal(await showNativeConfirmation(native, null, content), false);
+  assert.equal(await showNativeConfirmation(native, samples.showNativeConfirmationSecond, content), false);
   assert.equal(observedOptions.length, 1);
   const [options] = observedOptions;
   assert.ok(options);
@@ -162,22 +166,23 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
   assert.equal(options.defaultId, CONFIRMATION_DIALOG.cancel);
   assert.equal(options.cancelId, CONFIRMATION_DIALOG.cancel);
 
-  style = "application";
+  style = samples.styleApplication;
   const pending = broker.request(content);
   await flush();
   broker.dispose();
   assert.equal(await pending, false);
   assert.equal(await broker.request(content), false);
-  assert.equal(broker.respond({ id: requests.at(-1).id, accepted: true }), false);
+  assert.equal(broker.respond({ id: requests.at(samples.at).id, accepted: samples.accepted }), false);
 });
 
 test(messages.logText("test.settings.confirmation-invalidated-queue"), async () => {
+  const samples = testData.settingsConfirmationInvalidatedQueue;
   const { confirmationContent, createConfirmationBroker } = load(join(root, "src/app/ipc/services/dialogs/confirmation.js"));
   /** @type {((accepted: boolean) => void) | undefined} */
   let resolveNative;
   let nativeRequests = 0;
   const broker = createConfirmationBroker({
-    style: () => "system",
+    style: () => samples.style,
     native: () => {
       nativeRequests++;
       return new Promise((resolve) => {
@@ -187,7 +192,7 @@ test(messages.logText("test.settings.confirmation-invalidated-queue"), async () 
     send: () => assert.fail()
   });
 
-  const content = confirmationContent(DEFAULT_APPEARANCE.language, "quit");
+  const content = confirmationContent(DEFAULT_APPEARANCE.language, samples.confirmationContentSecond);
   const active = broker.request(content);
   const queued = broker.request(content);
   const rejected = Promise.all([assert.rejects(active, errorId("error.app.confirmation.unavailable")), assert.rejects(queued, errorId("error.app.confirmation.unavailable"))]);
@@ -196,15 +201,15 @@ test(messages.logText("test.settings.confirmation-invalidated-queue"), async () 
   assert.ok(resolveNative);
 
   broker.invalidate();
-  resolveNative(true);
+  resolveNative(samples.resolveNative);
   await rejected;
   assert.equal(nativeRequests, 1);
 
   const current = broker.request(content);
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(nativeRequests, 2);
+  assert.equal(nativeRequests, samples.expectedNativeRequests);
   assert.ok(resolveNative);
-  resolveNative(true);
+  resolveNative(samples.resolveNative);
   assert.equal(await current, true);
   broker.dispose();
 });
