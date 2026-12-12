@@ -4,8 +4,9 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { JOB_ARTIFACT, JOB_RESOURCES } from "../config/jobs/contract";
-import type { JobManifest, JobOutcome, JobRecord } from "../config/jobs/contract";
+import { JOB_ARTIFACT } from "../constants/jobs";
+import { JOB_RESOURCES } from "../config/jobs/resources";
+import type { JobManifest, JobOutcome, JobRecord } from "../config/jobs/schemas/contract";
 import { WORKER_VERSION } from "../constants/worker";
 import type { CalculationInput, CalculationResult } from "../config/runtime/schemas/contract";
 import { isCalculationInput } from "../config/runtime/validation";

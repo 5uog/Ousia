@@ -28,7 +28,7 @@ import type { FontDiscoveryError, InterfaceObservation } from "../../settings/in
 import type { AppearanceProjection } from "../../settings/theme/theme";
 import type { LogEntry } from "../../event-stream/entry";
 import type { CalculationInput } from "../../runtime/schemas/contract";
-import type { JobRecord, JobArtifact } from "../../jobs/contract";
+import type { JobRecord, JobArtifact } from "../../jobs/schemas/contract";
 import type { NavigationState } from "../../ui/navigation/navigation-pages";
 import type { SettingsCategory } from "../../ui/navigation/settings-categories";
 import type { NavigationIntent, Page } from "../../ui/navigation/navigation";

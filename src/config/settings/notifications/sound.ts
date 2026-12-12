@@ -4,7 +4,7 @@
  */
 
 import sounds from "../../app/data/sounds.json";
-import type { JobOutcome } from "../../jobs/contract";
+import type { JobOutcome } from "../../jobs/schemas/contract";
 import { DIAGNOSTIC_LIMIT } from "../../event-stream/logging";
 import type { ParameterlessMessageId } from "../../shared/messages/types";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";

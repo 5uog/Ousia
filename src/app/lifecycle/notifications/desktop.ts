@@ -5,7 +5,7 @@
 
 import { Notification } from "electron";
 import { NOTIFICATION_CONTENT, NOTIFICATION_SILENT, notificationAllowed } from "../../../config/settings/notifications/desktop";
-import type { JobOutcome } from "../../../config/jobs/contract";
+import type { JobOutcome } from "../../../config/jobs/schemas/contract";
 import type { NotificationSnapshot } from "../../../config/settings/notifications/desktop";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import { translate } from "../../../config/shared/messages/catalog";

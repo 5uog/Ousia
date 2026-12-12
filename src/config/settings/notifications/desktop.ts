@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { JobOutcome } from "../../jobs/contract";
+import type { JobOutcome } from "../../jobs/schemas/contract";
 import type { Page } from "../../ui/navigation/navigation-pages";
 import type { ParameterlessMessageId } from "../../shared/messages/types";
 import { SETTING_KEYS } from "../../storage/paths";

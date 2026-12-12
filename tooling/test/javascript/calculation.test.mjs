@@ -34,7 +34,7 @@ const { createRuntime } = load("runtime/entry.js");
 const { decodeEvent, encodeRequest } = load("runtime/protocol.js");
 
 const { ApplicationFailure } = load("config/shared/messages/failure.js");
-const { JOB_ARTIFACT } = load("config/jobs/contract.js");
+const { JOB_ARTIFACT } = load("constants/jobs.js");
 const { WORKER_VERSION } = load("constants/worker.js");
 const { WORKER } = load("config/runtime/policy.js");
 const queries = load("storage/database/queries/statements.json");

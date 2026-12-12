@@ -3,16 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { CalculationInput, CalculationResult, WorkerProgress } from "../runtime/schemas/contract";
-import type { ErrorId } from "../shared/messages/types";
+import type { CalculationInput, CalculationResult, WorkerProgress } from "../../runtime/schemas/contract";
+import type { ErrorId } from "../../shared/messages/types";
+import { JOB_STATES, JOB_ARTIFACT } from "../../../constants/jobs";
+import { JOB_RESOURCES } from "../resources";
 
-export const JOB_STATES = ["queued", "running", "cancel_requested", "completed", "failed", "cancelled"] as const;
 export type JobState = (typeof JOB_STATES)[number];
 export type JobOutcome = Extract<JobState, "completed" | "failed">;
 
-export const JOB_RESOURCES = Object.freeze({ processes: 1 } as const);
-
-export const JOB_ARTIFACT = Object.freeze({ schema: 1, kind: "calculation-result" } as const);
 export type JobManifest = Readonly<{
   schema: typeof JOB_ARTIFACT.schema;
   jobId: string;

@@ -4,8 +4,8 @@
  */
 
 import { useEffect, useState } from "react";
-import { isActiveJob } from "../../../../config/jobs/contract";
-import type { JobRecord } from "../../../../config/jobs/contract";
+import { isActiveJob } from "../../../../config/jobs/schemas/contract";
+import type { JobRecord } from "../../../../config/jobs/schemas/contract";
 import { desktop, reportClientFailure } from "../../state/transport";
 
 export function useSearchHistoryJobs(enabled: boolean, revision: number) {
