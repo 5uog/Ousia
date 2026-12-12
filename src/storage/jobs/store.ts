@@ -7,7 +7,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { JOB_ARTIFACT } from "../../constants/jobs";
 import { isActiveJob } from "../../config/jobs/schemas/contract";
 import type { JobArtifact, JobManifest, JobRecord, JobState } from "../../config/jobs/schemas/contract";
-import { isJobArtifact, isJobId } from "../../config/jobs/validation";
+import { isJobArtifact, isJobId } from "../../config/jobs/schemas/validation";
 import type { CalculationResult, WorkerProgress } from "../../config/runtime/schemas/contract";
 import type { ErrorId } from "../../config/shared/messages/types";
 import { ApplicationFailure } from "../../config/shared/messages/failure";

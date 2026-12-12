@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { isJobId } from "../../jobs/validation";
+import { isJobId } from "../../jobs/schemas/validation";
 
 export const JOB_SEARCH_TARGET_PREFIX = "calculation-history-";
 

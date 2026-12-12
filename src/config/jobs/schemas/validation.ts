@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { exactRecord } from "../shared/validation";
-import { UUID_PATTERN, SHA256_PATTERN } from "../../constants/identity";
-import { isCalculationInput, isCalculationResult, matchesCalculationResult } from "../runtime/schemas/validation";
-import { JOB_ARTIFACT } from "../../constants/jobs";
-import { JOB_RESOURCES } from "./resources";
-import type { JobManifest, JobArtifact } from "./schemas/contract";
-import diagnostic from "../shared/messages/data/diagnostic-en.json";
-import type { ErrorId } from "../shared/messages/types";
+import { exactRecord } from "../../shared/validation";
+import { UUID_PATTERN, SHA256_PATTERN } from "../../../constants/identity";
+import { isCalculationInput, isCalculationResult, matchesCalculationResult } from "../../runtime/schemas/validation";
+import { JOB_ARTIFACT } from "../../../constants/jobs";
+import { JOB_RESOURCES } from "../resources";
+import type { JobManifest, JobArtifact } from "./contract";
+import diagnostic from "../../shared/messages/data/diagnostic-en.json";
+import type { ErrorId } from "../../shared/messages/types";
 
 export function isJobId(value: unknown): value is string {
   return typeof value === "string" && UUID_PATTERN.test(value);
