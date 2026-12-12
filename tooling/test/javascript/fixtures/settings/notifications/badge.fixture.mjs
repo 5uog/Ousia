@@ -12,10 +12,7 @@ export const badgeCases = {
     expectedUnread: /** @type {const} */ (2),
     hidden: () => ({
       expectedRevision: 0,
-      value: {
-        visible: false,
-        levels: [/** @type {const} */ ("error")]
-      }
+      value: { visible: false, levels: /** @type {"error"[]} */ (["error"]) }
     }),
     isRequest: "badgeChange",
     logThird: "first diagnostic",
@@ -25,10 +22,7 @@ export const badgeCases = {
     expectedCount: /** @type {const} */ (2),
     changeBadge: () => ({
       expectedRevision: 1,
-      value: {
-        visible: true,
-        levels: [/** @type {const} */ ("error")]
-      }
+      value: { visible: true, levels: /** @type {"error"[]} */ (["error"]) }
     }),
     expectedValue: () => ({
       visible: true,
