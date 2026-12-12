@@ -89,7 +89,7 @@ test(messages.logText("test.settings.interface-scaling"), () => {
   for (const uiScale of samples.uiScaleCases()) {
     assert.equal(isInterfaceValues({ ...values, uiScale }), true);
   }
-  for (const uiScale of samples.uiScaleCases2()) {
+  for (const uiScale of samples.legacyBelowMinimumScales()) {
     const typography = { ...values, uiScale, fontSize: BASE_FONT_SIZE.maximum, density: UI_DENSITIES[0] };
     assert.equal(isInterfaceValues(typography), false);
     assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, typography }).typography, { ...typography, uiScale: samples.migratedMinimumScale });
@@ -160,7 +160,7 @@ test(messages.logText("test.settings.interface-font"), () => {
     assert.equal(entry.message.id, samples.expectedIdLogInterfaceApplied);
     assertNaturalLog(entry.message);
   }
-  assert.equal(isInterfaceValues({ ...values, fontFamily: samples.fontFamily2 }), false);
+  assert.equal(isInterfaceValues({ ...values, fontFamily: samples.invalidControlCharacterFontFamily }), false);
 });
 
 test(messages.logText("test.settings.interface-font-size"), () => {

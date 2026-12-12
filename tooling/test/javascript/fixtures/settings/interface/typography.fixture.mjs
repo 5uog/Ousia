@@ -24,7 +24,7 @@ export const typographyCases = {
     expectedIdLogInterfaceApplied: /** @type {const} */ ("log.interface.applied"),
     aboveMaximumScale: 200,
     uiScaleCases: () => [50, 67, 75, 80, 90, 100, 110, 125, 133, 140, 150, 175],
-    uiScaleCases2: () => [25, 33],
+    legacyBelowMinimumScales: () => [25, 33],
     migratedMinimumScale: 50,
     unsupportedLegacyScale: 26,
     invalidStoredScale: 124,
@@ -40,7 +40,7 @@ export const typographyCases = {
     expectedIdLogInterfaceApplied: /** @type {const} */ ("log.interface.applied"),
     slice: -2,
     expectedMap: () => ["ui.interface.fontFamily", "ui.interface.numericFont"],
-    fontFamily2: "\n"
+    invalidControlCharacterFontFamily: "\n"
   },
 
   settingsInterfaceFontSize: { at: -1, expectedId: /** @type {const} */ ("log.interface.applied"), expectedIdLogInterfaceSaved: /** @type {const} */ ("log.interface.saved") },
