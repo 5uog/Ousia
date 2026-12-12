@@ -3,8 +3,22 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { FIXTURE_CONTEXT_ENV, FIXTURE_CONTEXT_FILE } from "./context.fixture.mjs";
+import { PROJECT_ROOT } from "../../../../repository/config/paths.mjs";
+import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../../../terminal/config/presentation.mjs";
+import { GATES } from "../../../../quality/config/gates.mjs";
+import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../../repository/config/commands.mjs";
+import languageConfig from "../../../../messages/config/language.cjs";
+
 export const qualityGateCases = {
   setup: {
+    dependencyCheck: "tooling/repository/scripts/check-dependencies.mjs",
+    payloadBytes: 2 * 1024 * 1024,
     contextFixtureFilename: "context.fixture.mjs",
     outputMarker: /** @type {const} */ ("quality-fixture-stdout"),
     errorMarker: /** @type {const} */ ("quality-fixture-stderr"),
@@ -141,3 +155,99 @@ export const qualityGateCases = {
     expectedStderr: /** @type {const} */ ("")
   }
 };
+
+const testData = qualityGateCases;
+const require = createRequire(import.meta.url);
+const contextSource = require.resolve("./context.fixture.mjs");
+
+export function copyFixture(directory, target, source) {
+  const destination = join(directory, target);
+  mkdirSync(dirname(destination), { recursive: true });
+  cpSync(source, destination);
+  cpSync(contextSource, join(dirname(destination), testData.setup.contextFixtureFilename));
+}
+
+const dependencyCheck = testData.setup.dependencyCheck;
+const outputMarker = testData.setup.outputMarker;
+const errorMarker = testData.setup.errorMarker;
+const failedStep = testData.setup.failedStep;
+const formatSteps = GATES.format;
+const fixtureSteps = GATES.ci.filter(({ name }) => [testData.setup.includes, failedStep, testData.setup.includesTestCalculation, testData.setup.includesSecurityAudit].includes(name));
+
+export function createQualityGateFixture(t) {
+  const directory = mkdtempSync(join(tmpdir(), testData.setup.temporaryPrefix));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+
+  for (const path of [testData.setup.sample, testData.setup.sampleSrc, testData.setup.sampleTerminal, testData.setup.sampleConfig, testData.setup.sampleGates, GATE_RUNNER, DISPATCHER, testData.setup.sampleMessages, "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", testData.setup.sampleData, "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", testData.setup.samplePackageJson]) {
+    const destination = join(directory, path);
+    mkdirSync(dirname(destination), { recursive: true });
+    cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
+  }
+
+  function write(path, content) {
+    const file = join(directory, path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, content);
+  }
+
+  for (const { target } of [...fixtureSteps, ...formatSteps]) {
+    if (target) {
+      if (target.endsWith(testData.setup.endsWith) || target.endsWith(testData.setup.endsWithTsx) || target.endsWith(testData.setup.endsWithToml) || target.endsWith(testData.setup.endsWithJson)) write(target, testData.setup.emptyFileContent);
+      else mkdirSync(join(directory, target), { recursive: true });
+    }
+  }
+
+  const manifest = JSON.parse(readFileSync(join(PROJECT_ROOT, testData.setup.manifestFilename), "utf8"));
+  write(testData.setup.write, JSON.stringify({ version: manifest.devDependencies.eslint, bin: testData.setup.bin }));
+  copyFixture(directory, testData.setup.eslintFixtureDestination, require.resolve("./eslint.fixture.mjs"));
+  copyFixture(directory, testData.setup.commandFixtureDestination, require.resolve("./command.fixture.mjs"));
+  copyFixture(directory, dependencyCheck, require.resolve("./dependency-check.fixture.mjs"));
+
+  const commands = {};
+  const gates = { ci: fixtureSteps, format: formatSteps, "deps:check": GATES["deps:check"] };
+
+  for (const step of [...fixtureSteps, ...formatSteps]) {
+    commands[step.name] = [
+      ["node", testData.setup.sampleFixtureMjs, step.name]
+    ];
+    gates[step.name] = [step];
+  }
+
+  copyFixture(directory, "tooling/quality/config/gates.mjs", require.resolve("./gates.fixture.mjs"));
+
+  commands[failedStep] = testData.setup.commandsFailedStep();
+
+  commands["format:line-endings:check"] = [
+    ["node", dependencyCheck],
+    testData.setup.nestedAliasCommand()
+  ];
+  commands["fixture-alias"] = testData.setup.commandsFixtureAlias();
+
+  commands["security:audit"] = testData.setup.commandsSecurityAudit();
+  commands["deps:check"] = [
+    ["node", dependencyCheck]
+  ];
+
+  write(COMMANDS_PATH, JSON.stringify(commands));
+
+  const context = { outputMarker, errorMarker, payloadBytes: testData.setup.payloadBytes, eslintFailure: testData.setup.eslintFailure, dependencyFailure: testData.setup.dependencyFailure, gates, stage: testData.setup.stage };
+  const updateContext = (changes = {}) => {
+    Object.assign(context, changes);
+    write(FIXTURE_CONTEXT_FILE, JSON.stringify(context));
+  };
+
+  updateContext();
+  const environment = { ...process.env, npm_execpath: join(directory, testData.setup.npmFixtureFilename), [languageConfig.LANGUAGE_ENVIRONMENT]: testData.setup.languageConfigLANGUAGEENVIRONMENT, [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
+
+  delete environment[TERMINAL_SESSION.environment];
+
+  function execute(args, colored = false, entrypoint = GATE_RUNNER) {
+    const { force, disable } = TERMINAL_OUTPUT.colorEnvironment;
+    const env = { ...environment, [force]: colored ? testData.setup.force : testData.setup.disableColorValue };
+    delete env[disable];
+    return spawnSync(process.execPath, [entrypoint, ...args], { cwd: directory, env, encoding: "utf8" });
+
+  }
+
+  return { directory, write, commands, execute, updateContext };
+}
