@@ -78,7 +78,6 @@ export const soundCases = {
 
   soundPlayback: {
     audioGlobalKey: "Audio",
-    audioGlobalKeyForOverride: "Audio",
     configurable: true,
     writable: true,
     play: () => ({ id: "success-classic", gain: 0.5 }),
@@ -103,8 +102,7 @@ export const soundCases = {
     warningVolume: 20,
     expectedAudioInstanceCountAfterQueue: /** @type {const} */ (6),
     expectedWarningSource: () => /\/sounds\/warning-wood\.wav$/,
-    expectedWarningGain: /** @type {const} */ (0.1),
-    audioGlobalKeyForCleanup: "Audio"
+    expectedWarningGain: /** @type {const} */ (0.1)
   },
 
   soundDispatch: {

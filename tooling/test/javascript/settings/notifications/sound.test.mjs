@@ -153,7 +153,7 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     }
   }
 
-  Object.defineProperty(globalThis, samples.audioGlobalKeyForOverride, { configurable: samples.configurable, writable: samples.writable, value: MockAudio });
+  Object.defineProperty(globalThis, samples.audioGlobalKey, { configurable: samples.configurable, writable: samples.writable, value: MockAudio });
 
   try {
     const failures = [];
@@ -200,8 +200,8 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     assert.equal(instances.length, samples.expectedAudioInstanceCountAfterQueue);
     player.stop();
   } finally {
-    if (original) Object.defineProperty(globalThis, samples.audioGlobalKeyForOverride, original);
-    else Reflect.deleteProperty(globalThis, samples.audioGlobalKeyForCleanup);
+    if (original) Object.defineProperty(globalThis, samples.audioGlobalKey, original);
+    else Reflect.deleteProperty(globalThis, samples.audioGlobalKey);
   }
 });
 
