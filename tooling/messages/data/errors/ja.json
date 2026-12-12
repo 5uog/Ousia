@@ -133,6 +133,7 @@
   "tooling.messages.unknown": ["未登録の診断識別子: ", ": ", ""],
   "tooling.messages.arguments": ["診断パラメーター数の不整合: ", ": ", ""],
   "tooling.format.json.token": ["文字オフセット ", " の JSON トークンが不正です。"],
+  "tooling.format.json.duplicate_key": ["JSONのオブジェクトキーが重複しています: ", ""],
   "tooling.format.json.invalid": ["JSON が不正です: ", ": ", ""],
   "tooling.format.json.syntax": ["JSON のトークン列が変化しました: ", ""],
   "tooling.format.json.layout": ["JSON の整形が必要です: ", ""],

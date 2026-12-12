@@ -130,6 +130,7 @@
     ["node", "tooling/quality/scripts/verify/package.mjs"],
     ["node", "tooling/test/javascript/quality/quality-gate.test.mjs"],
     ["node", "tooling/test/javascript/quality/cargo-execution.test.mjs"],
+    ["node", "tooling/test/javascript/quality/json-format.test.mjs"],
     ["node", "tooling/test/javascript/quality/python-format.test.mjs"]
   ],
   "verify:dependencies": [

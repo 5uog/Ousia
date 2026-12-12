@@ -9,62 +9,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { TextDecoder } from "node:util";
 import { TEXT_ENCODING } from "../../config/format/text.mjs";
 import { collectFiles, relativeToProject } from "../../src/filesystem/files.mjs";
-import { tokenPattern } from "../../config/format/json.mjs";
+import { parseJsonSource, tokenizeJson } from "../../src/json-source.mjs";
 import { LOCK_PATH } from "../../config/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 const decoder = new TextDecoder(TEXT_ENCODING.name, TEXT_ENCODING.lossless);
-
-function tokenize(text) {
-  const tokens = [];
-  let offset = 0;
-
-  while (offset < text.length) {
-    tokenPattern.lastIndex = offset;
-    const match = tokenPattern.exec(text);
-    if (!match) throw new SyntaxError(messages.errorText("tooling.format.json.token", offset));
-
-    offset = tokenPattern.lastIndex;
-    if (!/^[\t\r\n ]/u.test(match[0])) tokens.push(match[0]);
-  }
-
-  return tokens;
-}
-
-function comment(token) {
-  return token.startsWith("//") || token.startsWith("/*");
-}
-
-function validateJsonc(tokens) {
-  const significant = tokens.filter((token) => !comment(token));
-  const normalized = significant.filter((token, index) => token !== "," || !["}", "]"].includes(significant[index + 1]) || !index || ["{", "[", ",", ":"].includes(significant[index - 1]));
-  JSON.parse(normalized.join(" "));
-}
-
-function parse(tokens) {
-  let index = 0;
-
-  function value() {
-    const token = tokens[index++];
-    if (token !== "{" && token !== "[") return { kind: "scalar", token };
-
-    const object = token === "{";
-    const close = object ? "}" : "]";
-    const entries = [];
-
-    while (tokens[index] !== close) {
-      const key = object ? tokens[index++] : null;
-      if (object) index++;
-      entries.push({ key, value: value() });
-      if (tokens[index] === ",") index++;
-    }
-
-    index++;
-    return { kind: object ? "object" : "array", entries };
-  }
-
-  return value();
-}
 
 function scalarEntries(node) {
   return node.entries.every((entry) => entry.value.kind === "scalar");
@@ -90,23 +39,16 @@ function render(node, depth = 0, arrayMember = false) {
 }
 
 function format(text, relative) {
-  const tokens = tokenize(text);
+  const jsonc = relative.endsWith(".jsonc");
+  const { tokens, root } = parseJsonSource(text, jsonc);
 
-  if (relative.endsWith(".jsonc")) {
-    // JSONC is an authored, comment-bearing configuration format.
-    validateJsonc(tokens);
-    return text;
-  }
+  // Preserve authored JSONC and npm-owned lockfile layouts after validating their keys.
+  if (jsonc || relative === LOCK_PATH) return text;
 
-  JSON.parse(text);
-
-  // npm owns the generated lockfile layout.
-  if (relative === LOCK_PATH) return text;
-
-  const result = `${render(parse(tokens))}\n`;
+  const result = `${render(root)}\n`;
 
   JSON.parse(result);
-  if (JSON.stringify(tokenize(result)) !== JSON.stringify(tokens)) throw new Error(messages.errorText("tooling.format.json.syntax", relative));
+  if (JSON.stringify(tokenizeJson(result)) !== JSON.stringify(tokens)) throw new Error(messages.errorText("tooling.format.json.syntax", relative));
 
   return result;
 }

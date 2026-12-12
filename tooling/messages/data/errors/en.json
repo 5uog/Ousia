@@ -133,6 +133,7 @@
   "tooling.messages.unknown": ["Unknown diagnostic identifier at ", ": ", ""],
   "tooling.messages.arguments": ["Incorrect diagnostic argument count at ", ": ", ""],
   "tooling.format.json.token": ["Invalid JSON token at character offset ", "."],
+  "tooling.format.json.duplicate_key": ["Duplicate JSON object key: ", ""],
   "tooling.format.json.invalid": ["Invalid JSON in ", ": ", ""],
   "tooling.format.json.syntax": ["JSON token sequence changed: ", ""],
   "tooling.format.json.layout": ["JSON layout differs: ", ""],

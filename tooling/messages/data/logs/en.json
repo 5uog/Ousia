@@ -153,6 +153,7 @@
   "test.rust-format.budget": ["Rust formatting budgets for the complete source without a fixed column threshold."],
   "test.rust-format.canonical": ["Rust formatting preserves compact expressions and independent statement groups."],
   "test.rust-format.commands": ["Rust formatting, verification and the editor use the same layout and reject malformed input before rewriting files."],
+  "test.json-format.unique_keys": ["JSON and JSONC reject duplicate decoded object keys while preserving independent object scopes."],
   "test.python-format.commands": ["Python commands reject malformed input before rewriting files and report lint failures."],
   "test.python-format.canonical": ["Python formatting preserves authored groups and uses two-space indentation."],
   "test.python-format.invalid": ["Python formatting rejects invalid syntax and is idempotent."],

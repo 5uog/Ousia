@@ -8,7 +8,7 @@ import "../../../messages/src/cli-language.mjs";
 import assert from "node:assert/strict";
 import languageConfig from "../../../messages/config/language.cjs";
 import messages from "../../../messages/src/catalog.cjs";
-import { readJson } from "../../../repository/src/metadata/manifest.mjs";
+import { parseJsonSource } from "../../../repository/src/json-source.mjs";
 import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { absolute } from "../../../repository/src/filesystem/paths.mjs";
@@ -19,11 +19,18 @@ import { SOURCE_PATTERN } from "../../config/repository.mjs";
 import { DIAGNOSTIC_POLICY } from "../../config/messages.mjs";
 import ts from "typescript";
 
+/** @param {string} path */
+function readCatalog(path) {
+  const text = readFileSync(absolute(path), "utf8");
+  parseJsonSource(text);
+  return JSON.parse(text);
+}
+
 const toolingCatalogues = new Map();
 
 for (const kind of ["errors", "logs"]) {
-  const base = readJson(`tooling/messages/data/${kind}/en.json`),
-    translated = readJson(`tooling/messages/data/${kind}/ja.json`);
+  const base = readCatalog(`tooling/messages/data/${kind}/en.json`),
+    translated = readCatalog(`tooling/messages/data/${kind}/ja.json`);
   toolingCatalogues.set(kind, base);
   assert.deepEqual(Object.keys(base).sort(), Object.keys(translated).sort());
 
@@ -34,8 +41,8 @@ for (const kind of ["errors", "logs"]) {
   }
 }
 
-const helpEn = readJson("tooling/messages/data/help/en.json");
-const helpJa = readJson("tooling/messages/data/help/ja.json");
+const helpEn = readCatalog("tooling/messages/data/help/en.json");
+const helpJa = readCatalog("tooling/messages/data/help/ja.json");
 
 assert.deepEqual(Object.keys(helpEn).sort(), Object.keys(helpJa).sort());
 for (const key of ["labels", "targetDescriptions"]) {
@@ -131,8 +138,8 @@ else {
       continue;
     }
 
-    const en = readJson(relative);
-    const ja = readJson(relative.replace(/-en\.json$/u, "-ja.json"));
+    const en = readCatalog(relative);
+    const ja = readCatalog(relative.replace(/-en\.json$/u, "-ja.json"));
     assert.deepEqual(Object.keys(en).sort(), Object.keys(ja).sort());
 
     for (const id of Object.keys(en)) {
