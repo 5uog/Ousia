@@ -202,8 +202,8 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
   assert.notEqual(resized.url, original.url);
   assert.deepEqual(drawn, [first, second]);
   assert.deepEqual(revoked, [original.url]);
-  assert.equal(reads, 1);
-  assert.equal(chunks, 1);
+  assert.equal(reads, samples.expectedReadsAfterResize);
+  assert.equal(chunks, samples.expectedChunksAfterResize);
 
   /** @type {(() => void) | undefined} */
   let finishDecode;
@@ -231,7 +231,7 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
   assert.equal(render(id, first), null);
   await flush();
   assert.equal(render(id, first), null);
-  assert.equal(failures.length, 1);
+  assert.equal(failures.length, samples.expectedReadFailureCount);
   assert.equal(failures[0].error, samples.expectedError);
   assert.equal(failures[0].reason.error.id, samples.expectedId);
   rejectRead = false;
@@ -291,16 +291,16 @@ test(messages.logText("test.settings.theme-background-gif"), async () => {
   const decoderBuffer = backgroundGifBytes();
   const source = await openGifBuffer(decoderBuffer);
   assert.ok(source);
-  assert.equal(decoderBuffer.byteLength, 0);
+  assert.equal(decoderBuffer.byteLength, samples.expectedDetachedBufferLength);
   const frame = await decodeTimedGifFrame(source, samples.firstDecodedFrameIndex);
   assert.equal(frame.duration, samples.expectedDuration);
   frame.bitmap.close();
-  assert.equal(imageClosed, 1);
+  assert.equal(imageClosed, samples.expectedImageClosedAfterDecode);
   failFrame = true;
   await assert.rejects(decodeTimedGifFrame(source, samples.failedDecodeFrameIndex), errorId("error.app.icon.decode_failed"));
   assert.equal(imageClosed, samples.expectedImageClosed);
   source.decoder.close();
-  assert.equal(decoderClosed, 1);
+  assert.equal(decoderClosed, samples.expectedDecoderClosedAfterDecode);
   const file = new File([backgroundGifBytes()], samples.unnamedGifFilename, { type: GIF_MIME });
   const editable = await openGif(file);
   assert.ok(editable);
