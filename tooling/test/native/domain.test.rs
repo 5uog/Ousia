@@ -1,17 +1,25 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
+#[path = "fixtures/domain.fixture.rs"]
+mod fixture;
+
+use fixture::{
+  CENT_SCALE, EXACT_SUM, FEBRUARY, HALF_EVEN_CASES, INTEGER_SCALE, INVALID_DECIMALS, JPY,
+  LARGE_DECIMAL, LEAP_DATE_ISO, LEAP_DAY, LEAP_YEAR, NEGATIVE_QUANTITY, NON_LEAP_YEAR,
+  OVERFLOW_EXPONENT, QUANTITY_INSTRUMENT, SMALL_DECIMAL, UNIT_DECIMAL, USD,
+};
 use ousia_domain::{Currency, Date, Decimal, DecimalError, Money, Quantity, Rounding};
 
 #[test]
 fn exact_accounting() {
-  let a: Decimal = "9007199254740993.10".parse().unwrap();
-  let b: Decimal = "0.20".parse().unwrap();
-  assert_eq!(a.checked_add(b).unwrap().to_string(), "9007199254740993.30");
+  let large: Decimal = LARGE_DECIMAL.parse().unwrap();
+  let small: Decimal = SMALL_DECIMAL.parse().unwrap();
+  assert_eq!(large.checked_add(small).unwrap().to_string(), EXACT_SUM);
 
   let maximum: Decimal = i128::MAX.to_string().parse().unwrap();
   assert_eq!(
-    maximum.checked_add("1".parse().unwrap()),
+    maximum.checked_add(UNIT_DECIMAL.parse().unwrap()),
     Err(DecimalError::Overflow)
   );
   assert_eq!(
@@ -23,12 +31,12 @@ fn exact_accounting() {
     i128::MIN.to_string()
   );
 
-  for (value, expected) in [("2.5", "2"), ("3.5", "4"), ("-2.5", "-2"), ("-3.5", "-4")] {
+  for (value, expected) in HALF_EVEN_CASES {
     assert_eq!(
       value
         .parse::<Decimal>()
         .unwrap()
-        .checked_mul("1".parse().unwrap(), 0, Rounding::HalfEven)
+        .checked_mul(UNIT_DECIMAL.parse().unwrap(), INTEGER_SCALE, Rounding::HalfEven)
         .unwrap()
         .to_string(),
       expected
@@ -36,28 +44,32 @@ fn exact_accounting() {
   }
 
   assert_eq!(
-    Decimal::from_f64(f64::INFINITY, 2, Rounding::HalfEven),
+    Decimal::from_f64(f64::INFINITY, CENT_SCALE, Rounding::HalfEven),
     Err(DecimalError::NonFinite)
   );
   assert_eq!(
-    Decimal::from_f64(2_f64.powi(127), 0, Rounding::HalfEven),
+    Decimal::from_f64(2_f64.powi(OVERFLOW_EXPONENT), INTEGER_SCALE, Rounding::HalfEven),
     Err(DecimalError::Overflow)
   );
 
-  assert!("1e3".parse::<Decimal>().is_err());
-  assert!("00.1".parse::<Decimal>().is_err());
-  assert!(Quantity::new("test".into(), "-1".parse().unwrap()).is_err());
+  for invalid in INVALID_DECIMALS {
+    assert!(invalid.parse::<Decimal>().is_err());
+  }
+  assert!(Quantity::new(QUANTITY_INSTRUMENT.into(), NEGATIVE_QUANTITY.parse().unwrap()).is_err());
 
-  assert_eq!(Date::new(2024, 2, 29).unwrap().iso(), "2024-02-29");
-  assert!(Date::new(2025, 2, 29).is_err());
+  assert_eq!(
+    Date::new(LEAP_YEAR, FEBRUARY, LEAP_DAY).unwrap().iso(),
+    LEAP_DATE_ISO
+  );
+  assert!(Date::new(NON_LEAP_YEAR, FEBRUARY, LEAP_DAY).is_err());
 
   let jpy = Money {
-    currency: Currency::new("JPY").unwrap(),
-    amount: a,
+    currency: Currency::new(JPY).unwrap(),
+    amount: large,
   };
   let usd = Money {
-    currency: Currency::new("USD").unwrap(),
-    amount: b,
+    currency: Currency::new(USD).unwrap(),
+    amount: small,
   };
   assert_eq!(jpy.checked_add(&usd), Err(DecimalError::CurrencyMismatch));
 }
