@@ -4,7 +4,7 @@
  */
 
 import { RELEASE_SOURCE } from "../../repository/config/manifest.mjs";
-import { GITHUB_ENVIRONMENT } from "../../repository/config/git.mjs";
+import { GITHUB_ENVIRONMENT } from "../../repository/constants/github-environment.mjs";
 import { BUILD_PATHS } from "./paths.mjs";
 
 export const RELEASE_WORKFLOW = Object.freeze({

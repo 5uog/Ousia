@@ -7,7 +7,7 @@ import { basename, posix } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { RELEASE_ATTESTATION } from "../config/attestation.mjs";
 import { ARTIFACT_DIGEST, RELEASE_WORKFLOW } from "../config/release.mjs";
-import { GITHUB_ENVIRONMENT } from "../../repository/config/git.mjs";
+import { GITHUB_ENVIRONMENT } from "../../repository/constants/github-environment.mjs";
 import { readJson } from "../../repository/metadata/manifest.mjs";
 import { run } from "../../repository/execution/process.mjs";
 import { releaseTargets } from "./distribution.mjs";
