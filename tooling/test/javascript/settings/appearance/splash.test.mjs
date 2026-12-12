@@ -11,8 +11,10 @@ import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance } from "../../fixtures/settings/appearance.fixture.mjs";
 import { assertNaturalLog } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { splashCases as testData } from "../../fixtures/settings/appearance/splash.fixture.mjs";
 
 test(messages.logText("test.settings.splash-contract"), () => {
+  const samples = testData.settingsSplashContract;
   const { fitSplashSize, splashLogoSize, splashCropTarget, splashFrameDelay, splashGifPasses } = load(join(root, "src/config/settings/splash/splash.js"));
   const { isAppearance } = load(join(root, "src/config/settings/appearance/appearance.js"));
   const { appearanceMessages } = load(join(root, "src/config/settings/appearance/appearance-log.js"));
@@ -20,74 +22,54 @@ test(messages.logText("test.settings.splash-contract"), () => {
 
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
 
-  assert.deepEqual(fitSplashSize({ width: 4000, height: 2000 }, { x: -1920, y: 0, width: 1920, height: 1080 }), { width: 1920, height: 960 });
-  assert.deepEqual(fitSplashSize({ width: 300, height: 450 }, { x: 0, y: 0, width: 1920, height: 1080 }), { width: 300, height: 450 });
-  assert.equal(splashLogoSize({ width: 300, height: 450 }), splashLogoSize({ width: 450, height: 300 }));
+  assert.deepEqual(fitSplashSize(samples.fitSplashSize(), samples.fitSplashSizeSecond()), samples.expectedFitSplashSize());
+  assert.deepEqual(fitSplashSize(samples.fitSplashSizeWidthHeight(), samples.fitSplashSizeSecondXYWidth()), samples.expectedFitSplashSizeWidthHeight());
+  assert.equal(splashLogoSize(samples.splashLogoSize()), splashLogoSize(samples.splashLogoSizeWidthHeight()));
 
   const { cropGeometry, constrainCrop, INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
   const { animatedIconStyle } = load(join(root, "src/ui/client/icons/crop.js"));
-  assert.deepEqual(animatedIconStyle({ width: 512, height: 256 }, { zoom: 1, rotation: 0, offsetX: 32, offsetY: -64 }), { width: "200%", height: "100%", left: "62.5%", top: "25%", transform: "translate(-50%, -50%) rotate(0deg)" });
+  assert.deepEqual(animatedIconStyle(samples.animatedIconStyle(), samples.animatedIconStyleSecond()), samples.expectedAnimatedIconStyle());
 
-  const landscape = splashCropTarget({ width: 640, height: 320 });
-  const portrait = splashCropTarget({ width: 320, height: 640 });
+  const landscape = splashCropTarget(samples.splashCropTarget());
+  const portrait = splashCropTarget(samples.splashCropTargetWidthHeight());
 
-  assert.deepEqual(landscape, { width: 256, height: 128 });
-  assert.deepEqual(portrait, { width: 128, height: 256 });
-  assert.equal(cropGeometry({ width: 640, height: 320 }, INITIAL_CROP, landscape).width, landscape.width);
-  assert.equal(cropGeometry({ width: 640, height: 320 }, INITIAL_CROP, landscape).height, landscape.height);
+  assert.deepEqual(landscape, samples.expectedLandscape());
+  assert.deepEqual(portrait, samples.expectedPortrait());
+  assert.equal(cropGeometry(samples.cropGeometry(), INITIAL_CROP, landscape).width, landscape.width);
+  assert.equal(cropGeometry(samples.cropGeometry(), INITIAL_CROP, landscape).height, landscape.height);
 
-  const rotated = { ...INITIAL_CROP, rotation: 90, offsetX: 1000, offsetY: 1000 };
-  const geometry = cropGeometry({ width: 320, height: 640 }, rotated, landscape);
+  const rotated = { ...INITIAL_CROP, rotation: samples.rotation, offsetX: samples.offsetX, offsetY: samples.offsetY };
+  const geometry = cropGeometry(samples.cropGeometryWidthHeight(), rotated, landscape);
   assert.ok(Math.abs(geometry.width - 128) < Number.EPSILON * 1024);
   assert.ok(Math.abs(geometry.height - 256) < Number.EPSILON * 1024);
 
-  const constrained = constrainCrop({ width: 320, height: 640 }, rotated, landscape);
+  const constrained = constrainCrop(samples.constrainCrop(), rotated, landscape);
   assert.ok(Math.abs(constrained.offsetX) < Number.EPSILON * 1024);
   assert.ok(Math.abs(constrained.offsetY) < Number.EPSILON * 1024);
 
-  assert.equal(splashFrameDelay(240000, 2), 120);
-  assert.equal(splashFrameDelay(60000, 0.5), 120);
+  assert.equal(splashFrameDelay(samples.splashFrameDelay, samples.splashFrameDelaySecond), samples.expectedSplashFrameDelay);
+  assert.equal(splashFrameDelay(samples.splashFrameDelayValue60000, samples.splashFrameDelaySecondValue05), samples.expectedSplashFrameDelay);
 
-  assert.equal(splashGifPasses("source", 2), 3);
-  assert.equal(splashGifPasses("source", Infinity), Infinity);
-  assert.equal(splashGifPasses("infinite", 0), Infinity);
-  assert.equal(splashGifPasses(1, 9), 1);
-  assert.equal(splashGifPasses(3, 0), 3);
+  assert.equal(splashGifPasses(samples.splashGifPasses, samples.splashGifPassesSecond), samples.expectedSplashGifPasses);
+  assert.equal(splashGifPasses(samples.splashGifPasses, Infinity), Infinity);
+  assert.equal(splashGifPasses(samples.splashGifPassesInfinite, samples.splashGifPassesSecondValue0), Infinity);
+  assert.equal(splashGifPasses(samples.splashGifPassesValue1, samples.splashGifPassesSecondValue9), 1);
+  assert.equal(splashGifPasses(samples.splashGifPassesValue3, samples.splashGifPassesSecondValue0), samples.expectedSplashGifPasses);
 
-  const changed = {
-    ...DEFAULT_APPEARANCE,
-    splashSize: { width: 360, height: 540 },
-    splashBackgroundMode: "color",
-    splashBackgroundColor: "#123456",
-    splashGifSpeed: 1.5,
-    splashGifRepetition: 3
-  };
+  const changed = { ...DEFAULT_APPEARANCE, splashSize: samples.splashSize(), splashBackgroundMode: samples.splashBackgroundMode, splashBackgroundColor: samples.splashBackgroundColor, splashGifSpeed: samples.splashGifSpeed, splashGifRepetition: samples.splashGifRepetition };
   assert.ok(isAppearance(changed));
   assert.deepEqual(restoreAppearance(changed), changed);
 
-  for (const invalid of [
-    {
-      splashSize: { width: 0, height: 10 }
-    },
-    { splashGifSpeed: Infinity },
-    { splashGifSpeed: 0 },
-    { splashGifRepetition: 0 },
-    { splashGifRepetition: 1.5 },
-    { splashBackgroundMode: "image" },
-    { splashBackgroundColor: "invalid" }
-  ]) {
+  for (const invalid of samples.invalidCases()) {
     assert.equal(isAppearance({ ...changed, ...invalid }), false);
   }
 
   const logged = appearanceMessages(DEFAULT_APPEARANCE, changed, process.platform);
-  assert.deepEqual(logged.map(({ id }) => id), ["log.splash.size.saved", "log.splash.background.color.saved", "log.splash.background.color.value", "log.splash.gif.speed.saved", "log.splash.gif.repetition.count.saved"]);
+  assert.deepEqual(logged.map(({ id }) => id), samples.expectedMap());
   for (const message of logged) assertNaturalLog(message);
-  assert.deepEqual(appearanceMessages(changed, changed, process.platform), []);
+  assert.deepEqual(appearanceMessages(changed, changed, process.platform), samples.expectedAppearanceMessages());
 
-  assert.ok(isRequest("splashImageRead", { version: CONTRACT_VERSION, input: "splashImage" }));
-  assert.equal(isRequest("splashImageRead", { version: CONTRACT_VERSION, input: "backgroundImage" }), false);
-  assert.equal(isRequest("splashImageChunk", {
-    version: CONTRACT_VERSION,
-    input: { field: "backgroundImage", id: "invalid", offset: 0 }
-  }), false);
+  assert.ok(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.input }));
+  assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.inputBackgroundImage }), false);
+  assert.equal(isRequest(samples.isRequestSplashImageChunk, { version: CONTRACT_VERSION, input: samples.inputFieldIdOffset() }), false);
 });
