@@ -7,7 +7,7 @@ import type { NativeImage } from "electron";
 import { DEFAULT_ICON, MAX_CUSTOM_ICON_BYTES } from "../../config/settings/image/application-icon";
 import { PNG_DATA_URL_PREFIX } from "../../constants/png";
 import type { ApplicationIconState, IconAnimation, IconAnimationInput, IconCommand, IconPreview, IconSnapshot } from "../../config/settings/image/application-icon";
-import { inspectGif } from "../../config/settings/image/helpers/gif";
+import { inspectGif } from "../../helpers/gif";
 import { constrainCrop } from "../../config/settings/image/icon-crop";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { decodePng, invalidIcon } from "./native-image";

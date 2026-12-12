@@ -4,7 +4,7 @@
  */
 
 import { GIF_MIME } from "../../../constants/gif";
-import { inspectGif } from "../../../config/settings/image/helpers/gif";
+import { inspectGif } from "../../../helpers/gif";
 import type { GifMetadata } from "../../../config/settings/image/application-icon";
 
 export type GifDecoder = Readonly<{

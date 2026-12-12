@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ICON_CROP } from "../application-icon";
-import { GIF_SIGNATURE_LENGTH, GIF_SIGNATURES, GIF_STRUCTURE } from "../../../../constants/gif";
+import { ICON_CROP } from "../config/settings/image/application-icon";
+import { GIF_SIGNATURE_LENGTH, GIF_SIGNATURES, GIF_STRUCTURE } from "../constants/gif";
 
-import type { GifMetadata } from "../application-icon";
+import type { GifMetadata } from "../config/settings/image/application-icon";
 
 export function isGif(bytes: Uint8Array): boolean {
   return bytes.length >= GIF_SIGNATURE_LENGTH && GIF_SIGNATURES.some((signature) => [...signature].every((character, index) => bytes[index] === character.charCodeAt(0)));

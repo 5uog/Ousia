@@ -5,7 +5,7 @@
 
 import { ICON_CROP } from "../../../config/settings/image/application-icon";
 import { GIF_SIGNATURE_LENGTH } from "../../../constants/gif";
-import { isGif } from "../../../config/settings/image/helpers/gif";
+import { isGif } from "../../../helpers/gif";
 import { decodeGifFrame, openGif } from "./gif";
 import type { GifSource } from "./gif";
 
