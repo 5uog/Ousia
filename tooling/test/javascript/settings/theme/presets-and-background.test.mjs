@@ -14,12 +14,13 @@ import messages from "../../../../messages/src/catalog.cjs";
 import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { themeContrast, activeThemeColors, BACKGROUND_MODES, decodeBackgroundAsset, encodeBackgroundGif, themeImageDimensions, themeDefinition, isThemePresetLibrary, THEME_TRANSFER, isThemeTransfer, themeTransferImage, observeTheme, updateTheme, singleFrameGifFixture, backgroundGifBytes } from "../../fixtures/settings/theme.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, GIF_MIME } from "../../fixtures/settings/appearance.fixture.mjs";
-import { ApplicationFailure, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { assertNaturalLog, assertFixedLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { openStorage } from "../../fixtures/settings/persistence.fixture.mjs";
 import { presetsAndBackgroundCases as testData } from "../../fixtures/settings/theme/presets-and-background.fixture.mjs";
 import { createBackgroundGifMock } from "../../mocks/background-gif.mock.mjs";
+import { createAppearancePreviewMock } from "../../mocks/appearance-preview.mock.mjs";
 
 test(messages.logText("test.settings.theme-preset-lifecycle"), () => {
   const samples = testData.settingsThemePresetLifecycle;
@@ -84,112 +85,15 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
   const bytes = encodeSplashImage(png, { name: samples.name, crop: INITIAL_CROP });
   assert.ok(bytes);
 
-  const slots = [];
-  const pending = [];
-  const drawn = [];
-  const revoked = [];
-  const failures = [];
-  let cursor = 0;
-  let id = samples.id;
-  let reads = 0;
-  let chunks = 0;
-  let rejectRead = false;
-  let nextUrl = 0;
-  let deferredDecode;
-  const react = {
-    useRef(initial) {
-      const index = cursor++;
-      return slots[index] ??= { current: initial };
-    },
-    useState(initial) {
-      const index = cursor++;
-      if (!(index in slots)) slots[index] = initial;
-      return [
-        slots[index],
-        (value) => {
-          slots[index] = value;
-        }
-      ];
-    },
-    useEffect(effect, dependencies) {
-      const index = cursor++;
-      const previous = slots[index];
-      if (previous && dependencies.every((value, offset) => Object.is(value, previous.dependencies[offset]))) return;
-      pending.push({ index, effect, dependencies });
-    }
-  };
-  const relative = "src/ui/client/images/appearance-image.js";
-  const filename = join(root, relative);
+  const mock = createAppearancePreviewMock(samples, png, bytes);
+  const filename = join(root, "src/ui/client/images/appearance-image.js");
   const require = createRequire(filename);
   const moduleExports = {};
-  const substitutions = {
-    react,
-    "./binary-transfer": {
-      sendBinary: () => undefined
-    },
-    "../state/transport": {
-      reportIconFailure(error, reason) {
-        failures.push({ error, reason });
-      },
-      desktop: {
-        async readSplashImage() {
-          reads += 1;
-          if (rejectRead) throw new ApplicationFailure(samples.applicationFailure());
-          return {
-            ok: samples.ok,
-            value: { id, byteLength: bytes.byteLength }
-          };
-        },
-        async readSplashImageChunk() {
-          chunks += 1;
-          return { ok: samples.ok, value: bytes.slice(samples.slice) };
-        },
-        async reportClientFailure(failure) {
-          failures.push(failure);
-        }
-      }
-    },
-    "../icons/crop": {
-      drawIconCrop(canvas, _bitmap, _crop, target) {
-        assert.equal(canvas.width, target.width);
-        assert.equal(canvas.height, target.height);
-        drawn.push(target);
-        return true;
-      }
-    },
-    "./image-source": {
-      async loadImageSource() {
-        return samples.returnedValue();
-      },
-      closeImageSource() {}
-    }
-  };
-
-  class Image {
-    async decode() {
-      if (deferredDecode) await deferredDecode;
-    }
-  }
-
-  compileFunction(readFileSync(filename, "utf8"), samples.previewModuleParameters())(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), {
-    createElement: () => ({
-      toBlob: (complete) => complete(new Blob([png]))
-    })
-  }, Image, {
-    createObjectURL: () => `blob:fixture/${++nextUrl}`,
-    revokeObjectURL: (url) => revoked.push(url)
-  });
+  const { substitutions, drawn, revoked, failures } = mock;
+  compileFunction(readFileSync(filename, "utf8"), samples.previewModuleParameters())(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), mock.document, mock.Image, mock.urls);
   const { useAppearanceImage } = /** @type {typeof import("../../../../../src/ui/client/images/appearance-image.js")} */ (moduleExports);
-
-  function render(assetId, target) {
-    cursor = samples.cursor;
-    const result = useAppearanceImage(assetId, samples.splashImageField, target);
-    const effects = pending.splice(samples.splice);
-    for (const { index } of effects) slots[index]?.cleanup?.();
-    for (const { index, effect, dependencies } of effects) slots[index] = { dependencies, cleanup: effect() };
-    return result;
-  }
-
+  const render = (assetId, target) => mock.render(useAppearanceImage, assetId, target);
+  let id = samples.id;
   const flush = () => new Promise((resolve) => setImmediate(resolve));
   const first = samples.first();
   const second = samples.second();
@@ -204,14 +108,10 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
   assert.notEqual(resized.url, original.url);
   assert.deepEqual(drawn, [first, second]);
   assert.deepEqual(revoked, [original.url]);
-  assert.equal(reads, samples.expectedReadsAfterResize);
-  assert.equal(chunks, samples.expectedChunksAfterResize);
+  assert.equal(mock.reads, samples.expectedReadsAfterResize);
+  assert.equal(mock.chunks, samples.expectedChunksAfterResize);
 
-  /** @type {(() => void) | undefined} */
-  let finishDecode;
-  deferredDecode = new Promise((resolve) => {
-    finishDecode = () => resolve(undefined);
-  });
+  const finishDecode = mock.delayDecode();
   assert.equal(render(id, first), null);
   await flush();
   id = samples.replacementImageId;
@@ -219,31 +119,35 @@ test(messages.logText("test.settings.background-preview-reuse"), async () => {
   await flush();
   assert.ok(finishDecode);
   finishDecode();
-  deferredDecode = undefined;
   await flush();
   const replacement = render(id, second);
   assert.ok(replacement);
   assert.equal(replacement.id, id);
-  assert.equal(reads, samples.expectedReads);
-  assert.equal(chunks, samples.expectedChunks);
+  assert.equal(mock.reads, samples.expectedReads);
+  assert.equal(mock.chunks, samples.expectedChunks);
   assert.equal(revoked.length, samples.expectedLength);
 
   id = samples.retryImageId;
-  rejectRead = true;
+  mock.setRejectRead(true);
   assert.equal(render(id, first), null);
   await flush();
   assert.equal(render(id, first), null);
   assert.equal(failures.length, samples.expectedReadFailureCount);
   assert.equal(failures[0].error, samples.expectedError);
   assert.equal(failures[0].reason.error.id, samples.expectedId);
-  rejectRead = false;
+  mock.setRejectRead(false);
   assert.equal(render(id, second), null);
   await flush();
   assert.ok(render(id, second));
-  assert.equal(reads, samples.expectedReadsAfterRetry);
-  assert.equal(chunks, samples.expectedChunksAfterRetry);
+  assert.equal(mock.reads, samples.expectedReadsAfterRetry);
+  assert.equal(mock.chunks, samples.expectedChunksAfterRetry);
   assert.equal(render(samples.render, second), null);
   assert.equal(revoked.length, samples.expectedRevocationsAfterClear);
+  assert.equal(mock.canvasDraws.length, drawn.length);
+  for (const { width, height, target } of mock.canvasDraws) {
+    assert.equal(width, target.width);
+    assert.equal(height, target.height);
+  }
 });
 
 test(messages.logText("test.settings.theme-background-gif"), async () => {
