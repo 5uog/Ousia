@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { readFileSync } from "node:fs";
+
 export const calculationCases = {
   setup: {
     temporaryScope: "ousia-calculation-",
@@ -61,7 +63,7 @@ export const calculationCases = {
     expectedOperations: () => ["log.job.submitted", "log.job.submitted", "log.job.submitted", "log.job.cancelled", "log.job.completed"]
   },
 
-  calculationProtocol: { malformedJson: "{", resultEvent: "result", moneyResult: "money", matchingCurrency: "JPY", expectedAmount: "1.5", unsupportedProtocolVersion: "999", mismatchedCurrency: "USD", expectedEvent: "result" },
+  calculationProtocol: { malformedJson: readFileSync(new URL("./data/truncated-object.json.invalid", import.meta.url), "utf8").trimEnd(), resultEvent: "result", moneyResult: "money", matchingCurrency: "JPY", expectedAmount: "1.5", unsupportedProtocolVersion: "999", mismatchedCurrency: "USD", expectedEvent: "result" },
 
   calculationProjection: {
     excessiveHorizon: 1201,

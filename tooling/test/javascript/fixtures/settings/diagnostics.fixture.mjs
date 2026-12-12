@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { root, load } from "./runtime.fixture.mjs";
 import { LANGUAGES } from "./appearance.fixture.mjs";
@@ -24,7 +25,7 @@ const errorId = (id) => (error) => error instanceof ApplicationFailure && error.
 
 function fixtureException() {
   try {
-    JSON.parse("{");
+    JSON.parse(readFileSync(new URL("../data/truncated-object.json.invalid", import.meta.url), "utf8").trimEnd());
   } catch (error) {
     return error;
   }
