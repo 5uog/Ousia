@@ -5,6 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { join, win32 } from "node:path";
+import { POWERSHELL_ENCODED_COMMAND } from "../../../../../constants/windows-shell";
 import { MSI_UPDATE } from "../../../../../config/settings/updates/platforms/msi";
 import { translate } from "../../../../../config/shared/messages/catalog";
 import type { Language } from "../../../../../config/settings/appearance/appearance";
@@ -26,14 +27,16 @@ function powerShell(systemRoot: string) {
 
 function command(appRoot: string, data: object, operation: "query" | "install", language: Language): string[] {
   const diagnostics = Object.fromEntries(Object.entries(MSI_UPDATE.diagnostics).map(([key, id]) => [key, translate(language, { id })]));
-  const encoded = Buffer.from(JSON.stringify({ ...data, diagnostics })).toString("base64");
+  const encoded = Buffer.from(JSON.stringify({ ...data, diagnostics })).toString(POWERSHELL_ENCODED_COMMAND.argumentEncoding);
   const directory = join(appRoot, MSI_UPDATE.scriptDirectory);
-  const registration = readFileSync(join(directory, MSI_UPDATE.scripts.registration), "utf8");
-  const script = readFileSync(join(directory, MSI_UPDATE.scripts[operation]), "utf8");
+  const registration = readFileSync(join(directory, MSI_UPDATE.scripts.registration), POWERSHELL_ENCODED_COMMAND.sourceEncoding);
+  const script = readFileSync(join(directory, MSI_UPDATE.scripts[operation]), POWERSHELL_ENCODED_COMMAND.sourceEncoding);
 
   // PowerShell cannot read files within Electron's ASAR. Keep the script sources inside the integrity-protected application archive.
-  const source = `& {\n${registration}\n${script}\n} '${encoded}'`;
-  return [...MSI_UPDATE.arguments, Buffer.from(source, "utf16le").toString("base64")];
+  const template = readFileSync(join(appRoot, MSI_UPDATE.commandTemplate), POWERSHELL_ENCODED_COMMAND.sourceEncoding).trimEnd();
+  const substitutions = { registration, script, encoded };
+  const source = template.replace(/\$\{(registration|script|encoded)\}/gu, (_match, key: keyof typeof substitutions) => substitutions[key]);
+  return [...MSI_UPDATE.arguments, Buffer.from(source, POWERSHELL_ENCODED_COMMAND.commandEncoding).toString(POWERSHELL_ENCODED_COMMAND.argumentEncoding)];
 }
 
 export function installedMsi(executable: string, systemRoot: string, run: UpdateSystemTool, appRoot: string, language: Language): MsiInstallation | null {

@@ -34,6 +34,7 @@
   "nsisUninstallerTemplate": "Uninstall ${productName}.exe",
   "reservationPrefix": "update-",
   "appImageExtension": ".AppImage",
+  "msiCommandTemplate": "src/app/startup/updates/installation/platforms/templates/msi-command.ps1.in",
   "msiScripts": {
     "directory": "src/app/startup/updates/installation/platforms/powershell",
     "registration": "msi-registration.ps1",

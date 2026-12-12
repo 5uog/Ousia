@@ -12,6 +12,7 @@ const { directory, ...scripts } = RELEASE_SOURCE.msiScripts;
 export const MSI_UPDATE = Object.freeze({
   extension: `.${distribution.win32.targets.find(({ target }) => target === "msi")!.extension}`,
   scriptDirectory: directory,
+  commandTemplate: RELEASE_SOURCE.msiCommandTemplate,
   scripts,
   contexts: [2, 4] as const,
   guid: /^\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$/iu,

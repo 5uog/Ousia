@@ -31,7 +31,7 @@ export const RELEASE_NOTES_PATH = `${RELEASE_SOURCE.notesDirectory}/${RELEASE_SO
 
 const { directory: msiScriptDirectory, ...msiScriptNames } = RELEASE_SOURCE.msiScripts;
 export const WINDOWS_PROGRAMS_SCRIPT = readJson(BUILD_PATHS.desktopFiles).windowsProgramsScript;
-export const MSI_SCRIPT_PATHS = Object.freeze(Object.values(msiScriptNames).map((name) => `${msiScriptDirectory}/${name}`));
+export const MSI_SCRIPT_PATHS = Object.freeze([...Object.values(msiScriptNames).map((name) => `${msiScriptDirectory}/${name}`), RELEASE_SOURCE.msiCommandTemplate]);
 
 export const BUILD_CONFIG = Object.freeze({
   appId,
