@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use crate::constants::values::{CURRENCY_CODE_LENGTH, MAX_ISO_YEAR};
-
+use crate::constants::values::{CURRENCY_CODE_LENGTH, FEBRUARY, GREGORIAN_CENTURY_INTERVAL, GREGORIAN_LEAP_CENTURY_INTERVAL, GREGORIAN_LEAP_YEAR_INTERVAL, GREGORIAN_MONTH_LENGTHS, LEAP_FEBRUARY_LENGTH, MAX_ISO_YEAR};
 use crate::{Decimal, DecimalError, Rounding};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -71,13 +70,11 @@ pub struct Date {
 
 impl Date {
   pub fn new(year: u16, month: u8, day: u8) -> Result<Self, DecimalError> {
-    let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
-    let days = match month {
-      1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-      4 | 6 | 9 | 11 => 30,
-      2 if leap => 29,
-      2 => 28,
-      _ => 0,
+    let leap = year.is_multiple_of(GREGORIAN_LEAP_YEAR_INTERVAL) && (!year.is_multiple_of(GREGORIAN_CENTURY_INTERVAL) || year.is_multiple_of(GREGORIAN_LEAP_CENTURY_INTERVAL));
+    let days = if month == FEBRUARY && leap {
+      LEAP_FEBRUARY_LENGTH
+    } else {
+      month.checked_sub(1).and_then(|index| GREGORIAN_MONTH_LENGTHS.get(usize::from(index))).copied().unwrap_or(0)
     };
 
     if year == 0 || year > MAX_ISO_YEAR || day == 0 || day > days {
