@@ -28,7 +28,7 @@ test(messages.logText("test.settings.splash-contract"), () => {
 
   const { cropGeometry, constrainCrop, INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
   const { animatedIconStyle } = load(join(root, "src/ui/client/icons/crop.js"));
-  assert.deepEqual(animatedIconStyle(samples.animatedIconStyle(), samples.animatedIconStyleSecond()), samples.expectedAnimatedIconStyle());
+  assert.deepEqual(animatedIconStyle(samples.animatedIconStyle(), samples.positionedCrop()), samples.expectedAnimatedIconStyle());
 
   const landscape = splashCropTarget(samples.splashCropTarget());
   const portrait = splashCropTarget(samples.splashCropTargetWidthHeight());
@@ -50,7 +50,7 @@ test(messages.logText("test.settings.splash-contract"), () => {
   assert.equal(splashFrameDelay(samples.doubleSpeedFrameDuration, samples.doubleSpeed), samples.expectedSplashFrameDelay);
   assert.equal(splashFrameDelay(samples.halfSpeedFrameDuration, samples.halfSpeed), samples.expectedSplashFrameDelay);
 
-  assert.equal(splashGifPasses(samples.splashGifPasses, samples.splashGifPassesSecond), samples.expectedSplashGifPasses);
+  assert.equal(splashGifPasses(samples.splashGifPasses, samples.sourceRepeatCount), samples.expectedSplashGifPasses);
   assert.equal(splashGifPasses(samples.splashGifPasses, Infinity), Infinity);
   assert.equal(splashGifPasses(samples.splashGifPassesInfinite, samples.sourceWithoutRepeats), Infinity);
   assert.equal(splashGifPasses(samples.singlePassPolicy, samples.sourceWithRepeats), 1);
