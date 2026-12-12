@@ -7,9 +7,7 @@ set -euo pipefail
 . tooling/docker/config/shell/layout.env
 . tooling/docker/config/shell/registry.env
 
-fixtures=tooling/test/docker/data
-root=/checkout
-scope=primary
+. tooling/test/docker/shell/queries.fixture.sh
 
 compose() {
   local kind=$1 file=$2
@@ -24,27 +22,27 @@ compose() {
     -f "$DOCKER_QUERY_DIRECTORY/compose-contract.jq" "$file"
 }
 
-for kind in development build; do
+for kind in "${compose_kinds[@]}"; do
   file="$fixtures/compose-$kind.json"
-  test "$(compose "$kind" "$file")" = "ousia-$kind-$scope"
+  test "$(compose "$kind" "$file")" = "${expected_compose_names[$kind]}"
 
   # The identical fixture must be rejected when any expected root or scope differs.
-  if root=/other compose "$kind" "$file"; then exit 1; fi
-  if scope=secondary compose "$kind" "$file"; then exit 1; fi
+  if root="$other_root" compose "$kind" "$file"; then exit 1; fi
+  if scope="$other_scope" compose "$kind" "$file"; then exit 1; fi
 done
 
 if compose build "$fixtures/compose-build-writable.json"; then exit 1; fi
 
 for target in $DOCKER_TARGETS; do
-  if jq --arg target "$target" 'del(.services[$target].environment.OUSIA_NATIVE_RELEASE)' "$fixtures/compose-build.json" | compose build /dev/stdin; then exit 1; fi
-  if jq --arg target "$target" '.services[$target].environment.OUSIA_NATIVE_RELEASE = "false"' "$fixtures/compose-build.json" | compose build /dev/stdin; then exit 1; fi
+  if jq --arg target "$target" -f "$query_fixtures/missing-release.jq" "$fixtures/compose-build.json" | compose build /dev/stdin; then exit 1; fi
+  if jq --arg target "$target" -f "$query_fixtures/disabled-release.jq" "$fixtures/compose-build.json" | compose build /dev/stdin; then exit 1; fi
 done
 
-if jq '.services.development.environment.OUSIA_NATIVE_RELEASE = "true"' "$fixtures/compose-development.json" | compose development /dev/stdin; then exit 1; fi
+if jq -f "$query_fixtures/development-release.jq" "$fixtures/compose-development.json" | compose development /dev/stdin; then exit 1; fi
 
-jq -e --arg owner fixtureowner -f "$DOCKER_QUERY_DIRECTORY/registry-visibility.jq" "$fixtures/registry-private.json" >/dev/null
-if jq -e --arg owner fixtureowner -f "$DOCKER_QUERY_DIRECTORY/registry-visibility.jq" "$fixtures/registry-public.json" >/dev/null; then exit 1; fi
-if jq -e --arg owner other -f "$DOCKER_QUERY_DIRECTORY/registry-visibility.jq" "$fixtures/registry-private.json" >/dev/null; then exit 1; fi
+jq -e --arg owner "$registry_owner" -f "$DOCKER_QUERY_DIRECTORY/registry-visibility.jq" "$fixtures/registry-private.json" >/dev/null
+if jq -e --arg owner "$registry_owner" -f "$DOCKER_QUERY_DIRECTORY/registry-visibility.jq" "$fixtures/registry-public.json" >/dev/null; then exit 1; fi
+if jq -e --arg owner "$other_owner" -f "$DOCKER_QUERY_DIRECTORY/registry-visibility.jq" "$fixtures/registry-private.json" >/dev/null; then exit 1; fi
 
 actual=$(jq -eS -s -f "$DOCKER_QUERY_DIRECTORY/manifest-descriptors.jq" "$fixtures/manifest-first.json" "$fixtures/manifest-second.json")
 test "$actual" = "$(jq -S . "$fixtures/manifest-expected.json")"
