@@ -24,7 +24,7 @@ test(messages.logText("test.settings.log-export"), async () => {
     application.log(samples.log());
 
     const before = application.snapshot().logs;
-    const filePath = join(directory, samples.joinSecondLogsJson);
+    const filePath = join(directory, samples.exportedLogFilename);
     const save = (result) => ({
       showSaveDialog: async () => result
     });
