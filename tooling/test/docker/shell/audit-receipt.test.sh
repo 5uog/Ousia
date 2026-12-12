@@ -8,7 +8,7 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 
 . tooling/docker/config/shell/scanner.env
-. tooling/test/docker/shell/audit-receipt.fixture.sh
+. tooling/test/docker/fixtures/shell/audit-receipt.fixture.sh
 
 ln -s "$repository/tooling" "$root/tooling"
 cd "$root"

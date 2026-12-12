@@ -15,7 +15,7 @@ export const bootstrapCases = {
     disableSystemGitConfig: "1",
     gitExecutable: "git",
     initializeRepositoryArguments: () => ["init"],
-    buildFixturePath: "docker/shell/build.fixture.sh",
+    buildFixturePath: "docker/fixtures/shell/build.fixture.sh",
     buildScriptFilename: "build.sh",
     committedPayload: "committed\n",
     stageArguments: () => ["add", "."],

@@ -7,7 +7,7 @@ set -euo pipefail
 . tooling/docker/config/shell/layout.env
 . tooling/docker/config/shell/registry.env
 
-. tooling/test/docker/shell/queries.fixture.sh
+. tooling/test/docker/fixtures/shell/queries.fixture.sh
 
 compose() {
   local kind=$1 file=$2

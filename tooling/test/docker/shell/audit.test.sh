@@ -9,7 +9,7 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 
 . tooling/docker/config/shell/scanner.env
-. tooling/test/docker/shell/audit-cases.fixture.sh
+. tooling/test/docker/fixtures/shell/audit-cases.fixture.sh
 
 case "$(uname -m)" in
   x86_64) architecture=amd64; target=linux-x64 ;;
