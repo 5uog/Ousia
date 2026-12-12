@@ -12,6 +12,7 @@ import { CARGO_EXECUTION } from "../../../repository/config/cargo.mjs";
 import { runCargo } from "../../../repository/src/execution/cargo.mjs";
 import { cargoFixture } from "../fixtures/config/cargo.fixture.mjs";
 import messages from "../../../messages/src/catalog.cjs";
+import { cargoExecutionCases as testData } from "../fixtures/quality/cargo-execution.fixture.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), cargoFixture.temporaryPrefix));
@@ -20,7 +21,7 @@ function fixture(t) {
   const home = join(root, cargoFixture.home);
   const bin = join(home, CARGO_EXECUTION.binaryDirectory);
   const empty = join(root, cargoFixture.empty);
-  const extension = process.platform === "win32" ? CARGO_EXECUTION.windowsExtension : "";
+  const extension = process.platform === "win32" ? CARGO_EXECUTION.windowsExtension : testData.setup.extension;
   const executable = join(bin, `${CARGO_EXECUTION.command}${extension}`);
   mkdirSync(bin, { recursive: true });
   mkdirSync(empty);
@@ -35,6 +36,7 @@ function fixture(t) {
 }
 
 test(messages.logText("test.cargo.execution"), (t) => {
+  const samples = testData.cargoExecution;
   const { root, bin, env } = fixture(t);
   const args = [...cargoFixture.arguments];
   /** @type {import("node:child_process").SpawnSyncOptionsWithStringEncoding} */
@@ -64,10 +66,10 @@ test(messages.logText("test.cargo.execution"), (t) => {
   }), notFound);
 
   const marker = join(root, cargoFixture.marker);
-  const failing = ["--eval", cargoFixture.exitProgram, marker, String(cargoFixture.exitCode)];
+  const failing = [samples.failing, cargoFixture.exitProgram, marker, String(cargoFixture.exitCode)];
   assert.throws(() => runCargo(failing, {
     ...options,
     env: { ...env, [cargoFixture.pathEnvironment]: bin }
   }), { message: messages.errorText("tooling.command", CARGO_EXECUTION.command, cargoFixture.exitCode) });
-  assert.equal(readFileSync(marker, "utf8"), "x");
+  assert.equal(readFileSync(marker, "utf8"), samples.expectedReadFileSync);
 });
