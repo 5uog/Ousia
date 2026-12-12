@@ -25,30 +25,30 @@ import { licensingCases as testData } from "../fixtures/distribution/licensing.f
 
 test(messages.logText("test.distribution.licence-documents"), () => {
   const samples = testData.distributionLicenceDocuments;
-  assert.equal(encodeAgreementRtf(samples.encodeAgreementRtf), samples.expectedEncodeAgreementRtf);
+  assert.equal(encodeAgreementRtf(samples.agreementText), samples.escapedAgreementRtf);
 
   prepareLicenceResources();
-  const en = readFileSync(absolute(samples.absolute), "utf8");
-  const ja = readFileSync(absolute(samples.absoluteEULAJaTxt), "utf8");
-  const windows = distribution(samples.distribution, samples.distributionSecond).configuration;
-  const mac = distribution(samples.distributionDarwin, samples.distributionSecondArm64).configuration;
-  const linux = distribution(samples.distributionLinux, samples.distributionSecond).configuration;
+  const en = readFileSync(absolute(samples.englishDocument), "utf8");
+  const ja = readFileSync(absolute(samples.japaneseDocument), "utf8");
+  const windows = distribution(samples.windowsPlatform, samples.x64Architecture).configuration;
+  const mac = distribution(samples.macPlatform, samples.arm64Architecture).configuration;
+  const linux = distribution(samples.linuxPlatform, samples.x64Architecture).configuration;
 
   assert.equal(linux.appImage.license, null);
-  assert.equal(Object.hasOwn(windows.nsis, samples.hasOwnSecond), false);
+  assert.equal(Object.hasOwn(windows.nsis, samples.embeddedLicenseKey), false);
   assert.equal(windows.nsis.include, LICENCE_RESOURCES.nsisInclude);
   assert.equal(readFileSync(absolute(LICENCE_RESOURCES.rtf.en), "utf8"), encodeAgreementRtf(en));
   assert.equal(readFileSync(absolute(LICENCE_RESOURCES.rtf.ja), "utf8"), encodeAgreementRtf(ja));
   assert.equal(mac.pkg.license, LICENCE_RESOURCES.rtf.en);
-  assert.deepEqual(mac.pkg.productbuild, [samples.expectedProductbuild, absolute(PKG_LICENCE.resources)]);
+  assert.deepEqual(mac.pkg.productbuild, [samples.resourcesArgument, absolute(PKG_LICENCE.resources)]);
   assert.equal(mac.pkgDistributionCreated, PKG_LICENCE.hook);
-  assert.equal(Object.hasOwn(mac, samples.hasOwnSecondDmg), false);
+  assert.equal(Object.hasOwn(mac, samples.dmgConfigurationKey), false);
   assert.equal(windows.nsis.oneClick, false);
   assert.equal(windows.msi.oneClick, false);
   prepareMsiLicence();
-  assert.deepEqual(windows.msi.additionalLightArgs, [samples.expectedAdditionalLightArgs, samples.expectedAdditionalLightArgsLoc, absolute(MSI_LOCALIZATION.file)]);
+  assert.deepEqual(windows.msi.additionalLightArgs, [samples.cultureArgument, samples.localizationArgument, absolute(MSI_LOCALIZATION.file)]);
   const localization = readFileSync(windows.msi.additionalLightArgs[2], "utf8");
-  assert.match(localization, samples.expectedLocalization());
+  assert.match(localization, samples.localizationPattern());
   assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === "LICENSES/EULA.en.txt" && to === from));
   assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === "LICENSES/EULA.ja.txt" && to === from));
 });
@@ -58,30 +58,30 @@ test(messages.logText("test.distribution.licence-pkg"), async () => {
   prepareLicenceResources();
   preparePkgLicence();
   const root = absolute(PKG_LICENCE.resources);
-  const directory = mkdtempSync(join(tmpdir(), samples.joinSecond));
+  const directory = mkdtempSync(join(tmpdir(), samples.temporaryScope));
 
   try {
-    const resources = join(directory, samples.joinSecondResources);
+    const resources = join(directory, samples.resourcesDirectory);
     cpSync(root, resources, { recursive: true });
     const english = readFileSync(absolute(LICENCE_RESOURCES.rtf.en));
     const japanese = readFileSync(absolute(LICENCE_RESOURCES.rtf.ja));
-    const englishPath = join(resources, samples.joinSecondEnLproj, samples.joinThird);
-    const japanesePath = join(resources, samples.joinSecondJaLproj, samples.joinThird);
-    const globalPath = join(resources, samples.joinSecondLicenseRtf);
+    const englishPath = join(resources, samples.englishLocalizationDirectory, samples.localizedLicenseFilename);
+    const japanesePath = join(resources, samples.japaneseLocalizationDirectory, samples.localizedLicenseFilename);
+    const globalPath = join(resources, samples.globalLicenseFilename);
 
     assert.equal(english.equals(japanese), false);
     assert.ok(readFileSync(englishPath).equals(english));
     assert.ok(readFileSync(japanesePath).equals(japanese));
     assert.equal(existsSync(globalPath), false);
 
-    const file = join(directory, samples.joinSecondDistributionXml);
-    const distribution = samples.distribution;
+    const file = join(directory, samples.distributionFilename);
+    const distribution = samples.distributionDocument;
     writeFileSync(file, distribution);
     await pkgDistributionCreated(file);
     const result = readFileSync(file, "utf8");
-    assert.match(result, samples.expectedResult());
-    assert.match(result, samples.expectedResult2());
-    assert.match(result, samples.expectedResult3());
+    assert.match(result, samples.licenseFilePattern());
+    assert.match(result, samples.licenseMimeTypePattern());
+    assert.match(result, samples.packageReferencePattern());
     verifyPkgLicenceResources(resources, result);
 
     writeFileSync(globalPath, english);
@@ -95,10 +95,10 @@ test(messages.logText("test.distribution.licence-pkg"), async () => {
     writeFileSync(japanesePath, japanese);
     verifyPkgLicenceResources(resources, result);
 
-    assert.throws(() => verifyPkgLicenceResources(resources, result.replace(samples.replace, samples.replaceSecond)));
-    assert.throws(() => verifyPkgLicenceResources(resources, result.replace(samples.replace2, samples.replaceSecond2)));
-    assert.throws(() => bindPkgLicence(samples.bindPkgLicence));
-    assert.throws(() => bindPkgLicence(samples.bindPkgLicence2));
+    assert.throws(() => verifyPkgLicenceResources(resources, result.replace(samples.validMimeAttribute, samples.invalidMimeAttribute)));
+    assert.throws(() => verifyPkgLicenceResources(resources, result.replace(samples.validFileAttribute, samples.invalidFileAttribute)));
+    assert.throws(() => bindPkgLicence(samples.missingLicenseDocument));
+    assert.throws(() => bindPkgLicence(samples.duplicateLicenseDocument));
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -107,24 +107,24 @@ test(messages.logText("test.distribution.licence-pkg"), async () => {
 test(messages.logText("test.distribution.licence-msi"), async () => {
   const samples = testData.distributionLicenceMsi;
   const template = readFileSync(absolute(`${JAVASCRIPT_FIXTURE_ROOT}/distribution/wix/msi.fixture.xml`), "utf8");
-  const paths = samples.paths();
+  const paths = samples.agreementPaths();
   const identity = licenceIdentity();
   const transformed = bindMsiLicence(template, paths, identity);
 
-  assert.ok(transformed.includes(samples.includes));
-  assert.ok(transformed.includes(samples.includes2));
-  assert.match(transformed, samples.expectedTransformed());
-  assert.match(transformed, samples.expectedTransformed2());
-  assert.doesNotMatch(transformed, samples.expectedTransformed3());
-  assert.deepEqual([...transformed.matchAll(samples.matchAll())].map((match) => match[1]), samples.expectedMap());
-  const japanese = samples.exec().exec(transformed)?.[0];
+  assert.ok(transformed.includes(samples.escapedEnglishPathAttribute));
+  assert.ok(transformed.includes(samples.escapedJapanesePathAttribute));
+  assert.match(transformed, samples.languageDialogPattern());
+  assert.match(transformed, samples.japaneseDialogPattern());
+  assert.doesNotMatch(transformed, samples.obsoleteCheckboxReferencePattern());
+  assert.deepEqual([...transformed.matchAll(samples.checkboxPropertyPattern())].map((match) => match[1]), samples.expectedCheckboxProperties());
+  const japanese = samples.japaneseDialogBodyPattern().exec(transformed)?.[0];
   assert.ok(japanese);
-  assert.match(japanese, samples.expectedJapanese());
+  assert.match(japanese, samples.japaneseAcceptanceConditionPattern());
 
   for (const [button, destination] of samples.buttonDestinationCases()) {
-    const control = new RegExp(`<Control Id="${button}"[^>]*>([\\s\\S]*?)</Control>`, samples.regExpSecond).exec(transformed)?.[1];
+    const control = new RegExp(`<Control Id="${button}"[^>]*>([\\s\\S]*?)</Control>`, samples.controlPatternFlags).exec(transformed)?.[1];
     assert.ok(control);
-    assert.deepEqual([...control.matchAll(samples.matchAll2())].map((match) => [match[1], match[2]]), samples.expectedMap2());
+    assert.deepEqual([...control.matchAll(samples.propertyResetPattern())].map((match) => [match[1], match[2]]), samples.expectedPropertyResetOrder());
     assert.ok(control.trimEnd().endsWith(`<Publish Event="NewDialog" Value="${destination}" Order="4">1</Publish>`));
   }
 
@@ -132,23 +132,23 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
     assert.ok(transformed.includes(`<Publish Dialog="${dialog}" Control="Next" Property="OUSIA_LICENCE_ACCEPTED" Value="${installerReceipt(identity, language)}" Order="2">${property} = "1"</Publish>`));
     assert.ok(transformed.includes(`<Publish Dialog="${dialog}" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="3"><![CDATA[${property} = "1"]]></Publish>`));
   }
-  assert.match(transformed, samples.expectedTransformed4());
-  assert.match(transformed, samples.expectedTransformed5());
-  assert.ok(transformed.includes(installerReceipt(identity, samples.installerReceiptSecond)));
-  assert.ok(transformed.includes(installerReceipt(identity, samples.installerReceiptSecondJa)));
-  assert.throws(() => bindMsiLicence(samples.bindMsiLicence, paths, identity));
+  assert.match(transformed, samples.backNavigationPattern());
+  assert.match(transformed, samples.requiredAcceptanceActionPattern());
+  assert.ok(transformed.includes(installerReceipt(identity, samples.englishLanguage)));
+  assert.ok(transformed.includes(installerReceipt(identity, samples.japaneseLanguage)));
+  assert.throws(() => bindMsiLicence(samples.missingDialogDocument, paths, identity));
   assert.throws(() => bindMsiLicence(`${template}${template}`, paths, identity));
 
-  const directory = mkdtempSync(join(tmpdir(), samples.joinSecond));
+  const directory = mkdtempSync(join(tmpdir(), samples.temporaryScope));
   try {
     prepareLicenceResources();
-    const project = join(directory, samples.joinSecondProjectWxs);
+    const project = join(directory, samples.projectFilename);
     writeFileSync(project, template);
     await msiProjectCreated(project);
     const result = readFileSync(project, "utf8");
     assert.ok(result.includes(absolute(LICENCE_RESOURCES.rtf.en)));
     assert.ok(result.includes(absolute(LICENCE_RESOURCES.rtf.ja)));
-    assert.match(result, samples.expectedResult());
+    assert.match(result, samples.scopeDialogPattern());
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -157,50 +157,50 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
 test(messages.logText("test.distribution.licence-nsis"), () => {
   const samples = testData.distributionLicenceNsis;
   const identity = licenceIdentity();
-  const script = nsisLicenceInclude(identity, samples.nsisLicenceIncludeSecond());
-  const pages = [...script.matchAll(samples.matchAll())];
+  const script = nsisLicenceInclude(identity, samples.agreementPaths());
+  const pages = [...script.matchAll(samples.licensePagePattern())];
   const identifiers = pages.map((match) => match[1]);
   const documents = pages.map((match) => match[2]);
 
-  assert.equal(identifiers.length, samples.expectedLength);
+  assert.equal(identifiers.length, samples.licensePageCount);
   assert.equal(new Set(identifiers).size, identifiers.length);
-  assert.deepEqual(documents.sort(), samples.expectedSort());
-  assert.doesNotMatch(script, samples.expectedScript());
-  assert.ok(script.includes(samples.includes));
-  assert.ok(script.includes(samples.includesWriteRegStrHKCU));
-  assert.ok(script.includes(installerReceipt(identity, samples.installerReceiptSecond)));
-  assert.ok(script.includes(installerReceipt(identity, samples.installerReceiptSecondJa)));
-  assert.doesNotMatch(script, samples.expectedScript2());
+  assert.deepEqual(documents.sort(), samples.expectedAgreementPaths());
+  assert.doesNotMatch(script, samples.obsoleteLicensePagePattern());
+  assert.ok(script.includes(samples.languageDialogCommand));
+  assert.ok(script.includes(samples.receiptRegistryCommand));
+  assert.ok(script.includes(installerReceipt(identity, samples.englishLanguage)));
+  assert.ok(script.includes(installerReceipt(identity, samples.japaneseLanguage)));
+  assert.doesNotMatch(script, samples.obsoleteNavigationPattern());
 });
 
 test(messages.logText("test.distribution.licence-appimage"), () => {
   const samples = testData.distributionLicenceAppimage;
   if (process.platform === "win32") return;
-  const directory = mkdtempSync(join(tmpdir(), samples.joinSecond));
+  const directory = mkdtempSync(join(tmpdir(), samples.temporaryScope));
   try {
     const identity = licenceIdentity();
-    const resources = join(directory, samples.joinSecondResources, samples.joinThird);
+    const resources = join(directory, samples.resourcesDirectory, samples.licensesDirectory);
     mkdirSync(resources, { recursive: true });
-    for (const path of Object.values(LICENCE_RESOURCES.documents)) writeFileSync(join(directory, samples.joinSecondResources, path), readFileSync(absolute(path)));
+    for (const path of Object.values(LICENCE_RESOURCES.documents)) writeFileSync(join(directory, samples.resourcesDirectory, path), readFileSync(absolute(path)));
 
-    const dialogs = join(directory, samples.joinSecondDialogs);
+    const dialogs = join(directory, samples.dialogDirectory);
     mkdirSync(dialogs);
-    const log = join(directory, samples.joinSecondDialogLog);
+    const log = join(directory, samples.dialogLogFilename);
     const script = appImageLicenceScript(identity, dialogs);
-    const receipt = join(directory, samples.joinSecondOusia, LICENCE_RESOURCES.receipt.file);
+    const receipt = join(directory, samples.applicationDirectory, LICENCE_RESOURCES.receipt.file);
 
     const run = (status, first = "en", second = "ja") => {
-      const result = spawnSync(samples.spawnSync, [samples.spawnSyncSecond, samples.spawnSyncSecondC, `${script}\nprintf 'launched'`], {
+      const result = spawnSync(samples.shellExecutable, [samples.exitOnErrorArgument, samples.commandArgument, `${script}\nprintf 'launched'`], {
         encoding: "utf8",
-        env: { ...process.env, APPDIR: directory, XDG_CONFIG_HOME: directory, OUSIA_TEST_LOG: log, APPIMAGE_SILENT_INSTALL: samples.aPPIMAGESILENTINSTALL, OUSIA_TEST_FIRST_LANGUAGE: first, OUSIA_TEST_SECOND_LANGUAGE: second, OUSIA_TEST_ACCEPT_DOCUMENT: join(directory, samples.joinSecondResources, LICENCE_RESOURCES.documents[second]), XDIALOG_HIGH_DIALOG_COMPAT: samples.xDIALOGHIGHDIALOGCOMPAT }
+        env: { ...process.env, APPDIR: directory, XDG_CONFIG_HOME: directory, OUSIA_TEST_LOG: log, APPIMAGE_SILENT_INSTALL: samples.silentInstallFlag, OUSIA_TEST_FIRST_LANGUAGE: first, OUSIA_TEST_SECOND_LANGUAGE: second, OUSIA_TEST_ACCEPT_DOCUMENT: join(directory, samples.resourcesDirectory, LICENCE_RESOURCES.documents[second]), XDIALOG_HIGH_DIALOG_COMPAT: samples.dialogCompatibilityFlag }
       });
       assert.ifError(result.error);
       assert.equal(result.status, status, result.stderr);
-      assert.equal(result.stdout, status === 0 ? samples.expectedStdout : samples.expectedStdoutEmpty, result.stderr);
+      assert.equal(result.stdout, status === 0 ? samples.launchedOutput : samples.blockedOutput, result.stderr);
       return result;
     };
 
-    const missingDialog = run(samples.run);
+    const missingDialog = run(samples.blockedExitStatus);
     assert.ok(missingDialog.stderr.includes(LICENCE_LABELS.en["ui.licence.installer.required"]), missingDialog.stderr);
     assert.equal(existsSync(receipt), false);
 
@@ -208,22 +208,22 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
     for (const backend of samples.backendCases()) {
       const tool = join(dialogs, backend);
       writeFileSync(tool, fixture);
-      chmodSync(tool, samples.chmodSyncSecond);
+      chmodSync(tool, samples.executablePermissions);
 
-      for (const [first, second] of samples.firstSecondCases()) {
+      for (const [first, second] of samples.languageSelectionCases()) {
         rmSync(receipt, { force: true });
         rmSync(log, { force: true });
-        run(samples.runValue0, first, second);
+        run(samples.successfulExitStatus, first, second);
         assert.equal(readFileSync(receipt, "utf8").trimEnd(), installerReceipt(identity, second));
 
-        const presentations = readFileSync(log, "utf8").split(samples.split()).slice(samples.slice);
-        assert.equal(presentations.length, samples.expectedLength);
+        const presentations = readFileSync(log, "utf8").split(samples.selectionBoundaryPattern()).slice(samples.firstSelectionIndex);
+        assert.equal(presentations.length, samples.selectionCount);
         for (const [index, language] of [first, second].entries()) {
           const labels = LICENCE_LABELS[language];
           const other = LICENCE_RESOURCES.documents[language === first ? second : first];
           const presentation = presentations[index];
-          assert.ok(presentation.includes(join(directory, samples.joinSecondResources, LICENCE_RESOURCES.documents[language])));
-          assert.ok(!presentation.includes(join(directory, samples.joinSecondResources, other)));
+          assert.ok(presentation.includes(join(directory, samples.resourcesDirectory, LICENCE_RESOURCES.documents[language])));
+          assert.ok(!presentation.includes(join(directory, samples.resourcesDirectory, other)));
           assert.ok(presentation.includes(labels["ui.licence.title"]));
           assert.ok(presentation.includes(labels["ui.licence.accept"]));
           assert.ok(presentation.includes(labels["ui.licence.installer.back"]));
@@ -232,25 +232,25 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
       rmSync(tool);
     }
 
-    run(samples.runValue0);
-    writeFileSync(receipt, samples.writeFileSyncSecond);
-    run(samples.run);
+    run(samples.successfulExitStatus);
+    writeFileSync(receipt, samples.obsoleteReceipt);
+    run(samples.blockedExitStatus);
 
-    writeFileSync(receipt, installerReceipt(identity, samples.installerReceiptSecond));
+    writeFileSync(receipt, installerReceipt(identity, samples.receiptLanguage));
     for (const document of Object.values(LICENCE_RESOURCES.documents)) {
-      const path = join(directory, samples.joinSecondResources, document);
+      const path = join(directory, samples.resourcesDirectory, document);
       const original = readFileSync(path);
-      writeFileSync(path, samples.writeFileSyncSecondModified);
-      run(samples.run);
+      writeFileSync(path, samples.modifiedAgreementText);
+      run(samples.blockedExitStatus);
       rmSync(path);
-      run(samples.run);
+      run(samples.blockedExitStatus);
       writeFileSync(path, original);
     }
-    run(samples.runValue0);
+    run(samples.successfulExitStatus);
 
     const anchor = samples.anchor;
-    assert.ok(bindAppImageLicence(anchor, identity).indexOf(samples.indexOf) < bindAppImageLicence(anchor, identity).indexOf(samples.indexOfTrapAtexit));
-    assert.throws(() => bindAppImageLicence(samples.bindAppImageLicence, identity));
+    assert.ok(bindAppImageLicence(anchor, identity).indexOf(samples.checksumCommand) < bindAppImageLicence(anchor, identity).indexOf(samples.exitTrapCommand));
+    assert.throws(() => bindAppImageLicence(samples.missingAnchorDocument, identity));
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -258,20 +258,20 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
 
 test(messages.logText("test.distribution.licence-notices"), () => {
   const samples = testData.distributionLicenceNotices;
-  const directory = mkdtempSync(join(tmpdir(), samples.joinSecond));
+  const directory = mkdtempSync(join(tmpdir(), samples.temporaryScope));
   try {
-    const path = samples.path;
+    const path = samples.runtimePackagePath;
     const dependency = join(directory, path);
-    const packages = { [path]: samples.pathVersion(), "node_modules/optional": samples.nodeModulesOptional(), "node_modules/development": samples.nodeModulesDevelopment() };
+    const packages = { [path]: samples.runtimePackageMetadata(), "node_modules/optional": samples.optionalPackageMetadata(), "node_modules/development": samples.developmentPackageMetadata() };
     mkdirSync(dependency, { recursive: true });
-    writeFileSync(join(dependency, samples.joinSecondPackageJson), JSON.stringify(samples.stringify()));
+    writeFileSync(join(dependency, samples.manifestFilename), JSON.stringify(samples.runtimePackageManifest()));
     assert.throws(() => collectRuntimeNotices(directory, packages));
 
-    const original = Buffer.from(samples.from);
-    writeFileSync(join(dependency, samples.joinSecondLICENSE), original);
+    const original = Buffer.from(samples.licenseNoticeText);
+    writeFileSync(join(dependency, samples.licenseFilename), original);
     assert.ok(collectRuntimeNotices(directory, packages).includes(original));
-    assert.ok(collectRuntimeNotices(directory, packages).includes(Buffer.from(samples.from2)));
-    assert.throws(() => collectRuntimeNotices(directory, { [path]: samples.path2() }));
+    assert.ok(collectRuntimeNotices(directory, packages).includes(Buffer.from(samples.expectedPackageIdentity)));
+    assert.throws(() => collectRuntimeNotices(directory, { [path]: samples.incompatiblePackageMetadata() }));
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
