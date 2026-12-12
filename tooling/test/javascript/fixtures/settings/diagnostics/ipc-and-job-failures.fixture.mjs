@@ -83,6 +83,7 @@ export const ipcAndJobFailuresCases = {
     expectedGifSelection: () => ({ frame: 1, animated: false }),
     name: "GIF",
     nameFixtureGif: "fixture.gif",
+    splashAssetSignature: () => [79, 117, 115, 105, 97, 83, 80, 49],
     zoom: 2,
     rotation: 30,
     nameNull: null,

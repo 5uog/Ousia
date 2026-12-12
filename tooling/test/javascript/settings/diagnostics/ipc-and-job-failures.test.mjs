@@ -334,6 +334,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
       crop: { ...INITIAL_CROP, zoom: samples.zoom, rotation: samples.rotation }
     });
     assert.ok(splashAsset);
+    assert.deepEqual(Array.from(new Uint8Array(splashAsset).subarray(0, samples.splashAssetSignature().length)), samples.splashAssetSignature());
     assert.equal(decodeBackgroundAsset(splashAsset), null);
     assert.deepEqual(decodeSplashImage(splashAsset), {
       ...decodeBackgroundAsset(still),
