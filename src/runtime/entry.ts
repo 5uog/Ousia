@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { WORKER_KIND } from "../constants/worker";
 import { DIAGNOSTIC_LIMIT } from "../config/event-stream/logging";
 
 import { SHA256_DIGEST } from "../constants/identity";
@@ -79,12 +80,12 @@ export function createRuntime(executable: string) {
             if (Buffer.byteLength(line) + 1 > WORKER.maxFrameBytes || result) throw new ApplicationFailure({ id: "error.runtime.protocol" });
 
             const event = decodeEvent(line, id, input);
-            if (event.kind === "error") {
+            if (event.kind === WORKER_KIND.error) {
               fail(new ApplicationFailure({ id: `error.runtime.${event.code}` as const }));
               return;
             }
 
-            if (event.kind === "result") {
+            if (event.kind === WORKER_KIND.result) {
               if (!previous || (previous.total !== null && previous.processed !== previous.total)) throw new ApplicationFailure({ id: "error.runtime.protocol" });
               result = event.value;
             } else {

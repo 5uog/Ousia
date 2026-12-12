@@ -6,7 +6,7 @@
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { DECIMAL_RADIX, DECIMAL_MAX_WHOLE_DIGITS } from "../../../constants/decimal";
 import { DECIMAL, PROJECTION } from "../policy";
-import { ROUNDING_MODES, WORKER_FIELDS } from "../../../constants/worker";
+import { ROUNDING_MODES, WORKER_FIELDS, WORKER_KIND } from "../../../constants/worker";
 import { scaledInteger } from "../decimal-conversion";
 import type { CalculationInput, CalculationResult, WorkerProgress } from "./contract";
 
@@ -30,11 +30,11 @@ function nonnegativeDecimal(value: unknown): value is string {
 
 export function isCalculationInput(value: unknown): value is CalculationInput {
   if (exactRecord(value, ["kind", "currency", "initial", "contribution", "monthlyRate", "months", "scale"])) {
-    return value.kind === "projection" && isCurrency(value.currency) && isNonnegativeInteger(value.scale) && value.scale >= PROJECTION.minimumScale && value.scale <= PROJECTION.maximumScale && isNonnegativeInteger(value.months) && value.months >= PROJECTION.minimumMonths && value.months <= PROJECTION.maximumMonths && nonnegativeDecimal(value.initial) && decimalScale(value.initial) <= value.scale && nonnegativeDecimal(value.contribution) && decimalScale(value.contribution) <= value.scale && isDecimal(value.monthlyRate) && decimalScale(value.monthlyRate) <= PROJECTION.maximumRateScale && scaledInteger(value.monthlyRate, PROJECTION.maximumRateScale) >= PROJECTION.minimumRatePercent * DECIMAL_RADIX ** BigInt(PROJECTION.maximumRateScale);
+    return value.kind === WORKER_KIND.projection && isCurrency(value.currency) && isNonnegativeInteger(value.scale) && value.scale >= PROJECTION.minimumScale && value.scale <= PROJECTION.maximumScale && isNonnegativeInteger(value.months) && value.months >= PROJECTION.minimumMonths && value.months <= PROJECTION.maximumMonths && nonnegativeDecimal(value.initial) && decimalScale(value.initial) <= value.scale && nonnegativeDecimal(value.contribution) && decimalScale(value.contribution) <= value.scale && isDecimal(value.monthlyRate) && decimalScale(value.monthlyRate) <= PROJECTION.maximumRateScale && scaledInteger(value.monthlyRate, PROJECTION.maximumRateScale) >= PROJECTION.minimumRatePercent * DECIMAL_RADIX ** BigInt(PROJECTION.maximumRateScale);
   }
-  if (exactRecord(value, ["kind"])) return value.kind === "reference";
-  if (exactRecord(value, ["kind", "currency", "amount", "otherCurrency", "otherAmount"])) return value.kind === "add" && isCurrency(value.currency) && isDecimal(value.amount) && isCurrency(value.otherCurrency) && isDecimal(value.otherAmount);
-  return exactRecord(value, ["kind", "currency", "amount", "quantity", "scale", "rounding"]) && value.kind === "multiply" && isCurrency(value.currency) && isDecimal(value.amount) && isDecimal(value.quantity) && !value.quantity.startsWith("-") && isNonnegativeInteger(value.scale) && value.scale <= DECIMAL.maximumScale && ROUNDING_MODES.some((mode) => mode === value.rounding);
+  if (exactRecord(value, ["kind"])) return value.kind === WORKER_KIND.reference;
+  if (exactRecord(value, ["kind", "currency", "amount", "otherCurrency", "otherAmount"])) return value.kind === WORKER_KIND.add && isCurrency(value.currency) && isDecimal(value.amount) && isCurrency(value.otherCurrency) && isDecimal(value.otherAmount);
+  return exactRecord(value, ["kind", "currency", "amount", "quantity", "scale", "rounding"]) && value.kind === WORKER_KIND.multiply && isCurrency(value.currency) && isDecimal(value.amount) && isDecimal(value.quantity) && !value.quantity.startsWith("-") && isNonnegativeInteger(value.scale) && value.scale <= DECIMAL.maximumScale && ROUNDING_MODES.some((mode) => mode === value.rounding);
 }
 
 function finitePositive(value: unknown): value is string {
@@ -43,16 +43,16 @@ function finitePositive(value: unknown): value is string {
 
 export function isCalculationResult(value: unknown): value is CalculationResult {
   if (exactRecord(value, ["kind", "currency", "contributed", "gain", "points"])) {
-    return value.kind === "projection" && isCurrency(value.currency) && nonnegativeDecimal(value.contributed) && isDecimal(value.gain) && Array.isArray(value.points) && value.points.length >= WORKER_FIELDS.minimumProjectionPoints && value.points.length <= PROJECTION.maximumMonths + 1 && value.points.every((point: unknown) => exactRecord(point, ["month", "amount"]) && isNonnegativeInteger(point.month) && point.month <= PROJECTION.maximumMonths && nonnegativeDecimal(point.amount));
+    return value.kind === WORKER_KIND.projection && isCurrency(value.currency) && nonnegativeDecimal(value.contributed) && isDecimal(value.gain) && Array.isArray(value.points) && value.points.length >= WORKER_FIELDS.minimumProjectionPoints && value.points.length <= PROJECTION.maximumMonths + 1 && value.points.every((point: unknown) => exactRecord(point, ["month", "amount"]) && isNonnegativeInteger(point.month) && point.month <= PROJECTION.maximumMonths && nonnegativeDecimal(point.amount));
   }
-  if (exactRecord(value, ["kind", "currency", "amount"])) return value.kind === "money" && isCurrency(value.currency) && isDecimal(value.amount);
-  return exactRecord(value, ["kind", "expectedPrice", "thirdPeriodVariance"]) && value.kind === "reference" && finitePositive(value.expectedPrice) && finitePositive(value.thirdPeriodVariance);
+  if (exactRecord(value, ["kind", "currency", "amount"])) return value.kind === WORKER_KIND.money && isCurrency(value.currency) && isDecimal(value.amount);
+  return exactRecord(value, ["kind", "expectedPrice", "thirdPeriodVariance"]) && value.kind === WORKER_KIND.reference && finitePositive(value.expectedPrice) && finitePositive(value.thirdPeriodVariance);
 }
 
 export function matchesCalculationResult(input: CalculationInput, result: CalculationResult): boolean {
-  if (input.kind === "reference") return result.kind === "reference";
-  if (input.kind !== "projection") return result.kind === "money" && result.currency === input.currency;
-  if (result.kind !== "projection" || result.currency !== input.currency) return false;
+  if (input.kind === WORKER_KIND.reference) return result.kind === WORKER_KIND.reference;
+  if (input.kind !== WORKER_KIND.projection) return result.kind === WORKER_KIND.money && result.currency === input.currency;
+  if (result.kind !== WORKER_KIND.projection || result.currency !== input.currency) return false;
 
   const { points, contributed, gain } = result;
   const interval = points.length === input.months + 1 ? 1 : PROJECTION.legacyCheckpointInterval;
@@ -66,5 +66,5 @@ export function matchesCalculationResult(input: CalculationInput, result: Calcul
 }
 
 export function isWorkerProgress(value: unknown): value is WorkerProgress {
-  return exactRecord(value, ["processed", "total", "stage"]) && isNonnegativeInteger(value.processed) && (value.total === null || (isNonnegativeInteger(value.total) && value.total > 0 && value.processed <= value.total)) && value.stage === "calculation";
+  return exactRecord(value, ["processed", "total", "stage"]) && isNonnegativeInteger(value.processed) && (value.total === null || (isNonnegativeInteger(value.total) && value.total > 0 && value.processed <= value.total)) && value.stage === WORKER_KIND.calculation;
 }

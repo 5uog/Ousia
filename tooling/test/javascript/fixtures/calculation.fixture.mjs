@@ -90,6 +90,7 @@ export const calculationCases = {
     mismatchedCurrency: "USD",
     expectedEvent: "result",
     errorEvent: "error",
+    wireKinds: () => ({ add: "add", multiply: "multiply", reference: "reference", projection: "projection", money: "money", error: "error", result: "result", progress: "progress", calculation: "calculation" }),
     acceptedErrorCodes: () => ["malformed", "version", "unknown_operation", "invalid_decimal", "overflow", "currency_mismatch", "non_finite", "reference_mismatch"],
     unsupportedErrorCode: "unsupported_error",
     acceptedRoundingModes: () => ["half_even", "toward_zero", "floor", "ceiling"],

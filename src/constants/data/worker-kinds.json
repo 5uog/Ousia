@@ -1,0 +1,11 @@
+{
+  "add": "ADD",
+  "multiply": "MULTIPLY",
+  "reference": "REFERENCE",
+  "projection": "PROJECTION",
+  "money": "MONEY",
+  "error": "ERROR",
+  "result": "RESULT",
+  "progress": "PROGRESS",
+  "calculation": "CALCULATION"
+}

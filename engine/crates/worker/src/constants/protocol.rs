@@ -2,17 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 pub use crate::config::runtime_contract::VERSION;
-pub const ADD: &str = "add";
-pub const MULTIPLY: &str = "multiply";
+include!(concat!(env!("OUT_DIR"), "/worker_kinds.rs"));
 include!(concat!(env!("OUT_DIR"), "/rounding_modes.rs"));
 pub const REFERENCE_QUANTITY_INSTRUMENT: &str = "reference";
-pub const PROJECTION: &str = "projection";
-pub const REFERENCE: &str = "reference";
-pub const MONEY: &str = "money";
-pub const ERROR: &str = "error";
-pub const RESULT: &str = "result";
-pub const PROGRESS: &str = "progress";
-pub const CALCULATION: &str = "calculation";
 include!(concat!(env!("OUT_DIR"), "/error_codes.rs"));
 pub(crate) const UUID_LENGTH: usize = 36;
 pub(crate) const UUID_SEPARATOR_POSITIONS: [usize; 4] = [8, 13, 18, 23];

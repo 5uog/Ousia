@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { WORKER_KIND } from "../../../constants/worker";
 import { formatMoney } from "../../client/regional/money-format";
 
 import { formatMonthDuration, formatMonthlyContribution } from "../../client/regional/projection-format";
@@ -41,7 +42,7 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
     {removalError && <p className="calculation-error" role="alert">{text(removalError)}</p>}
     {records.map((job) => {
       const input = job.manifest.input;
-      const conditions = input.kind === "projection" ? (() => {
+      const conditions = input.kind === WORKER_KIND.projection ? (() => {
         const initial = formatMoney(input.initial, input.currency, language, regional);
         const contribution = formatMonthlyContribution(input.contribution, input.currency, language, regional);
         const rate = `${formatDecimal(input.monthlyRate, language, regional, regional.percentPrecision)}%`;
@@ -56,7 +57,7 @@ export function JobHistory({ jobs, selected, language, text, select, removing, r
       return (<div className="calculation-history-entry" key={job.id}>
         <TooltipTarget description={conditions?.description}><button id={jobSearchTarget(job.id)} className="calculation-history-row" type="button" aria-pressed={selected === job.id} onClick={() => select(job.id)}>
           <time dateTime={job.manifest.createdAt}>{formatTimestamp(job.manifest.createdAt, language, regional)}</time>
-          {input.kind === "projection" && conditions ? <span className="calculation-history-conditions">
+          {input.kind === WORKER_KIND.projection && conditions ? <span className="calculation-history-conditions">
             <span><Money value={input.initial} currency={input.currency} language={language} /></span>
             <span className="calculation-number">{conditions.contribution}</span>
             <span className="calculation-number">{conditions.rate}</span>

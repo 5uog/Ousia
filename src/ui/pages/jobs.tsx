@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { WORKER_KIND } from "../../constants/worker";
 import { UI_TARGETS } from "../../config/ui/navigation/navigation";
 import { jobSearchTarget } from "../../config/ui/navigation/search-history";
 import { isActiveJob } from "../../config/jobs/schemas/contract";
@@ -84,7 +85,7 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
 
     setSelection(id);
 
-    if (job.manifest.input.kind === "projection") {
+    if (job.manifest.input.kind === WORKER_KIND.projection) {
       const input = job.manifest.input;
       setRestored((current) => ({ revision: (current?.revision ?? 0) + 1, input }));
       setError(null);
@@ -163,7 +164,7 @@ export const JobsPage = memo(function JobsPage({ revision, language, text, searc
           {error && <p className="calculation-error" role="alert">{text(error)}</p>}
         </div>
         <section className="calculation-panel calculation-right">
-          <h3>{text({ id: !selected || selected.manifest.input.kind === "projection" ? "ui.jobs.projection_result" : "ui.jobs.result" })}</h3>
+          <h3>{text({ id: !selected || selected.manifest.input.kind === WORKER_KIND.projection ? "ui.jobs.projection_result" : "ui.jobs.result" })}</h3>
           {selected ? <JobResult key={selected.id} job={selected} language={language} text={text} /> : <EmptyProjectionResult loading={loading} text={text} />}
         </section>
       </div>

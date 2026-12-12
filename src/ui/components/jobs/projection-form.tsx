@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { WORKER_KIND } from "../../../constants/worker";
 import { DECIMAL_DISPLAY } from "../../../config/ui/regional/decimal-format";
 
 import { useContext } from "react";
@@ -59,7 +60,7 @@ export function ProjectionForm({ text, language, busy, restored, submit }: Props
     <h3 className="contextual-help-anchor">{text({ id: "ui.jobs.kind.projection" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.projection" })} required /></h3>
     <form className="calculation-form" onSubmit={(event) => {
       event.preventDefault();
-      void submit({ kind: "projection", currency, initial, contribution, monthlyRate, months: months === "" ? INVALID_PROJECTION_INTEGER : Number(months), scale: scale === "" ? INVALID_PROJECTION_INTEGER : Number(scale) });
+      void submit({ kind: WORKER_KIND.projection, currency, initial, contribution, monthlyRate, months: months === "" ? INVALID_PROJECTION_INTEGER : Number(months), scale: scale === "" ? INVALID_PROJECTION_INTEGER : Number(scale) });
     }}>
       <fieldset className="field-grid calculation-fields" disabled={busy}>
         {fields.map((field) => {

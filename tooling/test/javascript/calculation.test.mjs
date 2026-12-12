@@ -35,7 +35,7 @@ const { decodeEvent, encodeRequest } = load("runtime/protocol.js");
 
 const { ApplicationFailure } = load("config/shared/messages/failure.js");
 const { JOB_ARTIFACT } = load("constants/jobs.js");
-const { WORKER_VERSION, WORKER_ERRORS, ROUNDING_MODES } = load("constants/worker.js");
+const { WORKER_VERSION, WORKER_ERRORS, ROUNDING_MODES, WORKER_KIND } = load("constants/worker.js");
 const { WORKER } = load("config/runtime/policy.js");
 const queries = load("storage/database/queries/statements.json");
 const migrations = load("storage/database/schemas/migrations.json");
@@ -208,6 +208,7 @@ test(messages.logText("test.calculation.protocol"), () => {
   assert.throws(() => decodeEvent(JSON.stringify([WORKER_VERSION, id, samples.resultEvent, samples.moneyResult, samples.mismatchedCurrency, samples.expectedAmount]), id, input));
   assert.deepEqual(decodeEvent(JSON.stringify([WORKER_VERSION, id, samples.resultEvent, samples.moneyResult, samples.matchingCurrency, samples.expectedAmount]), id, input), { kind: samples.expectedEvent, value: result });
 
+  assert.deepEqual(WORKER_KIND, samples.wireKinds());
   assert.deepEqual(WORKER_ERRORS, samples.acceptedErrorCodes());
   for (const code of samples.acceptedErrorCodes()) assert.deepEqual(decodeEvent(JSON.stringify([WORKER_VERSION, id, samples.errorEvent, code]), id, input), { kind: samples.errorEvent, code });
   assert.throws(() => decodeEvent(JSON.stringify([WORKER_VERSION, id, samples.errorEvent, samples.unsupportedErrorCode]), id, input));

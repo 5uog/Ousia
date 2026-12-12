@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { ROUNDING_MODES, WORKER_ERRORS } from "../../../constants/worker";
+import { ROUNDING_MODES, WORKER_ERRORS, WORKER_KIND } from "../../../constants/worker";
 
 export type Rounding = (typeof ROUNDING_MODES)[number];
 
 export type ProjectionInput = Readonly<{
-  kind: "projection";
+  kind: typeof WORKER_KIND.projection;
   currency: string;
   initial: string;
   contribution: string;
@@ -18,7 +18,7 @@ export type ProjectionInput = Readonly<{
 }>;
 
 export type ProjectionResult = Readonly<{
-  kind: "projection";
+  kind: typeof WORKER_KIND.projection;
   currency: string;
   contributed: string;
   gain: string;
@@ -29,28 +29,28 @@ export type ProjectionResult = Readonly<{
 }>;
 
 export type CalculationInput = Readonly<{
-  kind: "add";
+  kind: typeof WORKER_KIND.add;
   currency: string;
   amount: string;
   otherCurrency: string;
   otherAmount: string
 }> | Readonly<{
-  kind: "multiply";
+  kind: typeof WORKER_KIND.multiply;
   currency: string;
   amount: string;
   quantity: string;
   scale: number;
   rounding: Rounding
 }> | Readonly<{
-  kind: "reference"
+  kind: typeof WORKER_KIND.reference
 }> | ProjectionInput;
 
 export type CalculationResult = Readonly<{
-  kind: "money";
+  kind: typeof WORKER_KIND.money;
   currency: string;
   amount: string
 }> | Readonly<{
-  kind: "reference";
+  kind: typeof WORKER_KIND.reference;
   expectedPrice: string;
   thirdPeriodVariance: string
 }> | ProjectionResult;
@@ -58,7 +58,7 @@ export type CalculationResult = Readonly<{
 export type WorkerProgress = Readonly<{
   processed: number;
   total: number | null;
-  stage: "calculation"
+  stage: typeof WORKER_KIND.calculation
 }>;
 
 export type WorkerErrorCode = (typeof WORKER_ERRORS)[number];

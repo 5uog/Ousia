@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { WORKER_KIND } from "../../../constants/worker";
 import { useContext } from "react";
 import { RegionalContext } from "../../client/regional/context";
 import { formatDecimal } from "../../client/regional/decimal-format";
@@ -55,7 +56,7 @@ export function JobResult({ job, language, text }: Props) {
   const input = job.manifest.input;
   const result = artifact?.result;
 
-  if (input.kind === "projection" && !result && !error && !job.error) return <EmptyProjectionResult loading={isActiveJob(job.state) || job.state === "completed"} text={text} />;
+  if (input.kind === WORKER_KIND.projection && !result && !error && !job.error) return <EmptyProjectionResult loading={isActiveJob(job.state) || job.state === "completed"} text={text} />;
 
   return (<>
     {job.error && <p className="calculation-error" role="alert">{text({ id: job.error })}</p>}
@@ -64,14 +65,14 @@ export function JobResult({ job, language, text }: Props) {
       <p>{text(error)}</p>
       <button className="quiet-button" type="button" onClick={() => setReload((value) => value + 1)}>{text({ id: "ui.retry" })}</button>
     </div>}
-    {input.kind === "projection" && result?.kind === "projection" && <ProjectionResult input={input} result={result} language={language} text={text} />}
-    {result?.kind === "money" && <dl className="calculation-metrics">
+    {input.kind === WORKER_KIND.projection && result?.kind === WORKER_KIND.projection && <ProjectionResult input={input} result={result} language={language} text={text} />}
+    {result?.kind === WORKER_KIND.money && <dl className="calculation-metrics">
       <div className="calculation-metric calculation-metric-primary">
         <dt>{text({ id: "ui.jobs.result" })}</dt>
         <dd><Money value={result.amount} currency={result.currency} language={language} metric /></dd>
       </div>
     </dl>}
-    {result?.kind === "reference" && <dl className="calculation-input-summary">
+    {result?.kind === WORKER_KIND.reference && <dl className="calculation-input-summary">
       <div>
         <dt className="contextual-help-anchor">{text({ id: "ui.jobs.expected_price" })}<ContextualHelp label={text({ id: "ui.help.info" })} description={text({ id: "ui.jobs.help.reference" })} required /></dt>
         <dd><span className="calculation-number">{formatDecimal(result.expectedPrice, language, regional)}</span></dd>
