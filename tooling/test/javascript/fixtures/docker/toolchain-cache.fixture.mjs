@@ -6,36 +6,36 @@
 export const toolchainCacheCases = {
   setup: {
     dockerDirectory: /** @type {const} */ ("tooling/docker"),
-    joinSecond: "ousia-toolchain-cache-",
-    joinSecondRepository: "repository",
-    joinSecondCache: "cache",
-    joinSecondRustup: "rustup",
-    joinSecondBin: "bin",
-    joinSecondDiscovery: "discovery",
-    joinSecondNpm: "npm",
-    joinSecondHome: "home",
-    sample: "rust-toolchain.toml",
-    execFileSync: "npm",
-    execFileSyncSecond: () => ["root", "-g"],
-    joinThird: "tar",
-    joinSecondNvmrc: ".nvmrc",
-    replace: () => /^NPM_TAR_VERSION=.*$/m,
-    joinSecondToolchainFixtureSh: "toolchain.fixture.sh",
-    chmodSyncSecond: 0o700,
+    temporaryPrefix: "ousia-toolchain-cache-",
+    repositoryDirectory: "repository",
+    cacheDirectory: "cache",
+    rustupDirectory: "rustup",
+    binaryDirectory: "bin",
+    discoveryDirectory: "discovery",
+    npmDirectory: "npm",
+    homeDirectory: "home",
+    rustToolchainManifest: "rust-toolchain.toml",
+    npmExecutable: "npm",
+    globalNpmRootArguments: () => ["root", "-g"],
+    tarPackageDirectory: "tar",
+    nodeVersionFilename: ".nvmrc",
+    tarVersionAssignment: () => /^NPM_TAR_VERSION=.*$/m,
+    mockToolchainFilename: "toolchain.fixture.sh",
+    executablePermissions: 0o700,
     commandCases: () => ["rustup", "rustc", "cargo", "sleep"],
-    joinSecondCargo: "cargo",
-    joinSecondLogs: "_logs",
-    execFileSyncBash: "bash",
-    spawnSync: "bash"
+    cargoCacheDirectory: "cargo",
+    npmLogsDirectory: "_logs",
+    shellExecutable: "bash",
+    shellExecutableForProbe: "bash"
   },
 
   dockerFreshCache: {
-    expectedReaddirSync: () => [],
-    expectedStdout: /** @type {const} */ ("infinity\n"),
-    expectedReaddirSync2: () => [".ousia-toolchain"],
-    joinSecond: "fixture",
-    writeFileSyncSecond: "installed"
+    expectedEmptyCacheEntries: () => [],
+    expectedBootstrapOutput: /** @type {const} */ ("infinity\n"),
+    expectedRegisteredCacheEntries: () => [".ousia-toolchain"],
+    dependencyMarkerFilename: "fixture",
+    installedDependencyMarker: "installed"
   },
 
-  dockerUnregisteredCache: { joinSecond: "fixture", writeFileSyncSecond: "unregistered", joinSecondOusiaToolchain: ".ousia-toolchain", expectedReadFileSync: /** @type {const} */ (""), expectedReadFileSyncUnregistered: /** @type {const} */ ("unregistered") }
+  dockerUnregisteredCache: { dependencyMarkerFilename: "fixture", unregisteredDependencyMarker: "unregistered", cacheRegistrationFilename: ".ousia-toolchain", expectedRejectedRegistration: /** @type {const} */ (""), expectedUnregisteredDependencyMarker: /** @type {const} */ ("unregistered") }
 };
