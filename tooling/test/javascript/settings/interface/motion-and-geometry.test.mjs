@@ -33,26 +33,26 @@ test(messages.logText("test.settings.presentation"), () => {
   assert.equal(syncReducedMotion, true);
   assert.deepEqual(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    presentation: { ...legacyPresentation, pauseInactive: samples.pauseInactive }
-  })?.presentation, { ...DEFAULT_PRESENTATION, pauseInactive: samples.pauseInactive });
+    presentation: { ...legacyPresentation, pauseInactive: samples.enabledInactivePause }
+  })?.presentation, { ...DEFAULT_PRESENTATION, pauseInactive: samples.enabledInactivePause });
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    presentation: { ...legacyPresentation, syncReducedMotion: samples.syncReducedMotion }
+    presentation: { ...legacyPresentation, syncReducedMotion: samples.invalidReducedMotionValue }
   }), null);
   assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, presentation: legacyPresentation }), DEFAULT_APPEARANCE);
   assert.equal(isPresentationValues(legacyPresentation), false);
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    presentation: { ...legacyPresentation, pauseInactive: samples.pauseInactiveYes }
+    presentation: { ...legacyPresentation, pauseInactive: samples.invalidInactivePauseValue }
   }), null);
 
-  assert.equal(DEFAULT_PRESENTATION.scrollbars, samples.expectedScrollbars);
+  assert.equal(DEFAULT_PRESENTATION.scrollbars, samples.defaultScrollbarMode);
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    presentation: { ...DEFAULT_PRESENTATION, scrollbars: samples.scrollbars }
-  })?.presentation.scrollbars, samples.expectedScrollbarsAuto);
+    presentation: { ...DEFAULT_PRESENTATION, scrollbars: samples.automaticScrollbarMode }
+  })?.presentation.scrollbars, samples.expectedAutomaticScrollbarMode);
   assert.deepEqual(restoreAppearance(baseAppearance), DEFAULT_APPEARANCE);
-  assert.equal(isPresentationValues({ ...DEFAULT_PRESENTATION, statusBar: samples.statusBar }), false);
+  assert.equal(isPresentationValues({ ...DEFAULT_PRESENTATION, statusBar: samples.invalidLegacyVisibility }), false);
 
   for (const legacyVisibility of samples.legacyVisibilityCases()) {
     assert.deepEqual(restoreAppearance({
@@ -61,8 +61,8 @@ test(messages.logText("test.settings.presentation"), () => {
     })?.presentation, DEFAULT_PRESENTATION);
   }
 
-  const presentation = { ...DEFAULT_PRESENTATION, pauseInactive: samples.pauseInactive, syncReducedMotion: samples.syncReducedMotionDisabled };
-  const path = join(root, samples.joinSecond);
+  const presentation = { ...DEFAULT_PRESENTATION, pauseInactive: samples.enabledInactivePause, syncReducedMotion: samples.disabledReducedMotionSync };
+  const path = join(root, samples.databaseFilename);
   let database = openDatabase(path);
 
   try {
@@ -84,8 +84,8 @@ test(messages.logText("test.settings.presentation"), () => {
     value: { ...initial.appearance, presentation }
   });
 
-  assert.equal(saved.logs.at(samples.at).message.id, samples.expectedId);
-  for (const id of samples.idCases()) {
+  assert.equal(saved.logs.at(samples.latestLogIndex).message.id, samples.savedLogId);
+  for (const id of samples.changedSettingLabelIds()) {
     const log = saved.logs.find((entry) => entry.message.id === "log.interface.saved" && entry.message.params?.setting?.id === id);
     assert.ok(log);
     assertNaturalLog(log.message);
@@ -94,9 +94,9 @@ test(messages.logText("test.settings.presentation"), () => {
   const observed = { revision: saved.appearanceRevision, values: DEFAULT_INTERFACE, sidebar: sidebarObserved, presentation };
   assert.deepEqual(application.confirmInterface({ ...observed, revision: initial.appearanceRevision }), saved);
   const applied = application.confirmInterface(observed);
-  assert.equal(applied.logs.at(samples.at).message.id, samples.expectedIdLogInterfaceApplied);
-  assertNaturalLog(applied.logs.at(samples.at).message);
-  for (const id of samples.idCases()) {
+  assert.equal(applied.logs.at(samples.latestLogIndex).message.id, samples.appliedLogId);
+  assertNaturalLog(applied.logs.at(samples.latestLogIndex).message);
+  for (const id of samples.changedSettingLabelIds()) {
     const log = applied.logs.find((entry) => entry.message.id === "log.interface.applied" && entry.message.params?.setting?.id === id);
     assert.ok(log);
     assertNaturalLog(log.message);
@@ -113,8 +113,8 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   const events = [];
   const element = {
     getBoundingClientRect() {
-      events.push(samples.push);
-      return samples.returnedValue();
+      events.push(samples.rectangleEvent);
+      return samples.elementRectangle();
     }
   };
   const mockWindow = {
@@ -131,65 +131,65 @@ test(messages.logText("test.settings.geometry-observation"), () => {
     observe() {}
     unobserve() {}
     disconnect() {
-      events.push(samples.pushDisconnect);
+      events.push(samples.disconnectEvent);
     }
   }
 
-  compileFunction(readFileSync(filename, "utf8"), samples.compileFunctionSecond())(moduleExports, mockWindow, Observer, () => {
-    events.push(samples.pushStyle);
-    return samples.returnedValueWidth();
+  compileFunction(readFileSync(filename, "utf8"), samples.coordinatorModuleParameters())(moduleExports, mockWindow, Observer, () => {
+    events.push(samples.styleReadEvent);
+    return samples.elementComputedStyle();
   });
 
   const { geometry } = /** @type {ReturnType<typeof load>} */ (moduleExports);
   const first = geometry.register((stage) => {
-    events.push(samples.pushReadFirst);
-    assert.equal(stage.rect(element).width, samples.expectedWidth);
-    assert.equal(stage.style(element).width, samples.expectedWidthValue100px);
+    events.push(samples.firstReadEvent);
+    assert.equal(stage.rect(element).width, samples.expectedRectangleWidth);
+    assert.equal(stage.style(element).width, samples.expectedComputedWidth);
     return () => {
-      events.push(samples.pushWriteFirst);
+      events.push(samples.firstWriteEvent);
       return (next) => {
-        events.push(samples.pushReadAfterWrite);
-        assert.equal(next.rect(element).height, samples.expectedHeight);
+        events.push(samples.postWriteReadEvent);
+        assert.equal(next.rect(element).height, samples.expectedRectangleHeight);
       };
     };
-  }, samples.registerSecond());
+  }, samples.resizeRegistration());
   const second = geometry.register((stage) => {
-    events.push(samples.pushReadSecond);
-    assert.equal(stage.rect(element).height, samples.expectedHeight);
-    assert.equal(stage.style(element).width, samples.expectedWidthValue100px);
+    events.push(samples.secondReadEvent);
+    assert.equal(stage.rect(element).height, samples.expectedRectangleHeight);
+    assert.equal(stage.style(element).width, samples.expectedComputedWidth);
     return () => {
-      events.push(samples.pushWriteSecond);
+      events.push(samples.secondWriteEvent);
     };
-  }, samples.registerSecond());
+  }, samples.resizeRegistration());
 
-  listeners.get(samples.get)();
-  assert.deepEqual(events, samples.expectedEvents());
+  listeners.get(samples.resizeEvent)();
+  assert.deepEqual(events, samples.expectedMeasurementOrder());
 
   first.disconnect();
   second.disconnect();
   assert.equal(listeners.size, 0);
 
-  events.length = samples.length;
+  events.length = samples.emptyEventCount;
   const border = geometry.register((stage) => {
-    assert.equal(stage.borderBox(element)?.blockSize, samples.expectedBlockSize);
+    assert.equal(stage.borderBox(element)?.blockSize, samples.expectedBorderBlockSize);
   });
 
-  border.observe(element, samples.observeSecond);
+  border.observe(element, samples.borderBoxObservation);
   assert.equal(notifications.length, 1);
   notifications[0]([
-    { target: element, borderBoxSize: samples.borderBoxSize() }
+    { target: element, borderBoxSize: samples.borderBoxNotification() }
   ]);
-  assert.deepEqual(events, samples.expectedEvents2());
+  assert.deepEqual(events, samples.expectedCachedObservationEvents());
 
   border.disconnect();
-  assert.deepEqual(events, samples.expectedEvents3());
+  assert.deepEqual(events, samples.expectedDisconnectionEvents());
   assert.equal(listeners.size, 0);
 
   const { observeShell } = injected("src/ui/client/layout/shell-observer.js", {
     "./measurement-coordinator": { geometry }
   });
 
-  let footerHeight = samples.footerHeight;
+  let footerHeight = samples.initialFooterHeight;
   const footer = {
     getBoundingClientRect: () => ({ height: footerHeight })
   };
@@ -209,18 +209,18 @@ test(messages.logText("test.settings.geometry-observation"), () => {
   };
 
   const disconnectShell = observeShell(documentRoot);
-  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), samples.expectedGet);
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), samples.initialFooterProjection);
 
-  footerHeight = samples.footerHeightValue545;
-  notifications.at(samples.at)([
+  footerHeight = samples.resizedFooterHeight;
+  notifications.at(samples.latestObserverIndex)([
     {
       target: footer,
       borderBoxSize: [
-        { inlineSize: samples.inlineSize, blockSize: footerHeight }
+        { inlineSize: samples.footerInlineSize, blockSize: footerHeight }
       ]
     }
   ]);
-  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), samples.expectedGetValue545px);
+  assert.equal(projected.get(SHELL_GEOMETRY_PROJECTION.footerHeight), samples.resizedFooterProjection);
 
   disconnectShell();
   assert.equal(projected.size, 0);
@@ -238,11 +238,11 @@ test(messages.logText("test.settings.workspace-scroll"), () => {
   const properties = new Map();
   const sourceProperties = new Map();
   const source = Object.assign(new EventTarget(), {
-    children: samples.children(),
-    scrollLeft: samples.scrollLeft,
-    scrollTop: samples.scrollTop,
-    scrollWidth: samples.scrollWidth,
-    scrollHeight: samples.scrollHeight,
+    children: samples.initialChildren(),
+    scrollLeft: samples.initialScrollLeft,
+    scrollTop: samples.initialScrollTop,
+    scrollWidth: samples.initialScrollWidth,
+    scrollHeight: samples.initialScrollHeight,
     clientWidth: samples.clientWidth,
     clientHeight: samples.clientHeight,
     offsetWidth: samples.offsetWidth,
@@ -254,8 +254,8 @@ test(messages.logText("test.settings.workspace-scroll"), () => {
   });
 
   const scrollbars = Object.assign(new EventTarget(), {
-    scrollLeft: samples.scrollLeft,
-    scrollTop: samples.scrollTop,
+    scrollLeft: samples.initialScrollLeft,
+    scrollTop: samples.initialScrollTop,
     style: {
       getPropertyValue: (property) => properties.get(property) ?? "",
       setProperty: (property, value) => properties.set(property, value),
@@ -268,7 +268,7 @@ test(messages.logText("test.settings.workspace-scroll"), () => {
     borderRightWidth: samples.borderRightWidth,
     overflowX: samples.overflowX,
     overflowY: samples.overflowY,
-    getPropertyValue: (property) => property === WORKSPACE_SCROLL_PROJECTION.scrollbarSize ? samples.getPropertyValue : samples.getPropertyValueEmpty
+    getPropertyValue: (property) => property === WORKSPACE_SCROLL_PROJECTION.scrollbarSize ? samples.scrollbarThickness : samples.missingStyleProperty
   };
   /** @type {{ mutate?: (records: { target: EventTarget; type: string }[]) => void }} */
   const callbacks = {};
@@ -313,7 +313,7 @@ test(messages.logText("test.settings.workspace-scroll"), () => {
   const filename = join(root, "src/ui/client/layout/workspace-scroll.js");
   const require = createRequire(filename);
   const moduleExports = {};
-  compileFunction(readFileSync(filename, "utf8"), samples.compileFunctionSecond())(moduleExports, (name) => name === "./measurement-coordinator" ? { geometry } : require(name), Observer);
+  compileFunction(readFileSync(filename, "utf8"), samples.scrollModuleParameters())(moduleExports, (name) => name === "./measurement-coordinator" ? { geometry } : require(name), Observer);
 
   const { observeWorkspaceScroll } = /** @type {ReturnType<typeof load>} */ (moduleExports);
   const elements = new Map([
@@ -325,41 +325,41 @@ test(messages.logText("test.settings.workspace-scroll"), () => {
     querySelector: (selector) => elements.get(selector) ?? null
   });
 
-  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.inlineRange), samples.expectedGet);
-  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.blockRange), samples.expectedGetValue500px);
-  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.inlineSize), samples.expectedGetValue10px);
-  assert.equal(sourceProperties.get(WORKSPACE_SCROLL_PROJECTION.blockSize), samples.expectedGetValue9px);
-  assert.equal(observed.size, samples.expectedSize);
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.inlineRange), samples.initialInlineRange);
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.blockRange), samples.initialBlockRange);
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.inlineSize), samples.projectedScrollbarWidth);
+  assert.equal(sourceProperties.get(WORKSPACE_SCROLL_PROJECTION.blockSize), samples.projectedScrollbarHeight);
+  assert.equal(observed.size, samples.observedElementCount);
 
-  source.scrollTop = samples.scrollTopValue120;
-  source.scrollLeft = samples.scrollLeftValue70;
-  source.dispatchEvent(new Event(samples.event));
-  assert.equal(scrollbars.scrollTop, samples.expectedScrollTop);
-  assert.equal(scrollbars.scrollLeft, samples.expectedScrollLeft);
+  source.scrollTop = samples.sourceVerticalOffset;
+  source.scrollLeft = samples.sourceHorizontalOffset;
+  source.dispatchEvent(new Event(samples.scrollEvent));
+  assert.equal(scrollbars.scrollTop, samples.expectedMirroredVerticalOffset);
+  assert.equal(scrollbars.scrollLeft, samples.expectedMirroredHorizontalOffset);
 
-  scrollbars.scrollTop = samples.scrollTopValue260;
-  scrollbars.scrollLeft = samples.scrollLeftValue150;
-  source.dispatchEvent(new Event(samples.event));
-  scrollbars.dispatchEvent(new Event(samples.event));
-  assert.equal(source.scrollTop, samples.expectedScrollTopValue260);
-  assert.equal(source.scrollLeft, samples.expectedScrollLeftValue150);
+  scrollbars.scrollTop = samples.scrollbarVerticalOffset;
+  scrollbars.scrollLeft = samples.scrollbarHorizontalOffset;
+  source.dispatchEvent(new Event(samples.scrollEvent));
+  scrollbars.dispatchEvent(new Event(samples.scrollEvent));
+  assert.equal(source.scrollTop, samples.expectedSourceVerticalOffset);
+  assert.equal(source.scrollLeft, samples.expectedSourceHorizontalOffset);
 
   const previous = source.children[0];
-  source.children = samples.children2();
-  source.scrollHeight = samples.scrollHeightValue700;
-  source.scrollWidth = samples.scrollWidthValue300;
-  source.scrollLeft = samples.scrollLeft;
+  source.children = samples.replacementChildren();
+  source.scrollHeight = samples.resizedScrollHeight;
+  source.scrollWidth = samples.resizedScrollWidth;
+  source.scrollLeft = samples.initialScrollLeft;
 
   assert.ok(callbacks.mutate);
   callbacks.mutate([
-    { target: source, type: samples.type }
+    { target: source, type: samples.childListMutation }
   ]);
 
   assert.equal(observed.has(previous), false);
   assert.equal(observed.has(source.children[0]), true);
-  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.inlineRange), samples.expectedGetValue0px);
-  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.blockRange), samples.expectedGet);
-  assert.equal(sourceProperties.get(WORKSPACE_SCROLL_PROJECTION.blockSize), samples.expectedGetValue0px);
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.inlineRange), samples.collapsedRange);
+  assert.equal(properties.get(WORKSPACE_SCROLL_PROJECTION.blockRange), samples.initialInlineRange);
+  assert.equal(sourceProperties.get(WORKSPACE_SCROLL_PROJECTION.blockSize), samples.collapsedRange);
   assert.equal(scrollbars.scrollLeft, 0);
 
   disconnect();
@@ -369,9 +369,9 @@ test(messages.logText("test.settings.workspace-scroll"), () => {
   assert.equal(properties.size, 0);
   assert.equal(sourceProperties.size, 0);
 
-  source.scrollTop = samples.scrollTopValue40;
-  source.dispatchEvent(new Event(samples.event));
-  assert.equal(scrollbars.scrollTop, samples.expectedScrollTopValue260);
+  source.scrollTop = samples.postDisconnectVerticalOffset;
+  source.dispatchEvent(new Event(samples.scrollEvent));
+  assert.equal(scrollbars.scrollTop, samples.expectedSourceVerticalOffset);
 });
 
 test(messages.logText("test.settings.anchor-observation"), () => {
@@ -381,7 +381,7 @@ test(messages.logText("test.settings.anchor-observation"), () => {
   const observed = new Set();
   const selected = [];
   let scrollOffset = 0;
-  let sectionHeight = samples.sectionHeight;
+  let sectionHeight = samples.initialSectionHeight;
   let disconnected = false;
   const workspace = {
     clientTop: samples.clientTop,
@@ -390,7 +390,7 @@ test(messages.logText("test.settings.anchor-observation"), () => {
   const headings = new Map();
   for (const [index, category] of expectedCategories.entries()) headings.set(settingsCategoryTarget(category), { index, parentElement: samples.parentElement() });
   const documentRoot = {
-    querySelector: (selector) => selector === WORKSPACE_SCROLL_PROJECTION.source ? workspace : samples.querySelector,
+    querySelector: (selector) => selector === WORKSPACE_SCROLL_PROJECTION.source ? workspace : samples.missingWorkspaceElement,
     ownerDocument: {
       getElementById: (id) => headings.get(id) ?? null
     }
@@ -405,8 +405,8 @@ test(messages.logText("test.settings.anchor-observation"), () => {
       assert.equal(options.scroll, true);
       const run = () => {
         const write = read({
-          rect: (element) => ({ top: element === workspace ? samples.top : 36 + element.index * sectionHeight - scrollOffset }),
-          style: () => (samples.style())
+          rect: (element) => ({ top: element === workspace ? samples.workspaceTop : 36 + element.index * sectionHeight - scrollOffset }),
+          style: () => (samples.workspaceStyle())
         });
         write?.();
       };
@@ -426,26 +426,26 @@ test(messages.logText("test.settings.anchor-observation"), () => {
     "../../layout/measurement-coordinator": { geometry }
   });
   const disconnect = observeSettingsAnchor(documentRoot, (category) => selected.push(category));
-  assert.deepEqual(selected, samples.expectedSelected());
+  assert.deepEqual(selected, samples.initialSelectionHistory());
   assert.equal(observed.size, 1 + 2 * expectedCategories.length);
 
-  scrollOffset = samples.scrollOffset;
+  scrollOffset = samples.interfaceScrollOffset;
   callbacks.layout();
-  assert.deepEqual(selected, samples.expectedSelected2());
+  assert.deepEqual(selected, samples.interfaceSelectionHistory());
   callbacks.layout();
-  assert.equal(selected.length, samples.expectedLength);
+  assert.equal(selected.length, samples.unchangedSelectionCount);
 
-  sectionHeight = samples.sectionHeightValue160;
+  sectionHeight = samples.resizedSectionHeight;
   callbacks.layout();
-  assert.deepEqual(selected, samples.expectedSelected3());
-  scrollOffset = samples.scrollOffsetValue2400;
+  assert.deepEqual(selected, samples.windowSelectionHistory());
+  scrollOffset = samples.finalCategoryScrollOffset;
   callbacks.layout();
-  assert.equal(selected.at(samples.at), samples.expectedAt);
+  assert.equal(selected.at(samples.lastSelectionIndex), samples.expectedFinalCategory);
 
   disconnect();
   assert.equal(disconnected, true);
   assert.equal(observed.size, 0);
-  headings.delete(settingsCategoryTarget(samples.settingsCategoryTarget));
+  headings.delete(settingsCategoryTarget(samples.removedCategory));
   assert.equal(observeSettingsAnchor(documentRoot, () => {}), undefined);
 });
 
@@ -455,11 +455,11 @@ test(messages.logText("test.settings.motion-scale"), () => {
 
   for (const speed of ANIMATION_SPEEDS) {
     assert.equal(isAnimationSpeed(speed), true);
-    assert.equal(motionScale({ uiAnimations: samples.uiAnimations, animationSpeed: speed }), 1 / speed);
-    assert.equal(motionScale({ uiAnimations: samples.uiAnimationsDisabled, animationSpeed: speed }), 0);
-    assert.equal(motionScale({ uiAnimations: samples.uiAnimations, animationSpeed: speed }, samples.motionScaleSecond), 0);
+    assert.equal(motionScale({ uiAnimations: samples.enabledAnimations, animationSpeed: speed }), 1 / speed);
+    assert.equal(motionScale({ uiAnimations: samples.disabledAnimations, animationSpeed: speed }), 0);
+    assert.equal(motionScale({ uiAnimations: samples.enabledAnimations, animationSpeed: speed }, samples.suppressedMotion), 0);
   }
-  assert.equal(isAnimationSpeed(samples.isAnimationSpeed), false);
+  assert.equal(isAnimationSpeed(samples.invalidSpeed), false);
 
   let systemReduced = false;
   const { nativeMotionScale } = injected("src/app/lifecycle/windows/presentation/system-motion.js", {
@@ -477,11 +477,11 @@ test(messages.logText("test.settings.motion-scale"), () => {
           const suppressed = (pauseInactive && !active) || (syncReducedMotion && reducedMotion);
           systemReduced = reducedMotion;
           const preferences = { ...DEFAULT_PRESENTATION, pauseInactive, syncReducedMotion };
-          assert.equal(nativeMotionScale(preferences, active), suppressed ? samples.expectedNativeMotionScale : samples.expectedNativeMotionScaleValue1);
-          assert.equal(nativeMotionScale({ ...preferences, uiAnimations: samples.uiAnimationsDisabled }, active), 0);
+          assert.equal(nativeMotionScale(preferences, active), suppressed ? samples.suppressedNativeScale : samples.normalNativeScale);
+          assert.equal(nativeMotionScale({ ...preferences, uiAnimations: samples.disabledAnimations }, active), 0);
           assert.equal(motionSuppressed({ pauseInactive, syncReducedMotion }, active, reducedMotion), suppressed);
-          assert.equal(motionScale(samples.motionScale(), suppressed), 0);
-          assert.equal(motionScale(samples.motionScaleUiAnimationsAnimationSpeed(), suppressed), suppressed ? samples.expectedMotionScale : samples.expectedMotionScaleValue1);
+          assert.equal(motionScale(samples.disabledMotionPreferences(), suppressed), 0);
+          assert.equal(motionScale(samples.enabledMotionPreferences(), suppressed), suppressed ? samples.suppressedRendererScale : samples.normalRendererScale);
         }
       }
     }
@@ -491,7 +491,7 @@ test(messages.logText("test.settings.motion-scale"), () => {
 test(messages.logText("test.settings.splash-motion"), async () => {
   const samples = testData.settingsSplashMotion;
   const relative = "src/ui/client/images/splash-gif.ts";
-  const filename = join(root, relative.replace(samples.replace(), samples.replaceSecond));
+  const filename = join(root, relative.replace(samples.typescriptExtensionPattern(), samples.compiledExtension));
   mkdirSync(dirname(filename), { recursive: true });
   writeFileSync(filename, ts.transpileModule(readFileSync(requirePath(relative), "utf8"), { compilerOptions }).outputText);
   const require = createRequire(filename);
@@ -505,8 +505,8 @@ test(messages.logText("test.settings.splash-motion"), async () => {
   const drawn = [];
   const events = [];
   const canvas = {
-    width: samples.width,
-    height: samples.height,
+    width: samples.initialCanvasWidth,
+    height: samples.initialCanvasHeight,
     getContext: () => ({
       clearRect() {},
       drawImage: (frame) => drawn.push(frame.index)
@@ -518,16 +518,16 @@ test(messages.logText("test.settings.splash-motion"), async () => {
     },
     "./gif": {
       openGifBuffer: async () => ({
-        metadata: samples.metadata(),
+        metadata: samples.gifMetadata(),
         decoder: {
-          tracks: samples.tracks(),
+          tracks: samples.gifTracks(),
           close: () => {
             closed = true;
           }
         }
       }),
       decodeTimedGifFrame: async (_source, index) => ({
-        duration: samples.duration,
+        duration: samples.frameDuration,
         bitmap: {
           index,
           close() {}
@@ -553,7 +553,7 @@ test(messages.logText("test.settings.splash-motion"), async () => {
     addEventListener() {},
     removeEventListener() {}
   };
-  compileFunction(readFileSync(filename, "utf8"), samples.compileFunctionSecond())(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), mockWindow, {
+  compileFunction(readFileSync(filename, "utf8"), samples.playerModuleParameters())(moduleExports, (name) => Object.hasOwn(substitutions, name) ? substitutions[name] : require(name), mockWindow, {
     createElement: () => canvas
   });
 
@@ -569,13 +569,13 @@ test(messages.logText("test.settings.splash-motion"), async () => {
   }));
 
   const { SPLASH_PLAYBACK } = load(join(root, "src/constants/ipc.js"));
-  const player = await prepareSplashGif(new ArrayBuffer(samples.arrayBuffer), samples.prepareSplashGifSecond, samples.prepareSplashGifThird, api, samples.prepareSplashGifFifth);
+  const player = await prepareSplashGif(new ArrayBuffer(samples.emptyBufferLength), samples.playbackSpeed, samples.loopPolicy, api, samples.respectReducedMotion);
 
   assert.ok(callbacks.started);
   callbacks.started();
-  assert.deepEqual(drawn, samples.expectedDrawn());
+  assert.deepEqual(drawn, samples.initialDrawnFrames());
   assert.equal(timers.size, 0);
-  assert.deepEqual(events, samples.expectedEvents());
+  assert.deepEqual(events, samples.initialPlaybackEvents());
 
   reduced = false;
   assert.ok(callbacks.motionChanged);
@@ -587,7 +587,7 @@ test(messages.logText("test.settings.splash-motion"), async () => {
   timers.delete(id);
   callback();
   await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(drawn, samples.expectedDrawn2());
+  assert.deepEqual(drawn, samples.advancedDrawnFrames());
 
   reduced = true;
   assert.ok(callbacks.motionChanged);
@@ -616,18 +616,18 @@ test(messages.logText("test.settings.native-fade"), async () => {
     setOpacity: (value) => values.push(value)
   };
 
-  assert.equal(await fade(window, samples.fadeSecond, samples.fadeThird, samples.fadeFourth), true);
-  assert.equal(values.at(samples.at), 1);
+  assert.equal(await fade(window, samples.initialOpacity, samples.targetOpacity, samples.immediateDuration), true);
+  assert.equal(values.at(samples.latestOpacityIndex), 1);
 
-  assert.equal(await fade(window, samples.fadeSecond, samples.fadeThird, samples.fadeFourth, () => false), false);
+  assert.equal(await fade(window, samples.initialOpacity, samples.targetOpacity, samples.immediateDuration, () => false), false);
   assert.equal(values.length, 1);
-  assert.equal(await fade(window, samples.fadeSecond, samples.fadeThird, samples.fadeFourthValue100, undefined, () => true), true);
-  assert.equal(values.at(samples.at), 1);
+  assert.equal(await fade(window, samples.initialOpacity, samples.targetOpacity, samples.animatedDuration, undefined, () => true), true);
+  assert.equal(values.at(samples.latestOpacityIndex), 1);
 
   await assert.rejects(() => fade({
     ...window,
     setOpacity: () => {
-      throw new ApplicationFailure(samples.applicationFailure());
+      throw new ApplicationFailure(samples.opacityFailure());
     }
-  }, samples.fadeSecond, samples.fadeThird, samples.fadeFourth), errorId("error.desktop.apply"));
+  }, samples.initialOpacity, samples.targetOpacity, samples.immediateDuration), errorId("error.desktop.apply"));
 });
