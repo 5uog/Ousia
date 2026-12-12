@@ -22,28 +22,21 @@ export const loginAndStartupCases = {
   settingsStartupState: {
     state: "normal",
     destroyed: false,
-
     stateMaximized: "maximized",
-
     stateMinimized: "minimized",
 
     setImmediate: "fullscreen",
     setImmediateNormal: "normal",
-
     emit: "enter-full-screen",
     emitLeaveFullScreen: "leave-full-screen",
 
     applyStartupWindowStateSecond: "maximized",
     expectedValue: /** @type {const} */ ("maximized"),
-
     applyStartupWindowStateSecondMinimized: "minimized",
     expectedValueMinimized: /** @type {const} */ ("minimized"),
-
     applyStartupWindowStateSecondNormal: "normal",
     expectedValueNormal: /** @type {const} */ ("normal"),
-
     applyStartupWindowStateSecondFullscreen: "fullscreen",
-
     expectedValueFullscreen: /** @type {const} */ ("fullscreen")
   },
 
