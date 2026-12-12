@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { createAudioMock } from "../../../mocks/notification-audio.mock.mjs";
+
 export const soundCases = {
   setup: {
     kinds: () => ["success", "error", "warning", "notification"],
@@ -77,6 +79,8 @@ export const soundCases = {
   },
 
   soundPlayback: {
+    expectedActiveAudioCount: 1,
+    expectedPlaybackFailureCount: 1,
     audioGlobalKey: "Audio",
     configurable: true,
     writable: true,
@@ -128,3 +132,17 @@ export const soundCases = {
     playSoundError: /** @type {const} */ ("error")
   }
 };
+
+/** @param {typeof soundCases.soundPlayback} samples */
+export function installSoundPlaybackFixture(samples) {
+  const { Audio, instances } = createAudioMock();
+  const original = Object.getOwnPropertyDescriptor(globalThis, samples.audioGlobalKey);
+  Object.defineProperty(globalThis, samples.audioGlobalKey, { configurable: samples.configurable, writable: samples.writable, value: Audio });
+
+  function restore() {
+    if (original) Object.defineProperty(globalThis, samples.audioGlobalKey, original);
+    else Reflect.deleteProperty(globalThis, samples.audioGlobalKey);
+  }
+
+  return { instances, restore };
+}

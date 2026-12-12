@@ -14,7 +14,7 @@ import { createApplication, fixtureVersion } from "../../fixtures/settings/appli
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
 import { SOUND_ASSETS } from "../../../../build/config/sounds.mjs";
 import { validSound } from "../../../../build/src/desktop/sounds.mjs";
-import { soundCases as testData } from "../../fixtures/settings/notifications/sound.fixture.mjs";
+import { soundCases as testData, installSoundPlaybackFixture } from "../../fixtures/settings/notifications/sound.fixture.mjs";
 
 const { DEFAULT_SOUND, SOUND_PREFERENCES, soundOptions, soundPlayback, isSoundChange, SOUND_PLAYBACK_MODE } = load(join(root, "src/config/settings/notifications/sound.js"));
 const { createSoundSettings } = load(join(root, "src/app/startup/settings/sound.js"));
@@ -126,41 +126,14 @@ test(messages.logText("test.settings.sound.persistence"), () => {
 
 test(messages.logText("test.settings.sound.playback"), async () => {
   const samples = testData.soundPlayback;
-  const instances = [];
-  const original = Object.getOwnPropertyDescriptor(globalThis, samples.audioGlobalKey);
-
-  class MockAudio {
-    constructor() {
-      instances.push(this);
-    }
-
-    play() {
-      return new Promise((_resolve, reject) => {
-        this.reject = reject;
-      });
-    }
-
-    pause() {
-      this.paused = true;
-    }
-
-    removeAttribute(name) {
-      delete this[name];
-    }
-
-    load() {
-      this.released = true;
-    }
-  }
-
-  Object.defineProperty(globalThis, samples.audioGlobalKey, { configurable: samples.configurable, writable: samples.writable, value: MockAudio });
+  const { instances, restore } = installSoundPlaybackFixture(samples);
 
   try {
     const failures = [];
     const player = createSoundPlayer((failure) => failures.push(failure), SOUND_PLAYBACK_MODE.event);
     player.play(samples.play());
     player.play(samples.playIdGain());
-    assert.equal(instances.length, 1);
+    assert.equal(instances.length, samples.expectedActiveAudioCount);
     assert.match(instances[0].src, samples.expectedSrc());
     player.setPreferences({ ...defaults, volume: samples.volume, successVolume: samples.successVolume, errorVolume: samples.errorVolume });
     assert.equal(instances[0].volume, samples.expectedVolume);
@@ -169,7 +142,7 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     assert.equal(instances[1].volume, samples.expectedErrorGain);
     instances[1].reject(samples.reject);
     await Promise.resolve();
-    assert.equal(failures.length, 1);
+    assert.equal(failures.length, samples.expectedPlaybackFailureCount);
     assert.equal(failures[0].id, samples.expectedId);
     assert.equal(instances[1].released, true);
     player.play(samples.mutedWarningRequest());
@@ -181,7 +154,7 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     assert.equal(instances[2].released, true);
     instances[2].reject(samples.rejectSuperseded);
     await Promise.resolve();
-    assert.equal(failures.length, 1);
+    assert.equal(failures.length, samples.expectedPlaybackFailureCount);
     preview.setPreferences({ ...defaults, volume: samples.mutedMasterVolume });
     assert.equal(instances[3].released, true);
     preview.stop();
@@ -200,8 +173,7 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     assert.equal(instances.length, samples.expectedAudioInstanceCountAfterQueue);
     player.stop();
   } finally {
-    if (original) Object.defineProperty(globalThis, samples.audioGlobalKey, original);
-    else Reflect.deleteProperty(globalThis, samples.audioGlobalKey);
+    restore();
   }
 });
 
