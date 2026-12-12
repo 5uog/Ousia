@@ -49,8 +49,8 @@ test(messages.logText("test.distribution.licence-documents"), () => {
   assert.deepEqual(windows.msi.additionalLightArgs, [samples.cultureArgument, samples.localizationArgument, absolute(MSI_LOCALIZATION.file)]);
   const localization = readFileSync(windows.msi.additionalLightArgs[2], "utf8");
   assert.match(localization, samples.localizationPattern());
-  assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === "LICENSES/EULA.en.txt" && to === from));
-  assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === "LICENSES/EULA.ja.txt" && to === from));
+  assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === samples.englishDocument && to === from));
+  assert.ok(windows.fileOptions.extraResources.some(({ from, to }) => from === samples.japaneseDocument && to === from));
 });
 
 test(messages.logText("test.distribution.licence-pkg"), async () => {
@@ -122,15 +122,15 @@ test(messages.logText("test.distribution.licence-msi"), async () => {
   assert.match(japanese, samples.japaneseAcceptanceConditionPattern());
 
   for (const [button, destination] of samples.buttonDestinationCases()) {
-    const control = new RegExp(`<Control Id="${button}"[^>]*>([\\s\\S]*?)</Control>`, samples.controlPatternFlags).exec(transformed)?.[1];
+    const control = samples.languageControlPattern(button).exec(transformed)?.[1];
     assert.ok(control);
     assert.deepEqual([...control.matchAll(samples.propertyResetPattern())].map((match) => [match[1], match[2]]), samples.expectedPropertyResetOrder());
-    assert.ok(control.trimEnd().endsWith(`<Publish Event="NewDialog" Value="${destination}" Order="4">1</Publish>`));
+    assert.ok(control.trimEnd().endsWith(samples.destinationPublication(destination)));
   }
 
   for (const [language, dialog, property] of samples.languageDialogPropertyCases()) {
-    assert.ok(transformed.includes(`<Publish Dialog="${dialog}" Control="Next" Property="OUSIA_LICENCE_ACCEPTED" Value="${installerReceipt(identity, language)}" Order="2">${property} = "1"</Publish>`));
-    assert.ok(transformed.includes(`<Publish Dialog="${dialog}" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="3"><![CDATA[${property} = "1"]]></Publish>`));
+    assert.ok(transformed.includes(samples.receiptPublication(dialog, property, installerReceipt(identity, language))));
+    assert.ok(transformed.includes(samples.scopePublication(dialog, property)));
   }
   assert.match(transformed, samples.backNavigationPattern());
   assert.match(transformed, samples.requiredAcceptanceActionPattern());
@@ -189,14 +189,14 @@ test(messages.logText("test.distribution.licence-appimage"), () => {
     const script = appImageLicenceScript(identity, dialogs);
     const receipt = join(directory, samples.applicationDirectory, LICENCE_RESOURCES.receipt.file);
 
-    const run = (status, first = "en", second = "ja") => {
-      const result = spawnSync(samples.shellExecutable, [samples.exitOnErrorArgument, samples.commandArgument, `${script}\nprintf 'launched'`], {
+    const run = (status, first = samples.initialLanguage, second = samples.finalLanguage) => {
+      const result = spawnSync(samples.shellExecutable, [samples.exitOnErrorArgument, samples.commandArgument, `${script}\n${samples.launchCommand}`], {
         encoding: "utf8",
         env: { ...process.env, APPDIR: directory, XDG_CONFIG_HOME: directory, OUSIA_TEST_LOG: log, APPIMAGE_SILENT_INSTALL: samples.silentInstallFlag, OUSIA_TEST_FIRST_LANGUAGE: first, OUSIA_TEST_SECOND_LANGUAGE: second, OUSIA_TEST_ACCEPT_DOCUMENT: join(directory, samples.resourcesDirectory, LICENCE_RESOURCES.documents[second]), XDIALOG_HIGH_DIALOG_COMPAT: samples.dialogCompatibilityFlag }
       });
       assert.ifError(result.error);
       assert.equal(result.status, status, result.stderr);
-      assert.equal(result.stdout, status === 0 ? samples.launchedOutput : samples.blockedOutput, result.stderr);
+      assert.equal(result.stdout, status === samples.successfulExitStatus ? samples.launchedOutput : samples.blockedOutput, result.stderr);
       return result;
     };
 
@@ -262,7 +262,7 @@ test(messages.logText("test.distribution.licence-notices"), () => {
   try {
     const path = samples.runtimePackagePath;
     const dependency = join(directory, path);
-    const packages = { [path]: samples.runtimePackageMetadata(), "node_modules/optional": samples.optionalPackageMetadata(), "node_modules/development": samples.developmentPackageMetadata() };
+    const packages = { [path]: samples.runtimePackageMetadata(), [samples.optionalPackagePath]: samples.optionalPackageMetadata(), [samples.developmentPackagePath]: samples.developmentPackageMetadata() };
     mkdirSync(dependency, { recursive: true });
     writeFileSync(join(dependency, samples.manifestFilename), JSON.stringify(samples.runtimePackageManifest()));
     assert.throws(() => collectRuntimeNotices(directory, packages));

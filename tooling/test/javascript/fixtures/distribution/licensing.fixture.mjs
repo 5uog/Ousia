@@ -7,8 +7,8 @@ import { readFileSync } from "node:fs";
 
 export const licensingCases = {
   distributionLicenceDocuments: {
-    agreementText: "A{\\}\n日\u{20BB7}",
-    escapedAgreementRtf: /** @type {const} */ ("{\\rtf1\\ansi\\ansicpg1252\\uc1 A\\{\\\\\\}\\par\n\\u26085?\\u-10174?\\u-8265?}\n"),
+    agreementText: readFileSync(new URL("./documents/rtf-escaping-input.txt", import.meta.url), "utf8").replace(/\n$/u, ""),
+    escapedAgreementRtf: readFileSync(new URL("./documents/rtf-escaping-expected.rtf", import.meta.url), "utf8"),
     englishDocument: "LICENSES/EULA.en.txt",
     japaneseDocument: "LICENSES/EULA.ja.txt",
     windowsPlatform: /** @type {const} */ ("win32"),
@@ -59,7 +59,10 @@ export const licensingCases = {
       ["English", "LicenseAgreementDlg"],
       ["Japanese", "OusiaJapaneseLicenceDlg"]
     ],
-    controlPatternFlags: "u",
+    languageControlPattern: (button) => new RegExp(`<Control Id="${button}"[^>]*>([\\s\\S]*?)</Control>`, "u"),
+    destinationPublication: (destination) => `<Publish Event="NewDialog" Value="${destination}" Order="4">1</Publish>`,
+    receiptPublication: (dialog, property, receipt) => `<Publish Dialog="${dialog}" Control="Next" Property="OUSIA_LICENCE_ACCEPTED" Value="${receipt}" Order="2">${property} = "1"</Publish>`,
+    scopePublication: (dialog, property) => `<Publish Dialog="${dialog}" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Order="3"><![CDATA[${property} = "1"]]></Publish>`,
     propertyResetPattern: () => /<Publish Property="([^"]+)" Value="\{\}" Order="(\d+)">1<\/Publish>/gu,
     expectedPropertyResetOrder: () => [
       ["LicenseAccepted", "1"],
@@ -105,6 +108,9 @@ export const licensingCases = {
     commandArgument: "-c",
     silentInstallFlag: "1",
     dialogCompatibilityFlag: "1",
+    launchCommand: readFileSync(new URL("./bash/appimage-launch.fixture.sh", import.meta.url), "utf8").replace(/\n$/u, ""),
+    initialLanguage: "en",
+    finalLanguage: "ja",
     launchedOutput: /** @type {const} */ ("launched"),
     blockedOutput: /** @type {const} */ (""),
     blockedExitStatus: 1,
@@ -131,6 +137,8 @@ export const licensingCases = {
     temporaryScope: "ousia-licence-notices-",
     runtimePackagePath: /** @type {const} */ ("node_modules/example"),
     runtimePackageMetadata: () => ({ version: "1.2.3" }),
+    optionalPackagePath: "node_modules/optional",
+    developmentPackagePath: "node_modules/development",
     optionalPackageMetadata: () => ({ version: "1.0.0", optional: true }),
     developmentPackageMetadata: () => ({ version: "2.0.0", dev: true }),
     manifestFilename: "package.json",
