@@ -28,7 +28,7 @@ export const pythonFormatCases = {
   setup: {
     temporaryPrefix: "ousia-python-format-",
     dependency: "@astral-sh/ruff-wasm-nodejs",
-    workspaceFiles: () => ["tooling/shared/project/config", "tooling/shared/project", "tooling/shared/messages", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json"],
+    workspaceFiles: () => ["tooling/shared/project", "tooling/automation/repository/config/format/python.mjs", "tooling/automation/repository/python-source.mjs", "tooling/shared/messages", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json"],
     dependenciesDirectory: "node_modules",
     formatter: "tooling/automation/repository/scripts/format/python.mjs",
     linter: "tooling/automation/quality/scripts/lint/python.mjs",
