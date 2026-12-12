@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use crate::config::values::{CURRENCY_CODE_LENGTH, MAX_ISO_YEAR};
+use crate::constants::values::{CURRENCY_CODE_LENGTH, MAX_ISO_YEAR};
 
 use crate::{Decimal, DecimalError, Rounding};
 

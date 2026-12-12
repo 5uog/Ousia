@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 pub use crate::config::decimal::MAX_SCALE;
-use crate::config::decimal::{CURRENCY_MISMATCH, INVALID_DECIMAL, NON_FINITE, OVERFLOW};
+use crate::constants::decimal::{CURRENCY_MISMATCH, DECIMAL_RADIX, INVALID_DECIMAL, NON_FINITE, OVERFLOW, PERCENT_SCALE, SIGNED_COEFFICIENT_MAGNITUDE_BITS};
 
 use std::{fmt, str::FromStr};
 
@@ -40,7 +40,7 @@ pub struct Decimal {
 }
 
 fn power(scale: u32) -> Result<i128, DecimalError> {
-  10_i128.checked_pow(scale).ok_or(DecimalError::Overflow)
+  i128::from(DECIMAL_RADIX).checked_pow(scale).ok_or(DecimalError::Overflow)
 }
 
 impl Decimal {
@@ -57,7 +57,7 @@ impl Decimal {
   }
 
   pub fn percent(self) -> Result<Self, DecimalError> {
-    Self::new(self.coefficient, self.scale + 2)
+    Self::new(self.coefficient, self.scale + PERCENT_SCALE)
   }
 
   pub fn checked_sub(self, other: Self) -> Result<Self, DecimalError> {
@@ -116,18 +116,19 @@ impl Decimal {
     if scale > MAX_SCALE {
       return Err(DecimalError::Invalid);
     }
+
     if !value.is_finite() {
       return Err(DecimalError::NonFinite);
     }
 
-    let scaled = value * 10_f64.powi(scale as i32);
+    let scaled = value * f64::from(DECIMAL_RADIX).powi(scale as i32);
     let rounded = match rounding {
       Rounding::TowardZero => scaled.trunc(),
       Rounding::HalfEven => scaled.round_ties_even(),
       Rounding::Floor => scaled.floor(),
       Rounding::Ceiling => scaled.ceil(),
     };
-    let boundary = 2_f64.powi(127);
+    let boundary = 2_f64.powi(SIGNED_COEFFICIENT_MAGNITUDE_BITS as i32);
 
     if !rounded.is_finite() || rounded < -boundary || rounded >= boundary {
       return Err(DecimalError::Overflow);
@@ -171,11 +172,12 @@ impl fmt::Display for Decimal {
     }
 
     let digits = self.coefficient.unsigned_abs();
+
     if self.scale == 0 {
       return write!(formatter, "{digits}");
     }
 
-    let divisor = 10_u128.pow(self.scale);
+    let divisor = u128::from(DECIMAL_RADIX).pow(self.scale);
 
     write!(formatter, "{}.{:0width$}", digits / divisor, digits % divisor, width = self.scale as usize)
   }
