@@ -38,27 +38,27 @@ test(messages.logText("test.settings.sound.catalog"), () => {
       for (const [volume, gain] of samples.volumeGainCases()) {
         const value = { ...defaults, [kind]: id, volume };
         assert.equal(soundPlayback(value, kind), null);
-        assert.deepEqual(soundPlayback(value, kind, samples.soundPlaybackThird), { id, gain });
+        assert.deepEqual(soundPlayback(value, kind, samples.allowSoundPlayback), { id, gain });
         assert.deepEqual(soundPlayback({ ...value, enabled: samples.enabled }, kind), { id, gain });
       }
     }
-    assert.equal(soundPlayback({ ...defaults, enabled: samples.enabled, [kind]: samples.kind }, kind, samples.soundPlaybackThird), null);
+    assert.equal(soundPlayback({ ...defaults, enabled: samples.enabled, [kind]: samples.kind }, kind, samples.allowSoundPlayback), null);
     const id = `${kind}-classic`;
     for (const [master, individual, expected] of samples.masterIndividualExpectedCases()) {
       const value = { ...defaults, enabled: samples.enabled, [kind]: id, volume: master, [`${kind}Volume`]: individual };
       assert.deepEqual(soundPlayback(value, kind), { id, gain: expected });
-      assert.deepEqual(soundPlayback(value, kind, samples.soundPlaybackThird), { id, gain: expected });
+      assert.deepEqual(soundPlayback(value, kind, samples.allowSoundPlayback), { id, gain: expected });
     }
   }
 
   const pcm = Buffer.from(samples.from, "hex");
   assert.equal(validSound(pcm), true);
-  assert.equal(validSound(pcm.subarray(samples.subarray, samples.subarraySecond)), false);
+  assert.equal(validSound(pcm.subarray(samples.subarray, samples.truncatedWaveEnd)), false);
   const stereo = Buffer.from(pcm);
-  stereo.writeUInt16LE(samples.writeUInt16LE, samples.writeUInt16LESecond);
+  stereo.writeUInt16LE(samples.writeUInt16LE, samples.channelCountOffset);
   assert.equal(validSound(stereo), false);
   const rate = Buffer.from(pcm);
-  rate.writeUInt32LE(samples.writeUInt32LE, samples.writeUInt32LESecond);
+  rate.writeUInt32LE(samples.writeUInt32LE, samples.sampleRateOffset);
   assert.equal(validSound(rate), false);
   const compressed = Buffer.from(pcm);
   compressed.writeUInt16LE(samples.unsupportedFloatFormatCode, samples.audioFormatOffset);
@@ -96,15 +96,15 @@ test(messages.logText("test.settings.sound.persistence"), () => {
       const { [field]: omitted, ...incomplete } = value;
       assert.equal(isSoundChange({ ...change, value: incomplete }), false);
     }
-    for (const invalid of samples.invalidCases2()) assert.equal(isSoundChange({
+    for (const invalid of samples.invalidSoundIdentifiers()) assert.equal(isSoundChange({
       ...change,
       value: { ...value, success: invalid }
     }), false);
     const logs = service.change(change);
     assert.deepEqual(logs.map((entry) => entry.id), samples.expectedMap());
     for (const log of logs) {
-      assert.notEqual(translate(samples.translate, log), translate(samples.translate, samples.translateSecond()));
-      assert.notEqual(translate(samples.translateJa, log), translate(samples.translateJa, samples.translateSecond()));
+      assert.notEqual(translate(samples.translate, log), translate(samples.translate, samples.unknownLabelMessage()));
+      assert.notEqual(translate(samples.translateJa, log), translate(samples.translateJa, samples.unknownLabelMessage()));
     }
     assert.deepEqual(logs.slice(samples.slice).map((log) => log.params), samples.expectedVolumeLogParameters());
     assert.throws(() => service.change(change), errorId("error.settings.conflict"));
@@ -127,7 +127,7 @@ test(messages.logText("test.settings.sound.persistence"), () => {
 test(messages.logText("test.settings.sound.playback"), async () => {
   const samples = testData.soundPlayback;
   const instances = [];
-  const original = Object.getOwnPropertyDescriptor(globalThis, samples.getOwnPropertyDescriptorSecond);
+  const original = Object.getOwnPropertyDescriptor(globalThis, samples.audioGlobalKey);
 
   class MockAudio {
     constructor() {
@@ -153,7 +153,7 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     }
   }
 
-  Object.defineProperty(globalThis, samples.definePropertySecond, { configurable: samples.configurable, writable: samples.writable, value: MockAudio });
+  Object.defineProperty(globalThis, samples.audioGlobalKeyForOverride, { configurable: samples.configurable, writable: samples.writable, value: MockAudio });
 
   try {
     const failures = [];
@@ -172,12 +172,12 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     assert.equal(failures.length, 1);
     assert.equal(failures[0].id, samples.expectedId);
     assert.equal(instances[1].released, true);
-    player.play(samples.play2());
+    player.play(samples.mutedWarningRequest());
     assert.equal(instances.length, samples.expectedLength);
 
     const preview = createSoundPlayer((failure) => failures.push(failure), SOUND_PLAYBACK_MODE.preview);
-    preview.play(samples.play3());
-    preview.play(samples.play4());
+    preview.play(samples.supersededNotificationRequest());
+    preview.play(samples.replacementNotificationRequest());
     assert.equal(instances[2].released, true);
     instances[2].reject(samples.rejectSuperseded);
     await Promise.resolve();
@@ -186,8 +186,8 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     assert.equal(instances[3].released, true);
     preview.stop();
     player.play(samples.play());
-    player.play(samples.play5());
-    player.play(samples.play6());
+    player.play(samples.mutedSuccessRequest());
+    player.play(samples.queuedWarningRequest());
     player.setPreferences({ ...defaults, successVolume: samples.mutedSuccessVolume, warningVolume: samples.warningVolume });
     assert.equal(instances[4].released, true);
     assert.equal(instances.length, samples.expectedAudioInstanceCountAfterQueue);
@@ -200,8 +200,8 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     assert.equal(instances.length, samples.expectedAudioInstanceCountAfterQueue);
     player.stop();
   } finally {
-    if (original) Object.defineProperty(globalThis, samples.definePropertySecond, original);
-    else Reflect.deleteProperty(globalThis, samples.deletePropertySecond);
+    if (original) Object.defineProperty(globalThis, samples.audioGlobalKeyForOverride, original);
+    else Reflect.deleteProperty(globalThis, samples.audioGlobalKeyForCleanup);
   }
 });
 
@@ -221,7 +221,7 @@ test(messages.logText("test.settings.sound.dispatch"), () => {
       value: { ...defaults, enabled: samples.enabled, volume: samples.volume, successVolume: samples.successVolume, warningVolume: samples.warningVolume }
     });
     application.log(samples.log());
-    application.log(samples.logId(), samples.logSecond);
+    application.log(samples.logId(), samples.warningSeverity);
     assert.deepEqual(requests, samples.expectedRequests());
     application.playSound(samples.playSound);
     assert.deepEqual(requests, samples.expectedEnabledSoundRequests());

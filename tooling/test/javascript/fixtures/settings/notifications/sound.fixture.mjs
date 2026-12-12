@@ -18,7 +18,7 @@ export const soundCases = {
       [37, 0.37],
       [100, 1]
     ],
-    soundPlaybackThird: true,
+    allowSoundPlayback: true,
     enabled: true,
     kind: "none",
     masterIndividualExpectedCases: () => [
@@ -30,11 +30,11 @@ export const soundCases = {
     ],
     from: "524946462600000057415645666d7420100000000100010044ac0000885801000200100064617461020000000000",
     subarray: 0,
-    subarraySecond: -1,
+    truncatedWaveEnd: -1,
     writeUInt16LE: 2,
-    writeUInt16LESecond: 22,
+    channelCountOffset: 22,
     writeUInt32LE: 48000,
-    writeUInt32LESecond: 24,
+    sampleRateOffset: 24,
     unsupportedFloatFormatCode: 3,
     audioFormatOffset: 20
   },
@@ -54,10 +54,10 @@ export const soundCases = {
     isRequest: "soundChange",
     fieldCases: () => ["volume", "successVolume", "errorVolume", "warningVolume", "notificationVolume"],
     invalidCases: () => [-1, 101, 2.5, "50", null, NaN, Infinity],
-    invalidCases2: () => ["error-classic", "../success-classic.wav", "unregistered"],
+    invalidSoundIdentifiers: () => ["error-classic", "../success-classic.wav", "unregistered"],
     expectedMap: () => ["log.notifications.sound.enabled", "log.notifications.sound.selected", "log.notifications.sound.volume.saved", "log.notifications.sound.volume.saved"],
     translate: "en",
-    translateSecond: () => ({ id: "ui.unknown" }),
+    unknownLabelMessage: () => ({ id: "ui.unknown" }),
     translateJa: "ja",
     slice: 2,
     expectedVolumeLogParameters: () => [
@@ -77,8 +77,8 @@ export const soundCases = {
   },
 
   soundPlayback: {
-    getOwnPropertyDescriptorSecond: "Audio",
-    definePropertySecond: "Audio",
+    audioGlobalKey: "Audio",
+    audioGlobalKeyForOverride: "Audio",
     configurable: true,
     writable: true,
     play: () => ({ id: "success-classic", gain: 0.5 }),
@@ -91,20 +91,20 @@ export const soundCases = {
     expectedErrorGain: /** @type {const} */ (0.3),
     reject: "decode failure",
     expectedId: /** @type {const} */ ("error-glass"),
-    play2: () => ({ id: "warning-wood", gain: 0 }),
+    mutedWarningRequest: () => ({ id: "warning-wood", gain: 0 }),
     expectedLength: /** @type {const} */ (2),
-    play3: () => ({ id: "notification-soft", gain: 1 }),
-    play4: () => ({ id: "notification-digital", gain: 1 }),
+    supersededNotificationRequest: () => ({ id: "notification-soft", gain: 1 }),
+    replacementNotificationRequest: () => ({ id: "notification-digital", gain: 1 }),
     rejectSuperseded: "superseded",
     mutedMasterVolume: 0,
-    play5: () => ({ id: "success-glass", gain: 0.5 }),
-    play6: () => ({ id: "warning-wood", gain: 0.5 }),
+    mutedSuccessRequest: () => ({ id: "success-glass", gain: 0.5 }),
+    queuedWarningRequest: () => ({ id: "warning-wood", gain: 0.5 }),
     mutedSuccessVolume: 0,
     warningVolume: 20,
     expectedAudioInstanceCountAfterQueue: /** @type {const} */ (6),
     expectedWarningSource: () => /\/sounds\/warning-wood\.wav$/,
     expectedWarningGain: /** @type {const} */ (0.1),
-    deletePropertySecond: "Audio"
+    audioGlobalKeyForCleanup: "Audio"
   },
 
   soundDispatch: {
@@ -117,7 +117,7 @@ export const soundCases = {
     warningVolume: 50,
     log: () => ({ id: /** @type {const} */ ("log.started") }),
     logId: () => ({ id: /** @type {const} */ ("log.notifications.sound.failed") }),
-    logSecond: /** @type {const} */ ("warning"),
+    warningSeverity: /** @type {const} */ ("warning"),
     expectedEnabledSoundRequests: () => [
       { id: "success-classic", gain: 0.1 }
     ],
