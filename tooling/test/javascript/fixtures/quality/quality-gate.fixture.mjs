@@ -12,7 +12,7 @@ export const qualityGateCases = {
     includes: "format:line-endings:check",
     includesTestCalculation: "test:calculation",
     includesSecurityAudit: "security:audit",
-    joinSecondOusiaQuality: "ousia-quality-",
+    temporaryPrefix: "ousia-quality-",
     sample: "tooling/repository/config",
     sampleSrc: "tooling/repository/src",
     sampleTerminal: "tooling/terminal",
@@ -26,11 +26,11 @@ export const qualityGateCases = {
     endsWithToml: ".toml",
     endsWithJson: ".json",
     writeSecond: "",
-    joinSecondPackageJson: "package.json",
+    manifestFilename: "package.json",
     write: "node_modules/eslint/package.json",
     bin: "fixture.mjs",
     copyFixtureSecond: "node_modules/eslint/fixture.mjs",
-    copyFixtureSecondFixtureMjs: "fixture.mjs",
+    commandFixtureDestination: "fixture.mjs",
     sampleFixtureMjs: "fixture.mjs",
     commandsFailedStep: () => [
       ["cli", "eslint"]
@@ -45,13 +45,13 @@ export const qualityGateCases = {
     eslintFailure: 7,
     dependencyFailure: 9,
     stage: null,
-    joinSecondFixtureMjs: "fixture.mjs",
+    npmFixtureFilename: "fixture.mjs",
     languageConfigLANGUAGEENVIRONMENT: "en",
     force: "1",
-    forceValue0: "0",
+    disableColorValue: "0",
     at: -1,
     forLanguage: "en",
-    joinSecondOusiaDependencyInstallation: "ousia-dependency-installation-",
+    dependencyTemporaryPrefix: "ousia-dependency-installation-",
     npm: /** @type {const} */ ("npm-fixture.mjs"),
     calls: /** @type {const} */ ("calls.jsonl"),
     npmFailure: /** @type {const} */ (7),
@@ -72,7 +72,7 @@ export const qualityGateCases = {
     assertDiagnosticPathFourthToolingQualityReport: "tooling.quality.report",
     joinSecond: "format-line-endings-check.log",
     includes: "nested",
-    joinSecondSecurityAuditLog: "security-audit.log",
+    securityAuditLogFilename: "security-audit.log",
     includesAudit: "audit",
     commandsFailedStep: () => [
       ["node", "fixture.mjs"]
@@ -80,7 +80,7 @@ export const qualityGateCases = {
     logTextFourth: 0,
     logTextFifth: 0,
     run2: () => ["test:calculation"],
-    joinSecondTestCalculationLog: "test-calculation.log",
+    calculationLogFilename: "test-calculation.log",
     assertDiagnosticPathThirdTestCalculationLog: "test-calculation.log",
     assertDiagnosticPathFifth: "test:calculation"
   },
@@ -92,7 +92,7 @@ export const qualityGateCases = {
     assertDiagnosticPathFourthToolingQualityReport: "tooling.quality.report",
     run: () => ["deps:check"],
     runSecond: false,
-    expectedStatusValue9: /** @type {const} */ (9),
+    expectedDependencyFailureStatus: /** @type {const} */ (9),
     assertDiagnosticPathThirdDepsCheckLog: "deps-check.log",
     assertDiagnosticPathFifth: "deps:check",
     run2: () => ["ci", "--lang", "invalid"],
@@ -100,7 +100,7 @@ export const qualityGateCases = {
     assertDiagnosticPathFifthCi: "ci",
     writeSecond: "{",
     run3: () => ["ci"],
-    expectedReadFileSync2: () => /SyntaxError/u
+    expectedMalformedCommandDiagnostic: () => /SyntaxError/u
   },
 
   qualityGateFormat: {
@@ -112,7 +112,7 @@ export const qualityGateCases = {
     commandsFormatJson: () => [
       ["cli", "eslint"]
     ],
-    sliceValue4: 4,
+    remainingStepStart: 4,
     at: -1,
     expectedExitCode: /** @type {const} */ (7)
   },
@@ -120,7 +120,7 @@ export const qualityGateCases = {
   qualityGateToolchains: {
     mismatch: /** @type {const} */ ("0.0.0"),
     expectedInvocations: () => [],
-    expectedInvocations2: () => [
+    npmMismatchInvocations: () => [
       ["--version"]
     ]
   },
@@ -131,13 +131,13 @@ export const qualityGateCases = {
       ["--version"]
     ],
     missingNpm: true,
-    expectedInvocations2: () => [],
+    noInvocations: () => [],
     errorTextSecond: "npm_execpath",
     missingManifest: true,
-    errorTextSecondEmpty: "",
+    missingManifestCommand: "",
     installFails: true,
-    expectedInvocations3: () => ["--version"],
-    expectedInvocations4: () => ["ci", "--include=dev"],
+    versionCheckInvocation: () => ["--version"],
+    installationInvocation: () => ["ci", "--include=dev"],
     expectedStderr: /** @type {const} */ ("")
   }
 };
