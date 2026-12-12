@@ -5,7 +5,8 @@
 
 import { DESKTOP_PLATFORMS } from "../../../constants/desktop-platform";
 import { MACOS_QUIT_ACCELERATOR } from "../../app/desktop/platform";
-import { ALT_GRAPH_MODIFIER, CHARACTER_KEY, FOCUS_AND_ACTIVATION_SHORTCUTS, FUNCTION_KEY, MODIFIER_ALIASES, NAMED_KEYS, SHORTCUT_MODIFIER_FIELDS, SHORTCUT_MODIFIERS, SHORTCUT_SEPARATOR, SYMBOL_KEYS } from "./shortcut-keys";
+import { ALT_GRAPH_MODIFIER, CHARACTER_KEY, FUNCTION_KEY, MODIFIER_ALIASES, NAMED_KEYS, SHORTCUT_MODIFIER_FIELDS, SHORTCUT_MODIFIERS, SHORTCUT_SEPARATOR, SYMBOL_KEYS } from "../../../constants/shortcut-keys";
+import { FOCUS_AND_ACTIVATION_SHORTCUTS } from "./shortcut-keys";
 
 export type ShortcutKeyEvent = Readonly<{
   key: string;

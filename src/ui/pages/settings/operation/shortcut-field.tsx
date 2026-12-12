@@ -6,7 +6,7 @@
 import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { canonicalShortcut, shortcutFromEvent } from "../../../../config/settings/operation/shortcut-key";
-import { NAMED_KEYS, SHORTCUT_MODIFIERS, SHORTCUT_MODIFIER_FIELDS } from "../../../../config/settings/operation/shortcut-keys";
+import { NAMED_KEYS, SHORTCUT_MODIFIERS, SHORTCUT_MODIFIER_FIELDS } from "../../../../constants/shortcut-keys";
 import type { ApplicationTiming } from "../../../../config/settings/definition";
 import type { Message, ParameterlessMessageId } from "../../../../config/shared/messages/types";
 import { SettingTiming } from "../../../components/settings/setting-timing";

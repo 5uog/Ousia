@@ -4,7 +4,7 @@
  */
 
 import { DEFAULT_SEARCH_PREFERENCES, SEARCH_SCOPES, searchPreferences } from "../../settings/operation/search";
-import type { NAMED_KEYS } from "../../settings/operation/shortcut-keys";
+import type { NAMED_KEYS } from "../../../constants/shortcut-keys";
 
 const resultButtonClass = "search-result-button";
 export const SEARCH_INTERACTION = Object.freeze({ resultButtonClass, resultButtonSelector: `.${resultButtonClass}` });
