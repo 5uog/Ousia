@@ -4,9 +4,7 @@
 #[path = "fixtures/parquet.fixture.rs"]
 mod fixture;
 
-use self::fixture::{
-  AMOUNT_COLUMN, AMOUNT_FIELD, AMOUNTS, DAY_COLUMN, DAY_FIELD, DAYS, PRECISION, SCALE,
-};
+use self::fixture::{AMOUNT_COLUMN, AMOUNT_FIELD, AMOUNTS, DAY_COLUMN, DAY_FIELD, DAYS, PRECISION, SCALE};
 use arrow_array::{Array, Date32Array, Decimal128Array, RecordBatch};
 use arrow_schema::{DataType, Field, Schema};
 use parquet::arrow::{ArrowWriter, arrow_reader::ParquetRecordBatchReaderBuilder};
@@ -15,8 +13,7 @@ use std::{fs::File, sync::Arc};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 pub fn write(path: &str) -> Result<()> {
-  let amounts =
-    Decimal128Array::from(AMOUNTS.to_vec()).with_precision_and_scale(PRECISION, SCALE)?;
+  let amounts = Decimal128Array::from(AMOUNTS.to_vec()).with_precision_and_scale(PRECISION, SCALE)?;
   let dates = Date32Array::from(DAYS.to_vec());
   let schema = Arc::new(Schema::new(vec![
     Field::new(AMOUNT_FIELD, DataType::Decimal128(PRECISION, SCALE), true),
@@ -35,16 +32,8 @@ pub fn read(path: &str) -> Result<()> {
   let batch = reader.next().ok_or("parquet.empty")??;
   assert_eq!(batch.num_rows(), AMOUNTS.len());
 
-  let amounts = batch
-    .column(AMOUNT_COLUMN)
-    .as_any()
-    .downcast_ref::<Decimal128Array>()
-    .ok_or("parquet.amount")?;
-  let days = batch
-    .column(DAY_COLUMN)
-    .as_any()
-    .downcast_ref::<Date32Array>()
-    .ok_or("parquet.day")?;
+  let amounts = batch.column(AMOUNT_COLUMN).as_any().downcast_ref::<Decimal128Array>().ok_or("parquet.amount")?;
+  let days = batch.column(DAY_COLUMN).as_any().downcast_ref::<Date32Array>().ok_or("parquet.day")?;
 
   assert_eq!(amounts.data_type(), &DataType::Decimal128(PRECISION, SCALE));
   for (index, expected) in AMOUNTS.into_iter().enumerate() {
