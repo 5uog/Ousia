@@ -6,25 +6,18 @@
 export const windowsShellCases = {
   setup: {
     programs: /** @type {const} */ ("C:\\Redirected Programs"),
-
     executable: "C:\\Ousia\\Ousia.exe",
     executable2: "C:\\Source\\node_modules\\electron\\dist\\electron.exe",
-
     source: /** @type {const} */ ("C:\\Source"),
-
     userData: /** @type {const} */ ("C:\\User\\Ousia"),
 
     applicationId: /** @type {const} */ ("io.ousia.desktop"),
-
     clsid: /** @type {const} */ ("{A8A95A25-B6B3-46CF-A948-8F8E7B8EFB55}"),
-
     createWindowsShellIdentity: "C:\\Windows",
-
     joinSecond: "Ousia.lnk",
     joinSecondElectronLnk: "Electron.lnk",
 
     expectedWidth: /** @type {const} */ (256),
-
     expectedHeight: /** @type {const} */ (256)
   },
 
