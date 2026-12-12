@@ -4,17 +4,17 @@
  */
 
 export const updateSignatureCases = {
-  distributionUpdatePublicKey: { updateSigner: "" },
+  distributionUpdatePublicKey: { missingSigningKey: "" },
 
   distributionUpdateSignatures: {
-    signingKeyPath: () => ({}),
-    joinSecond: "other",
-    distribution: /** @type {const} */ ("win32"),
-    distributionSecond: /** @type {const} */ ("x64"),
-    verify: null,
-    distributionDarwin: /** @type {const} */ ("darwin"),
-    distributionSecondArm64: /** @type {const} */ ("arm64"),
-    distributionLinux: /** @type {const} */ ("linux"),
-    expectedLength: /** @type {const} */ (4)
+    emptyEnvironment: () => ({}),
+    alternateWorkingDirectory: "other",
+    windowsPlatform: /** @type {const} */ ("win32"),
+    x64Architecture: /** @type {const} */ ("x64"),
+    defaultVerificationAlgorithm: null,
+    macPlatform: /** @type {const} */ ("darwin"),
+    arm64Architecture: /** @type {const} */ ("arm64"),
+    linuxPlatform: /** @type {const} */ ("linux"),
+    expectedSignedArtifactCount: /** @type {const} */ (4)
   }
 };
