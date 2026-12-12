@@ -22,6 +22,7 @@ import { motionAndGeometryCases as testData, createSplashMotionFixture } from ".
 
 import { createGeometryObservationMock, createShellGeometryMock } from "../../mocks/geometry-observation.mock.mjs";
 import { createWorkspaceScrollMock } from "../../mocks/workspace-scroll.mock.mjs";
+import { createAnchorObservationMock } from "../../mocks/anchor-observation.mock.mjs";
 
 test(messages.logText("test.settings.presentation"), () => {
   const samples = testData.settingsPresentation;
@@ -259,72 +260,33 @@ test(messages.logText("test.settings.anchor-observation"), () => {
   const samples = testData.settingsAnchorObservation;
   const { WORKSPACE_SCROLL_PROJECTION } = load(join(root, "src/config/ui/layout/shell.js"));
   const { settingsCategoryTarget } = load(join(root, "src/config/ui/navigation/navigation.js"));
-  const observed = new Set();
+  const { observed, headings, documentRoot, callbacks, geometry, setScrollOffset, setSectionHeight, isDisconnected } = createAnchorObservationMock(samples, WORKSPACE_SCROLL_PROJECTION, expectedCategories, settingsCategoryTarget);
   const selected = [];
-  let scrollOffset = 0;
-  let sectionHeight = samples.initialSectionHeight;
-  let disconnected = false;
-  const workspace = {
-    clientTop: samples.clientTop,
-    contains: (heading) => [...headings.values()].includes(heading)
-  };
-  const headings = new Map();
-  for (const [index, category] of expectedCategories.entries()) headings.set(settingsCategoryTarget(category), { index, parentElement: samples.parentElement() });
-  const documentRoot = {
-    querySelector: (selector) => selector === WORKSPACE_SCROLL_PROJECTION.source ? workspace : samples.missingWorkspaceElement,
-    ownerDocument: {
-      getElementById: (id) => headings.get(id) ?? null
-    }
-  };
-
-  const callbacks = {
-    layout: () => {}
-  };
-  const geometry = {
-    register(read, options) {
-      assert.equal(options.resize, true);
-      assert.equal(options.scroll, true);
-      const run = () => {
-        const write = read({
-          rect: (element) => ({ top: element === workspace ? samples.workspaceTop : 36 + element.index * sectionHeight - scrollOffset }),
-          style: () => (samples.workspaceStyle())
-        });
-        write?.();
-      };
-      callbacks.layout = run;
-      return {
-        observe: (element) => observed.add(element),
-        run,
-        disconnect() {
-          disconnected = true;
-          observed.clear();
-        }
-      };
-    }
-  };
 
   const { observeSettingsAnchor } = injected("src/ui/client/navigation/settings/anchor-observer.js", {
     "../../layout/measurement-coordinator": { geometry }
   });
   const disconnect = observeSettingsAnchor(documentRoot, (category) => selected.push(category));
+  assert.equal(callbacks.registration.resize, samples.expectedResizeRegistration);
+  assert.equal(callbacks.registration.scroll, samples.expectedScrollRegistration);
   assert.deepEqual(selected, samples.initialSelectionHistory());
   assert.equal(observed.size, 1 + 2 * expectedCategories.length);
 
-  scrollOffset = samples.interfaceScrollOffset;
+  setScrollOffset(samples.interfaceScrollOffset);
   callbacks.layout();
   assert.deepEqual(selected, samples.interfaceSelectionHistory());
   callbacks.layout();
   assert.equal(selected.length, samples.unchangedSelectionCount);
 
-  sectionHeight = samples.resizedSectionHeight;
+  setSectionHeight(samples.resizedSectionHeight);
   callbacks.layout();
   assert.deepEqual(selected, samples.windowSelectionHistory());
-  scrollOffset = samples.finalCategoryScrollOffset;
+  setScrollOffset(samples.finalCategoryScrollOffset);
   callbacks.layout();
   assert.equal(selected.at(samples.lastSelectionIndex), samples.expectedFinalCategory);
 
   disconnect();
-  assert.equal(disconnected, true);
+  assert.equal(isDisconnected(), true);
   assert.equal(observed.size, 0);
   headings.delete(settingsCategoryTarget(samples.removedCategory));
   assert.equal(observeSettingsAnchor(documentRoot, () => {}), undefined);

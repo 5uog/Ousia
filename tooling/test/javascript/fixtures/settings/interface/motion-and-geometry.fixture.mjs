@@ -109,6 +109,10 @@ export const motionAndGeometryCases = {
   },
 
   settingsAnchorObservation: {
+    initialScrollOffset: 0,
+    initialHeadingTop: 36,
+    expectedResizeRegistration: true,
+    expectedScrollRegistration: true,
     initialSectionHeight: 120,
     clientTop: 0,
     parentElement: () => ({}),
