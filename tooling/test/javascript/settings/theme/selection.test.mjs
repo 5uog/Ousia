@@ -9,7 +9,8 @@ import messages from "../../../../messages/src/catalog.cjs";
 import { RENDERER_OPERATION, CONTRACT_VERSION, isRequest, isErrorId } from "../../fixtures/settings/ipc.fixture.mjs";
 import { DEFAULT_CUSTOM_THEME, isCustomTheme, sameCustomTheme, DEFAULT_THEME_SCHEDULE, isThemeSchedule, scheduledTheme, resolveTheme } from "../../fixtures/settings/theme.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, LANGUAGES } from "../../fixtures/settings/appearance.fixture.mjs";
-import { ApplicationFailure, translate, diagnosticCatalogs, assertNaturalLog, assertFixedLog, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { ApplicationFailure, translate, diagnosticCatalogs, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertNaturalLog, assertFixedLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { selectionCases as testData } from "../../fixtures/settings/theme/selection.fixture.mjs";
 

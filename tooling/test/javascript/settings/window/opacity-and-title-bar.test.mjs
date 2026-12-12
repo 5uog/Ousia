@@ -14,7 +14,8 @@ import { DESKTOP_SETTINGS, createDesktopSettings, WINDOW_OPACITY_PERCENT, FOLLOW
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
 import { DEFAULT_APPEARANCE, INITIAL_SETTING_REVISION } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE } from "../../fixtures/settings/persistence.fixture.mjs";
-import { assertNaturalLog, assertFixedLog, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertNaturalLog, assertFixedLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { opacityAndTitleBarCases as testData } from "../../fixtures/settings/window/opacity-and-title-bar.fixture.mjs";
 

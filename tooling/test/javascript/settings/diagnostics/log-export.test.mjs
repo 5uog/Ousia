@@ -11,7 +11,7 @@ import { join } from "node:path";
 import messages from "../../../../messages/src/catalog.cjs";
 import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_APPEARANCE } from "../../fixtures/settings/appearance.fixture.mjs";
-import { assertFixedLog } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertFixedLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { logExportCases as testData } from "../../fixtures/settings/diagnostics/log-export.fixture.mjs";
 

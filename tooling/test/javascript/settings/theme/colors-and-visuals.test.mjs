@@ -11,7 +11,8 @@ import { root } from "../../fixtures/settings/runtime.fixture.mjs";
 import { gainTone, THEME_COLOR_ROLES, isThemeColors, themeContrast, THEME_VISUALS, THEME_VISUAL_KEYS, isThemeVisuals, isThemeVisualValue, sameAppearanceProjection, observeTheme, updateTheme } from "../../fixtures/settings/theme.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance, APPEARANCE_STORAGE } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings, READ_ONLY_FIXTURE_SQL } from "../../fixtures/settings/persistence.fixture.mjs";
-import { assertNaturalLog, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertNaturalLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { colorsAndVisualsCases as testData } from "../../fixtures/settings/theme/colors-and-visuals.fixture.mjs";
 

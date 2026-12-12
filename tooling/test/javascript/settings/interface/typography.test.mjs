@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import messages from "../../../../messages/src/catalog.cjs";
 import { DEFAULT_APPEARANCE, restoreAppearance } from "../../fixtures/settings/appearance.fixture.mjs";
-import { assertNaturalLog } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertNaturalLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_PRESENTATION, sidebarObserved, UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } from "../../fixtures/settings/interface.fixture.mjs";

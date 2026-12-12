@@ -15,7 +15,8 @@ import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mj
 import { CONTRACT_VERSION, IPC } from "../../fixtures/settings/ipc.fixture.mjs";
 import { DEFAULT_APPEARANCE, INITIAL_SETTING_REVISION, ICON_CROP, IMAGE_TRANSFER_CHUNK_BYTES, LANGUAGES } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE, openStorage } from "../../fixtures/settings/persistence.fixture.mjs";
-import { ApplicationFailure, diagnosticOf, failureDiagnostic, translate, assertNaturalLog, assertFixedLog, desktopLogSubject, fixtureException } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { ApplicationFailure, diagnosticOf, failureDiagnostic, translate, desktopLogSubject, fixtureException } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertNaturalLog, assertFixedLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { createDesktopSettings } from "../../fixtures/settings/desktop.fixture.mjs";
 import { decodeBackgroundAsset, encodeBackgroundGif, themeDefinition, THEME_TRANSFER, isThemeTransfer, themeTransferImage, updateTheme, backgroundGifBytes, largeBackgroundGif } from "../../fixtures/settings/theme.fixture.mjs";

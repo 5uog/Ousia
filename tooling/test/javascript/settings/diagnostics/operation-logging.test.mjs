@@ -10,7 +10,8 @@ import { DESKTOP_SETTINGS, DESKTOP_SETTING_IDS, createDesktopSettings, WINDOW_OP
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
 import { DEFAULT_APPEARANCE, INITIAL_SETTING_REVISION, LANGUAGES } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE, READ_ONLY_FIXTURE_SQL } from "../../fixtures/settings/persistence.fixture.mjs";
-import { ApplicationFailure, translate, diagnosticCatalogs, uiCatalogs, forbiddenLogSyntax, assertNaturalLog, createEventStream, DIAGNOSTIC_LIMIT, desktopLogSubject, desktopLogValue, desktopValueMessage, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { ApplicationFailure, translate, diagnosticCatalogs, uiCatalogs, forbiddenLogSyntax, createEventStream, DIAGNOSTIC_LIMIT, desktopLogSubject, desktopLogValue, desktopValueMessage, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertNaturalLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { operationLoggingCases as testData } from "../../fixtures/settings/diagnostics/operation-logging.fixture.mjs";
 

@@ -10,7 +10,8 @@ import messages from "../../../../messages/src/catalog.cjs";
 import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
 import { DEFAULT_APPEARANCE } from "../../fixtures/settings/appearance.fixture.mjs";
-import { ApplicationFailure, assertFixedLog, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { ApplicationFailure, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertFixedLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { projectionCases as testData } from "../../fixtures/settings/appearance/projection.fixture.mjs";
 

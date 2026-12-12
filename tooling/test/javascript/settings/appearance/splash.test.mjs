@@ -10,7 +10,7 @@ import messages from "../../../../messages/src/catalog.cjs";
 import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
 import { DEFAULT_APPEARANCE, restoreAppearance } from "../../fixtures/settings/appearance.fixture.mjs";
-import { assertNaturalLog } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertNaturalLog } from "../../helpers/diagnostic-assertions.mjs";
 import { splashCases as testData } from "../../fixtures/settings/appearance/splash.fixture.mjs";
 
 test(messages.logText("test.settings.splash-contract"), () => {

@@ -8,7 +8,7 @@ import { test } from "node:test";
 import messages from "../../../../messages/src/catalog.cjs";
 import { INITIAL_SETTING_REVISION } from "../../fixtures/settings/appearance.fixture.mjs";
 import { openDatabase, createSettings, MEMORY_DATABASE } from "../../fixtures/settings/persistence.fixture.mjs";
-import { assertNaturalLog } from "../../fixtures/settings/diagnostics.fixture.mjs";
+import { assertNaturalLog } from "../../helpers/diagnostic-assertions.mjs";
 import { createDesktopSettings, createWindowSizeLock } from "../../fixtures/settings/desktop.fixture.mjs";
 import { sizeLockCases as testData } from "../../fixtures/settings/window/size-lock.fixture.mjs";
 
