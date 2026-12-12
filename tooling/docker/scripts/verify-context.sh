@@ -30,7 +30,7 @@ for file in "${DOCKER_CONTEXT_DENIED_FILES[@]}"; do
   touch "$context/input/$file"
 done
 
-docker buildx build --file tooling/test/docker/context.Dockerfile --output "type=local,dest=$context/output" "$context/input"
+docker buildx build --file tooling/test/docker/fixtures/context.Dockerfile --output "type=local,dest=$context/output" "$context/input"
 find "$context/output" -type f -printf '%P\n' | LC_ALL=C sort > "$context/actual"
 LC_ALL=C sort -o "$context/expected" "$context/expected"
 diff -u "$context/expected" "$context/actual"
