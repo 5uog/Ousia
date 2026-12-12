@@ -5,13 +5,15 @@
 
 import { readFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { SOUND_ASSETS, WAV_STRUCTURE } from "../../config/sounds.mjs";
+import { SOUND_ASSETS, SOUND_WAVE_PROFILE } from "../../config/sounds.mjs";
+import { WAV_STRUCTURE } from "../../constants/wave.mjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 /** @param {Buffer} bytes */
 export function validSound(bytes) {
   const wave = WAV_STRUCTURE;
+  const profile = SOUND_WAVE_PROFILE;
   const type = (offset) => bytes.toString("ascii", offset, offset + wave.typeBytes);
 
   if (bytes.length < wave.headerBytes || type(0) !== wave.riff || type(wave.chunkHeaderBytes) !== wave.wave || bytes.readUInt32LE(wave.typeBytes) !== bytes.length - wave.chunkHeaderBytes) return false;
@@ -20,7 +22,7 @@ export function validSound(bytes) {
   let data = false;
   /** @type {number} */
   let offset = wave.headerBytes;
-  const alignment = wave.channels * wave.bits / wave.byteBits;
+  const alignment = profile.channels * profile.bits / wave.byteBits;
 
   while (offset + wave.chunkHeaderBytes <= bytes.length) {
     const kind = type(offset);
@@ -33,7 +35,7 @@ export function validSound(bytes) {
     if (kind === wave.format) {
       if (format || size < wave.formatBytes) return false;
 
-      format = bytes.readUInt16LE(start + wave.encodingOffset) === wave.pcm && bytes.readUInt16LE(start + wave.channelsOffset) === wave.channels && bytes.readUInt32LE(start + wave.sampleRateOffset) === wave.sampleRate && bytes.readUInt32LE(start + wave.byteRateOffset) === wave.sampleRate * alignment && bytes.readUInt16LE(start + wave.alignmentOffset) === alignment && bytes.readUInt16LE(start + wave.bitsOffset) === wave.bits;
+      format = bytes.readUInt16LE(start + wave.encodingOffset) === wave.pcm && bytes.readUInt16LE(start + wave.channelsOffset) === profile.channels && bytes.readUInt32LE(start + wave.sampleRateOffset) === profile.sampleRate && bytes.readUInt32LE(start + wave.byteRateOffset) === profile.sampleRate * alignment && bytes.readUInt16LE(start + wave.alignmentOffset) === alignment && bytes.readUInt16LE(start + wave.bitsOffset) === profile.bits;
       if (!format) return false;
     } else if (kind === wave.data) {
       if (data || !format || size === 0 || size % alignment !== 0) return false;
