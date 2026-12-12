@@ -3,65 +3,82 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+/** @typedef {import("../../../../../../src/config/settings/notifications/badge.js").BadgeChange} BadgeChange */
+
 export const badgeCases = {
   notificationsBadge: {
-    navigate: /** @type {const} */ ("jobs"),
-    log: () => ({ id: /** @type {const} */ ("log.started") }),
-    logId: () => ({ id: /** @type {const} */ ("log.job.failed") }),
-    logSecond: /** @type {const} */ ("warning"),
-    expectedUnread: /** @type {const} */ (2),
-    hidden: () => ({
+    jobsPage: /** @type {const} */ ("jobs"),
+    startupMessage: () => ({ id: /** @type {const} */ ("log.started") }),
+    failedJobMessage: () => ({ id: /** @type {const} */ ("log.job.failed") }),
+    warningLevel: /** @type {const} */ ("warning"),
+    errorLevel: /** @type {const} */ ("error"),
+    initialUnread: 2,
+    requestId: "badgeChange",
+
+    /** @returns {BadgeChange} */
+    hideErrors: () => ({
       expectedRevision: 0,
-      value: { visible: false, levels: /** @type {"error"[]} */ (["error"]) }
+      value: {
+        visible: false,
+        levels: ["error"]
+      }
     }),
-    isRequest: "badgeChange",
-    logThird: "first diagnostic",
-    logSecondError: /** @type {const} */ ("error"),
-    logThirdSecondDiagnostic: "second diagnostic",
-    at: -1,
-    expectedCount: /** @type {const} */ (2),
-    changeBadge: () => ({
+    unreadWhileHidden: 0,
+    firstDiagnostic: "first diagnostic",
+    secondDiagnostic: "second diagnostic",
+    latestLogIndex: -1,
+    aggregatedCount: 2,
+
+    /** @returns {BadgeChange} */
+    showErrors: () => ({
       expectedRevision: 1,
-      value: { visible: true, levels: /** @type {"error"[]} */ (["error"]) }
+      value: {
+        visible: true,
+        levels: ["error"]
+      }
     }),
-    expectedValue: () => ({
+    unreadAfterShowingErrors: 1,
+    persistedErrorPreferences: () => ({
       visible: true,
       levels: ["error"]
     }),
-    isBadgeChange: () => ({
+    duplicateLevels: () => ({
       expectedRevision: 2,
       value: {
         visible: true,
         levels: ["error", "error"]
       }
     }),
-    expectedRevision: 1,
-    navigateLogs: /** @type {const} */ ("logs"),
-    setVisible: true,
-    expectedRevisionValue2: 2,
-    id: /** @type {const} */ ("log.started"),
-    idLogJobCompleted: /** @type {const} */ ("log.job.completed")
+    staleRevision: 1,
+    currentRevision: 2,
+
+    logsPage: /** @type {const} */ ("logs"),
+    windowVisible: true,
+    unreadWhileReading: 0,
+    startupLogId: /** @type {const} */ ("log.started"),
+    completedJobLogId: /** @type {const} */ ("log.job.completed")
   },
 
   badgeMigration: {
-    writeSecond: () => ({
+    legacyRecord: () => ({
       version: 1,
       revision: 8,
       value: { visible: false }
     }),
-    expectedRevision: /** @type {const} */ (8),
-    expectedValue: () => ({
+    migratedRevision: 8,
+    migratedPreferences: () => ({
       visible: false,
       levels: ["info", "warning", "error"]
     }),
-    change: () => ({
+    /** @returns {BadgeChange} */
+    changeToErrors: () => ({
       expectedRevision: 8,
       value: {
         visible: true,
         levels: ["error"]
       }
     }),
-    expectedValueVisibleLevels: () => ({
+    persistedPreferences: () => ({
       visible: true,
       levels: ["error"]
     })

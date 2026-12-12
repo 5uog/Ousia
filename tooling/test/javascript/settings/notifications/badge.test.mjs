@@ -26,41 +26,40 @@ test(messages.logText("test.settings.notifications.badge"), () => {
     const badge = createBadgeSettings(settings);
     const application = createApplication(fixtureVersion, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, badge);
 
-    application.navigate(samples.navigate);
-    application.log(samples.log());
-    application.log(samples.logId(), samples.logSecond);
-    assert.equal(application.snapshot().unread, samples.expectedUnread);
+    application.navigate(samples.jobsPage);
+    application.log(samples.startupMessage());
+    application.log(samples.failedJobMessage(), samples.warningLevel);
+    assert.equal(application.snapshot().unread, samples.initialUnread);
 
-    /** @type {import("../../../../../src/config/settings/notifications/badge.js").BadgeChange} */
-    const hidden = samples.hidden();
-    assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: hidden }), true);
+    const hidden = samples.hideErrors();
+    assert.equal(isRequest(samples.requestId, { version: CONTRACT_VERSION, input: hidden }), true);
     application.changeBadge(hidden);
-    assert.equal(application.snapshot().unread, 0);
+    assert.equal(application.snapshot().unread, samples.unreadWhileHidden);
 
-    application.log(samples.logId(), samples.logSecond, samples.logThird);
-    application.log(samples.logId(), samples.logSecondError, samples.logThirdSecondDiagnostic);
-    assert.equal(application.snapshot().logs.at(samples.at).count, samples.expectedCount);
-    assert.equal(application.snapshot().unread, 0);
+    application.log(samples.failedJobMessage(), samples.warningLevel, samples.firstDiagnostic);
+    application.log(samples.failedJobMessage(), samples.errorLevel, samples.secondDiagnostic);
+    assert.equal(application.snapshot().logs.at(samples.latestLogIndex).count, samples.aggregatedCount);
+    assert.equal(application.snapshot().unread, samples.unreadWhileHidden);
 
-    application.changeBadge(samples.changeBadge());
-    assert.equal(application.snapshot().unread, 1);
-    assert.deepEqual(createBadgeSettings(settings).snapshot().value, samples.expectedValue());
+    application.changeBadge(samples.showErrors());
+    assert.equal(application.snapshot().unread, samples.unreadAfterShowingErrors);
+    assert.deepEqual(createBadgeSettings(settings).snapshot().value, samples.persistedErrorPreferences());
 
-    assert.equal(isBadgeChange(samples.isBadgeChange()), false);
-    assert.throws(() => application.changeBadge({ expectedRevision: samples.expectedRevision, value: DEFAULT_BADGE }), errorId("error.settings.conflict"));
+    assert.equal(isBadgeChange(samples.duplicateLevels()), false);
+    assert.throws(() => application.changeBadge({ expectedRevision: samples.staleRevision, value: DEFAULT_BADGE }), errorId("error.settings.conflict"));
 
-    application.navigate(samples.navigateLogs);
-    application.setVisible(samples.setVisible);
-    assert.equal(application.snapshot().unread, 0);
+    application.navigate(samples.logsPage);
+    application.setVisible(samples.windowVisible);
+    assert.equal(application.snapshot().unread, samples.unreadWhileReading);
 
-    application.log(samples.logId(), samples.logSecondError);
-    assert.equal(application.snapshot().unread, 0);
+    application.log(samples.failedJobMessage(), samples.errorLevel);
+    assert.equal(application.snapshot().unread, samples.unreadWhileReading);
 
-    application.changeBadge({ expectedRevision: samples.expectedRevisionValue2, value: DEFAULT_BADGE });
-    application.navigate(samples.navigate);
+    application.changeBadge({ expectedRevision: samples.currentRevision, value: DEFAULT_BADGE });
+    application.navigate(samples.jobsPage);
 
     for (let index = 0; index <= LOG_LIMIT; index += 1) {
-      application.log({ id: index % 2 ? samples.id : samples.idLogJobCompleted });
+      application.log({ id: index % 2 ? samples.startupLogId : samples.completedJobLogId });
     }
 
     assert.equal(application.snapshot().logs.length, LOG_LIMIT);
@@ -75,14 +74,14 @@ test(messages.logText("test.settings.notifications.badge.migration"), () => {
   const database = openDatabase(MEMORY_DATABASE);
   try {
     const settings = createSettings(database);
-    settings.write(BADGE_PREFERENCES.key, samples.writeSecond());
+    settings.write(BADGE_PREFERENCES.key, samples.legacyRecord());
 
     const service = createBadgeSettings(settings);
-    assert.equal(service.snapshot().revision, samples.expectedRevision);
-    assert.deepEqual(service.snapshot().value, samples.expectedValue());
+    assert.equal(service.snapshot().revision, samples.migratedRevision);
+    assert.deepEqual(service.snapshot().value, samples.migratedPreferences());
 
-    service.change(samples.change());
-    assert.deepEqual(createBadgeSettings(settings).snapshot().value, samples.expectedValueVisibleLevels());
+    service.change(samples.changeToErrors());
+    assert.deepEqual(createBadgeSettings(settings).snapshot().value, samples.persistedPreferences());
   } finally {
     database.close();
   }
