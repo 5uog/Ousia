@@ -20,16 +20,16 @@ export const confirmationCases = {
     expectedCONFIRMATIONSTYLES: () => ["application", "system"],
     id: "ui.licence.decline",
     idUiCancel: "ui.cancel",
-    confirmationContentSecond: "quit",
+    quitConfirmationKind: "quit",
     accepted: true,
     acceptedDisabled: false,
     expectedLength: /** @type {const} */ (2),
     at: -1,
     acceptedNull: null,
     style: "system",
-    showNativeConfirmationSecond: null,
+    missingNativeWindow: null,
     styleApplication: "application"
   },
 
-  settingsConfirmationInvalidatedQueue: { style: "system", confirmationContentSecond: "quit", resolveNative: true, expectedNativeRequests: /** @type {const} */ (2) }
+  settingsConfirmationInvalidatedQueue: { style: "system", quitConfirmationKind: "quit", resolveNative: true, expectedNativeRequests: /** @type {const} */ (2) }
 };

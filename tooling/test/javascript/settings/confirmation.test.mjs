@@ -117,7 +117,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
     }
   }
 
-  const content = confirmationContent(DEFAULT_APPEARANCE.language, samples.confirmationContentSecond);
+  const content = confirmationContent(DEFAULT_APPEARANCE.language, samples.quitConfirmationKind);
   const first = broker.request(content);
   const second = broker.request(content);
   await flush();
@@ -158,7 +158,7 @@ test(messages.logText("test.settings.confirmation-dialog"), async () => {
       return { response: CONFIRMATION_DIALOG.cancel };
     }
   };
-  assert.equal(await showNativeConfirmation(native, samples.showNativeConfirmationSecond, content), false);
+  assert.equal(await showNativeConfirmation(native, samples.missingNativeWindow, content), false);
   assert.equal(observedOptions.length, 1);
   const [options] = observedOptions;
   assert.ok(options);
@@ -192,7 +192,7 @@ test(messages.logText("test.settings.confirmation-invalidated-queue"), async () 
     send: () => assert.fail()
   });
 
-  const content = confirmationContent(DEFAULT_APPEARANCE.language, samples.confirmationContentSecond);
+  const content = confirmationContent(DEFAULT_APPEARANCE.language, samples.quitConfirmationKind);
   const active = broker.request(content);
   const queued = broker.request(content);
   const rejected = Promise.all([assert.rejects(active, errorId("error.app.confirmation.unavailable")), assert.rejects(queued, errorId("error.app.confirmation.unavailable"))]);
