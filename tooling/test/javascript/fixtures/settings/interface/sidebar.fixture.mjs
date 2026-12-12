@@ -38,7 +38,7 @@ export const sidebarCases = {
     autoCollapse: 1,
     autoCollapseEnabled: true,
     autoCollapseDisabled: false,
-    changeSidebarSecondModeAutoCollapse: () => ({ mode: "icons", autoCollapse: false }),
+    fixedIconMode: () => ({ mode: "icons", autoCollapse: false }),
     observeSidebarThirdWidth: () => ({ width: null })
   },
 

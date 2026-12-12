@@ -87,7 +87,7 @@ test(messages.logText("test.settings.sidebar-collapse"), () => {
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, autoCollapse: samples.autoCollapse }), false);
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, mode: "icons", autoCollapse: samples.autoCollapseEnabled }), false);
   assert.deepEqual(restoreSidebar({ ...DEFAULT_SIDEBAR, mode: "icons", autoCollapse: samples.autoCollapseEnabled }), { ...DEFAULT_SIDEBAR, mode: "icons", autoCollapse: samples.autoCollapseDisabled });
-  const compact = changeSidebar(application, samples.changeSidebarSecondModeAutoCollapse());
+  const compact = changeSidebar(application, samples.fixedIconMode());
   const changes = compact.logs.slice(expanded.logs.length);
   assert.equal(compact.appearance.sidebar.autoCollapse, false);
   assert.ok(changes.some(({ message }) => message.id === "log.interface.saved" && message.params.setting.id === "ui.sidebar.mode"));
