@@ -9,6 +9,7 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 
 . tooling/docker/config/shell/scanner.env
+. tooling/test/docker/shell/audit-cases.fixture.sh
 
 case "$(uname -m)" in
   x86_64) architecture=amd64; target=linux-x64 ;;
@@ -25,8 +26,8 @@ run_case() (
   cd "$directory"
 
   export RUNNER_TEMP="$directory/runner" BUILD_ARCHITECTURE="$architecture" BUILD_TARGET="$target"
-  export OUSIA_DOCKER_DEVELOPMENT_IMAGE=fixture-development OUSIA_DOCKER_BUILD_IMAGE=fixture-build
-  export FIXTURE_TRACE="$directory/trace"
+  export OUSIA_DOCKER_DEVELOPMENT_IMAGE="$AUDIT_DEVELOPMENT_IMAGE" OUSIA_DOCKER_BUILD_IMAGE="$AUDIT_BUILD_IMAGE"
+  export FIXTURE_TRACE="$directory/$AUDIT_TRACE_NAME"
   export FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS="${FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS:-0}"
   export FIXTURE_BUILD_VULNERABILITY_STATUS="${FIXTURE_BUILD_VULNERABILITY_STATUS:-0}"
   export FIXTURE_SECRET_STATUS="${FIXTURE_SECRET_STATUS:-0}" FIXTURE_REPORT_STATUS="${FIXTURE_REPORT_STATUS:-0}"
@@ -45,9 +46,9 @@ run_case() (
 
   local trace=()
   if [ "$FIXTURE_IDENTITY_STATUS" -eq 0 ]; then
-    trace+=(vulnerability)
+    trace+=("$AUDIT_TRACE_VULNERABILITY")
     if [ "$FIXTURE_REPORT_STATUS" -eq 0 ]; then
-      trace+=(secret vulnerability secret)
+      trace+=("$AUDIT_TRACE_SECRET" "$AUDIT_TRACE_VULNERABILITY" "$AUDIT_TRACE_SECRET")
       for stage in development build; do
         local vulnerability=$FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS
         if [ "$stage" = build ]; then vulnerability=$FIXTURE_BUILD_VULNERABILITY_STATUS; fi
@@ -59,8 +60,8 @@ run_case() (
   fi
 
   case "$execution" in
-    full) trace+=(startup development shutdown distribution) ;;
-    development) trace+=(startup development shutdown) ;;
+    full) trace+=("$AUDIT_TRACE_STARTUP" "$AUDIT_TRACE_DEVELOPMENT" "$AUDIT_TRACE_SHUTDOWN" "$AUDIT_TRACE_DISTRIBUTION") ;;
+    development) trace+=("$AUDIT_TRACE_STARTUP" "$AUDIT_TRACE_DEVELOPMENT" "$AUDIT_TRACE_SHUTDOWN") ;;
     none) ;;
     *) return 1 ;;
   esac
@@ -85,16 +86,12 @@ run_case() (
   fi
 )
 
-run_case clean pass full
-FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS=10 FIXTURE_BUILD_VULNERABILITY_STATUS=10 run_case findings pass full
-FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS=10 run_case development-findings pass full
-FIXTURE_BUILD_VULNERABILITY_STATUS=10 run_case build-findings pass full
-FIXTURE_BUILD_VULNERABILITY_STATUS=10 run_case publication-findings fail none --require-clean-images
-run_case publication-clean pass full --require-clean-images
-FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS=1 run_case scanner-error fail none
-FIXTURE_BUILD_VULNERABILITY_STATUS=125 run_case docker-error fail none
-FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS=10 FIXTURE_SECRET_STATUS=1 run_case secret-findings fail none
-FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS=10 FIXTURE_REPORT_STATUS=10 run_case report-error fail none
-FIXTURE_IDENTITY_STATUS=1 run_case identity-error fail none
-FIXTURE_BUILD_VULNERABILITY_STATUS=10 FIXTURE_DEVELOPMENT_STATUS=1 run_case development-error fail development
-FIXTURE_BUILD_VULNERABILITY_STATUS=10 FIXTURE_DISTRIBUTION_STATUS=1 run_case distribution-error fail full
+for fixture_case in "${AUDIT_CASES[@]}"; do
+  IFS='|' read -r name expected execution overrides arguments <<< "$fixture_case"
+  (
+    read -r -a environment <<< "$overrides"
+    read -r -a options <<< "$arguments"
+    if [ "${#environment[@]}" -gt 0 ]; then export "${environment[@]}"; fi
+    run_case "$name" "$expected" "$execution" "${options[@]}"
+  )
+done
