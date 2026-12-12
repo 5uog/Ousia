@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import languageConfig from "../../../messages/language.cjs";
 import messages from "../../../messages/catalog.cjs";
 import { parseJsonSource } from "../../../repository/json-source.mjs";
+import { TEST_ROOT } from "../../../repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { absolute } from "../../../repository/filesystem/paths.mjs";
@@ -88,7 +89,7 @@ function hasLiteralProse(node) {
   return parts.some((text) => /\p{L}/u.test(text));
 }
 
-for (const file of collectFiles(["tooling"], (path) => SOURCE_PATTERN.test(path))) {
+for (const file of collectFiles(["tooling", TEST_ROOT], (path) => SOURCE_PATTERN.test(path))) {
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
 
   function inspect(node) {
