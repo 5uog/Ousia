@@ -16,7 +16,7 @@ export const operationLoggingCases = {
     expectedId: /** @type {const} */ ("log.desktop.saved"),
     expectedStatusPending: /** @type {const} */ ("pending"),
     recordEffective: "background",
-    recordEffectiveSecond: false,
+    disabledBackgroundState: false,
     effectiveBackgroundEnabled: true,
     expectedIdLogDesktopApplied: /** @type {const} */ ("log.desktop.applied"),
     valueDisabled: false
@@ -49,7 +49,7 @@ export const operationLoggingCases = {
     closeBehavior: () => ["quit", "tray"],
     at: -1,
     expectedId: /** @type {const} */ ("log.desktop.applied"),
-    hasOwnSecond: "revision",
+    internalRevisionKey: "revision",
     recordEffective: "defaultSize",
     expectedIdLogDesktopAdjusted: /** @type {const} */ ("log.desktop.adjusted"),
     desktopLogSubject: "defaultSize",
@@ -61,12 +61,12 @@ export const operationLoggingCases = {
 
   settingsApplicationFailure: {
     recordEffective: "display",
-    recordEffectiveSecond: null,
-    recordEffectiveThird: "error.desktop.unsupported",
+    unavailableDisplayValue: null,
+    unsupportedDesktopError: "error.desktop.unsupported",
     at: -1,
     expectedId: /** @type {const} */ ("log.desktop.failed"),
     desktopLogSubject: "display",
-    translateSecond: () => ({ id: "error.desktop.unsupported" }),
+    unsupportedDesktopMessage: () => ({ id: "error.desktop.unsupported" }),
     level: "warning",
     connect: "login",
     applicationFailure: () => ({ id: /** @type {const} */ ("error.desktop.unsupported") }),
@@ -74,14 +74,14 @@ export const operationLoggingCases = {
     value: true,
     expectedStatus: /** @type {const} */ ("failed"),
     desktopLogSubjectLogin: "login",
-    at2: -2,
+    precedingLogIndex: -2,
     expectedIdLogDesktopSaved: /** @type {const} */ ("log.desktop.saved"),
     desktopLogValue: true,
     isRequest: "reportClientFailure",
     input: "error.app.icon.decode_failed",
     inputArbitrary: "arbitrary",
     inputErrorDetail: () => ({ error: null, detail: "fixture" }),
-    input2: () => ({ error: "arbitrary", detail: "fixture" })
+    unrecognizedErrorWithDetail: () => ({ error: "arbitrary", detail: "fixture" })
   },
 
   settingsDiagnosticAggregation: {
@@ -92,9 +92,9 @@ export const operationLoggingCases = {
       }
     }),
     repeatCount: /** @type {const} */ (6),
-    translateSecond: () => ({ id: "error.desktop.recovery" }),
+    recoveryDiagnosticMessage: () => ({ id: "error.desktop.recovery" }),
     conflictDiagnosticMessage: () => ({ id: "error.settings.conflict" }),
-    appendSecond: "error",
+    errorSeverity: "error",
     appendFourth: "ipc",
     at: -1,
     level: "error",

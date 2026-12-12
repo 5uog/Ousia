@@ -38,7 +38,7 @@ test(messages.logText("test.settings.desktop-logs"), async () => {
     assert.equal(delayed.desktopSettings.background.application.timing, DESKTOP_SETTINGS.background.timing);
     assert.equal(delayed.desktopSettings.background.application.status, samples.expectedStatusPending);
 
-    preferences.recordEffective(samples.recordEffective, samples.recordEffectiveSecond, undefined, initial.desktopSettings.background.record.revision);
+    preferences.recordEffective(samples.recordEffective, samples.disabledBackgroundState, undefined, initial.desktopSettings.background.record.revision);
     assert.deepEqual(application.desktopChanged().logs, delayed.logs);
 
     preferences.recordEffective(samples.recordEffective, samples.effectiveBackgroundEnabled, undefined, delayed.desktopSettings.background.record.revision);
@@ -120,7 +120,7 @@ test(messages.logText("test.settings.log-localization"), async () => {
             assert.doesNotMatch(text, forbiddenLogSyntax);
             assert.notEqual(label, uiCatalogs[language]["ui.unknown"]);
             assert.notEqual(renderedValue, uiCatalogs[language]["ui.unknown"]);
-            assert.equal(Object.hasOwn(entry.message.params, samples.hasOwnSecond), false);
+            assert.equal(Object.hasOwn(entry.message.params, samples.internalRevisionKey), false);
           }
         }
       }
@@ -173,12 +173,12 @@ test(messages.logText("test.settings.application-failure"), async () => {
   try {
     const preferences = createDesktopSettings(createSettings(database));
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences);
-    preferences.recordEffective(samples.recordEffective, samples.recordEffectiveSecond, samples.recordEffectiveThird);
+    preferences.recordEffective(samples.recordEffective, samples.unavailableDisplayValue, samples.unsupportedDesktopError);
     const initial = application.desktopChanged();
     const initialFailure = initial.logs.at(samples.at).message;
     assert.equal(initialFailure.id, samples.expectedId);
     assert.deepEqual(initialFailure.params, { setting: desktopLogSubject(samples.desktopLogSubject) });
-    assert.equal(initial.logs.at(samples.at).diagnostic, translate(DEFAULT_APPEARANCE.language, samples.translateSecond()));
+    assert.equal(initial.logs.at(samples.at).diagnostic, translate(DEFAULT_APPEARANCE.language, samples.unsupportedDesktopMessage()));
     assert.deepEqual(initial.logs.at(samples.at).diagnosticParts, [
       { text: initial.logs.at(samples.at).diagnostic, level: samples.level }
     ]);
@@ -192,15 +192,15 @@ test(messages.logText("test.settings.application-failure"), async () => {
     const changedFailure = changed.logs.at(samples.at).message;
     assert.equal(changedFailure.id, samples.expectedId);
     assert.deepEqual(changedFailure.params, { setting: desktopLogSubject(samples.desktopLogSubjectLogin) });
-    assert.equal(changed.logs.at(samples.at).diagnostic, translate(DEFAULT_APPEARANCE.language, samples.translateSecond()));
+    assert.equal(changed.logs.at(samples.at).diagnostic, translate(DEFAULT_APPEARANCE.language, samples.unsupportedDesktopMessage()));
     assertNaturalLog(changedFailure);
-    assert.equal(changed.logs.at(samples.at2).message.id, samples.expectedIdLogDesktopSaved);
-    assert.deepEqual(changed.logs.at(samples.at2).message.params, { setting: desktopLogSubject(samples.desktopLogSubjectLogin), value: desktopLogValue(samples.desktopLogValue) });
+    assert.equal(changed.logs.at(samples.precedingLogIndex).message.id, samples.expectedIdLogDesktopSaved);
+    assert.deepEqual(changed.logs.at(samples.precedingLogIndex).message.params, { setting: desktopLogSubject(samples.desktopLogSubjectLogin), value: desktopLogValue(samples.desktopLogValue) });
     assert.ok(changed.unread >= 1);
     assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.input }), true);
     assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.inputArbitrary }), false);
     assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.inputErrorDetail() }), true);
-    assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.input2() }), false);
+    assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: samples.unrecognizedErrorWithDetail() }), false);
   } finally {
     database.close();
   }
@@ -212,12 +212,12 @@ test(messages.logText("test.settings.diagnostic-aggregation"), () => {
   const repeatCount = samples.repeatCount;
 
   for (const language of LANGUAGES) {
-    const reason = translate(language, samples.translateSecond());
+    const reason = translate(language, samples.recoveryDiagnosticMessage());
     const alternative = translate(language, samples.conflictDiagnosticMessage());
     const stream = createEventStream();
-    const first = stream.append(message, samples.appendSecond, reason, samples.appendFourth);
+    const first = stream.append(message, samples.errorSeverity, reason, samples.appendFourth);
 
-    for (let index = 1; index < repeatCount; index += 1) stream.append(message, samples.appendSecond, reason, samples.appendFourth);
+    for (let index = 1; index < repeatCount; index += 1) stream.append(message, samples.errorSeverity, reason, samples.appendFourth);
 
     const repeated = stream.read().logs.at(samples.at);
     assert.equal(repeated.id, first.id);
@@ -231,8 +231,8 @@ test(messages.logText("test.settings.diagnostic-aggregation"), () => {
     ]);
 
     stream.append(message, samples.warningSeverity, alternative, samples.appendFourth);
-    stream.append(message, samples.appendSecond, alternative, samples.appendFourth);
-    const combined = stream.append(message, samples.appendSecond, reason, samples.appendFourth);
+    stream.append(message, samples.errorSeverity, alternative, samples.appendFourth);
+    const combined = stream.append(message, samples.errorSeverity, reason, samples.appendFourth);
     assert.equal(combined.id, first.id);
     assert.equal(combined.count, repeatCount + 3);
     assert.equal(combined.diagnostic, `${reason}\n${alternative}`);
@@ -247,22 +247,22 @@ test(messages.logText("test.settings.diagnostic-aggregation"), () => {
     const chunks = createEventStream();
     chunks.append(message, samples.warningSeverity, { chunk: reason }, samples.appendFourth);
     chunks.append(message, samples.warningSeverity, { chunk: reason }, samples.appendFourth);
-    const withDiscrete = chunks.append(message, samples.appendSecond, reason, samples.appendFourth);
+    const withDiscrete = chunks.append(message, samples.errorSeverity, reason, samples.appendFourth);
     assert.equal(withDiscrete.diagnostic, `${reason}${reason}\n${reason}`);
     assert.equal(withDiscrete.diagnosticParts.length, samples.expectedLength);
-    assert.equal(chunks.append(message, samples.appendSecond, reason, samples.appendFourth).diagnostic, withDiscrete.diagnostic);
+    assert.equal(chunks.append(message, samples.errorSeverity, reason, samples.appendFourth).diagnostic, withDiscrete.diagnostic);
 
     const bounded = createEventStream();
     const oversized = reason.repeat(Math.ceil(DIAGNOSTIC_LIMIT / reason.length) + 1);
     const clipped = bounded.append(message, samples.warningSeverity, oversized, samples.appendFourth);
     assert.equal(clipped.diagnostic.length, DIAGNOSTIC_LIMIT);
-    const upgraded = bounded.append(message, samples.appendSecond, oversized, samples.appendFourth);
+    const upgraded = bounded.append(message, samples.errorSeverity, oversized, samples.appendFourth);
     assert.equal(upgraded.diagnostic, clipped.diagnostic);
     assert.equal(upgraded.diagnosticParts.length, 1);
     assert.equal(upgraded.diagnosticParts[0].level, samples.expectedLevel);
     assert.equal(bounded.append(message, samples.warningSeverity, oversized, samples.appendFourth).diagnosticParts[0].level, samples.expectedLevel);
-    const afterClipping = bounded.append(message, samples.appendSecond, alternative, samples.appendFourth);
+    const afterClipping = bounded.append(message, samples.errorSeverity, alternative, samples.appendFourth);
     assert.equal(afterClipping.diagnostic, `\n${alternative}`);
-    assert.equal(bounded.append(message, samples.appendSecond, alternative, samples.appendFourth).diagnostic, afterClipping.diagnostic);
+    assert.equal(bounded.append(message, samples.errorSeverity, alternative, samples.appendFourth).diagnostic, afterClipping.diagnostic);
   }
 });
