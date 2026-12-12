@@ -1,5 +1,4 @@
 {
-  "protocolVersion": "1",
   "maxFrameBytes": 131072,
   "maximumScale": 18,
   "minimumMonths": 1,

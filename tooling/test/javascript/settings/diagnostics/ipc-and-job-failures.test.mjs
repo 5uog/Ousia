@@ -445,13 +445,13 @@ test(messages.logText("test.settings.ipc-details"), async () => {
 test(messages.logText("test.settings.job-details"), async () => {
   const samples = testData.settingsJobDetails;
   const { createJobs } = load(join(root, "src/jobs/entry.js"));
-  const { WORKER } = load(join(root, "src/config/runtime/contract.js"));
+  const { WORKER_VERSION } = load(join(root, "src/constants/worker.js"));
   const raw = fixtureException();
   assert.ok(raw instanceof Error);
   const job = {
     id: fixtureVersion,
     state: samples.state,
-    manifest: { outputRoot: root, protocolVersion: WORKER.protocolVersion }
+    manifest: { outputRoot: root, protocolVersion: WORKER_VERSION }
   };
   const storage = {
     fileRoot: () => root,

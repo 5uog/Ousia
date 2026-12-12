@@ -9,7 +9,7 @@ import type { ParameterlessMessageId } from "../../shared/messages/types";
 import { INITIAL_SETTING_REVISION } from "../definition";
 import type { SettingDefinition, StoredSetting } from "../definition";
 import type { SettingsSectionId } from "../../ui/navigation/settings-categories";
-import { DECIMAL } from "../../runtime/contract";
+import { DECIMAL } from "../../runtime/policy";
 
 export const REGIONAL_CATEGORY = "regional" as const;
 export const LOCAL_TIME_ZONE = "local";

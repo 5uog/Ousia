@@ -4,7 +4,7 @@
  */
 
 import { scaledInteger } from "../../../config/runtime/decimal-conversion";
-import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
+import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/schemas/contract";
 import { PROJECTION_CHART } from "../../../config/ui/calculation/chart";
 
 export function principalAt(input: ProjectionInput, month: number): string {

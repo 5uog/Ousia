@@ -4,7 +4,7 @@
  */
 
 import { translate } from "../../../config/shared/messages/catalog";
-import { DECIMAL } from "../../../config/runtime/contract";
+import { DECIMAL } from "../../../config/runtime/policy";
 import { DEFAULT_REGIONAL } from "../../../config/settings/regional/preferences";
 import type { RegionalValues } from "../../../config/settings/regional/preferences";
 import { DECIMAL_DISPLAY, DISPLAY_DECIMAL_PATTERN, FINITE_EXPONENT, SCIENTIFIC_DISPLAY } from "../../../config/ui/regional/decimal-format";

@@ -16,7 +16,7 @@ import { projectionGeometry, principalAt } from "../../client/calculation/chart-
 import { gainTone } from "../../client/calculation/gain-tone";
 import { PROJECTION_CHART } from "../../../config/ui/calculation/chart";
 import { PERCENT_FACTOR } from "../../../constants/units";
-import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/contract";
+import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/schemas/contract";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { Message } from "../../../config/shared/messages/types";
 

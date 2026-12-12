@@ -4,9 +4,10 @@
  */
 
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
-import { DECIMAL, PROJECTION, ROUNDING_MODES } from "./contract";
+import { DECIMAL, PROJECTION } from "./policy";
+import { ROUNDING_MODES } from "../../constants/worker";
 import { scaledInteger } from "./decimal-conversion";
-import type { CalculationInput, CalculationResult, WorkerProgress } from "./contract";
+import type { CalculationInput, CalculationResult, WorkerProgress } from "./schemas/contract";
 
 const decimalPattern = new RegExp(`^-?(?:0|[1-9][0-9]{0,${DECIMAL.maximumWholeDigits - 1}})(?:\\.[0-9]{1,${DECIMAL.maximumScale}})?$`, "u");
 

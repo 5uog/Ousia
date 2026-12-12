@@ -4,7 +4,7 @@
  */
 
 import { translate } from "../../../config/shared/messages/catalog";
-import { DECIMAL } from "../../../config/runtime/contract";
+import { DECIMAL } from "../../../config/runtime/policy";
 import { MONEY_DISPLAY_UNITS, YEN_CURRENCY } from "../../../config/ui/regional/money-format";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { RegionalValues } from "../../../config/settings/regional/preferences";

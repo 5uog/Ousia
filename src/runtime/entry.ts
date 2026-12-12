@@ -10,8 +10,8 @@ import { SHA256_DIGEST } from "../constants/identity";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { WORKER } from "../config/runtime/contract";
-import type { CalculationInput, CalculationResult, WorkerProgress } from "../config/runtime/contract";
+import { WORKER } from "../config/runtime/policy";
+import type { CalculationInput, CalculationResult, WorkerProgress } from "../config/runtime/schemas/contract";
 import { ApplicationFailure, diagnosticOf, failureDetailOf, safeDiagnostic } from "../config/shared/messages/failure";
 import { decodeEvent, encodeRequest } from "./protocol";
 

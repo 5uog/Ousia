@@ -27,7 +27,7 @@ import type { ThemeBackgroundChange, ThemeBackgroundAsset, ThemeBackgroundRead }
 import type { FontDiscoveryError, InterfaceObservation } from "../../settings/interface/interface";
 import type { AppearanceProjection } from "../../settings/theme/theme";
 import type { LogEntry } from "../../event-stream/entry";
-import type { CalculationInput } from "../../runtime/contract";
+import type { CalculationInput } from "../../runtime/schemas/contract";
 import type { JobRecord, JobArtifact } from "../../jobs/contract";
 import type { NavigationState } from "../../ui/navigation/navigation-pages";
 import type { SettingsCategory } from "../../ui/navigation/settings-categories";

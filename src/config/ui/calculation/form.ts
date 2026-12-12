@@ -5,7 +5,7 @@
 
 import { UI_TARGETS } from "../navigation/navigation";
 
-import { PROJECTION } from "../../runtime/contract";
+import { PROJECTION } from "../../runtime/policy";
 
 import { PERCENT_FACTOR } from "../../../constants/units";
 

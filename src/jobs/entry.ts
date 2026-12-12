@@ -6,8 +6,8 @@
 import { randomUUID } from "node:crypto";
 import { JOB_ARTIFACT, JOB_RESOURCES } from "../config/jobs/contract";
 import type { JobManifest, JobOutcome, JobRecord } from "../config/jobs/contract";
-import { WORKER } from "../config/runtime/contract";
-import type { CalculationInput, CalculationResult } from "../config/runtime/contract";
+import { WORKER_VERSION } from "../constants/worker";
+import type { CalculationInput, CalculationResult } from "../config/runtime/schemas/contract";
 import { isCalculationInput } from "../config/runtime/validation";
 import { ApplicationFailure, failureDetailOf } from "../config/shared/messages/failure";
 import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
@@ -68,7 +68,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
 
     try {
       if (job.manifest.outputRoot !== storage.fileRoot()) throw new ApplicationFailure({ id: "error.job.output" });
-      if (job.manifest.protocolVersion !== WORKER.protocolVersion) throw new ApplicationFailure({ id: "error.runtime.version" });
+      if (job.manifest.protocolVersion !== WORKER_VERSION) throw new ApplicationFailure({ id: "error.runtime.version" });
 
       const requestId = randomUUID();
       store.begin(id, requestId);
@@ -119,7 +119,7 @@ export function createJobs(storage: Storage, runtime: Runtime, notify: () => voi
       input: { ...input },
       outputRoot: storage.fileRoot(),
       engineSha256: runtime.identity(),
-      protocolVersion: WORKER.protocolVersion,
+      protocolVersion: WORKER_VERSION,
       resources: { ...JOB_RESOURCES }
     };
     const job = store.insert(manifest);

@@ -3,15 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import protocol from "./data/protocol.json";
-import layout from "./data/layout.json";
+import { ROUNDING_MODES, WORKER_ERRORS } from "../../../constants/worker";
 
-export const WORKER = Object.freeze({ ...protocol, ...layout });
-export const ROUNDING_MODES = ["half_even", "toward_zero", "floor", "ceiling"] as const;
 export type Rounding = (typeof ROUNDING_MODES)[number];
-export const DECIMAL = Object.freeze({ maximumScale: protocol.maximumScale, maximumWholeDigits: 39, radix: 10n });
-export const PROJECTION = Object.freeze({ minimumMonths: protocol.minimumMonths, maximumMonths: protocol.maximumMonths, legacyCheckpointInterval: protocol.progressInterval, minimumScale: 0, inputStep: 1, maximumScale: DECIMAL.maximumScale, maximumRateScale: DECIMAL.maximumScale - protocol.rateScaleReduction, minimumRatePercent: -100n });
-export const WORKER_FIELDS = Object.freeze({ error: 1, progress: 3, scalarResult: 3, projectionHeader: 4, projectionPoint: 2, minimumProjectionPoints: 2 });
 
 export type ProjectionInput = Readonly<{
   kind: "projection";
@@ -67,5 +61,4 @@ export type WorkerProgress = Readonly<{
   stage: "calculation"
 }>;
 
-export const WORKER_ERRORS = ["malformed", "version", "unknown_operation", "invalid_decimal", "overflow", "currency_mismatch", "non_finite", "reference_mismatch"] as const;
 export type WorkerErrorCode = (typeof WORKER_ERRORS)[number];

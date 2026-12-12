@@ -10,7 +10,7 @@ import { APP_FILES } from "../../../config/app/paths";
 import { buildInfoRows, parseBuildMetadata } from "../../../config/app/build-info";
 import type { BuildInfo, BuildMetadata } from "../../../config/app/build-info";
 import { CONTRACT_VERSION } from "../../../constants/ipc";
-import { WORKER } from "../../../config/runtime/contract";
+import { WORKER_VERSION } from "../../../constants/worker";
 import type { Runtime } from "../../../runtime/entry";
 import { translate } from "../../../config/shared/messages/catalog";
 import type { Language } from "../../../config/settings/appearance/appearance";
@@ -38,7 +38,7 @@ async function collectBuildInfo(identity: Runtime["identity"]): Promise<BuildInf
   const systemVersion = process.getSystemVersion();
   const workerSha256 = workerDigest(identity);
 
-  return { ...build, version: app.getVersion(), os: `${process.platform} ${systemVersion}`, architecture: process.arch, electron: versions.electron ?? null, node: versions.node, chromium: versions.chrome ?? null, v8: versions.v8 ?? null, sqlite: versions.sqlite ?? null, workerSha256, workerProtocol: WORKER.protocolVersion, ipcVersion: String(CONTRACT_VERSION), packaged: app.isPackaged };
+  return { ...build, version: app.getVersion(), os: `${process.platform} ${systemVersion}`, architecture: process.arch, electron: versions.electron ?? null, node: versions.node, chromium: versions.chrome ?? null, v8: versions.v8 ?? null, sqlite: versions.sqlite ?? null, workerSha256, workerProtocol: WORKER_VERSION, ipcVersion: String(CONTRACT_VERSION), packaged: app.isPackaged };
 }
 
 export function createBuildInfo(identity: Runtime["identity"]) {

@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { WORKER, WORKER_ERRORS, WORKER_FIELDS } from "../config/runtime/contract";
-import type { CalculationInput, CalculationResult, WorkerErrorCode, WorkerProgress } from "../config/runtime/contract";
+import { WORKER_VERSION, WORKER_ERRORS, WORKER_FIELDS } from "../constants/worker";
+import type { CalculationInput, CalculationResult, WorkerErrorCode, WorkerProgress } from "../config/runtime/schemas/contract";
 import { isCalculationResult, isWorkerProgress, matchesCalculationResult } from "../config/runtime/validation";
 import { ApplicationFailure, diagnosticOf, safeDiagnostic } from "../config/shared/messages/failure";
 
@@ -25,7 +25,7 @@ function invalid(detail?: string): never {
 
 export function encodeRequest(id: string, input: CalculationInput): string {
   const fields = input.kind === "projection" ? [input.currency, input.initial, input.contribution, input.monthlyRate, String(input.months), String(input.scale)] : input.kind === "reference" ? [] : input.kind === "add" ? [input.currency, input.amount, input.otherCurrency, input.otherAmount] : [input.currency, input.amount, input.quantity, String(input.scale), input.rounding];
-  return `${JSON.stringify([WORKER.protocolVersion, id, input.kind, ...fields])}\n`;
+  return `${JSON.stringify([WORKER_VERSION, id, input.kind, ...fields])}\n`;
 }
 
 export function decodeEvent(line: string, requestId: string, input: CalculationInput): WorkerEvent {
@@ -38,7 +38,7 @@ export function decodeEvent(line: string, requestId: string, input: CalculationI
 
   if (!Array.isArray(parsed) || !parsed.every((value): value is string => typeof value === "string")) invalid();
   const [version, id, kind, ...values] = parsed as string[];
-  if (version !== WORKER.protocolVersion || id !== requestId) invalid();
+  if (version !== WORKER_VERSION || id !== requestId) invalid();
 
   if (kind === "error" && values.length === WORKER_FIELDS.error) {
     const code = WORKER_ERRORS.find((value) => value === values[0]);

@@ -5,5 +5,5 @@
 mod runtime_contract;
 
 fn main() {
-  runtime_contract::generate(&[("MAX_SCALE", "maximumScale", "u32")]);
+  runtime_contract::generate(&["../../../src/config/runtime/data/limits.json"], &[("MAX_SCALE", "maximumScale", "u32")]);
 }

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import type { CalculationInput, CalculationResult, WorkerProgress } from "../runtime/contract";
+import type { CalculationInput, CalculationResult, WorkerProgress } from "../runtime/schemas/contract";
 import type { ErrorId } from "../shared/messages/types";
 
 export const JOB_STATES = ["queued", "running", "cancel_requested", "completed", "failed", "cancelled"] as const;

@@ -30,7 +30,7 @@ const load = createRequire(import.meta.url);
 const { APP_FILES } = load(join(compiled, "src/config/app/paths.js"));
 const { parseBuildMetadata, buildInfoRows } = load(join(compiled, "src/config/app/build-info.js"));
 const { translate } = load(join(compiled, "src/config/shared/messages/catalog.js"));
-const { WORKER } = load(join(compiled, "src/config/runtime/contract.js"));
+const { WORKER_VERSION } = load(join(compiled, "src/constants/worker.js"));
 const { CONTRACT_VERSION } = load(join(compiled, "src/constants/ipc.js"));
 const { createRuntime } = load(join(compiled, "src/runtime/entry.js"));
 
@@ -94,7 +94,7 @@ for (const packaged of testData.setup.packagedCases()) {
     assert.equal(info.version, fixtureVersion);
     assert.equal(info.packaged, packaged);
     assert.equal(info.workerSha256, digest);
-    assert.equal(info.workerProtocol, WORKER.protocolVersion);
+    assert.equal(info.workerProtocol, WORKER_VERSION);
     assert.equal(info.ipcVersion, String(CONTRACT_VERSION));
     assert.equal(info.electron, versions.electron);
     assert.equal(info.node, versions.node);

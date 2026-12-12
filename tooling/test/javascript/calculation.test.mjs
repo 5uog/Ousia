@@ -35,7 +35,8 @@ const { decodeEvent, encodeRequest } = load("runtime/protocol.js");
 
 const { ApplicationFailure } = load("config/shared/messages/failure.js");
 const { JOB_ARTIFACT } = load("config/jobs/contract.js");
-const { WORKER } = load("config/runtime/contract.js");
+const { WORKER_VERSION } = load("constants/worker.js");
+const { WORKER } = load("config/runtime/policy.js");
 const queries = load("storage/database/queries/statements.json");
 const migrations = load("storage/database/schemas/migrations.json");
 const { SETTING_KEYS, STORAGE_PATHS } = load("config/storage/paths.js");
@@ -49,7 +50,7 @@ const digest = (value) => createHash("sha256").update(value).digest("hex");
 const identity = digest(testData.setup.engineIdentitySeed);
 
 function manifest(storage) {
-  return { schema: JOB_ARTIFACT.schema, jobId: randomUUID(), createdAt: new Date().toISOString(), input, outputRoot: storage.fileRoot(), engineSha256: identity, protocolVersion: WORKER.protocolVersion, resources: testData.setup.resources() };
+  return { schema: JOB_ARTIFACT.schema, jobId: randomUUID(), createdAt: new Date().toISOString(), input, outputRoot: storage.fileRoot(), engineSha256: identity, protocolVersion: WORKER_VERSION, resources: testData.setup.resources() };
 }
 
 test(messages.logText("test.calculation.migration"), () => {
@@ -202,10 +203,10 @@ test(messages.logText("test.calculation.protocol"), () => {
   const id = randomUUID();
   assert.equal(JSON.parse(encodeRequest(id, input))[1], id);
   assert.throws(() => decodeEvent(samples.malformedJson, id, input));
-  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, randomUUID(), samples.resultEvent, samples.moneyResult, samples.matchingCurrency, samples.expectedAmount]), id, input));
+  assert.throws(() => decodeEvent(JSON.stringify([WORKER_VERSION, randomUUID(), samples.resultEvent, samples.moneyResult, samples.matchingCurrency, samples.expectedAmount]), id, input));
   assert.throws(() => decodeEvent(JSON.stringify([samples.unsupportedProtocolVersion, id, samples.resultEvent, samples.moneyResult, samples.matchingCurrency, samples.expectedAmount]), id, input));
-  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, id, samples.resultEvent, samples.moneyResult, samples.mismatchedCurrency, samples.expectedAmount]), id, input));
-  assert.deepEqual(decodeEvent(JSON.stringify([WORKER.protocolVersion, id, samples.resultEvent, samples.moneyResult, samples.matchingCurrency, samples.expectedAmount]), id, input), { kind: samples.expectedEvent, value: result });
+  assert.throws(() => decodeEvent(JSON.stringify([WORKER_VERSION, id, samples.resultEvent, samples.moneyResult, samples.mismatchedCurrency, samples.expectedAmount]), id, input));
+  assert.deepEqual(decodeEvent(JSON.stringify([WORKER_VERSION, id, samples.resultEvent, samples.moneyResult, samples.matchingCurrency, samples.expectedAmount]), id, input), { kind: samples.expectedEvent, value: result });
 });
 
 const projection = testData.setup.projection();
@@ -226,8 +227,8 @@ test(messages.logText("test.calculation.projection"), () => {
   ]) assert.equal(isCalculationInput(invalid), false);
 
   assert.equal(isCalculationInput({ ...projection, months: samples.maximumHorizon, monthlyRate: samples.totalLossRate }), true);
-  assert.deepEqual(JSON.parse(encodeRequest(id, projection)), [WORKER.protocolVersion, id, ...samples.expectedRequestTail()]);
-  const frame = [WORKER.protocolVersion, id, ...samples.expectedResultTail()];
+  assert.deepEqual(JSON.parse(encodeRequest(id, projection)), [WORKER_VERSION, id, ...samples.expectedRequestTail()]);
+  const frame = [WORKER_VERSION, id, ...samples.expectedResultTail()];
   assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: samples.expectedEvent, value: projectionResult });
 
   for (const [index, replacement] of samples.corruptedResultFields()) {
@@ -236,7 +237,7 @@ test(messages.logText("test.calculation.projection"), () => {
     assert.throws(() => decodeEvent(JSON.stringify(corrupt), id, projection));
   }
 
-  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, id, ...samples.invalidProgressTail()]), id, projection));
+  assert.throws(() => decodeEvent(JSON.stringify([WORKER_VERSION, id, ...samples.invalidProgressTail()]), id, projection));
   const directory = fresh();
   let storage = openStorage(directory);
   const job = storage.jobs.insert({ ...manifest(storage), input: projection });
@@ -254,7 +255,7 @@ test(messages.logText("test.calculation.monthly"), () => {
   const samples = testData.calculationMonthly;
   const id = randomUUID();
   const monthly = { ...projectionResult, points: samples.expectedMonthlyPoints() };
-  const frame = [WORKER.protocolVersion, id, ...samples.monthlyResultTail()];
+  const frame = [WORKER_VERSION, id, ...samples.monthlyResultTail()];
 
   assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: samples.expectedEvent, value: monthly });
   const invalid = [...frame];
@@ -279,7 +280,7 @@ test(messages.logText("test.calculation.monthly"), () => {
 
   const long = { ...projection, initial: samples.longHorizonInitial, contribution: samples.longHorizonContribution, monthlyRate: samples.longHorizonRate, months: samples.longHorizonMonths };
   const points = Array.from(samples.longHorizonPointCount(), (_, month) => ({ month, amount: String(month) }));
-  const longFrame = JSON.stringify([WORKER.protocolVersion, id, ...samples.longResultHeader(), ...points.flatMap(({ month, amount }) => [String(month), amount])]);
+  const longFrame = JSON.stringify([WORKER_VERSION, id, ...samples.longResultHeader(), ...points.flatMap(({ month, amount }) => [String(month), amount])]);
   assert.ok(Buffer.byteLength(longFrame) + 1 < WORKER.maxFrameBytes);
   assert.deepEqual(decodeEvent(longFrame, id, long).value.points, points);
 });

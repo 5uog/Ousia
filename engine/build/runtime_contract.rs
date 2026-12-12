@@ -3,16 +3,18 @@
 
 use std::{env, fs, path::PathBuf};
 
-pub fn generate(fields: &[(&str, &str, &str)]) {
+pub fn generate(sources: &[&str], fields: &[(&str, &str, &str)]) {
   let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
-  let source = manifest.join("../../../src/config/runtime/data/protocol.json");
-  println!("cargo:rerun-if-changed={}", source.display());
   println!("cargo:rerun-if-changed=../../build/runtime_contract.rs");
-  let json = fs::read_to_string(source).unwrap();
+  let documents: Vec<String> = sources.iter().map(|source| {
+    let path = manifest.join(source);
+    println!("cargo:rerun-if-changed={}", path.display());
+    fs::read_to_string(path).unwrap()
+  }).collect();
   let mut output = String::new();
 
   for (constant, key, ty) in fields {
-    let mut matches = json.lines().filter_map(|line| {
+    let mut matches = documents.iter().flat_map(|document| document.lines()).filter_map(|line| {
       let (name, value) = line.trim().split_once(':')?;
       (name.trim().trim_matches('"') == *key).then(|| value.trim().trim_end_matches(','))
     });

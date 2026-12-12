@@ -20,7 +20,7 @@ import { setDockVisibility } from "../lifecycle/windows/presentation/presence";
 import { createJobs } from "../../jobs/entry";
 import type { Jobs } from "../../jobs/entry";
 import { createRuntime, runUpdateTool } from "../../runtime/entry";
-import { WORKER } from "../../config/runtime/contract";
+import { WORKER } from "../../config/runtime/policy";
 import { openStorage } from "../../storage/entry";
 import { APPEARANCE_STORAGE } from "../../config/settings/appearance/appearance-definition";
 import { THEME_CLOCK_INTERVAL } from "../../config/settings/theme/theme-schedule";
