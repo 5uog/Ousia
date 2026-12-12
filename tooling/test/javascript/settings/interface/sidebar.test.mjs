@@ -129,6 +129,7 @@ test(messages.logText("test.settings.sidebar-order"), () => {
     ...DEFAULT_SIDEBAR,
     order: [order[0], order[0], order[0]]
   }), false);
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, order: samples.incompleteOrder() }), false);
 });
 
 test(messages.logText("test.settings.sidebar-hidden"), () => {
@@ -158,6 +159,7 @@ test(messages.logText("test.settings.sidebar-hidden"), () => {
   assert.deepEqual(restoreAppearance(legacy), saved.appearance);
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, hidden: protectedPages }), false);
   assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, hidden: samples.unknownHiddenPages() }), false);
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, hidden: samples.sparseHiddenPages() }), false);
 });
 
 test(messages.logText("test.settings.sidebar-favorites"), () => {
@@ -175,6 +177,7 @@ test(messages.logText("test.settings.sidebar-favorites"), () => {
     ...DEFAULT_SIDEBAR,
     favorites: [favorites[0], favorites[0]]
   }), false);
+  assert.equal(isSidebarValues({ ...DEFAULT_SIDEBAR, favorites: samples.sparseFavorites() }), false);
   for (const { intent } of FAVORITE_DESTINATIONS) assert.equal(isNavigationIntent(intent), true);
   for (const { id, label } of SETTINGS_CATEGORIES) assert.ok(SEARCH_TARGETS.some((target) => target.category === id && target.label === label));
   assert.equal(new Set(SEARCH_TARGETS.map(({ target }) => target)).size, SEARCH_TARGETS.length);

@@ -29,7 +29,7 @@ export function isSidebarMode(value: unknown): value is SidebarMode {
 export const DEFAULT_PAGE_ORDER: readonly Page[] = Object.freeze(PAGES.map(({ id }) => id));
 
 export function isPageOrder(value: unknown): value is readonly Page[] {
-  return Array.isArray(value) && value.length === DEFAULT_PAGE_ORDER.length && value.every(isPage) && new Set(value).size === value.length;
+  return Array.isArray(value) && value.length === DEFAULT_PAGE_ORDER.length && Array.from(value).every(isPage) && new Set(value).size === value.length;
 }
 
 export function restorePageOrder(value: readonly unknown[]): readonly Page[] {
@@ -53,7 +53,7 @@ export function isHideablePage(value: unknown): value is Page {
 }
 
 export function isHiddenPages(value: unknown): value is readonly Page[] {
-  return Array.isArray(value) && value.every(isHideablePage) && new Set(value).size === value.length;
+  return Array.isArray(value) && Array.from(value).every(isHideablePage) && new Set(value).size === value.length;
 }
 
 export function visiblePages(values: SidebarValues): readonly Page[] {
@@ -67,7 +67,7 @@ export const EMPTY_FAVORITES: readonly FavoriteId[] = Object.freeze([]);
 export const isFavoriteId = isNavigationDestination;
 
 export function isFavorites(value: unknown): value is readonly FavoriteId[] {
-  return Array.isArray(value) && value.every(isFavoriteId) && new Set(value).size === value.length;
+  return Array.isArray(value) && Array.from(value).every(isFavoriteId) && new Set(value).size === value.length;
 }
 
 export interface SidebarValues {

@@ -42,18 +42,26 @@ export const sidebarCases = {
     unmeasuredWidth: () => ({ width: null })
   },
 
-  settingsSidebarOrder: { at: -1, order: "obsolete", firstPosition: 0, negativePosition: -1 },
+  settingsSidebarOrder: {
+    at: -1,
+    order: "obsolete",
+    firstPosition: 0,
+    negativePosition: -1,
+    incompleteOrder: () => new Array(3).fill("jobs", 0, 1).fill("logs", 2)
+  },
 
   settingsSidebarHidden: {
     expectedProtectedPages: () => ["settings"],
     at: -1,
     hidden: "obsolete",
-    unknownHiddenPages: () => ["obsolete"]
+    unknownHiddenPages: () => ["obsolete"],
+    sparseHiddenPages: () => new Array(1)
   },
 
   settingsSidebarFavorites: {
     at: -1,
     favorites: "obsolete",
+    sparseFavorites: () => new Array(1),
     clearFavorites: () => ({
       favorites: []
     }),
