@@ -8,6 +8,7 @@ import "../../../messages/src/cli-language.mjs";
 import assert from "node:assert/strict";
 import { directoryLayoutError, dockerDirectoryLayoutError } from "../../src/inspection/layout.mjs";
 import { moduleSpecifiers, packageName } from "../../src/inspection/modules.mjs";
+import { containsEmbeddedSql } from "../../src/inspection/sql.mjs";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, relative, sep, dirname } from "node:path";
 import { createRequire, isBuiltin } from "node:module";
@@ -16,7 +17,7 @@ import { BUILD_CONFIG } from "../../../build/config/packaging.mjs";
 import { absolute, displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
 import { pending, verified } from "../../../messages/src/report.mjs";
 import { SOURCE_PATTERN, SOURCE_NAME_PATTERN, DOCKER_LAYOUT_ROOTS } from "../../config/repository.mjs";
-import { PUBLIC_ENTRY, UI_OWNERS, SQL_LITERAL_PATTERN } from "../../config/architecture.mjs";
+import { PUBLIC_ENTRY, UI_OWNERS } from "../../config/architecture.mjs";
 import { TOOLING_OWNERS, SCRIPT_CONFIG_DEPENDENCIES, TOOLING_PRODUCT_CONTRACTS, CANONICAL_DEFINITIONS, APPLICATION_OWNERS, APPLICATION_EXTERNALS } from "../../config/architecture.mjs";
 import { DEFAULT_EXCLUDED_DIRECTORY_NAMES } from "../../../repository/config/exclusions.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
@@ -103,15 +104,8 @@ for (const file of paths) {
 
   if (path.startsWith("src/") || path.startsWith("tooling/")) assert.ok(path.split("/").every((segment) => SOURCE_NAME_PATTERN.test(segment)), messages.errorText("tooling.architecture.source_name", path));
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
-  if (path.startsWith("src/")) {
-    function inspectSql(node) {
-      if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) assert.ok(!SQL_LITERAL_PATTERN.test(node.text), messages.errorText("tooling.architecture.embedded_sql", displayProjectPath(file)));
-
-      ts.forEachChild(node, inspectSql);
-    }
-
-    inspectSql(source);
-  }
+  const testSource = path.startsWith(`${TEST_ROOT}/`);
+  if (path.startsWith("src/") || testSource) assert.ok(!containsEmbeddedSql(source, testSource), messages.errorText("tooling.architecture.embedded_sql", displayProjectPath(file)));
 
   for (const specifier of moduleSpecifiers(file)) {
     connect(file, specifier);

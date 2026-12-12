@@ -5,6 +5,12 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { JAVASCRIPT_FIXTURE_ROOT } from "../../../repository/config/paths.mjs";
+import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import ts from "typescript";
+import { SQL_LITERAL_PATTERN } from "../../../quality/config/architecture.mjs";
+import { containsEmbeddedSql } from "../../../quality/src/inspection/sql.mjs";
 import { directoryLayoutError, dockerDirectoryLayoutError, validTestPlacement } from "../../../quality/src/inspection/layout.mjs";
 import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
 import { FORBIDDEN_TRACKED } from "../../../quality/config/repository.mjs";
@@ -32,6 +38,22 @@ test(messages.logText("test.repository.layout"), () => {
 
 test(messages.logText("test.repository.fixture-layout"), () => {
   for (const [path, expected] of testData.fixturePlacement()) assert.equal(validTestPlacement(path), expected);
+});
+
+test(messages.logText("test.repository.sql-placement"), () => {
+  const samples = testData.sqlPlacement;
+  const source = (text) => ts.createSourceFile(samples.sourceName, text, ts.ScriptTarget.Latest, true);
+
+  for (const relative of samples.statements()) {
+    const statement = readFileSync(requirePath(`${JAVASCRIPT_FIXTURE_ROOT}/${relative}`), "utf8");
+    assert.match(statement, SQL_LITERAL_PATTERN);
+    assert.equal(containsEmbeddedSql(source(JSON.stringify(statement)), true), true);
+  }
+  for (const literal of samples.ordinaryLiterals()) assert.equal(containsEmbeddedSql(source(JSON.stringify(literal)), true), false);
+  for (const command of samples.transactionCommands()) {
+    assert.equal(containsEmbeddedSql(source(`[${JSON.stringify(command)}]`), true), false);
+    assert.equal(containsEmbeddedSql(source(`db.exec(${JSON.stringify(command)})`), true), true);
+  }
 });
 
 test(messages.logText("test.repository.log-placement"), () => {

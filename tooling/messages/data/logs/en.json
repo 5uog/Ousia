@@ -207,6 +207,7 @@
   "test.assets.conversion": ["Preserve other SVG assets when converting a subset of icons."],
   "test.repository.layout": ["Verify homogeneous implementation and configuration directories."],
   "test.repository.fixture-layout": ["Verify that test fixtures and test cases occupy their designated directories."],
+  "test.repository.sql-placement": ["Reject SQL statements embedded in JavaScript test and product sources."],
   "test.settings.shortcuts": ["Validate revisioned keyboard shortcut persistence."],
   "test.settings.shortcuts.keys": ["Validate shortcut normalization and keyboard-event semantics."],
   "test.settings.shortcuts.validation": ["Validate shortcut assignments and IPC requests."],

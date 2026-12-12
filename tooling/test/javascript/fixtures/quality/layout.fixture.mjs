@@ -51,6 +51,13 @@ export const layoutCases = {
     ["engine/crates/domain/src/domain.fixture.rs", false]
   ],
 
+  sqlPlacement: {
+    statements: () => ["build/sql/foreign-keys.sql", "build/sql/create-probe.sql", "build/sql/invalid-child.sql", "build/sql/rollback-parent.sql", "build/sql/parent-count.sql", "build/sql/read-parquet.sql", "build/sql/copy-parquet.sql", "settings/sql/read-only.sql"],
+    ordinaryLiterals: () => ["settings.sqlite3", "copy", "selection", "transaction", "log.started"],
+    transactionCommands: () => ["begin", "commit", "rollback"],
+    sourceName: "fixture.cjs"
+  },
+
   repositoryLogPlacement: {
     policy: () => ({
       includeHidden: true,
