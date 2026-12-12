@@ -5,11 +5,12 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { LICENCE_LABELS, LICENCE_RESOURCES, LICENCE_TEMPLATES } from "../../../config/licensing.mjs";
-import { MSI_LICENCE_ACCEPTANCE, MSI_LICENCE_LAYOUT, MSI_LICENCE_UI, MSI_LOCALIZATION } from "../../../config/msi.mjs";
+import { MSI_LICENCE_ACCEPTANCE, MSI_LICENCE_LAYOUT, MSI_LOCALIZATION } from "../../../config/msi.mjs";
 import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
 import { installerReceipt, licenceIdentity } from "./documents.mjs";
 import { licenceTemplate } from "./template.mjs";
+import { MSI_LICENCE_UI } from "./constants/wix-anchors.mjs";
 
 const escape = (text) => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;").replace(/"/gu, "&quot;");
 
