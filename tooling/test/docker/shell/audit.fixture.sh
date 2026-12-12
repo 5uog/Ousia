@@ -53,7 +53,7 @@ docker() {
       done
       return 1
       ;;
-    'image inspect') cat tooling/test/docker/data/daemon-image.json ;;
+    'image inspect') cat tooling/test/docker/fixtures/data/daemon-image.json ;;
     'save '*) printf '%s\n' "$2" > "$4" ;;
     'run --rm')
       if [[ "$*" = *'--scanners vuln --severity HIGH,CRITICAL --exit-code 10' ]]; then
