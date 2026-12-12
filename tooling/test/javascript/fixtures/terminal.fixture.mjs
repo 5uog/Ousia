@@ -30,38 +30,29 @@ export const terminalCases = {
 
   terminalNativeColors: {
     original: /** @type {const} */ ("\u001b[36m  • electron-builder\u001b[39m  \u001b[90mversion=\u001b[39m27.0.0-alpha.15"),
-
     join: "",
 
     runFixture: "en",
     runFixtureSecond: true,
     runFixtureThird: "",
-
     expectedStderr: /** @type {const} */ (""),
-
     runFixtureSecondDisabled: false,
 
     colorEnvironmentNpm: "true",
     terminalChildEnvironmentSecond: true,
     terminalChildEnvironmentThird: 24,
-
     expectedValue: /** @type {const} */ ("3"),
-
     expectedValueAlways: /** @type {const} */ ("always"),
-
     colorEnvironmentCargo: "never",
     expectedValueNever: /** @type {const} */ ("never"),
 
     colorEnvironmentForce: "3",
     terminalChildEnvironmentSecondDisabled: false,
-
     expectedValueValue1: /** @type {const} */ ("1"),
-
     expectedValueFalse: /** @type {const} */ ("false"),
 
     colorEnvironmentForceValue2: "2",
     expectedValueValue2: /** @type {const} */ ("2"),
-
     colorEnvironmentDisable: ""
   },
 
@@ -78,14 +69,12 @@ export const terminalCases = {
 
   terminalProjectPathStreams: {
     stream: false,
-
     streamEnabled: true,
 
     joinSecond: "src",
     joinThird: "ui",
     joinFourth: "shell",
     joinFifth: "app.tsx",
-
     join: "src",
     joinSecondUi: "ui",
     joinThirdShell: "shell",
@@ -94,21 +83,16 @@ export const terminalCases = {
     resolveSecond: "..",
     resolveThird: "external",
     resolveFourth: "file.ts",
-
     joinSample: "/",
-
     slice: 0,
 
     joinSecondFileWithSpacesTxt: "file with spaces.txt",
-
     joinSecondREADMEMd: "README.md",
-
     expectedLines: "src/ui/shell/app.tsx:4:2\n",
     expectedLines2: "README.md\n",
 
     runFixture: "en",
     runFixtureSecond: false,
-
     expectedStatus: /** @type {const} */ (7)
   }
 };
