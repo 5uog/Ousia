@@ -9,21 +9,16 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 import messages from "../../../../messages/src/catalog.cjs";
 import { compileSources } from "../../fixtures/compile.fixture.mjs";
+import { formattingCases as testData } from "../../fixtures/settings/regional/formatting.fixture.mjs";
 
-const root = compileSources(["config", "ui/client/regional"]);
+const root = compileSources(testData.setup.compileSources());
 const load = createRequire(import.meta.url);
 const { formatDecimal } = load(join(root, "src/ui/client/regional/decimal-format.js"));
 const { LANGUAGES } = load(join(root, "src/config/settings/appearance/appearance.js"));
 
 test(messages.logText("test.settings.regional.decimal-display"), () => {
-  const cases = [
-    ["0", "0"],
-    ["0.000", "0.000"],
-    ["1234567.0001", "1,234,567.0001"],
-    ["-1234567.0001", "−1,234,567.0001"],
-    ["-0.000000000000000001", "−0.000000000000000001"],
-    ["900719925474099312345678901234567890.123456789012345678", "900,719,925,474,099,312,345,678,901,234,567,890.123456789012345678"]
-  ];
+  const samples = testData.regionalDecimalDisplay;
+  const cases = samples.cases();
 
   for (const language of LANGUAGES) {
     for (const [value, expected] of cases) assert.equal(formatDecimal(value, language), expected);
@@ -35,48 +30,51 @@ const { formatTimestamp } = load(join(root, "src/ui/client/regional/datetime.js"
 const { formatMoney } = load(join(root, "src/ui/client/regional/money-format.js"));
 
 test(messages.logText("test.settings.regional.datetime"), () => {
-  const preferences = { ...DEFAULT_REGIONAL, dateFormat: "iso", timeFormat: "h24", timeZone: "UTC" };
-  const timestamp = "2026-12-31T23:45:01Z";
-  assert.equal(formatTimestamp(timestamp, "en", preferences), "2026-12-31 23:45:01");
-  assert.equal(formatTimestamp(timestamp, "ja", { ...preferences, dateFormat: "slash", timeZone: "Asia/Tokyo" }), "2027/01/01 08:45:01");
-  assert.match(formatTimestamp(timestamp, "en", { ...preferences, timeFormat: "h12" }), /2026-12-31 11:45:01\sPM/u);
-  const eastern = { ...preferences, timeZone: "America/New_York" };
-  assert.match(formatTimestamp("2026-03-08T06:59:59Z", "en", eastern), /2026-03-08 0?1:59:59/u);
-  assert.match(formatTimestamp("2026-03-08T07:00:00Z", "en", eastern), /2026-03-08 0?3:00:00/u);
-  assert.equal(formatTimestamp("invalid", "en", preferences), "—");
+  const samples = testData.regionalDatetime;
+  const preferences = { ...DEFAULT_REGIONAL, dateFormat: samples.dateFormat, timeFormat: samples.timeFormat, timeZone: samples.timeZone };
+  const timestamp = samples.timestamp;
+  assert.equal(formatTimestamp(timestamp, samples.formatTimestampSecond, preferences), samples.expectedFormatTimestamp);
+  assert.equal(formatTimestamp(timestamp, samples.formatTimestampSecondJa, { ...preferences, dateFormat: samples.dateFormatSlash, timeZone: samples.timeZoneTokyo }), samples.expectedFormatTimestampValue01084501);
+  assert.match(formatTimestamp(timestamp, samples.formatTimestampSecond, { ...preferences, timeFormat: samples.timeFormatH12 }), samples.expectedFormatTimestamp2());
+  const eastern = { ...preferences, timeZone: samples.timeZoneNewYork };
+  assert.match(formatTimestamp(samples.formatTimestamp, samples.formatTimestampSecond, eastern), samples.expectedFormatTimestamp3());
+  assert.match(formatTimestamp(samples.formatTimestampValue20260308T070000Z, samples.formatTimestampSecond, eastern), samples.expectedFormatTimestamp4());
+  assert.equal(formatTimestamp(samples.formatTimestampInvalid, samples.formatTimestampSecond, preferences), samples.expectedFormatTimestamp5);
 });
 
 test(messages.logText("test.settings.regional.numeric"), () => {
-  assert.equal(formatDecimal("1234567.89", "en", { ...DEFAULT_REGIONAL, grouping: "space" }), "1 234 567.89");
-  assert.equal(formatDecimal("1234567.89", "ja", { ...DEFAULT_REGIONAL, grouping: "none" }), "1234567.89");
-  assert.equal(formatDecimal("1.005", "en", DEFAULT_REGIONAL, "2"), "1.00");
-  assert.equal(formatDecimal("1.015", "en", DEFAULT_REGIONAL, "2"), "1.02");
-  assert.equal(formatDecimal("-0.001", "en", { ...DEFAULT_REGIONAL, zeroFormat: "dash" }, "2"), "–");
-  assert.equal(formatDecimal(null, "en", { ...DEFAULT_REGIONAL, zeroFormat: "dash" }), "—");
-  assert.equal(formatDecimal("-123.45", "en", { ...DEFAULT_REGIONAL, negativeFormat: "parentheses" }), "(123.45)");
-  assert.equal(formatDecimal("-123.45", "ja", { ...DEFAULT_REGIONAL, negativeFormat: "triangle" }), "△123.45");
-  assert.equal(formatDecimal("123.45", "en", { ...DEFAULT_REGIONAL, positiveSign: "shown" }), "+123.45");
-  assert.equal(formatDecimal("0", "en", { ...DEFAULT_REGIONAL, positiveSign: "shown", zeroFormat: "fixed" }), "0.00");
-  assert.equal(formatDecimal("0.000", "en", { ...DEFAULT_REGIONAL, zeroFormat: "integer" }), "0");
-  assert.equal(formatDecimal("0.123456", "en", DEFAULT_REGIONAL, "3"), "0.123");
-  const scientific = { ...DEFAULT_REGIONAL, scientific: "auto" };
-  assert.equal(formatDecimal("1000000000", "en", scientific), "1.00000e9");
-  assert.equal(formatDecimal("999999999", "en", scientific), "999,999,999");
-  assert.equal(formatDecimal("0.0000001", "en", scientific), "1.00000e-7");
-  assert.equal(formatDecimal("0.000001", "en", scientific), "0.000001");
-  assert.equal(formatDecimal("9999995000", "en", scientific), "1.00000e10");
-  assert.equal(formatDecimal("1e-7", "en", scientific), "1.00000e-7");
-  assert.equal(formatDecimal("Infinity", "en", scientific), "—");
+  const samples = testData.regionalNumeric;
+  assert.equal(formatDecimal(samples.formatDecimal, samples.formatDecimalSecond, { ...DEFAULT_REGIONAL, grouping: samples.grouping }), samples.expectedFormatDecimal);
+  assert.equal(formatDecimal(samples.formatDecimal, samples.formatDecimalSecondJa, { ...DEFAULT_REGIONAL, grouping: samples.groupingNone }), samples.expectedFormatDecimalValue123456789);
+  assert.equal(formatDecimal(samples.formatDecimalValue1005, samples.formatDecimalSecond, DEFAULT_REGIONAL, samples.formatDecimalFourth), samples.expectedFormatDecimalValue100);
+  assert.equal(formatDecimal(samples.formatDecimalValue1015, samples.formatDecimalSecond, DEFAULT_REGIONAL, samples.formatDecimalFourth), samples.expectedFormatDecimalValue102);
+  assert.equal(formatDecimal(samples.formatDecimalValue0001, samples.formatDecimalSecond, { ...DEFAULT_REGIONAL, zeroFormat: samples.zeroFormat }, samples.formatDecimalFourth), samples.expectedFormatDecimal2);
+  assert.equal(formatDecimal(samples.formatDecimalNull, samples.formatDecimalSecond, { ...DEFAULT_REGIONAL, zeroFormat: samples.zeroFormat }), samples.expectedFormatDecimal3);
+  assert.equal(formatDecimal(samples.formatDecimalValue12345, samples.formatDecimalSecond, { ...DEFAULT_REGIONAL, negativeFormat: samples.negativeFormat }), samples.expectedFormatDecimal4);
+  assert.equal(formatDecimal(samples.formatDecimalValue12345, samples.formatDecimalSecondJa, { ...DEFAULT_REGIONAL, negativeFormat: samples.negativeFormatTriangle }), samples.expectedFormatDecimal5);
+  assert.equal(formatDecimal(samples.formatDecimal2, samples.formatDecimalSecond, { ...DEFAULT_REGIONAL, positiveSign: samples.positiveSign }), samples.expectedFormatDecimal6);
+  assert.equal(formatDecimal(samples.formatDecimalValue0, samples.formatDecimalSecond, { ...DEFAULT_REGIONAL, positiveSign: samples.positiveSign, zeroFormat: samples.zeroFormatFixed }), samples.expectedFormatDecimalValue000);
+  assert.equal(formatDecimal(samples.formatDecimalValue0000, samples.formatDecimalSecond, { ...DEFAULT_REGIONAL, zeroFormat: samples.zeroFormatInteger }), samples.expectedFormatDecimalValue0);
+  assert.equal(formatDecimal(samples.formatDecimalValue0123456, samples.formatDecimalSecond, DEFAULT_REGIONAL, samples.formatDecimalFourthValue3), samples.expectedFormatDecimalValue0123);
+  const scientific = { ...DEFAULT_REGIONAL, scientific: samples.scientific };
+  assert.equal(formatDecimal(samples.formatDecimalValue1000000000, samples.formatDecimalSecond, scientific), samples.expectedFormatDecimalValue100000e9);
+  assert.equal(formatDecimal(samples.formatDecimalValue999999999, samples.formatDecimalSecond, scientific), samples.expectedFormatDecimal7);
+  assert.equal(formatDecimal(samples.formatDecimalValue00000001, samples.formatDecimalSecond, scientific), samples.expectedFormatDecimalValue100000e7);
+  assert.equal(formatDecimal(samples.formatDecimalValue0000001, samples.formatDecimalSecond, scientific), samples.expectedFormatDecimalValue0000001);
+  assert.equal(formatDecimal(samples.formatDecimalValue9999995000, samples.formatDecimalSecond, scientific), samples.expectedFormatDecimalValue100000e10);
+  assert.equal(formatDecimal(samples.formatDecimalValue1e7, samples.formatDecimalSecond, scientific), samples.expectedFormatDecimalValue100000e7);
+  assert.equal(formatDecimal(samples.formatDecimalInfinity, samples.formatDecimalSecond, scientific), samples.expectedFormatDecimal3);
 });
 
 test(messages.logText("test.settings.regional.money"), () => {
-  const preferences = { ...DEFAULT_REGIONAL, moneyUnit: "auto", moneyPrecision: "2" };
-  assert.deepEqual(formatMoney("9999", "JPY", "en", preferences), { amount: "9,999.00", unit: "JPY" });
-  assert.equal(formatMoney("10000", "JPY", "en", preferences).amount, "1.00");
-  assert.equal(formatMoney("-1000000", "JPY", "en", preferences).amount, "−1.00");
-  assert.deepEqual(formatMoney("1000000", "USD", "en", preferences), { amount: "1,000,000.00", unit: "USD" });
-  const symbol = { ...preferences, currencyFormat: "symbol" };
-  assert.match(formatMoney("1", "JPY", "ja", symbol).unit, /JPY/u);
-  assert.match(formatMoney("1", "CNY", "ja", symbol).unit, /CNY/u);
-  assert.match(formatMoney("1", "USD", "en", { ...preferences, currencyFormat: "name" }).unit, /USD/u);
+  const samples = testData.regionalMoney;
+  const preferences = { ...DEFAULT_REGIONAL, moneyUnit: samples.moneyUnit, moneyPrecision: samples.moneyPrecision };
+  assert.deepEqual(formatMoney(samples.formatMoney, samples.formatMoneySecond, samples.formatMoneyThird, preferences), samples.expectedFormatMoney());
+  assert.equal(formatMoney(samples.formatMoneyValue10000, samples.formatMoneySecond, samples.formatMoneyThird, preferences).amount, samples.expectedAmount);
+  assert.equal(formatMoney(samples.formatMoneyValue1000000, samples.formatMoneySecond, samples.formatMoneyThird, preferences).amount, samples.expectedAmount2);
+  assert.deepEqual(formatMoney(samples.formatMoney2, samples.formatMoneySecondUSD, samples.formatMoneyThird, preferences), samples.expectedFormatMoneyAmountUnit());
+  const symbol = { ...preferences, currencyFormat: samples.currencyFormat };
+  assert.match(formatMoney(samples.formatMoneyValue1, samples.formatMoneySecond, samples.formatMoneyThirdJa, symbol).unit, samples.expectedUnit());
+  assert.match(formatMoney(samples.formatMoneyValue1, samples.formatMoneySecondCNY, samples.formatMoneyThirdJa, symbol).unit, samples.expectedUnit2());
+  assert.match(formatMoney(samples.formatMoneyValue1, samples.formatMoneySecondUSD, samples.formatMoneyThird, { ...preferences, currencyFormat: samples.currencyFormatName }).unit, samples.expectedUnit3());
 });
