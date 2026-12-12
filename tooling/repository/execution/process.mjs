@@ -4,10 +4,10 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { TERMINAL_SESSION } from "../../../terminal/config/presentation.mjs";
-import { terminalChildEnvironment } from "../../../terminal/colors.mjs";
-import { PROJECT_ROOT } from "../../config/paths.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { TERMINAL_SESSION } from "../../terminal/config/presentation.mjs";
+import { terminalChildEnvironment } from "../../terminal/colors.mjs";
+import { PROJECT_ROOT } from "../config/paths.mjs";
+import messages from "../../messages/catalog.cjs";
 
 /**
  * @param {string} command

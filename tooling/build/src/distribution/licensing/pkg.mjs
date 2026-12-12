@@ -7,9 +7,9 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSyn
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { PKG_LICENCE, LICENCE_RESOURCES, LICENCE_TEMPLATES } from "../../../config/licensing.mjs";
-import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
-import { temporaryDirectory } from "../../../../repository/src/filesystem/temporary.mjs";
-import { run } from "../../../../repository/src/execution/process.mjs";
+import { absolute, requirePath } from "../../../../repository/filesystem/paths.mjs";
+import { temporaryDirectory } from "../../../../repository/filesystem/temporary.mjs";
+import { run } from "../../../../repository/execution/process.mjs";
 import messages from "../../../../messages/catalog.cjs";
 import { licenceTemplate } from "./template.mjs";
 

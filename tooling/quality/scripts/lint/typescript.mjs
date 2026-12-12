@@ -7,9 +7,9 @@ import "../../../messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import ts from "typescript";
-import { collectFiles, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
-import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
-import { run, runChecks } from "../../../repository/src/execution/process.mjs";
+import { collectFiles, relativeToProject } from "../../../repository/filesystem/files.mjs";
+import { requirePath } from "../../../repository/filesystem/paths.mjs";
+import { run, runChecks } from "../../../repository/execution/process.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../repository/config/stage.mjs";
 import { SOURCE_PATTERN } from "../../config/repository.mjs";
 import messages from "../../../messages/catalog.cjs";

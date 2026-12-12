@@ -7,7 +7,7 @@ import "../../../messages/cli-language.mjs";
 
 import { createRequire } from "node:module";
 import path from "node:path";
-import { collectFiles, readUtf8, relativeToProject } from "../../../repository/src/filesystem/files.mjs";
+import { collectFiles, readUtf8, relativeToProject } from "../../../repository/filesystem/files.mjs";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../../../messages/catalog.cjs");

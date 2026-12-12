@@ -11,7 +11,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { RELEASE_SOURCE } from "../../../tooling/repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../tooling/repository/config/paths.mjs";
-import { readJson } from "../../../tooling/repository/src/metadata/manifest.mjs";
+import { readJson } from "../../../tooling/repository/metadata/manifest.mjs";
 import { distribution } from "../../../tooling/build/src/distribution/distribution.mjs";
 import { referenceFingerprint } from "../helpers/fingerprint.mjs";
 import { referenceLicence } from "../fixtures/release.fixture.mjs";

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { withPythonWorkspace } from "../../../tooling/repository/src/python-source.mjs";
+import { withPythonWorkspace } from "../../../tooling/repository/python-source.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";
 import { createPythonFormatFixture, pythonFormatCases as testData } from "../fixtures/quality/python-format.fixture.mjs";
 

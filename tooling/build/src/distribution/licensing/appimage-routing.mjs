@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { TextDecoder } from "node:util";
 import { APPIMAGE_LICENCE } from "../../../config/licensing.mjs";
-import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
+import { requirePath } from "../../../../repository/filesystem/paths.mjs";
 
 export function appImageBuilderArguments(executable, args) {
   const preload = new URL(import.meta.url);

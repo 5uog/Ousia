@@ -7,9 +7,9 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSy
 import { join, dirname } from "node:path";
 import { after } from "node:test";
 import ts from "typescript";
-import { requirePath } from "../../../tooling/repository/src/filesystem/paths.mjs";
+import { requirePath } from "../../../tooling/repository/filesystem/paths.mjs";
 import { MANIFEST_PATH } from "../../../tooling/repository/config/paths.mjs";
-import { temporaryDirectory } from "../../../tooling/repository/src/filesystem/temporary.mjs";
+import { temporaryDirectory } from "../../../tooling/repository/filesystem/temporary.mjs";
 import { BUILD_PATHS } from "../../../tooling/build/config/paths.mjs";
 import { COMPILATION_POLICY, compilerOptions } from "./config/compilation.mjs";
 

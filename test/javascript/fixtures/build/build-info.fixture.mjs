@@ -11,7 +11,7 @@ import { compileFunction } from "node:vm";
 import { createHash } from "node:crypto";
 import { after } from "node:test";
 import ts from "typescript";
-import { requirePath } from "../../../../tooling/repository/src/filesystem/paths.mjs";
+import { requirePath } from "../../../../tooling/repository/filesystem/paths.mjs";
 import { compileSources } from "../../helpers/compile.mjs";
 import { compilerOptions } from "../../helpers/config/compilation.mjs";
 import { createBuildInfoDependencies } from "../../mocks/build-info.mock.mjs";

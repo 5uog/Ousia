@@ -17,7 +17,7 @@ const compact = readFileSync(new URL("./rust/compact.rs.txt", import.meta.url), 
 const expanded = readFileSync(new URL("./rust/expanded.rs.txt", import.meta.url), "utf8");
 const invalid = readFileSync(new URL("./rust/invalid.rs.txt", import.meta.url), "utf8");
 
-export const rustFormatCases = Object.freeze({ compact, expanded, invalid, widthArgument: /^max_width=(\d+)$/u, setup: Object.freeze({ temporaryPrefix: "ousia-rust-format-", workspaceFiles: Object.freeze(["tooling/repository/config", "tooling/repository/src", "tooling/messages", "tooling/terminal", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json", "rust-toolchain.toml", RUST_FORMAT.configPath, formatterEntry, MANIFEST_PATH]), source: "engine/example.rs", malformedSource: `${NATIVE_TEST_ROOT}/invalid.test.rs`, checkArgument: "check", rustArgument: "rust", editorArguments: Object.freeze(["--run", RUST_FORMAT.editorCommand]) }) });
+export const rustFormatCases = Object.freeze({ compact, expanded, invalid, widthArgument: /^max_width=(\d+)$/u, setup: Object.freeze({ temporaryPrefix: "ousia-rust-format-", workspaceFiles: Object.freeze(["tooling/repository/config", "tooling/repository", "tooling/messages", "tooling/terminal", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json", "rust-toolchain.toml", RUST_FORMAT.configPath, formatterEntry, MANIFEST_PATH]), source: "engine/example.rs", malformedSource: `${NATIVE_TEST_ROOT}/invalid.test.rs`, checkArgument: "check", rustArgument: "rust", editorArguments: Object.freeze(["--run", RUST_FORMAT.editorCommand]) }) });
 
 /** @param {import("node:test").TestContext} t */
 export function createRustFormatFixture(t) {

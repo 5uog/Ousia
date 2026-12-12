@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readJson } from "../src/metadata/manifest.mjs";
+import { readJson } from "../metadata/manifest.mjs";
 import { MANIFEST_PATH } from "./paths.mjs";
 
 const trust = readJson("src/config/app/data/distribution/update-public-key.json");

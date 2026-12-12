@@ -13,7 +13,7 @@ import { releaseAssetNames } from "../../../tooling/build/src/distribution/relea
 import { releaseTargets } from "../../../tooling/build/src/distribution/distribution.mjs";
 import { RELEASE_SOURCE } from "../../../tooling/repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../tooling/repository/config/paths.mjs";
-import { readJson } from "../../../tooling/repository/src/metadata/manifest.mjs";
+import { readJson } from "../../../tooling/repository/metadata/manifest.mjs";
 import { attestationFixture } from "../fixtures/config/attestation.fixture.mjs";
 import { releaseFixture } from "../fixtures/config/release.fixture.mjs";
 import { referenceFingerprint } from "../helpers/fingerprint.mjs";
@@ -68,7 +68,7 @@ test(messages.logText("test.distribution.attestation-verification"), async (t) =
 
   /** @param {(entry: any, isInventory: boolean) => any[]} respond */
   function runner(respond) {
-    return /** @type {typeof import("../../../tooling/repository/src/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
+    return /** @type {typeof import("../../../tooling/repository/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
       assert.equal(command, samples.attestationExecutable);
       assert.deepEqual(args.slice(samples.commandStartIndex, samples.commandPrefixLength), samples.attestationCommandPrefix());
       assert.equal(args[args.indexOf(samples.repositoryOption) + 1], environment.GITHUB_REPOSITORY);
@@ -147,7 +147,7 @@ test(messages.logText("test.distribution.attestation-verification"), async (t) =
   assert.equal(calls.length, before);
 
   const failure = new Error();
-  const unavailable = /** @type {typeof import("../../../tooling/repository/src/execution/process.mjs").run} */ (() => {
+  const unavailable = /** @type {typeof import("../../../tooling/repository/execution/process.mjs").run} */ (() => {
     throw failure;
   });
   await assert.rejects(() => verifyReleaseAttestations(files, environment, unavailable), (error) => error === failure);

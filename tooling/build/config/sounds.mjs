@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readJson } from "../../repository/src/metadata/manifest.mjs";
+import { readJson } from "../../repository/metadata/manifest.mjs";
 import { ASSET_PATHS } from "../../repository/config/paths.mjs";
 import { BUILD_PATHS } from "./paths.mjs";
 

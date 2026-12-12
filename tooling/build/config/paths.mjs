@@ -4,7 +4,7 @@
  */
 
 import { DEPENDENCY_DIRECTORY, SVG_ASSET_PATH, TEST_ROOT } from "../../repository/config/paths.mjs";
-import { readJson } from "../../repository/src/metadata/manifest.mjs";
+import { readJson } from "../../repository/metadata/manifest.mjs";
 
 const rendererLayout = readJson("tooling/build/config/data/renderer.json");
 const desktopFilesPath = "src/config/app/data/desktop-files.json";

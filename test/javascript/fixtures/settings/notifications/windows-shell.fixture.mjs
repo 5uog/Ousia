@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { win32 } from "node:path";
-import { requirePath } from "../../../../../tooling/repository/src/filesystem/paths.mjs";
+import { requirePath } from "../../../../../tooling/repository/filesystem/paths.mjs";
 import { injected } from "../runtime.fixture.mjs";
 import { createWindowsShellDependencies } from "../../../mocks/windows-shell.mock.mjs";
 

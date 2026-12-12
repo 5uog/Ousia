@@ -9,8 +9,8 @@ import { closeSync, mkdirSync, openSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { COMMAND_LOG } from "../config/logging.mjs";
-import { commandRunDirectory, commandRunLabel } from "../src/execution/run-directory.mjs";
-import { displayProjectPath } from "../src/filesystem/paths.mjs";
+import { commandRunDirectory, commandRunLabel } from "../execution/run-directory.mjs";
+import { displayProjectPath } from "../filesystem/paths.mjs";
 import messages from "../../messages/catalog.cjs";
 import { PROJECT_ROOT } from "../config/paths.mjs";
 import { runTerminalSession } from "../../terminal/session.mjs";
@@ -36,7 +36,7 @@ async function runLoggedCommand() {
       for (const { code, values } of errors) writeSync(fd, `${messages.formatExportDiagnostic(code, values, language)}\n`);
       status = INVALID_ARGUMENT_STATUS;
     } else {
-      const { executeCommand } = await import("../src/execution/commands.mjs");
+      const { executeCommand } = await import("../execution/commands.mjs");
       status = executeCommand(name, forwarded, {
         stdio: ["inherit", "inherit", fd]
       });

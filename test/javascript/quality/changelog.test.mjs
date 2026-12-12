@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CHANGELOG } from "../../../tooling/repository/config/changelog.mjs";
 import { RELEASE_SOURCE } from "../../../tooling/repository/config/manifest.mjs";
-import { reconcileChangelog } from "../../../tooling/repository/src/changelog.mjs";
+import { reconcileChangelog } from "../../../tooling/repository/changelog.mjs";
 import { changelogFixture, expectedOrder, releaseInputs, malformedDocuments } from "../fixtures/quality/changelog.fixture.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";
 import { changelogCases as testData } from "../fixtures/quality/changelog.fixture.mjs";

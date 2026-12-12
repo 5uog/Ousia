@@ -9,7 +9,7 @@ import { basename, join } from "node:path";
 import { homedir } from "node:os";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
-import { absolute, displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
+import { absolute, displayProjectPath } from "../../../repository/filesystem/paths.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { licenceIdentity } from "./licensing/documents.mjs";
 import messages from "../../../messages/catalog.cjs";

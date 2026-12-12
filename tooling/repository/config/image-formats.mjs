@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readJson } from "../src/metadata/manifest.mjs";
+import { readJson } from "../metadata/manifest.mjs";
 
 const png = readJson("src/constants/image-formats/png.json");
 const chunkHeaderBytes = png.chunk.lengthBytes + png.chunk.typeBytes;

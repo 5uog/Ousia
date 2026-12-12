@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { spawnSync } from "node:child_process";
 import { join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { displayProjectPath } from "../../tooling/repository/src/filesystem/paths.mjs";
+import { displayProjectPath } from "../../tooling/repository/filesystem/paths.mjs";
 import { createRequire } from "node:module";
 import { createTerminalRenderer } from "../../tooling/terminal/render.mjs";
 import { createPathPrefixProjection } from "../../tooling/terminal/paths.mjs";
@@ -16,7 +16,7 @@ import { terminalColors, terminalChildEnvironment } from "../../tooling/terminal
 import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../tooling/terminal/config/presentation.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../tooling/repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../tooling/repository/config/manifest.mjs";
-import { readJson } from "../../tooling/repository/src/metadata/manifest.mjs";
+import { readJson } from "../../tooling/repository/metadata/manifest.mjs";
 import languageConfig from "../../tooling/messages/config/language.cjs";
 import messages from "../../tooling/messages/catalog.cjs";
 import { ansi, plain, colored, nativeColor, externalColors } from "./fixtures/config/terminal.fixture.mjs";

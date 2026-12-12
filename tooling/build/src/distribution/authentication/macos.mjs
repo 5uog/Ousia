@@ -5,8 +5,8 @@
 
 import { dirname } from "node:path";
 import { NATIVE_SIGNING } from "../../../config/native-signing.mjs";
-import { requirePath, displayProjectPath } from "../../../../repository/src/filesystem/paths.mjs";
-import { run } from "../../../../repository/src/execution/process.mjs";
+import { requirePath, displayProjectPath } from "../../../../repository/filesystem/paths.mjs";
+import { run } from "../../../../repository/execution/process.mjs";
 import messages from "../../../../messages/catalog.cjs";
 
 /** @param {ReturnType<import("../distribution.mjs").distribution>} target */

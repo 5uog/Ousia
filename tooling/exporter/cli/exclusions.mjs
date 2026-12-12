@@ -4,7 +4,7 @@
  */
 
 import { EXPORT_EXCLUDE_KINDS } from "../config/options.mjs";
-import { normalizePath } from "../../repository/src/filesystem/file-policy.mjs";
+import { normalizePath } from "../../repository/filesystem/file-policy.mjs";
 import { exportIssue } from "./help.mjs";
 
 const EXCLUDE_KINDS = new Set(EXPORT_EXCLUDE_KINDS);

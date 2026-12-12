@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { ARTIFACT_DIGEST } from "../../../config/release.mjs";
 import { LICENCE_RESOURCES, RTF } from "../../../config/licensing.mjs";
-import { absolute, requirePath, displayProjectPath } from "../../../../repository/src/filesystem/paths.mjs";
+import { absolute, requirePath, displayProjectPath } from "../../../../repository/filesystem/paths.mjs";
 import messages from "../../../../messages/catalog.cjs";
 
 export function encodeAgreementRtf(text) {

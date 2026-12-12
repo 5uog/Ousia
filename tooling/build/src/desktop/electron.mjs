@@ -8,9 +8,9 @@ import { existsSync } from "node:fs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { CONTAINER_COMPATIBILITY } from "../../config/process.mjs";
 import { ELECTRON_DEPENDENCY } from "../../config/paths.mjs";
-import { readJson } from "../../../repository/src/metadata/manifest.mjs";
-import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
-import { run } from "../../../repository/src/execution/process.mjs";
+import { readJson } from "../../../repository/metadata/manifest.mjs";
+import { requirePath } from "../../../repository/filesystem/paths.mjs";
+import { run } from "../../../repository/execution/process.mjs";
 import { sectionBoundary } from "../../../terminal/render.mjs";
 import messages from "../../../messages/catalog.cjs";
 

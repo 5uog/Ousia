@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CARGO_EXECUTION } from "../../../tooling/repository/config/cargo.mjs";
-import { runCargo } from "../../../tooling/repository/src/execution/cargo.mjs";
+import { runCargo } from "../../../tooling/repository/execution/cargo.mjs";
 import { cargoFixture } from "../fixtures/config/cargo.fixture.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";
 import { createCargoExecutionFixture } from "../fixtures/quality/cargo-execution.fixture.mjs";

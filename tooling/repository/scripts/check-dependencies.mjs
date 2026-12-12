@@ -5,7 +5,7 @@
 
 import "../../messages/cli-language.mjs";
 
-import { requireDevelopmentDependencies } from "../src/metadata/dependencies.mjs";
+import { requireDevelopmentDependencies } from "../metadata/dependencies.mjs";
 
 try {
   requireDevelopmentDependencies();

@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
 import ts from "typescript";
 import messages from "../../../tooling/messages/catalog.cjs";
-import { requirePath } from "../../../tooling/repository/src/filesystem/paths.mjs";
+import { requirePath } from "../../../tooling/repository/filesystem/paths.mjs";
 import { compileSources } from "../helpers/compile.mjs";
 import { compilerOptions } from "../helpers/config/compilation.mjs";
 import { updatesCases as testData } from "../fixtures/settings/updates.fixture.mjs";

@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { npmInventory } from "../dependencies.mjs";
 import { LICENCE_RESOURCES, NOTICE_FILENAME } from "../../../config/licensing.mjs";
 import { LOCK_PATH, PROJECT_ROOT } from "../../../../repository/config/paths.mjs";
-import { absolute } from "../../../../repository/src/filesystem/paths.mjs";
-import { readJson } from "../../../../repository/src/metadata/manifest.mjs";
+import { absolute } from "../../../../repository/filesystem/paths.mjs";
+import { readJson } from "../../../../repository/metadata/manifest.mjs";
 import messages from "../../../../messages/catalog.cjs";
 
 export function collectRuntimeNotices(root, packages) {

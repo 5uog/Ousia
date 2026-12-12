@@ -6,8 +6,8 @@
 import { join } from "node:path";
 import { readFileSync, readdirSync, readlinkSync } from "node:fs";
 import { BUILD_PROCESS_POLICY } from "../../config/process.mjs";
-import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
-import { run } from "../../../repository/src/execution/process.mjs";
+import { requirePath } from "../../../repository/filesystem/paths.mjs";
+import { run } from "../../../repository/execution/process.mjs";
 import messages from "../../../messages/catalog.cjs";
 
 export function windowsProcesses() {

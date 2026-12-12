@@ -15,8 +15,8 @@ import { artifactFingerprint } from "../artifact-fingerprint.mjs";
 import { npmInventory } from "../dependencies.mjs";
 import { document, fileComponent, property, verifySbom } from "./contract.mjs";
 import { DEPENDENCY_DIRECTORY, LOCK_PATH, MANIFEST_PATH, PROJECT_ROOT } from "../../../../repository/config/paths.mjs";
-import { absolute } from "../../../../repository/src/filesystem/paths.mjs";
-import { readJson } from "../../../../repository/src/metadata/manifest.mjs";
+import { absolute } from "../../../../repository/filesystem/paths.mjs";
+import { readJson } from "../../../../repository/metadata/manifest.mjs";
 import messages from "../../../../messages/catalog.cjs";
 
 function library(ecosystem, reference, entry, evidence, runtime) {

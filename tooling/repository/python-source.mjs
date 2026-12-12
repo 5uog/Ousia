@@ -4,7 +4,7 @@
  */
 
 import { Workspace, PositionEncoding } from "@astral-sh/ruff-wasm-nodejs";
-import { PYTHON_FORMAT_OPTIONS, PYTHON_SOURCE_PATTERN } from "../config/format/python.mjs";
+import { PYTHON_FORMAT_OPTIONS, PYTHON_SOURCE_PATTERN } from "./config/format/python.mjs";
 import { collectFiles } from "./filesystem/files.mjs";
 
 export function pythonFiles() {

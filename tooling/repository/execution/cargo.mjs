@@ -7,8 +7,8 @@ import { statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CARGO_EXECUTION, RUSTFMT_EXECUTION } from "../../config/cargo.mjs";
-import { PROJECT_ROOT } from "../../config/paths.mjs";
+import { CARGO_EXECUTION, RUSTFMT_EXECUTION } from "../config/cargo.mjs";
+import { PROJECT_ROOT } from "../config/paths.mjs";
 import { run } from "./process.mjs";
 
 /**

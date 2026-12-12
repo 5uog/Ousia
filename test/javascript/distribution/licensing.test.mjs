@@ -19,7 +19,7 @@ import { MSI_LOCALIZATION } from "../../../tooling/build/config/msi.mjs";
 import { LICENCE_LABELS, LICENCE_RESOURCES, PKG_LICENCE } from "../../../tooling/build/config/licensing.mjs";
 import { distribution } from "../../../tooling/build/src/distribution/distribution.mjs";
 import { JAVASCRIPT_FIXTURE_ROOT } from "../../../tooling/repository/config/paths.mjs";
-import { absolute } from "../../../tooling/repository/src/filesystem/paths.mjs";
+import { absolute } from "../../../tooling/repository/filesystem/paths.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";
 import { licensingCases as testData } from "../fixtures/distribution/licensing.fixture.mjs";
 

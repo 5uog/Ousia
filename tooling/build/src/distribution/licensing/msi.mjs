@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { LICENCE_LABELS, LICENCE_RESOURCES, LICENCE_TEMPLATES } from "../../../config/licensing.mjs";
 import { MSI_LICENCE_ACCEPTANCE, MSI_LICENCE_LAYOUT, MSI_LOCALIZATION } from "../../../config/msi.mjs";
-import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
+import { absolute, requirePath } from "../../../../repository/filesystem/paths.mjs";
 import messages from "../../../../messages/catalog.cjs";
 import { installerReceipt, licenceIdentity } from "./documents.mjs";
 import { licenceTemplate } from "./template.mjs";

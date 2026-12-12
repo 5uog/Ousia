@@ -7,7 +7,7 @@ import { DEPENDENCY_SCOPE } from "../../config/dependencies.mjs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../../../repository/config/paths.mjs";
-import { readJson } from "../../../repository/src/metadata/manifest.mjs";
+import { readJson } from "../../../repository/metadata/manifest.mjs";
 import messages from "../../../messages/catalog.cjs";
 
 export function npmInventory(root, packages) {

@@ -28,7 +28,7 @@ export const qualityGateCases = {
     includesSecurityAudit: "security:audit",
     temporaryPrefix: "ousia-quality-",
     sample: "tooling/repository/config",
-    sampleSrc: "tooling/repository/src",
+    sampleSrc: "tooling/repository",
     sampleTerminal: "tooling/terminal",
     sampleConfig: "tooling/quality/config",
     sampleGates: "tooling/quality/gates",

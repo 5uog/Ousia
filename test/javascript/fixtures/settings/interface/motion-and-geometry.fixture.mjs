@@ -8,7 +8,7 @@ import { join, dirname } from "node:path";
 import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
 import ts from "typescript";
-import { requirePath } from "../../../../../tooling/repository/src/filesystem/paths.mjs";
+import { requirePath } from "../../../../../tooling/repository/filesystem/paths.mjs";
 import { compilerOptions } from "../../../helpers/config/compilation.mjs";
 import { createSplashPlaybackDependencies } from "../../../mocks/splash-playback.mock.mjs";
 

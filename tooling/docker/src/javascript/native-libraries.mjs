@@ -7,9 +7,9 @@ import { electronExecutable } from "../../../build/src/desktop/electron.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
 import { nativeExecutable } from "../../../build/src/rust.mjs";
 import { WORKER_LAYOUT } from "../../../build/config/paths.mjs";
-import { collectFiles } from "../../../repository/src/filesystem/files.mjs";
-import { displayProjectPath, requirePath } from "../../../repository/src/filesystem/paths.mjs";
-import { run } from "../../../repository/src/execution/process.mjs";
+import { collectFiles } from "../../../repository/filesystem/files.mjs";
+import { displayProjectPath, requirePath } from "../../../repository/filesystem/paths.mjs";
+import { run } from "../../../repository/execution/process.mjs";
 import { NATIVE_LIBRARIES } from "../../config/validation.mjs";
 import messages from "../../../messages/catalog.cjs";
 

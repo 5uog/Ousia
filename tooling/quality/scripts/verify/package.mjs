@@ -6,11 +6,11 @@
 import "../../../messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { scriptDefinition } from "../../../repository/src/execution/commands.mjs";
+import { scriptDefinition } from "../../../repository/execution/commands.mjs";
 import { COMMANDS, DISPATCHER } from "../../../repository/config/commands.mjs";
-import { readJson } from "../../../repository/src/metadata/manifest.mjs";
+import { readJson } from "../../../repository/metadata/manifest.mjs";
 import { PRODUCT_VERSION_PATTERN } from "../../../repository/config/manifest.mjs";
-import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import { requirePath } from "../../../repository/filesystem/paths.mjs";
 import { readFileSync } from "node:fs";
 import { GATES } from "../../config/gates.mjs";
 import { verified } from "../../../messages/report.mjs";

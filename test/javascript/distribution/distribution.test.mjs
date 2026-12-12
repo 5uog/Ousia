@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { join } from "node:path";
 import { distribution } from "../../../tooling/build/src/distribution/distribution.mjs";
 import { dependencyExecutables, hasActiveApplication, hasActivePosixApplication } from "../../../tooling/build/src/processes/selection.mjs";
-import { readJson } from "../../../tooling/repository/src/metadata/manifest.mjs";
+import { readJson } from "../../../tooling/repository/metadata/manifest.mjs";
 import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN } from "../../../tooling/repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../tooling/repository/config/paths.mjs";
 import { distributionCases as testData } from "../fixtures/distribution/distribution.fixture.mjs";

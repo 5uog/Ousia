@@ -5,8 +5,8 @@
 
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS, WORKER_LAYOUT } from "../config/paths.mjs";
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
-import { absolute, requirePath } from "../../repository/src/filesystem/paths.mjs";
-import { runCargo } from "../../repository/src/execution/cargo.mjs";
+import { absolute, requirePath } from "../../repository/filesystem/paths.mjs";
+import { runCargo } from "../../repository/execution/cargo.mjs";
 import { join } from "node:path";
 import { distribution } from "./distribution/distribution.mjs";
 

@@ -9,7 +9,7 @@ import { BUILD_PROCESS_POLICY } from "../../config/process.mjs";
 import { distribution } from "../distribution/distribution.mjs";
 import { DEPENDENCY_DIRECTORY } from "../../../repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
-import { absolute } from "../../../repository/src/filesystem/paths.mjs";
+import { absolute } from "../../../repository/filesystem/paths.mjs";
 import { windowsProcesses, posixProcesses } from "./inventory.mjs";
 import { hasActiveApplication, hasActivePosixApplication, dependencyExecutables } from "./selection.mjs";
 import messages from "../../../messages/catalog.cjs";

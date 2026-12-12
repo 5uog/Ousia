@@ -26,7 +26,7 @@ import { publishRelease, validateReleaseTrigger } from "../../../tooling/build/s
 import { updateSigner, workflowUpdateSigner } from "../../../tooling/build/src/distribution/update-signature.mjs";
 import { RELEASE_SOURCE } from "../../../tooling/repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../tooling/repository/config/paths.mjs";
-import { readJson } from "../../../tooling/repository/src/metadata/manifest.mjs";
+import { readJson } from "../../../tooling/repository/metadata/manifest.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";
 import { releaseBundleCases as testData } from "../fixtures/distribution/release-bundle.fixture.mjs";
 
@@ -253,7 +253,7 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   let failTags = false;
   let malformedTags = false;
   let sequence = 0;
-  const execute = /** @type {typeof import("../../../tooling/repository/src/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args, options) => {
+  const execute = /** @type {typeof import("../../../tooling/repository/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args, options) => {
     const response = (value) => ({ stdout: JSON.stringify(value) });
     const lines = (values) => ({ stdout: values.map((value) => JSON.stringify(value)).join(samples.bodyLineSeparator) });
     if (command === "git") return { stdout: resolved };

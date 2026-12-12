@@ -14,7 +14,7 @@ import { RELEASE_ATTESTATION } from "../../config/attestation.mjs";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
 import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../src/distribution/update-signature.mjs";
-import { displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
+import { displayProjectPath } from "../../../repository/filesystem/paths.mjs";
 import messages from "../../../messages/catalog.cjs";
 
 const [command, input, output, ...extra] = process.argv.slice(2);

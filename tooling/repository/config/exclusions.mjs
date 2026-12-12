@@ -5,7 +5,7 @@
 
 import { EXPORT_OUTPUT_PATH } from "./paths.mjs";
 import { TOOLING_LOG_ROOT } from "./logging.mjs";
-import { readJson } from "../src/metadata/manifest.mjs";
+import { readJson } from "../metadata/manifest.mjs";
 
 export const DEFAULT_EXCLUDED_DIRECTORY_NAMES = Object.freeze([".git", ".venv", "venv", "__pycache__", "target", "models-cache", "generated-media", ".pytest_cache", ".ruff_cache", ".mypy_cache", ".cache", ".gradle", ".next", ".nyc_output", ".parcel-cache", ".turbo", "build-artifacts", "coverage", "dist", "node_modules", "runtime-data", "test-results", "local-data", "market-data", "backups"]);
 

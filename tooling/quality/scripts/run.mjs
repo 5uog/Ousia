@@ -6,8 +6,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
-import { commandRunDirectory, commandRunLabel } from "../../repository/src/execution/run-directory.mjs";
-import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
+import { commandRunDirectory, commandRunLabel } from "../../repository/execution/run-directory.mjs";
+import { displayProjectPath } from "../../repository/filesystem/paths.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
 import { runTerminalSession } from "../../terminal/session.mjs";

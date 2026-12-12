@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { APPIMAGE_LICENCE, LICENCE_LABELS, LICENCE_RESOURCES, LICENCE_TEMPLATES } from "../../../config/licensing.mjs";
 import { BUILD_PATHS } from "../../../config/paths.mjs";
-import { readJson } from "../../../../repository/src/metadata/manifest.mjs";
-import { absolute } from "../../../../repository/src/filesystem/paths.mjs";
+import { readJson } from "../../../../repository/metadata/manifest.mjs";
+import { absolute } from "../../../../repository/filesystem/paths.mjs";
 import { installerReceipt, licenceIdentity } from "./documents.mjs";
 import { licenceTemplate } from "./template.mjs";
 

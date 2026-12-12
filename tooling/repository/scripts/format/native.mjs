@@ -6,8 +6,8 @@
 import "../../../messages/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { formatRustSource, rustFiles } from "../../src/rust-source.mjs";
-import { displayProjectPath } from "../../src/filesystem/paths.mjs";
+import { formatRustSource, rustFiles } from "../../rust-source.mjs";
+import { displayProjectPath } from "../../filesystem/paths.mjs";
 import messages from "../../../messages/catalog.cjs";
 
 const [language, mode] = process.argv.slice(2);

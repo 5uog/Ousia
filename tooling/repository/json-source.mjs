@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { tokenPattern } from "../config/format/json.mjs";
-import messages from "../../messages/catalog.cjs";
+import { tokenPattern } from "./config/format/json.mjs";
+import messages from "../messages/catalog.cjs";
 
 export function tokenizeJson(text) {
   const tokens = [];

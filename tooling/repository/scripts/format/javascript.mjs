@@ -8,9 +8,9 @@ import "../../../messages/cli-language.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
 import { K, listOwners, expressionOwners, opening, blockOwners, collectionKinds, compositeKinds, tightLeft, tightRight } from "../../config/format/javascript.mjs";
-import { collectFiles } from "../../src/filesystem/files.mjs";
+import { collectFiles } from "../../filesystem/files.mjs";
 import { SOURCE_ROOTS } from "../../config/paths.mjs";
-import { displayProjectPath } from "../../src/filesystem/paths.mjs";
+import { displayProjectPath } from "../../filesystem/paths.mjs";
 import messages from "../../../messages/catalog.cjs";
 
 function parse(file, text) {

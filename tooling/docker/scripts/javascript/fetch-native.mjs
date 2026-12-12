@@ -4,7 +4,7 @@
  */
 
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { runCargo } from "../../../repository/src/execution/cargo.mjs";
-import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import { runCargo } from "../../../repository/execution/cargo.mjs";
+import { requirePath } from "../../../repository/filesystem/paths.mjs";
 
 runCargo(["fetch", "--locked", "--manifest-path", requirePath(BUILD_PATHS.native)]);

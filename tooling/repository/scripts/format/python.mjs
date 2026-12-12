@@ -6,8 +6,8 @@
 import "../../../messages/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { pythonFiles, withPythonWorkspace } from "../../src/python-source.mjs";
-import { displayProjectPath } from "../../src/filesystem/paths.mjs";
+import { pythonFiles, withPythonWorkspace } from "../../python-source.mjs";
+import { displayProjectPath } from "../../filesystem/paths.mjs";
 import messages from "../../../messages/catalog.cjs";
 
 const check = process.argv[2] === "check";

@@ -13,7 +13,7 @@ import { PROJECT_ROOT, MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../tool
 import { verifyNode, verifyTarReplacement } from "../../../tooling/docker/src/javascript/npm-contract.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";
 import { NPM_PROBE_PATH, NPM_PROBE_SOURCE_PATH, NPM_SEMVER_PACKAGE } from "../../../tooling/docker/config/provisioning.mjs";
-import { readJson } from "../../../tooling/repository/src/metadata/manifest.mjs";
+import { readJson } from "../../../tooling/repository/metadata/manifest.mjs";
 import { createRequire } from "node:module";
 import expectedProbe from "../../../tooling/docker/fixtures/npm-probe-source.mjs";
 import { npmContractCases as testData } from "../fixtures/docker/npm-contract.fixture.mjs";

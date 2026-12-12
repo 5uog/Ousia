@@ -7,7 +7,7 @@ import { readFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { SOUND_ASSETS, SOUND_WAVE_PROFILE } from "../../config/sounds.mjs";
 import { WAV_STRUCTURE } from "../../constants/wave.mjs";
-import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
+import { requirePath } from "../../../repository/filesystem/paths.mjs";
 import messages from "../../../messages/catalog.cjs";
 
 /** @param {Buffer} bytes */

@@ -4,8 +4,8 @@
  */
 
 import { join } from "node:path";
-import { PROJECT_ROOT } from "../../config/paths.mjs";
-import { TOOLING_LOG_ROOT, COMMAND_LOG } from "../../config/logging.mjs";
+import { PROJECT_ROOT } from "../config/paths.mjs";
+import { TOOLING_LOG_ROOT, COMMAND_LOG } from "../config/logging.mjs";
 
 /** @param {string} label */
 export function commandRunLabel(label = COMMAND_LOG.fallbackLabel) {

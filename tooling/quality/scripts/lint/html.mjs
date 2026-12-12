@@ -7,11 +7,11 @@ import "../../../messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { HtmlValidate } from "html-validate";
-import { readJson } from "../../../repository/src/metadata/manifest.mjs";
+import { readJson } from "../../../repository/metadata/manifest.mjs";
 import { PRODUCT_NAME } from "../../../repository/config/manifest.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { createDocuments } from "../../../build/src/desktop/documents.mjs";
-import { collectFiles } from "../../../repository/src/filesystem/files.mjs";
+import { collectFiles } from "../../../repository/filesystem/files.mjs";
 import { verified } from "../../../messages/report.mjs";
 import messages from "../../../messages/catalog.cjs";
 
