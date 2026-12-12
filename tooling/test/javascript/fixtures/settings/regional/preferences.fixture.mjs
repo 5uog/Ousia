@@ -17,7 +17,7 @@ export const preferencesCases = {
     expectedId: /** @type {const} */ ("log.regional.saved"),
     translate: "ja",
     translateEn: "en",
-    expectedRevisionValue1: 1,
+    revisionAfterPreferenceChange: 1,
     expectedLength: /** @type {const} */ (12),
     isRegionalChange: () => ({ expectedRevision: 0, field: "timeZone", value: "Invalid/Zone" }),
     isRegionalChangeExpectedRevisionFieldValue: () => ({ expectedRevision: 0, field: "moneyPrecision", value: "19" }),

@@ -38,7 +38,7 @@ test(messages.logText("test.settings.regional.persistence"), () => {
       assert.notEqual(translate(samples.translateEn, saved), saved.id);
       assert.equal(service.snapshot().records[field].value, value);
       assert.throws(() => service.change(request), errorId("error.settings.conflict"));
-      assert.equal(service.change({ ...request, expectedRevision: samples.expectedRevisionValue1 }), null);
+      assert.equal(service.change({ ...request, expectedRevision: samples.revisionAfterPreferenceChange }), null);
     }
 
     assert.equal(service.observe(samples.observe), null);
