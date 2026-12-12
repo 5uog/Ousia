@@ -31,7 +31,7 @@ const { APP_FILES } = load(join(compiled, "src/config/app/paths.js"));
 const { parseBuildMetadata, buildInfoRows } = load(join(compiled, "src/config/app/build-info.js"));
 const { translate } = load(join(compiled, "src/config/shared/messages/catalog.js"));
 const { WORKER } = load(join(compiled, "src/config/runtime/contract.js"));
-const { CONTRACT_VERSION } = load(join(compiled, "src/config/ipc/channels.js"));
+const { CONTRACT_VERSION } = load(join(compiled, "src/constants/ipc.js"));
 const { createRuntime } = load(join(compiled, "src/runtime/entry.js"));
 
 const source = ts.transpileModule(readFileSync(requirePath("src/app/ipc/services/build-info.ts"), "utf8"), { compilerOptions }).outputText;

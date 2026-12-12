@@ -24,7 +24,7 @@ const { searchCandidates } = load(join(root, "src/ui/client/navigation/search/ca
 const { displayedSuggestions } = load(join(root, "src/ui/client/navigation/search/limit.js"));
 const { matchingCandidates, matchingPageCandidates, normalizeSearch } = load(join(root, "src/ui/client/navigation/search/matching.js"));
 const { isRequest } = load(join(root, "src/config/ipc/validation.js"));
-const { CONTRACT_VERSION } = load(join(root, "src/config/ipc/channels.js"));
+const { CONTRACT_VERSION } = load(join(root, "src/constants/ipc.js"));
 const { LANGUAGES } = load(join(root, "src/config/settings/appearance/appearance.js"));
 const { formatTimestamp } = load(join(root, "src/ui/client/regional/datetime.js"));
 

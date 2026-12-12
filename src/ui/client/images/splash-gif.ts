@@ -12,7 +12,7 @@ import { ApplicationFailure, diagnosticOf } from "../../../config/shared/message
 import { decodeTimedGifFrame, openGifBuffer } from "./gif";
 import type { SplashApi } from "../../../config/ipc/contract";
 import { readReducedMotion, subscribeReducedMotion } from "../motion/system-preference";
-import { SPLASH_PLAYBACK } from "../../../config/ipc/channels";
+import { SPLASH_PLAYBACK } from "../../../constants/ipc";
 
 export async function prepareSplashGif(buffer: ArrayBuffer, speed: number, repetition: SplashGifRepetition, api: SplashApi, syncReducedMotion: boolean, editing?: Readonly<{
   crop: Readonly<Crop>;

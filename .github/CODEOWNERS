@@ -3,6 +3,7 @@
 
 # IPC contracts and execution boundaries.
 /src/config/ipc/ @5uog
+/src/constants/ipc.ts @5uog
 /src/app/ipc/ @5uog
 /src/preload/ @5uog
 /src/runtime/ @5uog

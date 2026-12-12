@@ -14,7 +14,7 @@ An adversary possessing the privileges of the operating-system account under whi
 | Native worker      | Separate process communicating through the calculation protocol.                                         | Execution under the invoking account supplies no independent confinement guarantee.      |
 | Local persistence  | Database transactions and catalog consistency checks.                                                    | A process with sufficient filesystem permissions may alter data beyond these guarantees. |
 
-Boundary enforcement is implemented in [`src/app/ipc/`](../../src/app/ipc/), [`src/preload/`](../../src/preload/), [`src/config/ipc/`](../../src/config/ipc/), [`src/runtime/`](../../src/runtime/) and [`src/storage/`](../../src/storage/), with window and navigation constraints in the desktop lifecycle. Release-note rendering disables dangerous HTML and protocols in micromark; that constraint pertains to the particular rendering path.
+Boundary enforcement is implemented in [`src/app/ipc/`](../../src/app/ipc/), [`src/preload/`](../../src/preload/), [`src/config/ipc/`](../../src/config/ipc/), [`src/constants/ipc.ts`](../../src/constants/ipc.ts), [`src/runtime/`](../../src/runtime/) and [`src/storage/`](../../src/storage/), with window and navigation constraints in the desktop lifecycle. Release-note rendering disables dangerous HTML and protocols in micromark; that constraint pertains to the particular rendering path.
 
 ## Acquisition and Supply-Chain Exposure
 

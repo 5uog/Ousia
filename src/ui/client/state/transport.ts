@@ -8,7 +8,7 @@ import { diagnosticOf, safeDiagnostic } from "../../../config/shared/messages/fa
 import { DIAGNOSTIC_LIMIT } from "../../../config/event-stream/logging";
 
 import type { SoundFailure } from "../../../config/settings/notifications/sound";
-import { BRIDGE_KEY } from "../../../config/ipc/channels";
+import { BRIDGE_KEY } from "../../../constants/ipc";
 import type { RendererOperation } from "../../../config/ipc/operations/renderer-operation";
 import type { DesktopApi, IconClientFailure } from "../../../config/ipc/contract";
 

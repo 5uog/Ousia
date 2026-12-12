@@ -4,7 +4,7 @@
  */
 
 import { contextBridge, ipcRenderer } from "electron";
-import { SPLASH_IPC, SPLASH_BRIDGE_KEY } from "../config/ipc/channels";
+import { SPLASH_IPC, SPLASH_BRIDGE_KEY } from "../constants/ipc";
 import type { SplashApi } from "../config/ipc/contract";
 
 const api: SplashApi = {

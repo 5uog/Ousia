@@ -567,7 +567,7 @@ test(messages.logText("test.settings.splash-motion"), async () => {
     playback: (result) => events.push(result)
   }));
 
-  const { SPLASH_PLAYBACK } = load(join(root, "src/config/ipc/channels.js"));
+  const { SPLASH_PLAYBACK } = load(join(root, "src/constants/ipc.js"));
   const player = await prepareSplashGif(new ArrayBuffer(samples.arrayBuffer), samples.prepareSplashGifSecond, samples.prepareSplashGifThird, api, samples.prepareSplashGifFifth);
 
   assert.ok(callbacks.started);

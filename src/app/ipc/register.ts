@@ -8,7 +8,7 @@ import { ICON_CLIENT_FAILURE_LOGS } from "../../config/ipc/contract";
 import { dialog, ipcMain, nativeImage, shell } from "electron";
 import type { Language } from "../../config/settings/appearance/appearance";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
-import { CONTRACT_VERSION, IPC } from "../../config/ipc/channels";
+import { CONTRACT_VERSION, IPC } from "../../constants/ipc";
 import type { ChangeEvent, SoundEvent, ConfirmationEvent, Input, Operation, Output, Result } from "../../config/ipc/contract";
 import { isRequest } from "../../config/ipc/validation";
 import { isConfirmationStyle } from "../../config/app/desktop/dialog";

@@ -12,7 +12,7 @@ import type { GlobalShortcutChange, GlobalShortcutSnapshot } from "../settings/o
 import type { ShortcutChange, ShortcutSnapshot } from "../settings/operation/shortcuts";
 import type { UpdatePreferenceChange } from "../settings/updates/preferences";
 import type { UpdateSnapshot } from "../settings/updates/state";
-import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "./channels";
+import type { CONTRACT_VERSION, IPC, SPLASH_PRESENTATION, SPLASH_PLAYBACK } from "../../constants/ipc";
 import type { ApplicationIconState, IconWireCommand, IconPreviewDescriptor, IconRead, Crop, GifMetadata } from "../settings/image/application-icon";
 import type { BinaryUpload } from "../settings/image/binary-transfer";
 import type { BuildInfo } from "../app/build-info";

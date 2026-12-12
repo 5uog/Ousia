@@ -6,7 +6,7 @@
 import { SPLASH_LOGO_VIEWPORT_PERCENT, SPLASH_LOGO_SIZE_PROPERTY } from "../../config/settings/splash/splash";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { ROOT_ID } from "../../config/ui/document";
-import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../config/ipc/channels";
+import { SPLASH_BRIDGE_KEY, SPLASH_PRESENTATION } from "../../constants/ipc";
 import type { SplashApi, SplashLogo, SplashResult } from "../../config/ipc/contract";
 import { animatedIconStyle, drawIconCrop } from "../client/icons/crop";
 import { prepareSplashGif } from "../client/images/splash-gif";

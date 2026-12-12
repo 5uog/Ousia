@@ -4,7 +4,7 @@
  */
 
 import { contextBridge, ipcRenderer, webFrame } from "electron";
-import { BRIDGE_KEY, CONTRACT_VERSION, IPC } from "../config/ipc/channels";
+import { BRIDGE_KEY, CONTRACT_VERSION, IPC } from "../constants/ipc";
 import type { DesktopApi, Input, Operation, Output, Request, Result } from "../config/ipc/contract";
 import { isRecord } from "../config/shared/validation";
 import { ApplicationFailure } from "../config/shared/messages/failure";

@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { APP_FILES } from "../../../config/app/paths";
 import { buildInfoRows, parseBuildMetadata } from "../../../config/app/build-info";
 import type { BuildInfo, BuildMetadata } from "../../../config/app/build-info";
-import { CONTRACT_VERSION } from "../../../config/ipc/channels";
+import { CONTRACT_VERSION } from "../../../constants/ipc";
 import { WORKER } from "../../../config/runtime/contract";
 import type { Runtime } from "../../../runtime/entry";
 import { translate } from "../../../config/shared/messages/catalog";

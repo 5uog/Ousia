@@ -4,7 +4,7 @@
  */
 
 import { ipcRenderer } from "electron";
-import { CONTRACT_VERSION, IPC } from "../config/ipc/channels";
+import { CONTRACT_VERSION, IPC } from "../constants/ipc";
 import type { ConfirmationRequest } from "../config/app/desktop/dialog";
 import { isSoundPlayback } from "../config/settings/notifications/sound";
 import type { SoundPlayback } from "../config/settings/notifications/sound";

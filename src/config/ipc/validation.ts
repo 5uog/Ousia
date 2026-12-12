@@ -18,7 +18,7 @@ import { isReleaseVersion } from "../settings/updates/release";
 import { isUpdatePreferenceChange } from "../settings/updates/preferences";
 import { isConfirmationResponse, isRendererConfirmationAction } from "../app/desktop/dialog";
 import { isSplashImageField } from "../settings/splash/splash";
-import { CONTRACT_VERSION } from "./channels";
+import { CONTRACT_VERSION } from "../../constants/ipc";
 import { isRendererOperation } from "./operations/renderer-operation";
 import type { Operation, Request } from "./contract";
 import { exactRecord, isNonnegativeInteger } from "../shared/validation";
