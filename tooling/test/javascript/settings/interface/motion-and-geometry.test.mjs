@@ -21,6 +21,7 @@ import { expectedCategories } from "../../fixtures/settings/navigation.fixture.m
 import { motionAndGeometryCases as testData, createSplashMotionFixture } from "../../fixtures/settings/interface/motion-and-geometry.fixture.mjs";
 
 import { createGeometryObservationMock, createShellGeometryMock } from "../../mocks/geometry-observation.mock.mjs";
+import { createWorkspaceScrollMock } from "../../mocks/workspace-scroll.mock.mjs";
 
 test(messages.logText("test.settings.presentation"), () => {
   const samples = testData.settingsPresentation;
@@ -188,81 +189,7 @@ test(messages.logText("test.settings.geometry-observation"), () => {
 test(messages.logText("test.settings.workspace-scroll"), () => {
   const samples = testData.settingsWorkspaceScroll;
   const { WORKSPACE_SCROLL_PROJECTION } = load(join(root, "src/config/ui/layout/shell.js"));
-  const observed = new Set();
-  const properties = new Map();
-  const sourceProperties = new Map();
-  const source = Object.assign(new EventTarget(), {
-    children: samples.initialChildren(),
-    scrollLeft: samples.initialScrollLeft,
-    scrollTop: samples.initialScrollTop,
-    scrollWidth: samples.initialScrollWidth,
-    scrollHeight: samples.initialScrollHeight,
-    clientWidth: samples.clientWidth,
-    clientHeight: samples.clientHeight,
-    offsetWidth: samples.offsetWidth,
-    style: {
-      getPropertyValue: (property) => sourceProperties.get(property) ?? "",
-      setProperty: (property, value) => sourceProperties.set(property, value),
-      removeProperty: (property) => sourceProperties.delete(property)
-    }
-  });
-
-  const scrollbars = Object.assign(new EventTarget(), {
-    scrollLeft: samples.initialScrollLeft,
-    scrollTop: samples.initialScrollTop,
-    style: {
-      getPropertyValue: (property) => properties.get(property) ?? "",
-      setProperty: (property, value) => properties.set(property, value),
-      removeProperty: (property) => properties.delete(property)
-    }
-  });
-
-  const style = {
-    borderLeftWidth: samples.borderLeftWidth,
-    borderRightWidth: samples.borderRightWidth,
-    overflowX: samples.overflowX,
-    overflowY: samples.overflowY,
-    getPropertyValue: (property) => property === WORKSPACE_SCROLL_PROJECTION.scrollbarSize ? samples.scrollbarThickness : samples.missingStyleProperty
-  };
-  /** @type {{ mutate?: (records: { target: EventTarget; type: string }[]) => void }} */
-  const callbacks = {};
-  let disconnected = false;
-  let mutationDisconnected = false;
-
-  const geometry = {
-    register(read) {
-      const run = () => {
-        let next = read;
-        while (next) next = next({
-          style: () => style
-        })?.();
-      };
-
-      return {
-        observe: (element) => observed.add(element),
-        unobserve: (element) => observed.delete(element),
-        request: run,
-        run,
-        disconnect() {
-          disconnected = true;
-          observed.clear();
-        }
-      };
-    }
-  };
-
-  class Observer {
-    /** @param {NonNullable<typeof callbacks.mutate>} callback */
-    constructor(callback) {
-      callbacks.mutate = callback;
-    }
-
-    observe() {}
-
-    disconnect() {
-      mutationDisconnected = true;
-    }
-  }
+  const { observed, properties, sourceProperties, source, scrollbars, callbacks, geometry, Observer, isDisconnected, isMutationDisconnected } = createWorkspaceScrollMock(samples, WORKSPACE_SCROLL_PROJECTION);
 
   const filename = join(root, "src/ui/client/layout/workspace-scroll.js");
   const require = createRequire(filename);
@@ -317,8 +244,8 @@ test(messages.logText("test.settings.workspace-scroll"), () => {
   assert.equal(scrollbars.scrollLeft, 0);
 
   disconnect();
-  assert.equal(disconnected, true);
-  assert.equal(mutationDisconnected, true);
+  assert.equal(isDisconnected(), true);
+  assert.equal(isMutationDisconnected(), true);
   assert.equal(observed.size, 0);
   assert.equal(properties.size, 0);
   assert.equal(sourceProperties.size, 0);
