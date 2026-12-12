@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { INVALID_ARGUMENT_STATUS } from "../../messages/config/cli-status.mjs";
+import { INVALID_ARGUMENT_STATUS } from "../../messages/constants/cli-status.mjs";
 
 import { closeSync, mkdirSync, openSync, writeSync } from "node:fs";
 import { join } from "node:path";

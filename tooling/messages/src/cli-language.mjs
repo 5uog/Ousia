@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { INVALID_ARGUMENT_STATUS } from "../config/cli-status.mjs";
+import { INVALID_ARGUMENT_STATUS } from "../constants/cli-status.mjs";
 
 import messages from "./catalog.cjs";
 import languageConfig from "../config/language.cjs";
