@@ -79,12 +79,12 @@ export const changelogCases = {
   setup: { split: "\n", startsWith: "- " },
 
   changelogOrder: {
-    reconcileChangelogSecond: false,
+    writeChanges: false,
     expectedReadFileSync: () => /[^\n]\n$/u,
-    reconcileChangelogSecondEnabled: true
+    checkOnly: true
   },
 
-  changelogIntegrity: { reconcileChangelogSecond: true, reconcileChangelogSecondDisabled: false, replaceSecond: "" },
+  changelogIntegrity: { checkOnly: true, writeChanges: false, removedLine: "" },
 
-  changelogDocuments: { reconcileChangelogSecond: false, reconcileChangelogSecondEnabled: true }
+  changelogDocuments: { writeChanges: false, checkOnly: true }
 };
