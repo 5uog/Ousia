@@ -1,0 +1,113 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Kento Konishi
+ * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+ */
+
+export const opacityAndTitleBarCases = {
+  settingsOpacity: {
+    createWindowOpacity: null,
+    createWindowOpacitySecond: true,
+    connect: "opacity",
+    key: "opacity",
+    expectedStatus: /** @type {const} */ ("applied"),
+    expectedMap: () => ["log.desktop.saved", "log.desktop.applied"],
+    get: "opacity",
+    applyStored: "opacity",
+    expectedLength: /** @type {const} */ (2),
+    expectedStatusFailed: /** @type {const} */ ("failed"),
+    expectedFailures: () => [
+      { key: "opacity", error: "error.desktop.apply" }
+    ],
+    expectedStatusPending: /** @type {const} */ ("pending"),
+    createWindowOpacitySecondDisabled: false
+  },
+
+  settingsInactiveOpacity: {
+    connectWindowOpacityThird: true,
+    key: "inactiveOpacity",
+    expectedStatus: /** @type {const} */ ("pending"),
+    expectedMap: () => ["log.desktop.saved"],
+    expectedStatusApplied: /** @type {const} */ ("applied")
+  },
+
+  settingsTitleBar: {
+    expectedValue: /** @type {const} */ ("system"),
+    key: "titleBar",
+    value: "custom",
+    expectedStatus: /** @type {const} */ ("pending"),
+    expectedMap: () => ["log.desktop.saved"],
+    recordEffective: "titleBar",
+    recordEffectiveSecond: "system",
+    expectedEffective: /** @type {const} */ ("system"),
+    get: "titleBar",
+    expectedGet: /** @type {const} */ ("custom"),
+    recordEffectiveSecondCustom: "custom",
+    expectedStatusApplied: /** @type {const} */ ("applied"),
+    expectedMap2: () => ["log.desktop.saved", "log.desktop.applied"],
+    isRequest: "titleBarObserved",
+    input: true,
+    inputDisabled: false,
+    inputCustom: "custom"
+  },
+
+  settingsTitleBarObservation: {
+    compileFunctionSecond: () => ["exports", "require"],
+    assignSecond: () => ({ visible: true }),
+    event: "geometrychange",
+    expectedSent: () => [true],
+    expectedSent2: () => [true, false, true],
+    ok: true,
+    value: true,
+    expectedFailures: () => [],
+    okDisabled: false,
+    error: () => ({ id: "error.settings.conflict" }),
+    expectedSent3: () => [true, false, true, true],
+    expectedSent4: () => [true, false, true, true, true],
+    expectedSent5: () => [true, false, true, true, true, false],
+    expectedSent6: () => [true, false, true, true, true, false, false]
+  },
+
+  settingsTitleBarPalette: {
+    date: 2026,
+    dateSecond: 0,
+    dateThird: 1,
+    dateFourth: 6,
+    dateFifth: 59,
+    theme: /** @type {const} */ ("dark"),
+    createWindowTitleBar: /** @type {const} */ ("custom"),
+    dark: () => ({ color: "#00000000", symbolColor: "#ffffff" }),
+    light: () => ({ color: "#00000000", symbolColor: "#000000" }),
+    titleBarStyle: "hidden",
+    createWindowTitleBarSystem: /** @type {const} */ ("system"),
+    expectedSubmitted: () => [],
+    update: () => ({ theme: /** @type {const} */ ("light") }),
+    updateTheme: () => ({ theme: /** @type {const} */ ("dark") }),
+    update2: () => ({ theme: /** @type {const} */ ("system") }),
+    update3: () => ({ theme: /** @type {const} */ ("scheduled") }),
+    expectedLength: /** @type {const} */ (4),
+    dateFourthValue7: 7,
+    dateFifthValue0: 0,
+    at: -1,
+    updateThemeCustomTheme: () => ({
+      theme: /** @type {const} */ ("custom"),
+      customTheme: {
+        base: /** @type {const} */ ("dark"),
+        colors: {}
+      }
+    }),
+    updateCustomTheme: () => ({
+      customTheme: {
+        base: /** @type {const} */ ("dark"),
+        colors: { background: "#f0f0f0" }
+      }
+    }),
+    update4: () => ({
+      customTheme: {
+        base: /** @type {const} */ ("light"),
+        colors: { background: "#101010" }
+      }
+    }),
+    expectedLengthValue8: /** @type {const} */ (8),
+    assertFixedLog: () => ({ id: "log.window.title_bar.palette.failed" })
+  }
+};
