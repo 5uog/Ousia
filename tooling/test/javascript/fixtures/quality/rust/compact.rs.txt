@@ -1,0 +1,9 @@
+use fixture::{AMOUNT_COLUMN, AMOUNT_FIELD, AMOUNTS, DAY_COLUMN, DAY_FIELD, DAYS, PRECISION, SCALE, STANDARD_AMOUNT_FIELD};
+
+fn sample() {
+  let amounts = Decimal128Array::from(AMOUNTS.to_vec()).with_precision_and_scale(PRECISION, SCALE)?;
+  let result = value.parse::<Decimal>().unwrap().checked_mul(UNIT_DECIMAL.parse().unwrap(), INTEGER_SCALE, Rounding::HalfEven).unwrap().to_string();
+
+  assert_eq!(Decimal::from_f64(2_f64.powi(OVERFLOW_EXPONENT), INTEGER_SCALE, Rounding::HalfEven), Err(DecimalError::Overflow));
+  assert!(Quantity::new(QUANTITY_INSTRUMENT.into(), NEGATIVE_QUANTITY.parse().unwrap()).is_err());
+}

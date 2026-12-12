@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
+import { RUST_FORMAT } from "../../../repository/config/format/rust.mjs";
 import { GIT } from "../../../repository/config/git.mjs";
 import "../../../messages/src/cli-language.mjs";
 
@@ -75,6 +76,7 @@ assert.match(readFileSync(absolute(".github/workflows/ci.yml"), "utf8"), /permis
 
 const editorSettings = readJson(".vscode/settings.json");
 assert.deepEqual(editorSettings["rust-analyzer.linkedProjects"], [BUILD_PATHS.native]);
+assert.deepEqual(editorSettings["rust-analyzer.rustfmt.overrideCommand"], ["node", "--run", RUST_FORMAT.editorCommand]);
 
 const editorTasks = readJson(".vscode/tasks.json");
 const gateTasks = editorTasks.tasks.filter((task) => task.type === "npm" && task.script === "check");

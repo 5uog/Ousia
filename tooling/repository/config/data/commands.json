@@ -84,6 +84,9 @@
   "format:rust:check": [
     ["node", "tooling/repository/scripts/format/native.mjs", "rust", "check"]
   ],
+  "format:rust:stdin": [
+    ["node", "tooling/repository/scripts/format/native.mjs", "rust", "stdin"]
+  ],
   "lint": [
     ["node", "tooling/quality/scripts/run.mjs", "lint"]
   ],
@@ -152,7 +155,8 @@
     ["node", "tooling/quality/scripts/verify/messages.mjs"]
   ],
   "verify:cargo": [
-    ["node", "tooling/quality/scripts/verify/cargo.mjs"]
+    ["node", "tooling/quality/scripts/verify/cargo.mjs"],
+    ["node", "tooling/test/javascript/quality/rust-format.test.mjs"]
   ],
   "verify:assets:svg": [
     ["node", "tooling/quality/scripts/verify/assets.mjs"],

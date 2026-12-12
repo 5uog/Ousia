@@ -39,6 +39,7 @@
     "format:css": "node tooling/quality/scripts/run.mjs format:css",
     "format:rust": "node tooling/quality/scripts/run.mjs format:rust",
     "format:rust:check": "node tooling/quality/scripts/run.mjs format:rust:check",
+    "format:rust:stdin": "node tooling/repository/scripts/format/native.mjs rust stdin",
     "lint": "node tooling/quality/scripts/run.mjs lint",
     "lint:python": "node tooling/quality/scripts/run.mjs lint:python",
     "lint:js": "node tooling/quality/scripts/run.mjs lint:js",

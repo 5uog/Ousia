@@ -4,3 +4,5 @@
  */
 
 export const CARGO_EXECUTION = Object.freeze({ command: "cargo", overrideEnvironment: "CARGO", homeEnvironment: "CARGO_HOME", homeDirectory: ".cargo", binaryDirectory: "bin", windowsExtension: ".exe", notFound: "ENOENT" });
+
+export const RUSTFMT_EXECUTION = Object.freeze({ command: "rustfmt", overrideEnvironment: "RUSTFMT" });

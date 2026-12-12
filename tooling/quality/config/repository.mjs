@@ -4,9 +4,10 @@
  */
 
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
-import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, TEST_ROOT } from "../../repository/config/paths.mjs";
+import { MANIFEST_PATH, LOCK_PATH, TYPESCRIPT_PROJECTS, TEST_ROOT, NATIVE_SOURCE_ROOTS } from "../../repository/config/paths.mjs";
 import { TOOLING_LOG_ROOT } from "../../repository/config/logging.mjs";
 import { RELOCATED_STORAGE_DIRECTORY } from "../../repository/config/exclusions.mjs";
+import { RUST_FORMAT } from "../../repository/config/format/rust.mjs";
 import { PYTHON_SOURCE_PATTERN } from "../../repository/config/format/python.mjs";
 
 export const SOURCE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
@@ -34,8 +35,8 @@ export const SOURCE_LOCATIONS = Object.freeze([
     exclusive: false
   },
   {
-    pattern: /\.rs$/u,
-    roots: ["engine", `${TEST_ROOT}/native`],
+    pattern: RUST_FORMAT.sourcePattern,
+    roots: NATIVE_SOURCE_ROOTS,
     files: [],
     exclusive: true
   },
@@ -100,7 +101,7 @@ export const REQUIRED_FILES = Object.freeze([
   BUILD_PATHS.native,
   BUILD_PATHS.nativeLock,
   "rust-toolchain.toml",
-  "rustfmt.toml",
+  RUST_FORMAT.configPath,
 
   "README.md",
   "SECURITY.md",

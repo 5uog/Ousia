@@ -4,6 +4,7 @@
  */
 
 import { join } from "node:path";
+import { RUST_FORMAT } from "../../config/format/rust.mjs";
 import { COMMANDS, DEPENDENCY_CHECK, DISPATCHER, GATE_RUNNER } from "../../config/commands.mjs";
 import { readJson } from "../metadata/manifest.mjs";
 import { requirePath } from "../filesystem/paths.mjs";
@@ -17,6 +18,8 @@ export function commandEntrypoints() {
 }
 
 export function scriptDefinition(name, quality = false) {
+  // The editor protocol requires unmodified Rust source on stdout.
+  if (name === RUST_FORMAT.editorCommand) return COMMANDS[name][0].join(" ");
   if (quality) return `node ${GATE_RUNNER} ${name}`;
   return `node ${DISPATCHER} ${name}`;
 }
