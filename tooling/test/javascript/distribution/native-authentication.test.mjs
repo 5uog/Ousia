@@ -135,7 +135,7 @@ test(messages.logText("test.distribution.authenticode"), (t) => {
 
   const expected = [target.executable, target.worker, ...target.installers, library, nested];
   let invalid = (record) => record;
-  const execute = /** @type {typeof import("../../../repository/src/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args, options) => {
+  const execute = /** @type {typeof import("../../../repository/src/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, _args, options) => {
     assert.equal(command, samples.powershellCommand);
     const paths = JSON.parse(options.input);
     assert.deepEqual(new Set(paths), new Set(expected));
