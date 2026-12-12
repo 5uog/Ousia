@@ -4,7 +4,8 @@
  */
 
 import { createRequire } from "node:module";
-import { CONTOUR, CONTOUR_TURN_PRIORITY, MONOCHROME_PROFILE } from "./config/profile.mjs";
+import { CONTOUR_TURN_PRIORITY, MONOCHROME_PROFILE } from "./config/profile.mjs";
+import { CONTOUR } from "./constants/contour.mjs";
 import { PNG_SAMPLE } from "./constants/png.mjs";
 
 const require = createRequire(import.meta.url);
