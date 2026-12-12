@@ -139,7 +139,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
   });
   const raw = fixtureException();
   assert.ok(raw instanceof Error);
-  const backgroundDirectory = mkdtempSync(join(tmpdir(), samples.joinSecond));
+  const backgroundDirectory = mkdtempSync(join(tmpdir(), samples.backgroundStorageScope));
   const backgroundStorage = openStorage(backgroundDirectory);
   const storage = {
     /** @returns {string} */
@@ -158,7 +158,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
       assert.equal(result.ok, false);
       assert.equal(result.error.id, samples.expectedId);
     }
-    assert.equal((await invoke(samples.invoke, samples.invokeSecond)).value.licenceRequired, true);
+    assert.equal((await invoke(samples.invoke, samples.noInput)).value.licenceRequired, true);
     assert.equal(confirmationRequests.length, 0);
     assert.deepEqual(removedJobs, samples.expectedRemovedJobs());
     application.snapshot = snapshot;
@@ -167,25 +167,25 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const ready = await invoke(samples.invokeReady, { page: initialNavigation.page, category: initialNavigation.settingsCategory });
     assert.equal(ready.ok, true);
 
-    const reset = invoke(samples.invokeResetLocalData, samples.invokeSecond);
+    const reset = invoke(samples.invokeResetLocalData, samples.noInput);
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(confirmationRequests.length, 1);
     const resetConfirmation = confirmationRequests[0];
     assert.equal(resetConfirmation.version, CONTRACT_VERSION);
-    assert.equal(resetConfirmation.value.message, translate(language, samples.translateSecond()));
+    assert.equal(resetConfirmation.value.message, translate(language, samples.resetConfirmationMessage()));
     assert.equal(resetConfirmation.value.detail, translate(language, samples.resetDetailMessage()));
     assert.equal((await invoke(samples.invokeConfirmationResponse, { id: resetConfirmation.value.id, accepted: samples.accepted }, { ...trusted, senderFrame: samples.senderFrame })).ok, false);
     assert.equal((await invoke(samples.invokeConfirmationResponse, { id: resetConfirmation.value.id + 1, accepted: samples.acceptedEnabled })).value, false);
     assert.equal((await invoke(samples.invokeConfirmationResponse, { id: resetConfirmation.value.id, accepted: samples.accepted })).value, true);
     assert.equal((await reset).value, false);
     assert.equal(application.snapshot().logs.at(samples.at).message.id, samples.expectedIdLogDebugResetCancelled);
-    assert.equal((await invoke(samples.invoke, samples.invokeSecond)).ok, true);
+    assert.equal((await invoke(samples.invoke, samples.noInput)).ok, true);
     assert.equal((await invoke(samples.invokeConfirmationAction, samples.untrustedResetAction)).ok, false);
 
-    const restart = invoke(samples.invokeRestart, samples.invokeSecond);
+    const restart = invoke(samples.invokeRestart, samples.noInput);
     await new Promise((resolve) => setImmediate(resolve));
     const restartConfirmation = confirmationRequests.at(samples.at).value;
-    assert.equal(restartConfirmation.message, translate(language, samples.translateSecond2()));
+    assert.equal(restartConfirmation.message, translate(language, samples.restartConfirmationMessage()));
     assert.equal((await invoke(samples.invokeConfirmationResponse, { id: restartConfirmation.id, accepted: samples.accepted })).value, true);
     assert.equal((await restart).value, false);
     assert.equal(application.snapshot().logs.at(samples.at).message.id, samples.expectedIdLogAppRestartCancelled);
@@ -194,7 +194,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const deletion = invoke(samples.invokeJobRemove, jobId);
     await new Promise((resolve) => setImmediate(resolve));
     const deletionConfirmation = confirmationRequests.at(samples.at).value;
-    assert.equal(deletionConfirmation.message, translate(language, samples.translateSecond3()));
+    assert.equal(deletionConfirmation.message, translate(language, samples.jobRemovalConfirmationMessage()));
     assert.equal((await invoke(samples.invokeConfirmationResponse, { id: deletionConfirmation.id, accepted: samples.accepted })).value, true);
     assert.equal((await deletion).value, false);
     assert.deepEqual(removedJobs, samples.expectedRemovedJobs());
@@ -211,7 +211,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const style = await invoke(samples.invokeDesktopSetting, { key: samples.key, expectedRevision: preferences.snapshot().confirmationStyle.record.revision, value: samples.value });
     assert.equal(style.ok, true);
     const customCount = confirmationRequests.length;
-    assert.equal((await invoke(samples.invokeResetLocalData, samples.invokeSecond)).value, false);
+    assert.equal((await invoke(samples.invokeResetLocalData, samples.noInput)).value, false);
     assert.equal(nativeConfirmations.length, 1);
     assert.equal(nativeConfirmations[0].message, resetConfirmation.value.message);
     assert.equal(confirmationRequests.length, customCount);
@@ -220,10 +220,10 @@ test(messages.logText("test.settings.ipc-details"), async () => {
       throw new ApplicationFailure(readFailure);
     });
 
-    const denied = await invoke(samples.invoke, samples.invokeSecond, { ...trusted, senderFrame: samples.senderFrame });
+    const denied = await invoke(samples.invoke, samples.noInput, { ...trusted, senderFrame: samples.senderFrame });
     assert.equal(denied.ok, false);
     assert.equal(application.snapshot().logs.at(samples.at).diagnostic, translate(language, denied.error));
-    const invalid = await invoke(samples.invoke, samples.invokeSecond, trusted, CONTRACT_VERSION + 1);
+    const invalid = await invoke(samples.invoke, samples.noInput, trusted, CONTRACT_VERSION + 1);
     assert.equal(invalid.ok, false);
     assert.equal(application.snapshot().logs.at(samples.at).diagnostic, translate(language, invalid.error));
 
@@ -283,7 +283,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(staleBackground.ok, false);
     assert.deepEqual(application.snapshot().appearance, updatedBackground.value.appearance);
 
-    const asset = encodeBackgroundGif(largeBackgroundGif(), samples.encodeBackgroundGifSecond, samples.encodeBackgroundGifThird);
+    const asset = encodeBackgroundGif(largeBackgroundGif(), samples.selectedGifFrame, samples.stillGifPlayback);
     assert.ok(asset && asset.byteLength > ICON_CROP.maxSourceBytes);
     const uploadCommand = {
       ...command,
@@ -298,7 +298,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal((await invoke(samples.invokeThemeBackgroundUpload, { action: samples.actionAppend, transferId: samples.transferId, offset: IMAGE_TRANSFER_CHUNK_BYTES, data: asset.slice(samples.slice, IMAGE_TRANSFER_CHUNK_BYTES) })).ok, false);
     assert.equal((await invoke(samples.invokeThemeBackgroundUpload, samples.cancelActiveTransfer())).ok, true);
     assert.equal((await invoke(samples.invokeThemeBackgroundUpload, { action: samples.action, byteLength: asset.byteLength, transferId: samples.transferId, target: samples.target, revision: uploadCommand.expectedRevision })).ok, true);
-    assert.equal((await invoke(samples.invokeThemeBackgroundUpload, samples.invokeSecond2())).ok, true);
+    assert.equal((await invoke(samples.invokeThemeBackgroundUpload, samples.cancelUnknownTransfer())).ok, true);
     assert.equal((await invoke(samples.invokeThemeBackgroundUpload, { action: samples.actionAppend, transferId: samples.unknownTransferId, offset: samples.offset, data: asset.slice(samples.slice, IMAGE_TRANSFER_CHUNK_BYTES) })).ok, false);
     const beforeUpload = application.snapshot();
     for (let offset = 0; offset < asset.byteLength; offset += IMAGE_TRANSFER_CHUNK_BYTES) {
@@ -310,7 +310,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const id = savedBackground.value.appearance.backgroundImage;
     assert.ok(id);
     backgroundStorage.appearance.save(savedBackground.value.appearance);
-    const descriptor = await invoke(samples.invokeThemeBackgroundRead, samples.invokeSecond);
+    const descriptor = await invoke(samples.invokeThemeBackgroundRead, samples.noInput);
     assert.deepEqual(descriptor.value, { id, byteLength: asset.byteLength });
     const received = new Uint8Array(asset.byteLength);
     for (let offset = 0; offset < asset.byteLength; offset += IMAGE_TRANSFER_CHUNK_BYTES) {
@@ -328,7 +328,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const { encodeSplashImage, decodeSplashImage } = load(join(root, "src/config/settings/splash/splash-image.js"));
     const { INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
     const original = backgroundGifBytes();
-    const still = encodeBackgroundGif(original, samples.encodeBackgroundGifSecond, samples.encodeBackgroundGifThird);
+    const still = encodeBackgroundGif(original, samples.selectedGifFrame, samples.stillGifPlayback);
     const splashAsset = encodeSplashImage(still, {
       name: samples.nameFixtureGif,
       crop: { ...INITIAL_CROP, zoom: samples.zoom, rotation: samples.rotation }
@@ -342,7 +342,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
       crop: { ...INITIAL_CROP, zoom: samples.zoom, rotation: samples.rotation }
     });
     assert.deepEqual(decodeSplashImage(still), { ...decodeBackgroundAsset(still), name: samples.nameNull, crop: samples.crop });
-    assert.equal(decodeSplashImage(splashAsset.slice(samples.slice, samples.sliceSecond)), null);
+    assert.equal(decodeSplashImage(splashAsset.slice(samples.slice, samples.truncatedSplashHeaderEnd)), null);
     assert.equal(encodeSplashImage(still, {
       name: samples.nameFixtureGif,
       crop: { ...INITIAL_CROP, zoom: Infinity }
@@ -361,13 +361,13 @@ test(messages.logText("test.settings.ipc-details"), async () => {
       });
     }
 
-    const dedicated = await uploadSplash(splashAsset, samples.uploadSplashSecond);
+    const dedicated = await uploadSplash(splashAsset, samples.dedicatedSplashTarget);
     assert.equal(dedicated.ok, true);
     const dedicatedId = dedicated.value.appearance.splashImage;
     assert.ok(dedicatedId);
     backgroundStorage.appearance.save(dedicated.value.appearance);
     assert.deepEqual(backgroundStorage.appearance.read(dedicatedId), splashAsset);
-    assertFixedLog(dedicated.value.logs.at(samples.at2).message, "log.splash.image.saved");
+    assertFixedLog(dedicated.value.logs.at(samples.precedingLogIndex).message, "log.splash.image.saved");
     assert.equal(dedicated.value.logs.at(samples.at).message.id, samples.expectedIdLogSplashGifFrameSaved);
     assert.deepEqual(dedicated.value.logs.at(samples.at).message.params, samples.expectedParams());
     assertNaturalLog(dedicated.value.logs.at(samples.at).message);
@@ -381,7 +381,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(splashBackground.value.appearance.splashBackgroundMode, samples.expectedSplashBackgroundMode);
     assert.equal(splashBackground.value.appearance.splashImage, dedicatedId);
     backgroundStorage.appearance.save(splashBackground.value.appearance);
-    const color = updateTheme(application, samples.updateThemeSecond());
+    const color = updateTheme(application, samples.selectSolidSplashBackground());
     const removed = await invoke(samples.invokeSplashImageSave, { field: samples.field, expectedRevision: color.appearanceRevision, data: samples.data });
     assert.equal(removed.ok, true);
     assert.equal(removed.value.appearance.splashBackgroundImage, null);
@@ -390,7 +390,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     backgroundStorage.appearance.save(removed.value.appearance);
     assert.deepEqual(backgroundStorage.appearance.read(dedicatedId), splashAsset);
 
-    const storageResult = await invoke(samples.invokeStorageRoot, samples.invokeSecond);
+    const storageResult = await invoke(samples.invokeStorageRoot, samples.noInput);
     assert.equal(storageResult.ok, false);
     const storageFailure = application.snapshot().logs.at(samples.at);
     assert.equal(storageFailure.message.id, samples.expectedIdLogSettingsOperationFailed);
@@ -412,7 +412,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(application.snapshot().logs.at(samples.at).diagnostic, detail);
 
     storage.fileRoot = () => backgroundDirectory;
-    const previousRenderer = invoke(samples.invokeRelocateStorage, samples.invokeSecond);
+    const previousRenderer = invoke(samples.invokeRelocateStorage, samples.noInput);
     await new Promise((resolve) => setImmediate(resolve));
     assert.ok(resolveFolder);
     listeners.get(samples.get)();
@@ -424,7 +424,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal((await previousRenderer).value, backgroundDirectory);
     assert.deepEqual(application.snapshot().logs, beforeReloadResponse);
 
-    const relocation = invoke(samples.invokeRelocateStorage, samples.invokeSecond);
+    const relocation = invoke(samples.invokeRelocateStorage, samples.noInput);
     await new Promise((resolve) => setImmediate(resolve));
     assert.ok(resolveFolder);
     dispose();
@@ -476,7 +476,7 @@ test(messages.logText("test.settings.job-details"), async () => {
   };
   const application = createApplication(fixtureVersion);
   const jobs = createJobs(storage, runtime, () => undefined, (id, detail) => {
-    application.log(samples.log(), samples.logSecond, failureDiagnostic(DEFAULT_APPEARANCE.language, { id }, detail), samples.logFourth);
+    application.log(samples.log(), samples.errorSeverity, failureDiagnostic(DEFAULT_APPEARANCE.language, { id }, detail), samples.logFourth);
   }, (message) => application.log(message));
 
   jobs.start();
@@ -486,7 +486,7 @@ test(messages.logText("test.settings.job-details"), async () => {
   assert.equal(failure.message.id, samples.expectedId);
   assert.equal(failure.level, samples.expectedLevel);
   assert.equal(failure.source, samples.expectedSource);
-  assert.ok(failure.diagnostic.startsWith(translate(DEFAULT_APPEARANCE.language, samples.translateSecond())));
+  assert.ok(failure.diagnostic.startsWith(translate(DEFAULT_APPEARANCE.language, samples.requestFailureMessage())));
   assert.ok(failure.diagnostic.endsWith(diagnosticOf(raw)));
   assert.ok(failure.diagnosticParts.length);
   await jobs.close();
