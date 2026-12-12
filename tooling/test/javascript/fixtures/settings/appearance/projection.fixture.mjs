@@ -24,8 +24,8 @@ export const projectionCases = {
     setApplicationIcon: () => ({ action: /** @type {const} */ ("select"), selection: /** @type {const} */ ("default") }),
     setApplicationIconActionSelection: () => ({ action: /** @type {const} */ ("select"), selection: /** @type {const} */ ("custom") }),
     playSidebarCases: () => [true, false],
-    assertFixedLogSecond: "enabled",
-    assertFixedLogSecondDisabled: "disabled"
+    enabledSidebarPlayback: "enabled",
+    disabledSidebarPlayback: "disabled"
   },
 
   settingsAppearanceStorage: {
@@ -46,15 +46,15 @@ export const projectionCases = {
     playSplashGifDisabled: false,
     expectedAppearanceMessages: () => [],
     expectedAppearanceMessagesId: () => ({ id: "log.appearance.language.en" }),
-    expectedAppearanceMessages2: () => ({ id: "log.appearance.theme.dark" }),
-    expectedAppearanceMessages3: () => ({ id: "log.appearance.taskbar.disabled" }),
-    expectedAppearanceMessages4: () => ({ id: "log.appearance.splash.disabled" }),
+    darkThemeLog: () => ({ id: "log.appearance.theme.dark" }),
+    taskbarDisabledLog: () => ({ id: "log.appearance.taskbar.disabled" }),
+    splashDisabledLog: () => ({ id: "log.appearance.splash.disabled" }),
     id: "log.appearance.duration",
-    expectedAppearanceMessages5: () => ({ id: "log.appearance.gif.disabled" }),
-    expectedAppearanceMessages6: () => [
+    gifDisabledLog: () => ({ id: "log.appearance.gif.disabled" }),
+    dockDisabledLogs: () => [
       { id: "log.appearance.dock.disabled" }
     ],
-    expectedAppearanceMessages7: () => [
+    minimizedDisabledLogs: () => [
       { id: "log.appearance.minimized.disabled" }
     ]
   }

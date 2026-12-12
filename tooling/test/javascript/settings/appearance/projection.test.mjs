@@ -102,7 +102,7 @@ test(messages.logText("test.settings.icon-logs"), () => {
       animation: { playSidebar }
     };
     const message = application.setApplicationIcon(/** @type {never} */ (command)).logs.at(samples.at).message;
-    assertFixedLog(message, `log.app.icon.edit.saved.gif.sidebar.${playSidebar ? samples.assertFixedLogSecond : samples.assertFixedLogSecondDisabled}`);
+    assertFixedLog(message, `log.app.icon.edit.saved.gif.sidebar.${playSidebar ? samples.enabledSidebarPlayback : samples.disabledSidebarPlayback}`);
   }
 });
 
@@ -141,15 +141,15 @@ test(messages.logText("test.settings.appearance-logs"), () => {
   assert.deepEqual(appearanceMessages(previous, previous, DESKTOP_PLATFORMS.windows), samples.expectedAppearanceMessages());
   assert.deepEqual(appearanceMessages(previous, value, DESKTOP_PLATFORMS.windows), [
     samples.expectedAppearanceMessagesId(),
-    samples.expectedAppearanceMessages2(),
-    samples.expectedAppearanceMessages3(),
-    samples.expectedAppearanceMessages4(),
+    samples.darkThemeLog(),
+    samples.taskbarDisabledLog(),
+    samples.splashDisabledLog(),
     {
       id: samples.id,
       params: { previous: previous.splashMinimumSeconds, current: value.splashMinimumSeconds }
     },
-    samples.expectedAppearanceMessages5()
+    samples.gifDisabledLog()
   ]);
-  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: samples.showTaskbarDisabled }, DESKTOP_PLATFORMS.mac), samples.expectedAppearanceMessages6());
-  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: samples.showTaskbarDisabled }, DESKTOP_PLATFORMS.linux), samples.expectedAppearanceMessages7());
+  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: samples.showTaskbarDisabled }, DESKTOP_PLATFORMS.mac), samples.dockDisabledLogs());
+  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: samples.showTaskbarDisabled }, DESKTOP_PLATFORMS.linux), samples.minimizedDisabledLogs());
 });
