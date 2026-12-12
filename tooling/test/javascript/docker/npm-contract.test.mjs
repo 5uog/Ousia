@@ -16,22 +16,24 @@ import { NPM_PROBE_PATH, NPM_SEMVER_PACKAGE } from "../../../docker/config/provi
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { createRequire } from "node:module";
 import expectedProbe from "../fixtures/npm-tar-probe.fixture.mjs";
+import { npmContractCases as testData } from "../fixtures/docker/npm-contract.fixture.mjs";
 
-const npmDirectory = join(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim(), "npm");
+const npmDirectory = join(execFileSync(testData.setup.execFileSync, testData.setup.execFileSyncSecond(), { encoding: "utf8" }).trim(), testData.setup.joinSecond);
 const npm = JSON.parse(readFileSync(join(npmDirectory, MANIFEST_PATH), "utf8"));
-const tarDirectory = join(npmDirectory, DEPENDENCY_DIRECTORY, "tar");
+const tarDirectory = join(npmDirectory, DEPENDENCY_DIRECTORY, testData.setup.joinThird);
 const tar = JSON.parse(readFileSync(join(tarDirectory, MANIFEST_PATH), "utf8"));
 
 /** @param {import('node:test').TestContext} context */
 function temporary(context) {
-  const directory = mkdtempSync(join(tmpdir(), "ousia-npm-contract-"));
+  const directory = mkdtempSync(join(tmpdir(), testData.setup.joinSecondOusiaNpmContract));
   context.after(() => rmSync(directory, { recursive: true, force: true }));
   return directory;
 }
 
 test(messages.logText("test.docker.toolchain"), (context) => {
+  const samples = testData.dockerToolchain;
   const root = temporary(context);
-  const declaration = ".nvmrc";
+  const declaration = samples.declaration;
   writeFileSync(join(root, declaration), process.versions.node);
   writeFileSync(join(root, MANIFEST_PATH), JSON.stringify({
     engines: { node: process.versions.node, npm: npm.version },
@@ -39,28 +41,23 @@ test(messages.logText("test.docker.toolchain"), (context) => {
   }));
 
   assert.doesNotThrow(() => verifyNode(root, npmDirectory, tar.version, declaration, tar.name, npm.version));
-  assert.throws(() => verifyNode(root, npmDirectory, "0.0.0", declaration, tar.name, npm.version));
-  assert.throws(() => verifyNode(root, npmDirectory, tar.version, declaration, tar.name, "0.0.0"));
+  assert.throws(() => verifyNode(root, npmDirectory, samples.verifyNodeThird, declaration, tar.name, npm.version));
+  assert.throws(() => verifyNode(root, npmDirectory, tar.version, declaration, tar.name, samples.verifyNodeSixth));
 });
 
 test(messages.logText("test.docker.tar_contract"), (context) => {
+  const samples = testData.dockerTarContract;
   const root = temporary(context);
-  const replacement = join(root, "replacement");
+  const replacement = join(root, samples.joinSecond);
   mkdirSync(replacement);
   const manifest = join(replacement, MANIFEST_PATH);
   const replace = (value) => writeFileSync(manifest, JSON.stringify(value));
 
   replace(tar);
   assert.doesNotThrow(() => verifyTarReplacement(npmDirectory, tarDirectory, replacement, tar.version, tar.version, tar.name));
-  replace({
-    ...tar,
-    exports: {}
-  });
+  replace({ ...tar, exports: samples.exports() });
   assert.throws(() => verifyTarReplacement(npmDirectory, tarDirectory, replacement, tar.version, tar.version, tar.name));
-  replace({
-    ...tar,
-    dependencies: {}
-  });
+  replace({ ...tar, dependencies: samples.dependencies() });
   assert.throws(() => verifyTarReplacement(npmDirectory, tarDirectory, replacement, tar.version, tar.version, tar.name));
 
   replace(tar);
@@ -71,17 +68,18 @@ test(messages.logText("test.docker.tar_contract"), (context) => {
   delete dependencies[NPM_SEMVER_PACKAGE];
   writeFileSync(isolatedManifest, JSON.stringify({ ...npm, dependencies }));
 
-  assert.throws(() => verifyTarReplacement(isolatedNpm, tarDirectory, replacement, tar.version, tar.version, tar.name), { code: "ERR_ASSERTION" });
+  assert.throws(() => verifyTarReplacement(isolatedNpm, tarDirectory, replacement, tar.version, tar.version, tar.name), samples.expectedValue());
 
   writeFileSync(isolatedManifest, JSON.stringify(npm));
-  assert.throws(() => verifyTarReplacement(isolatedNpm, tarDirectory, replacement, tar.version, tar.version, tar.name), { code: "ENOENT" });
+  assert.throws(() => verifyTarReplacement(isolatedNpm, tarDirectory, replacement, tar.version, tar.version, tar.name), samples.expectedValueCode());
 });
 
 test(messages.logText("test.docker.npm_probe"), (context) => {
+  const samples = testData.dockerNpmProbe;
   const root = temporary(context);
   const script = join(PROJECT_ROOT, "tooling/docker/scripts/javascript/probe-npm.mjs");
   execFileSync(process.execPath, [script, PROJECT_ROOT, root, npmDirectory], {
-    env: { ...process.env, npm_config_cache: join(root, "cache") },
+    env: { ...process.env, npm_config_cache: join(root, samples.joinSecond) },
     stdio: "pipe"
   });
   const { source, consumerDirectory, fixture } = readJson(NPM_PROBE_PATH);
