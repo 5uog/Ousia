@@ -87,7 +87,7 @@ export function createSplashPlaybackDependencies(options) {
     events,
     decoderClosed: () => closed,
     setReducedMotion: (value) => {
-    reduced = value;
-  }
+      reduced = value;
+    }
   };
 }
