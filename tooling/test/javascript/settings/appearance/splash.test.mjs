@@ -22,8 +22,8 @@ test(messages.logText("test.settings.splash-contract"), () => {
 
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
 
-  assert.deepEqual(fitSplashSize(samples.fitSplashSize(), samples.fitSplashSizeSecond()), samples.expectedFitSplashSize());
-  assert.deepEqual(fitSplashSize(samples.fitSplashSizeWidthHeight(), samples.fitSplashSizeSecondXYWidth()), samples.expectedFitSplashSizeWidthHeight());
+  assert.deepEqual(fitSplashSize(samples.fitSplashSize(), samples.secondaryDisplayBounds()), samples.expectedFitSplashSize());
+  assert.deepEqual(fitSplashSize(samples.fitSplashSizeWidthHeight(), samples.primaryDisplayBounds()), samples.expectedFitSplashSizeWidthHeight());
   assert.equal(splashLogoSize(samples.splashLogoSize()), splashLogoSize(samples.splashLogoSizeWidthHeight()));
 
   const { cropGeometry, constrainCrop, INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
@@ -47,14 +47,14 @@ test(messages.logText("test.settings.splash-contract"), () => {
   assert.ok(Math.abs(constrained.offsetX) < Number.EPSILON * 1024);
   assert.ok(Math.abs(constrained.offsetY) < Number.EPSILON * 1024);
 
-  assert.equal(splashFrameDelay(samples.splashFrameDelay, samples.splashFrameDelaySecond), samples.expectedSplashFrameDelay);
-  assert.equal(splashFrameDelay(samples.splashFrameDelayValue60000, samples.splashFrameDelaySecondValue05), samples.expectedSplashFrameDelay);
+  assert.equal(splashFrameDelay(samples.doubleSpeedFrameDuration, samples.doubleSpeed), samples.expectedSplashFrameDelay);
+  assert.equal(splashFrameDelay(samples.halfSpeedFrameDuration, samples.halfSpeed), samples.expectedSplashFrameDelay);
 
   assert.equal(splashGifPasses(samples.splashGifPasses, samples.splashGifPassesSecond), samples.expectedSplashGifPasses);
   assert.equal(splashGifPasses(samples.splashGifPasses, Infinity), Infinity);
-  assert.equal(splashGifPasses(samples.splashGifPassesInfinite, samples.splashGifPassesSecondValue0), Infinity);
-  assert.equal(splashGifPasses(samples.splashGifPassesValue1, samples.splashGifPassesSecondValue9), 1);
-  assert.equal(splashGifPasses(samples.splashGifPassesValue3, samples.splashGifPassesSecondValue0), samples.expectedSplashGifPasses);
+  assert.equal(splashGifPasses(samples.splashGifPassesInfinite, samples.sourceWithoutRepeats), Infinity);
+  assert.equal(splashGifPasses(samples.singlePassPolicy, samples.sourceWithRepeats), 1);
+  assert.equal(splashGifPasses(samples.explicitPassCount, samples.sourceWithoutRepeats), samples.expectedSplashGifPasses);
 
   const changed = { ...DEFAULT_APPEARANCE, splashSize: samples.splashSize(), splashBackgroundMode: samples.splashBackgroundMode, splashBackgroundColor: samples.splashBackgroundColor, splashGifSpeed: samples.splashGifSpeed, splashGifRepetition: samples.splashGifRepetition };
   assert.ok(isAppearance(changed));
