@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
 fixtures=tooling/test/docker/fixtures/data
-query_fixtures=tooling/test/docker/queries
+query_fixtures=tooling/test/docker/fixtures/queries
 
 root=/checkout
 other_root=/other
