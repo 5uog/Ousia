@@ -28,6 +28,7 @@ import { RELEASE_SOURCE } from "../../../repository/config/manifest.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import messages from "../../../messages/src/catalog.cjs";
+import { releaseBundleCases as testData } from "../fixtures/distribution/release-bundle.fixture.mjs";
 
 const { version } = readJson(MANIFEST_PATH);
 const licence = referenceLicence();
@@ -35,6 +36,7 @@ const reportName = basename(BUILD_PATHS.distributionReport);
 const dockerBuild = readJson(releaseFixture.dockerBuildContract);
 
 test(messages.logText("test.distribution.release-bundle"), async () => {
+  const samples = testData.distributionReleaseBundle;
   const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.bundle));
   try {
     const { privateKey, publicKey } = generateKeyPairSync(releaseFixture.keyAlgorithm);
@@ -58,7 +60,7 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
         writeFileSync(artifact, name);
         const { size, sha256 } = referenceFingerprint(artifact);
         expected.set(name, { version, name, size, sha256, licence });
-        files.push({ file: target.platform === "win32" ? installer.replaceAll("/", "\\") : installer.replaceAll("\\", "/"), size, sha256 });
+        files.push({ file: target.platform === "win32" ? installer.replaceAll(samples.replaceAll, samples.replaceAllSecond) : installer.replaceAll(samples.replaceAll2, samples.replaceAllSecondSample), size, sha256 });
       }
       const sbom = join(path, basename(target.sbom));
       writeFileSync(sbom, JSON.stringify(referenceSbom(version, target, files)));
@@ -87,36 +89,33 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
     wrongSchema.specVersion = releaseFixture.wrongSchema;
     for (const changed of [wrongVersion, wrongDigest, repeated, wrongSchema]) assert.throws(() => verifySbom(changed, version, target, installers));
 
-    writeFileSync(sbomPath, JSON.stringify({
-      ...bom,
-      components: []
-    }));
+    writeFileSync(sbomPath, JSON.stringify({ ...bom, components: samples.components() }));
     const reportPath = join(path, reportName);
     const originalReport = readFileSync(reportPath);
     const originalRecord = JSON.parse(originalReport.toString("utf8"));
     for (const nativeAuthentication of [
-      null,
+      samples.testSecond,
       nativeSigningFixture.linux,
-      { ...nativeSigningFixture.windows, thumbprint: "invalid" }
+      { ...nativeSigningFixture.windows, thumbprint: samples.thumbprint }
     ]) {
       writeFileSync(reportPath, JSON.stringify({ ...originalRecord, nativeAuthentication }));
-      await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
+      await assert.rejects(() => signReleaseBundle(input, output, signer, samples.signReleaseBundleFourth()));
       assert.equal(existsSync(output), false);
     }
 
     const alteredReport = structuredClone(originalRecord);
-    Object.assign(alteredReport.files.at(-1), { size: referenceFingerprint(sbomPath).size, sha256: referenceFingerprint(sbomPath).sha256 });
+    Object.assign(alteredReport.files.at(samples.at), { size: referenceFingerprint(sbomPath).size, sha256: referenceFingerprint(sbomPath).sha256 });
     writeFileSync(reportPath, JSON.stringify(alteredReport));
-    await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
+    await assert.rejects(() => signReleaseBundle(input, output, signer, samples.signReleaseBundleFourth()));
     assert.equal(existsSync(output), false);
     writeFileSync(sbomPath, originalSbom);
     writeFileSync(reportPath, originalReport);
 
     rmSync(artifact);
-    await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
+    await assert.rejects(() => signReleaseBundle(input, output, signer, samples.signReleaseBundleFourth()));
     assert.equal(existsSync(output), false);
     writeFileSync(artifact, releaseFixture.changedContent);
-    await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
+    await assert.rejects(() => signReleaseBundle(input, output, signer, samples.signReleaseBundleFourth()));
     assert.equal(existsSync(output), false);
     writeFileSync(artifact, original);
     const signedEnvironment = { ...nativeSigningFixture.windowsPolicyEnvironment, ...nativeSigningFixture.macPolicyEnvironment };
@@ -125,18 +124,9 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
 
     const trust = publicKey.export(releaseFixture.publicKeyFormat).toString();
     for (const { platforms, environment } of [
-      {
-        platforms: ["win32"],
-        environment: nativeSigningFixture.windowsPolicyEnvironment
-      },
-      {
-        platforms: ["darwin"],
-        environment: nativeSigningFixture.macPolicyEnvironment
-      },
-      {
-        platforms: ["win32", "darwin"],
-        environment: signedEnvironment
-      }
+      { platforms: samples.platforms(), environment: nativeSigningFixture.windowsPolicyEnvironment },
+      { platforms: samples.platforms2(), environment: nativeSigningFixture.macPolicyEnvironment },
+      { platforms: samples.platforms3(), environment: signedEnvironment }
     ]) {
       const signedReports = [];
       for (const target of targets.filter(({ platform }) => platforms.includes(platform))) {
@@ -146,9 +136,9 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
         const nativeAuthentication = target.platform === "win32" ? nativeSigningFixture.windows : nativeSigningFixture.mac;
         writeFileSync(path, JSON.stringify({ ...original, nativeAuthentication }));
       }
-      await assert.rejects(() => signReleaseBundle(input, output, signer, {}));
-      if (platforms.includes("win32")) await assert.rejects(() => signReleaseBundle(input, output, signer, { ...environment, OUSIA_WINDOWS_SIGNER_SHA1: nativeSigningFixture.wrongThumbprint }));
-      if (platforms.includes("darwin")) await assert.rejects(() => signReleaseBundle(input, output, signer, { ...environment, OUSIA_MAC_APPLICATION_IDENTITY: nativeSigningFixture.mac.application.replace("Example", "Another") }));
+      await assert.rejects(() => signReleaseBundle(input, output, signer, samples.signReleaseBundleFourth()));
+      if (platforms.includes(samples.includes)) await assert.rejects(() => signReleaseBundle(input, output, signer, { ...environment, OUSIA_WINDOWS_SIGNER_SHA1: nativeSigningFixture.wrongThumbprint }));
+      if (platforms.includes(samples.includesDarwin)) await assert.rejects(() => signReleaseBundle(input, output, signer, { ...environment, OUSIA_MAC_APPLICATION_IDENTITY: nativeSigningFixture.mac.application.replace(samples.replace, samples.replaceSecond) }));
       assert.equal(existsSync(output), false);
 
       await signReleaseBundle(input, output, signer, environment);
@@ -157,13 +147,13 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
       for (const { path, original } of signedReports) writeFileSync(path, JSON.stringify(original));
     }
 
-    const signatures = await signReleaseBundle(input, output, signer, {});
+    const signatures = await signReleaseBundle(input, output, signer, samples.signReleaseBundleFourth());
     assert.equal(signatures.length, releaseFixture.signedAssetCount);
     assert.equal(readdirSync(output).length, releaseFixture.signedAssetCount);
     for (const [name, record] of expected) {
       const { payload, signature } = readJson(join(output, `${name}${RELEASE_SOURCE.signatureSuffix}`));
       assert.deepEqual(JSON.parse(payload), record);
-      assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, releaseFixture.signatureEncoding)), true);
+      assert.equal(verify(samples.verify, Buffer.from(payload), publicKey, Buffer.from(signature, releaseFixture.signatureEncoding)), true);
       const { size, sha256 } = referenceFingerprint(join(output, name));
       assert.deepEqual({ size, sha256 }, { size: record.size, sha256: record.sha256 });
     }
@@ -191,10 +181,10 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
       const nativeTarget = { ...target, installers: target.installers.map((installer) => join(nativePath, basename(installer))), sbom: join(nativePath, basename(target.sbom)) };
       const files = [...nativeTarget.installers, nativeTarget.sbom].map(referenceFingerprint);
       const record = { version, platform: target.platform, arch: target.arch, licence, nativeAuthentication: authentication[target.platform], files };
-      const environment = target.platform === "linux" ? dockerBuild.services[`${target.platform}-${target.arch}`].environment : {};
+      const environment = target.platform === "linux" ? dockerBuild.services[`${target.platform}-${target.arch}`].environment : samples.environment();
 
       if (target.platform === "linux") {
-        const developmentPolicy = nativeSigningPolicy(target.platform, {});
+        const developmentPolicy = nativeSigningPolicy(target.platform, samples.nativeSigningPolicySecond());
         writeFileSync(report, JSON.stringify({ ...record, nativeAuthentication: verifyNativeAuthentication(nativeTarget, developmentPolicy) }));
         await assert.rejects(() => collectReleaseTarget(collection, nativeTarget, report, environment), { message: messages.errorText("tooling.build.native_signing_invalid", target.platform) });
         assert.equal(existsSync(collection), false);
@@ -217,6 +207,7 @@ test(messages.logText("test.distribution.release-bundle"), async () => {
 });
 
 test(messages.logText("test.distribution.publication-comparison"), () => {
+  const samples = testData.distributionPublicationComparison;
   const { body, tags, cases, footer } = releaseComparisonFixture;
 
   for (const { version, firstVersion, prerelease, previous } of cases) {
@@ -226,24 +217,25 @@ test(messages.logText("test.distribution.publication-comparison"), () => {
     assert.equal(publicationNotes(body, firstVersion, tag, prerelease, [...tags].reverse()), expected);
   }
 
-  assert.equal(publicationNotes(body, "0.1.1", "v0.1.1", false, ["v0.1.1-rc.4.11"]), body);
+  assert.equal(publicationNotes(body, samples.publicationNotesSecond, samples.publicationNotesThird, samples.publicationNotesFourth, samples.publicationNotesFifth()), body);
 });
 
 test(messages.logText("test.distribution.publication"), async (t) => {
+  const samples = testData.distributionPublication;
   const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.publication));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  const revision = "a".repeat(40);
+  const revision = samples.repeat.repeat(samples.repeatValue40);
   const tag = `v${version}`;
   const repository = `${RELEASE_SOURCE.owner}/${RELEASE_SOURCE.repo}`;
-  const environment = { GITHUB_REPOSITORY: repository, GITHUB_SHA: revision, GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main", RELEASE_DEFAULT_BRANCH: "main", PUBLISH_RELEASE: "true", OUSIA_RELEASE_POLICY_TOKEN: "policy-token" };
+  const environment = { GITHUB_REPOSITORY: repository, GITHUB_SHA: revision, GITHUB_EVENT_NAME: samples.gITHUBEVENTNAME, GITHUB_REF: samples.gITHUBREF, RELEASE_DEFAULT_BRANCH: samples.rELEASEDEFAULTBRANCH, PUBLISH_RELEASE: samples.pUBLISHRELEASE, OUSIA_RELEASE_POLICY_TOKEN: samples.oUSIARELEASEPOLICYTOKEN };
   const files = releaseAssetNames().map((name) => join(directory, name));
   assert.equal(files.length, releaseFixture.signedAssetCount);
   for (const file of files) writeFileSync(file, basename(file));
 
   const sourceDocument = readFileSync(RELEASE_NOTES_PATH, "utf8");
-  const [heading, ...bodyLines] = sourceDocument.split("\n");
-  const sourceBody = bodyLines.join("\n");
+  const [heading, ...bodyLines] = sourceDocument.split(samples.split);
+  const sourceBody = bodyLines.join(samples.join);
   const previousTag = releaseComparisonFixture.initialTags[0];
   const footer = `${releaseComparisonFixture.footer}${previousTag}...${tag}`;
   const expectedBody = `${sourceBody.trimEnd()}${footer}\n`;
@@ -263,72 +255,72 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   let sequence = 0;
   const execute = /** @type {typeof import("../../../repository/src/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args, options) => {
     const response = (value) => ({ stdout: JSON.stringify(value) });
-    const lines = (values) => ({ stdout: values.map((value) => JSON.stringify(value)).join("\n") });
+    const lines = (values) => ({ stdout: values.map((value) => JSON.stringify(value)).join(samples.join) });
     if (command === "git") return { stdout: resolved };
-    assert.equal(command, "gh");
+    assert.equal(command, samples.expectedCommand);
 
     if (args[0] === "release") {
-      assert.equal(args[1], "upload");
+      assert.equal(args[1], samples.expectedValue);
       assert.equal(args[2], tag);
       assert.equal(release.draft, true);
-      assert.equal(args.includes("--clobber"), false);
+      assert.equal(args.includes(samples.includes), false);
       const file = args[3];
       const name = basename(file);
       assert.equal(assets.has(name), false);
       if (failUpload && assets.size === 1) throw new Error();
       const { size, sha256 } = referenceFingerprint(file);
-      mutations.push("upload");
-      assets.set(name, { id: ++sequence, name, state: "uploaded", size, digest: `sha256:${sha256}` });
-      return { stdout: "" };
+      mutations.push(samples.push);
+      assets.set(name, { id: ++sequence, name, state: samples.state, size, digest: `sha256:${sha256}` });
+      return samples.returnedValue();
     }
 
     const path = args.find((value) => value.startsWith(`repos/${repository}/`)).slice(`repos/${repository}/`.length);
-    const method = args.includes("--method") ? args[args.indexOf("--method") + 1] : "GET";
-    const fields = Object.fromEntries(args.filter((value, index) => ["--field", "--raw-field"].includes(args[index - 1])).map((value) => {
-      const index = value.indexOf("=");
-      return [value.slice(0, index), value.slice(index + 1)];
+    const method = args.includes(samples.includesMethod) ? args[args.indexOf(samples.indexOf) + 1] : samples.method;
+    const fields = Object.fromEntries(args.filter((value, index) => samples.includes2().includes(args[index - 1])).map((value) => {
+      const index = value.indexOf(samples.indexOf2);
+      return [value.slice(samples.slice, index), value.slice(index + 1)];
     }));
     if (path === "immutable-releases") {
       assert.equal(options.env.GH_TOKEN, environment.OUSIA_RELEASE_POLICY_TOKEN);
       return response({ enabled: policy });
     }
-    if (path.startsWith("git/matching-refs/")) {
-      const object = annotated ? { type: "tag", sha: "c".repeat(40) } : { type: "commit", sha: remote };
+    if (path.startsWith(samples.startsWith)) {
+      const object = annotated ? { type: samples.type, sha: samples.repeatC.repeat(samples.repeatValue40) } : { type: samples.typeCommit, sha: remote };
       return lines(remote ? [
         { ref: `refs/tags/${tag}`, object }
-      ] : []);
+      ] : samples.lines());
     }
-    if (path === `git/tags/${"c".repeat(40)}`) return response({
-      object: { type: "commit", sha: remote }
+    if (path === `git/tags/${samples.repeatC.repeat(samples.repeatValue40)}`) return response({
+      object: { type: samples.typeCommit, sha: remote }
     });
-    if (path.startsWith("tags?")) {
-      assert.ok(args.includes("--paginate"));
+    if (path.startsWith(samples.startsWith2)) {
+      assert.ok(args.includes(samples.includesPaginate));
       if (failTags) throw new Error();
-      if (malformedTags) return lines([null]);
+      if (malformedTags) return lines(samples.lines2());
 
       return lines(releaseComparisonFixture.initialTags.map((name) => ({ name })));
     }
-    if (path.startsWith("releases?")) return lines(release ? [release] : []);
+    if (path.startsWith(samples.startsWith3)) return lines(release ? [release] : samples.lines());
     if (path === "releases" && method === "POST") {
-      assert.equal(fields.draft, "true");
+      assert.equal(fields.draft, samples.expectedDraft);
       assert.equal(fields.tag_name, tag);
       assert.equal(fields.target_commitish, revision);
-      assert.equal(fields.name, heading.slice(2).trimEnd());
+      assert.equal(fields.name, heading.slice(samples.sliceValue2).trimEnd());
       assert.equal(fields.body, expectedBody);
-      assert.equal(fields.prerelease, String(version.includes("-rc.")));
-      release = { id: 1, tag_name: fields.tag_name, target_commitish: fields.target_commitish, name: fields.name, body: fields.body, prerelease: fields.prerelease === "true", draft: true, immutable: false };
-      mutations.push("create");
+      assert.equal(fields.prerelease, String(version.includes(samples.includesRc)));
+      release = { id: samples.id, tag_name: fields.tag_name, target_commitish: fields.target_commitish, name: fields.name, body: fields.body, prerelease: fields.prerelease === "true", draft: samples.draft, immutable: samples.immutable };
+      mutations.push(samples.pushCreate);
       return response(release);
     }
-    if (path.startsWith("releases/1/assets?")) return lines(omitAsset || (omitAfterTag && remote) ? [...assets.values()].slice(0, -1) : [...assets.values()]);
-    if (path.startsWith("releases/assets/") && method === "DELETE") {
+    if (path.startsWith(samples.startsWith4)) return lines(omitAsset || (omitAfterTag && remote) ? [...assets.values()].slice(samples.slice, samples.sliceSecond) : [...assets.values()]);
+    if (path.startsWith(samples.startsWithSample) && method === "DELETE") {
       assert.equal(release.draft, true);
-      const id = Number(path.split("/").at(-1));
+      const id = Number(path.split(samples.splitSample).at(samples.at));
       const asset = [...assets.values()].find((candidate) => candidate.id === id);
       assert.ok(asset);
       assets.delete(asset.name);
-      mutations.push("delete");
-      return { stdout: "" };
+      mutations.push(samples.pushDelete);
+      return samples.returnedValue();
     }
     if (path === "git/refs" && method === "POST") {
       assert.equal(remote, undefined);
@@ -336,7 +328,7 @@ test(messages.logText("test.distribution.publication"), async (t) => {
       assert.equal(fields.sha, revision);
       assert.equal(assets.size, releaseFixture.signedAssetCount);
       remote = fields.sha;
-      mutations.push("tag");
+      mutations.push(samples.pushTag);
       return response({ ref: fields.ref });
     }
     if (path === "releases/1" && method === "PATCH") {
@@ -344,63 +336,63 @@ test(messages.logText("test.distribution.publication"), async (t) => {
       assert.equal(fields.body, expectedBody);
       if (fields.draft === undefined) {
         release = { ...release, body: fields.body };
-        mutations.push("notes");
+        mutations.push(samples.pushNotes);
         return response(release);
       }
 
-      assert.equal(fields.draft, "false");
+      assert.equal(fields.draft, samples.expectedDraftFalse);
       assert.equal(remote, revision);
       assert.equal(policy, true);
       assert.equal(assets.size, releaseFixture.signedAssetCount);
-      release = { ...release, body: fields.body, draft: false, immutable: true };
-      mutations.push("publish");
+      release = { ...release, body: fields.body, draft: samples.draftDisabled, immutable: samples.immutableEnabled };
+      mutations.push(samples.pushPublish);
       return response(release);
     }
-    assert.equal(path, "releases/1");
-    assert.equal(method, "GET");
+    assert.equal(path, samples.expectedPath);
+    assert.equal(method, samples.expectedMethod);
     return response(release);
   }));
 
-  const automatic = { ...environment, GITHUB_EVENT_NAME: "push" };
+  const automatic = { ...environment, GITHUB_EVENT_NAME: samples.gITHUBEVENTNAMEPush };
   assert.equal(validateReleaseTrigger(environment, execute), true);
   assert.equal(validateReleaseTrigger(automatic, execute), true);
   for (const invalid of [
-    { ...environment, GITHUB_EVENT_NAME: "release" },
-    { ...automatic, GITHUB_REF: "refs/heads/feature/test" },
-    { ...automatic, GITHUB_REPOSITORY: "example/Ousia" },
+    { ...environment, GITHUB_EVENT_NAME: samples.gITHUBEVENTNAMERelease },
+    { ...automatic, GITHUB_REF: samples.gITHUBREFTest },
+    { ...automatic, GITHUB_REPOSITORY: samples.gITHUBREPOSITORY },
     { ...environment, GITHUB_REF: `refs/tags/${tag}` },
-    { ...environment, GITHUB_SHA: "invalid" }
+    { ...environment, GITHUB_SHA: samples.gITHUBSHA }
   ]) {
     assert.throws(() => validateReleaseTrigger(invalid, execute));
     await assert.rejects(() => publishRelease(files, invalid, execute));
   }
-  resolved = "b".repeat(40);
+  resolved = samples.repeatB.repeat(samples.repeatValue40);
   assert.throws(() => validateReleaseTrigger(environment, execute));
   resolved = revision;
-  remote = "b".repeat(40);
+  remote = samples.repeatB.repeat(samples.repeatValue40);
   assert.throws(() => validateReleaseTrigger(environment, execute));
   assert.throws(() => validateReleaseTrigger(automatic, execute));
   await assert.rejects(() => publishRelease(files, environment, execute));
   remote = revision;
   annotated = true;
   assert.equal(validateReleaseTrigger(environment, execute), true);
-  remote = "b".repeat(40);
+  remote = samples.repeatB.repeat(samples.repeatValue40);
   assert.throws(() => validateReleaseTrigger(environment, execute));
   annotated = false;
   remote = undefined;
-  await assert.rejects(() => publishRelease(files, { ...environment, OUSIA_RELEASE_POLICY_TOKEN: "" }, execute));
+  await assert.rejects(() => publishRelease(files, { ...environment, OUSIA_RELEASE_POLICY_TOKEN: samples.oUSIARELEASEPOLICYTOKENEmpty }, execute));
   policy = false;
   await assert.rejects(() => publishRelease(files, environment, execute));
   policy = true;
-  await assert.rejects(() => publishRelease(files.slice(1), environment, execute));
-  assert.deepEqual(mutations, []);
+  await assert.rejects(() => publishRelease(files.slice(samples.sliceValue1), environment, execute));
+  assert.deepEqual(mutations, samples.expectedMutations());
   failTags = true;
   await assert.rejects(() => publishRelease(files, environment, execute));
-  assert.deepEqual(mutations, []);
+  assert.deepEqual(mutations, samples.expectedMutations());
   failTags = false;
   malformedTags = true;
   await assert.rejects(() => publishRelease(files, environment, execute));
-  assert.deepEqual(mutations, []);
+  assert.deepEqual(mutations, samples.expectedMutations());
   malformedTags = false;
 
   failUpload = true;
@@ -408,10 +400,10 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   assert.equal(release.draft, true);
   assert.equal(assets.size, 1);
   assert.equal(remote, undefined);
-  assert.deepEqual(mutations, ["create", "upload"]);
+  assert.deepEqual(mutations, samples.expectedMutations2());
   failUpload = false;
   release.body = sourceBody;
-  await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false" }, execute);
+  await publishRelease(files, { ...environment, PUBLISH_RELEASE: samples.pUBLISHRELEASEFalse }, execute);
   assert.equal(release.draft, true);
   assert.equal(release.body, expectedBody);
   assert.equal(assets.size, releaseFixture.signedAssetCount);
@@ -422,9 +414,9 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   const name = basename(files[0]);
   const original = assets.get(name);
   for (const invalid of [
-    { ...original, state: "starter" },
-    { ...original, digest: null },
-    { ...original, digest: `sha256:${"b".repeat(64)}` },
+    { ...original, state: samples.stateStarter },
+    { ...original, digest: samples.digest },
+    { ...original, digest: `sha256:${samples.repeatB.repeat(samples.repeatValue64)}` },
     { ...original, size: original.size + 1 }
   ]) {
     assets.set(name, invalid);
@@ -432,15 +424,15 @@ test(messages.logText("test.distribution.publication"), async (t) => {
     await assert.rejects(() => publishRelease(files, environment, execute));
     assert.equal(mutations.length, before);
   }
-  await publishRelease(files, { ...environment, PUBLISH_RELEASE: "false", REPLACE_RELEASE_DRAFT: "true" }, execute);
-  assert.deepEqual(mutations.slice(-2), ["delete", "upload"]);
+  await publishRelease(files, { ...environment, PUBLISH_RELEASE: samples.pUBLISHRELEASEFalse, REPLACE_RELEASE_DRAFT: samples.rEPLACERELEASEDRAFT }, execute);
+  assert.deepEqual(mutations.slice(samples.slice2), samples.expectedSlice());
   const corrected = assets.get(name);
   assert.equal(corrected.digest, original.digest);
   assert.equal(corrected.size, original.size);
 
   assets.set(releaseFixture.extraFile, { ...original, name: releaseFixture.extraFile });
   const before = mutations.length;
-  await assert.rejects(() => publishRelease(files, { ...environment, REPLACE_RELEASE_DRAFT: "true" }, execute));
+  await assert.rejects(() => publishRelease(files, { ...environment, REPLACE_RELEASE_DRAFT: samples.rEPLACERELEASEDRAFT }, execute));
   assert.equal(mutations.length, before);
   assets.delete(releaseFixture.extraFile);
   omitAsset = true;
@@ -451,11 +443,11 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   await assert.rejects(() => publishRelease(files, environment, execute));
   assert.equal(release.draft, true);
   assert.equal(remote, revision);
-  assert.equal(mutations.at(-1), "tag");
+  assert.equal(mutations.at(samples.at), samples.expectedAt);
   omitAfterTag = false;
 
   await publishRelease(files, automatic, execute);
-  assert.deepEqual(mutations.slice(-2), ["tag", "publish"]);
+  assert.deepEqual(mutations.slice(samples.slice2), samples.expectedSlice2());
   assert.equal(release.immutable, true);
   assert.equal(validateReleaseTrigger(environment, execute), false);
   const publishedMutations = mutations.length;
@@ -466,12 +458,12 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   assert.equal(publishedBody, expectedBody);
   assert.equal(readFileSync(RELEASE_NOTES_PATH, "utf8"), sourceDocument);
   const comparison = `${RELEASE_SOURCE.webOrigin}/${repository}/compare/`;
-  for (const body of [publishedBody.replace(/\n/gu, "\r\n"), sourceBody.replace(/\n/gu, "\r\n")]) {
+  for (const body of [publishedBody.replace(samples.replace(), samples.replaceSecond), sourceBody.replace(samples.replace(), samples.replaceSecond)]) {
     release.body = body;
     assert.equal(validateReleaseTrigger(environment, execute), false);
     await publishRelease(files, environment, execute);
   }
-  for (const body of [publishedBody + "\nUnexpected text", sourceBody.trimEnd() + footer.replace(comparison, "https://example.invalid/compare/"), sourceBody.trimEnd() + footer.replace(previousTag, tag), sourceBody.trimEnd() + footer.replace(previousTag, `${previousTag}\n`), sourceBody.trimEnd() + footer.replace(`...${tag}`, `...${previousTag}`), sourceBody.trimEnd() + footer + "\nUnexpected text"]) {
+  for (const body of [publishedBody + "\nUnexpected text", sourceBody.trimEnd() + footer.replace(comparison, samples.replaceSecondSample), sourceBody.trimEnd() + footer.replace(previousTag, tag), sourceBody.trimEnd() + footer.replace(previousTag, `${previousTag}\n`), sourceBody.trimEnd() + footer.replace(`...${tag}`, `...${previousTag}`), sourceBody.trimEnd() + footer + "\nUnexpected text"]) {
     release.body = body;
     assert.throws(() => validateReleaseTrigger(environment, execute));
     await assert.rejects(() => publishRelease(files, environment, execute));
@@ -479,11 +471,11 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   release.body = publishedBody;
   failTags = false;
 
-  resolved = "b".repeat(40);
+  resolved = samples.repeatB.repeat(samples.repeatValue40);
   const later = { ...automatic, GITHUB_SHA: resolved };
   assert.equal(validateReleaseTrigger(later, execute), false);
   await assert.rejects(() => publishRelease(files, later, execute));
-  assert.throws(() => validateReleaseTrigger({ ...later, GITHUB_EVENT_NAME: "workflow_dispatch" }, execute));
+  assert.throws(() => validateReleaseTrigger({ ...later, GITHUB_EVENT_NAME: samples.gITHUBEVENTNAME }, execute));
   remote = undefined;
   assert.throws(() => validateReleaseTrigger(later, execute));
   remote = revision;
@@ -498,7 +490,7 @@ test(messages.logText("test.distribution.publication"), async (t) => {
   await publishRelease(files, environment, execute);
   assets.delete(name);
   assert.throws(() => validateReleaseTrigger(environment, execute));
-  await assert.rejects(() => publishRelease(files, { ...environment, REPLACE_RELEASE_DRAFT: "true" }, execute));
+  await assert.rejects(() => publishRelease(files, { ...environment, REPLACE_RELEASE_DRAFT: samples.rEPLACERELEASEDRAFT }, execute));
   assets.set(name, corrected);
   release.immutable = false;
   assert.throws(() => validateReleaseTrigger(environment, execute));
@@ -507,23 +499,25 @@ test(messages.logText("test.distribution.publication"), async (t) => {
 });
 
 test(messages.logText("test.distribution.workflow-signing"), () => {
+  const samples = testData.distributionWorkflowSigning;
   const { privateKey, publicKey } = generateKeyPairSync(releaseFixture.keyAlgorithm);
   const environment = { OUSIA_UPDATE_SIGNING_KEY: privateKey.export(releaseFixture.privateKeyFormat).toString() };
   const trust = publicKey.export(releaseFixture.publicKeyFormat).toString();
   const signer = workflowUpdateSigner(environment, trust);
-  assert.equal(Object.hasOwn(environment, "OUSIA_UPDATE_SIGNING_KEY"), false);
-  const { payload, signature } = JSON.parse(signer(version, "installer", { size: 1, sha256: "a".repeat(64) }));
-  assert.equal(verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, releaseFixture.signatureEncoding)), true);
+  assert.equal(Object.hasOwn(environment, samples.hasOwnSecond), false);
+  const { payload, signature } = JSON.parse(signer(version, samples.signerSecond, { size: samples.size, sha256: samples.repeat.repeat(samples.repeatValue64) }));
+  assert.equal(verify(samples.verify, Buffer.from(payload), publicKey, Buffer.from(signature, releaseFixture.signatureEncoding)), true);
   assert.throws(() => workflowUpdateSigner(environment, trust));
 });
 
 test(messages.logText("test.distribution.empty-resource-fingerprint"), async (t) => {
+  const samples = testData.distributionEmptyResourceFingerprint;
   const directory = mkdtempSync(join(tmpdir(), releaseFixture.scope.bundle));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
   const file = join(directory, releaseFixture.emptyFile);
-  writeFileSync(file, Buffer.alloc(0));
+  writeFileSync(file, Buffer.alloc(samples.alloc));
   await assert.rejects(() => artifactFingerprint(file));
-  assert.deepEqual(await artifactFingerprint(file, { allowEmpty: true }), { file, size: 0, sha256: releaseFixture.emptyDigest });
-  await assert.rejects(() => artifactFingerprint(directory, { allowEmpty: true }));
+  assert.deepEqual(await artifactFingerprint(file, samples.artifactFingerprintSecond()), { file, size: samples.size, sha256: releaseFixture.emptyDigest });
+  await assert.rejects(() => artifactFingerprint(directory, samples.artifactFingerprintSecond()));
 });
