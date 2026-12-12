@@ -12,15 +12,21 @@ const assert = require("node:assert/strict");
 const { join } = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-const [directory, executable, mode, packageRoot, scripts] = process.argv.slice(-5);
-const packaged = packageRoot !== "development";
-const packageRequire = packaged ? createRequire(join(packageRoot, "package.json")) : require;
+const { sqlite, parquet, readParquet, copyParquet } = require("../javascript/fixtures/build/runtime.fixture.cjs");
+
+const { compatibilityFixture } = require("../javascript/fixtures/build/compatibility.fixture.mjs");
+const { ARTIFACT_DIGEST } = require("../../build/config/release.mjs");
+const { MANIFEST_PATH } = require("../../repository/config/paths.mjs");
+
+const [directory, executable, mode, packageRoot, scripts] = process.argv.slice(-compatibilityFixture.runtimeArgumentCount);
+const packaged = packageRoot !== compatibilityFixture.developmentPackageRoot;
+const packageRequire = packaged ? createRequire(join(packageRoot, MANIFEST_PATH)) : require;
 const { DuckDBInstance } = packageRequire("@duckdb/node-api");
 
 if (packaged) {
-  const manifest = packageRequire("./package.json");
+  const manifest = packageRequire(`./${MANIFEST_PATH}`);
   assert.ok(existsSync(join(packageRoot, manifest.main)));
-  for (const { path, sha256 } of JSON.parse(scripts)) assert.equal(createHash("sha256").update(readFileSync(join(packageRoot, path))).digest("hex"), sha256);
+  for (const { path, sha256 } of JSON.parse(scripts)) assert.equal(createHash(ARTIFACT_DIGEST.algorithm).update(readFileSync(join(packageRoot, path))).digest(ARTIFACT_DIGEST.encoding), sha256);
 }
 
 app.setPath("userData", directory);
@@ -31,43 +37,38 @@ function native(command, path) {
 }
 
 async function verify() {
-  const db = new DatabaseSync(join(directory, "probe.sqlite"));
+  const db = new DatabaseSync(join(directory, sqlite.filename));
   try {
-    assert.equal(db.prepare("PRAGMA foreign_keys").get().foreign_keys, 1);
-    if (mode === "write") {
-      db.exec("CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER REFERENCES parent(id)); BEGIN; INSERT INTO parent VALUES(1); INSERT INTO child VALUES(1); COMMIT");
-      assert.throws(() => db.exec("INSERT INTO child VALUES(2)"));
-      db.exec("BEGIN; INSERT INTO parent VALUES(2); ROLLBACK");
+    assert.equal(db.prepare(sqlite.foreignKeys).get().foreign_keys, sqlite.expectedForeignKeys);
+    if (mode === compatibilityFixture.writeMode) {
+      db.exec(sqlite.createProbe);
+      assert.throws(() => db.exec(sqlite.invalidChild));
+      db.exec(sqlite.rollbackParent);
     }
 
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM parent").get().count, 1);
+    assert.equal(db.prepare(sqlite.parentCount).get().count, sqlite.expectedParentCount);
   } finally {
     db.close();
   }
-  if (mode !== "write") return;
+  if (mode !== compatibilityFixture.writeMode) return;
 
-  const source = join(directory, "rust.parquet");
-  const target = join(directory, "duckdb.parquet");
+  const source = join(directory, parquet.source);
+  const target = join(directory, parquet.target);
 
-  native("write", source);
+  native(compatibilityFixture.writeMode, source);
 
-  const instance = await DuckDBInstance.create(":memory:");
+  const instance = await DuckDBInstance.create(parquet.database);
   const connection = await instance.connect();
-  const sqlPath = (path) => `'${path.replaceAll("'", "''")}'`;
 
   try {
-    const reader = await connection.runAndReadAll(`SELECT CAST(amount AS VARCHAR), CAST(day AS VARCHAR) FROM read_parquet(${sqlPath(source)}) ORDER BY day NULLS LAST`);
-    assert.deepEqual(reader.getRows(), [
-      ["123.45", "1970-01-01"],
-      [null, "1970-01-02"],
-      ["-1.00", null]
-    ]);
-    await connection.run(`COPY (SELECT * FROM read_parquet(${sqlPath(source)}) ORDER BY day NULLS LAST) TO ${sqlPath(target)} (FORMAT PARQUET, COMPRESSION UNCOMPRESSED)`);
+    const reader = await connection.runAndReadAll(readParquet(source));
+    assert.deepEqual(reader.getRows(), parquet.expectedRows);
+    await connection.run(copyParquet(source, target));
   } finally {
     connection.disconnectSync();
   }
 
-  native("read", target);
+  native(compatibilityFixture.readMode, target);
   process.stdout.write(`${JSON.stringify({ electron: process.versions.electron, node: process.versions.node, sqlite: process.versions.sqlite })}\n`);
 }
 

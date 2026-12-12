@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-export const compatibilityCases = {
-  setup: {
-    nativeMathArguments: () => ["math"],
-    temporaryScope: "compatibility",
-    packagedArgument: "--packaged",
-    developmentPackageRoot: "development",
-    nonContainerArguments: () => [],
-    runtimeModes: () => ["write", "read"]
-  }
-};
+export const compatibilityFixture = Object.freeze({
+  nativeMathArguments: () => ["math"],
+  temporaryScope: "compatibility",
+  packagedArgument: "--packaged",
+  developmentPackageRoot: "development",
+  nonContainerArguments: () => [],
+  runtimeArgumentCount: 5,
+  writeMode: "write",
+  readMode: "read"
+});

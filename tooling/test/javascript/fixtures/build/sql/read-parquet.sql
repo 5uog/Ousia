@@ -1,0 +1,3 @@
+SELECT CAST(amount AS VARCHAR), CAST(day AS VARCHAR)
+FROM read_parquet(__SOURCE__)
+ORDER BY day NULLS LAST
