@@ -10,6 +10,7 @@ import { BUILD_PATHS } from "../../config/paths.mjs";
 import { readJson } from "../../../repository/metadata/manifest.mjs";
 import { absolute } from "../../../repository/filesystem/paths.mjs";
 import { installerReceipt, licenceIdentity } from "./documents.mjs";
+import { APPIMAGE_LAUNCHER_ANCHOR } from "./constants/appimage-anchors.mjs";
 import { licenceTemplate } from "./template.mjs";
 
 const quote = (value) => `'${value.replace(/'/gu, "'\\''")}'`;
@@ -52,7 +53,7 @@ export function appImageLicenceScript(identity, dialogDirectory = APPIMAGE_LICEN
 }
 
 export function bindAppImageLicence(script, identity = licenceIdentity()) {
-  const { launcherAnchor } = APPIMAGE_LICENCE;
+  const launcherAnchor = APPIMAGE_LAUNCHER_ANCHOR;
   assert.equal(script.split(launcherAnchor).length, 2);
 
   return script.replace(launcherAnchor, () => `${appImageLicenceScript(identity)}\n${launcherAnchor}`);

@@ -52,12 +52,10 @@ export const APPIMAGE_LICENCE = Object.freeze({
     text: { rows: 30, columns: 80 },
     menu: { rows: 15, columns: 65 }
   },
-  launcherAnchor: "if [ -z \"$APPIMAGE_EXIT_AFTER_INSTALL\" ] ; then\n  trap atexit EXIT\nfi",
   routing: {
     packageName: "app-builder-lib",
     module: ["dist", "targets", "linux", "appimage", "appImageUtil.js"],
-    preload: "preload",
-    anchor: "const appRunContent = generateAppRunScript(finalConfig)"
+    preload: "preload"
   }
 });
 
