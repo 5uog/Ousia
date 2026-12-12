@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SHA256_DIGEST } from "../../config/shared/identity";
+import { SHA256_DIGEST } from "../../constants/identity";
 
 import { app, shell } from "electron";
 import type { BrowserWindow, NativeImage, ShortcutDetails } from "electron";

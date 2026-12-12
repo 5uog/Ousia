@@ -6,7 +6,7 @@
 export const calculationCases = {
   setup: {
     joinSecond: "ousia-calculation-",
-    compileSources: () => ["config", "storage", "runtime", "jobs"],
+    compileSources: () => ["config", "constants", "storage", "runtime", "jobs"],
     joinSecondCompiled: "compiled",
     joinSecondSrc: "src",
     joinSecondState: "state-",

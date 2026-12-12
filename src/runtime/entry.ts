@@ -5,7 +5,7 @@
 
 import { DIAGNOSTIC_LIMIT } from "../config/event-stream/logging";
 
-import { SHA256_DIGEST } from "../config/shared/identity";
+import { SHA256_DIGEST } from "../constants/identity";
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";

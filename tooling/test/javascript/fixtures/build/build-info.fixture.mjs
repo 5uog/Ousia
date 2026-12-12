@@ -6,7 +6,7 @@
 export const buildInfoCases = {
   setup: {
     joinSecond: "ousia-build-info-",
-    compileSources: () => ["config", "runtime"],
+    compileSources: () => ["config", "constants", "runtime"],
     joinSecondCompiled: "compiled",
     fixtureVersion: /** @type {const} */ ("9.8.7-rc.6"),
     observedAt: /** @type {const} */ ("2026-12-04T12:34:56.789Z"),

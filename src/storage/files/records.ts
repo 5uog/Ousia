@@ -4,7 +4,7 @@
  */
 
 import type { SQLOutputValue } from "node:sqlite";
-import { SHA256_PATTERN } from "../../config/shared/identity";
+import { SHA256_PATTERN } from "../../constants/identity";
 import type { FileRecord, PendingFile } from "../../config/storage/contract";
 import { invalidFile, objectPath, stagingPath } from "./filesystem";
 

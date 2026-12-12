@@ -8,7 +8,7 @@ import { mkdir, mkdtemp, open, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { RELEASE_SOURCE, UPDATE_DOWNLOAD_PREFIX, REDIRECT_STATUSES } from "../../../../config/settings/updates/release";
 import type { ReleaseFile } from "../../../../config/settings/updates/release";
-import { SHA256_DIGEST } from "../../../../config/shared/identity";
+import { SHA256_DIGEST } from "../../../../constants/identity";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import { checkCapacity, hashFile } from "../../../../storage/entry";
 

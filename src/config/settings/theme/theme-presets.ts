@@ -4,7 +4,7 @@
  */
 
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
-import { UUID_PATTERN } from "../../shared/identity";
+import { UUID_PATTERN } from "../../../constants/identity";
 import { THEME_MODES } from "./theme-base";
 import type { ThemeMode } from "./theme-base";
 import { isCustomTheme, sameCustomTheme } from "./custom-theme";

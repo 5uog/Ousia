@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { UUID_PATTERN } from "../../config/shared/identity";
+import { UUID_PATTERN } from "../../constants/identity";
 import type { FileInput, FileRecord, PendingFile } from "../../config/storage/contract";
 import { STORAGE_PATHS } from "../../config/storage/paths";
 import queries from "../database/queries/statements.json";

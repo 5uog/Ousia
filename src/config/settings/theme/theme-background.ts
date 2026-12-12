@@ -8,7 +8,7 @@ import { inspectGif } from "../image/gif";
 import { isBinaryReference } from "../image/binary-transfer";
 import type { BinaryReference } from "../image/binary-transfer";
 import type { GifMetadata } from "../image/application-icon";
-import { UUID_PATTERN } from "../../shared/identity";
+import { UUID_PATTERN } from "../../../constants/identity";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { BACKGROUND_VISUAL_KEYS, isThemeVisualValue } from "./theme-visuals";
 import type { ThemeVisuals } from "./theme-visuals";

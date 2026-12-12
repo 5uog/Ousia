@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SHA256_DIGEST } from "../config/shared/identity";
+import { SHA256_DIGEST } from "../constants/identity";
 
 import { createHash, randomUUID } from "node:crypto";
 import type { DiagnosticPart, LogDiagnostic, LogEntry, LogSource } from "../config/event-stream/entry";

@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { closeSync, constants, copyFileSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readSync, realpathSync, statfsSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { STORAGE_PATHS } from "../../config/storage/paths";
-import { UUID_PATTERN, SHA256_DIGEST } from "../../config/shared/identity";
+import { UUID_PATTERN, SHA256_DIGEST } from "../../constants/identity";
 import type { FileRecord } from "../../config/storage/contract";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SHA256_DIGEST } from "../../config/shared/identity";
+import { SHA256_DIGEST } from "../../constants/identity";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import migrations from "./schemas/migrations.json";

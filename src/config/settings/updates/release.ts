@@ -7,7 +7,7 @@ import distribution from "../../app/data/distribution/distribution.json";
 import source from "../../app/data/distribution/release-source.json";
 import trust from "../../app/data/distribution/update-public-key.json";
 import manifest from "../../../../package.json";
-import { SHA256_PATTERN, SHA256_DIGEST } from "../../shared/identity";
+import { SHA256_PATTERN, SHA256_DIGEST } from "../../../constants/identity";
 import { isNonnegativeInteger, isRecord } from "../../shared/validation";
 import { compareVersions, parseReleaseHeading, parseVersion } from "./version";
 

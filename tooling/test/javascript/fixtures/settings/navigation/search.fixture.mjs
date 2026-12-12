@@ -5,7 +5,7 @@
 
 export const searchCases = {
   setup: {
-    compileSources: () => ["config", "storage", "app/startup/settings", "ui/client/navigation", "ui/client/regional"],
+    compileSources: () => ["config", "constants", "storage", "app/startup/settings", "ui/client/navigation", "ui/client/regional"],
     page: "jobs"
   },
 

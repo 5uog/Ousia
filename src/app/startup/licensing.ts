@@ -10,7 +10,7 @@ import { LICENSING, LICENCE_STORAGE, installerReceiptMatches, sameLicence } from
 import { DESKTOP_PLATFORMS } from "../../config/app/desktop/platform";
 import { LANGUAGES } from "../../config/settings/appearance/appearance";
 import type { Language } from "../../config/settings/appearance/appearance";
-import { SHA256_DIGEST } from "../../config/shared/identity";
+import { SHA256_DIGEST } from "../../constants/identity";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 import type { Settings } from "../../storage/entry";
 

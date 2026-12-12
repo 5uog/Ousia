@@ -5,7 +5,7 @@
 
 export const formattingCases = {
   setup: {
-    compileSources: () => ["config", "ui/client/regional"]
+    compileSources: () => ["config", "constants", "ui/client/regional"]
   },
 
   regionalDecimalDisplay: {
