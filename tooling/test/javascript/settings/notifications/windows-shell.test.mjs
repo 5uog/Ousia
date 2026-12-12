@@ -8,15 +8,16 @@ import { test } from "node:test";
 import { win32 } from "node:path";
 import messages from "../../../../messages/src/catalog.cjs";
 import { injected } from "../../fixtures/settings/runtime.fixture.mjs";
+import { windowsShellCases as testData } from "../../fixtures/settings/notifications/windows-shell.fixture.mjs";
 
 /** @param {boolean} packaged */
 function fixture(packaged) {
-  const programs = "C:\\Redirected Programs";
-  const executable = packaged ? "C:\\Ousia\\Ousia.exe" : "C:\\Source\\node_modules\\electron\\dist\\electron.exe";
-  const source = "C:\\Source";
-  const userData = "C:\\User\\Ousia";
-  const applicationId = "io.ousia.desktop";
-  const clsid = "{A8A95A25-B6B3-46CF-A948-8F8E7B8EFB55}";
+  const programs = testData.setup.programs;
+  const executable = packaged ? testData.setup.executable : testData.setup.executable2;
+  const source = testData.setup.source;
+  const userData = testData.setup.userData;
+  const applicationId = testData.setup.applicationId;
+  const clsid = testData.setup.clsid;
   const paths = { exe: executable, userData };
   const links = new Map();
   const files = new Map();
@@ -55,8 +56,8 @@ function fixture(packaged) {
   const window = {
     setAppDetails: (value) => appDetails.push(value)
   };
-  const identity = createWindowsShellIdentity("C:\\Windows");
-  const path = win32.join(programs, packaged ? "Ousia.lnk" : "Electron.lnk");
+  const identity = createWindowsShellIdentity(testData.setup.createWindowsShellIdentity);
+  const path = win32.join(programs, packaged ? testData.setup.joinSecond : testData.setup.joinSecondElectronLnk);
 
   return { identity, window, path, programs, source, executable, applicationId, clsid, links, files, writes, appDetails };
 }
@@ -65,8 +66,8 @@ function fixture(packaged) {
 function image(png) {
   return {
     resize(options) {
-      assert.equal(options.width, 256);
-      assert.equal(options.height, 256);
+      assert.equal(options.width, testData.setup.expectedWidth);
+      assert.equal(options.height, testData.setup.expectedHeight);
 
       return {
         toPNG: () => png
@@ -76,12 +77,13 @@ function image(png) {
 }
 
 test(messages.logText("test.settings.windows-shell-icon"), () => {
-  for (const packaged of [false, true]) {
+  const samples = testData.settingsWindowsShellIcon;
+  for (const packaged of samples.packagedCases()) {
     const { identity, window, path, programs, source, executable, applicationId, clsid, links, files, writes, appDetails } = fixture(packaged);
-    const initial = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-    const custom = Buffer.concat([initial, Buffer.from([1, 2, 3])]);
-    const foreignPath = win32.join(programs, packaged ? "Electron.lnk" : "Ousia.lnk");
-    const foreign = { target: "C:\\Other\\Other.exe", appUserModelId: "other.desktop", icon: "foreign.ico", iconIndex: 0 };
+    const initial = Buffer.from(samples.from());
+    const custom = Buffer.concat([initial, Buffer.from(samples.from2())]);
+    const foreignPath = win32.join(programs, packaged ? samples.joinSecond : samples.joinSecondOusiaLnk);
+    const foreign = samples.foreign();
     links.set(foreignPath, foreign);
     identity.synchronize(window, image(initial));
     assert.equal(writes.length, 0);
@@ -89,23 +91,23 @@ test(messages.logText("test.settings.windows-shell-icon"), () => {
     assert.equal(appDetails[0].appId, applicationId);
     const original = appDetails[0].appIconPath;
     const ico = files.get(original);
-    assert.equal(ico.readUInt16LE(2), 1);
-    assert.equal(ico.readUInt16LE(4), 1);
-    assert.equal(ico.readUInt32LE(14), initial.length);
-    assert.deepEqual(ico.subarray(ico.readUInt32LE(18)), initial);
+    assert.equal(ico.readUInt16LE(samples.readUInt16LE), 1);
+    assert.equal(ico.readUInt16LE(samples.readUInt16LEValue4), 1);
+    assert.equal(ico.readUInt32LE(samples.readUInt32LE), initial.length);
+    assert.deepEqual(ico.subarray(ico.readUInt32LE(samples.readUInt32LEValue18)), initial);
 
     identity.prepare(image(initial));
-    assert.deepEqual(writes.at(-1), { path, operation: "create" });
+    assert.deepEqual(writes.at(samples.at), { path, operation: samples.operation });
     assert.equal(links.get(path).icon, original);
-    assert.equal(links.get(path).args, packaged ? "" : `"${source}"`);
+    assert.equal(links.get(path).args, packaged ? samples.expectedArgs : `"${source}"`);
     assert.equal(links.get(path).appUserModelId, applicationId);
     assert.equal(links.get(path).toastActivatorClsid, clsid);
 
-    links.set(path, { target: executable, args: "", appUserModelId: applicationId, toastActivatorClsid: clsid, icon: executable, iconIndex: 0 });
+    links.set(path, { target: executable, args: samples.args, appUserModelId: applicationId, toastActivatorClsid: clsid, icon: executable, iconIndex: samples.iconIndex });
     identity.synchronize(window, image(initial));
     assert.equal(links.get(path).icon, original);
     assert.equal(links.get(path).toastActivatorClsid, clsid);
-    assert.equal(links.get(path).args, packaged ? "" : `"${source}"`);
+    assert.equal(links.get(path).args, packaged ? samples.expectedArgs : `"${source}"`);
     assert.deepEqual(links.get(foreignPath), foreign);
 
     identity.prepare(image(initial));
@@ -118,8 +120,8 @@ test(messages.logText("test.settings.windows-shell-icon"), () => {
     identity.synchronize(window, image(custom));
     const selected = links.get(path).icon;
     assert.notEqual(selected, original);
-    assert.equal(appDetails.at(-1).appIconPath, selected);
-    assert.deepEqual(files.get(selected).subarray(22), custom);
+    assert.equal(appDetails.at(samples.at).appIconPath, selected);
+    assert.deepEqual(files.get(selected).subarray(samples.subarray), custom);
     identity.synchronize(window, image(initial));
     assert.equal(links.get(path).icon, original);
 
