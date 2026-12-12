@@ -12,10 +12,10 @@ import { join } from "node:path";
 import { PROJECT_ROOT, MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../repository/config/paths.mjs";
 import { verifyNode, verifyTarReplacement } from "../../../docker/src/javascript/npm-contract.mjs";
 import messages from "../../../messages/src/catalog.cjs";
-import { NPM_PROBE_PATH, NPM_SEMVER_PACKAGE } from "../../../docker/config/provisioning.mjs";
+import { NPM_PROBE_PATH, NPM_PROBE_SOURCE_PATH, NPM_SEMVER_PACKAGE } from "../../../docker/config/provisioning.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { createRequire } from "node:module";
-import expectedProbe from "../fixtures/npm-tar-probe.fixture.mjs";
+import expectedProbe from "../../../docker/fixtures/npm-probe-source.mjs";
 import { npmContractCases as testData } from "../fixtures/docker/npm-contract.fixture.mjs";
 
 const npmDirectory = join(execFileSync(testData.setup.execFileSync, testData.setup.execFileSyncSecond(), { encoding: "utf8" }).trim(), testData.setup.joinSecond);
@@ -82,7 +82,8 @@ test(messages.logText("test.docker.npm_probe"), (context) => {
     env: { ...process.env, npm_config_cache: join(root, samples.joinSecond) },
     stdio: "pipe"
   });
-  const { source, consumerDirectory, fixture } = readJson(NPM_PROBE_PATH);
+  const { consumerDirectory, fixture } = readJson(NPM_PROBE_PATH);
+  const source = readJson(NPM_PROBE_SOURCE_PATH);
   const installed = join(root, consumerDirectory, DEPENDENCY_DIRECTORY, source.name, source.main);
   assert.equal(readFileSync(installed, "utf8"), readFileSync(join(PROJECT_ROOT, fixture), "utf8"));
   assert.equal(createRequire(import.meta.url)(installed).default, expectedProbe);

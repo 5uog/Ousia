@@ -1,0 +1,10 @@
+{
+  "consumer": {
+    "name": "ousia-npm-consumer",
+    "version": "1.0.0",
+    "private": true
+  },
+  "sourceDirectory": "source",
+  "consumerDirectory": "consumer",
+  "fixture": "tooling/docker/fixtures/npm-probe-source.mjs"
+}

@@ -6,7 +6,8 @@
 !tooling/docker/config/shell/downloads.env
 !tooling/docker/config/shell/packages.env
 !tooling/docker/config/shell/layout.env
-!tooling/docker/config/data/npm-probe.json
+!tooling/docker/fixtures/data/npm-probe.json
+!tooling/docker/fixtures/data/npm-probe-source.json
 !tooling/docker/scripts/provisioning/install-system.sh
 !tooling/docker/scripts/provisioning/install-toolchain.sh
 !tooling/docker/scripts/provisioning/refresh-npm-tar.sh
@@ -14,7 +15,7 @@
 !tooling/docker/scripts/javascript/verify-tar-replacement.mjs
 !tooling/docker/scripts/javascript/probe-npm.mjs
 !tooling/docker/src/javascript/npm-contract.mjs
-!tooling/test/javascript/fixtures/npm-tar-probe.fixture.mjs
+!tooling/docker/fixtures/npm-probe-source.mjs
 !tooling/repository/config/paths.mjs
 !tooling/docker/config/provisioning.mjs
 !tooling/docker/scripts/provisioning/setup-user.sh

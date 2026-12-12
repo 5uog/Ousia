@@ -8,11 +8,12 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { NPM_PROBE_PATH } from "../../config/provisioning.mjs";
+import { NPM_PROBE_PATH, NPM_PROBE_SOURCE_PATH, NPM_PROBE_OPTIONS } from "../../config/provisioning.mjs";
 import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 
 const [root, work, npmDirectory] = process.argv.slice(2);
-const { source, consumer, fixture, options, sourceDirectory: sourceName, consumerDirectory: consumerName } = JSON.parse(readFileSync(join(root, NPM_PROBE_PATH), "utf8"));
+const { consumer, fixture, sourceDirectory: sourceName, consumerDirectory: consumerName } = JSON.parse(readFileSync(join(root, NPM_PROBE_PATH), "utf8"));
+const source = JSON.parse(readFileSync(join(root, NPM_PROBE_SOURCE_PATH), "utf8"));
 
 const npm = JSON.parse(readFileSync(join(npmDirectory, MANIFEST_PATH), "utf8"));
 const npmCli = join(npmDirectory, npm.bin.npm);
@@ -21,7 +22,7 @@ const consumerDirectory = join(work, consumerName);
 
 /** @param {string} directory @param {string[]} args */
 function runNpm(directory, args) {
-  execFileSync(process.execPath, [npmCli, ...args, ...options], { cwd: directory, stdio: "inherit" });
+  execFileSync(process.execPath, [npmCli, ...args, ...NPM_PROBE_OPTIONS], { cwd: directory, stdio: "inherit" });
 }
 
 mkdirSync(sourceDirectory);
