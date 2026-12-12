@@ -66,7 +66,12 @@ def oci_archive(root, member, include_sbom=True):
   layer = archive_bytes([(member, ARCHIVE_MEMBER_CONTENT)])
   config = add(
     encode(
-      {'os': 'linux', 'architecture': IMAGE_ARCHITECTURE, 'config': {'User': 'ousia'}, 'rootfs': {'diff_ids': [sha(layer)]}}
+      {
+        'os': 'linux',
+        'architecture': IMAGE_ARCHITECTURE,
+        'config': {'User': 'ousia'},
+        'rootfs': {'diff_ids': [sha(layer)]},
+      },
     ),
     'application/vnd.oci.image.config.v1+json',
   )

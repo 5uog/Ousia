@@ -22,7 +22,10 @@ class ImageArchiveTests(ArchiveFixture, unittest.TestCase):
 
     for member in IMAGE_DENIED_MEMBERS:
       self.assertNotEqual(self.verify('oci', oci_archive(self.root, member), IMAGE_ARCHITECTURE).returncode, 0)
-    self.assertNotEqual(self.verify('oci', oci_archive(self.root, IMAGE_ALLOWED_MEMBER, False), IMAGE_ARCHITECTURE).returncode, 0)
+    self.assertNotEqual(
+      self.verify('oci', oci_archive(self.root, IMAGE_ALLOWED_MEMBER, False), IMAGE_ARCHITECTURE).returncode,
+      0,
+    )
 
 
 if __name__ == '__main__':
