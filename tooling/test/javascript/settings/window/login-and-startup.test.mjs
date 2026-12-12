@@ -13,6 +13,7 @@ import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createLinuxLogin, LOGIN_ENTRY, desktopEntryExec, PRODUCT, DESKTOP_PLATFORMS, applyStartupWindowState } from "../../fixtures/settings/desktop.fixture.mjs";
 import { loginAndStartupCases as testData } from "../../fixtures/settings/window/login-and-startup.fixture.mjs";
 import { createStartupWindowMock } from "../../mocks/startup-window.mock.mjs";
+import { createWindowsLoginMock } from "../../mocks/windows-login.mock.mjs";
 
 test(messages.logText("test.settings.linux-login"), () => {
   const samples = testData.settingsLinuxLogin;
@@ -69,30 +70,7 @@ test(messages.logText("test.settings.windows-login"), () => {
   const executable = `C:\\Program Files\\${PRODUCT.name}\\${PRODUCT.name}.exe`;
   const quoted = `"${executable}"`;
   const entry = { name: PRODUCT.appId, path: executable, scope: samples.scope, args: samples.args(), enabled: samples.enabled };
-  let items = [];
-  let writes = 0;
-  let packaged = true;
-  const app = {
-    get isPackaged() {
-      return packaged;
-    },
-    getPath: () => executable,
-    getLoginItemSettings(options) {
-      assert.equal(options.path, quoted);
-      assert.deepEqual(options.args, samples.expectedArgs());
-      return { openAtLogin: samples.openAtLogin, executableWillLaunchAtLogin: items.some((item) => item.enabled), launchItems: items };
-    },
-    setLoginItemSettings(options) {
-      assert.equal(options.path, quoted);
-      assert.equal(options.name, PRODUCT.appId);
-      assert.deepEqual(options.args, samples.expectedArgs());
-
-      writes += 1;
-      items = options.openAtLogin ? [
-        { ...entry }
-      ] : samples.app();
-    }
-  };
+  const { app, reads, writes, setItems, setPackaged } = createWindowsLoginMock(samples, executable, entry);
   const { createLoginRegistration } = injected("src/app/lifecycle/login/login.js", {
     electron: { app },
     "node:process": { platform: DESKTOP_PLATFORMS.windows, env: samples.env() },
@@ -106,16 +84,16 @@ test(messages.logText("test.settings.windows-login"), () => {
   assert.equal(login.read(), false);
   assert.equal(login.write(samples.write), true);
   assert.equal(login.reconcile(samples.reconcile), true);
-  items = [
+  setItems([
     { ...entry, name: entry.name.toUpperCase(), path: executable.toUpperCase() }
-  ];
+  ]);
   assert.equal(login.read(), true);
 
-  items = [
+  setItems([
     { ...entry, enabled: samples.enabledDisabled }
-  ];
+  ]);
   assert.equal(login.reconcile(samples.reconcile), false);
-  assert.equal(writes, 1);
+  assert.equal(writes.length, samples.expectedWritesAfterReconcile);
 
   for (const unrelated of [
     { ...entry, scope: samples.scopeMachine },
@@ -123,19 +101,30 @@ test(messages.logText("test.settings.windows-login"), () => {
     { ...entry, args: samples.unrecognizedStartupArguments() },
     { ...entry, path: `C:\\Other\\${PRODUCT.name}.exe` }
   ]) {
-    items = [unrelated];
+    setItems([unrelated]);
     assert.equal(login.read(), false);
   }
 
-  items = [
+  setItems([
     { ...entry }
-  ];
+  ]);
   assert.equal(login.write(samples.writeDisabled), false);
-  assert.equal(writes, samples.expectedWrites);
+  assert.equal(writes.length, samples.expectedWrites);
 
-  packaged = false;
+  setPackaged(samples.unpacked);
   assert.equal(login.available(), false);
   assert.equal(login.read(), null);
   assert.throws(() => login.write(samples.write), errorId("error.desktop.unsupported"));
-  assert.equal(writes, samples.expectedWrites);
+  assert.equal(writes.length, samples.expectedWrites);
+
+  assert.ok(reads.length > 0);
+  for (const options of reads) {
+    assert.equal(options.path, quoted);
+    assert.deepEqual(options.args, samples.expectedArgs());
+  }
+  for (const options of writes) {
+    assert.equal(options.path, quoted);
+    assert.equal(options.name, PRODUCT.appId);
+    assert.deepEqual(options.args, samples.expectedArgs());
+  }
 });

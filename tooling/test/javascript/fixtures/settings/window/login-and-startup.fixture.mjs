@@ -41,6 +41,9 @@ export const loginAndStartupCases = {
   },
 
   settingsWindowsLogin: {
+    initiallyPackaged: true,
+    unpacked: false,
+    expectedWritesAfterReconcile: 1,
     scope: "user",
     args: () => [],
     enabled: true,
