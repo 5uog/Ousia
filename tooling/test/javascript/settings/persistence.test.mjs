@@ -17,20 +17,20 @@ import { persistenceCases as testData } from "../fixtures/settings/persistence.f
 
 test(messages.logText("test.settings.sqlite"), () => {
   const samples = testData.settingsSqlite;
-  const path = join(root, samples.joinSecond);
+  const path = join(root, samples.databaseName);
   let database = openDatabase(path);
   let settings = createSettings(database);
   const legacy = { ...DEFAULT_APPEARANCE };
   delete legacy.playSplashGif;
   settings.write(APPEARANCE_STORAGE.key, legacy);
   assert.deepEqual(settings.readTyped(APPEARANCE_STORAGE), DEFAULT_APPEARANCE);
-  assert.deepEqual(settings.readVersioned(definition), { version: fixtureSchema, revision: INITIAL_SETTING_REVISION, value: samples.value });
-  const stored = settings.writeVersioned(definition, INITIAL_SETTING_REVISION, samples.writeVersionedThird);
+  assert.deepEqual(settings.readVersioned(definition), { version: fixtureSchema, revision: INITIAL_SETTING_REVISION, value: samples.initialValue });
+  const stored = settings.writeVersioned(definition, INITIAL_SETTING_REVISION, samples.updatedValue);
   assert.equal(stored.value, true);
-  assert.throws(() => settings.writeVersioned(definition, INITIAL_SETTING_REVISION, samples.writeVersionedThirdDisabled), errorId("error.settings.conflict"));
-  assert.throws(() => settings.writeVersioned(definition, stored.revision, /** @type {never} */ (samples.writeVersioned)), errorId("error.invalid.request"));
+  assert.throws(() => settings.writeVersioned(definition, INITIAL_SETTING_REVISION, samples.rejectedValue), errorId("error.settings.conflict"));
+  assert.throws(() => settings.writeVersioned(definition, stored.revision, /** @type {never} */ (samples.invalidValue)), errorId("error.invalid.request"));
   database.exec(READ_ONLY_FIXTURE_SQL);
-  assert.throws(() => settings.writeVersioned(definition, stored.revision, samples.writeVersionedThirdDisabled), errorId("error.storage.settings"));
+  assert.throws(() => settings.writeVersioned(definition, stored.revision, samples.rejectedValue), errorId("error.storage.settings"));
   database.close();
   database = openDatabase(path);
   settings = createSettings(database);
@@ -49,28 +49,28 @@ test(messages.logText("test.settings.application-state"), async () => {
     let readFail = false;
     const failures = [];
     service.setFailureReporter((key, error, detail) => failures.push({ key, error, detail }));
-    service.connect(samples.connect, (value) => {
-      if (fail) throw new ApplicationFailure(samples.applicationFailure(), samples.applicationFailureSecond);
+    service.connect(samples.topmostKey, (value) => {
+      if (fail) throw new ApplicationFailure(samples.applyFailureMessage(), samples.applyFailureDetail);
 
       effective = value;
       return effective;
     }, () => {
-      if (readFail) throw new Error(messages.errorText("tooling.export.write_failed", samples.errorTextSecond, samples.errorTextThird));
+      if (readFail) throw new Error(messages.errorText("tooling.export.write_failed", samples.failedReadSubject, samples.failedReadDetail));
       return effective;
     });
-    const update = (value) => service.update({ key: samples.key, expectedRevision: service.snapshot().alwaysOnTop.record.revision, value });
-    const applied = await update(samples.update);
-    assert.deepEqual(applied.application, samples.expectedApplication());
+    const update = (value) => service.update({ key: samples.topmostKey, expectedRevision: service.snapshot().alwaysOnTop.record.revision, value });
+    const applied = await update(samples.enabledValue);
+    assert.deepEqual(applied.application, samples.appliedState());
     fail = true;
-    const failed = await update(samples.updateDisabled);
-    assert.deepEqual(failed.application, samples.expectedApplicationStoredTimingStatus());
+    const failed = await update(samples.disabledValue);
+    assert.deepEqual(failed.application, samples.failedState());
     readFail = true;
-    await update(samples.updateDisabled);
-    assert.match(failures.at(samples.at).detail, samples.expectedDetail());
-    assert.match(failures.at(samples.at).detail, samples.expectedDetail2());
+    await update(samples.disabledValue);
+    assert.match(failures.at(samples.lastFailureIndex).detail, samples.applyFailurePattern());
+    assert.match(failures.at(samples.lastFailureIndex).detail, samples.readFailurePattern());
     const revision = service.snapshot().background.record.revision;
-    const pending = await service.update({ key: samples.keyBackground, expectedRevision: revision, value: samples.value });
-    assert.deepEqual(pending.application, samples.expectedApplication2());
+    const pending = await service.update({ key: samples.backgroundKey, expectedRevision: revision, value: samples.backgroundEnabledValue });
+    assert.deepEqual(pending.application, samples.pendingBackgroundState());
   } finally {
     database.close();
   }
@@ -78,42 +78,42 @@ test(messages.logText("test.settings.application-state"), async () => {
 
 test(messages.logText("test.settings.desktop-storage"), async () => {
   const samples = testData.settingsDesktopStorage;
-  const path = join(root, samples.joinSecond);
+  const path = join(root, samples.databaseName);
   let database = openDatabase(path);
   try {
     let settings = createDesktopSettings(createSettings(database));
-    assert.equal(DESKTOP_SETTING_IDS.length, samples.expectedLength);
-    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, samples.expectedSize);
+    assert.equal(DESKTOP_SETTING_IDS.length, samples.expectedSettingCount);
+    assert.equal(new Set(DESKTOP_SETTING_IDS.map((key) => DESKTOP_SETTINGS[key].key)).size, samples.expectedUniqueKeyCount);
     for (const key of DESKTOP_SETTING_IDS) {
       const { record } = settings.snapshot()[key];
       assert.equal(settings.get(key), record.value);
-      assert.ok(isRequest(samples.isRequest, {
+      assert.ok(isRequest(samples.requestId, {
         version: CONTRACT_VERSION,
         input: { key, expectedRevision: record.revision, value: record.value }
       }));
     }
-    assert.equal(settings.get(samples.get), samples.expectedGet);
-    settings.connect(samples.connect, (value) => value);
-    await assert.rejects(() => settings.update({ key: samples.key, expectedRevision: INITIAL_SETTING_REVISION, value: samples.value }), errorId("error.invalid.request"));
-    const style = await settings.update({ key: samples.key, expectedRevision: INITIAL_SETTING_REVISION, value: samples.valueSystem });
-    assert.equal(style.application.effective, samples.expectedEffective);
+    assert.equal(settings.get(samples.confirmationStyleKey), samples.initialConfirmationStyle);
+    settings.connect(samples.confirmationStyleKey, (value) => value);
+    await assert.rejects(() => settings.update({ key: samples.confirmationStyleKey, expectedRevision: INITIAL_SETTING_REVISION, value: samples.invalidValue }), errorId("error.invalid.request"));
+    const style = await settings.update({ key: samples.confirmationStyleKey, expectedRevision: INITIAL_SETTING_REVISION, value: samples.systemConfirmationStyle });
+    assert.equal(style.application.effective, samples.expectedConfirmationStyle);
 
     let top = false;
-    settings.connect(samples.connectAlwaysOnTop, (value) => {
+    settings.connect(samples.topmostKey, (value) => {
       top = value;
       return top;
     }, () => top);
-    const change = { key: samples.keyAlwaysOnTop, expectedRevision: INITIAL_SETTING_REVISION, value: samples.valueEnabled };
+    const change = { key: samples.topmostKey, expectedRevision: INITIAL_SETTING_REVISION, value: samples.enabledValue };
     const accepted = await settings.update(change);
     assert.equal(accepted.application.effective, true);
-    assert.equal(accepted.application.status, samples.expectedStatus);
+    assert.equal(accepted.application.status, samples.appliedStatus);
     await assert.rejects(() => settings.update(change), errorId("error.settings.conflict"));
-    await assert.rejects(() => settings.update({ ...change, value: samples.value }), errorId("error.invalid.request"));
-    settings.connect(samples.connectAlwaysOnTop, () => {
-      throw new ApplicationFailure(samples.applicationFailure());
+    await assert.rejects(() => settings.update({ ...change, value: samples.invalidValue }), errorId("error.invalid.request"));
+    settings.connect(samples.topmostKey, () => {
+      throw new ApplicationFailure(samples.applyFailureMessage());
     }, () => top);
-    const failed = await settings.update({ ...change, expectedRevision: accepted.record.revision, value: samples.valueDisabled });
-    assert.equal(failed.application.status, samples.expectedStatusFailed);
+    const failed = await settings.update({ ...change, expectedRevision: accepted.record.revision, value: samples.disabledValue });
+    assert.equal(failed.application.status, samples.failedStatus);
     assert.equal(failed.application.stored, false);
     assert.equal(failed.application.effective, true);
     database.exec(READ_ONLY_FIXTURE_SQL);
@@ -123,12 +123,12 @@ test(messages.logText("test.settings.desktop-storage"), async () => {
     database = openDatabase(path);
     settings = createDesktopSettings(createSettings(database));
     assert.deepEqual(settings.snapshot().alwaysOnTop.record, failed.record);
-    assert.equal(settings.get(samples.get), samples.expectedGetSystem);
-    assert.equal(settings.get(samples.getTray), true);
+    assert.equal(settings.get(samples.confirmationStyleKey), samples.persistedConfirmationStyle);
+    assert.equal(settings.get(samples.trayKey), true);
     const prior = settings.snapshot().background.record.revision;
-    await settings.update({ key: samples.keyBackground, expectedRevision: prior, value: samples.valueEnabled });
-    settings.recordEffective(samples.recordEffective, samples.recordEffectiveSecond, undefined, prior);
-    assert.deepEqual(settings.snapshot().background.application, samples.expectedApplication());
+    await settings.update({ key: samples.backgroundKey, expectedRevision: prior, value: samples.enabledValue });
+    settings.recordEffective(samples.backgroundKey, samples.backgroundEffectiveValue, undefined, prior);
+    assert.deepEqual(settings.snapshot().background.application, samples.pendingBackgroundState());
   } finally {
     database.close();
   }
