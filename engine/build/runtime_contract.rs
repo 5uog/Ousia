@@ -37,8 +37,12 @@ pub fn generate(sources: &[&str], fields: &[(&str, &str, &str)]) {
 }
 
 pub fn generate_error_codes(symbols: &[&str]) {
+  generate_identifiers("../../../src/constants/data/worker-errors.json", "error_codes.rs", symbols);
+}
+
+pub fn generate_identifiers(source: &str, output_file: &str, symbols: &[&str]) {
   let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
-  let path = manifest.join("../../../src/constants/data/worker-errors.json");
+  let path = manifest.join(source);
   println!("cargo:rerun-if-changed={}", path.display());
   let document = fs::read_to_string(path).unwrap();
   let mut output = String::new();
@@ -62,5 +66,5 @@ pub fn generate_error_codes(symbols: &[&str]) {
     output.push_str(&format!("pub const {symbol}: &str = {:?};\n", matched.unwrap()));
   }
 
-  fs::write(PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("error_codes.rs"), output).unwrap();
+  fs::write(PathBuf::from(env::var_os("OUT_DIR").unwrap()).join(output_file), output).unwrap();
 }

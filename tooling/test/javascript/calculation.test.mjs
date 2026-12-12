@@ -35,7 +35,7 @@ const { decodeEvent, encodeRequest } = load("runtime/protocol.js");
 
 const { ApplicationFailure } = load("config/shared/messages/failure.js");
 const { JOB_ARTIFACT } = load("constants/jobs.js");
-const { WORKER_VERSION, WORKER_ERRORS } = load("constants/worker.js");
+const { WORKER_VERSION, WORKER_ERRORS, ROUNDING_MODES } = load("constants/worker.js");
 const { WORKER } = load("config/runtime/policy.js");
 const queries = load("storage/database/queries/statements.json");
 const migrations = load("storage/database/schemas/migrations.json");
@@ -211,6 +211,12 @@ test(messages.logText("test.calculation.protocol"), () => {
   assert.deepEqual(WORKER_ERRORS, samples.acceptedErrorCodes());
   for (const code of samples.acceptedErrorCodes()) assert.deepEqual(decodeEvent(JSON.stringify([WORKER_VERSION, id, samples.errorEvent, code]), id, input), { kind: samples.errorEvent, code });
   assert.throws(() => decodeEvent(JSON.stringify([WORKER_VERSION, id, samples.errorEvent, samples.unsupportedErrorCode]), id, input));
+
+  const { isCalculationInput } = load("config/runtime/schemas/validation.js");
+  const multiplication = testData.calculationNativeWorker.halfEvenMultiplication();
+  assert.deepEqual(ROUNDING_MODES, samples.acceptedRoundingModes());
+  for (const mode of samples.acceptedRoundingModes()) assert.equal(isCalculationInput({ ...multiplication, rounding: mode }), true);
+  assert.equal(isCalculationInput({ ...multiplication, rounding: samples.unsupportedRoundingMode }), false);
 });
 
 const projection = testData.setup.projection();
@@ -417,6 +423,11 @@ test(messages.logText("test.calculation.native-worker"), async () => {
     assert.equal(horizon.points.length, samples.expectedMaximumHorizonPoints);
     assert.deepEqual(horizon.points.at(samples.finalPointIndex), samples.expectedMaximumHorizonEndpoint());
     assert.deepEqual(await execute(samples.halfEvenMultiplication()), samples.expectedHalfEvenResult());
+    for (const { mode, positive, negative } of samples.roundingCases()) {
+      const multiplication = { ...samples.halfEvenMultiplication(), rounding: mode };
+      assert.deepEqual(await execute(multiplication), { ...samples.expectedHalfEvenResult(), amount: positive });
+      assert.deepEqual(await execute({ ...multiplication, amount: samples.negativeHalfUnit }), { ...samples.expectedHalfEvenResult(), amount: negative });
+    }
     await assert.rejects(execute({ ...input, otherCurrency: samples.mismatchedCurrency }));
 
     const reference = await execute(samples.referenceRequest());

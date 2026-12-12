@@ -4,10 +4,7 @@
 pub use crate::config::runtime_contract::VERSION;
 pub const ADD: &str = "add";
 pub const MULTIPLY: &str = "multiply";
-pub const HALF_EVEN: &str = "half_even";
-pub const TOWARD_ZERO: &str = "toward_zero";
-pub const FLOOR: &str = "floor";
-pub const CEILING: &str = "ceiling";
+include!(concat!(env!("OUT_DIR"), "/rounding_modes.rs"));
 pub const REFERENCE_QUANTITY_INSTRUMENT: &str = "reference";
 pub const PROJECTION: &str = "projection";
 pub const REFERENCE: &str = "reference";

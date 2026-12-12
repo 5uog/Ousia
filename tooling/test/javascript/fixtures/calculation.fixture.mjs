@@ -91,7 +91,9 @@ export const calculationCases = {
     expectedEvent: "result",
     errorEvent: "error",
     acceptedErrorCodes: () => ["malformed", "version", "unknown_operation", "invalid_decimal", "overflow", "currency_mismatch", "non_finite", "reference_mismatch"],
-    unsupportedErrorCode: "unsupported_error"
+    unsupportedErrorCode: "unsupported_error",
+    acceptedRoundingModes: () => ["half_even", "toward_zero", "floor", "ceiling"],
+    unsupportedRoundingMode: "unsupported_rounding"
   },
 
   calculationProjection: {
@@ -229,6 +231,13 @@ export const calculationCases = {
     expectedMaximumHorizonEndpoint: () => ({ month: 1200, amount: "1200" }),
     halfEvenMultiplication: () => ({ kind: "multiply", currency: "JPY", amount: "2.5", quantity: "1", scale: 0, rounding: "half_even" }),
     expectedHalfEvenResult: () => ({ kind: "money", currency: "JPY", amount: "2" }),
+    negativeHalfUnit: "-2.5",
+    roundingCases: () => [
+      { mode: "half_even", positive: "2", negative: "-2" },
+      { mode: "toward_zero", positive: "2", negative: "-2" },
+      { mode: "floor", positive: "2", negative: "-3" },
+      { mode: "ceiling", positive: "3", negative: "-2" }
+    ],
     mismatchedCurrency: "USD",
     referenceRequest: () => ({ kind: "reference" }),
     expectedReferenceResultKind: /** @type {const} */ ("reference")
