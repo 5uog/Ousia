@@ -49,38 +49,27 @@ export const hierarchyCases = {
     expectedSettingsMenuEndPadding: /** @type {const} */ (4),
 
     settingsMenuEndPaddingFourthValue5: 5,
-
     settingsMenuEndPaddingFourthValue5001: 5.001,
-
     settingsMenuEndPaddingSecondValue0: 0,
     settingsMenuEndPaddingFourthValue4: 4
   },
 
   settingsStyleProjection: {
     push: null,
-
     returnedValue: "",
 
     property: /** @type {const} */ ("--test-length"),
-
     projectPixelLengthThird: 20,
-
     projectPixelLengthThirdValue215: 21.5,
-
     projectStylePropertyThird: "21.5px",
-
     projectStylePropertyThirdNull: null,
-
     expectedWrites: "20px",
     expectedWritesValue215px: "21.5px",
     expectedWritesNull: null,
 
     attribute: /** @type {const} */ ("data-density"),
-
     projectAttributeThird: "compact",
-
     projectAttributeThirdNull: null,
-
     expectedMutations: "compact",
     expectedMutationsNull: null
   },
