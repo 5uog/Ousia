@@ -20,12 +20,12 @@ import { runCargo } from "../../repository/src/execution/cargo.mjs";
 import { compileSources } from "./helpers/compile.mjs";
 import { calculationCases as testData } from "./fixtures/calculation.fixture.mjs";
 
-const root = mkdtempSync(join(tmpdir(), testData.setup.joinSecond));
+const root = mkdtempSync(join(tmpdir(), testData.setup.temporaryScope));
 after(() => rmSync(root, { recursive: true, force: true }));
-const compiled = compileSources(testData.setup.compileSources(), join(root, testData.setup.joinSecondCompiled));
+const compiled = compileSources(testData.setup.compileSources(), join(root, testData.setup.compiledDirectory));
 
 const require = createRequire(import.meta.url);
-const load = (path) => require(join(compiled, testData.setup.joinSecondSrc, path));
+const load = (path) => require(join(compiled, testData.setup.sourceDirectory, path));
 
 const { openStorage } = load("storage/entry.js");
 const { createJobs } = load("jobs/entry.js");
@@ -39,13 +39,13 @@ const queries = load("storage/database/queries/statements.json");
 const migrations = load("storage/database/schemas/migrations.json");
 const { SETTING_KEYS, STORAGE_PATHS } = load("config/storage/paths.js");
 
-const fresh = () => mkdtempSync(join(root, testData.setup.joinSecondState));
+const fresh = () => mkdtempSync(join(root, testData.setup.storageScope));
 
 const input = testData.setup.input();
 const result = testData.setup.result();
 
 const digest = (value) => createHash("sha256").update(value).digest("hex");
-const identity = digest(testData.setup.digest);
+const identity = digest(testData.setup.engineIdentitySeed);
 
 function manifest(storage) {
   return { schema: JOB_ARTIFACT.schema, jobId: randomUUID(), createdAt: new Date().toISOString(), input, outputRoot: storage.fileRoot(), engineSha256: identity, protocolVersion: WORKER.protocolVersion, resources: testData.setup.resources() };
@@ -59,17 +59,17 @@ test(messages.logText("test.calculation.migration"), () => {
   db.exec(queries.initialize);
   db.exec(migrations.history);
 
-  for (const migration of migrations.migrations.slice(samples.slice, samples.sliceSecond)) {
+  for (const migration of migrations.migrations.slice(samples.legacyMigrationStart, samples.legacyMigrationEnd)) {
     for (const sql of migration.statements) db.exec(sql);
 
     db.prepare(queries.recordMigration).run(migration.version, digest(JSON.stringify(migration)), new Date().toISOString());
   }
 
-  db.prepare(queries.writeSetting).run(samples.run, JSON.stringify(samples.stringify()), new Date().toISOString());
+  db.prepare(queries.writeSetting).run(samples.retainedSettingKey, JSON.stringify(samples.retainedSettingValue()), new Date().toISOString());
   db.close();
 
   let storage = openStorage(directory);
-  assert.deepEqual(storage.settings.read(samples.read), samples.expectedRead());
+  assert.deepEqual(storage.settings.read(samples.retainedSettingReadKey), samples.expectedRetainedSetting());
   const store = storage.jobs;
   const queued = store.insert(manifest(storage));
 
@@ -81,7 +81,7 @@ test(messages.logText("test.calculation.migration"), () => {
   const cancelled = store.insert(manifest(storage));
 
   store.begin(cancelled.id, randomUUID());
-  store.transition(cancelled.id, samples.transitionSecond, samples.transitionThird);
+  store.transition(cancelled.id, samples.runningState, samples.cancelRequestedState);
 
   const recovered = store.insert(manifest(storage));
   store.begin(recovered.id, randomUUID());
@@ -89,20 +89,20 @@ test(messages.logText("test.calculation.migration"), () => {
 
   const completed = store.insert(manifest(storage));
   store.begin(completed.id, randomUUID());
-  store.progress(completed.id, samples.progressSecond());
+  store.progress(completed.id, samples.completedProgress());
   store.commitResult(completed.id, result);
 
   storage.close();
   storage = openStorage(directory);
 
-  assert.equal(storage.jobs.get(queued.id).state, samples.expectedState);
-  assert.equal(storage.jobs.get(interrupted.id).state, samples.expectedStateFailed);
-  assert.equal(storage.jobs.get(cancelled.id).state, samples.expectedStateCancelled);
-  assert.equal(storage.jobs.get(recovered.id).state, samples.expectedStateCompleted);
+  assert.equal(storage.jobs.get(queued.id).state, samples.expectedQueuedState);
+  assert.equal(storage.jobs.get(interrupted.id).state, samples.expectedInterruptedState);
+  assert.equal(storage.jobs.get(cancelled.id).state, samples.expectedCancelledState);
+  assert.equal(storage.jobs.get(recovered.id).state, samples.expectedCompletedState);
   assert.deepEqual(storage.jobs.result(recovered.id).result, result);
   assert.deepEqual(storage.jobs.result(completed.id).result, result);
 
-  storage.jobs.transition(queued.id, samples.transitionSecondQueued, samples.transitionThirdCancelled);
+  storage.jobs.transition(queued.id, samples.queuedState, samples.cancelledState);
 
   const old = storage.fileRoot();
 
@@ -124,7 +124,7 @@ test(messages.logText("test.calculation.file-commit"), () => {
 
   db.exec(queries.initialize);
 
-  const bytes = Buffer.from(samples.from);
+  const bytes = Buffer.from(samples.retainedContent);
   const ids = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
 
   for (const [index, id] of ids.entries()) {
@@ -132,8 +132,8 @@ test(messages.logText("test.calculation.file-commit"), () => {
     const temporary = `${STORAGE_PATHS.staging}/${id}`;
     const now = new Date().toISOString();
 
-    writeFileSync(join(base, temporary), index === 3 ? Buffer.from(samples.fromCorrupt) : bytes);
-    db.prepare(queries.insertFile).run(id, samples.runSecond, object, bytes.length, digest(bytes), samples.runSixth, now);
+    writeFileSync(join(base, temporary), index === 3 ? Buffer.from(samples.corruptedContent) : bytes);
+    db.prepare(queries.insertFile).run(id, samples.fileKind, object, bytes.length, digest(bytes), samples.fileOrigin, now);
     db.prepare(queries.insertPending).run(id, temporary, now);
     if (index === 1 || index === 2) renameSync(join(base, temporary), join(base, object));
 
@@ -145,7 +145,7 @@ test(messages.logText("test.calculation.file-commit"), () => {
 
   db.close();
   storage = openStorage(directory);
-  for (const id of ids.slice(samples.slice, samples.sliceSecond)) assert.deepEqual(storage.files.read(id), bytes);
+  for (const id of ids.slice(samples.recoverableStart, samples.recoverableEnd)) assert.deepEqual(storage.files.read(id), bytes);
 
   assert.throws(() => storage.files.get(ids[3]));
   assert.equal(existsSync(join(base, STORAGE_PATHS.staging, ids[3])), false);
@@ -166,7 +166,7 @@ test(messages.logText("test.calculation.queue-cancel"), async () => {
         resolve = yes;
         reject = no;
       });
-      const control = { id, resolve, reject, cancelled: samples.cancelled };
+      const control = { id, resolve, reject, cancelled: samples.initialCancellationState };
 
       controls.push(control);
 
@@ -194,20 +194,20 @@ test(messages.logText("test.calculation.queue-cancel"), async () => {
   assert.equal(controls[0].cancelled, true);
   controls[0].resolve(result);
   await immediate();
-  assert.equal(storage.jobs.get(a.id).state, samples.expectedState);
+  assert.equal(storage.jobs.get(a.id).state, samples.expectedCancelledState);
   assert.throws(() => jobs.result(a.id));
-  controls[1].reject(new ApplicationFailure(samples.applicationFailure()));
+  controls[1].reject(new ApplicationFailure(samples.runtimeFailure()));
   await immediate();
-  assert.equal(storage.jobs.get(b.id).state, samples.expectedStateFailed);
+  assert.equal(storage.jobs.get(b.id).state, samples.expectedFailedState);
   controls[2].resolve(result);
   await immediate();
-  assert.equal(storage.jobs.get(c.id).state, samples.expectedStateCompleted);
+  assert.equal(storage.jobs.get(c.id).state, samples.expectedCompletedState);
   assert.deepEqual(jobs.result(c.id).result, result);
   jobs.start();
   await immediate();
   assert.deepEqual(outcomes, [
-    { id: b.id, state: samples.state, stored: samples.stored },
-    { id: c.id, state: samples.stateCompleted, stored: samples.storedCompleted }
+    { id: b.id, state: samples.reportedFailedState, stored: samples.persistedFailedState },
+    { id: c.id, state: samples.reportedCompletedState, stored: samples.persistedCompletedState }
   ]);
   assert.deepEqual(errors, samples.expectedErrors());
   assert.deepEqual(operations, samples.expectedOperations());
@@ -219,11 +219,11 @@ test(messages.logText("test.calculation.protocol"), () => {
   const samples = testData.calculationProtocol;
   const id = randomUUID();
   assert.equal(JSON.parse(encodeRequest(id, input))[1], id);
-  assert.throws(() => decodeEvent(samples.decodeEvent, id, input));
-  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, randomUUID(), samples.stringify, samples.stringifyMoney, samples.stringifyJPY, samples.stringifyValue15]), id, input));
-  assert.throws(() => decodeEvent(JSON.stringify([samples.stringifyValue999, id, samples.stringify, samples.stringifyMoney, samples.stringifyJPY, samples.stringifyValue15]), id, input));
-  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, id, samples.stringify, samples.stringifyMoney, samples.stringifyUSD, samples.stringifyValue15]), id, input));
-  assert.deepEqual(decodeEvent(JSON.stringify([WORKER.protocolVersion, id, samples.stringify, samples.stringifyMoney, samples.stringifyJPY, samples.stringifyValue15]), id, input), { kind: samples.kind, value: result });
+  assert.throws(() => decodeEvent(samples.malformedJson, id, input));
+  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, randomUUID(), samples.resultEvent, samples.moneyResult, samples.matchingCurrency, samples.expectedAmount]), id, input));
+  assert.throws(() => decodeEvent(JSON.stringify([samples.unsupportedProtocolVersion, id, samples.resultEvent, samples.moneyResult, samples.matchingCurrency, samples.expectedAmount]), id, input));
+  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, id, samples.resultEvent, samples.moneyResult, samples.mismatchedCurrency, samples.expectedAmount]), id, input));
+  assert.deepEqual(decodeEvent(JSON.stringify([WORKER.protocolVersion, id, samples.resultEvent, samples.moneyResult, samples.matchingCurrency, samples.expectedAmount]), id, input), { kind: samples.expectedEvent, value: result });
 });
 
 const projection = testData.setup.projection();
@@ -236,31 +236,31 @@ test(messages.logText("test.calculation.projection"), () => {
   assert.equal(isCalculationInput(projection), true);
 
   for (const invalid of [
-    { ...projection, months: samples.months },
-    { ...projection, months: samples.monthsValue0 },
-    { ...projection, monthlyRate: samples.monthlyRate },
-    { ...projection, initial: samples.initial },
-    { ...projection, contribution: samples.contribution }
+    { ...projection, months: samples.excessiveHorizon },
+    { ...projection, months: samples.emptyHorizon },
+    { ...projection, monthlyRate: samples.belowTotalLossRate },
+    { ...projection, initial: samples.excessInitialPrecision },
+    { ...projection, contribution: samples.negativeContribution }
   ]) assert.equal(isCalculationInput(invalid), false);
 
-  assert.equal(isCalculationInput({ ...projection, months: samples.monthsValue1200, monthlyRate: samples.monthlyRateValue100 }), true);
-  assert.deepEqual(JSON.parse(encodeRequest(id, projection)), [WORKER.protocolVersion, id, samples.expectedParse, samples.expectedParseJPY, samples.expectedParseValue10000, samples.expectedParseValue1000, samples.expectedParseValue1, samples.expectedParseValue2, samples.expectedParseValue0]);
-  const frame = [WORKER.protocolVersion, id, samples.frame, samples.frameProjection, samples.frameJPY, samples.frameValue12000, samples.frameValue211, samples.frameValue0, samples.frameValue10000, samples.frameValue2, samples.frameValue12211];
-  assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: samples.kind, value: projectionResult });
+  assert.equal(isCalculationInput({ ...projection, months: samples.maximumHorizon, monthlyRate: samples.totalLossRate }), true);
+  assert.deepEqual(JSON.parse(encodeRequest(id, projection)), [WORKER.protocolVersion, id, ...samples.expectedRequestTail()]);
+  const frame = [WORKER.protocolVersion, id, ...samples.expectedResultTail()];
+  assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: samples.expectedEvent, value: projectionResult });
 
-  for (const [index, replacement] of samples.indexReplacementCases()) {
+  for (const [index, replacement] of samples.corruptedResultFields()) {
     const corrupt = [...frame];
     corrupt[index] = replacement;
     assert.throws(() => decodeEvent(JSON.stringify(corrupt), id, projection));
   }
 
-  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, id, samples.stringify, samples.stringifyValue1, samples.stringifyValue3, samples.stringifyCalculation]), id, projection));
+  assert.throws(() => decodeEvent(JSON.stringify([WORKER.protocolVersion, id, ...samples.invalidProgressTail()]), id, projection));
   const directory = fresh();
   let storage = openStorage(directory);
   const job = storage.jobs.insert({ ...manifest(storage), input: projection });
   storage.jobs.begin(job.id, id);
-  storage.jobs.progress(job.id, samples.progressSecond());
-  assert.throws(() => storage.jobs.commitResult(job.id, { ...projectionResult, gain: samples.gain }));
+  storage.jobs.progress(job.id, samples.completedProgress());
+  assert.throws(() => storage.jobs.commitResult(job.id, { ...projectionResult, gain: samples.inconsistentStoredGain }));
   storage.jobs.commitResult(job.id, projectionResult);
   storage.close();
   storage = openStorage(directory);
@@ -271,12 +271,12 @@ test(messages.logText("test.calculation.projection"), () => {
 test(messages.logText("test.calculation.monthly"), () => {
   const samples = testData.calculationMonthly;
   const id = randomUUID();
-  const monthly = { ...projectionResult, points: samples.points() };
-  const frame = [WORKER.protocolVersion, id, samples.frame, samples.frameProjection, samples.frameJPY, samples.frameValue12000, samples.frameValue211, samples.frameValue0, samples.frameValue10000, samples.frameValue1, samples.frameValue11100, samples.frameValue2, samples.frameValue12211];
+  const monthly = { ...projectionResult, points: samples.expectedMonthlyPoints() };
+  const frame = [WORKER.protocolVersion, id, ...samples.monthlyResultTail()];
 
-  assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: samples.kind, value: monthly });
+  assert.deepEqual(decodeEvent(JSON.stringify(frame), id, projection), { kind: samples.expectedEvent, value: monthly });
   const invalid = [...frame];
-  invalid[9] = samples.invalid9;
+  invalid[samples.intermediateMonthFieldIndex] = samples.duplicateFinalMonth;
   assert.throws(() => decodeEvent(JSON.stringify(invalid), id, projection));
   const directory = fresh();
   let storage = openStorage(directory);
@@ -284,7 +284,7 @@ test(messages.logText("test.calculation.monthly"), () => {
   const jobs = [projectionResult, monthly].map((result) => {
     const job = storage.jobs.insert({ ...manifest(storage), input: projection });
     storage.jobs.begin(job.id, randomUUID());
-    storage.jobs.progress(job.id, samples.progressSecond());
+    storage.jobs.progress(job.id, samples.completedProgress());
     storage.jobs.commitResult(job.id, result);
     return job.id;
   });
@@ -295,9 +295,9 @@ test(messages.logText("test.calculation.monthly"), () => {
   assert.deepEqual(storage.jobs.result(jobs[1]).result, monthly);
   storage.close();
 
-  const long = { ...projection, initial: samples.initial, contribution: samples.contribution, monthlyRate: samples.monthlyRate, months: samples.months };
-  const points = Array.from(samples.from(), (_, month) => ({ month, amount: String(month) }));
-  const longFrame = JSON.stringify([WORKER.protocolVersion, id, samples.stringify, samples.stringifyProjection, samples.stringifyJPY, samples.stringifyValue1200, samples.stringifyValue0, ...points.flatMap(({ month, amount }) => [String(month), amount])]);
+  const long = { ...projection, initial: samples.longHorizonInitial, contribution: samples.longHorizonContribution, monthlyRate: samples.longHorizonRate, months: samples.longHorizonMonths };
+  const points = Array.from(samples.longHorizonPointCount(), (_, month) => ({ month, amount: String(month) }));
+  const longFrame = JSON.stringify([WORKER.protocolVersion, id, ...samples.longResultHeader(), ...points.flatMap(({ month, amount }) => [String(month), amount])]);
   assert.ok(Buffer.byteLength(longFrame) + 1 < WORKER.maxFrameBytes);
   assert.deepEqual(decodeEvent(longFrame, id, long).value.points, points);
 });
@@ -314,20 +314,20 @@ test(messages.logText("test.calculation.job-delete"), () => {
 
   const completed = storage.jobs.commitResult(job.id, result);
   const artifact = storage.files.get(completed.artifact.id);
-  const unrelated = storage.files.commit({ kind: samples.kind, origin: job.id, data: Buffer.from(samples.from) });
+  const unrelated = storage.files.commit({ kind: samples.unrelatedArtifactKind, origin: job.id, data: Buffer.from(samples.unrelatedArtifactContent) });
   const file = join(storage.fileRoot(), artifact.relative_path);
   assert.equal(storage.jobs.remove(job.id), true);
   assert.equal(existsSync(file), false);
   assert.throws(() => storage.jobs.get(job.id));
   assert.throws(() => storage.jobs.result(job.id));
   assert.throws(() => storage.files.get(artifact.id));
-  assert.equal(storage.jobs.get(retained.id).state, samples.expectedState);
-  storage.jobs.transition(retained.id, samples.transitionSecond, samples.transitionThird);
+  assert.equal(storage.jobs.get(retained.id).state, samples.expectedRetainedState);
+  storage.jobs.transition(retained.id, samples.retainedQueuedState, samples.retainedCancelledState);
   assert.equal(storage.jobs.remove(retained.id), true);
   storage.close();
   storage = openStorage(directory);
   assert.deepEqual(storage.jobs.list(), samples.expectedList());
-  assert.deepEqual(storage.files.read(unrelated.id), Buffer.from(samples.from));
+  assert.deepEqual(storage.files.read(unrelated.id), Buffer.from(samples.unrelatedArtifactContent));
   storage.close();
 });
 
@@ -365,14 +365,14 @@ test(messages.logText("test.calculation.reset"), () => {
   const directory = fresh();
   let storage = openStorage(directory);
   const original = storage.fileRoot();
-  const file = storage.files.commit({ kind: samples.kind, origin: samples.origin, data: Buffer.from(samples.from) });
-  storage.settings.writeWithFiles(samples.writeWithFiles, samples.writeWithFilesSecond(), new Map([
-    [samples.map, file.id]
+  const file = storage.files.commit({ kind: samples.registeredFileKind, origin: samples.registeredFileOrigin, data: Buffer.from(samples.registeredFileContent) });
+  storage.settings.writeWithFiles(samples.retainedSettingKey, samples.retainedSettingValue(), new Map([
+    [samples.fileReferenceKey, file.id]
   ]));
   const queued = storage.jobs.insert(manifest(storage));
-  assert.throws(() => storage.reset(), samples.expectedValue());
-  assert.deepEqual(storage.settings.read(samples.read), samples.expectedRead());
-  storage.jobs.transition(queued.id, samples.transitionSecond, samples.transitionThird);
+  assert.throws(() => storage.reset(), samples.activeResetError());
+  assert.deepEqual(storage.settings.read(samples.retainedSettingReadKey), samples.expectedRetainedSetting());
+  storage.jobs.transition(queued.id, samples.queuedState, samples.cancelledState);
   const completed = storage.jobs.insert(manifest(storage));
   storage.jobs.begin(completed.id, randomUUID());
   storage.jobs.commitResult(completed.id, result);
@@ -381,12 +381,12 @@ test(messages.logText("test.calculation.reset"), () => {
   const relocated = storage.fileRoot();
   const registered = join(relocated, file.relative_path);
   const historical = join(original, file.relative_path);
-  const sentinel = join(relocated, samples.joinSecond);
-  writeFileSync(sentinel, samples.writeFileSyncSecond);
-  writeFileSync(registered, samples.writeFileSyncSecondCorrupt);
+  const sentinel = join(relocated, samples.externalSentinelName);
+  writeFileSync(sentinel, samples.externalSentinelContent);
+  writeFileSync(registered, samples.registeredCorruption);
   storage.reset();
   assert.equal(storage.settings.read(SETTING_KEYS.resetPending), true);
-  assert.equal(storage.settings.read(samples.read), undefined);
+  assert.equal(storage.settings.read(samples.retainedSettingReadKey), undefined);
   assert.equal(storage.files.list().length, 0);
   assert.equal(storage.jobs.list().length, 0);
   assert.equal(existsSync(registered), true);
@@ -397,7 +397,7 @@ test(messages.logText("test.calculation.reset"), () => {
   assert.equal(storage.fileRoot(), original);
   assert.equal(existsSync(registered), false);
   assert.equal(existsSync(historical), true);
-  assert.equal(readFileSync(sentinel, "utf8"), samples.expectedReadFileSync);
+  assert.equal(readFileSync(sentinel, "utf8"), samples.expectedSentinelContent);
   storage.close();
 
   storage = openStorage(directory);
@@ -408,33 +408,33 @@ test(messages.logText("test.calculation.reset"), () => {
 
 test(messages.logText("test.calculation.native-worker"), async () => {
   const samples = testData.calculationNativeWorker;
-  runCargo([samples.runCargo, samples.runCargoLocked, samples.runCargoWorkspace, samples.runCargoManifestPath, requirePath(BUILD_PATHS.native)]);
+  runCargo([samples.cargoTestCommand, samples.cargoLockedFlag, samples.cargoWorkspaceFlag, samples.cargoManifestFlag, requirePath(BUILD_PATHS.native)]);
   const runtime = createRuntime(buildWorker());
   const execute = (value) => runtime.execute(randomUUID(), value, runtime.identity(), () => {}).promise;
   try {
     assert.deepEqual(await execute(input), result);
     const progress = [];
     const calculated = await runtime.execute(randomUUID(), projection, runtime.identity(), (value) => progress.push(value)).promise;
-    assert.deepEqual(calculated, { ...projectionResult, points: samples.points() });
-    assert.deepEqual(progress.map(({ processed, total }) => [processed, total]), samples.expectedMap());
+    assert.deepEqual(calculated, { ...projectionResult, points: samples.expectedMonthlyPoints() });
+    assert.deepEqual(progress.map(({ processed, total }) => [processed, total]), samples.expectedProgress());
 
-    const zero = await execute({ ...projection, monthlyRate: samples.monthlyRate, months: samples.months });
-    assert.deepEqual(zero, { kind: samples.kind, currency: samples.currency, contributed: samples.contributed, gain: samples.gain, points: Array.from(samples.from(), (_, month) => ({ month, amount: String(10000 + month * 1000) })) });
-    const loss = await execute({ ...projection, monthlyRate: samples.monthlyRateValue100, months: samples.monthsValue1 });
+    const zero = await execute({ ...projection, monthlyRate: samples.zeroGrowthRate, months: samples.zeroGrowthHorizon });
+    assert.deepEqual(zero, { kind: samples.zeroGrowthResultKind, currency: samples.zeroGrowthCurrency, contributed: samples.zeroGrowthContributed, gain: samples.zeroGrowthGain, points: Array.from(samples.zeroGrowthPointCount(), (_, month) => ({ month, amount: String(samples.zeroGrowthExpectedInitial + month * samples.zeroGrowthExpectedContribution) })) });
+    const loss = await execute({ ...projection, monthlyRate: samples.totalLossRate, months: samples.singlePeriod });
     assert.deepEqual(loss, samples.expectedLoss());
 
-    const rounding = await execute({ ...projection, currency: samples.currencyUSD, initial: samples.initial, contribution: samples.contribution, monthlyRate: samples.monthlyRateValue05, months: samples.monthsValue1, scale: samples.scale });
+    const rounding = await execute({ ...projection, currency: samples.roundingCurrency, initial: samples.roundingInitial, contribution: samples.roundingContribution, monthlyRate: samples.halfMinorUnitGrowthRate, months: samples.singlePeriod, scale: samples.roundingScale });
     assert.deepEqual(rounding, samples.expectedRounding());
 
-    const horizon = await execute({ ...projection, initial: samples.initialValue0, contribution: samples.contributionValue1, monthlyRate: samples.monthlyRate, months: samples.monthsValue1200 });
-    assert.equal(horizon.points.length, samples.expectedLength);
-    assert.deepEqual(horizon.points.at(samples.at), samples.expectedAt());
-    assert.deepEqual(await execute(samples.execute()), samples.expectedValue());
-    await assert.rejects(execute({ ...input, otherCurrency: samples.otherCurrency }));
+    const horizon = await execute({ ...projection, initial: samples.maximumHorizonInitial, contribution: samples.maximumHorizonContribution, monthlyRate: samples.zeroGrowthRate, months: samples.maximumHorizonMonths });
+    assert.equal(horizon.points.length, samples.expectedMaximumHorizonPoints);
+    assert.deepEqual(horizon.points.at(samples.finalPointIndex), samples.expectedMaximumHorizonEndpoint());
+    assert.deepEqual(await execute(samples.halfEvenMultiplication()), samples.expectedHalfEvenResult());
+    await assert.rejects(execute({ ...input, otherCurrency: samples.mismatchedCurrency }));
 
-    const reference = await execute(samples.executeKind());
-    assert.equal(reference.kind, samples.expectedKind);
-    assert.deepEqual(await execute(samples.executeKind()), reference);
+    const reference = await execute(samples.referenceRequest());
+    assert.equal(reference.kind, samples.expectedReferenceResultKind);
+    assert.deepEqual(await execute(samples.referenceRequest()), reference);
   } finally {
     await runtime.close();
   }
