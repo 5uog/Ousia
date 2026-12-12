@@ -16,7 +16,7 @@ import { verifySbom } from "../../../build/src/distribution/sbom/contract.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { RELEASE_NOTES_PATH } from "../../../build/config/packaging.mjs";
 import { releaseTargets } from "../../../build/src/distribution/distribution.mjs";
-import { referenceFingerprint } from "../fixtures/fingerprint.fixture.mjs";
+import { referenceFingerprint } from "../helpers/fingerprint.mjs";
 import { referenceLicence, referenceSbom } from "../fixtures/release.fixture.mjs";
 import { releaseComparisonFixture, releaseFixture } from "../fixtures/config/release.fixture.mjs";
 import { nativeSigningFixture } from "../fixtures/config/native-signing.fixture.mjs";

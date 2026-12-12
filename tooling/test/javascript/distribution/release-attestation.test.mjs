@@ -16,7 +16,7 @@ import { MANIFEST_PATH } from "../../../repository/config/paths.mjs";
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
 import { attestationFixture } from "../fixtures/config/attestation.fixture.mjs";
 import { releaseFixture } from "../fixtures/config/release.fixture.mjs";
-import { referenceFingerprint } from "../fixtures/fingerprint.fixture.mjs";
+import { referenceFingerprint } from "../helpers/fingerprint.mjs";
 import { referenceSbom } from "../fixtures/release.fixture.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import { releaseAttestationCases as testData } from "../fixtures/distribution/release-attestation.fixture.mjs";

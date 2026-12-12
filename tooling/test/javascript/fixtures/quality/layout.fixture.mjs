@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT, NATIVE_FIXTURE_ROOT } from "../../../../repository/config/paths.mjs";
+import { TEST_ROOT, JAVASCRIPT_FIXTURE_ROOT, JAVASCRIPT_HELPER_ROOT, NATIVE_FIXTURE_ROOT } from "../../../../repository/config/paths.mjs";
 import { PYTHON_TEST_ROOT } from "../../../../quality/config/repository.mjs";
 
 export const layoutCases = {
@@ -34,6 +34,10 @@ export const layoutCases = {
     [`${TEST_ROOT}/javascript/settings.fixture.mjs`, false],
     [`${JAVASCRIPT_FIXTURE_ROOT}/settings.test.mjs`, false],
     [`${JAVASCRIPT_FIXTURE_ROOT}/settings.fixture.mjs`, true],
+    [`${JAVASCRIPT_HELPER_ROOT}/fingerprint.mjs`, true],
+    [`${JAVASCRIPT_HELPER_ROOT}/misplaced.test.mjs`, false],
+    [`${JAVASCRIPT_HELPER_ROOT}/misplaced.fixture.mjs`, false],
+    [`${TEST_ROOT}/javascript/fingerprint.mjs`, false],
     [`${JAVASCRIPT_FIXTURE_ROOT}/quality/command.fixture.mjs`, true],
     [`${TEST_ROOT}/javascript/quality/layout.test.mjs`, true],
     [`${TEST_ROOT}/native/compatibility.test.rs`, true],

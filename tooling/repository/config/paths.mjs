@@ -17,6 +17,7 @@ export const EXPORT_OUTPUT_PATH = "tooling/exporter/output";
 
 export const TEST_ROOT = "tooling/test";
 export const JAVASCRIPT_FIXTURE_ROOT = `${TEST_ROOT}/javascript/fixtures`;
+export const JAVASCRIPT_HELPER_ROOT = `${TEST_ROOT}/javascript/helpers`;
 export const NATIVE_TEST_ROOT = `${TEST_ROOT}/native`;
 export const NATIVE_FIXTURE_ROOT = `${NATIVE_TEST_ROOT}/fixtures`;
 export const NATIVE_SOURCE_ROOTS = Object.freeze(["engine", NATIVE_TEST_ROOT]);

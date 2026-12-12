@@ -4,7 +4,7 @@
  */
 
 import { readJson } from "../../../repository/src/metadata/manifest.mjs";
-import { referenceFingerprint } from "./fingerprint.fixture.mjs";
+import { referenceFingerprint } from "../helpers/fingerprint.mjs";
 import { releaseFixture } from "./config/release.fixture.mjs";
 
 export function referenceLicence() {
