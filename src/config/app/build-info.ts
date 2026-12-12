@@ -5,8 +5,7 @@
 
 import type { Message, MessageId } from "../shared/messages/types";
 import { isRecord } from "../shared/validation";
-
-const GIT_REVISION_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
+import { GIT_OBJECT_ID_PATTERN } from "../../constants/identity";
 
 export type BuildMetadata = Readonly<{
   gitCommit: string | null;
@@ -54,7 +53,7 @@ export function parseBuildMetadata(data: unknown): BuildMetadata {
   const empty = { gitCommit: null, sourceDirty: null, compiledAt: null };
   if (!isRecord(data)) return empty;
 
-  const gitCommit = typeof data.gitCommit === "string" && GIT_REVISION_PATTERN.test(data.gitCommit) ? data.gitCommit : null;
+  const gitCommit = typeof data.gitCommit === "string" && GIT_OBJECT_ID_PATTERN.test(data.gitCommit) ? data.gitCommit : null;
   const sourceDirty = gitCommit !== null && typeof data.sourceDirty === "boolean" ? data.sourceDirty : null;
   const compiledAt = typeof data.compiledAt === "string" && Number.isFinite(Date.parse(data.compiledAt)) && new Date(data.compiledAt).toISOString() === data.compiledAt ? data.compiledAt : null;
   return { gitCommit, sourceDirty, compiledAt };
