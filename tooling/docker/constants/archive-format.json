@@ -1,0 +1,9 @@
+{
+  "index": "index.json",
+  "dockerManifest": "manifest.json",
+  "blobDirectory": "blobs",
+  "indexMediaSuffix": "index.v1+json",
+  "gzipSignature": [31, 139],
+  "gzipLayerSuffix": ".tar+gzip",
+  "layerSuffix": ".tar"
+}

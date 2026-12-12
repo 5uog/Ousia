@@ -9,6 +9,7 @@ import tarfile
 
 from archive import (
   ALGORITHM,
+  FORMAT,
   POLICY,
   archive_file,
   blob,
@@ -21,7 +22,7 @@ from archive import (
 
 def leaf_descriptors(archive, index):
   for descriptor in index['manifests']:
-    if descriptor['mediaType'].endswith(POLICY['indexMediaSuffix']):
+    if descriptor['mediaType'].endswith(FORMAT['indexMediaSuffix']):
       yield from leaf_descriptors(archive, document(archive, descriptor))
     else:
       yield descriptor
@@ -30,7 +31,7 @@ def leaf_descriptors(archive, index):
 def verify_oci(path, architecture):
   source_hashes = source_fingerprints()
   with tarfile.open(path) as archive:
-    with archive_file(archive, POLICY['index']) as stream:
+    with archive_file(archive, FORMAT['index']) as stream:
       descriptors = list(leaf_descriptors(archive, json.load(stream)))
 
     runtime = [
@@ -50,11 +51,11 @@ def verify_oci(path, architecture):
 
     for layer, expected in zip(manifest['layers'], config['rootfs']['diff_ids'], strict=True):
       with blob(archive, layer) as stream:
-        if layer['mediaType'].endswith(POLICY['gzipLayerSuffix']):
+        if layer['mediaType'].endswith(FORMAT['gzipLayerSuffix']):
           with gzip.GzipFile(fileobj=stream) as uncompressed:
             actual = digest(uncompressed)
         else:
-          assert layer['mediaType'].endswith(POLICY['layerSuffix']), layer['mediaType']
+          assert layer['mediaType'].endswith(FORMAT['layerSuffix']), layer['mediaType']
           actual = digest(stream)
 
       assert actual == expected, expected
@@ -63,13 +64,13 @@ def verify_oci(path, architecture):
     attestations = [
       item
       for item in descriptors
-      if item.get('annotations', {}).get(POLICY['attestationTypeKey']) == POLICY['attestationType']
+      if item.get('annotations', {}).get(FORMAT['attestationTypeKey']) == FORMAT['attestationType']
     ]
     assert len(descriptors) == POLICY['runtimeDescriptorCount'] + POLICY['attestationDescriptorCount'], descriptors
     assert len(attestations) == POLICY['attestationDescriptorCount'], descriptors
 
     attestation = attestations[0]
-    assert attestation['annotations'][POLICY['attestationReferenceKey']] == image['digest'], attestation
+    assert attestation['annotations'][FORMAT['attestationReferenceKey']] == image['digest'], attestation
     attestation_manifest = document(archive, attestation)
     document(archive, attestation_manifest['config'])
 
@@ -83,8 +84,8 @@ def verify_oci(path, architecture):
       ]
       predicates.add(statement['predicateType'])
 
-    assert POLICY['sbomPredicate'] in predicates, predicates
-    assert any(predicate.startswith(POLICY['provenancePredicatePrefix']) for predicate in predicates), predicates
+    assert FORMAT['sbomPredicate'] in predicates, predicates
+    assert any(predicate.startswith(FORMAT['provenancePredicatePrefix']) for predicate in predicates), predicates
 
     return {'config': manifest['config']['digest'], 'manifests': sorted(descriptors, key=lambda item: item['digest'])}
 
@@ -92,7 +93,7 @@ def verify_oci(path, architecture):
 def verify_saved(path, metadata_path, daemon_layers):
   metadata = json.loads(pathlib.Path(metadata_path).read_text(encoding='utf-8'))
   with tarfile.open(path) as archive:
-    with archive_file(archive, POLICY['dockerManifest']) as stream:
+    with archive_file(archive, FORMAT['dockerManifest']) as stream:
       manifest = json.load(stream)
 
     assert len(manifest) == POLICY['savedManifestCount'], manifest
@@ -107,7 +108,7 @@ def verify_saved(path, metadata_path, daemon_layers):
     assert expected == json.loads(daemon_layers), expected
     assert len(image['Layers']) == len(expected), image['Layers']
 
-    signature = bytes(POLICY['gzipSignature'])
+    signature = bytes(FORMAT['gzipSignature'])
     for name, layer_digest in zip(image['Layers'], expected, strict=True):
       with archive_file(archive, name) as stream:
         magic = stream.read(len(signature))

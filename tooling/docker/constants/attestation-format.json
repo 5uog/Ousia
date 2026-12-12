@@ -1,0 +1,7 @@
+{
+  "attestationTypeKey": "vnd.docker.reference.type",
+  "attestationType": "attestation-manifest",
+  "attestationReferenceKey": "vnd.docker.reference.digest",
+  "sbomPredicate": "https://spdx.dev/Document",
+  "provenancePredicatePrefix": "https://slsa.dev/provenance/"
+}

@@ -1,0 +1,8 @@
+{
+  "algorithm": "sha256",
+  "operatingSystem": "linux",
+  "user": "ousia",
+  "runtimeDescriptorCount": 1,
+  "attestationDescriptorCount": 1,
+  "savedManifestCount": 1
+}

@@ -10,7 +10,14 @@ import tarfile
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-POLICY = json.loads((ROOT / 'tooling/docker/config/data/oci.json').read_text(encoding='utf-8'))
+POLICY = {
+  **json.loads((ROOT / 'tooling/docker/config/data/oci-runtime.json').read_text(encoding='utf-8')),
+  **json.loads((ROOT / 'tooling/docker/config/data/oci-security.json').read_text(encoding='utf-8')),
+}
+FORMAT = {
+  **json.loads((ROOT / 'tooling/docker/constants/archive-format.json').read_text(encoding='utf-8')),
+  **json.loads((ROOT / 'tooling/docker/constants/attestation-format.json').read_text(encoding='utf-8')),
+}
 ALGORITHM = POLICY['algorithm']
 
 
@@ -30,7 +37,7 @@ def blob(archive, descriptor):
   assert len(value) == hashlib.new(ALGORITHM).digest_size * 2, descriptor
   assert re.fullmatch(r'[0-9a-f]+', value), descriptor
 
-  name = f'{POLICY["blobDirectory"]}/{algorithm}/{value}'
+  name = f'{FORMAT["blobDirectory"]}/{algorithm}/{value}'
   with archive_file(archive, name) as stream:
     assert stream.seek(0, 2) == descriptor['size'], descriptor
     stream.seek(0)

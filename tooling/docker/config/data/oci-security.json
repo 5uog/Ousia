@@ -1,0 +1,6 @@
+{
+  "sourceFingerprintMinimumBytes": 33,
+  "protectedDirectories": ["workspace", "artifacts"],
+  "credentialDirectories": ["root/.ssh", "home/ousia/.ssh"],
+  "credentialFiles": ["root/.npmrc", "home/ousia/.npmrc"]
+}
