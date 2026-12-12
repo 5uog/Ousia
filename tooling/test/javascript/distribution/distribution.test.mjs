@@ -18,32 +18,32 @@ const { version } = readJson(MANIFEST_PATH);
 
 test(messages.logText("test.distribution.windows"), () => {
   const samples = testData.distributionWindows;
-  const target = distribution(samples.distribution, samples.distributionSecond);
+  const target = distribution(samples.platform, samples.architecture);
   assert.deepEqual(target.args, samples.expectedArgs());
-  assert.deepEqual(target.installers, [join(samples.join, `${PRODUCT_NAME}-${version}-Windows-x64.exe`), join(samples.join, `${PRODUCT_NAME}-${version}-Windows-x64.msi`)]);
+  assert.deepEqual(target.installers, [join(samples.artifactDirectory, `${PRODUCT_NAME}-${version}-Windows-x64.exe`), join(samples.artifactDirectory, `${PRODUCT_NAME}-${version}-Windows-x64.msi`)]);
   assert.equal(target.configuration.win.artifactName, `${PRODUCT_NAME}-\${version}-Windows-x64.\${ext}`);
-  assert.equal(target.resources, join(samples.join, samples.joinSecond, samples.joinThird));
+  assert.equal(target.resources, join(samples.artifactDirectory, samples.unpackedDirectory, samples.resourceDirectory));
   assert.equal(target.rustTarget, samples.expectedRustTarget);
 
   const notes = `docs/releases/v${version}.md`;
   assert.ok(target.configuration.fileOptions.files.includes(notes));
-  assert.ok(!target.configuration.fileOptions.files.includes(samples.includes));
+  assert.ok(!target.configuration.fileOptions.files.includes(samples.excludedChangelog));
 });
 
 test(messages.logText("test.distribution.macos"), () => {
   const samples = testData.distributionMacos;
   for (const [arch, rustTarget, directory] of samples.archRustTargetDirectoryCases()) {
-    const target = distribution(samples.distribution, /** @type {NodeJS.Architecture} */ (arch));
-    assert.deepEqual(target.args, [samples.expectedArgs, `--${arch}`, samples.expectedArgsPublish, samples.expectedArgsNever]);
-    assert.deepEqual(target.installers, [join(samples.join, `${PRODUCT_NAME}-${version}-macOS-${arch}.pkg`)]);
+    const target = distribution(samples.platform, /** @type {NodeJS.Architecture} */ (arch));
+    assert.deepEqual(target.args, [samples.platformArgument, `--${arch}`, samples.publicationArgument, samples.publicationDisabled]);
+    assert.deepEqual(target.installers, [join(samples.artifactDirectory, `${PRODUCT_NAME}-${version}-macOS-${arch}.pkg`)]);
     assert.deepEqual(target.configuration.mac.target, [
       {
-        target: samples.target,
+        target: samples.installerTarget,
         arch: [arch]
       }
     ]);
     assert.equal(target.configuration.mac.artifactName, `${PRODUCT_NAME}-\${version}-macOS-${arch}.\${ext}`);
-    assert.equal(target.resources, join(samples.join, directory, `${PRODUCT_NAME}.app`, samples.joinFourth, samples.joinFifth));
+    assert.equal(target.resources, join(samples.artifactDirectory, directory, `${PRODUCT_NAME}.app`, samples.bundleContentsDirectory, samples.bundleResourceDirectory));
     assert.equal(target.rustTarget, rustTarget);
   }
 });
@@ -51,60 +51,60 @@ test(messages.logText("test.distribution.macos"), () => {
 test(messages.logText("test.distribution.linux"), () => {
   const samples = testData.distributionLinux;
   for (const [arch, rustTarget, directory] of samples.archRustTargetDirectoryCases()) {
-    const target = distribution(samples.distribution, /** @type {NodeJS.Architecture} */ (arch));
-    assert.deepEqual(target.installers, [join(samples.join, `${PRODUCT_NAME}-${version}-Linux-${arch}.AppImage`)]);
+    const target = distribution(samples.platform, /** @type {NodeJS.Architecture} */ (arch));
+    assert.deepEqual(target.installers, [join(samples.artifactDirectory, `${PRODUCT_NAME}-${version}-Linux-${arch}.AppImage`)]);
     assert.deepEqual(target.configuration.linux.target, [
       {
-        target: samples.target,
+        target: samples.installerTarget,
         arch: [arch]
       }
     ]);
     assert.equal(target.configuration.linux.artifactName, `${PRODUCT_NAME}-\${version}-Linux-${arch}.\${ext}`);
-    assert.equal(target.resources, join(samples.join, directory, samples.joinThird));
+    assert.equal(target.resources, join(samples.artifactDirectory, directory, samples.resourceDirectory));
     assert.equal(target.rustTarget, rustTarget);
   }
 });
 
 test(messages.logText("test.distribution.unsupported"), () => {
   const samples = testData.distributionUnsupported;
-  assert.throws(() => distribution(samples.distribution, samples.distributionSecond));
-  assert.throws(() => distribution(samples.distributionFreebsd, samples.distributionSecondX64));
+  assert.throws(() => distribution(samples.windowsPlatform, samples.unsupportedWindowsArchitecture));
+  assert.throws(() => distribution(samples.unsupportedPlatform, samples.supportedArchitecture));
 });
 
 test(messages.logText("test.distribution.process-inventory"), () => {
   const samples = testData.distributionProcessInventory;
-  const windows = samples.windows;
+  const windows = samples.windowsElectronPath;
   assert.equal(hasActiveApplication([
-    { Name: samples.name, ExecutablePath: windows.toUpperCase() }
+    { Name: samples.windowsProcessName, ExecutablePath: windows.toUpperCase() }
   ], PRODUCT_NAME, [windows]), true);
-  assert.equal(hasActiveApplication(samples.hasActiveApplication(), PRODUCT_NAME, [windows]), false);
+  assert.equal(hasActiveApplication(samples.foreignWindowsProcesses(), PRODUCT_NAME, [windows]), false);
 
-  const mac = samples.mac;
-  assert.equal(hasActivePosixApplication([mac], [mac], samples.hasActivePosixApplicationThird), true);
-  assert.equal(hasActivePosixApplication([`/Applications/${PRODUCT_NAME}.app/Contents/MacOS/${PRODUCT_NAME}`], [mac], samples.hasActivePosixApplicationThird), true);
-  assert.equal(hasActivePosixApplication(samples.hasActivePosixApplication(), [mac], samples.hasActivePosixApplicationThird), false);
-  assert.equal(hasActivePosixApplication(samples.hasActivePosixApplication2(), samples.hasActivePosixApplicationSecond(), samples.hasActivePosixApplicationThirdLinux), true);
-  assert.equal(hasActivePosixApplication(samples.hasActivePosixApplication3(), samples.hasActivePosixApplicationSecond(), samples.hasActivePosixApplicationThirdLinux), false);
+  const mac = samples.macElectronPath;
+  assert.equal(hasActivePosixApplication([mac], [mac], samples.macPlatform), true);
+  assert.equal(hasActivePosixApplication([`/Applications/${PRODUCT_NAME}.app/Contents/MacOS/${PRODUCT_NAME}`], [mac], samples.macPlatform), true);
+  assert.equal(hasActivePosixApplication(samples.foreignMacProcesses(), [mac], samples.macPlatform), false);
+  assert.equal(hasActivePosixApplication(samples.matchingLinuxProcesses(), samples.linuxExecutablePaths(), samples.linuxPlatform), true);
+  assert.equal(hasActivePosixApplication(samples.foreignLinuxProcesses(), samples.linuxExecutablePaths(), samples.linuxPlatform), false);
 });
 
 test(messages.logText("test.distribution.dependency-tree"), () => {
   const samples = testData.distributionDependencyTree;
-  const root = samples.root;
+  const root = samples.windowsDependencyRoot;
   const executable = `${root}\\@esbuild\\win32-x64\\esbuild.exe`;
-  assert.deepEqual(dependencyExecutables([executable, executable, samples.dependencyExecutables, samples.dependencyExecutables2, samples.dependencyExecutables3], [root], samples.dependencyExecutablesThird), [executable]);
-  assert.deepEqual(dependencyExecutables([executable.toUpperCase()], [root], samples.dependencyExecutablesThird), [executable.toUpperCase()]);
+  assert.deepEqual(dependencyExecutables([executable, executable, samples.foreignWindowsDependency, samples.windowsSiblingDependency, samples.differentDriveDependency], [root], samples.windowsPlatform), [executable]);
+  assert.deepEqual(dependencyExecutables([executable.toUpperCase()], [root], samples.windowsPlatform), [executable.toUpperCase()]);
 
   for (const platform of samples.platformCases()) {
-    const native = samples.native;
-    assert.deepEqual(dependencyExecutables([native, samples.dependencyExecutablesEsbuild, samples.dependencyExecutables4], samples.dependencyExecutablesSecond(), platform), [native]);
+    const native = samples.resolvedNativeDependency;
+    assert.deepEqual(dependencyExecutables([native, samples.posixSiblingDependency, samples.foreignPosixDependency], samples.posixDependencyRoots(), platform), [native]);
   }
 
-  assert.deepEqual(dependencyExecutables(samples.dependencyExecutables5(), [root], samples.dependencyExecutablesThird), samples.expectedDependencyExecutables());
+  assert.deepEqual(dependencyExecutables(samples.emptyProcessInventory(), [root], samples.windowsPlatform), samples.emptySelection());
 });
 
 test(messages.logText("test.distribution.version-policy"), () => {
   const samples = testData.distributionVersionPolicy;
-  for (const candidate of samples.candidateCases()) assert.match(candidate, PRODUCT_VERSION_PATTERN);
+  for (const candidate of samples.validReleaseVersions()) assert.match(candidate, PRODUCT_VERSION_PATTERN);
 
-  for (const candidate of samples.candidateCases2()) assert.doesNotMatch(candidate, PRODUCT_VERSION_PATTERN);
+  for (const candidate of samples.invalidReleaseVersions()) assert.doesNotMatch(candidate, PRODUCT_VERSION_PATTERN);
 });
