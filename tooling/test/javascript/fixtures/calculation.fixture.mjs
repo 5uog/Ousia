@@ -80,7 +80,19 @@ export const calculationCases = {
     expectedOperations: () => ["log.job.submitted", "log.job.submitted", "log.job.submitted", "log.job.cancelled", "log.job.completed"]
   },
 
-  calculationProtocol: { malformedJson: readFileSync(new URL("./data/truncated-object.json.invalid", import.meta.url), "utf8").trimEnd(), resultEvent: "result", moneyResult: "money", matchingCurrency: "JPY", expectedAmount: "1.5", unsupportedProtocolVersion: "999", mismatchedCurrency: "USD", expectedEvent: "result" },
+  calculationProtocol: {
+    malformedJson: readFileSync(new URL("./data/truncated-object.json.invalid", import.meta.url), "utf8").trimEnd(),
+    resultEvent: "result",
+    moneyResult: "money",
+    matchingCurrency: "JPY",
+    expectedAmount: "1.5",
+    unsupportedProtocolVersion: "999",
+    mismatchedCurrency: "USD",
+    expectedEvent: "result",
+    errorEvent: "error",
+    acceptedErrorCodes: () => ["malformed", "version", "unknown_operation", "invalid_decimal", "overflow", "currency_mismatch", "non_finite", "reference_mismatch"],
+    unsupportedErrorCode: "unsupported_error"
+  },
 
   calculationProjection: {
     excessiveHorizon: 1201,

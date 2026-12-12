@@ -1,0 +1,10 @@
+{
+  "malformed": "MALFORMED",
+  "version": "VERSION_MISMATCH",
+  "unknown_operation": "UNKNOWN_OPERATION",
+  "invalid_decimal": "INVALID_DECIMAL",
+  "overflow": "OVERFLOW",
+  "currency_mismatch": "CURRENCY_MISMATCH",
+  "non_finite": "NON_FINITE",
+  "reference_mismatch": "REFERENCE_MISMATCH"
+}

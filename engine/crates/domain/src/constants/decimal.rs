@@ -1,10 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-pub(crate) const INVALID_DECIMAL: &str = "invalid_decimal";
-pub(crate) const OVERFLOW: &str = "overflow";
-pub(crate) const CURRENCY_MISMATCH: &str = "currency_mismatch";
-pub(crate) const NON_FINITE: &str = "non_finite";
+include!(concat!(env!("OUT_DIR"), "/error_codes.rs"));
 
 pub(crate) const DECIMAL_RADIX: u32 = 10;
 pub(crate) const PERCENT_SCALE: u32 = 2;
