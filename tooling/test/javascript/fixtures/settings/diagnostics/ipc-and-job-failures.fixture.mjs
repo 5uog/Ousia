@@ -122,7 +122,7 @@ export const ipcAndJobFailuresCases = {
     stateRunning: "running",
     log: () => ({ id: /** @type {const} */ ("log.job.failed") }),
     errorSeverity: /** @type {const} */ ("error"),
-    logFourth: /** @type {const} */ ("native"),
+    failureLogSource: /** @type {const} */ ("native"),
     at: -1,
     expectedState: /** @type {const} */ ("failed"),
     expectedId: /** @type {const} */ ("log.job.failed"),

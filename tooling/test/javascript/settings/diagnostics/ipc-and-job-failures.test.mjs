@@ -476,7 +476,7 @@ test(messages.logText("test.settings.job-details"), async () => {
   };
   const application = createApplication(fixtureVersion);
   const jobs = createJobs(storage, runtime, () => undefined, (id, detail) => {
-    application.log(samples.log(), samples.errorSeverity, failureDiagnostic(DEFAULT_APPEARANCE.language, { id }, detail), samples.logFourth);
+    application.log(samples.log(), samples.errorSeverity, failureDiagnostic(DEFAULT_APPEARANCE.language, { id }, detail), samples.failureLogSource);
   }, (message) => application.log(message));
 
   jobs.start();
