@@ -20,7 +20,7 @@ export const SCRIPT_CONFIG_DEPENDENCIES = Object.freeze({
   quality: ["docker"]
 });
 
-export const TOOLING_PRODUCT_CONTRACTS = Object.freeze({ "tooling/repository/changelog.mjs": "src/config/settings/updates/version.ts", "tooling/build/scripts/verify.mjs": "src/config/settings/updates/version.ts", "tooling/build/distribution/release-publication.mjs": "src/config/settings/updates/version.ts", "tooling/build/distribution/release-notes.mjs": "src/config/settings/updates/version.ts" });
+export const TOOLING_PRODUCT_CONTRACTS = Object.freeze({ "tooling/repository/changelog.mjs": "src/helpers/version.ts", "tooling/build/scripts/verify.mjs": "src/helpers/version.ts", "tooling/build/distribution/release-publication.mjs": "src/helpers/version.ts", "tooling/build/distribution/release-notes.mjs": "src/helpers/version.ts" });
 
 export const RUST_OWNERS = Object.freeze({
   "ousia-compatibility": ["ousia-market"],
@@ -63,7 +63,7 @@ export const UI_OWNERS = Object.freeze({
   pages: ["pages", "components", "client"],
   shell: ["shell", "pages", "components", "client"]
 });
-export const PUBLIC_ENTRY = /^src\/(?:event-stream\/stream|storage\/entry|runtime\/entry|jobs\/entry|helpers\/(?:decimal-conversion|gif)|constants\/(?:identity|chromium|units|png|gif|ico|ipc|worker|jobs|decimal|windows-shell|desktop-platform|background-image|splash-image|shortcut-keys))\.ts$/u;
+export const PUBLIC_ENTRY = /^src\/(?:event-stream\/stream|storage\/entry|runtime\/entry|jobs\/entry|helpers\/(?:decimal-conversion|gif|version)|constants\/(?:identity|chromium|units|png|gif|ico|ipc|worker|jobs|decimal|windows-shell|desktop-platform|background-image|splash-image|shortcut-keys))\.ts$/u;
 export const SQL_LITERAL_PATTERN = /^\s*(?:SELECT\s+(?:.+\bFROM\b|\d+\b|['"*?])|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b|(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|PRAGMA\s+\w+|COPY\s*\(|BEGIN(?:\s+(?:IMMEDIATE|TRANSACTION|DEFERRED|EXCLUSIVE)\b|\s*;)|(?:COMMIT|ROLLBACK)\s*;?\s*$)/isu;
 export const SQL_TRANSACTION_COMMAND_PATTERN = /^\s*(?:BEGIN|COMMIT|ROLLBACK)\s*$/iu;
 export const SQL_EXECUTION_METHODS = Object.freeze(["exec", "prepare", "run", "runAndReadAll"]);

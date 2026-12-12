@@ -21,7 +21,7 @@ import { MANIFEST_PATH } from "../../repository/config/paths.mjs";
 import { verifySoundAssets } from "../desktop/sounds.mjs";
 import { pending, verified } from "../../messages/report.mjs";
 
-import { parseReleaseHeading } from "../../../src/config/settings/updates/version.ts";
+import { parseReleaseHeading } from "../../../src/helpers/version.ts";
 import messages from "../../messages/catalog.cjs";
 
 const manifest = readJson(MANIFEST_PATH);

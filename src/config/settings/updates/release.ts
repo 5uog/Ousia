@@ -9,7 +9,7 @@ import trust from "../../app/data/distribution/update-public-key.json";
 import manifest from "../../../../package.json";
 import { SHA256_PATTERN, SHA256_DIGEST } from "../../../constants/identity";
 import { isNonnegativeInteger, isRecord } from "../../shared/validation";
-import { compareVersions, parseReleaseHeading, parseVersion } from "./version";
+import { compareVersions, parseReleaseHeading, parseVersion } from "../../../helpers/version";
 
 export const GITHUB_RELEASE_REQUEST = Object.freeze({
   retryStatuses: [403, 429] as const,
