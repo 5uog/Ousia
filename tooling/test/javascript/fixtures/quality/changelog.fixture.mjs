@@ -74,3 +74,17 @@ export const malformedDocuments = Object.freeze([
   ["v0.1.1-rc.8.3.md", "# [v0.1.1-rc.08.2 – v0.1.1-rc.8.3] Invalid version\n"],
   ["v0.1.1-rc.8.3.md", "# [v0.1.1-rc.8.2 – v0.1.1-rc.8.3] \n"]
 ]);
+
+export const changelogCases = {
+  setup: { split: "\n", startsWith: "- " },
+
+  changelogOrder: {
+    reconcileChangelogSecond: false,
+    expectedReadFileSync: () => /[^\n]\n$/u,
+    reconcileChangelogSecondEnabled: true
+  },
+
+  changelogIntegrity: { reconcileChangelogSecond: true, reconcileChangelogSecondDisabled: false, replaceSecond: "" },
+
+  changelogDocuments: { reconcileChangelogSecond: false, reconcileChangelogSecondEnabled: true }
+};
