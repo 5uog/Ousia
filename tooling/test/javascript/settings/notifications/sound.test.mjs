@@ -61,7 +61,7 @@ test(messages.logText("test.settings.sound.catalog"), () => {
   rate.writeUInt32LE(samples.writeUInt32LE, samples.writeUInt32LESecond);
   assert.equal(validSound(rate), false);
   const compressed = Buffer.from(pcm);
-  compressed.writeUInt16LE(samples.writeUInt16LEValue3, samples.writeUInt16LESecondValue20);
+  compressed.writeUInt16LE(samples.unsupportedFloatFormatCode, samples.audioFormatOffset);
   assert.equal(validSound(compressed), false);
 });
 
@@ -78,14 +78,14 @@ test(messages.logText("test.settings.sound.persistence"), () => {
     });
     assert.deepEqual(createSoundSettings(settings).snapshot().value, { ...defaults, success: samples.success });
     settings.write(SOUND_PREFERENCES.key, {
-      version: samples.versionValue2,
+      version: samples.legacyMasterVolumeVersion,
       revision: samples.revision,
       value: { ...legacy, success: samples.success, volume: samples.volume }
     });
     const service = createSoundSettings(settings);
     assert.deepEqual(service.snapshot().value, { ...defaults, success: samples.success, volume: samples.volume });
     assert.equal(service.snapshot().version, samples.expectedVersion);
-    const value = { ...service.snapshot().value, enabled: samples.enabled, error: samples.error, volume: samples.volumeValue37, successVolume: samples.successVolume };
+    const value = { ...service.snapshot().value, enabled: samples.enabled, error: samples.error, volume: samples.updatedMasterVolume, successVolume: samples.successVolume };
     const change = { expectedRevision: samples.expectedRevision, value };
     assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: change }), true);
     for (const field of samples.fieldCases()) {
@@ -106,16 +106,16 @@ test(messages.logText("test.settings.sound.persistence"), () => {
       assert.notEqual(translate(samples.translate, log), translate(samples.translate, samples.translateSecond()));
       assert.notEqual(translate(samples.translateJa, log), translate(samples.translateJa, samples.translateSecond()));
     }
-    assert.deepEqual(logs.slice(samples.slice).map((log) => log.params), samples.expectedMap2());
+    assert.deepEqual(logs.slice(samples.slice).map((log) => log.params), samples.expectedVolumeLogParameters());
     assert.throws(() => service.change(change), errorId("error.settings.conflict"));
     const disabled = { ...value, enabled: samples.enabledDisabled };
-    service.change({ expectedRevision: samples.expectedRevisionValue4, value: disabled });
+    service.change({ expectedRevision: samples.revisionAfterVolumeChange, value: disabled });
     assert.deepEqual(createSoundSettings(settings).snapshot().value, disabled);
-    assert.deepEqual(service.change({ expectedRevision: samples.expectedRevisionValue5, value: disabled }), samples.expectedChange());
+    assert.deepEqual(service.change({ expectedRevision: samples.revisionAfterDisable, value: disabled }), samples.expectedChange());
 
     database.exec(READ_ONLY_FIXTURE_SQL);
     assert.throws(() => service.change({
-      expectedRevision: samples.expectedRevisionValue5,
+      expectedRevision: samples.revisionAfterDisable,
       value: { ...disabled, volume }
     }), errorId("error.storage.settings"));
     assert.deepEqual(service.snapshot().value, disabled);
@@ -166,7 +166,7 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     assert.equal(instances[0].volume, samples.expectedVolume);
     instances[0].onended();
     assert.equal(instances[0].released, true);
-    assert.equal(instances[1].volume, samples.expectedVolumeValue03);
+    assert.equal(instances[1].volume, samples.expectedErrorGain);
     instances[1].reject(samples.reject);
     await Promise.resolve();
     assert.equal(failures.length, 1);
@@ -182,22 +182,22 @@ test(messages.logText("test.settings.sound.playback"), async () => {
     instances[2].reject(samples.rejectSuperseded);
     await Promise.resolve();
     assert.equal(failures.length, 1);
-    preview.setPreferences({ ...defaults, volume: samples.volumeValue0 });
+    preview.setPreferences({ ...defaults, volume: samples.mutedMasterVolume });
     assert.equal(instances[3].released, true);
     preview.stop();
     player.play(samples.play());
     player.play(samples.play5());
     player.play(samples.play6());
-    player.setPreferences({ ...defaults, successVolume: samples.successVolumeValue0, warningVolume: samples.warningVolume });
+    player.setPreferences({ ...defaults, successVolume: samples.mutedSuccessVolume, warningVolume: samples.warningVolume });
     assert.equal(instances[4].released, true);
-    assert.equal(instances.length, samples.expectedLengthValue6);
-    assert.match(instances[5].src, samples.expectedSrc2());
-    assert.equal(instances[5].volume, samples.expectedVolumeValue01);
+    assert.equal(instances.length, samples.expectedAudioInstanceCountAfterQueue);
+    assert.match(instances[5].src, samples.expectedWarningSource());
+    assert.equal(instances[5].volume, samples.expectedWarningGain);
     player.play(samples.playIdGain());
-    player.setPreferences({ ...defaults, volume: samples.volumeValue0 });
+    player.setPreferences({ ...defaults, volume: samples.mutedMasterVolume });
     assert.equal(instances[5].released, true);
     player.setPreferences(defaults);
-    assert.equal(instances.length, samples.expectedLengthValue6);
+    assert.equal(instances.length, samples.expectedAudioInstanceCountAfterQueue);
     player.stop();
   } finally {
     if (original) Object.defineProperty(globalThis, samples.definePropertySecond, original);
@@ -224,7 +224,7 @@ test(messages.logText("test.settings.sound.dispatch"), () => {
     application.log(samples.logId(), samples.logSecond);
     assert.deepEqual(requests, samples.expectedRequests());
     application.playSound(samples.playSound);
-    assert.deepEqual(requests, samples.expectedRequests2());
+    assert.deepEqual(requests, samples.expectedEnabledSoundRequests());
     const removeFailingListener = application.subscribeSound(() => {
       throw samples.subscribeSound;
     });

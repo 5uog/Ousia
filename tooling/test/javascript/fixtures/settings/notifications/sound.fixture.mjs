@@ -35,20 +35,20 @@ export const soundCases = {
     writeUInt16LESecond: 22,
     writeUInt32LE: 48000,
     writeUInt32LESecond: 24,
-    writeUInt16LEValue3: 3,
-    writeUInt16LESecondValue20: 20
+    unsupportedFloatFormatCode: 3,
+    audioFormatOffset: 20
   },
 
   soundPersistence: {
     version: 1,
     revision: 3,
     success: "success-glass",
-    versionValue2: 2,
+    legacyMasterVolumeVersion: 2,
     volume: 75,
     expectedVersion: /** @type {const} */ (3),
     enabled: true,
     error: "none",
-    volumeValue37: 37,
+    updatedMasterVolume: 37,
     successVolume: 20,
     expectedRevision: 3,
     isRequest: "soundChange",
@@ -60,7 +60,7 @@ export const soundCases = {
     translateSecond: () => ({ id: "ui.unknown" }),
     translateJa: "ja",
     slice: 2,
-    expectedMap2: () => [
+    expectedVolumeLogParameters: () => [
       {
         setting: { id: "ui.notifications.sound.volume" },
         percent: 37
@@ -71,8 +71,8 @@ export const soundCases = {
       }
     ],
     enabledDisabled: false,
-    expectedRevisionValue4: 4,
-    expectedRevisionValue5: 5,
+    revisionAfterVolumeChange: 4,
+    revisionAfterDisable: 5,
     expectedChange: () => []
   },
 
@@ -88,7 +88,7 @@ export const soundCases = {
     successVolume: 40,
     errorVolume: 60,
     expectedVolume: /** @type {const} */ (0.2),
-    expectedVolumeValue03: /** @type {const} */ (0.3),
+    expectedErrorGain: /** @type {const} */ (0.3),
     reject: "decode failure",
     expectedId: /** @type {const} */ ("error-glass"),
     play2: () => ({ id: "warning-wood", gain: 0 }),
@@ -96,14 +96,14 @@ export const soundCases = {
     play3: () => ({ id: "notification-soft", gain: 1 }),
     play4: () => ({ id: "notification-digital", gain: 1 }),
     rejectSuperseded: "superseded",
-    volumeValue0: 0,
+    mutedMasterVolume: 0,
     play5: () => ({ id: "success-glass", gain: 0.5 }),
     play6: () => ({ id: "warning-wood", gain: 0.5 }),
-    successVolumeValue0: 0,
+    mutedSuccessVolume: 0,
     warningVolume: 20,
-    expectedLengthValue6: /** @type {const} */ (6),
-    expectedSrc2: () => /\/sounds\/warning-wood\.wav$/,
-    expectedVolumeValue01: /** @type {const} */ (0.1),
+    expectedAudioInstanceCountAfterQueue: /** @type {const} */ (6),
+    expectedWarningSource: () => /\/sounds\/warning-wood\.wav$/,
+    expectedWarningGain: /** @type {const} */ (0.1),
     deletePropertySecond: "Audio"
   },
 
@@ -118,7 +118,7 @@ export const soundCases = {
     log: () => ({ id: /** @type {const} */ ("log.started") }),
     logId: () => ({ id: /** @type {const} */ ("log.notifications.sound.failed") }),
     logSecond: /** @type {const} */ ("warning"),
-    expectedRequests2: () => [
+    expectedEnabledSoundRequests: () => [
       { id: "success-classic", gain: 0.1 }
     ],
     subscribeSound: "fixture delivery failure",
