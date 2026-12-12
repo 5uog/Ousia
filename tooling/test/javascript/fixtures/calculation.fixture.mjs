@@ -47,10 +47,27 @@ export const calculationCases = {
     cancelledState: "cancelled"
   },
 
-  calculationFileCommit: { retainedContent: "retained object", corruptedContent: "corrupt", fileKind: "fixture", fileOrigin: "fixture", recoverableStart: 0, recoverableEnd: 3 },
+  calculationFileCommit: {
+    retainedContent: "retained object",
+    fileKind: "fixture",
+    fileOrigin: "fixture",
+    /** @param {string} registeredContent */
+    cases: (registeredContent) => ({
+      staged: { content: registeredContent, renamed: false, catalogMoved: false },
+      renamed: { content: registeredContent, renamed: true, catalogMoved: false },
+      catalogMoved: { content: registeredContent, renamed: true, catalogMoved: true },
+      corrupted: { content: "corrupt", renamed: false, catalogMoved: false }
+    }),
+    expectedRecoverable: () => ["staged", "renamed", "catalogMoved"],
+    expectedRejected: "corrupted"
+  },
 
   calculationQueueCancel: {
     initialCancellationState: false,
+    expectedRunningCount: 1,
+    cancellationControlIndex: 0,
+    failingControlIndex: 1,
+    successfulControlIndex: 2,
     expectedCancelledState: /** @type {const} */ ("cancelled"),
     runtimeFailure: () => ({ id: "error.runtime.process" }),
     expectedFailedState: /** @type {const} */ ("failed"),
@@ -128,6 +145,8 @@ export const calculationCases = {
     registeredFileContent: "registered",
     retainedSettingKey: "probe",
     retainedSettingValue: () => ({ retained: true }),
+    expectedClearedFileCount: 0,
+    expectedClearedJobCount: 0,
     fileReferenceKey: "fixture",
     activeResetError: () => ({ message: "error.debug.reset.active" }),
     retainedSettingReadKey: "probe",

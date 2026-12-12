@@ -126,19 +126,21 @@ test(messages.logText("test.calculation.file-commit"), () => {
   db.exec(queries.initialize);
 
   const bytes = Buffer.from(samples.retainedContent);
-  const ids = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  const ids = new Map();
 
-  for (const [index, id] of ids.entries()) {
+  for (const [name, scenario] of Object.entries(samples.cases(samples.retainedContent))) {
+    const id = randomUUID();
+    ids.set(name, id);
     const object = `${STORAGE_PATHS.objects}/${id}`;
     const temporary = `${STORAGE_PATHS.staging}/${id}`;
     const now = new Date().toISOString();
 
-    writeFileSync(join(base, temporary), index === 3 ? Buffer.from(samples.corruptedContent) : bytes);
+    writeFileSync(join(base, temporary), Buffer.from(scenario.content));
     db.prepare(queries.insertFile).run(id, samples.fileKind, object, bytes.length, digest(bytes), samples.fileOrigin, now);
     db.prepare(queries.insertPending).run(id, temporary, now);
-    if (index === 1 || index === 2) renameSync(join(base, temporary), join(base, object));
+    if (scenario.renamed) renameSync(join(base, temporary), join(base, object));
 
-    if (index === 2) {
+    if (scenario.catalogMoved) {
       db.prepare(queries.moveFile).run(id);
       db.prepare(queries.movePending).run(now, id);
     }
@@ -146,10 +148,11 @@ test(messages.logText("test.calculation.file-commit"), () => {
 
   db.close();
   storage = openStorage(directory);
-  for (const id of ids.slice(samples.recoverableStart, samples.recoverableEnd)) assert.deepEqual(storage.files.read(id), bytes);
+  for (const name of samples.expectedRecoverable()) assert.deepEqual(storage.files.read(ids.get(name)), bytes);
 
-  assert.throws(() => storage.files.get(ids[3]));
-  assert.equal(existsSync(join(base, STORAGE_PATHS.staging, ids[3])), false);
+  const rejected = ids.get(samples.expectedRejected);
+  assert.throws(() => storage.files.get(rejected));
+  assert.equal(existsSync(join(base, STORAGE_PATHS.staging, rejected)), false);
   storage.close();
 });
 
@@ -167,18 +170,18 @@ test(messages.logText("test.calculation.queue-cancel"), async () => {
   const b = jobs.submit(input);
   const c = jobs.submit(input);
   await immediate();
-  assert.equal(controls.length, 1);
-  assert.notEqual(controls[0].id, a.id);
+  assert.equal(controls.length, samples.expectedRunningCount);
+  assert.notEqual(controls[samples.cancellationControlIndex].id, a.id);
   jobs.cancel(a.id);
-  assert.equal(controls[0].cancelled, true);
-  controls[0].resolve(result);
+  assert.equal(controls[samples.cancellationControlIndex].cancelled, true);
+  controls[samples.cancellationControlIndex].resolve(result);
   await immediate();
   assert.equal(storage.jobs.get(a.id).state, samples.expectedCancelledState);
   assert.throws(() => jobs.result(a.id));
-  controls[1].reject(new ApplicationFailure(samples.runtimeFailure()));
+  controls[samples.failingControlIndex].reject(new ApplicationFailure(samples.runtimeFailure()));
   await immediate();
   assert.equal(storage.jobs.get(b.id).state, samples.expectedFailedState);
-  controls[2].resolve(result);
+  controls[samples.successfulControlIndex].resolve(result);
   await immediate();
   assert.equal(storage.jobs.get(c.id).state, samples.expectedCompletedState);
   assert.deepEqual(jobs.result(c.id).result, result);
@@ -366,8 +369,8 @@ test(messages.logText("test.calculation.reset"), () => {
   storage.reset();
   assert.equal(storage.settings.read(SETTING_KEYS.resetPending), true);
   assert.equal(storage.settings.read(samples.retainedSettingReadKey), undefined);
-  assert.equal(storage.files.list().length, 0);
-  assert.equal(storage.jobs.list().length, 0);
+  assert.equal(storage.files.list().length, samples.expectedClearedFileCount);
+  assert.equal(storage.jobs.list().length, samples.expectedClearedJobCount);
   assert.equal(existsSync(registered), true);
   storage.close();
 
@@ -381,7 +384,7 @@ test(messages.logText("test.calculation.reset"), () => {
 
   storage = openStorage(directory);
   assert.equal(storage.fileRoot(), original);
-  assert.equal(storage.files.list().length, 0);
+  assert.equal(storage.files.list().length, samples.expectedClearedFileCount);
   storage.close();
 });
 
