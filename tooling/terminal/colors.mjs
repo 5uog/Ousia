@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { TERMINAL_OUTPUT } from "../config/presentation.mjs";
+import { TERMINAL_OUTPUT } from "./config/presentation.mjs";
 
 const { ansi, colorEnvironment } = TERMINAL_OUTPUT;
 

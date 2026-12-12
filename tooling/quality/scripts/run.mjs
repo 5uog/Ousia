@@ -10,7 +10,7 @@ import { commandRunDirectory, commandRunLabel } from "../../repository/src/execu
 import { displayProjectPath } from "../../repository/src/filesystem/paths.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
 import { PROJECT_ROOT } from "../../repository/config/paths.mjs";
-import { runTerminalSession } from "../../terminal/src/session.mjs";
+import { runTerminalSession } from "../../terminal/session.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 async function runLoggedGate() {

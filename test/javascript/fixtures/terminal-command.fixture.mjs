@@ -5,8 +5,8 @@
 
 import { run } from "../../../tooling/repository/src/execution/process.mjs";
 import { nativeColor } from "./config/terminal.fixture.mjs";
-import { runTerminalSession } from "../../../tooling/terminal/src/session.mjs";
-import { sectionBoundary } from "../../../tooling/terminal/src/render.mjs";
+import { runTerminalSession } from "../../../tooling/terminal/session.mjs";
+import { sectionBoundary } from "../../../tooling/terminal/render.mjs";
 import { reportRepositoryCommand } from "../../../tooling/repository/src/execution/commands.mjs";
 import { PROJECT_ROOT } from "../../../tooling/repository/config/paths.mjs";
 import { PRODUCT_NAME } from "../../../tooling/repository/config/manifest.mjs";

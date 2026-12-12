@@ -6,7 +6,7 @@
 import { writeSync } from "node:fs";
 import { StringDecoder } from "node:string_decoder";
 import { stripVTControlCharacters } from "node:util";
-import { TERMINAL_OUTPUT } from "../config/presentation.mjs";
+import { TERMINAL_OUTPUT } from "./config/presentation.mjs";
 import { paintTerminalText } from "./colors.mjs";
 import { classifyCatalogueLine, classifyExternalLine } from "./classify.mjs";
 import { removePathPrefixes } from "./paths.mjs";

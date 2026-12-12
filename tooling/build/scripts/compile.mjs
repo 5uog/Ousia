@@ -15,7 +15,7 @@ import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { createDocuments } from "../src/desktop/documents.mjs";
 import { copySoundAssets, verifySoundAssets } from "../src/desktop/sounds.mjs";
 import { buildMetadata } from "../src/desktop/build-info.mjs";
-import { sectionBoundary } from "../../terminal/src/render.mjs";
+import { sectionBoundary } from "../../terminal/render.mjs";
 import { runRepositoryCommand } from "../../repository/src/execution/commands.mjs";
 
 const main = requirePath(BUILD_PATHS.main);

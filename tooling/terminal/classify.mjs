@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { TERMINAL_OUTPUT } from "../config/presentation.mjs";
-import messages from "../../messages/src/catalog.cjs";
-import languageConfig from "../../messages/config/language.cjs";
+import { TERMINAL_OUTPUT } from "./config/presentation.mjs";
+import messages from "../messages/src/catalog.cjs";
+import languageConfig from "../messages/config/language.cjs";
 
 /** @type {Array<[string, string[][]]>} */
 const cataloguePatterns = Object.entries(TERMINAL_OUTPUT.catalogueStatus).map(([status, ids]) => [status, ids.flatMap((id) => languageConfig.LANGUAGES.map((language) => messages.forLanguage(language).LOG_TEXT[id]))]);

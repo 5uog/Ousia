@@ -6,8 +6,8 @@
 import { reportRepositoryCommand } from "../../../repository/src/execution/commands.mjs";
 import { displayProjectPath } from "../../../repository/src/filesystem/paths.mjs";
 import { GATES } from "../../config/gates.mjs";
-import { sectionBoundary } from "../../../terminal/src/render.mjs";
-import { terminalColors, paintTerminalText } from "../../../terminal/src/colors.mjs";
+import { sectionBoundary } from "../../../terminal/render.mjs";
+import { terminalColors, paintTerminalText } from "../../../terminal/colors.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 import languageConfig from "../../../messages/config/language.cjs";
 import { runStep } from "./step.mjs";

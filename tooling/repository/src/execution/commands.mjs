@@ -10,7 +10,7 @@ import { readJson } from "../metadata/manifest.mjs";
 import { requirePath } from "../filesystem/paths.mjs";
 import { spawnCommand } from "./process.mjs";
 import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../../config/paths.mjs";
-import { sectionBoundary } from "../../../terminal/src/render.mjs";
+import { sectionBoundary } from "../../../terminal/render.mjs";
 import messages from "../../../messages/src/catalog.cjs";
 
 export function commandEntrypoints() {

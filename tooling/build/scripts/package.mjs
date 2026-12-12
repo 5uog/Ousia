@@ -30,7 +30,7 @@ import { absolute, requirePath, displayProjectPath } from "../../repository/src/
 import { readJson } from "../../repository/src/metadata/manifest.mjs";
 import { run } from "../../repository/src/execution/process.mjs";
 import { MANIFEST_PATH, PROJECT_ROOT } from "../../repository/config/paths.mjs";
-import { sectionBoundary } from "../../terminal/src/render.mjs";
+import { sectionBoundary } from "../../terminal/render.mjs";
 import messages from "../../messages/src/catalog.cjs";
 
 const target = distribution();
