@@ -4,7 +4,7 @@
 set -euo pipefail
 
 repository=$PWD
-fixture="$repository/tooling/test/docker/shell/audit.fixture.sh"
+fixture="$repository/tooling/test/docker/mocks/audit.mock.sh"
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 

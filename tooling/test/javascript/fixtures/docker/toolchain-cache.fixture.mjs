@@ -26,7 +26,7 @@ export const toolchainCacheCases = {
     tarPackageDirectory: "tar",
     nodeVersionFilename: ".nvmrc",
     tarVersionAssignment: () => /^NPM_TAR_VERSION=.*$/m,
-    mockToolchainFilename: "toolchain.fixture.sh",
+    mockToolchainFilename: "toolchain.mock.sh",
     executablePermissions: 0o700,
     commandCases: () => ["rustup", "rustc", "cargo", "sleep"],
     cargoCacheDirectory: "cargo",
@@ -52,7 +52,7 @@ const dockerDirectory = testData.setup.dockerDirectory;
 const configuration = `${dockerDirectory}/config/shell/downloads.env`;
 export const bootstrap = `${dockerDirectory}/scripts/start-development.sh`;
 export const verifier = `${dockerDirectory}/scripts/verify-toolchain.sh`;
-const fixture = `${TEST_ROOT}/docker/shell/toolchain.fixture.sh`;
+const fixture = `${TEST_ROOT}/docker/mocks/toolchain.mock.sh`;
 
 /** @param {import('node:test').TestContext} context */
 export function createToolchainCacheFixture(context) {
