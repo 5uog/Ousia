@@ -21,7 +21,7 @@ export const splashPlacementCases = {
     }),
     moves: 0,
     readyEvent: () => ({}),
-    emitFourth: false,
+    backgroundFailed: false,
     nativeMotionScale: 1,
     key: "display",
     toDataURL: "data:image/png;base64,",

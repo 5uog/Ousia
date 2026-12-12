@@ -85,7 +85,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
       show() {}
       async loadFile() {
         this.emit("ready-to-show");
-        ipcMain.emit(SPLASH_IPC.ready, samples.readyEvent(), await inspectSplash(), samples.emitFourth);
+        ipcMain.emit(SPLASH_IPC.ready, samples.readyEvent(), await inspectSplash(), samples.backgroundFailed);
       }
     }
 
