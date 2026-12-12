@@ -64,7 +64,7 @@ test(messages.logText("test.settings.topmost-hidden"), async () => {
     assert.equal(preferences.snapshot().alwaysOnTop.application.effective, true);
     assert.equal(preferences.snapshot().alwaysOnTop.application.status, samples.expectedStatusApplied);
     assert.deepEqual(failures, samples.expectedFailures());
-    assert.deepEqual(operations.map(({ id }) => id), samples.expectedMap2());
+    assert.deepEqual(operations.map(({ id }) => id), samples.expectedSavedAndAppliedLogs());
   } finally {
     database.close();
   }

@@ -26,7 +26,7 @@ export const topmostCases = {
     setMinimizedDisabled: false,
     expectedStatusApplied: /** @type {const} */ ("applied"),
     expectedFailures: () => [],
-    expectedMap2: () => ["log.desktop.saved", "log.desktop.applied"]
+    expectedSavedAndAppliedLogs: () => ["log.desktop.saved", "log.desktop.applied"]
   },
 
   settingsTopmostSuperseded: {
