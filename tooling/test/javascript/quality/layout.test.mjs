@@ -32,7 +32,7 @@ test(messages.logText("test.repository.layout"), () => {
   assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError(), samples.dockerDirectoryLayoutErrorSecond), samples.expectedDockerDirectoryLayoutError);
   assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError2(), samples.dockerDirectoryLayoutErrorSecond), samples.expectedDockerDirectoryLayoutError);
   assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError3(), samples.dockerDirectoryLayoutErrorSecond), samples.expectedDockerDirectoryLayoutErrorToolingRepositorySingleFileDirectory);
-  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError3(), samples.dockerDirectoryLayoutErrorSecondValue1), null);
+  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError3(), samples.permittedSingletonChildCount), null);
   assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError4(), samples.dockerDirectoryLayoutErrorSecond), null);
 });
 

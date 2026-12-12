@@ -25,7 +25,7 @@ export const layoutCases = {
     dockerDirectoryLayoutError2: () => ["config.cjs", "config.mjs"],
     dockerDirectoryLayoutError3: () => ["source.py"],
     expectedDockerDirectoryLayoutErrorToolingRepositorySingleFileDirectory: /** @type {const} */ ("tooling.repository.single_file_directory"),
-    dockerDirectoryLayoutErrorSecondValue1: 1,
+    permittedSingletonChildCount: 1,
     dockerDirectoryLayoutError4: () => ["archive.py", "verify.py"]
   },
 
