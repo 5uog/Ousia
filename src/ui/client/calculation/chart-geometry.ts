@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { scaledInteger } from "../../../config/runtime/decimal-conversion";
+import { scaledInteger } from "../../../config/runtime/helpers/decimal-conversion";
 import type { ProjectionInput, ProjectionResult as Result } from "../../../config/runtime/schemas/contract";
 import { PROJECTION_CHART } from "../../../config/ui/calculation/chart";
 
