@@ -13,6 +13,7 @@ import { PYTHON_SOURCE_PATTERN } from "../../repository/config/format/python.mjs
 export const SOURCE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
 export const SPDX_HEADER_SPACING = /^(?:\/\*\n \* SPDX-FileCopyrightText:[^\n]+\n \* SPDX-License-Identifier:[^\n]+\n \*\/|(?:\/\/|#) SPDX-FileCopyrightText:[^\n]+\n(?:\/\/|#) SPDX-License-Identifier:[^\n]+)\n\n(?=[^\n])/u;
 export const SOURCE_PATTERN = /\.(?:[cm]?js|[cm]?ts|tsx)$/u;
+export const TEST_RESOURCE_DIRECTORIES = Object.freeze(["config", "fixtures", "constants", "data", "mocks", "helpers", "schemas", "templates"]);
 export const TEST_SOURCE_PATTERN = /\.test\.(?:[cm]?js|[cm]?ts|tsx|rs|py)$/u;
 export const TEST_FIXTURE_PATTERN = /\.fixture\.[cm]?js$/u;
 export const TEST_MOCK_PATTERN = /\.mock\.[cm]?js$/u;

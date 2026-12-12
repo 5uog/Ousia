@@ -5,7 +5,8 @@
 
 import { extname } from "node:path";
 import { TEST_ROOT, DOCKER_TEST_ROOT, DOCKER_TEST_FIXTURE_ROOT, DOCKER_TEST_MOCK_ROOT, TEST_AREAS, NATIVE_FIXTURE_ROOT } from "../../../shared/project/config/paths.mjs";
-import { DOCKER_TEST_FIXTURE_PATTERN, DOCKER_TEST_MOCK_PATTERN, DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, TEST_MOCK_PATTERN, NATIVE_TEST_FIXTURE_PATTERN, PYTHON_TEST_FIXTURE_ROOT, PYTHON_TEST_HELPER_ROOT, PYTHON_TEST_MODULE_PATTERN, LEGACY_PYTHON_FIXTURE_PATTERN } from "../config/repository.mjs";
+import { TOOLING_OWNER_ROOTS } from "../config/architecture.mjs";
+import { TEST_RESOURCE_DIRECTORIES, DOCKER_TEST_FIXTURE_PATTERN, DOCKER_TEST_MOCK_PATTERN, DIRECTORY_DATA_PATTERN, DIRECTORY_SOURCE_LANGUAGES, TEST_SOURCE_PATTERN, TEST_FIXTURE_PATTERN, TEST_MOCK_PATTERN, NATIVE_TEST_FIXTURE_PATTERN, PYTHON_TEST_FIXTURE_ROOT, PYTHON_TEST_HELPER_ROOT, PYTHON_TEST_MODULE_PATTERN, LEGACY_PYTHON_FIXTURE_PATTERN } from "../config/repository.mjs";
 
 /** @param {readonly string[]} files */
 export function directoryLayoutError(files) {
@@ -27,8 +28,26 @@ export function dockerDirectoryLayoutError(files, childCount) {
 }
 
 /** @param {string} path */
+export function validToolingPlacement(path) {
+  if (!path.startsWith("tooling/")) return true;
+
+  return Object.values(TOOLING_OWNER_ROOTS).some((root) => path.startsWith(`${root}/`));
+}
+
+/** @param {string} path */
+export function validTestArea(path) {
+  if (!path.startsWith(`${TEST_ROOT}/`)) return true;
+
+  const [, area, ...segments] = path.split("/");
+  if (!TEST_AREAS.includes(area) || !segments.length) return false;
+
+  const [first, second] = segments;
+  return !TEST_RESOURCE_DIRECTORIES.includes(first) || second !== area;
+}
+
+/** @param {string} path */
 export function validTestPlacement(path) {
-  if (LEGACY_PYTHON_FIXTURE_PATTERN.test(path)) return false;
+  if (!validTestArea(path) || LEGACY_PYTHON_FIXTURE_PATTERN.test(path)) return false;
   if (path.startsWith(`${PYTHON_TEST_FIXTURE_ROOT}/`) || path.startsWith(`${PYTHON_TEST_HELPER_ROOT}/`)) return PYTHON_TEST_MODULE_PATTERN.test(path);
 
   const nativeFixture = NATIVE_TEST_FIXTURE_PATTERN.test(path);
@@ -40,8 +59,7 @@ export function validTestPlacement(path) {
   const mockName = TEST_MOCK_PATTERN.test(path);
   if (!path.startsWith(`${TEST_ROOT}/`)) return !testName && !fixtureName && !mockName;
 
-  const [, area, ...segments] = path.split("/");
-  if (!TEST_AREAS.includes(area)) return false;
+  const segments = path.split("/").slice(2);
 
   const inFixtures = segments.includes("fixtures");
   const inMocks = segments.includes("mocks");

@@ -29,6 +29,40 @@ export const layoutCases = {
   },
 
   /** @returns {[string, boolean][]} */
+  testAreaPlacement: () => [
+    ["test/build/fixtures/build-info.fixture.mjs", true],
+    ["test/build/fixtures/build/build-info.fixture.mjs", false],
+    ["test/distribution/helpers/distribution/fingerprint.mjs", false],
+    ["test/docker/fixtures/data/compose.json", true],
+    ["test/settings/fixtures/window/geometry.fixture.mjs", true],
+    ["test/quality/fixtures/json/malformed.json.invalid", true],
+    ["test/native/fixtures/domain.fixture.rs", true],
+    ["test/javascript/fixtures/input.json", false],
+    ["test/fixtures/input.json", false],
+    ["test/input.json", false],
+    ["src/config/app/data/identity.json", true]
+  ],
+
+  /** @returns {[string, boolean][]} */
+  toolingPlacement: () => [
+    ["tooling/exporter/scripts/run.mjs", true],
+    ["tooling/png-to-svg/templates/icon.svg.template", true],
+    ["tooling/automation/build/scripts/package.mjs", true],
+    ["tooling/automation/repository/config/data/commands.json", true],
+    ["tooling/shared/project/filesystem/paths.mjs", true],
+    ["tooling/shared/messages/data/errors/en.json", true],
+    ["tooling/shared/terminal/render.mjs", true],
+    ["tooling/build/scripts/package.mjs", false],
+    ["tooling/quality/config/repository.mjs", false],
+    ["tooling/shared/repository/filesystem/paths.mjs", false],
+    ["tooling/config/options.json", false],
+    ["tooling/shared/unknown/config.json", false],
+    ["tooling/automation/config/commands.json", false],
+    ["tooling/automation/other/scripts/run.mjs", false],
+    ["test/build/fixtures/build-info.fixture.mjs", true]
+  ],
+
+  /** @returns {[string, boolean][]} */
   fixturePlacement: () => [
     ["test/javascript/settings.fixture.mjs", false],
     ["test/settings/fixtures/settings.test.mjs", false],

@@ -21,7 +21,7 @@ import { verified } from "../../../../shared/messages/report.mjs";
 import { CURRENT_STAGE, STAGES } from "../../../../shared/project/config/stage.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS, SPDX_HEADER_SPACING } from "../../config/repository.mjs";
-import { validDockerResourcePlacement, validTestPlacement } from "../../inspection/layout.mjs";
+import { validDockerResourcePlacement, validTestArea, validTestPlacement, validToolingPlacement } from "../../inspection/layout.mjs";
 import { isBinaryFile } from "../../../../shared/project/filesystem/file-policy.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
 
@@ -48,6 +48,7 @@ for (const path of new Set(result.stdout.split("\0").filter(Boolean))) {
 
   assert.ok(lstatSync(absolutePath).isFile(), path);
 
+  assert.ok(validTestArea(path) && validToolingPlacement(path), messages.errorText("tooling.repository.misplaced", path));
   assert.ok(validDockerResourcePlacement(path), messages.errorText("tooling.repository.misplaced", path));
 
   const language = SOURCE_LOCATIONS.find(({ pattern }) => pattern.test(path));
