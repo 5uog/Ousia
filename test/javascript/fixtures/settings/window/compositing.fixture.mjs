@@ -19,9 +19,18 @@ export const compositingCases = {
     join,
     trialSuffix: "<Trial:parameter/value",
     platforms: [
-      { platform: "darwin", expected: [activation] },
-      { platform: "win32", expected: [reuseRenderPasses, bufferQueue, activation] },
-      { platform: "linux", expected: [reuseRenderPasses, activation] }
+      {
+        platform: "darwin",
+        expected: [activation]
+      },
+      {
+        platform: "win32",
+        expected: [reuseRenderPasses, bufferQueue, activation]
+      },
+      {
+        platform: "linux",
+        expected: [reuseRenderPasses, activation]
+      }
     ],
     partialDisable: { platform: "win32", disabled: [bufferQueue, activation].join(join), expected: reuseRenderPasses }
   }
