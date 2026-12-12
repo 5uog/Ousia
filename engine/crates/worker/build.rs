@@ -5,12 +5,5 @@
 mod runtime_contract;
 
 fn main() {
-  runtime_contract::generate(&[
-    ("VERSION", "protocolVersion", "&str"),
-    ("MAX_FRAME", "maxFrameBytes", "u64"),
-    ("MIN_MONTHS", "minimumMonths", "u32"),
-    ("MAX_MONTHS", "maximumMonths", "u32"),
-    ("PROGRESS_INTERVAL", "progressInterval", "u32"),
-    ("RATE_SCALE_REDUCTION", "rateScaleReduction", "u32"),
-  ]);
+  runtime_contract::generate(&[("VERSION", "protocolVersion", "&str"), ("MAX_FRAME", "maxFrameBytes", "u64"), ("MIN_MONTHS", "minimumMonths", "u32"), ("MAX_MONTHS", "maximumMonths", "u32"), ("PROGRESS_INTERVAL", "progressInterval", "u32"), ("RATE_SCALE_REDUCTION", "rateScaleReduction", "u32")]);
 }

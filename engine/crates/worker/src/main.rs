@@ -6,18 +6,12 @@ mod operations;
 mod projection;
 mod protocol;
 
-use protocol::{
-  CALCULATION, ERROR, MALFORMED, MAX_FRAME, PROGRESS, PROJECTION, REFERENCE_MISMATCH, RESULT,
-  VERSION, VERSION_MISMATCH, decode, encode, valid_id,
-};
+use protocol::{CALCULATION, ERROR, MALFORMED, MAX_FRAME, PROGRESS, PROJECTION, REFERENCE_MISMATCH, RESULT, VERSION, VERSION_MISMATCH, decode, encode, valid_id};
 use std::io::{self, BufRead, Read, Write};
 
 fn main() -> io::Result<()> {
   let mut input = String::new();
-  io::stdin()
-    .lock()
-    .take(MAX_FRAME + 1)
-    .read_line(&mut input)?;
+  io::stdin().lock().take(MAX_FRAME + 1).read_line(&mut input)?;
 
   let stdout = io::stdout();
   let mut output = stdout.lock();
@@ -44,17 +38,7 @@ fn main() -> io::Result<()> {
   }
 
   let is_projection = fields.get(2).copied() == Some(PROJECTION);
-  let mut progress = |processed: u32, total: u32| {
-    send(&[
-      VERSION,
-      id,
-      PROGRESS,
-      &processed.to_string(),
-      &total.to_string(),
-      CALCULATION,
-    ])
-    .map_err(|_| REFERENCE_MISMATCH)
-  };
+  let mut progress = |processed: u32, total: u32| send(&[VERSION, id, PROGRESS, &processed.to_string(), &total.to_string(), CALCULATION]).map_err(|_| REFERENCE_MISMATCH);
 
   let calculation = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
     if is_projection {

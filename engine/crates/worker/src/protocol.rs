@@ -1,18 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-pub use crate::config::protocol::{
-  CALCULATION, ERROR, MALFORMED, MAX_FRAME, PROGRESS, PROJECTION, REFERENCE_MISMATCH, RESULT,
-  VERSION, VERSION_MISMATCH,
-};
+pub use crate::config::protocol::{CALCULATION, ERROR, MALFORMED, MAX_FRAME, PROGRESS, PROJECTION, REFERENCE_MISMATCH, RESULT, VERSION, VERSION_MISMATCH};
 use crate::config::protocol::{UUID_LENGTH, UUID_SEPARATOR_POSITIONS};
 
 // The wire grammar is a JSON array of canonical ASCII strings. All tokens are
 // identifiers or decimal literals, so escaping and arbitrary JSON objects are excluded.
 fn token(value: &str) -> bool {
-  value
-    .bytes()
-    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'+'))
+  value.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'+'))
 }
 
 pub fn decode(input: &str) -> Option<Vec<&str>> {
@@ -44,14 +39,7 @@ pub fn decode(input: &str) -> Option<Vec<&str>> {
 pub fn encode(fields: &[&str]) -> String {
   debug_assert!(fields.iter().all(|field| token(field)));
 
-  format!(
-    "[{}]",
-    fields
-      .iter()
-      .map(|field| format!("\"{field}\""))
-      .collect::<Vec<_>>()
-      .join(",")
-  )
+  format!("[{}]", fields.iter().map(|field| format!("\"{field}\"")).collect::<Vec<_>>().join(","))
 }
 
 pub fn valid_id(id: &str) -> bool {

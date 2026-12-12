@@ -6,21 +6,14 @@ use crate::config::projection::{MAX_MONTHS, MAX_RATE_SCALE, MIN_MONTHS, PROGRESS
 use crate::protocol::{MALFORMED, PROJECTION};
 use ousia_domain::{Currency, Decimal, DecimalError, MAX_SCALE, Rounding};
 
-pub fn calculate(
-  fields: &[&str],
-  mut progress: impl FnMut(u32, u32) -> Result<(), &'static str>,
-) -> Result<Vec<String>, &'static str> {
+pub fn calculate(fields: &[&str], mut progress: impl FnMut(u32, u32) -> Result<(), &'static str>) -> Result<Vec<String>, &'static str> {
   let [currency, initial, contribution, rate, months, scale] = fields else {
     return Err(MALFORMED);
   };
 
   let currency = Currency::new(currency).map_err(|error| error.code())?;
-  let months = months
-    .parse::<u32>()
-    .map_err(|_| DecimalError::Invalid.code())?;
-  let scale = scale
-    .parse::<u32>()
-    .map_err(|_| DecimalError::Invalid.code())?;
+  let months = months.parse::<u32>().map_err(|_| DecimalError::Invalid.code())?;
+  let scale = scale.parse::<u32>().map_err(|_| DecimalError::Invalid.code())?;
 
   if !(MIN_MONTHS..=MAX_MONTHS).contains(&months) || scale > MAX_SCALE {
     return Err(DecimalError::Invalid.code());
@@ -31,29 +24,18 @@ pub fn calculate(
   let contribution = parse(contribution)?;
   let rate = parse(rate)?;
 
-  if initial.is_negative()
-    || contribution.is_negative()
-    || initial.scale() > scale
-    || contribution.scale() > scale
-    || rate.scale() > MAX_RATE_SCALE
-  {
+  if initial.is_negative() || contribution.is_negative() || initial.scale() > scale || contribution.scale() > scale || rate.scale() > MAX_RATE_SCALE {
     return Err(DecimalError::Invalid.code());
   }
 
   let one = Decimal::new(1, 0).map_err(|error| error.code())?;
-  let factor = one
-    .checked_add(rate.percent().map_err(|error| error.code())?)
-    .map_err(|error| error.code())?;
+  let factor = one.checked_add(rate.percent().map_err(|error| error.code())?).map_err(|error| error.code())?;
 
   if factor.is_negative() {
     return Err(DecimalError::Invalid.code());
   }
 
-  let quantize = |value: Decimal| {
-    value
-      .checked_mul(one, scale, Rounding::HalfEven)
-      .map_err(|error| error.code())
-  };
+  let quantize = |value: Decimal| value.checked_mul(one, scale, Rounding::HalfEven).map_err(|error| error.code());
 
   let mut balance = quantize(initial)?;
   let contribution = quantize(contribution)?;
@@ -63,13 +45,8 @@ pub fn calculate(
   progress(0, months)?;
 
   for month in 1..=months {
-    balance = balance
-      .checked_mul(factor, scale, Rounding::HalfEven)
-      .and_then(|value| value.checked_add(contribution))
-      .map_err(|error| error.code())?;
-    contributed = contributed
-      .checked_add(contribution)
-      .map_err(|error| error.code())?;
+    balance = balance.checked_mul(factor, scale, Rounding::HalfEven).and_then(|value| value.checked_add(contribution)).map_err(|error| error.code())?;
+    contributed = contributed.checked_add(contribution).map_err(|error| error.code())?;
     series.extend([month.to_string(), balance.to_string()]);
 
     if month % PROGRESS_INTERVAL == 0 || month == months {
@@ -77,15 +54,8 @@ pub fn calculate(
     }
   }
 
-  let gain = balance
-    .checked_sub(contributed)
-    .map_err(|error| error.code())?;
-  let mut result = vec![
-    PROJECTION.into(),
-    currency.code().into(),
-    contributed.to_string(),
-    gain.to_string(),
-  ];
+  let gain = balance.checked_sub(contributed).map_err(|error| error.code())?;
+  let mut result = vec![PROJECTION.into(), currency.code().into(), contributed.to_string(), gain.to_string()];
   result.extend(series);
 
   Ok(result)

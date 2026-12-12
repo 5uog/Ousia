@@ -34,22 +34,11 @@ impl Money {
       return Err(DecimalError::CurrencyMismatch);
     }
 
-    Ok(Self {
-      currency: self.currency.clone(),
-      amount: self.amount.checked_add(other.amount)?,
-    })
+    Ok(Self { currency: self.currency.clone(), amount: self.amount.checked_add(other.amount)? })
   }
 
-  pub fn price_times(
-    &self,
-    quantity: &Quantity,
-    scale: u32,
-    rounding: Rounding,
-  ) -> Result<Self, DecimalError> {
-    Ok(Self {
-      currency: self.currency.clone(),
-      amount: self.amount.checked_mul(quantity.amount, scale, rounding)?,
-    })
+  pub fn price_times(&self, quantity: &Quantity, scale: u32, rounding: Rounding) -> Result<Self, DecimalError> {
+    Ok(Self { currency: self.currency.clone(), amount: self.amount.checked_mul(quantity.amount, scale, rounding)? })
   }
 }
 

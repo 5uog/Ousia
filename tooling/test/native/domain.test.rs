@@ -32,13 +32,7 @@ fn exact_accounting() {
   assert_eq!(Date::new(LEAP_YEAR, FEBRUARY, LEAP_DAY).unwrap().iso(), LEAP_DATE_ISO);
   assert!(Date::new(NON_LEAP_YEAR, FEBRUARY, LEAP_DAY).is_err());
 
-  let jpy = Money {
-    currency: Currency::new(JPY).unwrap(),
-    amount: large,
-  };
-  let usd = Money {
-    currency: Currency::new(USD).unwrap(),
-    amount: small,
-  };
+  let jpy = Money { currency: Currency::new(JPY).unwrap(), amount: large };
+  let usd = Money { currency: Currency::new(USD).unwrap(), amount: small };
   assert_eq!(jpy.checked_add(&usd), Err(DecimalError::CurrencyMismatch));
 }

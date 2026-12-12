@@ -1,25 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Kento Konishi
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 
-use crate::config::reference::{
-  ABSOLUTE_TOLERANCE, MIXTURE_SAMPLE_COUNT, MIXTURE_SEED, MIXTURE_TOLERANCE, REFERENCE_PRICE_INPUT,
-  REFERENCE_VARIANCE_INPUT, RELATIVE_TOLERANCE,
-};
+use crate::config::reference::{ABSOLUTE_TOLERANCE, MIXTURE_SAMPLE_COUNT, MIXTURE_SEED, MIXTURE_TOLERANCE, REFERENCE_PRICE_INPUT, REFERENCE_VARIANCE_INPUT, RELATIVE_TOLERANCE};
 
 fn close(actual: f64, expected: f64) {
   let tolerance = ABSOLUTE_TOLERANCE.max(expected.abs() * RELATIVE_TOLERANCE);
-  assert!(
-    actual.is_finite() && (actual - expected).abs() <= tolerance,
-    "{actual} != {expected}"
-  );
+  assert!(actual.is_finite() && (actual - expected).abs() <= tolerance, "{actual} != {expected}");
 }
 
-fn condition(
-  mean: [f64; 2],
-  covariance: [[f64; 2]; 2],
-  observed: f64,
-  noise: f64,
-) -> Option<([f64; 2], [[f64; 2]; 2])> {
+fn condition(mean: [f64; 2], covariance: [[f64; 2]; 2], observed: f64, noise: f64) -> Option<([f64; 2], [[f64; 2]; 2])> {
   let variance = covariance[1][1] + noise;
 
   if variance <= 0.0 || !variance.is_finite() || noise < 0.0 {
@@ -28,8 +17,7 @@ fn condition(
 
   let gain = [covariance[0][1] / variance, covariance[1][1] / variance];
   let posterior = std::array::from_fn(|i| mean[i] + gain[i] * (observed - mean[1]));
-  let adjusted =
-    std::array::from_fn(|i| std::array::from_fn(|j| covariance[i][j] - gain[i] * covariance[1][j]));
+  let adjusted = std::array::from_fn(|i| std::array::from_fn(|j| covariance[i][j] - gain[i] * covariance[1][j]));
   Some((posterior, adjusted))
 }
 
@@ -37,13 +25,7 @@ fn smooth(noise: f64) -> (f64, f64, f64, f64, f64) {
   let filtered_mean = 2.0 * 2.0 / (2.0 + noise);
   let filtered_variance = 2.0 - 4.0 / (2.0 + noise);
   let gain = 0.5;
-  (
-    gain * filtered_mean,
-    filtered_mean,
-    1.0 + gain * gain * (filtered_variance - 2.0),
-    gain * filtered_variance,
-    filtered_variance,
-  )
+  (gain * filtered_mean, filtered_mean, 1.0 + gain * gain * (filtered_variance - 2.0), gain * filtered_variance, filtered_variance)
 }
 
 fn weight(state: usize) -> f64 {
@@ -81,10 +63,7 @@ fn verify_mixture() {
 
   let mixture_mean = (100.0 + 120.0) / 2.0;
   close(mixture_mean, 110.0);
-  close(
-    (4.0 + 16.0) / 2.0 + (100.0_f64 - mixture_mean).powi(2),
-    110.0,
-  );
+  close((4.0 + 16.0) / 2.0 + (100.0_f64 - mixture_mean).powi(2), 110.0);
 
   // Parameter draws must also be reweighted by their evidence.
   let evidence = [1.0_f64, 3.0];
@@ -92,12 +71,7 @@ fn verify_mixture() {
 }
 
 pub fn expected_price(initial: f64, mean: f64, variance: f64) -> Option<f64> {
-  if !initial.is_finite()
-    || initial <= 0.0
-    || !mean.is_finite()
-    || !variance.is_finite()
-    || variance < 0.0
-  {
+  if !initial.is_finite() || initial <= 0.0 || !mean.is_finite() || !variance.is_finite() || variance < 0.0 {
     return None;
   }
 
@@ -108,16 +82,7 @@ pub fn expected_price(initial: f64, mean: f64, variance: f64) -> Option<f64> {
 pub fn garch_expected(omega: f64, alpha: f64, beta: f64, initial: f64, period: u32) -> Option<f64> {
   let persistence = alpha + beta;
 
-  if ![omega, alpha, beta, initial]
-    .iter()
-    .all(|value| value.is_finite())
-    || omega <= 0.0
-    || alpha < 0.0
-    || beta < 0.0
-    || persistence >= 1.0
-    || initial <= 0.0
-    || period == 0
-  {
+  if ![omega, alpha, beta, initial].iter().all(|value| value.is_finite()) || omega <= 0.0 || alpha < 0.0 || beta < 0.0 || persistence >= 1.0 || initial <= 0.0 || period == 0 {
     return None;
   }
 
@@ -162,13 +127,7 @@ pub fn verify() {
   for noise in [0.0, 1.0] {
     let (m, c) = condition([0.0; 2], [[1.0, 1.0], [1.0, 2.0]], 2.0, noise).unwrap();
     let (a, b, v, cov, w) = smooth(noise);
-    for (x, y) in [
-      (m[0], a),
-      (m[1], b),
-      (c[0][0], v),
-      (c[0][1], cov),
-      (c[1][1], w),
-    ] {
+    for (x, y) in [(m[0], a), (m[1], b), (c[0][0], v), (c[0][1], cov), (c[1][1], w)] {
       close(x, y);
     }
     if noise == 0.0 {
@@ -195,19 +154,13 @@ pub fn verify() {
   close(110.0 - distribution, 99.0);
 
   close(100.0 * (-0.03_f64).exp(), 97.04455335485082);
-  close(
-    100.0 * ((-0.04_f64).exp() - (-0.03_f64).exp()),
-    -0.9656094396184978,
-  );
+  close(100.0 * ((-0.04_f64).exp() - (-0.03_f64).exp()), -0.9656094396184978);
   close(120.0 * (-0.02_f64).exp(), 117.62384079681063);
   close(0.4 * 1.03 / (0.08 - 0.03), 8.24);
   close(0.02 + 0.04, 0.06);
 
   let values = [(100.0, 0.25), (200.0, 0.75)];
-  close(
-    values.iter().map(|(value, weight)| value * weight).sum(),
-    175.0,
-  );
+  close(values.iter().map(|(value, weight)| value * weight).sum(), 175.0);
 
   let mut accumulated = 0.0;
   let median = values
@@ -220,14 +173,7 @@ pub fn verify() {
     .0;
 
   close(median, 200.0);
-  close(
-    values
-      .iter()
-      .filter(|(value, _)| *value >= 150.0)
-      .map(|(_, weight)| weight)
-      .sum(),
-    0.75,
-  );
+  close(values.iter().filter(|(value, _)| *value >= 150.0).map(|(_, weight)| weight).sum(), 0.75);
 
   // Exact minor-unit accounting; distribution reinvested after tax at a fixed price.
   let gross: i64 = 1100;

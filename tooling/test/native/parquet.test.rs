@@ -15,10 +15,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 pub fn write(path: &str) -> Result<()> {
   let amounts = Decimal128Array::from(AMOUNTS.to_vec()).with_precision_and_scale(PRECISION, SCALE)?;
   let dates = Date32Array::from(DAYS.to_vec());
-  let schema = Arc::new(Schema::new(vec![
-    Field::new(AMOUNT_FIELD, DataType::Decimal128(PRECISION, SCALE), true),
-    Field::new(DAY_FIELD, DataType::Date32, true),
-  ]));
+  let schema = Arc::new(Schema::new(vec![Field::new(AMOUNT_FIELD, DataType::Decimal128(PRECISION, SCALE), true), Field::new(DAY_FIELD, DataType::Date32, true)]));
   let batch = RecordBatch::try_new(schema.clone(), vec![Arc::new(amounts), Arc::new(dates)])?;
 
   let mut writer = ArrowWriter::try_new(File::create(path)?, schema, None)?;
