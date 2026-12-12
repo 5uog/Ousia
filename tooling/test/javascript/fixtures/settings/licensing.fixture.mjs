@@ -5,35 +5,35 @@
 
 export const licensingCases = {
   settingsLicencePersistence: {
-    joinSecond: "ousia-licence-",
+    licenceStorageScope: "ousia-licence-",
     settingsDatabaseFilename: "settings.sqlite3",
     english: /** @type {const} */ ("fixture-en\n"),
     japanese: /** @type {const} */ ("契約\n"),
     document: "ja",
     join: "ja",
     revision: "old",
-    readInstallerReceiptSecond: "linux",
-    readInstallerReceiptFourth: "",
+    linuxPlatform: "linux",
+    emptyRegistryResponse: "",
     acceptedIdentity: true,
     windowsPlatform: "win32",
-    readInstallerReceiptThird: "C:\\Windows",
+    windowsDirectory: "C:\\Windows",
     expectedExecutable: /** @type {const} */ ("C:\\Windows\\System32\\reg.exe"),
     expectedArgs: "query",
     expectedArgsV: "/v",
     accept: "ja",
     expectedLanguage: /** @type {const} */ ("ja"),
     acceptEn: "en",
-    createLicenceAcceptanceThird: "0.1.1-rc.99",
+    alternateProductVersion: "0.1.1-rc.99",
     from: () => [0xff]
   },
 
   settingsLicenceConfirmation: {
     languageCases: () => ["en", "ja"],
     document: /** @type {const} */ ("fixture"),
-    confirmationContentSecond: "licence",
-    translateSecond: () => ({ id: "ui.licence.read" }),
+    licenceConfirmationKind: "licence",
+    readLicenceMessage: () => ({ id: "ui.licence.read" }),
     acceptMessage: () => ({ id: "ui.licence.accept" }),
-    translateSecond2: () => ({ id: "ui.licence.decline" })
+    declineMessage: () => ({ id: "ui.licence.decline" })
   },
 
   settingsLicenceLanguageSelection: {
@@ -43,9 +43,9 @@ export const licensingCases = {
       ["ja", "en"]
     ],
     at: -1,
-    translateSecond: () => ({ id: "ui.licence.confirm" }),
+    confirmationMessage: () => ({ id: "ui.licence.confirm" }),
     acceptMessage: () => ({ id: "ui.licence.accept" }),
-    translateSecond2: () => ({ id: "ui.licence.decline" }),
+    declineMessage: () => ({ id: "ui.licence.decline" }),
     accepted: true,
     language: "fr",
     acceptedDisabled: false,
@@ -53,7 +53,7 @@ export const licensingCases = {
     licenceConfirmationJa: "ja",
     languageJa: "ja",
     confirmationContent: "en",
-    confirmationContentSecond: "quit"
+    quitConfirmationKind: "quit"
   },
 
   settingsLicenceNativeLanguageSelection: {
@@ -64,17 +64,17 @@ export const licensingCases = {
     responses: 2,
     acceptResponseIndex: 1,
     style: "system",
-    licenceConfirmationSecond: "fixture",
+    documentContent: "fixture",
     slice: 0,
-    sliceSecond: 2,
-    translateSecond: () => ({ id: "ui.licence.installer.name" }),
+    languageChoiceCount: 2,
+    installerNameMessage: () => ({ id: "ui.licence.installer.name" }),
     expectedCancelId: /** @type {const} */ (2),
     confirmationMessage: () => ({ id: "ui.licence.confirm" }),
-    translateSecond2: () => ({ id: "ui.licence.decline" }),
-    translateSecond3: () => ({ id: "ui.licence.accept" }),
-    translateSecond4: () => ({ id: "ui.licence.installer.back" }),
+    declineMessage: () => ({ id: "ui.licence.decline" }),
+    acceptMessage: () => ({ id: "ui.licence.accept" }),
+    backMessage: () => ({ id: "ui.licence.installer.back" }),
     showMessageBox: () => ({ response: 2 }),
-    showNativeLicenceConfirmationThird: "en",
+    initialLanguage: "en",
     returnedValue: () => ({ response: 1 }),
     showMessageBoxResponse: () => ({ response: 1 })
   }

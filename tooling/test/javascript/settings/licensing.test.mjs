@@ -25,7 +25,7 @@ const { confirmationContent, licenceConfirmation, createConfirmationBroker, show
 
 test(messages.logText("test.settings.licence-persistence"), () => {
   const samples = testData.settingsLicencePersistence;
-  const directory = mkdtempSync(join(tmpdir(), samples.joinSecond));
+  const directory = mkdtempSync(join(tmpdir(), samples.licenceStorageScope));
   const documentDirectory = join(directory, LICENSING.directory);
   const path = join(directory, samples.settingsDatabaseFilename);
   let database = openDatabase(path);
@@ -55,16 +55,16 @@ test(messages.logText("test.settings.licence-persistence"), () => {
       digests: { ...identity.digests, en: identity.digests.ja }
     }, token), false);
     const receiptPath = join(directory, LICENSING.receipt.file);
-    assert.equal(readInstallerReceipt(directory, samples.readInstallerReceiptSecond, undefined, () => samples.readInstallerReceiptFourth), null);
+    assert.equal(readInstallerReceipt(directory, samples.linuxPlatform, undefined, () => samples.emptyRegistryResponse), null);
     writeFileSync(receiptPath, `${token}\n`);
-    const readReceipt = () => readInstallerReceipt(directory, samples.readInstallerReceiptSecond, undefined, () => samples.readInstallerReceiptFourth);
+    const readReceipt = () => readInstallerReceipt(directory, samples.linuxPlatform, undefined, () => samples.emptyRegistryResponse);
     const installed = createLicenceAcceptance(settings, directory, fixtureVersion, readReceipt);
     assert.equal(installed.pending(), false);
     assert.deepEqual(installed.acceptedIdentity(samples.acceptedIdentity), identity);
     assert.equal(settings.readTyped(LICENCE_STORAGE), null);
     rmSync(receiptPath);
     assert.equal(installed.acceptedIdentity(samples.acceptedIdentity), null);
-    const windowsReceipt = readInstallerReceipt(directory, samples.windowsPlatform, samples.readInstallerReceiptThird, (executable, args) => {
+    const windowsReceipt = readInstallerReceipt(directory, samples.windowsPlatform, samples.windowsDirectory, (executable, args) => {
       assert.equal(executable, samples.expectedExecutable);
       assert.deepEqual(args, [samples.expectedArgs, `HKCU\\${LICENSING.receipt.registryKey}`, samples.expectedArgsV, LICENSING.receipt.registryValue, `/reg:${LICENSING.receipt.registryView}`]);
       return `    ${LICENSING.receipt.registryValue}    REG_SZ    ${token}\r\n`;
@@ -85,7 +85,7 @@ test(messages.logText("test.settings.licence-persistence"), () => {
     database.close();
     database = openDatabase(path);
     settings = createSettings(database);
-    assert.equal(createLicenceAcceptance(settings, directory, samples.createLicenceAcceptanceThird).pending(), false);
+    assert.equal(createLicenceAcceptance(settings, directory, samples.alternateProductVersion).pending(), false);
     writeFileSync(en, `${english}changed`);
     controller = createLicenceAcceptance(settings, directory, fixtureVersion);
     assert.equal(controller.pending(), true);
@@ -113,14 +113,14 @@ test(messages.logText("test.settings.licence-confirmation"), () => {
   const samples = testData.settingsLicenceConfirmation;
   for (const language of samples.languageCases()) {
     const document = samples.document;
-    const application = confirmationContent(language, samples.confirmationContentSecond, document);
-    const system = confirmationContent(language, samples.confirmationContentSecond);
+    const application = confirmationContent(language, samples.licenceConfirmationKind, document);
+    const system = confirmationContent(language, samples.licenceConfirmationKind);
     assert.equal(application.document, document);
     assert.equal(application.detail, undefined);
     assert.equal(system.document, undefined);
-    assert.equal(system.detail, translate(language, samples.translateSecond()));
+    assert.equal(system.detail, translate(language, samples.readLicenceMessage()));
     assert.equal(application.accept, translate(language, samples.acceptMessage()));
-    assert.equal(application.cancel, translate(language, samples.translateSecond2()));
+    assert.equal(application.cancel, translate(language, samples.declineMessage()));
     assert.equal(application.accept, system.accept);
     assert.equal(application.cancel, system.cancel);
   }
@@ -148,9 +148,9 @@ test(messages.logText("test.settings.licence-language-selection"), async () => {
     for (const language of LANGUAGES) {
       const content = request.licence.contents[language];
       assert.equal(content.document, documents[language]);
-      assert.equal(content.message, translate(language, samples.translateSecond()));
+      assert.equal(content.message, translate(language, samples.confirmationMessage()));
       assert.equal(content.accept, translate(language, samples.acceptMessage()));
-      assert.equal(content.cancel, translate(language, samples.translateSecond2()));
+      assert.equal(content.cancel, translate(language, samples.declineMessage()));
     }
     assert.equal(broker.respond({ id: request.id, accepted: samples.accepted }), false);
     assert.equal(broker.respond({ id: request.id + 1, accepted: samples.accepted, language: selected }), false);
@@ -174,7 +174,7 @@ test(messages.logText("test.settings.licence-language-selection"), async () => {
   await assert.rejects(interrupted, errorId("error.app.confirmation.unavailable"));
   assert.equal(broker.respond({ id: requests.at(samples.at).id, accepted: samples.accepted, language: samples.languageJa }), false);
 
-  const ordinary = broker.request(confirmationContent(samples.confirmationContent, samples.confirmationContentSecond));
+  const ordinary = broker.request(confirmationContent(samples.confirmationContent, samples.quitConfirmationKind));
   await flush();
   const id = requests.at(samples.at).id;
   assert.equal(broker.respond({ id, accepted: samples.accepted, language: samples.languageJa }), false);
@@ -200,7 +200,7 @@ test(messages.logText("test.settings.licence-native-language-selection"), async 
       native: async () => assert.fail(),
       send: () => assert.fail()
     });
-    const accepted = await broker.requestLicence(licenceConfirmation(initial, () => samples.licenceConfirmationSecond), (current) => showNativeLicenceConfirmation(dialog, () => null, initial, async (language) => {
+    const accepted = await broker.requestLicence(licenceConfirmation(initial, () => samples.documentContent), (current) => showNativeLicenceConfirmation(dialog, () => null, initial, async (language) => {
       opened.push(language);
     }, current));
     broker.dispose();
@@ -208,7 +208,7 @@ test(messages.logText("test.settings.licence-native-language-selection"), async 
     assert.deepEqual(opened, [first, last]);
     assert.equal(responses.length, 0);
     for (const choice of [observed[0], observed[2]]) {
-      assert.deepEqual(choice.buttons.slice(samples.slice, samples.sliceSecond), LANGUAGES.map((language) => translate(language, samples.translateSecond())));
+      assert.deepEqual(choice.buttons.slice(samples.slice, samples.languageChoiceCount), LANGUAGES.map((language) => translate(language, samples.installerNameMessage())));
       assert.equal(choice.cancelId, samples.expectedCancelId);
     }
     for (const [options, language] of [
@@ -216,7 +216,7 @@ test(messages.logText("test.settings.licence-native-language-selection"), async 
       [observed[3], last]
     ]) {
       assert.equal(options.message, translate(language, samples.confirmationMessage()));
-      assert.deepEqual(options.buttons, [translate(language, samples.translateSecond2()), translate(language, samples.translateSecond3()), translate(language, samples.translateSecond4())]);
+      assert.deepEqual(options.buttons, [translate(language, samples.declineMessage()), translate(language, samples.acceptMessage()), translate(language, samples.backMessage())]);
       assert.equal(options.cancelId, 0);
     }
   }
@@ -224,7 +224,7 @@ test(messages.logText("test.settings.licence-native-language-selection"), async 
   const cancelled = {
     showMessageBox: async () => (samples.showMessageBox())
   };
-  assert.equal(await showNativeLicenceConfirmation(cancelled, () => null, samples.showNativeLicenceConfirmationThird, async () => assert.fail(), () => true), null);
+  assert.equal(await showNativeLicenceConfirmation(cancelled, () => null, samples.initialLanguage, async () => assert.fail(), () => true), null);
 
   let current = true;
   const stale = {
@@ -233,13 +233,13 @@ test(messages.logText("test.settings.licence-native-language-selection"), async 
       return samples.returnedValue();
     }
   };
-  assert.equal(await showNativeLicenceConfirmation(stale, () => null, samples.showNativeLicenceConfirmationThird, async () => assert.fail(), () => current), null);
+  assert.equal(await showNativeLicenceConfirmation(stale, () => null, samples.initialLanguage, async () => assert.fail(), () => current), null);
 
   const failure = new Error();
   const selected = {
     showMessageBox: async () => (samples.showMessageBoxResponse())
   };
-  await assert.rejects(showNativeLicenceConfirmation(selected, () => null, samples.showNativeLicenceConfirmationThird, async () => {
+  await assert.rejects(showNativeLicenceConfirmation(selected, () => null, samples.initialLanguage, async () => {
     throw failure;
   }, () => true), (error) => error === failure);
 });
