@@ -42,16 +42,16 @@ export const hierarchyCases = {
     settingsMenuEndPaddingThird: 5,
     settingsMenuEndPaddingFourth: 7,
 
-    settingsMenuEndPaddingValue2: 2,
-    settingsMenuEndPaddingSecondValue2: 2,
-    settingsMenuEndPaddingThirdValue12: 12,
-    settingsMenuEndPaddingFourthValue8: 8,
+    adjustedBasePadding: 2,
+    scaledPixelRatio: 2,
+    largerStartInset: 12,
+    smallerEndInset: 8,
     expectedSettingsMenuEndPadding: /** @type {const} */ (4),
 
-    settingsMenuEndPaddingFourthValue5: 5,
-    settingsMenuEndPaddingFourthValue5001: 5.001,
-    settingsMenuEndPaddingSecondValue0: 0,
-    settingsMenuEndPaddingFourthValue4: 4
+    equalEndInset: 5,
+    subpixelEndInset: 5.001,
+    invalidZeroScale: 0,
+    unequalEndInset: 4
   },
 
   settingsStyleProjection: {
@@ -60,11 +60,11 @@ export const hierarchyCases = {
 
     property: /** @type {const} */ ("--test-length"),
     projectPixelLengthThird: 20,
-    projectPixelLengthThirdValue215: 21.5,
+    fractionalPixelLength: 21.5,
     projectStylePropertyThird: "21.5px",
     projectStylePropertyThirdNull: null,
     expectedWrites: "20px",
-    expectedWritesValue215px: "21.5px",
+    expectedFractionalPixelStyle: "21.5px",
     expectedWritesNull: null,
 
     attribute: /** @type {const} */ ("data-density"),
