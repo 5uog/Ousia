@@ -28,6 +28,7 @@ const templates = "tooling/build/src/distribution/licensing/templates";
 export const LICENCE_TEMPLATES = Object.freeze({
   appImage: posix.join(templates, "bash", "assent.sh.in"),
   nsis: posix.join(templates, "nsis", "assent.nsh.in"),
+  pkg: posix.join(templates, "pkg", "license.xml.in"),
   msi: {
     properties: posix.join(templates, "wix", "properties.wxs.in"),
     receipt: posix.join(templates, "wix", "receipt.wxs.in"),

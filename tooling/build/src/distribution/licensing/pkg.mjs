@@ -6,11 +6,12 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { PKG_LICENCE, LICENCE_RESOURCES } from "../../../config/licensing.mjs";
+import { PKG_LICENCE, LICENCE_RESOURCES, LICENCE_TEMPLATES } from "../../../config/licensing.mjs";
 import { absolute, requirePath } from "../../../../repository/src/filesystem/paths.mjs";
 import { temporaryDirectory } from "../../../../repository/src/filesystem/temporary.mjs";
 import { run } from "../../../../repository/src/execution/process.mjs";
 import messages from "../../../../messages/src/catalog.cjs";
+import { licenceTemplate } from "./template.mjs";
 
 export function preparePkgLicence() {
   const root = absolute(PKG_LICENCE.resources);
@@ -30,7 +31,9 @@ export function bindPkgLicence(distribution) {
 
   const { filename, mimeType } = PKG_LICENCE;
 
-  return distribution.replace(licences[0], `<license file="${filename}" mime-type="${mimeType}"/>`);
+  const licence = licenceTemplate(LICENCE_TEMPLATES.pkg, { filename, mimeType }).trimEnd();
+
+  return distribution.replace(licences[0], () => licence);
 }
 
 export default async function pkgDistributionCreated(distributionFile) {
