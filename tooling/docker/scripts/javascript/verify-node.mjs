@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { verifyNode } from "../../src/javascript/npm-contract.mjs";
+import { verifyNode } from "../../javascript/npm-contract.mjs";
 
 const [root, npmDirectory, expectedTar, nodeDeclaration, tarName, actualNpmVersion] = process.argv.slice(2);
 verifyNode(root, npmDirectory, expectedTar, nodeDeclaration, tarName, actualNpmVersion);

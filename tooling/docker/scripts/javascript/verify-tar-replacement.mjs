@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { verifyTarReplacement } from "../../src/javascript/npm-contract.mjs";
+import { verifyTarReplacement } from "../../javascript/npm-contract.mjs";
 
 const [npmDirectory, installed, replacement, oldVersion, newVersion, tarName] = process.argv.slice(2);
 verifyTarReplacement(npmDirectory, installed, replacement, oldVersion, newVersion, tarName);

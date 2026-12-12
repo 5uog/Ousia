@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { verifyRuntime } from "../../src/javascript/native-libraries.mjs";
+import { verifyRuntime } from "../../javascript/native-libraries.mjs";
 
 const [mode] = process.argv.slice(2);
 

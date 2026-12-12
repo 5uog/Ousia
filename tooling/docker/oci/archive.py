@@ -9,7 +9,7 @@ import subprocess
 import tarfile
 
 
-ROOT = pathlib.Path(__file__).resolve().parents[4]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 POLICY = {
   **json.loads((ROOT / 'tooling/docker/config/data/oci-runtime.json').read_text(encoding='utf-8')),
   **json.loads((ROOT / 'tooling/docker/config/data/oci-security.json').read_text(encoding='utf-8')),

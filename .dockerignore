@@ -14,7 +14,7 @@
 !tooling/docker/scripts/javascript/verify-node.mjs
 !tooling/docker/scripts/javascript/verify-tar-replacement.mjs
 !tooling/docker/scripts/javascript/probe-npm.mjs
-!tooling/docker/src/javascript/npm-contract.mjs
+!tooling/docker/javascript/npm-contract.mjs
 !tooling/docker/fixtures/npm-probe-source.mjs
 !tooling/repository/config/paths.mjs
 !tooling/docker/config/provisioning.mjs

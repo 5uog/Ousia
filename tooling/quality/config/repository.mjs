@@ -51,7 +51,7 @@ export const SOURCE_LOCATIONS = Object.freeze([
   },
   {
     pattern: PYTHON_SOURCE_PATTERN,
-    roots: ["tooling/docker/src/oci", PYTHON_TEST_ROOT],
+    roots: ["tooling/docker/oci", PYTHON_TEST_ROOT],
     files: [],
     exclusive: false
   }

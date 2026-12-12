@@ -8,8 +8,8 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { machine } from "node:os";
-import { NODE_MACHINE, NPM_SEMVER_PACKAGE } from "../../config/provisioning.mjs";
-import { MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../repository/config/paths.mjs";
+import { NODE_MACHINE, NPM_SEMVER_PACKAGE } from "../config/provisioning.mjs";
+import { MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../repository/config/paths.mjs";
 
 const require = createRequire(import.meta.url);
 

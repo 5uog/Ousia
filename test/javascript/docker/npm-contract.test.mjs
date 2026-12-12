@@ -10,7 +10,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PROJECT_ROOT, MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../tooling/repository/config/paths.mjs";
-import { verifyNode, verifyTarReplacement } from "../../../tooling/docker/src/javascript/npm-contract.mjs";
+import { verifyNode, verifyTarReplacement } from "../../../tooling/docker/javascript/npm-contract.mjs";
 import messages from "../../../tooling/messages/catalog.cjs";
 import { NPM_PROBE_PATH, NPM_PROBE_SOURCE_PATH, NPM_SEMVER_PACKAGE } from "../../../tooling/docker/config/provisioning.mjs";
 import { readJson } from "../../../tooling/repository/metadata/manifest.mjs";

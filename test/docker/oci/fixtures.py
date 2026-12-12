@@ -13,7 +13,7 @@ import tempfile
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-VERIFIER = ROOT / 'tooling/docker/src/oci/verify-archive.py'
+VERIFIER = ROOT / 'tooling/docker/oci/verify-archive.py'
 
 
 def sha(data):
