@@ -6,17 +6,13 @@
 export const pythonFormatCases = {
   setup: {
     original: /** @type {const} */ ("def sample(flag):\n    value = 'first'\n\n    if flag:\n        return value\n\n    return 'second'\n"),
-
     canonical: /** @type {const} */ ("def sample(flag):\n  value = 'first'\n\n  if flag:\n    return value\n\n  return 'second'\n"),
 
     joinSecond: "ousia-python-format-",
-
     dependency: /** @type {const} */ ("@astral-sh/ruff-wasm-nodejs"),
-
     sample: "tooling/repository/config",
     sampleSrc: "tooling/repository/src",
     sampleMessages: "tooling/messages",
-
     joinSecondNodeModules: "node_modules"
   },
 
