@@ -12,36 +12,29 @@ import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture
 import { DEFAULT_APPEARANCE } from "../../fixtures/settings/appearance.fixture.mjs";
 import { ApplicationFailure, assertFixedLog, errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
+import { projectionCases as testData } from "../../fixtures/settings/appearance/projection.fixture.mjs";
 
 test(messages.logText("test.settings.appearance-projection"), () => {
+  const samples = testData.settingsAppearanceProjection;
   const application = createApplication(fixtureVersion);
-  const observe = (snapshot) => ({
-    revision: snapshot.projectionRevision,
-    language: snapshot.appearance.language,
-    theme: snapshot.resolvedTheme,
-    visuals: DEFAULT_APPEARANCE.visuals,
-    backgroundImage: null,
-    backgroundMode: DEFAULT_APPEARANCE.backgroundMode,
-    highContrast: false,
-    colors: {}
-  });
+  const observe = (snapshot) => ({ revision: snapshot.projectionRevision, language: snapshot.appearance.language, theme: snapshot.resolvedTheme, visuals: DEFAULT_APPEARANCE.visuals, backgroundImage: samples.backgroundImage, backgroundMode: DEFAULT_APPEARANCE.backgroundMode, highContrast: samples.highContrast, colors: samples.colors() });
 
   const initial = application.snapshot();
   const applied = application.confirmAppearance(observe(initial));
 
-  assert.deepEqual(applied.logs.map(({ message }) => message.id), ["log.appearance.language.applied.en", "log.appearance.theme.applied.dark"]);
+  assert.deepEqual(applied.logs.map(({ message }) => message.id), samples.expectedMap());
   assert.deepEqual(application.confirmAppearance(observe(initial)), applied);
 
   const changed = application.setAppearance({
     expectedRevision: initial.appearanceRevision,
-    value: { ...DEFAULT_APPEARANCE, theme: "light" }
+    value: { ...DEFAULT_APPEARANCE, theme: samples.theme }
   });
 
   const { shareSnapshot } = load(join(root, "src/ui/client/state/snapshot.js"));
   const shared = shareSnapshot(initial, structuredClone(changed));
 
   assert.notEqual(shared.appearance, initial.appearance);
-  assert.equal(shared.appearance.theme, "light");
+  assert.equal(shared.appearance.theme, samples.expectedTheme);
   assert.equal(shared.appearance.sidebar, initial.appearance.sidebar);
   assert.equal(shared.appearance.typography, initial.appearance.typography);
   assert.equal(shared.appearance.presentation, initial.appearance.presentation);
@@ -56,7 +49,7 @@ test(messages.logText("test.settings.appearance-projection"), () => {
     ...shared,
     updates: {
       ...shared.updates,
-      download: { ...shared.updates.download, received: 1 }
+      download: { ...shared.updates.download, received: samples.received }
     }
   };
 
@@ -66,62 +59,64 @@ test(messages.logText("test.settings.appearance-projection"), () => {
 
   assert.deepEqual(application.confirmAppearance(observe(initial)), changed);
   const confirmed = application.confirmAppearance(observe(changed));
-  assertFixedLog(confirmed.logs.at(-1).message, "log.appearance.theme.applied.light");
+  assertFixedLog(confirmed.logs.at(samples.at).message, "log.appearance.theme.applied.light");
 
   const japanese = application.setAppearance({
     expectedRevision: confirmed.appearanceRevision,
-    value: { ...confirmed.appearance, language: "ja" }
+    value: { ...confirmed.appearance, language: samples.language }
   });
   const projected = application.confirmAppearance(observe(japanese));
-  assertFixedLog(projected.logs.at(-1).message, "log.appearance.language.applied.ja");
+  assertFixedLog(projected.logs.at(samples.at).message, "log.appearance.language.applied.ja");
   assert.deepEqual(application.confirmAppearance(observe(japanese)), projected);
 
-  assert.equal(isRequest("appearanceApplied", { version: CONTRACT_VERSION, input: observe(changed) }), true);
-  assert.equal(isRequest("appearanceApplied", {
+  assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: observe(changed) }), true);
+  assert.equal(isRequest(samples.isRequest, {
     version: CONTRACT_VERSION,
     input: { revision: changed.appearanceRevision }
   }), false);
 });
 
 test(messages.logText("test.settings.icon-logs"), () => {
+  const samples = testData.settingsIconLogs;
   const application = createApplication(fixtureVersion);
-  const staticImage = { action: /** @type {const} */ ("save"), pngDataUrl: "", animation: null };
+  const staticImage = samples.staticImage();
 
-  const still = application.setApplicationIcon(staticImage).logs.at(-1).message;
+  const still = application.setApplicationIcon(staticImage).logs.at(samples.at).message;
   assertFixedLog(still, "log.app.icon.edit.saved.static");
 
-  const repeated = application.setApplicationIcon(staticImage).logs.at(-1);
-  assert.equal(repeated.count, 2);
+  const repeated = application.setApplicationIcon(staticImage).logs.at(samples.at);
+  assert.equal(repeated.count, samples.expectedCount);
   assert.equal(repeated.message.params, undefined);
 
-  const selected = application.setApplicationIcon({ action: "select", selection: "default" });
-  assertFixedLog(selected.logs.at(-1).message, "log.app.icon.selection.saved.default");
-  assert.deepEqual(application.setApplicationIcon({ action: "select", selection: "default" }), selected);
+  const selected = application.setApplicationIcon(samples.setApplicationIcon());
+  assertFixedLog(selected.logs.at(samples.at).message, "log.app.icon.selection.saved.default");
+  assert.deepEqual(application.setApplicationIcon(samples.setApplicationIcon()), selected);
 
-  const custom = application.setApplicationIcon({ action: "select", selection: "custom" });
-  assertFixedLog(custom.logs.at(-1).message, "log.app.icon.selection.saved.custom");
+  const custom = application.setApplicationIcon(samples.setApplicationIconActionSelection());
+  assertFixedLog(custom.logs.at(samples.at).message, "log.app.icon.selection.saved.custom");
 
-  for (const playSidebar of [true, false]) {
+  for (const playSidebar of samples.playSidebarCases()) {
     const command = {
       ...staticImage,
       animation: { playSidebar }
     };
-    const message = application.setApplicationIcon(/** @type {never} */ (command)).logs.at(-1).message;
-    assertFixedLog(message, `log.app.icon.edit.saved.gif.sidebar.${playSidebar ? "enabled" : "disabled"}`);
+    const message = application.setApplicationIcon(/** @type {never} */ (command)).logs.at(samples.at).message;
+    assertFixedLog(message, `log.app.icon.edit.saved.gif.sidebar.${playSidebar ? samples.assertFixedLogSecond : samples.assertFixedLogSecondDisabled}`);
   }
 });
 
 test(messages.logText("test.settings.appearance-storage"), () => {
+  const samples = testData.settingsAppearanceStorage;
   let persisted = DEFAULT_APPEARANCE;
   let fail = false;
   const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE, (value) => {
-    if (fail) throw new ApplicationFailure({ id: "error.storage.settings" });
+    if (fail) throw new ApplicationFailure(samples.applicationFailure());
 
     persisted = value;
   });
 
   const previous = application.snapshot();
-  const value = { ...DEFAULT_APPEARANCE, theme: /** @type {const} */ ("light") };
+  const value = { ...DEFAULT_APPEARANCE, theme: samples.theme };
   const accepted = application.setAppearance({ expectedRevision: previous.appearanceRevision, value });
 
   assert.deepEqual(accepted.appearance, persisted);
@@ -135,28 +130,25 @@ test(messages.logText("test.settings.appearance-storage"), () => {
 });
 
 test(messages.logText("test.settings.appearance-logs"), () => {
+  const samples = testData.settingsAppearanceLogs;
   const { appearanceMessages } = load(join(root, "src/config/settings/appearance/appearance-log.js"));
   const { SPLASH_DURATION } = load(join(root, "src/config/settings/appearance/appearance.js"));
   const { DEFAULT_APPEARANCE } = load(join(root, "src/config/settings/appearance/defaults.js"));
   const { DESKTOP_PLATFORMS } = load(join(root, "src/config/app/desktop/platform.js"));
-  const previous = { ...DEFAULT_APPEARANCE, language: "ja", theme: "light", showTaskbar: true, showSplash: true, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: true };
-  const value = { ...DEFAULT_APPEARANCE, language: "en", theme: "dark", showTaskbar: false, showSplash: false, splashMinimumSeconds: SPLASH_DURATION.initial + SPLASH_DURATION.step, playSplashGif: false };
-  assert.deepEqual(appearanceMessages(previous, previous, DESKTOP_PLATFORMS.windows), []);
+  const previous = { ...DEFAULT_APPEARANCE, language: samples.language, theme: samples.theme, showTaskbar: samples.showTaskbar, showSplash: samples.showSplash, splashMinimumSeconds: SPLASH_DURATION.initial, playSplashGif: samples.playSplashGif };
+  const value = { ...DEFAULT_APPEARANCE, language: samples.languageEn, theme: samples.themeDark, showTaskbar: samples.showTaskbarDisabled, showSplash: samples.showSplashDisabled, splashMinimumSeconds: SPLASH_DURATION.initial + SPLASH_DURATION.step, playSplashGif: samples.playSplashGifDisabled };
+  assert.deepEqual(appearanceMessages(previous, previous, DESKTOP_PLATFORMS.windows), samples.expectedAppearanceMessages());
   assert.deepEqual(appearanceMessages(previous, value, DESKTOP_PLATFORMS.windows), [
-    { id: "log.appearance.language.en" },
-    { id: "log.appearance.theme.dark" },
-    { id: "log.appearance.taskbar.disabled" },
-    { id: "log.appearance.splash.disabled" },
+    samples.expectedAppearanceMessagesId(),
+    samples.expectedAppearanceMessages2(),
+    samples.expectedAppearanceMessages3(),
+    samples.expectedAppearanceMessages4(),
     {
-      id: "log.appearance.duration",
+      id: samples.id,
       params: { previous: previous.splashMinimumSeconds, current: value.splashMinimumSeconds }
     },
-    { id: "log.appearance.gif.disabled" }
+    samples.expectedAppearanceMessages5()
   ]);
-  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: false }, DESKTOP_PLATFORMS.mac), [
-    { id: "log.appearance.dock.disabled" }
-  ]);
-  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: false }, DESKTOP_PLATFORMS.linux), [
-    { id: "log.appearance.minimized.disabled" }
-  ]);
+  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: samples.showTaskbarDisabled }, DESKTOP_PLATFORMS.mac), samples.expectedAppearanceMessages6());
+  assert.deepEqual(appearanceMessages(previous, { ...previous, showTaskbar: samples.showTaskbarDisabled }, DESKTOP_PLATFORMS.linux), samples.expectedAppearanceMessages7());
 });
