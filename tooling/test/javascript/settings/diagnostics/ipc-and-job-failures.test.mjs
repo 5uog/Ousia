@@ -173,14 +173,14 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const resetConfirmation = confirmationRequests[0];
     assert.equal(resetConfirmation.version, CONTRACT_VERSION);
     assert.equal(resetConfirmation.value.message, translate(language, samples.translateSecond()));
-    assert.equal(resetConfirmation.value.detail, translate(language, samples.translateSecondId()));
+    assert.equal(resetConfirmation.value.detail, translate(language, samples.resetDetailMessage()));
     assert.equal((await invoke(samples.invokeConfirmationResponse, { id: resetConfirmation.value.id, accepted: samples.accepted }, { ...trusted, senderFrame: samples.senderFrame })).ok, false);
     assert.equal((await invoke(samples.invokeConfirmationResponse, { id: resetConfirmation.value.id + 1, accepted: samples.acceptedEnabled })).value, false);
     assert.equal((await invoke(samples.invokeConfirmationResponse, { id: resetConfirmation.value.id, accepted: samples.accepted })).value, true);
     assert.equal((await reset).value, false);
     assert.equal(application.snapshot().logs.at(samples.at).message.id, samples.expectedIdLogDebugResetCancelled);
     assert.equal((await invoke(samples.invoke, samples.invokeSecond)).ok, true);
-    assert.equal((await invoke(samples.invokeConfirmationAction, samples.invokeSecondReset)).ok, false);
+    assert.equal((await invoke(samples.invokeConfirmationAction, samples.untrustedResetAction)).ok, false);
 
     const restart = invoke(samples.invokeRestart, samples.invokeSecond);
     await new Promise((resolve) => setImmediate(resolve));
@@ -296,10 +296,10 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.equal(application.snapshot().appearance.backgroundImage, null);
     assert.equal((await invoke(samples.invokeThemeBackgroundUpload, { action: samples.action, byteLength: asset.byteLength, transferId: samples.transferId, target: samples.target, revision: uploadCommand.expectedRevision })).ok, true);
     assert.equal((await invoke(samples.invokeThemeBackgroundUpload, { action: samples.actionAppend, transferId: samples.transferId, offset: IMAGE_TRANSFER_CHUNK_BYTES, data: asset.slice(samples.slice, IMAGE_TRANSFER_CHUNK_BYTES) })).ok, false);
-    assert.equal((await invoke(samples.invokeThemeBackgroundUpload, samples.invokeSecondActionTransferId())).ok, true);
+    assert.equal((await invoke(samples.invokeThemeBackgroundUpload, samples.cancelActiveTransfer())).ok, true);
     assert.equal((await invoke(samples.invokeThemeBackgroundUpload, { action: samples.action, byteLength: asset.byteLength, transferId: samples.transferId, target: samples.target, revision: uploadCommand.expectedRevision })).ok, true);
     assert.equal((await invoke(samples.invokeThemeBackgroundUpload, samples.invokeSecond2())).ok, true);
-    assert.equal((await invoke(samples.invokeThemeBackgroundUpload, { action: samples.actionAppend, transferId: samples.transferIdValue0, offset: samples.offset, data: asset.slice(samples.slice, IMAGE_TRANSFER_CHUNK_BYTES) })).ok, false);
+    assert.equal((await invoke(samples.invokeThemeBackgroundUpload, { action: samples.actionAppend, transferId: samples.unknownTransferId, offset: samples.offset, data: asset.slice(samples.slice, IMAGE_TRANSFER_CHUNK_BYTES) })).ok, false);
     const beforeUpload = application.snapshot();
     for (let offset = 0; offset < asset.byteLength; offset += IMAGE_TRANSFER_CHUNK_BYTES) {
       assert.equal((await invoke(samples.invokeThemeBackgroundUpload, { action: samples.actionAppend, transferId: samples.transferId, offset, data: asset.slice(offset, offset + IMAGE_TRANSFER_CHUNK_BYTES) })).ok, true);
@@ -349,14 +349,14 @@ test(messages.logText("test.settings.ipc-details"), async () => {
 
     async function uploadSplash(data, field) {
       const expectedRevision = application.snapshot().appearanceRevision;
-      assert.equal((await invoke(samples.invokeSplashImageUpload, { action: samples.action, byteLength: data.byteLength, transferId: samples.transferIdValue2, target: field, revision: expectedRevision })).ok, true);
+      assert.equal((await invoke(samples.invokeSplashImageUpload, { action: samples.action, byteLength: data.byteLength, transferId: samples.splashTransferId, target: field, revision: expectedRevision })).ok, true);
       for (let offset = 0; offset < data.byteLength; offset += IMAGE_TRANSFER_CHUNK_BYTES) {
-        assert.equal((await invoke(samples.invokeSplashImageUpload, { action: samples.actionAppend, transferId: samples.transferIdValue2, offset, data: data.slice(offset, offset + IMAGE_TRANSFER_CHUNK_BYTES) })).ok, true);
+        assert.equal((await invoke(samples.invokeSplashImageUpload, { action: samples.actionAppend, transferId: samples.splashTransferId, offset, data: data.slice(offset, offset + IMAGE_TRANSFER_CHUNK_BYTES) })).ok, true);
       }
       return invoke(samples.invokeSplashImageSave, {
         field,
         expectedRevision,
-        data: { byteLength: data.byteLength, transferId: samples.transferIdValue2 }
+        data: { byteLength: data.byteLength, transferId: samples.splashTransferId }
       });
     }
 
@@ -373,9 +373,9 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     assert.throws(() => backgroundStorage.appearance.save({ ...dedicated.value.appearance, backgroundImage: dedicatedId }));
 
     const beforeRejected = application.snapshot().appearance;
-    assert.equal((await uploadSplash(splashAsset, samples.uploadSplashSecondSplashBackgroundImage)).ok, false);
+    assert.equal((await uploadSplash(splashAsset, samples.splashBackgroundTarget)).ok, false);
     assert.deepEqual(application.snapshot().appearance, beforeRejected);
-    const splashBackground = await uploadSplash(still, samples.uploadSplashSecondSplashBackgroundImage);
+    const splashBackground = await uploadSplash(still, samples.splashBackgroundTarget);
     assert.equal(splashBackground.ok, true);
     assert.equal(splashBackground.value.appearance.splashBackgroundMode, samples.expectedSplashBackgroundMode);
     assert.equal(splashBackground.value.appearance.splashImage, dedicatedId);
@@ -418,7 +418,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const beforeReloadResponse = application.snapshot().logs;
     resolveFolder({
       canceled: samples.canceled,
-      filePaths: [join(backgroundDirectory, samples.joinSecondOther)]
+      filePaths: [join(backgroundDirectory, samples.relocatedDirectory)]
     });
     assert.equal((await previousRenderer).value, backgroundDirectory);
     assert.deepEqual(application.snapshot().logs, beforeReloadResponse);
@@ -430,7 +430,7 @@ test(messages.logText("test.settings.ipc-details"), async () => {
     const beforeLateFolder = application.snapshot().logs;
     resolveFolder({
       canceled: samples.canceled,
-      filePaths: [join(backgroundDirectory, samples.joinSecondOther)]
+      filePaths: [join(backgroundDirectory, samples.relocatedDirectory)]
     });
     assert.equal((await relocation).value, backgroundDirectory);
     assert.deepEqual(application.snapshot().logs, beforeLateFolder);
