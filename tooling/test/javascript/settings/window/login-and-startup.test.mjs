@@ -4,7 +4,6 @@
  */
 
 import assert from "node:assert/strict";
-import { EventEmitter } from "node:events";
 import { test } from "node:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,6 +12,7 @@ import { root, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createLinuxLogin, LOGIN_ENTRY, desktopEntryExec, PRODUCT, DESKTOP_PLATFORMS, applyStartupWindowState } from "../../fixtures/settings/desktop.fixture.mjs";
 import { loginAndStartupCases as testData } from "../../fixtures/settings/window/login-and-startup.fixture.mjs";
+import { createStartupWindowMock } from "../../mocks/startup-window.mock.mjs";
 
 test(messages.logText("test.settings.linux-login"), () => {
   const samples = testData.settingsLinuxLogin;
@@ -52,42 +52,7 @@ test(messages.logText("test.settings.linux-login"), () => {
 test(messages.logText("test.settings.startup-state"), async () => {
   const samples = testData.settingsStartupState;
 
-  class WindowFixture extends EventEmitter {
-    state = samples.state;
-    destroyed = samples.destroyed;
-    isDestroyed() {
-      return this.destroyed;
-    }
-    isFullScreen() {
-      return this.state === "fullscreen";
-    }
-    isMaximized() {
-      return this.state === "maximized";
-    }
-    isMinimized() {
-      return this.state === "minimized";
-    }
-    maximize() {
-      this.state = samples.stateMaximized;
-      this.emit("maximize");
-    }
-    minimize() {
-      this.state = samples.stateMinimized;
-      this.emit("minimize");
-    }
-    restore() {
-      this.state = samples.state;
-      this.emit("restore");
-    }
-    setFullScreen(value) {
-      setImmediate(() => {
-        this.state = value ? samples.setImmediate : samples.setImmediateNormal;
-        this.emit(value ? samples.emit : samples.emitLeaveFullScreen);
-      });
-    }
-  }
-
-  const window = new WindowFixture();
+  const window = createStartupWindowMock(samples);
   assert.equal(await applyStartupWindowState(window, samples.maximizedStartupState), samples.expectedValue);
   assert.equal(await applyStartupWindowState(window, samples.minimizedStartupState), samples.expectedValueMinimized);
   assert.equal(await applyStartupWindowState(window, samples.normalStartupState), samples.expectedValueNormal);
