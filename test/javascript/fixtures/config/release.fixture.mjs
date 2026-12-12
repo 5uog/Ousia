@@ -7,7 +7,7 @@ import { TEST_ROOT } from "../../../../tooling/repository/config/paths.mjs";
 
 export const releaseFixture = Object.freeze({
   licenceContract: "src/config/app/data/licensing.json",
-  dockerBuildContract: `${TEST_ROOT}/docker/data/compose-build.json`,
+  dockerBuildContract: `${TEST_ROOT}/docker/fixtures/data/compose-build.json`,
   productName: "Ousia",
   bomFormat: "CycloneDX",
   specVersion: "1.6",
