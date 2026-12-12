@@ -11,22 +11,24 @@ import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
 import { FORBIDDEN_TRACKED, PYTHON_TEST_ROOT } from "../../../quality/config/repository.mjs";
 import { shouldExcludeDirectory } from "../../../repository/src/filesystem/file-policy.mjs";
 import messages from "../../../messages/src/catalog.cjs";
+import { layoutCases as testData } from "../fixtures/quality/layout.fixture.mjs";
 
 test(messages.logText("test.repository.layout"), () => {
-  assert.equal(directoryLayoutError(["commands.mjs", "commands.json"]), "tooling.architecture.mixed_config");
-  assert.equal(directoryLayoutError(["build.mjs", "inventory.ps1"]), "tooling.repository.mixed_languages");
-  assert.equal(directoryLayoutError(["build.mjs", "build.sh"]), "tooling.repository.mixed_languages");
-  assert.equal(directoryLayoutError(["settings.ts", "settings.tsx"]), "tooling.architecture.mixed_tsx");
-  assert.equal(directoryLayoutError(["source.ts"]), null);
-  assert.equal(directoryLayoutError(["commands.json"]), null);
-  assert.equal(directoryLayoutError(["inventory.ps1"]), null);
-  assert.equal(directoryLayoutError(["query.ps1", "install.ps1"]), null);
+  const samples = testData.repositoryLayout;
+  assert.equal(directoryLayoutError(samples.directoryLayoutError()), samples.expectedDirectoryLayoutError);
+  assert.equal(directoryLayoutError(samples.directoryLayoutError2()), samples.expectedDirectoryLayoutErrorToolingRepositoryMixedLanguages);
+  assert.equal(directoryLayoutError(samples.directoryLayoutError3()), samples.expectedDirectoryLayoutErrorToolingRepositoryMixedLanguages);
+  assert.equal(directoryLayoutError(samples.directoryLayoutError4()), samples.expectedDirectoryLayoutErrorToolingArchitectureMixedTsx);
+  assert.equal(directoryLayoutError(samples.directoryLayoutError5()), null);
+  assert.equal(directoryLayoutError(samples.directoryLayoutError6()), null);
+  assert.equal(directoryLayoutError(samples.directoryLayoutError7()), null);
+  assert.equal(directoryLayoutError(samples.directoryLayoutError8()), null);
 
-  assert.equal(dockerDirectoryLayoutError(["config.env", "config.mjs"], 0), "tooling.repository.mixed_extensions");
-  assert.equal(dockerDirectoryLayoutError(["config.cjs", "config.mjs"], 0), "tooling.repository.mixed_extensions");
-  assert.equal(dockerDirectoryLayoutError(["source.py"], 0), "tooling.repository.single_file_directory");
-  assert.equal(dockerDirectoryLayoutError(["source.py"], 1), null);
-  assert.equal(dockerDirectoryLayoutError(["archive.py", "verify.py"], 0), null);
+  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError(), samples.dockerDirectoryLayoutErrorSecond), samples.expectedDockerDirectoryLayoutError);
+  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError2(), samples.dockerDirectoryLayoutErrorSecond), samples.expectedDockerDirectoryLayoutError);
+  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError3(), samples.dockerDirectoryLayoutErrorSecond), samples.expectedDockerDirectoryLayoutErrorToolingRepositorySingleFileDirectory);
+  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError3(), samples.dockerDirectoryLayoutErrorSecondValue1), null);
+  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError4(), samples.dockerDirectoryLayoutErrorSecond), null);
 });
 
 test(messages.logText("test.repository.fixture-layout"), () => {
@@ -45,10 +47,8 @@ test(messages.logText("test.repository.fixture-layout"), () => {
 });
 
 test(messages.logText("test.repository.log-placement"), () => {
-  const policy = {
-    includeHidden: true,
-    excludeRules: []
-  };
+  const samples = testData.repositoryLogPlacement;
+  const policy = samples.policy();
   const source = `src/ui/components/${TOOLING_LOG_ROOT}`;
 
   assert.equal(shouldExcludeDirectory(TOOLING_LOG_ROOT, TOOLING_LOG_ROOT, policy), true);
