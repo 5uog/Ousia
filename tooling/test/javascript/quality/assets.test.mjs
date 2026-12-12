@@ -27,7 +27,7 @@ const secondSvg = readFileSync(requirePath(join(BUILD_PATHS.assets, second)), "u
 
 /** @param {(directory: string) => void} run */
 function withAssets(run) {
-  const directory = mkdtempSync(join(tmpdir(), testData.setup.joinSecond));
+  const directory = mkdtempSync(join(tmpdir(), testData.setup.temporaryPrefix));
 
   try {
     writeFileSync(join(directory, first), firstSvg);
@@ -39,14 +39,14 @@ function withAssets(run) {
 }
 
 test(messages.logText("test.assets.standalone"), () => withAssets((directory) => {
-  assert.equal(verifySvgAssets(directory, [overflow, dragHandle]), testData.assetsStandalone.expectedVerifySvgAssets);
-  assert.throws(() => verifySvgAssets(directory, testData.assetsStandalone.verifySvgAssetsSecond()));
+  assert.equal(verifySvgAssets(directory, [overflow, dragHandle]), testData.assetsStandalone.expectedAssetCount);
+  assert.throws(() => verifySvgAssets(directory, testData.assetsStandalone.emptyAssetNames()));
   assert.throws(() => verifySvgAssets(directory, [overflow, overflow]));
   assert.throws(() => verifySvgAssets(directory, [overflow]));
-  assert.throws(() => verifySvgAssets(directory, [overflow, testData.assetsStandalone.verifySvgAssetsSecondEscape]));
+  assert.throws(() => verifySvgAssets(directory, [overflow, testData.assetsStandalone.escapingAssetName]));
 
   const path = join(directory, first);
-  writeFileSync(path, firstSvg.replace(testData.assetsStandalone.replace, testData.assetsStandalone.replaceSecond));
+  writeFileSync(path, firstSvg.replace(testData.assetsStandalone.validElementTag, testData.assetsStandalone.forbiddenElementTag));
   assert.throws(() => verifySvgAssets(directory, [overflow, dragHandle]));
 
   rmSync(path);
@@ -58,22 +58,22 @@ test(messages.logText("test.assets.conversion"), () => withAssets((directory) =>
     { outputName: first, svg: firstSvg }
   ]), 0);
   assert.equal(readFileSync(join(directory, second), "utf8"), secondSvg);
-  assert.equal(verifySvgAssets(directory, [overflow, dragHandle]), testData.assetsConversion.expectedVerifySvgAssets);
+  assert.equal(verifySvgAssets(directory, [overflow, dragHandle]), testData.assetsConversion.expectedAssetCount);
 }));
 
 test(messages.logText("test.assets.output_paths"), (t) => {
   const samples = testData.assetsOutputPaths;
   const artifacts = absolute(BUILD_PATHS.artifacts);
   mkdirSync(artifacts, { recursive: true });
-  const directory = mkdtempSync(join(artifacts, samples.joinSecond));
+  const directory = mkdtempSync(join(artifacts, samples.temporaryPrefix));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  const sourceRoot = join(directory, samples.joinSecondSource);
-  const outputRoot = join(directory, samples.joinSecondOutput);
+  const sourceRoot = join(directory, samples.sourceDirectory);
+  const outputRoot = join(directory, samples.outputDirectory);
   mkdirSync(sourceRoot);
-  const source = join(sourceRoot, samples.joinSecondFixturePng);
-  const output = join(outputRoot, samples.joinSecondFixtureSvg);
-  const png = Buffer.from(samples.from, "base64");
+  const source = join(sourceRoot, samples.inputFilename);
+  const output = join(outputRoot, samples.outputFilename);
+  const png = Buffer.from(samples.pngBase64, "base64");
   writeFileSync(source, png);
   const lines = [];
   const result = syncSvgAssets({
@@ -81,15 +81,15 @@ test(messages.logText("test.assets.output_paths"), (t) => {
     outputRoot,
     write: (line) => lines.push(line)
   });
-  const sourcePath = relative(PROJECT_ROOT, source).split(sep).join(samples.join);
-  const outputPath = relative(PROJECT_ROOT, output).split(sep).join(samples.join);
+  const sourcePath = relative(PROJECT_ROOT, source).split(sep).join(samples.portableSeparator);
+  const outputPath = relative(PROJECT_ROOT, output).split(sep).join(samples.portableSeparator);
 
   assert.equal(result.exitCode, 0);
   assert.equal(result.changed, 1);
-  assert.equal(lines[0], messages.logText("tooling.png_to_svg.synced_asset", sourcePath, outputPath, samples.logTextFourth, samples.logTextFifth, samples.logTextSixth));
-  assert.equal(verifySvgAssets(outputRoot, samples.verifySvgAssetsSecond()), 1);
-  assert.ok(readFileSync(join(PROJECT_ROOT, outputPath), "utf8").includes(samples.includes));
+  assert.equal(lines[0], messages.logText("tooling.png_to_svg.synced_asset", sourcePath, outputPath, samples.expectedWidth, samples.expectedHeight, samples.expectedPathCount));
+  assert.equal(verifySvgAssets(outputRoot, samples.generatedAssetNames()), 1);
+  assert.ok(readFileSync(join(PROJECT_ROOT, outputPath), "utf8").includes(samples.svgOpeningTag));
 
   rmSync(output);
-  assert.throws(() => verifySvgAssets(outputRoot, samples.verifySvgAssetsSecond()), { message: messages.errorText("tooling.requirement", outputPath) });
+  assert.throws(() => verifySvgAssets(outputRoot, samples.generatedAssetNames()), { message: messages.errorText("tooling.requirement", outputPath) });
 });
