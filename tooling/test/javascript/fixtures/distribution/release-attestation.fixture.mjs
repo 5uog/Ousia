@@ -4,26 +4,26 @@
  */
 
 export const releaseAttestationCases = {
-  distributionAttestationMatrix: { split: "\n" },
+  distributionAttestationMatrix: { lineSeparator: "\n" },
 
   distributionAttestationVerification: {
-    expectedCommand: /** @type {const} */ ("gh"),
-    slice: 0,
-    sliceSecond: 2,
-    expectedSlice: () => ["attestation", "verify"],
-    indexOf: "--repo",
-    indexOfSignerWorkflow: "--signer-workflow",
-    indexOfSourceDigest: "--source-digest",
-    indexOfSourceRef: "--source-ref",
-    indexOfDigestAlg: "--digest-alg",
-    includes: "--deny-self-hosted-runners",
-    indexOfFormat: "--format",
-    expectedValue: /** @type {const} */ ("json"),
-    indexOfPredicateType: "--predicate-type",
+    attestationExecutable: /** @type {const} */ ("gh"),
+    commandStartIndex: 0,
+    commandPrefixLength: 2,
+    attestationCommandPrefix: () => ["attestation", "verify"],
+    repositoryOption: "--repo",
+    signerWorkflowOption: "--signer-workflow",
+    sourceDigestOption: "--source-digest",
+    sourceRefOption: "--source-ref",
+    digestAlgorithmOption: "--digest-alg",
+    hostedRunnerRequirement: "--deny-self-hosted-runners",
+    outputFormatOption: "--format",
+    jsonOutputFormat: /** @type {const} */ ("json"),
+    predicateTypeOption: "--predicate-type",
     predicate: () => ({}),
     components: () => [],
-    at: -1,
-    sliceValue1: 1,
-    gITHUBRUNID: ""
+    lastCallIndex: -1,
+    missingFirstArtifactIndex: 1,
+    missingRunId: ""
   }
 };
