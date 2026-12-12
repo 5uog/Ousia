@@ -22,7 +22,7 @@ export const colorsAndVisualsCases = {
     expectedIdLogAppearanceColorApplied: /** @type {const} */ ("log.appearance.color.applied"),
     expectedIdLogAppearanceColorResetSaved: /** @type {const} */ ("log.appearance.color.reset.saved"),
     expectedIdLogAppearanceColorResetApplied: /** @type {const} */ ("log.appearance.color.reset.applied"),
-    joinSecond: "theme-settings.sqlite3",
+    themeDatabaseFilename: "theme-settings.sqlite3",
     themeDark: /** @type {const} */ ("dark")
   },
 
@@ -49,9 +49,9 @@ export const colorsAndVisualsCases = {
 
   settingsThemeTextPrimary: {
     themeContrast: "#000000",
-    themeContrastSecond: "#ffffff",
+    whiteContrastColor: "#ffffff",
     expectedThemeContrast: /** @type {const} */ (21),
-    themeContrast2: "#ffffff",
+    identicalContrastColor: "#ffffff",
     colors: () => ({ "text-primary": "#123abc", "text-secondary": "#abcdef" }),
     theme: /** @type {const} */ ("custom"),
     backgroundImage: null,
@@ -71,7 +71,7 @@ export const colorsAndVisualsCases = {
     negativeZeroAmount: "-0.00000000",
     smallestPositiveTestAmount: "0.00000001",
     expectedGainTonePositive: /** @type {const} */ ("positive"),
-    gainTone2: "-0.00000001",
+    smallestNegativeTestAmount: "-0.00000001",
     expectedGainToneNegative: /** @type {const} */ ("negative"),
     colors: () => ({ "gain-positive": "#123abc", "gain-negative": "#abcdef", "gain-neutral": "#123abc" }),
     theme: /** @type {const} */ ("custom"),

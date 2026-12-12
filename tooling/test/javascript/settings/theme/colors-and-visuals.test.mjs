@@ -47,7 +47,7 @@ test(messages.logText("test.settings.theme-accent"), () => {
   const confirmed = application.confirmAppearance({ ...observed, revision: reset.projectionRevision });
   assert.equal(confirmed.logs.at(samples.at).message.id, samples.expectedIdLogAppearanceColorResetApplied);
   assertNaturalLog(confirmed.logs.at(samples.at).message);
-  const path = join(root, samples.joinSecond);
+  const path = join(root, samples.themeDatabaseFilename);
   let database = openDatabase(path);
   try {
     const settings = createSettings(database);
@@ -153,8 +153,8 @@ test(messages.logText("test.settings.theme-sidebar"), () => {
 
 test(messages.logText("test.settings.theme-text-primary"), () => {
   const samples = testData.settingsThemeTextPrimary;
-  assert.equal(themeContrast(samples.themeContrast, samples.themeContrastSecond), samples.expectedThemeContrast);
-  assert.equal(themeContrast(samples.themeContrast2, samples.themeContrastSecond), 1);
+  assert.equal(themeContrast(samples.themeContrast, samples.whiteContrastColor), samples.expectedThemeContrast);
+  assert.equal(themeContrast(samples.identicalContrastColor, samples.whiteContrastColor), 1);
   const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
@@ -210,7 +210,7 @@ test(messages.logText("test.settings.theme-gain-positive"), () => {
   assert.equal(gainTone(samples.gainTone), samples.expectedGainTone);
   assert.equal(gainTone(samples.negativeZeroAmount), samples.expectedGainTone);
   assert.equal(gainTone(samples.smallestPositiveTestAmount), samples.expectedGainTonePositive);
-  assert.equal(gainTone(samples.gainTone2), samples.expectedGainToneNegative);
+  assert.equal(gainTone(samples.smallestNegativeTestAmount), samples.expectedGainToneNegative);
   const colors = samples.colors();
   assert.equal(isThemeColors(colors), true);
   const application = createApplication(fixtureVersion);
