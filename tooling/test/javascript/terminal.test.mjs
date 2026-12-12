@@ -56,7 +56,7 @@ test(messages.logText("test.terminal.colors"), () => {
     const catalog = messages.forLanguage(language);
     const passed = catalog.logText("tooling.quality.step_passed", samples.qualityStepName);
     const failed = catalog.logText("tooling.quality.step_failed", samples.qualityStepName, samples.failureLogFilename);
-    const deferred = catalog.logText("tooling.quality.step_deferred", samples.qualityStepName, samples.deferredStageId, samples.logTextFourth);
+    const deferred = catalog.logText("tooling.quality.step_deferred", samples.qualityStepName, samples.deferredStageId, samples.missingRequirement);
 
     renderer.line(passed, samples.stdoutLine);
     renderer.line(`${ansi.success}${failed}${ansi.reset}`, samples.stdoutLine);

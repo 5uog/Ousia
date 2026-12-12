@@ -12,7 +12,7 @@ export const terminalCases = {
     qualityStepName: "build:compile",
     failureLogFilename: "fixture.log",
     deferredStageId: "0001",
-    logTextFourth: "fixture",
+    missingRequirement: "fixture",
     stdoutLine: false,
     splice: 0,
     warning: /** @type {const} */ ("npm warn fixture"),
