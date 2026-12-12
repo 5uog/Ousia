@@ -7,7 +7,7 @@ import type { Input } from "../../../../config/ipc/contract";
 import type { SplashImageField } from "../../../../config/settings/splash/splash";
 import type { Appearance } from "../../../../config/settings/appearance/appearance";
 import { KEEP_THEME_BACKGROUND } from "../../../../config/settings/theme/theme-background";
-import { GIF_MIME } from "../../../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../../../constants/gif";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import type { Application } from "../../../startup/composition";
 import type { Storage } from "../../../../storage/entry";

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_MIME } from "../../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../../constants/gif";
 import { inspectGif } from "../../../config/settings/image/gif";
 import type { GifMetadata } from "../../../config/settings/image/application-icon";
 

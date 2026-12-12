@@ -9,7 +9,7 @@ import type { BrowserWindow } from "electron";
 import { isThemeTransfer, THEME_TRANSFER, themeTransferImage } from "../../../../config/settings/theme/theme-transfer";
 import type { ThemeTransfer, ThemeTransferCommand } from "../../../../config/settings/theme/theme-transfer";
 import { themeDefinition } from "../../../../config/settings/theme/theme-presets";
-import { GIF_MIME } from "../../../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../../../constants/gif";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 import { translate } from "../../../../config/shared/messages/catalog";
 import type { ConfirmationAction } from "../../../../config/app/desktop/dialog";

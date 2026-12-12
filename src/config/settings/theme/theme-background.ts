@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_MIME, ICON_CROP } from "../image/application-icon";
+import { ICON_CROP } from "../image/application-icon";
+import { GIF_MIME } from "../../../constants/gif";
 import { PNG_MIME, PNG_SIGNATURE, PNG_STRUCTURE } from "../../../constants/png";
 import { inspectGif } from "../image/gif";
 import { isBinaryReference } from "../image/binary-transfer";

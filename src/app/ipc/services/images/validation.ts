@@ -5,7 +5,7 @@
 
 import { decodeSplashImage } from "../../../../config/settings/splash/splash-image";
 import { decodeBackgroundAsset, themeImageDimensions } from "../../../../config/settings/theme/theme-background";
-import { GIF_MIME } from "../../../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../../../constants/gif";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";
 
 export function validateBackground(nativeImage: typeof import("electron").nativeImage, data: ArrayBuffer, dedicated = false) {

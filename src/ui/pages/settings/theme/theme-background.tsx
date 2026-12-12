@@ -7,7 +7,7 @@ import { GIF_FRAME_INPUT, gifFrameInputMaximum } from "../../../../config/settin
 
 import { TooltipTarget } from "../../../components/overlays/contextual-help";
 import { useEffect, useRef, useState } from "react";
-import { GIF_MIME } from "../../../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../../../constants/gif";
 import { BACKGROUND_MODES, encodeBackgroundGif, isBackgroundMode, KEEP_THEME_BACKGROUND } from "../../../../config/settings/theme/theme-background";
 import { isThemeVisualValue } from "../../../../config/settings/theme/theme-visuals";
 import { APPEARANCE_SETTINGS } from "../../../../config/settings/appearance/appearance-definition";

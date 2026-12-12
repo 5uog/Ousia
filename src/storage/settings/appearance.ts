@@ -9,7 +9,7 @@ import type { Appearance } from "../../config/settings/appearance/appearance";
 import { decodeSplashImage } from "../../config/settings/splash/splash-image";
 import { decodeBackgroundAsset } from "../../config/settings/theme/theme-background";
 import type { BackgroundGifSelection } from "../../config/settings/theme/theme-background";
-import { GIF_MIME } from "../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../constants/gif";
 import { THEME_BACKGROUND_FILES, SPLASH_IMAGE_FILES, SPLASH_IMAGE_ROLE, SPLASH_BACKGROUND_ROLE } from "../../config/storage/paths";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { transaction } from "../database/transaction";

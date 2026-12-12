@@ -9,7 +9,7 @@ import type { ImageDimensions } from "../../../config/settings/image/icon-crop";
 import type { SplashImageSource } from "../../../config/settings/splash/splash-image";
 import type { SplashImageField } from "../../../config/settings/splash/splash";
 import { useEffect, useRef, useState } from "react";
-import { GIF_MIME } from "../../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../../constants/gif";
 import { PNG_MIME } from "../../../constants/png";
 import { decodeBackgroundAsset, DEFAULT_BACKGROUND_GIF_PLAYBACK, encodeBackgroundGif } from "../../../config/settings/theme/theme-background";
 import type { ThemeBackground, BackgroundImageSource } from "../../../config/settings/theme/theme-background";

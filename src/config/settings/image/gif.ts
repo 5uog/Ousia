@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GIF_SIGNATURE_LENGTH, GIF_SIGNATURES, GIF_STRUCTURE, ICON_CROP } from "./application-icon";
+import { ICON_CROP } from "./application-icon";
+import { GIF_SIGNATURE_LENGTH, GIF_SIGNATURES, GIF_STRUCTURE } from "../../../constants/gif";
 
 import type { GifMetadata } from "./application-icon";
 

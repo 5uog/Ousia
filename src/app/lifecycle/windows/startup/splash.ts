@@ -8,7 +8,7 @@ import { MILLISECONDS_PER_SECOND } from "../../../../constants/units";
 import { DIAGNOSTIC_LIMIT } from "../../../../config/event-stream/logging";
 import { decodeSplashImage } from "../../../../config/settings/splash/splash-image";
 import { decodeBackgroundAsset } from "../../../../config/settings/theme/theme-background";
-import { GIF_MIME } from "../../../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../../../constants/gif";
 import type { Appearance } from "../../../../config/settings/appearance/appearance";
 import { ApplicationFailure, diagnosticOf } from "../../../../config/shared/messages/failure";
 import { BrowserWindow, ipcMain, screen } from "electron";

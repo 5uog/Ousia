@@ -5,7 +5,7 @@
 
 import { GIF_FRAME_INPUT, gifFrameInputMaximum } from "../../../../config/settings/image/application-icon";
 
-import { GIF_MIME } from "../../../../config/settings/image/application-icon";
+import { GIF_MIME } from "../../../../constants/gif";
 import type { Crop } from "../../../../config/settings/image/application-icon";
 import { INITIAL_CROP } from "../../../../config/settings/image/icon-crop";
 import type { ImageDimensions } from "../../../../config/settings/image/icon-crop";
