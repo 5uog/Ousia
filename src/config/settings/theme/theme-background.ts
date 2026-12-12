@@ -8,8 +8,8 @@ import { GIF_ASSET_SIGNATURE, GIF_ASSET_FRAME_OFFSET, GIF_ASSET_PLAYBACK_OFFSET,
 import { GIF_MIME } from "../../../constants/gif";
 import { PNG_MIME, PNG_SIGNATURE, PNG_STRUCTURE } from "../../../constants/png";
 import { inspectGif } from "../image/gif";
-import { isBinaryReference } from "../image/binary-transfer";
-import type { BinaryReference } from "../image/binary-transfer";
+import { isBinaryReference } from "../image/schemas/binary-transfer";
+import type { BinaryReference } from "../image/schemas/binary-transfer";
 import type { GifMetadata } from "../image/application-icon";
 import { UUID_PATTERN } from "../../../constants/identity";
 import { exactRecord, isNonnegativeInteger } from "../../shared/validation";

@@ -5,7 +5,7 @@
 
 import { PERCENT_FACTOR, MICROSECONDS_PER_MILLISECOND } from "../../../constants/units";
 
-import type { BinaryReference } from "../image/binary-transfer";
+import type { BinaryReference } from "../image/schemas/binary-transfer";
 import { ICON_CROP } from "../image/application-icon";
 import { DEFAULT_ANIMATION_SPEED } from "../interface/presentation";
 import { SPLASH } from "../../app/desktop/window";

@@ -4,7 +4,7 @@
  */
 
 import { IMAGE_TRANSFER_CHUNK_BYTES } from "../../../config/settings/image/binary-transfer";
-import type { BinaryReference, BinaryUpload } from "../../../config/settings/image/binary-transfer";
+import type { BinaryReference, BinaryUpload } from "../../../config/settings/image/schemas/binary-transfer";
 import type { Result } from "../../../config/ipc/schemas/contract";
 import { reportClientFailure } from "../state/transport";
 

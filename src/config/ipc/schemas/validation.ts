@@ -29,7 +29,7 @@ import { isThemeBackground, isThemeBackgroundChange } from "../../settings/theme
 import { FONT_DISCOVERY_ERRORS, isInterfaceObservation } from "../../settings/interface/interface";
 import { isAppearanceProjection } from "../../settings/theme/theme";
 import { isAppearance } from "../../settings/appearance/appearance";
-import { isBinaryReference, isBinaryUpload } from "../../settings/image/binary-transfer";
+import { isBinaryReference, isBinaryUpload } from "../../settings/image/schemas/binary-transfer";
 import { DEFAULT_ICON } from "../../settings/image/application-icon";
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../../settings/image/icon-validation";
 import { isJobId } from "../../jobs/schemas/validation";

@@ -4,7 +4,7 @@
  */
 
 import { PNG_DATA_URL_PREFIX } from "../../../constants/png";
-import type { BinaryReference } from "./binary-transfer";
+import type { BinaryReference } from "./schemas/binary-transfer";
 
 export const ICON_CHOICES = ["default", "custom"] as const;
 export type IconChoice = (typeof ICON_CHOICES)[number];
