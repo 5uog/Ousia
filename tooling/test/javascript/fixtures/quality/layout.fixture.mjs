@@ -8,25 +8,25 @@ import { PYTHON_TEST_ROOT } from "../../../../quality/config/repository.mjs";
 
 export const layoutCases = {
   repositoryLayout: {
-    directoryLayoutError: () => ["commands.mjs", "commands.json"],
+    mixedConfigFormats: () => ["commands.mjs", "commands.json"],
     expectedDirectoryLayoutError: /** @type {const} */ ("tooling.architecture.mixed_config"),
-    directoryLayoutError2: () => ["build.mjs", "inventory.ps1"],
+    javascriptAndPowershell: () => ["build.mjs", "inventory.ps1"],
     expectedDirectoryLayoutErrorToolingRepositoryMixedLanguages: /** @type {const} */ ("tooling.repository.mixed_languages"),
-    directoryLayoutError3: () => ["build.mjs", "build.sh"],
-    directoryLayoutError4: () => ["settings.ts", "settings.tsx"],
+    javascriptAndShell: () => ["build.mjs", "build.sh"],
+    typescriptAndTsx: () => ["settings.ts", "settings.tsx"],
     expectedDirectoryLayoutErrorToolingArchitectureMixedTsx: /** @type {const} */ ("tooling.architecture.mixed_tsx"),
-    directoryLayoutError5: () => ["source.ts"],
-    directoryLayoutError6: () => ["commands.json"],
-    directoryLayoutError7: () => ["inventory.ps1"],
-    directoryLayoutError8: () => ["query.ps1", "install.ps1"],
-    dockerDirectoryLayoutError: () => ["config.env", "config.mjs"],
-    dockerDirectoryLayoutErrorSecond: 0,
+    singleTypescriptSource: () => ["source.ts"],
+    singleJsonConfig: () => ["commands.json"],
+    singlePowershellScript: () => ["inventory.ps1"],
+    pairedPowershellScripts: () => ["query.ps1", "install.ps1"],
+    environmentAndJavascript: () => ["config.env", "config.mjs"],
+    noChildDirectories: 0,
     expectedDockerDirectoryLayoutError: /** @type {const} */ ("tooling.repository.mixed_extensions"),
-    dockerDirectoryLayoutError2: () => ["config.cjs", "config.mjs"],
-    dockerDirectoryLayoutError3: () => ["source.py"],
+    commonjsAndEsm: () => ["config.cjs", "config.mjs"],
+    singletonPythonSource: () => ["source.py"],
     expectedDockerDirectoryLayoutErrorToolingRepositorySingleFileDirectory: /** @type {const} */ ("tooling.repository.single_file_directory"),
     permittedSingletonChildCount: 1,
-    dockerDirectoryLayoutError4: () => ["archive.py", "verify.py"]
+    pairedPythonSources: () => ["archive.py", "verify.py"]
   },
 
   /** @returns {[string, boolean][]} */

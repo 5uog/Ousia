@@ -20,20 +20,20 @@ import { layoutCases as testData } from "../fixtures/quality/layout.fixture.mjs"
 
 test(messages.logText("test.repository.layout"), () => {
   const samples = testData.repositoryLayout;
-  assert.equal(directoryLayoutError(samples.directoryLayoutError()), samples.expectedDirectoryLayoutError);
-  assert.equal(directoryLayoutError(samples.directoryLayoutError2()), samples.expectedDirectoryLayoutErrorToolingRepositoryMixedLanguages);
-  assert.equal(directoryLayoutError(samples.directoryLayoutError3()), samples.expectedDirectoryLayoutErrorToolingRepositoryMixedLanguages);
-  assert.equal(directoryLayoutError(samples.directoryLayoutError4()), samples.expectedDirectoryLayoutErrorToolingArchitectureMixedTsx);
-  assert.equal(directoryLayoutError(samples.directoryLayoutError5()), null);
-  assert.equal(directoryLayoutError(samples.directoryLayoutError6()), null);
-  assert.equal(directoryLayoutError(samples.directoryLayoutError7()), null);
-  assert.equal(directoryLayoutError(samples.directoryLayoutError8()), null);
+  assert.equal(directoryLayoutError(samples.mixedConfigFormats()), samples.expectedDirectoryLayoutError);
+  assert.equal(directoryLayoutError(samples.javascriptAndPowershell()), samples.expectedDirectoryLayoutErrorToolingRepositoryMixedLanguages);
+  assert.equal(directoryLayoutError(samples.javascriptAndShell()), samples.expectedDirectoryLayoutErrorToolingRepositoryMixedLanguages);
+  assert.equal(directoryLayoutError(samples.typescriptAndTsx()), samples.expectedDirectoryLayoutErrorToolingArchitectureMixedTsx);
+  assert.equal(directoryLayoutError(samples.singleTypescriptSource()), null);
+  assert.equal(directoryLayoutError(samples.singleJsonConfig()), null);
+  assert.equal(directoryLayoutError(samples.singlePowershellScript()), null);
+  assert.equal(directoryLayoutError(samples.pairedPowershellScripts()), null);
 
-  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError(), samples.dockerDirectoryLayoutErrorSecond), samples.expectedDockerDirectoryLayoutError);
-  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError2(), samples.dockerDirectoryLayoutErrorSecond), samples.expectedDockerDirectoryLayoutError);
-  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError3(), samples.dockerDirectoryLayoutErrorSecond), samples.expectedDockerDirectoryLayoutErrorToolingRepositorySingleFileDirectory);
-  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError3(), samples.permittedSingletonChildCount), null);
-  assert.equal(dockerDirectoryLayoutError(samples.dockerDirectoryLayoutError4(), samples.dockerDirectoryLayoutErrorSecond), null);
+  assert.equal(dockerDirectoryLayoutError(samples.environmentAndJavascript(), samples.noChildDirectories), samples.expectedDockerDirectoryLayoutError);
+  assert.equal(dockerDirectoryLayoutError(samples.commonjsAndEsm(), samples.noChildDirectories), samples.expectedDockerDirectoryLayoutError);
+  assert.equal(dockerDirectoryLayoutError(samples.singletonPythonSource(), samples.noChildDirectories), samples.expectedDockerDirectoryLayoutErrorToolingRepositorySingleFileDirectory);
+  assert.equal(dockerDirectoryLayoutError(samples.singletonPythonSource(), samples.permittedSingletonChildCount), null);
+  assert.equal(dockerDirectoryLayoutError(samples.pairedPythonSources(), samples.noChildDirectories), null);
 });
 
 test(messages.logText("test.repository.fixture-layout"), () => {
