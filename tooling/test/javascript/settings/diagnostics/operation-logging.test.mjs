@@ -41,7 +41,7 @@ test(messages.logText("test.settings.desktop-logs"), async () => {
     preferences.recordEffective(samples.recordEffective, samples.recordEffectiveSecond, undefined, initial.desktopSettings.background.record.revision);
     assert.deepEqual(application.desktopChanged().logs, delayed.logs);
 
-    preferences.recordEffective(samples.recordEffective, samples.recordEffectiveSecondEnabled, undefined, delayed.desktopSettings.background.record.revision);
+    preferences.recordEffective(samples.recordEffective, samples.effectiveBackgroundEnabled, undefined, delayed.desktopSettings.background.record.revision);
     assert.equal(application.desktopChanged().logs.at(samples.at).message.id, samples.expectedIdLogDesktopApplied);
 
     const beforeFailure = application.snapshot();
@@ -213,7 +213,7 @@ test(messages.logText("test.settings.diagnostic-aggregation"), () => {
 
   for (const language of LANGUAGES) {
     const reason = translate(language, samples.translateSecond());
-    const alternative = translate(language, samples.translateSecondId());
+    const alternative = translate(language, samples.conflictDiagnosticMessage());
     const stream = createEventStream();
     const first = stream.append(message, samples.appendSecond, reason, samples.appendFourth);
 
@@ -230,7 +230,7 @@ test(messages.logText("test.settings.diagnostic-aggregation"), () => {
       { text: reason, level: samples.level }
     ]);
 
-    stream.append(message, samples.appendSecondWarning, alternative, samples.appendFourth);
+    stream.append(message, samples.warningSeverity, alternative, samples.appendFourth);
     stream.append(message, samples.appendSecond, alternative, samples.appendFourth);
     const combined = stream.append(message, samples.appendSecond, reason, samples.appendFourth);
     assert.equal(combined.id, first.id);
@@ -245,8 +245,8 @@ test(messages.logText("test.settings.diagnostic-aggregation"), () => {
     ]);
 
     const chunks = createEventStream();
-    chunks.append(message, samples.appendSecondWarning, { chunk: reason }, samples.appendFourth);
-    chunks.append(message, samples.appendSecondWarning, { chunk: reason }, samples.appendFourth);
+    chunks.append(message, samples.warningSeverity, { chunk: reason }, samples.appendFourth);
+    chunks.append(message, samples.warningSeverity, { chunk: reason }, samples.appendFourth);
     const withDiscrete = chunks.append(message, samples.appendSecond, reason, samples.appendFourth);
     assert.equal(withDiscrete.diagnostic, `${reason}${reason}\n${reason}`);
     assert.equal(withDiscrete.diagnosticParts.length, samples.expectedLength);
@@ -254,13 +254,13 @@ test(messages.logText("test.settings.diagnostic-aggregation"), () => {
 
     const bounded = createEventStream();
     const oversized = reason.repeat(Math.ceil(DIAGNOSTIC_LIMIT / reason.length) + 1);
-    const clipped = bounded.append(message, samples.appendSecondWarning, oversized, samples.appendFourth);
+    const clipped = bounded.append(message, samples.warningSeverity, oversized, samples.appendFourth);
     assert.equal(clipped.diagnostic.length, DIAGNOSTIC_LIMIT);
     const upgraded = bounded.append(message, samples.appendSecond, oversized, samples.appendFourth);
     assert.equal(upgraded.diagnostic, clipped.diagnostic);
     assert.equal(upgraded.diagnosticParts.length, 1);
     assert.equal(upgraded.diagnosticParts[0].level, samples.expectedLevel);
-    assert.equal(bounded.append(message, samples.appendSecondWarning, oversized, samples.appendFourth).diagnosticParts[0].level, samples.expectedLevel);
+    assert.equal(bounded.append(message, samples.warningSeverity, oversized, samples.appendFourth).diagnosticParts[0].level, samples.expectedLevel);
     const afterClipping = bounded.append(message, samples.appendSecond, alternative, samples.appendFourth);
     assert.equal(afterClipping.diagnostic, `\n${alternative}`);
     assert.equal(bounded.append(message, samples.appendSecond, alternative, samples.appendFourth).diagnostic, afterClipping.diagnostic);

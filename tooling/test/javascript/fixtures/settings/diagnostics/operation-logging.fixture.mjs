@@ -17,7 +17,7 @@ export const operationLoggingCases = {
     expectedStatusPending: /** @type {const} */ ("pending"),
     recordEffective: "background",
     recordEffectiveSecond: false,
-    recordEffectiveSecondEnabled: true,
+    effectiveBackgroundEnabled: true,
     expectedIdLogDesktopApplied: /** @type {const} */ ("log.desktop.applied"),
     valueDisabled: false
   },
@@ -93,12 +93,12 @@ export const operationLoggingCases = {
     }),
     repeatCount: /** @type {const} */ (6),
     translateSecond: () => ({ id: "error.desktop.recovery" }),
-    translateSecondId: () => ({ id: "error.settings.conflict" }),
+    conflictDiagnosticMessage: () => ({ id: "error.settings.conflict" }),
     appendSecond: "error",
     appendFourth: "ipc",
     at: -1,
     level: "error",
-    appendSecondWarning: "warning",
+    warningSeverity: "warning",
     expectedLength: /** @type {const} */ (3),
     expectedLevel: /** @type {const} */ ("error")
   }
