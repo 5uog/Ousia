@@ -109,7 +109,7 @@
     "stylelint": "17.15.0",
     "stylelint-config-standard": "40.0.0",
     "typescript": "6.0.3",
-    "vite": "7.3.8"
+    "vite": "8.4.1"
   },
   "overrides": {
     "brace-expansion@2": "2.1.7",
