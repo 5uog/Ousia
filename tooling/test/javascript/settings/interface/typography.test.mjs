@@ -11,8 +11,10 @@ import { assertNaturalLog } from "../../fixtures/settings/diagnostics.fixture.mj
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
 import { injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_PRESENTATION, sidebarObserved, UI_SCALE, BASE_FONT_SIZE, DEFAULT_INTERFACE, NUMERIC_FONT_MODES, NUMERIC_FONT_PREFIX, UI_DENSITIES, isInterfaceValues } from "../../fixtures/settings/interface.fixture.mjs";
+import { typographyCases as testData } from "../../fixtures/settings/interface/typography.fixture.mjs";
 
 test(messages.logText("test.settings.interface-scaling"), () => {
+  const samples = testData.settingsInterfaceScaling;
   /** @type {{ bridge?: import("../../../../../src/config/ipc/contract.js").DesktopApi }} */
   const exposed = {};
   let effective = 1;
@@ -24,7 +26,7 @@ test(messages.logText("test.settings.interface-scaling"), () => {
           exposed.bridge = api;
         }
       },
-      ipcRenderer: {},
+      ipcRenderer: samples.ipcRenderer(),
       webFrame: {
         getZoomFactor: () => effective,
         setZoomFactor: (factor) => {
@@ -41,93 +43,94 @@ test(messages.logText("test.settings.interface-scaling"), () => {
   const bridge = exposed.bridge;
   assert.ok(bridge);
   assert.equal(bridge.projectUiScale(UI_SCALE.initial), UI_SCALE.initial);
-  assert.deepEqual(zoomWrites, []);
-  assert.equal(bridge.projectUiScale(125), 125);
-  assert.equal(bridge.projectUiScale(125), 125);
-  assert.deepEqual(zoomWrites, [1.25]);
-  effective = 1.25;
-  assert.equal(bridge.projectUiScale(125), 125);
-  assert.deepEqual(zoomWrites, [1.25]);
-  effective = 1;
-  assert.equal(bridge.projectUiScale(125), 125);
-  assert.deepEqual(zoomWrites, [1.25, 1.25]);
-  assert.equal(bridge.projectUiScale(133), 133);
-  assert.equal(bridge.projectUiScale(124), null);
-  assert.deepEqual(zoomWrites, [1.25, 1.25, 1.33]);
+  assert.deepEqual(zoomWrites, samples.expectedZoomWrites());
+  assert.equal(bridge.projectUiScale(samples.projectUiScale), samples.expectedProjectUiScale);
+  assert.equal(bridge.projectUiScale(samples.projectUiScale), samples.expectedProjectUiScale);
+  assert.deepEqual(zoomWrites, samples.expectedZoomWrites2());
+  effective = samples.effective;
+  assert.equal(bridge.projectUiScale(samples.projectUiScale), samples.expectedProjectUiScale);
+  assert.deepEqual(zoomWrites, samples.expectedZoomWrites2());
+  effective = samples.effectiveValue1;
+  assert.equal(bridge.projectUiScale(samples.projectUiScale), samples.expectedProjectUiScale);
+  assert.deepEqual(zoomWrites, samples.expectedZoomWrites3());
+  assert.equal(bridge.projectUiScale(samples.projectUiScaleValue133), samples.expectedProjectUiScaleValue133);
+  assert.equal(bridge.projectUiScale(samples.projectUiScaleValue124), null);
+  assert.deepEqual(zoomWrites, samples.expectedZoomWrites4());
 
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
-  const values = { ...DEFAULT_INTERFACE, uiScale: UI_SCALE.choices.at(-1) };
+  const values = { ...DEFAULT_INTERFACE, uiScale: UI_SCALE.choices.at(samples.at) };
   const saved = application.setAppearance({
     expectedRevision: initial.appearanceRevision,
     value: { ...initial.appearance, typography: values }
   });
-  assert.equal(saved.logs.at(-1).message.id, "log.interface.saved");
-  assertNaturalLog(saved.logs.at(-1).message);
+  assert.equal(saved.logs.at(samples.at).message.id, samples.expectedId);
+  assertNaturalLog(saved.logs.at(samples.at).message);
   assert.deepEqual(application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: initial.appearanceRevision, values: DEFAULT_INTERFACE }), saved);
   const failed = application.confirmInterface({
     presentation: DEFAULT_PRESENTATION,
     sidebar: sidebarObserved,
     revision: saved.appearanceRevision,
-    values: { ...values, uiScale: null }
+    values: { ...values, uiScale: samples.uiScale }
   });
-  assert.equal(failed.logs.at(-1).message.id, "log.interface.failed");
+  assert.equal(failed.logs.at(samples.at).message.id, samples.expectedIdLogInterfaceFailed);
   assert.deepEqual(application.confirmInterface({
     presentation: DEFAULT_PRESENTATION,
     sidebar: sidebarObserved,
     revision: saved.appearanceRevision,
-    values: { ...values, uiScale: null }
+    values: { ...values, uiScale: samples.uiScale }
   }), failed);
   const applied = application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
-  assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
-  assertNaturalLog(applied.logs.at(-1).message);
+  assert.equal(applied.logs.at(samples.at).message.id, samples.expectedIdLogInterfaceApplied);
+  assertNaturalLog(applied.logs.at(samples.at).message);
   assert.deepEqual(application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: saved.appearanceRevision, values }), applied);
   assert.deepEqual(restoreAppearance(JSON.parse(JSON.stringify(applied.appearance))), applied.appearance);
-  assert.equal(isInterfaceValues({ ...values, uiScale: 200 }), false);
-  for (const uiScale of [50, 67, 75, 80, 90, 100, 110, 125, 133, 140, 150, 175]) {
+  assert.equal(isInterfaceValues({ ...values, uiScale: samples.uiScaleValue200 }), false);
+  for (const uiScale of samples.uiScaleCases()) {
     assert.equal(isInterfaceValues({ ...values, uiScale }), true);
   }
-  for (const uiScale of [25, 33]) {
+  for (const uiScale of samples.uiScaleCases2()) {
     const typography = { ...values, uiScale, fontSize: BASE_FONT_SIZE.maximum, density: UI_DENSITIES[0] };
     assert.equal(isInterfaceValues(typography), false);
-    assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, typography }).typography, { ...typography, uiScale: 50 });
+    assert.deepEqual(restoreAppearance({ ...DEFAULT_APPEARANCE, typography }).typography, { ...typography, uiScale: samples.uiScaleValue50 });
   }
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    typography: { ...values, uiScale: 26 }
+    typography: { ...values, uiScale: samples.uiScaleValue26 }
   }), null);
-  assert.equal(isInterfaceValues({ ...values, uiScale: 124 }), false);
+  assert.equal(isInterfaceValues({ ...values, uiScale: samples.uiScaleValue124 }), false);
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    typography: { ...values, uiScale: 124 }
-  }).typography.uiScale, 125);
+    typography: { ...values, uiScale: samples.uiScaleValue124 }
+  }).typography.uiScale, samples.expectedUiScale);
   assert.equal(restoreAppearance({
     ...DEFAULT_APPEARANCE,
-    typography: { ...values, uiScale: 200 }
-  }).typography.uiScale, 175);
+    typography: { ...values, uiScale: samples.uiScaleValue200 }
+  }).typography.uiScale, samples.expectedUiScaleValue175);
   const legacy = { ...DEFAULT_APPEARANCE };
   delete legacy.typography;
   assert.deepEqual(restoreAppearance(legacy), DEFAULT_APPEARANCE);
 });
 
 test(messages.logText("test.settings.interface-font"), () => {
+  const samples = testData.settingsInterfaceFont;
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
-  const values = { ...DEFAULT_INTERFACE, fontFamily: "Inter" };
+  const values = { ...DEFAULT_INTERFACE, fontFamily: samples.fontFamily };
   const saved = application.setAppearance({
     expectedRevision: initial.appearanceRevision,
     value: { ...initial.appearance, typography: values }
   });
-  assertNaturalLog(saved.logs.at(-1).message);
+  assertNaturalLog(saved.logs.at(samples.at).message);
   const failed = application.confirmInterface({
     presentation: DEFAULT_PRESENTATION,
     sidebar: sidebarObserved,
     revision: saved.appearanceRevision,
-    values: { ...values, fontFamily: null }
+    values: { ...values, fontFamily: samples.fontFamilyNull }
   });
-  assert.equal(failed.logs.at(-1).message.id, "log.interface.failed");
+  assert.equal(failed.logs.at(samples.at).message.id, samples.expectedId);
   const applied = application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
-  assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
+  assert.equal(applied.logs.at(samples.at).message.id, samples.expectedIdLogInterfaceApplied);
   assert.deepEqual(restoreAppearance({
     ...applied.appearance,
     typography: { uiScale: UI_SCALE.initial }
@@ -144,23 +147,24 @@ test(messages.logText("test.settings.interface-font"), () => {
     value: { ...confirmed.appearance, typography: resetFonts }
   });
   assert.deepEqual(reset.appearance.typography, resetFonts);
-  assert.deepEqual(reset.logs.slice(-2).map(({ message }) => {
+  assert.deepEqual(reset.logs.slice(samples.slice).map(({ message }) => {
     assert.ok(message.id === "log.interface.saved");
     return message.params.setting.id;
-  }), ["ui.interface.fontFamily", "ui.interface.numericFont"]);
+  }), samples.expectedMap());
   const resetApplied = application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: reset.appearanceRevision, values: resetFonts });
-  assert.deepEqual(resetApplied.logs.slice(-2).map(({ message }) => {
+  assert.deepEqual(resetApplied.logs.slice(samples.slice).map(({ message }) => {
     assert.ok(message.id === "log.interface.applied");
     return message.params.setting.id;
-  }), ["ui.interface.fontFamily", "ui.interface.numericFont"]);
-  for (const entry of resetApplied.logs.slice(-2)) {
-    assert.equal(entry.message.id, "log.interface.applied");
+  }), samples.expectedMap());
+  for (const entry of resetApplied.logs.slice(samples.slice)) {
+    assert.equal(entry.message.id, samples.expectedIdLogInterfaceApplied);
     assertNaturalLog(entry.message);
   }
-  assert.equal(isInterfaceValues({ ...values, fontFamily: "\n" }), false);
+  assert.equal(isInterfaceValues({ ...values, fontFamily: samples.fontFamily2 }), false);
 });
 
 test(messages.logText("test.settings.interface-font-size"), () => {
+  const samples = testData.settingsInterfaceFontSize;
   const application = createApplication(fixtureVersion);
   const initial = application.snapshot();
   const values = { ...DEFAULT_INTERFACE, fontSize: BASE_FONT_SIZE.maximum };
@@ -168,9 +172,9 @@ test(messages.logText("test.settings.interface-font-size"), () => {
     expectedRevision: initial.appearanceRevision,
     value: { ...initial.appearance, typography: values }
   });
-  assertNaturalLog(saved.logs.at(-1).message);
+  assertNaturalLog(saved.logs.at(samples.at).message);
   const applied = application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
-  assert.equal(applied.logs.at(-1).message.id, "log.interface.applied");
+  assert.equal(applied.logs.at(samples.at).message.id, samples.expectedId);
   assert.equal(applied.appearance.typography.uiScale, initial.appearance.typography.uiScale);
   const resetSize = { ...values, fontSize: BASE_FONT_SIZE.initial };
   const reset = application.setAppearance({
@@ -178,15 +182,16 @@ test(messages.logText("test.settings.interface-font-size"), () => {
     value: { ...applied.appearance, typography: resetSize }
   });
   assert.deepEqual(reset.appearance.typography, resetSize);
-  assert.equal(reset.logs.at(-1).message.id, "log.interface.saved");
-  assertNaturalLog(reset.logs.at(-1).message);
+  assert.equal(reset.logs.at(samples.at).message.id, samples.expectedIdLogInterfaceSaved);
+  assertNaturalLog(reset.logs.at(samples.at).message);
   const resetApplied = application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: reset.appearanceRevision, values: resetSize });
-  assert.equal(resetApplied.logs.at(-1).message.id, "log.interface.applied");
-  assertNaturalLog(resetApplied.logs.at(-1).message);
+  assert.equal(resetApplied.logs.at(samples.at).message.id, samples.expectedId);
+  assertNaturalLog(resetApplied.logs.at(samples.at).message);
   assert.equal(isInterfaceValues({ ...values, fontSize: BASE_FONT_SIZE.maximum + BASE_FONT_SIZE.step }), false);
 });
 
 test(messages.logText("test.settings.interface-numeric-font"), () => {
+  const samples = testData.settingsInterfaceNumericFont;
   const application = createApplication(fixtureVersion);
   for (const numericFont of [...NUMERIC_FONT_MODES, `${NUMERIC_FONT_PREFIX}Inter`]) {
     const initial = application.snapshot();
@@ -197,12 +202,13 @@ test(messages.logText("test.settings.interface-numeric-font"), () => {
     });
     const applied = application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
     assert.equal(applied.appearance.typography.numericFont, numericFont);
-    if (initial.appearance.typography.numericFont !== numericFont) assertNaturalLog(applied.logs.at(-1).message);
+    if (initial.appearance.typography.numericFont !== numericFont) assertNaturalLog(applied.logs.at(samples.at).message);
   }
   assert.equal(isInterfaceValues({ ...DEFAULT_INTERFACE, numericFont: NUMERIC_FONT_PREFIX }), false);
 });
 
 test(messages.logText("test.settings.interface-density"), () => {
+  const samples = testData.settingsInterfaceDensity;
   const application = createApplication(fixtureVersion);
   for (const density of UI_DENSITIES) {
     const initial = application.snapshot();
@@ -213,7 +219,7 @@ test(messages.logText("test.settings.interface-density"), () => {
     });
     const applied = application.confirmInterface({ presentation: DEFAULT_PRESENTATION, sidebar: sidebarObserved, revision: saved.appearanceRevision, values });
     assert.deepEqual(restoreAppearance(applied.appearance), applied.appearance);
-    if (initial.appearance.typography.density !== density) assertNaturalLog(applied.logs.at(-1).message);
+    if (initial.appearance.typography.density !== density) assertNaturalLog(applied.logs.at(samples.at).message);
   }
-  assert.equal(isInterfaceValues({ ...DEFAULT_INTERFACE, density: null }), false);
+  assert.equal(isInterfaceValues({ ...DEFAULT_INTERFACE, density: samples.density }), false);
 });
