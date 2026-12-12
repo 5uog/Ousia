@@ -11,7 +11,7 @@ import { join, dirname } from "node:path";
 import ts from "typescript";
 import messages from "../../../../messages/src/catalog.cjs";
 import { requirePath } from "../../../../repository/src/filesystem/paths.mjs";
-import { compilerOptions } from "../../fixtures/config/compilation.fixture.mjs";
+import { compilerOptions } from "../../helpers/config/compilation.mjs";
 import { root, load, injected } from "../../fixtures/settings/runtime.fixture.mjs";
 import { SPLASH_IPC, SPLASH_PRESENTATION } from "../../fixtures/settings/ipc.fixture.mjs";
 import { DEFAULT_APPEARANCE, IMAGE_TRANSFER_CHUNK_BYTES } from "../../fixtures/settings/appearance.fixture.mjs";

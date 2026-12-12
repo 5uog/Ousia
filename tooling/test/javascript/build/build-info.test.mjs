@@ -18,8 +18,8 @@ import ts from "typescript";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
 import { buildMetadata } from "../../../build/src/desktop/build-info.mjs";
 import { distribution } from "../../../build/src/distribution/distribution.mjs";
-import { compileSources } from "../fixtures/compile.fixture.mjs";
-import { compilerOptions } from "../fixtures/config/compilation.fixture.mjs";
+import { compileSources } from "../helpers/compile.mjs";
+import { compilerOptions } from "../helpers/config/compilation.mjs";
 import { buildInfoCases as testData } from "../fixtures/build/build-info.fixture.mjs";
 
 const root = mkdtempSync(join(tmpdir(), testData.setup.joinSecond));

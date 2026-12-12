@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
-import { compileSources } from "../compile.fixture.mjs";
+import { compileSources } from "../../helpers/compile.mjs";
 
 const root = compileSources(["config", "constants", "event-stream", "storage", "app/startup", "app/icons", "app/lifecycle", "app/ipc", "jobs", "ui/client", "preload"]);
 const load = createRequire(import.meta.url);

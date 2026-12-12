@@ -14,8 +14,8 @@ import { compileFunction } from "node:vm";
 import ts from "typescript";
 import messages from "../../../messages/src/catalog.cjs";
 import { requirePath } from "../../../repository/src/filesystem/paths.mjs";
-import { compileSources } from "../fixtures/compile.fixture.mjs";
-import { compilerOptions } from "../fixtures/config/compilation.fixture.mjs";
+import { compileSources } from "../helpers/compile.mjs";
+import { compilerOptions } from "../helpers/config/compilation.mjs";
 import { updatesCases as testData } from "../fixtures/settings/updates.fixture.mjs";
 
 const root = compileSources(testData.setup.compileSources());

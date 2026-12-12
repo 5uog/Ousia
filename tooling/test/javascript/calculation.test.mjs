@@ -17,7 +17,7 @@ import { buildWorker } from "../../build/src/rust.mjs";
 import { BUILD_PATHS } from "../../build/config/paths.mjs";
 import { requirePath } from "../../repository/src/filesystem/paths.mjs";
 import { runCargo } from "../../repository/src/execution/cargo.mjs";
-import { compileSources } from "./fixtures/compile.fixture.mjs";
+import { compileSources } from "./helpers/compile.mjs";
 import { calculationCases as testData } from "./fixtures/calculation.fixture.mjs";
 
 const root = mkdtempSync(join(tmpdir(), testData.setup.joinSecond));

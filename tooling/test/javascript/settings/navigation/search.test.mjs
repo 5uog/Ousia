@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import messages from "../../../../messages/src/catalog.cjs";
-import { compileSources } from "../../fixtures/compile.fixture.mjs";
+import { compileSources } from "../../helpers/compile.mjs";
 import { searchCases as testData } from "../../fixtures/settings/navigation/search.fixture.mjs";
 
 const root = compileSources(testData.setup.compileSources());
