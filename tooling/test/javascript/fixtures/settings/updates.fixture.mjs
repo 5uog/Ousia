@@ -37,51 +37,40 @@ export const updatesCases = {
 
     compareProductVersions: "0.1.1-rc.4.10",
     compareProductVersionsSecond: "0.1.1-rc.4.9",
-
     selectReleaseSecond: "0.1.1-rc.4.13",
     selectReleaseThird: "rc",
     selectReleaseFourth: "win32",
     selectReleaseFifth: "x64",
     expectedVersion: /** @type {const} */ ("0.1.1-rc.4.14"),
-
     selectReleaseThirdStable: "stable",
 
     updateReleaseValue011: "0.1.1",
     expectedVersionValue011: /** @type {const} */ ("0.1.1"),
-
     selectReleaseSecondValue011Rc414: "0.1.1-rc.4.14",
-
     selectReleaseThirdAll: "all",
-
     updateReleaseValue012Rc1: "0.1.2-rc.1",
     expectedVersionValue012Rc1: /** @type {const} */ ("0.1.2-rc.1"),
-
     selectReleaseSecondValue011: "0.1.1",
 
     compareProductVersionsValue011Rc53: "0.1.1-rc.5.3",
     compareProductVersionsSecondValue011Rc52: "0.1.1-rc.5.2",
-
     updateReleaseValue011Rc53: "0.1.1-rc.5.3",
     selectReleaseSecondValue011Rc52: "0.1.1-rc.5.2",
     expectedVersionValue011Rc53: /** @type {const} */ ("0.1.1-rc.5.3"),
 
     compareProductVersionsValue011Rc5: "0.1.1-rc.5",
     compareProductVersionsSecondValue011Rc413: "0.1.1-rc.4.13",
-
     compareProductVersionsValue011Rc51: "0.1.1-rc.5.1",
     compareProductVersionsSecondValue011Rc5: "0.1.1-rc.5",
-
     compareProductVersionsValue011Rc52: "0.1.1-rc.5.2",
     compareProductVersionsSecondValue011Rc51: "0.1.1-rc.5.1",
 
     updateReleaseValue011Rc52: "0.1.1-rc.5.2",
     selectReleaseSecondValue011Rc51: "0.1.1-rc.5.1",
     expectedVersionValue011Rc52: /** @type {const} */ ("0.1.1-rc.5.2"),
-
     updateReleaseValue011Rc51: "0.1.1-rc.5.1",
     selectReleaseSecondValue011Rc5: "0.1.1-rc.5",
     expectedVersionValue011Rc51: /** @type {const} */ ("0.1.1-rc.5.1"),
-
     expectedVersionValue011Rc5: /** @type {const} */ ("0.1.1-rc.5")
   },
 
@@ -119,20 +108,15 @@ export const updatesCases = {
 
   settingsUpdateNotesDocument: {
     title: /** @type {const} */ ("[v0.1.1-rc.5 – v0.1.1-rc.5.1] Fixture"),
-
     body: /** @type {const} */ ("\r\n## Changes\r\n\r\n- First change\r\n"),
-
     releaseNotesPath: "0.1.1-rc.4.10",
     expectedReleaseNotesPath: /** @type {const} */ ("docs/releases/v0.1.1-rc.4.10.md"),
 
     bodyEmpty: "",
 
     recorded: "0.1.1-rc.5",
-
     createReleaseNotesSecond: "0.1.1-rc.5.1",
-
     startup: true,
-
     expectedRecorded: /** @type {const} */ ("0.1.1-rc.5.1")
   },
 
@@ -182,31 +166,23 @@ export const updatesCases = {
 
   settingsUpdatePreferencesMigration: {
     joinSecond: "ousia-update-preferences-",
-
     version: 1,
     revision: 7,
     channel: "rc",
     automaticCheck: true,
-
     expectedRevision: /** @type {const} */ (7),
-
     expectedVersion: /** @type {const} */ (5),
-
     expectedChannel: /** @type {const} */ ("all"),
-
     expectedApplyTiming: /** @type {const} */ ("manual"),
 
     backupBeforeUpdate: false,
     applyTiming: "restart",
-
     expectedApplyTimingRestart: /** @type {const} */ ("restart"),
 
     versionValue2: 2,
     revisionValue9: 9,
     channelStable: "stable",
-
     expectedChannelStable: /** @type {const} */ ("stable"),
-
     deferredVersion: "0.1.1-rc.5.2",
     interval: "weekly",
 
@@ -215,18 +191,14 @@ export const updatesCases = {
 
     versionValue5: 5,
     channelAll: "all",
-
     writeVersionedSecond: 11,
-
     expectedChannelRc: /** @type {const} */ ("rc")
   },
 
   settingsUpdateAuthentication: {
     verifyReleaseSignature: "0.1.1-rc.6",
-
     repeat: "0",
     repeatValue64: 64,
-
     revision: "revised",
     repeatC: "c",
 
@@ -238,7 +210,6 @@ export const updatesCases = {
     current: "0.1.1-rc.4.13",
     executable: "unused",
     root: "unused",
-
     path: "unused",
 
     selectReleaseSecond: "0.1.1-rc.4.13",
@@ -287,9 +258,7 @@ export const updatesCases = {
 
   settingsUpdateDeferral: {
     joinSecond: "ousia-update-deferral-",
-
     updateRelease: "0.1.1-rc.5.2",
-
     current: "0.1.1-rc.5.1",
     platform: "win32",
     arch: "x64",
@@ -301,39 +270,26 @@ export const updatesCases = {
     joinSecondStaged: "staged",
 
     defer: "0.1.1-rc.5.2",
-
     check: false,
-
     expectedVersion: /** @type {const} */ ("0.1.1-rc.5.2"),
-
     expectedDeferredVersion: /** @type {const} */ ("0.1.1-rc.5.2"),
-
     expectedNotices: /** @type {const} */ (2),
 
     updateReleaseValue011Rc53: "0.1.1-rc.5.3",
-
     expectedNoticesValue3: /** @type {const} */ (3),
-
     expectedVersionValue011Rc53: /** @type {const} */ ("0.1.1-rc.5.3"),
-
     deferValue011Rc53: "0.1.1-rc.5.3",
-
     expectedDeferredVersionValue011Rc53: /** @type {const} */ ("0.1.1-rc.5.3"),
 
     deferNull: null,
-
     expectedNoticesValue4: /** @type {const} */ (4),
 
     channel: "stable",
-
     expectedStatus: /** @type {const} */ ("upToDate"),
 
     updateReleaseValue011: "0.1.1",
-
     expectedVersionValue011: /** @type {const} */ ("0.1.1"),
-
     deferValue011: "0.1.1",
-
     expectedDeferredVersionValue011: /** @type {const} */ ("0.1.1")
   },
 
