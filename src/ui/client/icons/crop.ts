@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PERCENT_FACTOR } from "../../../config/shared/units";
+import { PERCENT_FACTOR } from "../../../constants/units";
 
 import { ICON_CROP } from "../../../config/settings/image/application-icon";
 import type { Crop } from "../../../config/settings/image/application-icon";

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_DAY } from "../../shared/units";
+import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_DAY } from "../../../constants/units";
 
 import manifest from "../../../../package.json";
 import { isReleaseVersion, releaseChannel, UPDATE_CHANNELS } from "./release";

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { MILLISECONDS_PER_SECOND } from "../../../../config/shared/units";
+import { MILLISECONDS_PER_SECOND } from "../../../../constants/units";
 
 import { GITHUB_RELEASE_REQUEST, RELEASE_API, RELEASE_SOURCE } from "../../../../config/settings/updates/release";
 import { ApplicationFailure } from "../../../../config/shared/messages/failure";

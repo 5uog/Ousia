@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PERCENT_FACTOR, MICROSECONDS_PER_MILLISECOND } from "../../shared/units";
+import { PERCENT_FACTOR, MICROSECONDS_PER_MILLISECOND } from "../../../constants/units";
 
 import type { BinaryReference } from "../image/binary-transfer";
 import { ICON_CROP } from "../image/application-icon";

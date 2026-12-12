@@ -128,7 +128,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     assert.equal(selected.display.id, secondary.id);
     const splash = await showSplash(icon, minimumSeconds, selected.display.workArea);
     assert.equal(splash.presentation, SPLASH_PRESENTATION.static);
-    assert.deepEqual(delays, [minimumSeconds * load(join(root, "src/config/shared/units.js")).MILLISECONDS_PER_SECOND]);
+    assert.deepEqual(delays, [minimumSeconds * load(join(root, "src/constants/units.js")).MILLISECONDS_PER_SECOND]);
     await splash.minimumElapsed;
     assert.equal(splash.gifRequested, false);
     assert.deepEqual(splash.window.getPosition(), centerSecondary);

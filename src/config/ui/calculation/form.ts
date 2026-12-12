@@ -7,7 +7,7 @@ import { UI_TARGETS } from "../navigation/navigation";
 
 import { PROJECTION } from "../../runtime/contract";
 
-import { PERCENT_FACTOR } from "../../shared/units";
+import { PERCENT_FACTOR } from "../../../constants/units";
 
 export const DEFAULT_ANNUAL_RETURN = 0.05;
 const MONTHS_PER_YEAR = 12;

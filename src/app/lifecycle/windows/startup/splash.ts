@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { MILLISECONDS_PER_SECOND } from "../../../../config/shared/units";
+import { MILLISECONDS_PER_SECOND } from "../../../../constants/units";
 
 import { DIAGNOSTIC_LIMIT } from "../../../../config/event-stream/logging";
 import { decodeSplashImage } from "../../../../config/settings/splash/splash-image";

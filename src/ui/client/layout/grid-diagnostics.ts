@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PERCENT_FACTOR } from "../../../config/shared/units";
+import { PERCENT_FACTOR } from "../../../constants/units";
 
 import { DEBUG_GRID } from "../../../config/ui/layout/grid-diagnostics";
 
