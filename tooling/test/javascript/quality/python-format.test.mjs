@@ -13,9 +13,10 @@ import { createRequire } from "node:module";
 import { PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 import { withPythonWorkspace } from "../../../repository/src/python-source.mjs";
 import messages from "../../../messages/src/catalog.cjs";
+import { pythonFormatCases as testData } from "../fixtures/quality/python-format.fixture.mjs";
 
-const original = "def sample(flag):\n    value = 'first'\n\n    if flag:\n        return value\n\n    return 'second'\n";
-const canonical = "def sample(flag):\n  value = 'first'\n\n  if flag:\n    return value\n\n  return 'second'\n";
+const original = testData.setup.original;
+const canonical = testData.setup.canonical;
 
 test(messages.logText("test.python-format.canonical"), () => {
   withPythonWorkspace((workspace) => {
@@ -24,36 +25,38 @@ test(messages.logText("test.python-format.canonical"), () => {
 });
 
 test(messages.logText("test.python-format.invalid"), () => {
+  const samples = testData.pythonFormatInvalid;
   withPythonWorkspace((workspace) => {
-    assert.throws(() => workspace.format("if :\n"));
+    assert.throws(() => workspace.format(samples.format));
     assert.equal(workspace.format(canonical), canonical);
   });
 });
 
 test(messages.logText("test.python-format.lint"), () => {
+  const samples = testData.pythonFormatLint;
   withPythonWorkspace((workspace) => {
-    assert.deepEqual(workspace.check(canonical), []);
-    assert.ok(workspace.check("import os\n").some(({ code }) => code === "F401"));
-    assert.ok(workspace.check("if :\n").length > 0);
+    assert.deepEqual(workspace.check(canonical), samples.expectedCheck());
+    assert.ok(workspace.check(samples.check).some(({ code }) => code === "F401"));
+    assert.ok(workspace.check(samples.check2).length > 0);
   });
 });
 
 function fixture(t) {
-  const directory = mkdtempSync(join(tmpdir(), "ousia-python-format-"));
+  const directory = mkdtempSync(join(tmpdir(), testData.setup.joinSecond));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
   const formatter = "tooling/repository/scripts/format/python.mjs";
   const linter = "tooling/quality/scripts/lint/python.mjs";
-  const dependency = "@astral-sh/ruff-wasm-nodejs";
+  const dependency = testData.setup.dependency;
   const require = createRequire(import.meta.url);
 
-  for (const path of ["tooling/repository/config", "tooling/repository/src", "tooling/messages", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json", formatter, linter]) {
+  for (const path of [testData.setup.sample, testData.setup.sampleSrc, testData.setup.sampleMessages, "src/config/app/data/terminal.json", "src/config/storage/data/paths.json", formatter, linter]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
   }
 
-  const installed = join(directory, "node_modules", dependency);
+  const installed = join(directory, testData.setup.joinSecondNodeModules, dependency);
   mkdirSync(dirname(installed), { recursive: true });
   cpSync(dirname(require.resolve(`${dependency}/package.json`)), installed, { recursive: true });
 
@@ -71,16 +74,17 @@ function fixture(t) {
 }
 
 test(messages.logText("test.python-format.commands"), (t) => {
+  const samples = testData.pythonFormatCommands;
   const { directory, format, lint } = fixture(t);
-  const source = join(directory, "first.py");
-  const invalid = join(directory, "second.py");
+  const source = join(directory, samples.joinSecond);
+  const invalid = join(directory, samples.joinSecondSecondPy);
   writeFileSync(source, original);
 
-  const check = format("check");
+  const check = format(samples.format);
   assert.equal(check.status, 1, check.stderr);
   assert.equal(readFileSync(source, "utf8"), original);
 
-  writeFileSync(invalid, "if :\n");
+  writeFileSync(invalid, samples.writeFileSyncSecond);
   const failure = format();
   assert.equal(failure.status, 1, failure.stderr);
   assert.equal(readFileSync(source, "utf8"), original);
@@ -89,11 +93,11 @@ test(messages.logText("test.python-format.commands"), (t) => {
   const rewrite = format();
   assert.equal(rewrite.status, 0, rewrite.stderr);
   assert.equal(readFileSync(source, "utf8"), canonical);
-  assert.equal(format("check").status, 0);
+  assert.equal(format(samples.format).status, 0);
   assert.equal(lint().status, 0);
 
-  writeFileSync(source, "import os\n");
+  writeFileSync(source, samples.writeFileSyncSecond2);
   const violation = lint();
   assert.equal(violation.status, 1, violation.stderr);
-  assert.match(violation.stderr, /F401/u);
+  assert.match(violation.stderr, samples.expectedStderr());
 });
