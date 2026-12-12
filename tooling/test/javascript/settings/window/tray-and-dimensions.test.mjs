@@ -75,7 +75,7 @@ test(messages.logText("test.settings.tray"), () => {
     expectedRevision: appearanceRevision,
     value: { ...appearance, language: samples.language }
   });
-  assert.equal(first.menu[2].label, translate(samples.translate, samples.translateSecond()));
+  assert.equal(first.menu[2].label, translate(samples.translate, samples.quitMenuMessage()));
   assert.equal(tray.setVisible(samples.setVisibleDisabled), false);
   assert.equal(first.destroyed, true);
   assert.equal(tray.setVisible(samples.setVisible), true);
@@ -105,8 +105,8 @@ test(messages.logText("test.settings.normal-bounds"), async () => {
       }
     });
     const update = (key, value) => preferences.update({ key, value, expectedRevision: preferences.snapshot()[key].record.revision });
-    await update(samples.update, samples.updateSecond);
-    await update(samples.updateRememberSize, samples.updateSecond);
+    await update(samples.update, samples.enableGeometryPersistence);
+    await update(samples.updateRememberSize, samples.enableGeometryPersistence);
     const geometry = createWindowGeometry(settings, preferences);
     const normal = samples.normal();
     const window = {
@@ -185,7 +185,7 @@ test(messages.logText("test.settings.default-size"), async () => {
     });
     preferences.connect(samples.connect, (value) => geometry.resize(window, value));
     const update = (key, value) => preferences.update({ key, value, expectedRevision: preferences.snapshot()[key].record.revision });
-    await update(samples.update, samples.updateSecond);
+    await update(samples.update, samples.enableGeometryPersistence);
     const requested = samples.requested();
     const result = await update(samples.updateDefaultSize, requested);
     assert.equal(result.application.status, samples.expectedStatus);
