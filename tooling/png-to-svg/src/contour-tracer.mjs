@@ -4,7 +4,8 @@
  */
 
 import { createRequire } from "node:module";
-import { PNG_SAMPLE, CONTOUR, CONTOUR_TURN_PRIORITY } from "../config/profile.mjs";
+import { CONTOUR, CONTOUR_TURN_PRIORITY, MONOCHROME_PROFILE } from "../config/profile.mjs";
+import { PNG_SAMPLE } from "../constants/png.mjs";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../../messages/src/catalog.cjs");
@@ -90,7 +91,7 @@ export function representativeColor(image, mask, minimumDominantColorRatio) {
     const blue = image.pixels[offset + PNG_SAMPLE.blueIndex];
     const alpha = image.pixels[offset + PNG_SAMPLE.alphaIndex];
 
-    const key = `${red >> PNG_SAMPLE.histogramQuantizationShift},${green >> PNG_SAMPLE.histogramQuantizationShift},${blue >> PNG_SAMPLE.histogramQuantizationShift}`;
+    const key = `${red >> MONOCHROME_PROFILE.histogramQuantizationShift},${green >> MONOCHROME_PROFILE.histogramQuantizationShift},${blue >> MONOCHROME_PROFILE.histogramQuantizationShift}`;
     const bucket = buckets.get(key) || { count: 0, weight: 0, red: 0, green: 0, blue: 0 };
 
     bucket.count += 1;
@@ -104,7 +105,7 @@ export function representativeColor(image, mask, minimumDominantColorRatio) {
   const dominant = [...buckets.values()].sort((left, right) => right.count - left.count || right.weight - left.weight)[0];
   const ratio = dominant.count / occupied;
   if (ratio < minimumDominantColorRatio) {
-    throw new Error(errorText("tooling.png_to_svg.insufficient_monochrome", () => ratio.toFixed(PNG_SAMPLE.ratioDiagnosticPrecision), () => minimumDominantColorRatio.toFixed(PNG_SAMPLE.ratioDiagnosticPrecision)));
+    throw new Error(errorText("tooling.png_to_svg.insufficient_monochrome", () => ratio.toFixed(MONOCHROME_PROFILE.ratioDiagnosticPrecision), () => minimumDominantColorRatio.toFixed(MONOCHROME_PROFILE.ratioDiagnosticPrecision)));
   }
 
   const red = Math.round(dominant.red / dominant.weight);
