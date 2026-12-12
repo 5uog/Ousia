@@ -6,7 +6,7 @@
 export const licensingCases = {
   settingsLicencePersistence: {
     joinSecond: "ousia-licence-",
-    joinSecondSettingsSqlite3: "settings.sqlite3",
+    settingsDatabaseFilename: "settings.sqlite3",
     english: /** @type {const} */ ("fixture-en\n"),
     japanese: /** @type {const} */ ("契約\n"),
     document: "ja",
@@ -15,7 +15,7 @@ export const licensingCases = {
     readInstallerReceiptSecond: "linux",
     readInstallerReceiptFourth: "",
     acceptedIdentity: true,
-    readInstallerReceiptSecondWin32: "win32",
+    windowsPlatform: "win32",
     readInstallerReceiptThird: "C:\\Windows",
     expectedExecutable: /** @type {const} */ ("C:\\Windows\\System32\\reg.exe"),
     expectedArgs: "query",
@@ -32,7 +32,7 @@ export const licensingCases = {
     document: /** @type {const} */ ("fixture"),
     confirmationContentSecond: "licence",
     translateSecond: () => ({ id: "ui.licence.read" }),
-    translateSecondId: () => ({ id: "ui.licence.accept" }),
+    acceptMessage: () => ({ id: "ui.licence.accept" }),
     translateSecond2: () => ({ id: "ui.licence.decline" })
   },
 
@@ -44,7 +44,7 @@ export const licensingCases = {
     ],
     at: -1,
     translateSecond: () => ({ id: "ui.licence.confirm" }),
-    translateSecondId: () => ({ id: "ui.licence.accept" }),
+    acceptMessage: () => ({ id: "ui.licence.accept" }),
     translateSecond2: () => ({ id: "ui.licence.decline" }),
     accepted: true,
     language: "fr",
@@ -62,14 +62,14 @@ export const licensingCases = {
       ["ja", "ja", "en"]
     ],
     responses: 2,
-    responsesValue1: 1,
+    acceptResponseIndex: 1,
     style: "system",
     licenceConfirmationSecond: "fixture",
     slice: 0,
     sliceSecond: 2,
     translateSecond: () => ({ id: "ui.licence.installer.name" }),
     expectedCancelId: /** @type {const} */ (2),
-    translateSecondId: () => ({ id: "ui.licence.confirm" }),
+    confirmationMessage: () => ({ id: "ui.licence.confirm" }),
     translateSecond2: () => ({ id: "ui.licence.decline" }),
     translateSecond3: () => ({ id: "ui.licence.accept" }),
     translateSecond4: () => ({ id: "ui.licence.installer.back" }),

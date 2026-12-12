@@ -27,7 +27,7 @@ test(messages.logText("test.settings.licence-persistence"), () => {
   const samples = testData.settingsLicencePersistence;
   const directory = mkdtempSync(join(tmpdir(), samples.joinSecond));
   const documentDirectory = join(directory, LICENSING.directory);
-  const path = join(directory, samples.joinSecondSettingsSqlite3);
+  const path = join(directory, samples.settingsDatabaseFilename);
   let database = openDatabase(path);
   try {
     mkdirSync(documentDirectory);
@@ -64,7 +64,7 @@ test(messages.logText("test.settings.licence-persistence"), () => {
     assert.equal(settings.readTyped(LICENCE_STORAGE), null);
     rmSync(receiptPath);
     assert.equal(installed.acceptedIdentity(samples.acceptedIdentity), null);
-    const windowsReceipt = readInstallerReceipt(directory, samples.readInstallerReceiptSecondWin32, samples.readInstallerReceiptThird, (executable, args) => {
+    const windowsReceipt = readInstallerReceipt(directory, samples.windowsPlatform, samples.readInstallerReceiptThird, (executable, args) => {
       assert.equal(executable, samples.expectedExecutable);
       assert.deepEqual(args, [samples.expectedArgs, `HKCU\\${LICENSING.receipt.registryKey}`, samples.expectedArgsV, LICENSING.receipt.registryValue, `/reg:${LICENSING.receipt.registryView}`]);
       return `    ${LICENSING.receipt.registryValue}    REG_SZ    ${token}\r\n`;
@@ -119,7 +119,7 @@ test(messages.logText("test.settings.licence-confirmation"), () => {
     assert.equal(application.detail, undefined);
     assert.equal(system.document, undefined);
     assert.equal(system.detail, translate(language, samples.translateSecond()));
-    assert.equal(application.accept, translate(language, samples.translateSecondId()));
+    assert.equal(application.accept, translate(language, samples.acceptMessage()));
     assert.equal(application.cancel, translate(language, samples.translateSecond2()));
     assert.equal(application.accept, system.accept);
     assert.equal(application.cancel, system.cancel);
@@ -149,7 +149,7 @@ test(messages.logText("test.settings.licence-language-selection"), async () => {
       const content = request.licence.contents[language];
       assert.equal(content.document, documents[language]);
       assert.equal(content.message, translate(language, samples.translateSecond()));
-      assert.equal(content.accept, translate(language, samples.translateSecondId()));
+      assert.equal(content.accept, translate(language, samples.acceptMessage()));
       assert.equal(content.cancel, translate(language, samples.translateSecond2()));
     }
     assert.equal(broker.respond({ id: request.id, accepted: samples.accepted }), false);
@@ -188,7 +188,7 @@ test(messages.logText("test.settings.licence-native-language-selection"), async 
   for (const [initial, first, last] of samples.initialFirstLastCases()) {
     const observed = [];
     const opened = [];
-    const responses = [LANGUAGES.indexOf(first), samples.responses, LANGUAGES.indexOf(last), samples.responsesValue1];
+    const responses = [LANGUAGES.indexOf(first), samples.responses, LANGUAGES.indexOf(last), samples.acceptResponseIndex];
     const dialog = {
       showMessageBox: async (options) => {
         observed.push(options);
@@ -215,7 +215,7 @@ test(messages.logText("test.settings.licence-native-language-selection"), async 
       [observed[1], first],
       [observed[3], last]
     ]) {
-      assert.equal(options.message, translate(language, samples.translateSecondId()));
+      assert.equal(options.message, translate(language, samples.confirmationMessage()));
       assert.deepEqual(options.buttons, [translate(language, samples.translateSecond2()), translate(language, samples.translateSecond3()), translate(language, samples.translateSecond4())]);
       assert.equal(options.cancelId, 0);
     }
