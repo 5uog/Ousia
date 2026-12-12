@@ -156,7 +156,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     positioning = false;
     const unmanaged = await showSplash(icon, minimumSeconds, primary.workArea);
     assert.equal(Object.hasOwn(unmanaged.window.options, samples.hasOwnSecond), false);
-    assert.equal(Object.hasOwn(unmanaged.window.options, samples.hasOwnSecondY), false);
+    assert.equal(Object.hasOwn(unmanaged.window.options, samples.verticalPositionKey), false);
     positionSplash(unmanaged.window, secondary.workArea);
     assert.equal(unmanaged.window.moves, 0);
     assert.equal(handlers.size, 0);
@@ -189,7 +189,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
         const logo = handlers.get(SPLASH_IPC.logo)(samples.call());
         assert.deepEqual(logo.animation, { byteLength: data.byteLength, metadata, crop: INITIAL_CROP });
         const read = async (offset) => handlers.get(SPLASH_IPC.read)(samples.call(), offset);
-        for (const offset of [samples.testSecond, samples.testSecondValue1, data.byteLength, Math.ceil(data.byteLength / IMAGE_TRANSFER_CHUNK_BYTES) * IMAGE_TRANSFER_CHUNK_BYTES]) await assert.rejects(read(offset), errorId("error.invalid.request"));
+        for (const offset of [samples.testSecond, samples.misalignedChunkOffset, data.byteLength, Math.ceil(data.byteLength / IMAGE_TRANSFER_CHUNK_BYTES) * IMAGE_TRANSFER_CHUNK_BYTES]) await assert.rejects(read(offset), errorId("error.invalid.request"));
 
         const buffer = await readBinaryChunks(logo.animation.byteLength, read);
         assert.deepEqual(buffer, data);

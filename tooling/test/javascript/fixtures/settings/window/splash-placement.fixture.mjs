@@ -31,7 +31,7 @@ export const splashPlacementCases = {
     size: null,
     updateDisplay: "previous",
     hasOwnSecond: "x",
-    hasOwnSecondY: "y",
+    verticalPositionKey: "y",
     replace: () => /\.ts$/u,
     replaceSecond: ".js",
     name: "fixture.gif",
@@ -39,7 +39,7 @@ export const splashPlacementCases = {
     playSidebar: false,
     call: () => ({}),
     testSecond: -1,
-    testSecondValue1: 1,
+    misalignedChunkOffset: 1,
     arrayBuffer: 0
   }
 };
