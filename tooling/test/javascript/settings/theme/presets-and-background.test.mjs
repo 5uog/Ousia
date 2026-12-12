@@ -312,6 +312,8 @@ test(messages.logText("test.settings.theme-background-gif"), async () => {
   const animated = encodeBackgroundGif(gif, samples.encodeBackgroundGifSecond, samples.encodeBackgroundGifThird);
   const still = encodeBackgroundGif(gif, samples.stillFrameIndex, samples.encodeBackgroundGifThirdDisabled);
   assert.ok(animated && still);
+  assert.deepEqual(Array.from(new Uint8Array(animated).subarray(0, samples.animatedAssetHeader().length)), samples.animatedAssetHeader());
+  assert.deepEqual(Array.from(new Uint8Array(still).subarray(0, samples.stillAssetHeader().length)), samples.stillAssetHeader());
   assert.deepEqual(decodeBackgroundAsset(animated), { mime: GIF_MIME, data: gif, metadata: samples.metadata(), frame: samples.frame, animated: samples.animated });
   assert.deepEqual(decodeBackgroundAsset(still), { mime: GIF_MIME, data: gif, metadata: samples.metadata(), frame: samples.expectedStillFrameIndex, animated: samples.animatedDisabled });
   assert.equal(encodeBackgroundGif(gif, samples.encodeBackgroundGifSecond2, samples.encodeBackgroundGifThirdDisabled), null);

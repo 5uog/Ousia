@@ -62,6 +62,8 @@ export const presetsAndBackgroundCases = {
     expectedDecoderClosed: /** @type {const} */ (2),
     encodeBackgroundGifSecond: 0,
     encodeBackgroundGifThird: true,
+    animatedAssetHeader: () => [79, 117, 115, 105, 97, 66, 71, 49, 0, 0, 0, 0, 1],
+    stillAssetHeader: () => [79, 117, 115, 105, 97, 66, 71, 49, 0, 0, 0, 1, 0],
     stillFrameIndex: 1,
     encodeBackgroundGifThirdDisabled: false,
     metadata: () => ({ width: 32, height: 24, frameCount: 2 }),

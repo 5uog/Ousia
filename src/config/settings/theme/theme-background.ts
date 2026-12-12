@@ -4,6 +4,7 @@
  */
 
 import { ICON_CROP } from "../image/application-icon";
+import { GIF_ASSET_SIGNATURE, GIF_ASSET_FRAME_OFFSET, GIF_ASSET_PLAYBACK_OFFSET, GIF_ASSET_HEADER_BYTES, GIF_ASSET_PLAYBACK } from "../../../constants/background-image";
 import { GIF_MIME } from "../../../constants/gif";
 import { PNG_MIME, PNG_SIGNATURE, PNG_STRUCTURE } from "../../../constants/png";
 import { inspectGif } from "../image/gif";
@@ -15,11 +16,6 @@ import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
 import { BACKGROUND_VISUAL_KEYS, isThemeVisualValue } from "./theme-visuals";
 import type { ThemeVisuals } from "./theme-visuals";
 
-const GIF_ASSET_SIGNATURE = new TextEncoder().encode("OusiaBG1");
-const GIF_ASSET_FRAME_OFFSET = GIF_ASSET_SIGNATURE.length;
-const GIF_ASSET_PLAYBACK_OFFSET = GIF_ASSET_FRAME_OFFSET + Uint32Array.BYTES_PER_ELEMENT;
-const GIF_ASSET_HEADER_BYTES = GIF_ASSET_PLAYBACK_OFFSET + Uint8Array.BYTES_PER_ELEMENT;
-const GIF_ASSET_PLAYBACK = Object.freeze({ still: 0, animated: 1 });
 export const DEFAULT_BACKGROUND_GIF_PLAYBACK = true;
 export const BACKGROUND_PSEUDO_ELEMENT = "::after";
 export const THEME_BACKGROUND_ATTRIBUTE = "data-theme-background";
