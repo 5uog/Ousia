@@ -5,7 +5,7 @@
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { CURRENT_STAGE } from "../../../shared/repository/config/stage.mjs";
+import { CURRENT_STAGE } from "../../../shared/project/config/stage.mjs";
 import { QUALITY_REPORT } from "../config/report.mjs";
 
 export function createGateReport(gate, steps, directory) {

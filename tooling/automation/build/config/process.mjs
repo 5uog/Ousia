@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEPENDENCY_DIRECTORY } from "../../../shared/repository/config/paths.mjs";
+import { DEPENDENCY_DIRECTORY } from "../../../shared/project/config/paths.mjs";
 
 export const LINUX_ELECTRON_SANDBOX = Object.freeze({ filename: "chrome-sandbox", owner: 0, group: 0, mode: 0o4755, permissionMask: 0o7777, privilegeCommand: "sudo" });
 

@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { DEPENDENCY_DIRECTORY, SVG_ASSET_PATH, TEST_ROOT } from "../../../shared/repository/config/paths.mjs";
-import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { DEPENDENCY_DIRECTORY, SVG_ASSET_PATH, TEST_ROOT } from "../../../shared/project/config/paths.mjs";
+import { readJson } from "../../../shared/project/metadata/manifest.mjs";
 
 const rendererLayout = readJson("tooling/automation/build/config/data/renderer.json");
 const desktopFilesPath = "src/config/app/data/desktop-files.json";

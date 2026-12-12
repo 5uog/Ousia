@@ -6,8 +6,8 @@
 import { EXPORT_DIGEST } from "../constants/digest.mjs";
 
 import { createHash } from "node:crypto";
-import { PRODUCT_NAME } from "../../shared/repository/config/manifest.mjs";
-import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../shared/repository/config/exclusions.mjs";
+import { PRODUCT_NAME } from "../../shared/project/config/manifest.mjs";
+import { DEFAULT_EXCLUDED_DIRECTORY_NAMES, DEFAULT_EXCLUDED_EXTENSIONS, DEFAULT_EXCLUDED_FILE_NAMES, DEFAULT_EXCLUDED_RELATIVE_PREFIXES } from "../../shared/project/config/exclusions.mjs";
 import { DEFAULT_EXPORT_OPTIONS, EXPORT_LAYOUT } from "../config/options.mjs";
 import { EXPORT_FORMAT } from "../constants/cli.mjs";
 import messages from "../../shared/messages/catalog.cjs";

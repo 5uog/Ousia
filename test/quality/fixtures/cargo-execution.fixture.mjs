@@ -6,7 +6,7 @@
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CARGO_EXECUTION } from "../../../tooling/shared/repository/config/cargo.mjs";
+import { CARGO_EXECUTION } from "../../../tooling/shared/project/config/cargo.mjs";
 import { cargoFixture } from "./cargo.fixture.mjs";
 
 const nonWindowsExtension = "";

@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { compileFunction } from "node:vm";
 import ts from "typescript";
 import messages from "../../tooling/shared/messages/catalog.cjs";
-import { requirePath } from "../../tooling/shared/repository/filesystem/paths.mjs";
+import { requirePath } from "../../tooling/shared/project/filesystem/paths.mjs";
 import { compileSources } from "../electron/helpers/compile.mjs";
 import { compilerOptions } from "../electron/config/compilation.mjs";
 import { updatesCases as testData } from "./fixtures/updates.fixture.mjs";

@@ -9,15 +9,15 @@ import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { FIXTURE_CONTEXT_ENV, FIXTURE_CONTEXT_FILE } from "./context.fixture.mjs";
-import { PROJECT_ROOT, MANIFEST_PATH } from "../../../tooling/shared/repository/config/paths.mjs";
+import { PROJECT_ROOT, MANIFEST_PATH } from "../../../tooling/shared/project/config/paths.mjs";
 import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../../tooling/shared/terminal/config/presentation.mjs";
 import { GATES } from "../../../tooling/automation/quality/config/gates.mjs";
-import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../tooling/shared/repository/config/commands.mjs";
+import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../tooling/automation/repository/config/commands.mjs";
 import languageConfig from "../../../tooling/shared/messages/config/language.cjs";
 
 export const qualityGateCases = {
   setup: {
-    dependencyCheck: "tooling/shared/repository/scripts/check-dependencies.mjs",
+    dependencyCheck: "tooling/automation/repository/scripts/check-dependencies.mjs",
     payloadBytes: 2 * 1024 * 1024,
     contextFixtureFilename: "context.fixture.mjs",
     outputMarker: /** @type {const} */ ("quality-fixture-stdout"),
@@ -27,7 +27,8 @@ export const qualityGateCases = {
     includesTestCalculation: "test:calculation",
     includesSecurityAudit: "security:audit",
     temporaryPrefix: "ousia-quality-",
-    sampleRepository: "tooling/shared/repository",
+    sampleProject: "tooling/shared/project",
+    sampleRepository: "tooling/automation/repository",
     sampleTerminal: "tooling/shared/terminal",
     sampleConfig: "tooling/automation/quality/config",
     sampleGates: "tooling/automation/quality/gates",
@@ -177,7 +178,7 @@ export function createQualityGateFixture(t) {
   const directory = mkdtempSync(join(tmpdir(), testData.setup.temporaryPrefix));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  for (const path of [testData.setup.sampleRepository, testData.setup.sampleTerminal, testData.setup.sampleConfig, testData.setup.sampleGates, GATE_RUNNER, DISPATCHER, testData.setup.sampleMessages, "tooling/automation/build/config/paths.mjs", "tooling/automation/build/config/data/renderer.json", testData.setup.sampleData, "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", testData.setup.samplePackageJson]) {
+  for (const path of [testData.setup.sampleProject, testData.setup.sampleRepository, testData.setup.sampleTerminal, testData.setup.sampleConfig, testData.setup.sampleGates, GATE_RUNNER, DISPATCHER, testData.setup.sampleMessages, "tooling/automation/build/config/paths.mjs", "tooling/automation/build/config/data/renderer.json", testData.setup.sampleData, "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", testData.setup.samplePackageJson]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
@@ -259,7 +260,7 @@ export function createDependencyInstallationFixture(t) {
   const npm = testData.setup.npm;
   const calls = testData.setup.calls;
 
-  for (const path of [testData.setup.sampleRepository, testData.setup.sampleTerminal, testData.setup.sampleMessages, "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
+  for (const path of [testData.setup.sampleProject, testData.setup.sampleTerminal, testData.setup.sampleMessages, "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });

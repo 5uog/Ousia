@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { formatRustSource, rustFiles } from "../../rust-source.mjs";
-import { displayProjectPath } from "../../filesystem/paths.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { displayProjectPath } from "../../../../shared/project/filesystem/paths.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
 
 const [language, mode] = process.argv.slice(2);
 

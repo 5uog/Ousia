@@ -9,10 +9,10 @@ import { createRequire } from "node:module";
 import { build } from "esbuild";
 import { format, resolveConfig } from "prettier";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS, BUILD_DOCUMENT } from "../config/paths.mjs";
-import { absolute, requirePath } from "../../../shared/repository/filesystem/paths.mjs";
-import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
-import { PRODUCT_NAME } from "../../../shared/repository/config/manifest.mjs";
-import { temporaryDirectory } from "../../../shared/repository/filesystem/temporary.mjs";
+import { absolute, requirePath } from "../../../shared/project/filesystem/paths.mjs";
+import { readJson } from "../../../shared/project/metadata/manifest.mjs";
+import { PRODUCT_NAME } from "../../../shared/project/config/manifest.mjs";
+import { temporaryDirectory } from "../../../shared/project/filesystem/temporary.mjs";
 
 export async function createDocuments() {
   const directory = temporaryDirectory(BUILD_DOCUMENT.temporaryScope);

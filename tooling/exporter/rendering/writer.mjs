@@ -8,7 +8,7 @@ import { mkdir, open, rename, link, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { OUTPUT_ROOT, PROJECT_ROOT } from "../config/options.mjs";
-import { displayProjectPath } from "../../shared/repository/filesystem/paths.mjs";
+import { displayProjectPath } from "../../shared/project/filesystem/paths.mjs";
 import messages from "../../shared/messages/catalog.cjs";
 
 const { formatExportDiagnostic } = messages;

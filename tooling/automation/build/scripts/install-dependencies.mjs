@@ -5,8 +5,8 @@
 
 import "../../../shared/messages/cli-language.mjs";
 
-import { MANIFEST_PATH } from "../../../shared/repository/config/paths.mjs";
-import { npmCommand } from "../../../shared/repository/execution/process.mjs";
+import { MANIFEST_PATH } from "../../../shared/project/config/paths.mjs";
+import { npmCommand } from "../../../shared/project/execution/process.mjs";
 import messages from "../../../shared/messages/catalog.cjs";
 
 function npmVersion() {
@@ -18,7 +18,7 @@ function npmVersion() {
 }
 
 try {
-  const { readJson } = await import("../../../shared/repository/metadata/manifest.mjs");
+  const { readJson } = await import("../../../shared/project/metadata/manifest.mjs");
   const { engines } = readJson(MANIFEST_PATH);
   const node = process.versions.node;
 

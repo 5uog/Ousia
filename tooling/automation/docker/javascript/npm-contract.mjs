@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { machine } from "node:os";
 import { NODE_MACHINE, NPM_SEMVER_PACKAGE } from "../config/provisioning.mjs";
-import { MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../shared/repository/config/paths.mjs";
+import { MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../../shared/project/config/paths.mjs";
 
 const require = createRequire(import.meta.url);
 

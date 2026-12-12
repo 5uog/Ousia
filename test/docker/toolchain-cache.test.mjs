@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { DEPENDENCY_DIRECTORY } from "../../tooling/shared/repository/config/paths.mjs";
+import { DEPENDENCY_DIRECTORY } from "../../tooling/shared/project/config/paths.mjs";
 import messages from "../../tooling/shared/messages/catalog.cjs";
 import { toolchainCacheCases as testData, createToolchainCacheFixture, bootstrap, verifier } from "./fixtures/toolchain/toolchain-cache.fixture.mjs";
 

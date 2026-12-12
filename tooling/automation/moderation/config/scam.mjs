@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { GITHUB_ENVIRONMENT } from "../../../shared/repository/constants/github-environment.mjs";
+import { GITHUB_ENVIRONMENT } from "../../../shared/project/constants/github-environment.mjs";
 
 export const SCAM_RULES = Object.freeze({
   official: /\b(?:official|authorized|genuine|verified)\s+(?:ousia\s+)?(?:download|installer|release|distribution|update|build)\b|公式(?:の)?(?:配布|ダウンロード|インストーラー|更新)/iu,

@@ -14,9 +14,9 @@ import { cargoMetadata } from "../../rust.mjs";
 import { artifactFingerprint } from "../artifact-fingerprint.mjs";
 import { npmInventory } from "../dependencies.mjs";
 import { document, fileComponent, property, verifySbom } from "./contract.mjs";
-import { DEPENDENCY_DIRECTORY, LOCK_PATH, MANIFEST_PATH, PROJECT_ROOT } from "../../../../shared/repository/config/paths.mjs";
-import { absolute } from "../../../../shared/repository/filesystem/paths.mjs";
-import { readJson } from "../../../../shared/repository/metadata/manifest.mjs";
+import { DEPENDENCY_DIRECTORY, LOCK_PATH, MANIFEST_PATH, PROJECT_ROOT } from "../../../../shared/project/config/paths.mjs";
+import { absolute } from "../../../../shared/project/filesystem/paths.mjs";
+import { readJson } from "../../../../shared/project/metadata/manifest.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
 
 function library(ecosystem, reference, entry, evidence, runtime) {

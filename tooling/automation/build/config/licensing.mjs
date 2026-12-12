@@ -4,7 +4,7 @@
  */
 
 import { posix } from "node:path";
-import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { readJson } from "../../../shared/project/metadata/manifest.mjs";
 import { BUILD_PATHS } from "./paths.mjs";
 
 const contract = readJson("src/config/app/data/licensing.json");

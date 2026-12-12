@@ -4,7 +4,7 @@
  */
 
 import { NATIVE_SIGNING } from "../../config/native-signing.mjs";
-import { requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { requirePath } from "../../../../shared/project/filesystem/paths.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
 
 function required(environment, variable, pattern) {

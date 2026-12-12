@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { reportRepositoryCommand } from "../../../shared/repository/execution/commands.mjs";
-import { displayProjectPath } from "../../../shared/repository/filesystem/paths.mjs";
+import { reportRepositoryCommand } from "../../repository/execution/commands.mjs";
+import { displayProjectPath } from "../../../shared/project/filesystem/paths.mjs";
 import { GATES } from "../config/gates.mjs";
 import { sectionBoundary } from "../../../shared/terminal/render.mjs";
 import { terminalColors, paintTerminalText } from "../../../shared/terminal/colors.mjs";

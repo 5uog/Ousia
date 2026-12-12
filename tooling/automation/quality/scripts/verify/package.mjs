@@ -6,15 +6,15 @@
 import "../../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
-import { scriptDefinition } from "../../../../shared/repository/execution/commands.mjs";
-import { COMMANDS, DISPATCHER } from "../../../../shared/repository/config/commands.mjs";
-import { readJson } from "../../../../shared/repository/metadata/manifest.mjs";
-import { PRODUCT_VERSION_PATTERN } from "../../../../shared/repository/config/manifest.mjs";
-import { requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { scriptDefinition } from "../../../repository/execution/commands.mjs";
+import { COMMANDS, DISPATCHER } from "../../../repository/config/commands.mjs";
+import { readJson } from "../../../../shared/project/metadata/manifest.mjs";
+import { PRODUCT_VERSION_PATTERN } from "../../../../shared/project/config/manifest.mjs";
+import { requirePath } from "../../../../shared/project/filesystem/paths.mjs";
 import { readFileSync } from "node:fs";
 import { GATES } from "../../config/gates.mjs";
 import { verified } from "../../../../shared/messages/report.mjs";
-import { MANIFEST_PATH, LOCK_PATH } from "../../../../shared/repository/config/paths.mjs";
+import { MANIFEST_PATH, LOCK_PATH } from "../../../../shared/project/config/paths.mjs";
 
 const manifest = readJson(MANIFEST_PATH);
 const lock = readJson(LOCK_PATH);

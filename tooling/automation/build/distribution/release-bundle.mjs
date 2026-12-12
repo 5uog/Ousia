@@ -16,10 +16,10 @@ import { artifactFingerprint } from "./artifact-fingerprint.mjs";
 import { distribution, releaseTargets } from "./distribution.mjs";
 import { licenceIdentity } from "./licensing/documents.mjs";
 import { signArtifacts } from "./update-signature.mjs";
-import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
-import { absolute } from "../../../shared/repository/filesystem/paths.mjs";
-import { RELEASE_SOURCE } from "../../../shared/repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../../shared/repository/config/paths.mjs";
+import { readJson } from "../../../shared/project/metadata/manifest.mjs";
+import { absolute } from "../../../shared/project/filesystem/paths.mjs";
+import { RELEASE_SOURCE } from "../../../shared/project/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../../shared/project/config/paths.mjs";
 import messages from "../../../shared/messages/catalog.cjs";
 
 const reportName = basename(BUILD_PATHS.distributionReport);

@@ -10,13 +10,13 @@ import { dirname, join } from "node:path";
 import { ICON } from "../config/packaging.mjs";
 import { BUILD_DIRECTORY_REMOVAL, BUILD_PATHS } from "../config/paths.mjs";
 import { RENDERER_BUILD_CONFIG } from "../config/renderer.mjs";
-import { absolute, requirePath } from "../../../shared/repository/filesystem/paths.mjs";
-import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { absolute, requirePath } from "../../../shared/project/filesystem/paths.mjs";
+import { readJson } from "../../../shared/project/metadata/manifest.mjs";
 import { createDocuments } from "../desktop/documents.mjs";
 import { copySoundAssets, verifySoundAssets } from "../desktop/sounds.mjs";
 import { buildMetadata } from "../desktop/build-info.mjs";
 import { sectionBoundary } from "../../../shared/terminal/render.mjs";
-import { runRepositoryCommand } from "../../../shared/repository/execution/commands.mjs";
+import { runRepositoryCommand } from "../../repository/execution/commands.mjs";
 
 const main = requirePath(BUILD_PATHS.main);
 const preload = requirePath(BUILD_PATHS.preload);

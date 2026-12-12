@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { RELEASE_SOURCE } from "../../shared/repository/config/manifest.mjs";
+import { RELEASE_SOURCE } from "../../shared/project/config/manifest.mjs";
 import { SCAM_GUARD } from "./config/scam.mjs";
 import { SCAM_GITHUB } from "./constants/github-api.mjs";
 import { detectScam } from "./scam-detect.mjs";

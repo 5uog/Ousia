@@ -9,9 +9,9 @@ import { test } from "node:test";
 import { join } from "node:path";
 import { distribution } from "../../tooling/automation/build/distribution/distribution.mjs";
 import { dependencyExecutables, hasActiveApplication, hasActivePosixApplication } from "../../tooling/automation/build/processes/selection.mjs";
-import { readJson } from "../../tooling/shared/repository/metadata/manifest.mjs";
-import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN } from "../../tooling/shared/repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../tooling/shared/repository/config/paths.mjs";
+import { readJson } from "../../tooling/shared/project/metadata/manifest.mjs";
+import { PRODUCT_NAME, PRODUCT_VERSION_PATTERN } from "../../tooling/shared/project/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../tooling/shared/project/config/paths.mjs";
 import { distributionCases as testData } from "./fixtures/distribution.fixture.mjs";
 
 const { version } = readJson(MANIFEST_PATH);

@@ -6,14 +6,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { requirePath } from "../../tooling/shared/repository/filesystem/paths.mjs";
+import { requirePath } from "../../tooling/shared/project/filesystem/paths.mjs";
 import ts from "typescript";
 import { SQL_LITERAL_PATTERN } from "../../tooling/automation/quality/config/architecture.mjs";
 import { containsEmbeddedSql } from "../../tooling/automation/quality/inspection/sql.mjs";
 import { directoryLayoutError, dockerDirectoryLayoutError, validDockerResourcePlacement, validTestPlacement } from "../../tooling/automation/quality/inspection/layout.mjs";
-import { TOOLING_LOG_ROOT } from "../../tooling/shared/repository/config/logging.mjs";
+import { TOOLING_LOG_ROOT } from "../../tooling/shared/project/config/logging.mjs";
 import { FORBIDDEN_TRACKED } from "../../tooling/automation/quality/config/repository.mjs";
-import { shouldExcludeDirectory } from "../../tooling/shared/repository/filesystem/file-policy.mjs";
+import { shouldExcludeDirectory } from "../../tooling/shared/project/filesystem/file-policy.mjs";
 import messages from "../../tooling/shared/messages/catalog.cjs";
 import { layoutCases as testData } from "./fixtures/layout.fixture.mjs";
 

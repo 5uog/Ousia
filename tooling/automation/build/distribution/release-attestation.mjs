@@ -7,9 +7,9 @@ import { basename, posix } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { RELEASE_ATTESTATION } from "../config/attestation.mjs";
 import { ARTIFACT_DIGEST, RELEASE_WORKFLOW } from "../config/release.mjs";
-import { GITHUB_ENVIRONMENT } from "../../../shared/repository/constants/github-environment.mjs";
-import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
-import { run } from "../../../shared/repository/execution/process.mjs";
+import { GITHUB_ENVIRONMENT } from "../../../shared/project/constants/github-environment.mjs";
+import { readJson } from "../../../shared/project/metadata/manifest.mjs";
+import { run } from "../../../shared/project/execution/process.mjs";
 import { releaseTargets } from "./distribution.mjs";
 import { releaseAssetNames } from "./release-bundle.mjs";
 import { artifactFingerprint } from "./artifact-fingerprint.mjs";
@@ -46,7 +46,7 @@ function attestationContext(environment) {
  * @param {string} file
  * @param {string} predicateType
  * @param {ReturnType<typeof attestationContext>} context
- * @param {typeof import("../../../shared/repository/execution/process.mjs").run} execute
+ * @param {typeof import("../../../shared/project/execution/process.mjs").run} execute
  * @param {unknown} [inventory]
  */
 async function verifyAttestation(file, predicateType, context, execute, inventory) {
@@ -83,7 +83,7 @@ async function verifyAttestation(file, predicateType, context, execute, inventor
 /**
  * @param {string[]} files Files returned by the existing release-bundle verification.
  * @param {NodeJS.ProcessEnv} environment
- * @param {typeof import("../../../shared/repository/execution/process.mjs").run} execute
+ * @param {typeof import("../../../shared/project/execution/process.mjs").run} execute
  */
 export async function verifyReleaseAttestations(files, environment = process.env, execute = run) {
   const context = attestationContext(environment);

@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { run } from "../../../tooling/shared/repository/execution/process.mjs";
+import { run } from "../../../tooling/shared/project/execution/process.mjs";
 import { nativeColor } from "./terminal-protocol.fixture.mjs";
 import { runTerminalSession } from "../../../tooling/shared/terminal/session.mjs";
 import { sectionBoundary } from "../../../tooling/shared/terminal/render.mjs";
-import { reportRepositoryCommand } from "../../../tooling/shared/repository/execution/commands.mjs";
-import { PROJECT_ROOT } from "../../../tooling/shared/repository/config/paths.mjs";
-import { PRODUCT_NAME } from "../../../tooling/shared/repository/config/manifest.mjs";
+import { reportRepositoryCommand } from "../../../tooling/automation/repository/execution/commands.mjs";
+import { PROJECT_ROOT } from "../../../tooling/shared/project/config/paths.mjs";
+import { PRODUCT_NAME } from "../../../tooling/shared/project/config/manifest.mjs";
 import languageConfig from "../../../tooling/shared/messages/config/language.cjs";
 import messages from "../../../tooling/shared/messages/catalog.cjs";
 

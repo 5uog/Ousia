@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
-import { formatRustSource, rustFormatArguments } from "../../tooling/shared/repository/rust-source.mjs";
+import { formatRustSource, rustFormatArguments } from "../../tooling/automation/repository/rust-source.mjs";
 import messages from "../../tooling/shared/messages/catalog.cjs";
 import { createRustFormatFixture, rustFormatCases as testData } from "./fixtures/rust-format.fixture.mjs";
 

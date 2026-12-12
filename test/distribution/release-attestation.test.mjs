@@ -11,9 +11,9 @@ import { test } from "node:test";
 import { releaseAttestationMatrix, verifyReleaseAttestations } from "../../tooling/automation/build/distribution/release-attestation.mjs";
 import { releaseAssetNames } from "../../tooling/automation/build/distribution/release-bundle.mjs";
 import { releaseTargets } from "../../tooling/automation/build/distribution/distribution.mjs";
-import { RELEASE_SOURCE } from "../../tooling/shared/repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../tooling/shared/repository/config/paths.mjs";
-import { readJson } from "../../tooling/shared/repository/metadata/manifest.mjs";
+import { RELEASE_SOURCE } from "../../tooling/shared/project/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../tooling/shared/project/config/paths.mjs";
+import { readJson } from "../../tooling/shared/project/metadata/manifest.mjs";
 import { attestationFixture } from "./fixtures/attestation.fixture.mjs";
 import { releaseFixture } from "./fixtures/release.fixture.mjs";
 import { referenceFingerprint } from "./helpers/fingerprint.mjs";
@@ -68,7 +68,7 @@ test(messages.logText("test.distribution.attestation-verification"), async (t) =
 
   /** @param {(entry: any, isInventory: boolean) => any[]} respond */
   function runner(respond) {
-    return /** @type {typeof import("../../tooling/shared/repository/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
+    return /** @type {typeof import("../../tooling/shared/project/execution/process.mjs").run} */ (/** @type {unknown} */ ((command, args) => {
       assert.equal(command, samples.attestationExecutable);
       assert.deepEqual(args.slice(samples.commandStartIndex, samples.commandPrefixLength), samples.attestationCommandPrefix());
       assert.equal(args[args.indexOf(samples.repositoryOption) + 1], environment.GITHUB_REPOSITORY);
@@ -147,7 +147,7 @@ test(messages.logText("test.distribution.attestation-verification"), async (t) =
   assert.equal(calls.length, before);
 
   const failure = new Error();
-  const unavailable = /** @type {typeof import("../../tooling/shared/repository/execution/process.mjs").run} */ (() => {
+  const unavailable = /** @type {typeof import("../../tooling/shared/project/execution/process.mjs").run} */ (() => {
     throw failure;
   });
   await assert.rejects(() => verifyReleaseAttestations(files, environment, unavailable), (error) => error === failure);

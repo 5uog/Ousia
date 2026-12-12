@@ -6,7 +6,7 @@
 import { writeFileSync } from "node:fs";
 import { LICENCE_LABELS, LICENCE_RESOURCES, LICENCE_TEMPLATES } from "../../config/licensing.mjs";
 import { NSIS_LICENCE_LANGUAGES } from "../../config/nsis.mjs";
-import { absolute } from "../../../../shared/repository/filesystem/paths.mjs";
+import { absolute } from "../../../../shared/project/filesystem/paths.mjs";
 import { installerReceipt, licenceIdentity } from "./documents.mjs";
 import { licenceTemplate } from "./template.mjs";
 

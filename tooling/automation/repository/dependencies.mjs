@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { readJson } from "./manifest.mjs";
-import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../config/paths.mjs";
-import messages from "../../messages/catalog.cjs";
+import { readJson } from "../../shared/project/metadata/manifest.mjs";
+import { DEPENDENCY_DIRECTORY, MANIFEST_PATH } from "../../shared/project/config/paths.mjs";
+import messages from "../../shared/messages/catalog.cjs";
 
 export function requireDevelopmentDependencies() {
   const manifest = readJson(MANIFEST_PATH);

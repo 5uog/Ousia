@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { requirePath } from "../../../../shared/project/filesystem/paths.mjs";
 
 /**
  * @param {string} path

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { SVG_ASSET_POLICY } from "./config/svg-assets.mjs";
-import { displayProjectPath } from "../../shared/repository/filesystem/paths.mjs";
+import { displayProjectPath } from "../../shared/project/filesystem/paths.mjs";
 import messages from "../../shared/messages/catalog.cjs";
 
 /** @param {string} directory @param {unknown[]} stems */

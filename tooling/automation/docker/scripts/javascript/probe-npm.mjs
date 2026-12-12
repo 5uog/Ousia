@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { NPM_PROBE_PATH, NPM_PROBE_SOURCE_PATH, NPM_PROBE_OPTIONS } from "../../config/provisioning.mjs";
-import { MANIFEST_PATH } from "../../../../shared/repository/config/paths.mjs";
+import { MANIFEST_PATH } from "../../../../shared/project/config/paths.mjs";
 
 const [root, work, npmDirectory] = process.argv.slice(2);
 const { consumer, fixture, sourceDirectory: sourceName, consumerDirectory: consumerName } = JSON.parse(readFileSync(join(root, NPM_PROBE_PATH), "utf8"));

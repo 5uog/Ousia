@@ -8,16 +8,16 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
-import { COMMANDS } from "../../../tooling/shared/repository/config/commands.mjs";
-import { RUST_FORMAT } from "../../../tooling/shared/repository/config/format/rust.mjs";
-import { PROJECT_ROOT, MANIFEST_PATH, NATIVE_TEST_ROOT } from "../../../tooling/shared/repository/config/paths.mjs";
+import { COMMANDS } from "../../../tooling/automation/repository/config/commands.mjs";
+import { RUST_FORMAT } from "../../../tooling/automation/repository/config/format/rust.mjs";
+import { PROJECT_ROOT, MANIFEST_PATH, NATIVE_TEST_ROOT } from "../../../tooling/shared/project/config/paths.mjs";
 
 const formatterEntry = COMMANDS["format:rust"][0][1];
 const compact = readFileSync(new URL("./rust/compact.rs.txt", import.meta.url), "utf8");
 const expanded = readFileSync(new URL("./rust/expanded.rs.txt", import.meta.url), "utf8");
 const invalid = readFileSync(new URL("./rust/invalid.rs.txt", import.meta.url), "utf8");
 
-export const rustFormatCases = Object.freeze({ compact, expanded, invalid, widthArgument: /^max_width=(\d+)$/u, setup: Object.freeze({ temporaryPrefix: "ousia-rust-format-", workspaceFiles: Object.freeze(["tooling/shared/repository/config", "tooling/shared/repository", "tooling/shared/messages", "tooling/shared/terminal", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json", "rust-toolchain.toml", RUST_FORMAT.configPath, formatterEntry, MANIFEST_PATH]), source: "engine/example.rs", malformedSource: `${NATIVE_TEST_ROOT}/invalid.test.rs`, checkArgument: "check", rustArgument: "rust", editorArguments: Object.freeze(["--run", RUST_FORMAT.editorCommand]) }) });
+export const rustFormatCases = Object.freeze({ compact, expanded, invalid, widthArgument: /^max_width=(\d+)$/u, setup: Object.freeze({ temporaryPrefix: "ousia-rust-format-", workspaceFiles: Object.freeze(["tooling/shared/project/config", "tooling/shared/project", "tooling/shared/messages", "tooling/shared/terminal", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json", "rust-toolchain.toml", RUST_FORMAT.configPath, formatterEntry, MANIFEST_PATH]), source: "engine/example.rs", malformedSource: `${NATIVE_TEST_ROOT}/invalid.test.rs`, checkArgument: "check", rustArgument: "rust", editorArguments: Object.freeze(["--run", RUST_FORMAT.editorCommand]) }) });
 
 /** @param {import("node:test").TestContext} t */
 export function createRustFormatFixture(t) {

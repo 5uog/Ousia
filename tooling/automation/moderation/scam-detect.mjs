@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../shared/repository/config/manifest.mjs";
+import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../shared/project/config/manifest.mjs";
 import { SCAM_RULES, SCAM_GUARD } from "./config/scam.mjs";
 import { SCAM_FINDINGS } from "./constants/findings.mjs";
 

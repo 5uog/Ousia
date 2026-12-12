@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { RELEASE_SOURCE } from "../../../shared/repository/config/manifest.mjs";
-import { GITHUB_ENVIRONMENT } from "../../../shared/repository/constants/github-environment.mjs";
+import { RELEASE_SOURCE } from "../../../shared/project/config/manifest.mjs";
+import { GITHUB_ENVIRONMENT } from "../../../shared/project/constants/github-environment.mjs";
 import { BUILD_PATHS } from "./paths.mjs";
 
 export const RELEASE_WORKFLOW = Object.freeze({

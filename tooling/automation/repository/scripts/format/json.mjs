@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { TextDecoder } from "node:util";
-import { TEXT_ENCODING } from "../../config/format/text.mjs";
-import { collectFiles, relativeToProject } from "../../filesystem/files.mjs";
+import { TEXT_ENCODING } from "../../../../shared/project/config/format/text.mjs";
+import { collectFiles, relativeToProject } from "../../../../shared/project/filesystem/files.mjs";
 import { parseJsonSource, tokenizeJson } from "../../json-source.mjs";
-import { LOCK_PATH } from "../../config/paths.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { LOCK_PATH } from "../../../../shared/project/config/paths.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
 
 const decoder = new TextDecoder(TEXT_ENCODING.name, TEXT_ENCODING.lossless);
 

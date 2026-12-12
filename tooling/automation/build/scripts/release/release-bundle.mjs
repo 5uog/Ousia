@@ -12,9 +12,9 @@ import { publishRelease, validateReleaseTrigger } from "../../distribution/relea
 import { releaseAttestationMatrix, verifyReleaseAttestations } from "../../distribution/release-attestation.mjs";
 import { RELEASE_ATTESTATION } from "../../config/attestation.mjs";
 import { RELEASE_WORKFLOW } from "../../config/release.mjs";
-import { RELEASE_SOURCE } from "../../../../shared/repository/config/manifest.mjs";
+import { RELEASE_SOURCE } from "../../../../shared/project/config/manifest.mjs";
 import { updateSigner, workflowUpdateSigner } from "../../distribution/update-signature.mjs";
-import { displayProjectPath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { displayProjectPath } from "../../../../shared/project/filesystem/paths.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
 
 const [command, input, output, ...extra] = process.argv.slice(2);

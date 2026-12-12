@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SVG_ASSET } from "../../../shared/repository/config/image-formats.mjs";
+import { SVG_ASSET } from "../../../shared/project/config/image-formats.mjs";
 
 const svgCoordinate = String.raw`(?:0|[1-9]\d*)(?:\.\d+)?`;
 const svgPoint = `${svgCoordinate} ${svgCoordinate}`;

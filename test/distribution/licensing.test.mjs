@@ -18,8 +18,8 @@ import pkgDistributionCreated, { bindPkgLicence, preparePkgLicence, verifyPkgLic
 import { MSI_LOCALIZATION } from "../../tooling/automation/build/config/msi.mjs";
 import { LICENCE_LABELS, LICENCE_RESOURCES, PKG_LICENCE } from "../../tooling/automation/build/config/licensing.mjs";
 import { distribution } from "../../tooling/automation/build/distribution/distribution.mjs";
-import { DISTRIBUTION_FIXTURE_ROOT } from "../../tooling/shared/repository/config/paths.mjs";
-import { absolute } from "../../tooling/shared/repository/filesystem/paths.mjs";
+import { DISTRIBUTION_FIXTURE_ROOT } from "../../tooling/shared/project/config/paths.mjs";
+import { absolute } from "../../tooling/shared/project/filesystem/paths.mjs";
 import messages from "../../tooling/shared/messages/catalog.cjs";
 import { licensingCases as testData } from "./fixtures/licensing.fixture.mjs";
 

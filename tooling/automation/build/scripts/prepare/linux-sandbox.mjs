@@ -9,7 +9,7 @@ import { statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { LINUX_ELECTRON_SANDBOX } from "../../config/process.mjs";
 import { electronExecutable } from "../../desktop/electron.mjs";
-import { run } from "../../../../shared/repository/execution/process.mjs";
+import { run } from "../../../../shared/project/execution/process.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
 
 const { filename, owner, group, mode, permissionMask, privilegeCommand } = LINUX_ELECTRON_SANDBOX;

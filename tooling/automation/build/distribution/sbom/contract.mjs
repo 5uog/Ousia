@@ -8,7 +8,7 @@ import { basename } from "node:path";
 import { DEPENDENCY_SCOPE } from "../../config/dependencies.mjs";
 import { ARTIFACT_DIGEST } from "../../config/release.mjs";
 import { SBOM } from "../../config/sbom.mjs";
-import { PRODUCT_NAME } from "../../../../shared/repository/config/manifest.mjs";
+import { PRODUCT_NAME } from "../../../../shared/project/config/manifest.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
 
 export function property(name, value) {

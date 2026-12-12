@@ -6,8 +6,8 @@
 import "../../../../shared/messages/cli-language.mjs";
 
 import { readFileSync } from "node:fs";
-import { pythonFiles, withPythonWorkspace } from "../../../../shared/repository/python-source.mjs";
-import { displayProjectPath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { pythonFiles, withPythonWorkspace } from "../../../repository/python-source.mjs";
+import { displayProjectPath } from "../../../../shared/project/filesystem/paths.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
 
 const violations = withPythonWorkspace((workspace) => {

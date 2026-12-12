@@ -3,26 +3,26 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { RUST_FORMAT } from "../../../../shared/repository/config/format/rust.mjs";
-import { GIT } from "../../../../shared/repository/config/git.mjs";
+import { RUST_FORMAT } from "../../../repository/config/format/rust.mjs";
+import { GIT } from "../../../../shared/project/config/git.mjs";
 import "../../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync, lstatSync, existsSync } from "node:fs";
 import { TextDecoder } from "node:util";
-import { TEXT_ENCODING } from "../../../../shared/repository/config/format/text.mjs";
-import { containsSecret } from "../../../../shared/repository/secrets.mjs";
-import { ASSET_PATHS, PROJECT_ROOT } from "../../../../shared/repository/config/paths.mjs";
-import { PNG_ASSET_EXTENSION } from "../../../../shared/repository/config/image-formats.mjs";
-import { readJson } from "../../../../shared/repository/metadata/manifest.mjs";
-import { absolute, requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
+import { TEXT_ENCODING } from "../../../../shared/project/config/format/text.mjs";
+import { containsSecret } from "../../../../shared/project/secrets.mjs";
+import { ASSET_PATHS, PROJECT_ROOT } from "../../../../shared/project/config/paths.mjs";
+import { PNG_ASSET_EXTENSION } from "../../../../shared/project/config/image-formats.mjs";
+import { readJson } from "../../../../shared/project/metadata/manifest.mjs";
+import { absolute, requirePath } from "../../../../shared/project/filesystem/paths.mjs";
 import { verified } from "../../../../shared/messages/report.mjs";
-import { CURRENT_STAGE, STAGES } from "../../../../shared/repository/config/stage.mjs";
+import { CURRENT_STAGE, STAGES } from "../../../../shared/project/config/stage.mjs";
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
 import { REQUIRED_FILES, STORAGE_REQUIRED_FILES, FORBIDDEN_TRACKED, SOURCE_LOCATIONS, SPDX_HEADER_SPACING } from "../../config/repository.mjs";
 import { validDockerResourcePlacement, validTestPlacement } from "../../inspection/layout.mjs";
-import { isBinaryFile } from "../../../../shared/repository/filesystem/file-policy.mjs";
+import { isBinaryFile } from "../../../../shared/project/filesystem/file-policy.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
 
 for (const path of REQUIRED_FILES) requirePath(path);

@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../../messages/cli-language.mjs";
+import "../../../../shared/messages/cli-language.mjs";
 
 import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
 import { K, listOwners, expressionOwners, opening, blockOwners, collectionKinds, compositeKinds, tightLeft, tightRight } from "../../config/format/javascript.mjs";
-import { collectFiles } from "../../filesystem/files.mjs";
-import { SOURCE_ROOTS } from "../../config/paths.mjs";
-import { displayProjectPath } from "../../filesystem/paths.mjs";
-import messages from "../../../messages/catalog.cjs";
+import { collectFiles } from "../../../../shared/project/filesystem/files.mjs";
+import { SOURCE_ROOTS } from "../../../../shared/project/config/paths.mjs";
+import { displayProjectPath } from "../../../../shared/project/filesystem/paths.mjs";
+import messages from "../../../../shared/messages/catalog.cjs";
 
 function parse(file, text) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);

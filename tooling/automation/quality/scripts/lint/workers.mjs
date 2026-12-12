@@ -6,8 +6,8 @@
 import "../../../../shared/messages/cli-language.mjs";
 
 import { BUILD_PATHS } from "../../../build/config/paths.mjs";
-import { requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
-import { runCargo } from "../../../../shared/repository/execution/cargo.mjs";
+import { requirePath } from "../../../../shared/project/filesystem/paths.mjs";
+import { runCargo } from "../../../../shared/project/execution/cargo.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
 
 const language = process.argv[2];

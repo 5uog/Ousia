@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import ts from "typescript";
 import messages from "../../../tooling/shared/messages/catalog.cjs";
-import { requirePath } from "../../../tooling/shared/repository/filesystem/paths.mjs";
+import { requirePath } from "../../../tooling/shared/project/filesystem/paths.mjs";
 import { compilerOptions } from "../../electron/config/compilation.mjs";
 import { root, load, injected } from "../fixtures/runtime.fixture.mjs";
 import { SPLASH_IPC, SPLASH_PRESENTATION } from "../fixtures/ipc.fixture.mjs";

@@ -3,18 +3,18 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { INVALID_ARGUMENT_STATUS } from "../../messages/constants/cli-status.mjs";
+import { INVALID_ARGUMENT_STATUS } from "../../../shared/messages/constants/cli-status.mjs";
 
 import { closeSync, mkdirSync, openSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
-import { COMMAND_LOG } from "../config/logging.mjs";
-import { commandRunDirectory, commandRunLabel } from "../execution/run-directory.mjs";
-import { displayProjectPath } from "../filesystem/paths.mjs";
-import messages from "../../messages/catalog.cjs";
-import { PROJECT_ROOT } from "../config/paths.mjs";
-import { runTerminalSession } from "../../terminal/session.mjs";
-import languageConfig from "../../messages/language.cjs";
+import { COMMAND_LOG } from "../../../shared/project/config/logging.mjs";
+import { commandRunDirectory, commandRunLabel } from "../../../shared/project/execution/run-directory.mjs";
+import { displayProjectPath } from "../../../shared/project/filesystem/paths.mjs";
+import messages from "../../../shared/messages/catalog.cjs";
+import { PROJECT_ROOT } from "../../../shared/project/config/paths.mjs";
+import { runTerminalSession } from "../../../shared/terminal/session.mjs";
+import languageConfig from "../../../shared/messages/language.cjs";
 
 async function runLoggedCommand() {
   const { args, language, errors } = languageConfig.parseLanguageOptions(process.argv.slice(2));

@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import "../../messages/cli-language.mjs";
+import "../../../shared/messages/cli-language.mjs";
 
-import { requireDevelopmentDependencies } from "../metadata/dependencies.mjs";
+import { requireDevelopmentDependencies } from "../dependencies.mjs";
 
 try {
   requireDevelopmentDependencies();

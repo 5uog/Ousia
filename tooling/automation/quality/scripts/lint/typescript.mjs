@@ -7,13 +7,13 @@ import "../../../../shared/messages/cli-language.mjs";
 
 import assert from "node:assert/strict";
 import ts from "typescript";
-import { collectFiles, relativeToProject } from "../../../../shared/repository/filesystem/files.mjs";
-import { requirePath } from "../../../../shared/repository/filesystem/paths.mjs";
-import { run, runChecks } from "../../../../shared/repository/execution/process.mjs";
-import { CURRENT_STAGE, STAGES } from "../../../../shared/repository/config/stage.mjs";
+import { collectFiles, relativeToProject } from "../../../../shared/project/filesystem/files.mjs";
+import { requirePath } from "../../../../shared/project/filesystem/paths.mjs";
+import { run, runChecks } from "../../../../shared/project/execution/process.mjs";
+import { CURRENT_STAGE, STAGES } from "../../../../shared/project/config/stage.mjs";
 import { SOURCE_PATTERN } from "../../config/repository.mjs";
 import messages from "../../../../shared/messages/catalog.cjs";
-import { SOURCE_ROOTS, TYPESCRIPT_COMPILER, TYPESCRIPT_PROJECTS } from "../../../../shared/repository/config/paths.mjs";
+import { SOURCE_ROOTS, TYPESCRIPT_COMPILER, TYPESCRIPT_PROJECTS } from "../../../../shared/project/config/paths.mjs";
 
 const covered = new Set();
 const compiler = requirePath(TYPESCRIPT_COMPILER);

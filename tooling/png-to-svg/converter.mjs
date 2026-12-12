@@ -11,7 +11,7 @@ import { alphaMask, representativeColor, traceMask } from "./contour-tracer.mjs"
 import { decodePng } from "./png-decoder.mjs";
 import { renderSvg } from "./svg-renderer.mjs";
 import { outputNameFor, writeOutputs } from "./output-writer.mjs";
-import { displayProjectPath } from "../shared/repository/filesystem/paths.mjs";
+import { displayProjectPath } from "../shared/project/filesystem/paths.mjs";
 
 const require = createRequire(import.meta.url);
 const { errorText } = require("../shared/messages/catalog.cjs");

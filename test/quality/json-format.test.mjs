@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseJsonSource } from "../../tooling/shared/repository/json-source.mjs";
+import { parseJsonSource } from "../../tooling/automation/repository/json-source.mjs";
 import messages from "../../tooling/shared/messages/catalog.cjs";
 import { jsonFormatCases as testData } from "./fixtures/json-format.fixture.mjs";
 

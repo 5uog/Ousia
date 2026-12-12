@@ -9,9 +9,9 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
-import { RELEASE_SOURCE } from "../../tooling/shared/repository/config/manifest.mjs";
-import { MANIFEST_PATH } from "../../tooling/shared/repository/config/paths.mjs";
-import { readJson } from "../../tooling/shared/repository/metadata/manifest.mjs";
+import { RELEASE_SOURCE } from "../../tooling/shared/project/config/manifest.mjs";
+import { MANIFEST_PATH } from "../../tooling/shared/project/config/paths.mjs";
+import { readJson } from "../../tooling/shared/project/metadata/manifest.mjs";
 import { distribution } from "../../tooling/automation/build/distribution/distribution.mjs";
 import { referenceFingerprint } from "./helpers/fingerprint.mjs";
 import { referenceLicence } from "./fixtures/release-reference.fixture.mjs";

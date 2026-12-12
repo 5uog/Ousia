@@ -9,7 +9,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { PROJECT_ROOT, TEST_ROOT } from "../../tooling/shared/repository/config/paths.mjs";
+import { PROJECT_ROOT, TEST_ROOT } from "../../tooling/shared/project/config/paths.mjs";
 import { developmentElectronCommand } from "../../tooling/automation/build/desktop/electron.mjs";
 import messages from "../../tooling/shared/messages/catalog.cjs";
 import { bootstrapCases as testData } from "./fixtures/toolchain/bootstrap.fixture.mjs";

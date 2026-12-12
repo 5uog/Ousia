@@ -6,11 +6,11 @@
 import { lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { TextDecoder } from "node:util";
-import { TEXT_ENCODING } from "./config/format/text.mjs";
+import { TEXT_ENCODING } from "../../shared/project/config/format/text.mjs";
 import { CHANGELOG } from "./config/changelog.mjs";
-import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "./config/manifest.mjs";
+import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../shared/project/config/manifest.mjs";
 import { compareVersions, parseReleaseHeading } from "../../../src/helpers/version.ts";
-import messages from "../messages/catalog.cjs";
+import messages from "../../shared/messages/catalog.cjs";
 
 const decoder = new TextDecoder(TEXT_ENCODING.name, TEXT_ENCODING.lossless);
 

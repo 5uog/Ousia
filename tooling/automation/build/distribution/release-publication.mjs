@@ -10,12 +10,12 @@ import { releaseAssetNames } from "./release-bundle.mjs";
 import { publicationNotes } from "./release-notes.mjs";
 import { ARTIFACT_DIGEST, RELEASE_PUBLICATION, RELEASE_WORKFLOW } from "../config/release.mjs";
 import { RELEASE_NOTES_PATH } from "../config/packaging.mjs";
-import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../shared/repository/config/manifest.mjs";
-import { GIT } from "../../../shared/repository/config/git.mjs";
-import { MANIFEST_PATH } from "../../../shared/repository/config/paths.mjs";
-import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
-import { requirePath } from "../../../shared/repository/filesystem/paths.mjs";
-import { run } from "../../../shared/repository/execution/process.mjs";
+import { PRODUCT_VERSION_PATTERN, RELEASE_SOURCE } from "../../../shared/project/config/manifest.mjs";
+import { GIT } from "../../../shared/project/config/git.mjs";
+import { MANIFEST_PATH } from "../../../shared/project/config/paths.mjs";
+import { readJson } from "../../../shared/project/metadata/manifest.mjs";
+import { requirePath } from "../../../shared/project/filesystem/paths.mjs";
+import { run } from "../../../shared/project/execution/process.mjs";
 import { compareVersions, parseReleaseHeading, parseVersion } from "../../../../src/helpers/version.ts";
 import messages from "../../../shared/messages/catalog.cjs";
 

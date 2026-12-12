@@ -16,6 +16,6 @@
 !tooling/automation/docker/scripts/javascript/probe-npm.mjs
 !tooling/automation/docker/javascript/npm-contract.mjs
 !tooling/automation/docker/fixtures/npm-probe-source.mjs
-!tooling/shared/repository/config/paths.mjs
+!tooling/shared/project/config/paths.mjs
 !tooling/automation/docker/config/provisioning.mjs
 !tooling/automation/docker/scripts/provisioning/setup-user.sh

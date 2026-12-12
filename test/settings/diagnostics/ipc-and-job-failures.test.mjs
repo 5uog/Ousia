@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import messages from "../../../tooling/shared/messages/catalog.cjs";
-import { MANIFEST_PATH } from "../../../tooling/shared/repository/config/paths.mjs";
+import { MANIFEST_PATH } from "../../../tooling/shared/project/config/paths.mjs";
 import { root, load, injected } from "../fixtures/runtime.fixture.mjs";
 import { CONTRACT_VERSION, IPC } from "../fixtures/ipc.fixture.mjs";
 import { DEFAULT_APPEARANCE, INITIAL_SETTING_REVISION, ICON_CROP, IMAGE_TRANSFER_CHUNK_BYTES, LANGUAGES } from "../fixtures/appearance.fixture.mjs";

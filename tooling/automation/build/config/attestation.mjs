@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { RELEASE_SOURCE } from "../../../shared/repository/config/manifest.mjs";
+import { RELEASE_SOURCE } from "../../../shared/project/config/manifest.mjs";
 import { ARTIFACT_DIGEST, RELEASE_PUBLICATION } from "./release.mjs";
 
 const { repository } = RELEASE_PUBLICATION;

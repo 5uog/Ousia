@@ -10,7 +10,7 @@ import { mkdtempSync, mkdirSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { requirePath } from "../../tooling/shared/repository/filesystem/paths.mjs";
+import { requirePath } from "../../tooling/shared/project/filesystem/paths.mjs";
 import { buildMetadata } from "../../tooling/automation/build/desktop/build-info.mjs";
 import { distribution } from "../../tooling/automation/build/distribution/distribution.mjs";
 import { buildInfoCases as testData, createBuildInfoFixture } from "./fixtures/build-info.fixture.mjs";

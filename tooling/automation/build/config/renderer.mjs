@@ -5,8 +5,8 @@
 
 import { join } from "node:path";
 import { BUILD_PATHS, RENDERER_TARGET } from "./paths.mjs";
-import { absolute } from "../../../shared/repository/filesystem/paths.mjs";
-import { readJson } from "../../../shared/repository/metadata/manifest.mjs";
+import { absolute } from "../../../shared/project/filesystem/paths.mjs";
+import { readJson } from "../../../shared/project/metadata/manifest.mjs";
 
 const files = readJson(BUILD_PATHS.desktopFiles);
 const root = absolute(BUILD_PATHS.rendererInput);
