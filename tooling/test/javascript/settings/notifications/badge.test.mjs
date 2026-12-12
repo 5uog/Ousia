@@ -12,74 +12,55 @@ import { createApplication, fixtureVersion } from "../../fixtures/settings/appli
 import { openDatabase, createSettings, MEMORY_DATABASE } from "../../fixtures/settings/persistence.fixture.mjs";
 import { errorId } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { CONTRACT_VERSION, isRequest } from "../../fixtures/settings/ipc.fixture.mjs";
+import { badgeCases as testData } from "../../fixtures/settings/notifications/badge.fixture.mjs";
 
 const { createBadgeSettings } = load(join(root, "src/app/startup/settings/badge.js"));
 const { BADGE_PREFERENCES, DEFAULT_BADGE, isBadgeChange } = load(join(root, "src/config/settings/notifications/badge.js"));
 const { LOG_LIMIT } = load(join(root, "src/config/event-stream/logging.js"));
 
 test(messages.logText("test.settings.notifications.badge"), () => {
+  const samples = testData.notificationsBadge;
   const database = openDatabase(MEMORY_DATABASE);
   try {
     const settings = createSettings(database);
     const badge = createBadgeSettings(settings);
     const application = createApplication(fixtureVersion, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, badge);
 
-    application.navigate("jobs");
-    application.log({ id: "log.started" });
-    application.log({ id: "log.job.failed" }, "warning");
-    assert.equal(application.snapshot().unread, 2);
+    application.navigate(samples.navigate);
+    application.log(samples.log());
+    application.log(samples.logId(), samples.logSecond);
+    assert.equal(application.snapshot().unread, samples.expectedUnread);
 
     /** @type {import("../../../../../src/config/settings/notifications/badge.js").BadgeChange} */
-    const hidden = {
-      expectedRevision: 0,
-      value: {
-        visible: false,
-        levels: ["error"]
-      }
-    };
-    assert.equal(isRequest("badgeChange", { version: CONTRACT_VERSION, input: hidden }), true);
+    const hidden = samples.hidden();
+    assert.equal(isRequest(samples.isRequest, { version: CONTRACT_VERSION, input: hidden }), true);
     application.changeBadge(hidden);
     assert.equal(application.snapshot().unread, 0);
 
-    application.log({ id: "log.job.failed" }, "warning", "first diagnostic");
-    application.log({ id: "log.job.failed" }, "error", "second diagnostic");
-    assert.equal(application.snapshot().logs.at(-1).count, 2);
+    application.log(samples.logId(), samples.logSecond, samples.logThird);
+    application.log(samples.logId(), samples.logSecondError, samples.logThirdSecondDiagnostic);
+    assert.equal(application.snapshot().logs.at(samples.at).count, samples.expectedCount);
     assert.equal(application.snapshot().unread, 0);
 
-    application.changeBadge({
-      expectedRevision: 1,
-      value: {
-        visible: true,
-        levels: ["error"]
-      }
-    });
+    application.changeBadge(samples.changeBadge());
     assert.equal(application.snapshot().unread, 1);
-    assert.deepEqual(createBadgeSettings(settings).snapshot().value, {
-      visible: true,
-      levels: ["error"]
-    });
+    assert.deepEqual(createBadgeSettings(settings).snapshot().value, samples.expectedValue());
 
-    assert.equal(isBadgeChange({
-      expectedRevision: 2,
-      value: {
-        visible: true,
-        levels: ["error", "error"]
-      }
-    }), false);
-    assert.throws(() => application.changeBadge({ expectedRevision: 1, value: DEFAULT_BADGE }), errorId("error.settings.conflict"));
+    assert.equal(isBadgeChange(samples.isBadgeChange()), false);
+    assert.throws(() => application.changeBadge({ expectedRevision: samples.expectedRevision, value: DEFAULT_BADGE }), errorId("error.settings.conflict"));
 
-    application.navigate("logs");
-    application.setVisible(true);
+    application.navigate(samples.navigateLogs);
+    application.setVisible(samples.setVisible);
     assert.equal(application.snapshot().unread, 0);
 
-    application.log({ id: "log.job.failed" }, "error");
+    application.log(samples.logId(), samples.logSecondError);
     assert.equal(application.snapshot().unread, 0);
 
-    application.changeBadge({ expectedRevision: 2, value: DEFAULT_BADGE });
-    application.navigate("jobs");
+    application.changeBadge({ expectedRevision: samples.expectedRevisionValue2, value: DEFAULT_BADGE });
+    application.navigate(samples.navigate);
 
     for (let index = 0; index <= LOG_LIMIT; index += 1) {
-      application.log({ id: index % 2 ? "log.started" : "log.job.completed" });
+      application.log({ id: index % 2 ? samples.id : samples.idLogJobCompleted });
     }
 
     assert.equal(application.snapshot().logs.length, LOG_LIMIT);
@@ -90,33 +71,18 @@ test(messages.logText("test.settings.notifications.badge"), () => {
 });
 
 test(messages.logText("test.settings.notifications.badge.migration"), () => {
+  const samples = testData.badgeMigration;
   const database = openDatabase(MEMORY_DATABASE);
   try {
     const settings = createSettings(database);
-    settings.write(BADGE_PREFERENCES.key, {
-      version: 1,
-      revision: 8,
-      value: { visible: false }
-    });
+    settings.write(BADGE_PREFERENCES.key, samples.writeSecond());
 
     const service = createBadgeSettings(settings);
-    assert.equal(service.snapshot().revision, 8);
-    assert.deepEqual(service.snapshot().value, {
-      visible: false,
-      levels: ["info", "warning", "error"]
-    });
+    assert.equal(service.snapshot().revision, samples.expectedRevision);
+    assert.deepEqual(service.snapshot().value, samples.expectedValue());
 
-    service.change({
-      expectedRevision: 8,
-      value: {
-        visible: true,
-        levels: ["error"]
-      }
-    });
-    assert.deepEqual(createBadgeSettings(settings).snapshot().value, {
-      visible: true,
-      levels: ["error"]
-    });
+    service.change(samples.change());
+    assert.deepEqual(createBadgeSettings(settings).snapshot().value, samples.expectedValueVisibleLevels());
   } finally {
     database.close();
   }
