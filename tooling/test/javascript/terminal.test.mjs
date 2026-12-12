@@ -34,7 +34,7 @@ function rendered(colors = plain) {
 test(messages.logText("test.terminal.spacing"), () => {
   const samples = testData.terminalSpacing;
   const { lines, stdout, stderr } = rendered();
-  const first = messages.forLanguage(samples.forLanguage).logText("tooling.quality.step_passed", samples.logTextSecond);
+  const first = messages.forLanguage(samples.forLanguage).logText("tooling.quality.step_passed", samples.qualityStepName);
   const second = messages.forLanguage(samples.forLanguageEn).logText("tooling.dev.launch", PRODUCT_NAME);
   const bytes = Buffer.from(`\r\n\r\n${first}\r`);
 
@@ -54,26 +54,26 @@ test(messages.logText("test.terminal.colors"), () => {
 
   for (const language of languageConfig.LANGUAGES) {
     const catalog = messages.forLanguage(language);
-    const passed = catalog.logText("tooling.quality.step_passed", samples.logTextSecond);
-    const failed = catalog.logText("tooling.quality.step_failed", samples.logTextSecond, samples.logTextThird);
-    const deferred = catalog.logText("tooling.quality.step_deferred", samples.logTextSecond, samples.deferredStageId, samples.logTextFourth);
+    const passed = catalog.logText("tooling.quality.step_passed", samples.qualityStepName);
+    const failed = catalog.logText("tooling.quality.step_failed", samples.qualityStepName, samples.failureLogFilename);
+    const deferred = catalog.logText("tooling.quality.step_deferred", samples.qualityStepName, samples.deferredStageId, samples.logTextFourth);
 
-    renderer.line(passed, samples.lineSecond);
-    renderer.line(`${ansi.success}${failed}${ansi.reset}`, samples.lineSecond);
-    renderer.line(deferred, samples.lineSecond);
+    renderer.line(passed, samples.stdoutLine);
+    renderer.line(`${ansi.success}${failed}${ansi.reset}`, samples.stdoutLine);
+    renderer.line(deferred, samples.stdoutLine);
     assert.deepEqual(lines.splice(samples.splice), [`${ansi.success}${passed}${ansi.reset}\n`, `${ansi.failure}${failed}${ansi.reset}\n`, `${ansi.warning}${deferred}${ansi.reset}\n`]);
   }
 
   const warning = samples.warning;
   const error = samples.error;
   renderer.line(warning, samples.stderrLine);
-  renderer.line(error, samples.lineSecond);
+  renderer.line(error, samples.stdoutLine);
   assert.deepEqual(lines, [`${ansi.warning}${warning}${ansi.reset}\n`, `${ansi.failure}${error}${ansi.reset}\n`]);
-  assert.equal(terminalColors(samples.terminalColors(), samples.terminalColorsSecond), true);
+  assert.equal(terminalColors(samples.terminalColors(), samples.interactiveStream), true);
   assert.equal(terminalColors(samples.terminalColors(), samples.nonInteractiveStream), false);
-  assert.equal(terminalColors({ [colorEnvironment.disable]: samples.colorEnvironmentDisable }, samples.terminalColorsSecond), false);
+  assert.equal(terminalColors({ [colorEnvironment.disable]: samples.colorEnvironmentDisable }, samples.interactiveStream), false);
   assert.equal(terminalColors({ [colorEnvironment.force]: samples.colorEnvironmentForce }, samples.nonInteractiveStream), true);
-  assert.equal(terminalColors({ [colorEnvironment.force]: samples.forcedColorDisabled }, samples.terminalColorsSecond), false);
+  assert.equal(terminalColors({ [colorEnvironment.force]: samples.forcedColorDisabled }, samples.interactiveStream), false);
 });
 
 function runFixture(language, forceColor, failure = "", mode = "") {
@@ -98,7 +98,7 @@ test(messages.logText("test.terminal.session"), () => {
     const header = catalog.logText("tooling.command.header", manifest.name, manifest.version, step, manifest.scripts[step]);
     const passed = catalog.logText("tooling.quality.step_passed", step);
     const launch = catalog.logText("tooling.dev.launch", PRODUCT_NAME);
-    const success = runFixture(language, samples.runFixtureSecond);
+    const success = runFixture(language, samples.forcePlainOutput);
 
     assert.equal(success.status, 0);
     assert.equal(success.stdout, `${header}\n\n${passed}\n\n${launch}\n`);
@@ -126,27 +126,27 @@ test(messages.logText("test.terminal.native_colors"), () => {
   stdout.end();
   assert.equal(lines.join(samples.join), `${original}\n\n${nativeColor.expected}\n`);
 
-  const visible = runFixture(samples.runFixture, samples.runFixtureSecond, samples.runFixtureThird, nativeColor.argument);
+  const visible = runFixture(samples.runFixture, samples.forceColoredOutput, samples.noFailureLog, nativeColor.argument);
   assert.equal(visible.status, 0);
   assert.equal(visible.stdout, `${nativeColor.expected}\n${nativeColor.text}\n`);
   assert.equal(visible.stderr, samples.expectedStderr);
 
-  const redirected = runFixture(samples.runFixture, samples.forcePlainOutput, samples.runFixtureThird, nativeColor.argument);
+  const redirected = runFixture(samples.runFixture, samples.forcePlainOutput, samples.noFailureLog, nativeColor.argument);
   assert.equal(redirected.status, 0);
   assert.equal(redirected.stdout, `${nativeColor.text}\n${nativeColor.text}\n`);
   assert.equal(redirected.stderr, samples.expectedStderr);
 
-  const inherited = terminalChildEnvironment({ [colorEnvironment.npm]: samples.colorEnvironmentNpm }, samples.terminalChildEnvironmentSecond, samples.terminalChildEnvironmentThird);
+  const inherited = terminalChildEnvironment({ [colorEnvironment.npm]: samples.colorEnvironmentNpm }, samples.enableChildColors, samples.trueColorDepth);
   assert.equal(inherited[colorEnvironment.force], samples.expectedValue);
   assert.equal(inherited[colorEnvironment.npm], samples.expectedValueAlways);
   assert.equal(inherited[colorEnvironment.cargo], samples.expectedValueAlways);
-  assert.equal(terminalChildEnvironment({ [colorEnvironment.cargo]: samples.colorEnvironmentCargo }, samples.terminalChildEnvironmentSecond)[colorEnvironment.cargo], samples.expectedValueNever);
+  assert.equal(terminalChildEnvironment({ [colorEnvironment.cargo]: samples.colorEnvironmentCargo }, samples.enableChildColors)[colorEnvironment.cargo], samples.expectedValueNever);
   const disabled = terminalChildEnvironment({ [colorEnvironment.force]: samples.colorEnvironmentForce }, samples.disableChildColors);
   assert.equal(disabled[colorEnvironment.force], undefined);
   assert.equal(disabled[colorEnvironment.disable], samples.expectedNoColorFlag);
   assert.equal(disabled[colorEnvironment.npm], samples.expectedValueFalse);
   assert.equal(disabled[colorEnvironment.cargo], samples.expectedValueNever);
-  assert.equal(terminalChildEnvironment({ [colorEnvironment.force]: samples.forcedColorDepth }, samples.terminalChildEnvironmentSecond)[colorEnvironment.force], samples.expectedForcedColorDepth);
+  assert.equal(terminalChildEnvironment({ [colorEnvironment.force]: samples.forcedColorDepth }, samples.enableChildColors)[colorEnvironment.force], samples.expectedForcedColorDepth);
   assert.equal(terminalChildEnvironment({ [colorEnvironment.disable]: samples.colorEnvironmentDisable, [colorEnvironment.force]: samples.forcedColorDepth }, samples.disableChildColors)[colorEnvironment.force], undefined);
 });
 
@@ -156,20 +156,20 @@ test(messages.logText("test.terminal.semantic_colors"), () => {
 
   for (const language of languageConfig.LANGUAGES) {
     const catalog = messages.forLanguage(language);
-    const signed = catalog.logText("tooling.build.update_signed", samples.logTextSecond);
+    const signed = catalog.logText("tooling.build.update_signed", samples.signedManifestPath);
     const unsigned = catalog.logText("tooling.build.update_unsigned");
     const report = catalog.logText("tooling.quality.report", samples.summaryLogPath);
     const launch = catalog.logText("tooling.dev.launch", PRODUCT_NAME);
 
-    renderer.line(signed, samples.lineSecond);
+    renderer.line(signed, samples.stdoutLine);
     renderer.line(unsigned, samples.stderrLine);
-    renderer.line(report, samples.lineSecond);
-    renderer.line(launch, samples.lineSecond);
+    renderer.line(report, samples.stdoutLine);
+    renderer.line(launch, samples.stdoutLine);
     assert.deepEqual(lines.splice(samples.splice), [`${ansi.success}${signed}${ansi.reset}\n`, `${ansi.warning}${unsigned}${ansi.reset}\n`, `${ansi.information}${report}${ansi.reset}\n`, `${ansi.information}${launch}${ansi.reset}\n`]);
   }
 
   for (const [text, status] of externalColors) {
-    renderer.line(text, samples.lineSecond);
+    renderer.line(text, samples.stdoutLine);
     renderer.line(text, samples.stderrLine);
     const expected = status ? `${ansi[status]}${text}${ansi.reset}\n` : `${text}\n`;
     assert.deepEqual(lines.splice(samples.splice), [expected, expected]);
@@ -184,7 +184,7 @@ test(messages.logText("test.terminal.project_paths"), () => {
   }
 
   assert.equal(displayProjectPath(PROJECT_ROOT), samples.expectedDisplayProjectPath);
-  const outside = resolve(PROJECT_ROOT, samples.resolveSecond, samples.resolveThird, samples.resolveFourth);
+  const outside = resolve(PROJECT_ROOT, samples.parentDirectory, samples.externalDirectory, samples.externalFilename);
   assert.equal(displayProjectPath(outside), outside);
   assert.equal(displayProjectPath(samples.displayProjectPath), outside);
 });
@@ -196,9 +196,9 @@ test(messages.logText("test.terminal.project_path_streams"), () => {
   const renderer = createTerminalRenderer((text) => lines.push(text), (text) => lines.push(text), colored, paths);
   const stdout = renderer.stream(samples.stream);
   const stderr = renderer.stream(samples.streamEnabled);
-  const source = join(PROJECT_ROOT, samples.joinSecond, samples.joinThird, samples.joinFourth, samples.joinFifth);
-  const relative = join(samples.join, samples.uiDirectory, samples.joinThirdShell, samples.joinFourthAppTsx);
-  const external = resolve(PROJECT_ROOT, samples.resolveSecond, samples.resolveThird, samples.resolveFourth);
+  const source = join(PROJECT_ROOT, samples.sourceDirectory, samples.userInterfaceDirectory, samples.shellDirectory, samples.applicationFilename);
+  const relative = join(samples.join, samples.uiDirectory, samples.relativeShellDirectory, samples.relativeApplicationFilename);
+  const external = resolve(PROJECT_ROOT, samples.parentDirectory, samples.externalDirectory, samples.externalFilename);
   const sibling = `${resolve(PROJECT_ROOT)}-other${sep}file.ts`;
   const url = `https://example.invalid/${source.split(sep).join(samples.joinSample)}`;
   const split = Math.floor(PROJECT_ROOT.length / 2);
@@ -215,7 +215,7 @@ test(messages.logText("test.terminal.project_path_streams"), () => {
 
   assert.deepEqual(lines, [`${ansi.success}${ansi.reset}${relative}:4:2\n`, samples.expectedLines, `${external}\n`, `${sibling}\n`, `${url}\n`, `${traversal}\n`, `${encoded}\n`, samples.expectedRelativeReadmeLine]);
 
-  const redirected = runFixture(samples.runFixture, samples.runFixtureSecond, source);
+  const redirected = runFixture(samples.runFixture, samples.forcePlainOutput, source);
   assert.equal(redirected.status, samples.expectedStatus);
   assert.ok(redirected.stdout.includes(source));
   assert.ok(redirected.stderr.includes(source));
