@@ -36,7 +36,11 @@ fn exact_accounting() {
       value
         .parse::<Decimal>()
         .unwrap()
-        .checked_mul(UNIT_DECIMAL.parse().unwrap(), INTEGER_SCALE, Rounding::HalfEven)
+        .checked_mul(
+          UNIT_DECIMAL.parse().unwrap(),
+          INTEGER_SCALE,
+          Rounding::HalfEven
+        )
         .unwrap()
         .to_string(),
       expected
@@ -48,14 +52,24 @@ fn exact_accounting() {
     Err(DecimalError::NonFinite)
   );
   assert_eq!(
-    Decimal::from_f64(2_f64.powi(OVERFLOW_EXPONENT), INTEGER_SCALE, Rounding::HalfEven),
+    Decimal::from_f64(
+      2_f64.powi(OVERFLOW_EXPONENT),
+      INTEGER_SCALE,
+      Rounding::HalfEven
+    ),
     Err(DecimalError::Overflow)
   );
 
   for invalid in INVALID_DECIMALS {
     assert!(invalid.parse::<Decimal>().is_err());
   }
-  assert!(Quantity::new(QUANTITY_INSTRUMENT.into(), NEGATIVE_QUANTITY.parse().unwrap()).is_err());
+  assert!(
+    Quantity::new(
+      QUANTITY_INSTRUMENT.into(),
+      NEGATIVE_QUANTITY.parse().unwrap()
+    )
+    .is_err()
+  );
 
   assert_eq!(
     Date::new(LEAP_YEAR, FEBRUARY, LEAP_DAY).unwrap().iso(),
