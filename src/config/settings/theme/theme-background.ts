@@ -7,7 +7,7 @@ import { ICON_CROP } from "../image/application-icon";
 import { GIF_ASSET_SIGNATURE, GIF_ASSET_FRAME_OFFSET, GIF_ASSET_PLAYBACK_OFFSET, GIF_ASSET_HEADER_BYTES, GIF_ASSET_PLAYBACK } from "../../../constants/background-image";
 import { GIF_MIME } from "../../../constants/gif";
 import { PNG_MIME, PNG_SIGNATURE, PNG_STRUCTURE } from "../../../constants/png";
-import { inspectGif } from "../image/gif";
+import { inspectGif } from "../image/helpers/gif";
 import { isBinaryReference } from "../image/schemas/binary-transfer";
 import type { BinaryReference } from "../image/schemas/binary-transfer";
 import type { GifMetadata } from "../image/application-icon";

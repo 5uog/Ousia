@@ -7,7 +7,7 @@ import { DEFAULT_ICON } from "../../config/settings/image/application-icon";
 import { PNG_DATA_URL_PREFIX } from "../../constants/png";
 import type { IconAnimationSettings, IconSnapshot } from "../../config/settings/image/application-icon";
 import { isAnimationSettings, isIconState, isPngDataUrl } from "../../config/settings/image/icon-validation";
-import { inspectGif } from "../../config/settings/image/gif";
+import { inspectGif } from "../../config/settings/image/helpers/gif";
 import { exactRecord } from "../../config/shared/validation";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { ICON_FILES, SETTING_KEYS } from "../../config/storage/paths";

@@ -102,7 +102,7 @@ test(messages.logText("test.settings.splash-placement"), async () => {
     assert.equal(unmanaged.window.moves, 0);
     assert.equal(handlers.size, 0);
 
-    const { inspectGif } = load(join(root, "src/config/settings/image/gif.js"));
+    const { inspectGif } = load(join(root, "src/config/settings/image/helpers/gif.js"));
     const { INITIAL_CROP } = load(join(root, "src/config/settings/image/icon-crop.js"));
     const readModule = "src/ui/client/images/binary-read.ts";
     const readPath = join(root, readModule.replace(samples.replace(), samples.compiledSourceExtension));
