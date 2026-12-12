@@ -10,12 +10,12 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PROJECT_ROOT, MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "../../tooling/repository/config/paths.mjs";
-import { verifyNode, verifyTarReplacement } from "../../tooling/docker/javascript/npm-contract.mjs";
+import { verifyNode, verifyTarReplacement } from "../../tooling/automation/docker/javascript/npm-contract.mjs";
 import messages from "../../tooling/messages/catalog.cjs";
-import { NPM_PROBE_PATH, NPM_PROBE_SOURCE_PATH, NPM_SEMVER_PACKAGE } from "../../tooling/docker/config/provisioning.mjs";
+import { NPM_PROBE_PATH, NPM_PROBE_SOURCE_PATH, NPM_SEMVER_PACKAGE } from "../../tooling/automation/docker/config/provisioning.mjs";
 import { readJson } from "../../tooling/repository/metadata/manifest.mjs";
 import { createRequire } from "node:module";
-import expectedProbe from "../../tooling/docker/fixtures/npm-probe-source.mjs";
+import expectedProbe from "../../tooling/automation/docker/fixtures/npm-probe-source.mjs";
 import { npmContractCases as testData } from "./fixtures/toolchain/npm-contract.fixture.mjs";
 
 const npmDirectory = join(execFileSync(testData.setup.npmExecutable, testData.setup.globalNpmRootArguments(), { encoding: "utf8" }).trim(), testData.setup.npmDirectory);
@@ -77,7 +77,7 @@ test(messages.logText("test.docker.tar_contract"), (context) => {
 test(messages.logText("test.docker.npm_probe"), (context) => {
   const samples = testData.dockerNpmProbe;
   const root = temporary(context);
-  const script = join(PROJECT_ROOT, "tooling/docker/scripts/javascript/probe-npm.mjs");
+  const script = join(PROJECT_ROOT, "tooling/automation/docker/scripts/javascript/probe-npm.mjs");
   execFileSync(process.execPath, [script, PROJECT_ROOT, root, npmDirectory], {
     env: { ...process.env, npm_config_cache: join(root, samples.cacheDirectory) },
     stdio: "pipe"

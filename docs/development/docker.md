@@ -50,7 +50,7 @@ From the host:
 ```sh
 docker compose build development
 docker compose up -d development
-docker compose exec development bash tooling/docker/scripts/dependencies.sh
+docker compose exec development bash tooling/automation/docker/scripts/dependencies.sh
 docker compose exec development bash
 ```
 
@@ -68,10 +68,10 @@ xvfb-run -a npm run test:compatibility
 For the complete container-specific sequence, including distribution regression tests, dynamic-library verification and licence checks, invoke from the host:
 
 ```sh
-docker compose exec development bash tooling/docker/scripts/check.sh
+docker compose exec development bash tooling/automation/docker/scripts/check.sh
 ```
 
-Preserve the pseudo-terminal for interactive ANSI rendering; use `-T` for unattended execution or redirection. Explicit non-interactive color selection is available through `docker compose exec -T -e FORCE_COLOR=1 development bash tooling/docker/scripts/check.sh`. Upon nonzero termination, examine the reported diagnostic before repeating the operation. Stop the service with `docker compose down`.
+Preserve the pseudo-terminal for interactive ANSI rendering; use `-T` for unattended execution or redirection. Explicit non-interactive color selection is available through `docker compose exec -T -e FORCE_COLOR=1 development bash tooling/automation/docker/scripts/check.sh`. Upon nonzero termination, examine the reported diagnostic before repeating the operation. Stop the service with `docker compose down`.
 
 ### Cache identity and invalidation
 
@@ -96,7 +96,7 @@ Verify recovered files before removing the obsolete volume. Logs remain excluded
 
 ## VS Code Dev Container
 
-Install Dev Containers, configure host identity and scope, open the checkout and invoke **Dev Containers: Reopen in Container**. The Dev Container reuses `docker-compose.yml`, which includes `tooling/docker/config/compose/development.yml`, together with `.vscode/` settings; the creation hook performs locked installation, and the start hook verifies toolchain and cache identity. Await successful installation before validation. After toolchain changes, select a compatible scope and invoke **Dev Containers: Rebuild Container**; for lockfile changes alone, rerun `bash tooling/docker/scripts/dependencies.sh` in the integrated terminal.
+Install Dev Containers, configure host identity and scope, open the checkout and invoke **Dev Containers: Reopen in Container**. The Dev Container reuses `docker-compose.yml`, which includes `tooling/automation/docker/config/compose/development.yml`, together with `.vscode/` settings; the creation hook performs locked installation, and the start hook verifies toolchain and cache identity. Await successful installation before validation. After toolchain changes, select a compatible scope and invoke **Dev Containers: Rebuild Container**; for lockfile changes alone, rerun `bash tooling/automation/docker/scripts/dependencies.sh` in the integrated terminal.
 
 VS Code may inject Git credentials or forward SSH agents independently of Compose. Consult its [credential-forwarding contract](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) and employ a session devoid of such access wherever isolation is requisite.
 
@@ -108,16 +108,16 @@ For an x64 host:
 
 ```sh
 mkdir -p build-artifacts/docker/linux-x64
-docker compose -f tooling/docker/config/compose/build.yml build linux-x64
-docker compose -f tooling/docker/config/compose/build.yml run --rm --pull never linux-x64
+docker compose -f tooling/automation/docker/config/compose/build.yml build linux-x64
+docker compose -f tooling/automation/docker/config/compose/build.yml run --rm --pull never linux-x64
 ```
 
 For an arm64 host:
 
 ```sh
 mkdir -p build-artifacts/docker/linux-arm64
-docker compose -f tooling/docker/config/compose/build.yml build linux-arm64
-docker compose -f tooling/docker/config/compose/build.yml run --rm --pull never linux-arm64
+docker compose -f tooling/automation/docker/config/compose/build.yml build linux-arm64
+docker compose -f tooling/automation/docker/config/compose/build.yml run --rm --pull never linux-arm64
 ```
 
 Under PowerShell, substitute `New-Item -ItemType Directory -Force build-artifacts/docker/linux-x64` for `mkdir -p`, selecting the actual target. The output directory must pre-exist with write access for the image user. Each invocation creates a distinct `run-*` directory beneath the target:
@@ -133,7 +133,7 @@ Failure preserves directories already produced. The resulting AppImage remains s
 
 ## Image constitution
 
-The digest-pinned Debian 13 Trixie slim base supplies glibc 2.41. Binaries may require symbols unavailable in Debian 12's glibc 2.36; verify older target environments before distributing. Signed APT updates may alter package inventories on reconstruction, so the base digest supplies no complete reproducibility guarantee. System packages are prescribed in `tooling/docker/config/shell/packages.env`; architecture-specific Node.js and Rustup downloads undergo SHA-256 verification, and corresponding checksums must accompany upstream revisions. The Rustup declaration digest and installed component inventory are recorded and verified at startup.
+The digest-pinned Debian 13 Trixie slim base supplies glibc 2.41. Binaries may require symbols unavailable in Debian 12's glibc 2.36; verify older target environments before distributing. Signed APT updates may alter package inventories on reconstruction, so the base digest supplies no complete reproducibility guarantee. System packages are prescribed in `tooling/automation/docker/config/shell/packages.env`; architecture-specific Node.js and Rustup downloads undergo SHA-256 verification, and corresponding checksums must accompany upstream revisions. The Rustup declaration digest and installed component inventory are recorded and verified at startup.
 
 The npm-bundled tar package receives the checksum-pinned compatible patch release prescribed in `downloads.env` to address CVE-2026-140242, with offline package-creation and locked-installation checks preserving npm's original dependency contract. Other tar advisories requiring a new major version remain subject to image auditing. npm and Cargo consume their respective lockfiles. The image provisioning scripts and fixtures enter through a read-only restricted build context without incorporation into the image. The build stage supplies distribution utilities; Electron Builder uses its own AppImage tools and the configured PNG. Python remains a host-side OCI verification dependency, outside the locked container build. The Electron executable, DuckDB libraries and Rust compatibility executable undergo unresolved-library checks; formal packaging extends those checks to the packaged application and worker.
 
@@ -164,7 +164,7 @@ Acquisition is contingent upon an independently authorized package entitlement. 
 ```sh
 export OUSIA_DOCKER_DEVELOPMENT_IMAGE="$DEVELOPMENT_IMAGE_REFERENCE"
 docker compose pull development
-docker compose run --rm --pull never development bash tooling/docker/scripts/check.sh
+docker compose run --rm --pull never development bash tooling/automation/docker/scripts/check.sh
 ```
 
 For a Linux distribution build, `BUILD_IMAGE_REFERENCE` denotes the authorized digest-qualified build image. On x64:
@@ -172,8 +172,8 @@ For a Linux distribution build, `BUILD_IMAGE_REFERENCE` denotes the authorized d
 ```sh
 export OUSIA_DOCKER_BUILD_X64_IMAGE="$BUILD_IMAGE_REFERENCE"
 mkdir -p build-artifacts/docker/linux-x64
-docker compose -f tooling/docker/config/compose/build.yml pull linux-x64
-docker compose -f tooling/docker/config/compose/build.yml run --rm --pull never linux-x64
+docker compose -f tooling/automation/docker/config/compose/build.yml pull linux-x64
+docker compose -f tooling/automation/docker/config/compose/build.yml run --rm --pull never linux-x64
 ```
 
 On arm64:
@@ -181,8 +181,8 @@ On arm64:
 ```sh
 export OUSIA_DOCKER_BUILD_ARM64_IMAGE="$BUILD_IMAGE_REFERENCE"
 mkdir -p build-artifacts/docker/linux-arm64
-docker compose -f tooling/docker/config/compose/build.yml pull linux-arm64
-docker compose -f tooling/docker/config/compose/build.yml run --rm --pull never linux-arm64
+docker compose -f tooling/automation/docker/config/compose/build.yml pull linux-arm64
+docker compose -f tooling/automation/docker/config/compose/build.yml run --rm --pull never linux-arm64
 ```
 
 The default local image reference must be restored before Compose image construction. Downloaded toolchains remain subject to numeric ownership and cache-identity verification; their operation presupposes a separate source checkout and installation of locked dependencies.

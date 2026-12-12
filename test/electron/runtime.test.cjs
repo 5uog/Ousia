@@ -15,7 +15,7 @@ const { spawnSync } = require("node:child_process");
 const { sqlite, parquet, readParquet, copyParquet } = require("./fixtures/runtime.fixture.cjs");
 
 const { compatibilityFixture } = require("../build/fixtures/compatibility.fixture.mjs");
-const { ARTIFACT_DIGEST } = require("../../tooling/build/config/release.mjs");
+const { ARTIFACT_DIGEST } = require("../../tooling/automation/build/config/release.mjs");
 const { MANIFEST_PATH } = require("../../tooling/repository/config/paths.mjs");
 
 const [directory, executable, mode, packageRoot, scripts] = process.argv.slice(-compatibilityFixture.runtimeArgumentCount);

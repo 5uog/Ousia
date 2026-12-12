@@ -4,6 +4,6 @@
 DOCKER_CONTEXT_DENIED_FILES=(
   .env
   tooling/private/secret.pem
-  tooling/docker/config/shell/secret.env
+  tooling/automation/docker/config/shell/secret.env
   local-data/record.sqlite
 )

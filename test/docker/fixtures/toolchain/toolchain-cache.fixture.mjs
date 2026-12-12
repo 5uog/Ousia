@@ -11,7 +11,7 @@ import { PROJECT_ROOT, TEST_ROOT, MANIFEST_PATH, DEPENDENCY_DIRECTORY } from "..
 
 export const toolchainCacheCases = {
   setup: {
-    dockerDirectory: /** @type {const} */ ("tooling/docker"),
+    dockerDirectory: /** @type {const} */ ("tooling/automation/docker"),
     temporaryPrefix: "ousia-toolchain-cache-",
     repositoryDirectory: "repository",
     cacheDirectory: "cache",

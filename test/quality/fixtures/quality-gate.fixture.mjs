@@ -11,7 +11,7 @@ import { createRequire } from "node:module";
 import { FIXTURE_CONTEXT_ENV, FIXTURE_CONTEXT_FILE } from "./context.fixture.mjs";
 import { PROJECT_ROOT, MANIFEST_PATH } from "../../../tooling/repository/config/paths.mjs";
 import { TERMINAL_OUTPUT, TERMINAL_SESSION } from "../../../tooling/terminal/config/presentation.mjs";
-import { GATES } from "../../../tooling/quality/config/gates.mjs";
+import { GATES } from "../../../tooling/automation/quality/config/gates.mjs";
 import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../tooling/repository/config/commands.mjs";
 import languageConfig from "../../../tooling/messages/config/language.cjs";
 
@@ -29,8 +29,8 @@ export const qualityGateCases = {
     temporaryPrefix: "ousia-quality-",
     sampleRepository: "tooling/repository",
     sampleTerminal: "tooling/terminal",
-    sampleConfig: "tooling/quality/config",
-    sampleGates: "tooling/quality/gates",
+    sampleConfig: "tooling/automation/quality/config",
+    sampleGates: "tooling/automation/quality/gates",
     sampleMessages: "tooling/messages",
     sampleData: "src/config/app/data",
     samplePackageJson: "package.json",
@@ -177,7 +177,7 @@ export function createQualityGateFixture(t) {
   const directory = mkdtempSync(join(tmpdir(), testData.setup.temporaryPrefix));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  for (const path of [testData.setup.sampleRepository, testData.setup.sampleTerminal, testData.setup.sampleConfig, testData.setup.sampleGates, GATE_RUNNER, DISPATCHER, testData.setup.sampleMessages, "tooling/build/config/paths.mjs", "tooling/build/config/data/renderer.json", testData.setup.sampleData, "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", testData.setup.samplePackageJson]) {
+  for (const path of [testData.setup.sampleRepository, testData.setup.sampleTerminal, testData.setup.sampleConfig, testData.setup.sampleGates, GATE_RUNNER, DISPATCHER, testData.setup.sampleMessages, "tooling/automation/build/config/paths.mjs", "tooling/automation/build/config/data/renderer.json", testData.setup.sampleData, "src/config/storage/data/paths.json", "src/config/runtime/data/layout.json", testData.setup.samplePackageJson]) {
     const destination = join(directory, path);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
@@ -212,7 +212,7 @@ export function createQualityGateFixture(t) {
     gates[step.name] = [step];
   }
 
-  copyFixture(directory, "tooling/quality/config/gates.mjs", require.resolve("./gates.fixture.mjs"));
+  copyFixture(directory, "tooling/automation/quality/config/gates.mjs", require.resolve("./gates.fixture.mjs"));
 
   commands[failedStep] = testData.setup.commandsFailedStep();
 
@@ -254,8 +254,8 @@ export function createDependencyInstallationFixture(t) {
   const directory = mkdtempSync(join(tmpdir(), testData.setup.dependencyTemporaryPrefix));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  const installer = "tooling/build/scripts/install-dependencies.mjs";
-  const availability = "tooling/build/processes/availability.mjs";
+  const installer = "tooling/automation/build/scripts/install-dependencies.mjs";
+  const availability = "tooling/automation/build/processes/availability.mjs";
   const npm = testData.setup.npm;
   const calls = testData.setup.calls;
 

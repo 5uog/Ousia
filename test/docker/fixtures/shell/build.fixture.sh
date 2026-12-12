@@ -3,4 +3,4 @@
 
 set -euo pipefail
 
-cat "$(dirname "$0")/../../../payload.txt"
+cat "$(dirname "$0")/../../../../payload.txt"

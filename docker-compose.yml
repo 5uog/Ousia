@@ -1,4 +1,4 @@
 name: ${OUSIA_DOCKER_PROJECT:-ousia}-development-${OUSIA_DOCKER_CACHE_SCOPE:-local}
 
 include:
-  - tooling/docker/config/compose/development.yml
+  - tooling/automation/docker/config/compose/development.yml

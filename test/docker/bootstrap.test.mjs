@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { PROJECT_ROOT, TEST_ROOT } from "../../tooling/repository/config/paths.mjs";
-import { developmentElectronCommand } from "../../tooling/build/desktop/electron.mjs";
+import { developmentElectronCommand } from "../../tooling/automation/build/desktop/electron.mjs";
 import messages from "../../tooling/messages/catalog.cjs";
 import { bootstrapCases as testData } from "./fixtures/toolchain/bootstrap.fixture.mjs";
 
@@ -31,7 +31,7 @@ test(messages.logText("test.docker.committed_source"), context => {
   const git = args => execFileSync(samples.gitExecutable, args, { cwd: repository, env, stdio: "pipe" });
 
   git(samples.initializeRepositoryArguments());
-  copyFileSync(join(PROJECT_ROOT, "tooling/docker/scripts/start-build.sh"), bootstrap);
+  copyFileSync(join(PROJECT_ROOT, "tooling/automation/docker/scripts/start-build.sh"), bootstrap);
   copyFileSync(join(PROJECT_ROOT, TEST_ROOT, samples.buildFixturePath), join(scripts, samples.buildScriptFilename));
   writeFileSync(payload, samples.committedPayload);
 

@@ -8,7 +8,7 @@ fixture="$repository/test/docker/mocks/audit.mock.sh"
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 
-. tooling/docker/config/shell/scanner.env
+. tooling/automation/docker/config/shell/scanner.env
 . test/docker/fixtures/shell/audit-cases.fixture.sh
 
 case "$(uname -m)" in
@@ -38,7 +38,7 @@ run_case() (
   local receipt="$RUNNER_TEMP/$DOCKER_IMAGE_WORK_DIRECTORY/$DOCKER_IMAGE_RECEIPT"
   touch "$FIXTURE_TRACE" "$receipt"
 
-  env BASH_ENV="$fixture" bash tooling/docker/scripts/validate.sh "$@" > validation.log 2>&1 || status=$?
+  env BASH_ENV="$fixture" bash tooling/automation/docker/scripts/validate.sh "$@" > validation.log 2>&1 || status=$?
   if [ "$expected" = pass ]; then
     test "$status" -eq 0 || { cat validation.log; return 1; }
   else
@@ -74,16 +74,16 @@ run_case() (
   fi
 
   if [ "$expected" = pass ]; then
-    bash tooling/docker/scripts/audit-receipt.sh verify
+    bash tooling/automation/docker/scripts/audit-receipt.sh verify
 
     if [ "$FIXTURE_DEVELOPMENT_VULNERABILITY_STATUS" -eq 0 ] && [ "$FIXTURE_BUILD_VULNERABILITY_STATUS" -eq 0 ]; then
-      bash tooling/docker/scripts/audit-receipt.sh verify --require-clean-images
-    elif bash tooling/docker/scripts/audit-receipt.sh verify --require-clean-images >/dev/null 2>&1; then
+      bash tooling/automation/docker/scripts/audit-receipt.sh verify --require-clean-images
+    elif bash tooling/automation/docker/scripts/audit-receipt.sh verify --require-clean-images >/dev/null 2>&1; then
       return 1
     fi
   else
     test ! -e "$receipt"
-    if bash tooling/docker/scripts/audit-receipt.sh verify >/dev/null 2>&1; then return 1; fi
+    if bash tooling/automation/docker/scripts/audit-receipt.sh verify >/dev/null 2>&1; then return 1; fi
   fi
 )
 

@@ -1,0 +1,34 @@
+services:
+  development:
+    image: ${OUSIA_DOCKER_DEVELOPMENT_IMAGE:-ousia-development:local}
+    build:
+      context: ../../../../..
+      target: development
+      args:
+        USER_UID: ${OUSIA_DOCKER_UID:-1000}
+        USER_GID: ${OUSIA_DOCKER_GID:-1000}
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      OUSIA_DOCKER_HEADLESS: "1"
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /workspace
+    volumes:
+      - type: bind
+        source: ../../../../..
+        target: /workspace
+      - development-dependencies:/workspace/node_modules
+      - development-cache:/home/ousia/.cache
+      - development-native:/workspace/engine/target
+      - development-artifacts:/workspace/build-artifacts
+      - development-dist:/workspace/dist
+    command: [bash, tooling/automation/docker/scripts/start-development.sh]
+
+volumes:
+  development-dependencies: {}
+  development-cache: {}
+  development-native: {}
+  development-artifacts: {}
+  development-dist: {}

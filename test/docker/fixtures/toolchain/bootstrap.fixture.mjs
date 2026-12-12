@@ -7,7 +7,7 @@ export const bootstrapCases = {
   dockerCommittedSource: {
     temporaryPrefix: "ousia-build-bootstrap-",
     repositoryDirectory: "repository",
-    scriptsDirectory: "tooling/docker/scripts",
+    scriptsDirectory: "tooling/automation/docker/scripts",
     bootstrapFilename: "start-build.sh",
     payloadFilename: "payload.txt",
     homeDirectory: "home",

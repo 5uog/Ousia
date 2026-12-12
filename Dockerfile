@@ -17,22 +17,22 @@ ENV RUSTUP_HOME=/opt/rustup \
 
 RUN --mount=type=cache,id=ousia-apt-trixie-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     --mount=type=bind,target=/run/ousia-inputs \
-    bash /run/ousia-inputs/tooling/docker/scripts/provisioning/install-system.sh common
+    bash /run/ousia-inputs/tooling/automation/docker/scripts/provisioning/install-system.sh common
 
 RUN --mount=type=bind,target=/run/ousia-inputs \
-    bash /run/ousia-inputs/tooling/docker/scripts/provisioning/install-toolchain.sh "$TARGETARCH"
+    bash /run/ousia-inputs/tooling/automation/docker/scripts/provisioning/install-toolchain.sh "$TARGETARCH"
 
 ENV HOME=/home/ousia
 
 WORKDIR /workspace
 
 RUN --mount=type=bind,target=/run/ousia-inputs \
-    bash /run/ousia-inputs/tooling/docker/scripts/provisioning/setup-user.sh common "$USER_UID" "$USER_GID"
+    bash /run/ousia-inputs/tooling/automation/docker/scripts/provisioning/setup-user.sh common "$USER_UID" "$USER_GID"
 
 FROM common AS development
 
 RUN --mount=type=bind,target=/run/ousia-inputs \
-    bash /run/ousia-inputs/tooling/docker/scripts/provisioning/setup-user.sh development "$USER_UID" "$USER_GID"
+    bash /run/ousia-inputs/tooling/automation/docker/scripts/provisioning/setup-user.sh development "$USER_UID" "$USER_GID"
 
 USER ousia
 CMD ["sleep", "infinity"]
@@ -42,7 +42,7 @@ FROM common AS build
 # AppImage uses the pinned Electron Builder toolset and its static runtime.
 RUN --mount=type=cache,id=ousia-apt-trixie-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     --mount=type=bind,target=/run/ousia-inputs \
-    bash /run/ousia-inputs/tooling/docker/scripts/provisioning/install-system.sh build
+    bash /run/ousia-inputs/tooling/automation/docker/scripts/provisioning/install-system.sh build
 
 ENV APPIMAGE_EXTRACT_AND_RUN=1
 

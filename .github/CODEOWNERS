@@ -17,9 +17,9 @@
 /src/app/startup/licensing.ts @5uog
 /src/config/app/licensing.ts @5uog
 /src/config/app/data/licensing.json @5uog
-/tooling/build/ @5uog
-/tooling/quality/ @5uog
-/tooling/moderation/ @5uog
+/tooling/automation/build/ @5uog
+/tooling/automation/quality/ @5uog
+/tooling/automation/moderation/ @5uog
 /docs/security/ @5uog
 /package.json @5uog
 /package-lock.json @5uog

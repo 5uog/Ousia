@@ -31,7 +31,7 @@ export const pythonFormatCases = {
     workspaceFiles: () => ["tooling/repository/config", "tooling/repository", "tooling/messages", "src/config/app/data/terminal.json", "src/config/storage/data/paths.json"],
     dependenciesDirectory: "node_modules",
     formatter: "tooling/repository/scripts/format/python.mjs",
-    linter: "tooling/quality/scripts/lint/python.mjs",
+    linter: "tooling/automation/quality/scripts/lint/python.mjs",
     validFilename: "first.py",
     invalidFilename: "second.py",
     checkArgument: "check"

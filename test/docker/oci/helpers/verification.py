@@ -7,7 +7,7 @@ import sys
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-VERIFIER = ROOT / 'tooling/docker/oci/verify-archive.py'
+VERIFIER = ROOT / 'tooling/automation/docker/oci/verify-archive.py'
 
 
 def verify(mode, *args):

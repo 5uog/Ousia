@@ -1,44 +1,44 @@
 {
   "dev": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/build/scripts/dev.mjs"]
+    ["node", "tooling/automation/build/scripts/dev.mjs"]
   ],
   "build": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
     ["script", "build:preflight"],
-    ["node", "tooling/build/scripts/package.mjs"]
+    ["node", "tooling/automation/build/scripts/package.mjs"]
   ],
   "release:sign": [
-    ["node", "tooling/build/scripts/release/sign-release.mjs"]
+    ["node", "tooling/automation/build/scripts/release/sign-release.mjs"]
   ],
   "changelog:sync": [
     ["node", "tooling/repository/scripts/changelog.mjs", "sync"]
   ],
   "release:bundle": [
-    ["node", "tooling/build/scripts/release/release-bundle.mjs"]
+    ["node", "tooling/automation/build/scripts/release/release-bundle.mjs"]
   ],
   "build:preflight": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/build/scripts/preflight.mjs"]
+    ["node", "tooling/automation/build/scripts/preflight.mjs"]
   ],
   "build:compile": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/build/scripts/compile.mjs"]
+    ["node", "tooling/automation/build/scripts/compile.mjs"]
   ],
   "build:native": [
-    ["node", "tooling/build/scripts/prepare/rust.mjs"]
+    ["node", "tooling/automation/build/scripts/prepare/rust.mjs"]
   ],
   "build:prepare-sandbox": [
-    ["node", "tooling/build/scripts/prepare/linux-sandbox.mjs"]
+    ["node", "tooling/automation/build/scripts/prepare/linux-sandbox.mjs"]
   ],
   "build:verify": [
-    ["node", "tooling/build/scripts/verify.mjs"]
+    ["node", "tooling/automation/build/scripts/verify.mjs"]
   ],
   "format": [
-    ["node", "tooling/quality/scripts/run.mjs", "format"]
+    ["node", "tooling/automation/quality/scripts/run.mjs", "format"]
   ],
   "format:check": [
-    ["node", "tooling/quality/scripts/run.mjs", "format:check"]
+    ["node", "tooling/automation/quality/scripts/run.mjs", "format:check"]
   ],
   "format:line-endings": [
     ["node", "tooling/repository/scripts/normalize.mjs"]
@@ -88,27 +88,27 @@
     ["node", "tooling/repository/scripts/format/native.mjs", "rust", "stdin"]
   ],
   "lint": [
-    ["node", "tooling/quality/scripts/run.mjs", "lint"]
+    ["node", "tooling/automation/quality/scripts/run.mjs", "lint"]
   ],
   "lint:python": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/quality/scripts/lint/python.mjs"]
+    ["node", "tooling/automation/quality/scripts/lint/python.mjs"]
   ],
   "lint:js": [
     ["cli", "eslint", "tooling", "test", "eslint.config.mjs", "src", "--max-warnings", "0"]
   ],
   "lint:css": [
-    ["node", "tooling/quality/scripts/run.mjs", "lint:css"]
+    ["node", "tooling/automation/quality/scripts/run.mjs", "lint:css"]
   ],
   "lint:css:style": [
     ["cli", "stylelint", "src/**/*.css", "--max-warnings", "0"]
   ],
   "lint:css:structure": [
-    ["node", "tooling/quality/scripts/lint/css.mjs"]
+    ["node", "tooling/automation/quality/scripts/lint/css.mjs"]
   ],
   "lint:html": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/quality/scripts/lint/html.mjs"]
+    ["node", "tooling/automation/quality/scripts/lint/html.mjs"]
   ],
   "lint:md": [
     ["cli", "markdownlint-cli2"]
@@ -117,17 +117,17 @@
     ["cli", "cspell", "--no-progress", "--no-summary", "README.md", "SECURITY.md", "TRADEMARK.md", "SUPPORT.md", "PRIVACY.md", "GOVERNANCE.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE/bug-report.yml", ".github/ISSUE_TEMPLATE/calculation-discrepancy.yml", ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/feature-request.yml", ".github/ISSUE_TEMPLATE/install-problem.yml", ".github/ISSUE_TEMPLATE/localization-issue.yml", ".github/ISSUE_TEMPLATE/update-problem.yml", ".github/VULNERABILITY_REPORT.yml", "docs/security/threat-model.md", "docs/security/update-authentication.md", "docs/security/key-management.md", "docs/security/repository-protection.md", "docs/development/docker.md"]
   ],
   "lint:rust": [
-    ["node", "tooling/quality/scripts/lint/workers.mjs", "rust"]
+    ["node", "tooling/automation/quality/scripts/lint/workers.mjs", "rust"]
   ],
   "typecheck": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/quality/scripts/lint/typescript.mjs"]
+    ["node", "tooling/automation/quality/scripts/lint/typescript.mjs"]
   ],
   "verify": [
-    ["node", "tooling/quality/scripts/run.mjs", "verify"]
+    ["node", "tooling/automation/quality/scripts/run.mjs", "verify"]
   ],
   "verify:package": [
-    ["node", "tooling/quality/scripts/verify/package.mjs"],
+    ["node", "tooling/automation/quality/scripts/verify/package.mjs"],
     ["node", "test/quality/quality-gate.test.mjs"],
     ["node", "test/quality/cargo-execution.test.mjs"],
     ["node", "test/quality/json-format.test.mjs"],
@@ -135,36 +135,36 @@
   ],
   "verify:dependencies": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/quality/scripts/verify/dependencies.mjs"]
+    ["node", "tooling/automation/quality/scripts/verify/dependencies.mjs"]
   ],
   "verify:changelog": [
     ["node", "tooling/repository/scripts/changelog.mjs", "check"],
     ["node", "test/quality/changelog.test.mjs"]
   ],
   "verify:repository": [
-    ["node", "tooling/quality/scripts/verify/repository.mjs"],
+    ["node", "tooling/automation/quality/scripts/verify/repository.mjs"],
     ["node", "test/quality/layout.test.mjs"],
     ["node", "test/quality/terminal.test.mjs"],
     ["node", "test/quality/scam-guard.test.mjs"]
   ],
   "verify:architecture": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/quality/scripts/verify/architecture.mjs"]
+    ["node", "tooling/automation/quality/scripts/verify/architecture.mjs"]
   ],
   "verify:messages": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
-    ["node", "tooling/quality/scripts/verify/messages.mjs"]
+    ["node", "tooling/automation/quality/scripts/verify/messages.mjs"]
   ],
   "verify:cargo": [
-    ["node", "tooling/quality/scripts/verify/cargo.mjs"],
+    ["node", "tooling/automation/quality/scripts/verify/cargo.mjs"],
     ["node", "test/quality/rust-format.test.mjs"]
   ],
   "verify:assets:svg": [
-    ["node", "tooling/quality/scripts/verify/assets.mjs"],
+    ["node", "tooling/automation/quality/scripts/verify/assets.mjs"],
     ["node", "test/quality/assets.test.mjs"]
   ],
   "verify:licenses": [
-    ["node", "tooling/build/scripts/dependency-report.mjs"]
+    ["node", "tooling/automation/build/scripts/dependency-report.mjs"]
   ],
   "test:settings": [
     ["node", "test/settings/navigation/hierarchy.test.mjs"],
@@ -213,13 +213,13 @@
     ["node", "test/build/compatibility.test.mjs"]
   ],
   "check": [
-    ["node", "tooling/quality/scripts/run.mjs", "check"]
+    ["node", "tooling/automation/quality/scripts/run.mjs", "check"]
   ],
   "ci": [
-    ["node", "tooling/quality/scripts/run.mjs", "ci"]
+    ["node", "tooling/automation/quality/scripts/run.mjs", "ci"]
   ],
   "moderation:scam-guard": [
-    ["node", "tooling/moderation/scam-guard.mjs"]
+    ["node", "tooling/automation/moderation/scam-guard.mjs"]
   ],
   "security:audit": [
     ["npm", "audit", "--audit-level=high", "--fetch-retries=0", "--fetch-timeout=10000"]
@@ -228,7 +228,7 @@
     ["npm", "audit", "--omit=dev", "--audit-level=high", "--fetch-retries=0", "--fetch-timeout=10000"]
   ],
   "deps:ci": [
-    ["node", "tooling/build/scripts/install-dependencies.mjs"]
+    ["node", "tooling/automation/build/scripts/install-dependencies.mjs"]
   ],
   "deps:check": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"]

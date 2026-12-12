@@ -46,7 +46,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: node tooling/build/scripts/release/release-bundle.mjs workflow-preflight
+        run: node tooling/automation/build/scripts/release/release-bundle.mjs workflow-preflight
 
   audit:
     needs: preflight
@@ -146,7 +146,7 @@ jobs:
         run: xvfb-run -a npm run test:compatibility -- --packaged
 
       - name: Collect native installers, inventory and build report
-        run: node tooling/build/scripts/release/release-bundle.mjs collect build-artifacts/release-input
+        run: node tooling/automation/build/scripts/release/release-bundle.mjs collect build-artifacts/release-input
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -191,11 +191,11 @@ jobs:
           OUSIA_MAC_APPLICATION_IDENTITY: ${{ vars.OUSIA_MAC_APPLICATION_IDENTITY }}
           OUSIA_MAC_INSTALLER_IDENTITY: ${{ vars.OUSIA_MAC_INSTALLER_IDENTITY }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-        run: node tooling/build/scripts/release/release-bundle.mjs workflow-sign
+        run: node tooling/automation/build/scripts/release/release-bundle.mjs workflow-sign
 
       - name: Resolve the attestation subjects
         id: targets
-        run: node tooling/build/scripts/release/release-bundle.mjs workflow-attestation-matrix
+        run: node tooling/automation/build/scripts/release/release-bundle.mjs workflow-attestation-matrix
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         id: bundle
@@ -234,7 +234,7 @@ jobs:
           digest-mismatch: error
 
       - name: Verify the authenticated release bundle
-        run: node tooling/build/scripts/release/release-bundle.mjs verify build-artifacts/release-signed
+        run: node tooling/automation/build/scripts/release/release-bundle.mjs verify build-artifacts/release-signed
 
       - name: Attest final distribution assets
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -277,4 +277,4 @@ jobs:
           REPLACE_RELEASE_DRAFT: ${{ github.event_name == 'workflow_dispatch' && inputs.replace-draft }}
           RELEASE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           OUSIA_RELEASE_POLICY_TOKEN: ${{ secrets.OUSIA_RELEASE_POLICY_TOKEN }}
-        run: node tooling/build/scripts/release/release-bundle.mjs workflow-publish
+        run: node tooling/automation/build/scripts/release/release-bundle.mjs workflow-publish

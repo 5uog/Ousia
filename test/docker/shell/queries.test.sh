@@ -3,9 +3,9 @@
 
 set -euo pipefail
 
-. tooling/docker/config/shell/host.env
-. tooling/docker/config/shell/layout.env
-. tooling/docker/config/shell/registry.env
+. tooling/automation/docker/config/shell/host.env
+. tooling/automation/docker/config/shell/layout.env
+. tooling/automation/docker/config/shell/registry.env
 
 . test/docker/fixtures/shell/queries.fixture.sh
 

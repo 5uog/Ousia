@@ -10,7 +10,7 @@ skopeo() {
 }
 
 node() {
-  test "$1" = tooling/docker/scripts/javascript/verify-editor.mjs
+  test "$1" = tooling/automation/docker/scripts/javascript/verify-editor.mjs
 }
 
 python3() {
@@ -19,13 +19,13 @@ python3() {
 
 bash() {
   case "$1" in
-    tooling/docker/scripts/verify-context.sh | tooling/docker/scripts/verify-compose.sh | test/docker/shell/queries.test.sh | test/docker/shell/audit-receipt.test.sh | test/docker/shell/audit.test.sh)
+    tooling/automation/docker/scripts/verify-context.sh | tooling/automation/docker/scripts/verify-compose.sh | test/docker/shell/queries.test.sh | test/docker/shell/audit-receipt.test.sh | test/docker/shell/audit.test.sh)
       return 0
       ;;
-    tooling/docker/scripts/verify-image.sh)
+    tooling/automation/docker/scripts/verify-image.sh)
       printf '%s\n' '{}'
       ;;
-    tooling/docker/scripts/verify-loaded-image.sh)
+    tooling/automation/docker/scripts/verify-loaded-image.sh)
       return "$FIXTURE_IDENTITY_STATUS"
       ;;
     *) command bash "$@" ;;
@@ -75,8 +75,8 @@ docker() {
     'compose up') printf '%s\n' startup >> "$FIXTURE_TRACE" ;;
     'compose exec')
       case "$6" in
-        tooling/docker/scripts/write-mount-probe.sh) command bash "$6" "$7" ;;
-        tooling/docker/scripts/check.sh)
+        tooling/automation/docker/scripts/write-mount-probe.sh) command bash "$6" "$7" ;;
+        tooling/automation/docker/scripts/check.sh)
           printf '%s\n' development >> "$FIXTURE_TRACE"
           return "$FIXTURE_DEVELOPMENT_STATUS"
           ;;

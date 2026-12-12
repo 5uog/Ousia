@@ -3,22 +3,22 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { SBOM } from "../../tooling/build/config/sbom.mjs";
+import { SBOM } from "../../tooling/automation/build/config/sbom.mjs";
 import { readFileSync, rmSync } from "node:fs";
-import { distribution } from "../../tooling/build/distribution/distribution.mjs";
+import { distribution } from "../../tooling/automation/build/distribution/distribution.mjs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { ARTIFACT_DIGEST } from "../../tooling/build/config/release.mjs";
-import { MSI_SCRIPT_PATHS } from "../../tooling/build/config/packaging.mjs";
-import { CONTAINER_COMPATIBILITY } from "../../tooling/build/config/process.mjs";
-import { BUILD_PATHS, WORKER_LAYOUT } from "../../tooling/build/config/paths.mjs";
+import { ARTIFACT_DIGEST } from "../../tooling/automation/build/config/release.mjs";
+import { MSI_SCRIPT_PATHS } from "../../tooling/automation/build/config/packaging.mjs";
+import { CONTAINER_COMPATIBILITY } from "../../tooling/automation/build/config/process.mjs";
+import { BUILD_PATHS, WORKER_LAYOUT } from "../../tooling/automation/build/config/paths.mjs";
 import { requirePath } from "../../tooling/repository/filesystem/paths.mjs";
 import { temporaryDirectory } from "../../tooling/repository/filesystem/temporary.mjs";
 import { run } from "../../tooling/repository/execution/process.mjs";
 
-import { waitForBuildIdle } from "../../tooling/build/processes/availability.mjs";
-import { electronExecutable } from "../../tooling/build/desktop/electron.mjs";
-import { buildCompatibility } from "../../tooling/build/rust.mjs";
+import { waitForBuildIdle } from "../../tooling/automation/build/processes/availability.mjs";
+import { electronExecutable } from "../../tooling/automation/build/desktop/electron.mjs";
+import { buildCompatibility } from "../../tooling/automation/build/rust.mjs";
 import { compatibilityFixture } from "./fixtures/compatibility.fixture.mjs";
 
 const executable = buildCompatibility();

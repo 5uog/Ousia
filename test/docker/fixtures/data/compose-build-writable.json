@@ -10,7 +10,7 @@
       },
       "volumes": [
         { "type": "bind", "source": "/checkout/.git", "target": "/source", "read_only": false },
-        { "type": "bind", "source": "/checkout/tooling/docker/scripts/start-build.sh", "target": "/run/ousia-build.sh", "read_only": true },
+        { "type": "bind", "source": "/checkout/tooling/automation/docker/scripts/start-build.sh", "target": "/run/ousia-build.sh", "read_only": true },
         { "type": "bind", "source": "/checkout/build-artifacts/docker/linux-x64", "target": "/artifacts" }
       ]
     }

@@ -5,8 +5,8 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { detectScam, officialReleaseUrl } from "../../tooling/moderation/scam-detect.mjs";
-import { guardScams } from "../../tooling/moderation/scam-guard.mjs";
+import { detectScam, officialReleaseUrl } from "../../tooling/automation/moderation/scam-detect.mjs";
+import { guardScams } from "../../tooling/automation/moderation/scam-guard.mjs";
 import { official, invalidUrls, detectionCases, moderationEvent } from "./fixtures/moderation.fixture.mjs";
 import messages from "../../tooling/messages/catalog.cjs";
 import { scamGuardCases as testData } from "./fixtures/scam-guard.fixture.mjs";

@@ -35,13 +35,13 @@ jobs:
           persist-credentials: false
 
       - name: Validate container images and distribution contracts
-        run: bash tooling/docker/scripts/validate.sh
+        run: bash tooling/automation/docker/scripts/validate.sh
 
       - name: Verify completed container audit receipt
         id: receipt
         if: ${{ !cancelled() }}
         run: |
-          if bash tooling/docker/scripts/audit-receipt.sh verify; then
+          if bash tooling/automation/docker/scripts/audit-receipt.sh verify; then
             printf 'verified=true\n' >> "$GITHUB_OUTPUT"
           else
             printf 'verified=false\n' >> "$GITHUB_OUTPUT"

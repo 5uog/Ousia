@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_ROOT, PYTHON_TEST_HELPER_ROOT } from "../../../tooling/quality/config/repository.mjs";
+import { PYTHON_TEST_ROOT, PYTHON_TEST_FIXTURE_ROOT, PYTHON_TEST_HELPER_ROOT } from "../../../tooling/automation/quality/config/repository.mjs";
 
 export const layoutCases = {
   repositoryLayout: {
@@ -62,9 +62,9 @@ export const layoutCases = {
     [`${PYTHON_TEST_HELPER_ROOT}/misplaced.test.py`, false],
     [`${PYTHON_TEST_ROOT}/image.test.py`, true],
     [`${PYTHON_TEST_ROOT}/unclassified.py`, false],
-    ["tooling/docker/oci/fixtures.py", false],
-    ["tooling/build/settings.fixture.mjs", false],
-    ["tooling/build/settings.mjs", true],
+    ["tooling/automation/docker/oci/fixtures.py", false],
+    ["tooling/automation/build/settings.fixture.mjs", false],
+    ["tooling/automation/build/settings.mjs", true],
     ["engine/crates/domain/src/domain.fixture.rs", false]
   ],
 
@@ -82,8 +82,8 @@ export const layoutCases = {
     ["test/docker/fixtures/audit.mock.sh", false],
     ["test/docker/mocks/audit.test.sh", false],
     ["test/docker/shell/audit.test.sh", true],
-    ["tooling/docker/audit.mock.sh", true],
-    ["tooling/docker/config/build.json", true]
+    ["tooling/automation/docker/audit.mock.sh", true],
+    ["tooling/automation/docker/config/build.json", true]
   ],
 
   sqlPlacement: {

@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-. "$FIXTURE_ROOT/tooling/docker/config/shell/layout.env"
+. "$FIXTURE_ROOT/tooling/automation/docker/config/shell/layout.env"
 
 case "${0##*/}" in
   rustup)
