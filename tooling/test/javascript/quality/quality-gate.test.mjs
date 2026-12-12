@@ -5,14 +5,10 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, posix } from "node:path";
+import { readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { basename, join, posix } from "node:path";
 import { stripVTControlCharacters } from "node:util";
-import { tmpdir } from "node:os";
-import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { FIXTURE_CONTEXT_ENV, FIXTURE_CONTEXT_FILE } from "../fixtures/quality/context.fixture.mjs";
-import { MANIFEST_PATH, PROJECT_ROOT } from "../../../repository/config/paths.mjs";
 import { TOOLING_LOG_ROOT } from "../../../repository/config/logging.mjs";
 import { QUALITY_REPORT } from "../../../quality/config/report.mjs";
 import { STAGES, STAGE_NUMBER_WIDTH } from "../../../repository/config/stage.mjs";
@@ -21,7 +17,7 @@ import { GATES } from "../../../quality/config/gates.mjs";
 import { COMMANDS_PATH, DISPATCHER, GATE_RUNNER } from "../../../repository/config/commands.mjs";
 import languageConfig from "../../../messages/config/language.cjs";
 import messages from "../../../messages/src/catalog.cjs";
-import { qualityGateCases as testData, copyFixture, createQualityGateFixture } from "../fixtures/quality/quality-gate.fixture.mjs";
+import { qualityGateCases as testData, copyFixture, createQualityGateFixture, createDependencyInstallationFixture } from "../fixtures/quality/quality-gate.fixture.mjs";
 
 const require = createRequire(import.meta.url);
 const dependencyCheck = testData.setup.dependencyCheck;
@@ -197,57 +193,12 @@ test(messages.logText("test.quality-gate.format"), (t) => {
 });
 
 function dependencyInstallationFixture(t) {
-  const directory = mkdtempSync(join(tmpdir(), testData.setup.dependencyTemporaryPrefix));
-  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const { run: execute, npmVersion, npmFailure, guardCall } = createDependencyInstallationFixture(t);
 
-  const installer = "tooling/build/scripts/install-dependencies.mjs";
-  const availability = "tooling/build/src/processes/availability.mjs";
-  const npm = testData.setup.npm;
-  const calls = testData.setup.calls;
-
-  for (const path of [testData.setup.sample, testData.setup.sampleSrc, testData.setup.sampleTerminal, testData.setup.sampleMessages, "src/config/app/data/terminal.json", installer, MANIFEST_PATH]) {
-    const destination = join(directory, path);
-    mkdirSync(dirname(destination), { recursive: true });
-    cpSync(join(PROJECT_ROOT, path), destination, { recursive: true });
-  }
-
-  const manifest = JSON.parse(readFileSync(join(directory, MANIFEST_PATH), "utf8"));
-  const npmVersion = manifest.engines.npm;
-  const npmFailure = testData.setup.npmFailure;
-  const guardCall = testData.setup.guardCall();
-
-  function write(path, content) {
-    const destination = join(directory, path);
-    mkdirSync(dirname(destination), { recursive: true });
-    writeFileSync(destination, content);
-  }
-
-  copyFixture(directory, availability, require.resolve("../fixtures/quality/availability.fixture.mjs"));
-  copyFixture(directory, npm, require.resolve("../fixtures/quality/npm.fixture.mjs"));
-
-  function run({ language = testData.setup.sampleEn, requiredNode = process.versions.node, detectedNpm = npmVersion, versionFails = testData.setup.sampleDisabled, installFails = testData.setup.sampleDisabled, missingNpm = testData.setup.sampleDisabled, missingManifest = testData.setup.sampleDisabled } = {}) {
-    write(MANIFEST_PATH, JSON.stringify({
-      ...manifest,
-      engines: { ...manifest.engines, node: requiredNode }
-    }));
-    if (missingManifest) rmSync(join(directory, MANIFEST_PATH));
-
-    write(FIXTURE_CONTEXT_FILE, JSON.stringify({
-      calls,
-      guardCall,
-      npmFailure,
-      scenario: { npmVersion: detectedNpm, versionFails, installFails }
-    }));
-    write(calls, testData.setup.emptyFileContent);
-
-    const env = { ...process.env, npm_execpath: join(directory, npm), [languageConfig.LANGUAGE_ENVIRONMENT]: language, [FIXTURE_CONTEXT_ENV]: join(directory, FIXTURE_CONTEXT_FILE) };
-    if (missingNpm) delete env.npm_execpath;
-
-    const result = spawnSync(process.execPath, [installer], { cwd: directory, env, encoding: "utf8" });
-    assert.ifError(result.error);
-
-    const invocations = readFileSync(join(directory, calls), "utf8").split(testData.setup.split).filter(Boolean).map((line) => JSON.parse(line));
-    return { result, invocations };
+  function run(options) {
+    const result = execute(options);
+    assert.ifError(result.result.error);
+    return result;
   }
 
   return { run, npmVersion, npmFailure, guardCall };
