@@ -6,7 +6,7 @@
 import { createBackup } from "./backup/snapshot";
 import { join } from "node:path";
 import { SETTING_KEYS, STORAGE_PATHS } from "../config/storage/paths";
-import queries from "../config/storage/data/queries.json";
+import queries from "./database/queries/statements.json";
 import { transaction } from "./database/transaction";
 import { openDatabase } from "./database/connection";
 import { createSettings } from "./settings/values";

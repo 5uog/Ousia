@@ -10,7 +10,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { UUID_PATTERN } from "../../config/shared/identity";
 import type { FileInput, FileRecord, PendingFile } from "../../config/storage/contract";
 import { STORAGE_PATHS } from "../../config/storage/paths";
-import queries from "../../config/storage/data/queries.json";
+import queries from "../database/queries/statements.json";
 import { transaction } from "../database/transaction";
 import { checkCapacity, flushDirectory, hashBytes, hashFile, invalidFile, matches, objectPath, stagingPath, verify, verifiedCopy } from "./filesystem";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";

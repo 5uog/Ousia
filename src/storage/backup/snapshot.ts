@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { STORAGE_PATHS } from "../../config/storage/paths";
 import { BACKUP_SCHEMA } from "../../config/storage/backup";
-import queries from "../../config/storage/data/queries.json";
+import queries from "../database/queries/statements.json";
 import type { Catalog } from "../files/catalog";
 import { checkCapacity, flushPath, hashFile, layout } from "../files/filesystem";
 import { inspectBackup, inspectDatabase } from "./integrity";

@@ -10,7 +10,7 @@ import { isJobArtifact, isJobId } from "../../config/jobs/validation";
 import type { CalculationResult, WorkerProgress } from "../../config/runtime/contract";
 import type { ErrorId } from "../../config/shared/messages/types";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
-import queries from "../../config/storage/data/queries.json";
+import queries from "../database/queries/statements.json";
 import { transaction } from "../database/transaction";
 import { recordOf } from "../files/records";
 import type { Catalog } from "../files/catalog";

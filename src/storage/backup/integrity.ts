@@ -10,7 +10,7 @@ import { STORAGE_PATHS } from "../../config/storage/paths";
 import { BACKUP_SCHEMA, SQLITE_INTEGRITY_OK, SQLITE_SIDECAR_SUFFIXES } from "../../config/storage/backup";
 import { SHA256_PATTERN } from "../../config/shared/identity";
 import { exactRecord, isNonnegativeInteger } from "../../config/shared/validation";
-import queries from "../../config/storage/data/queries.json";
+import queries from "../database/queries/statements.json";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { createCatalog } from "../files/catalog";
 import { directory, hashFile, layout, verify } from "../files/filesystem";

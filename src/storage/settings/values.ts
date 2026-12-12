@@ -5,7 +5,7 @@
 
 import type { DatabaseSync } from "node:sqlite";
 import { transaction } from "../database/transaction";
-import queries from "../../config/storage/data/queries.json";
+import queries from "../database/queries/statements.json";
 import { restoreSetting } from "../../config/settings/definition";
 import type { SettingCodec, SettingDefinition, StoredSetting } from "../../config/settings/definition";
 import { isNonnegativeInteger } from "../../config/shared/validation";

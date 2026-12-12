@@ -7,7 +7,7 @@ import { SHA256_DIGEST } from "../../config/shared/identity";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import migrations from "./schemas/migrations.json";
-import queries from "../../config/storage/data/queries.json";
+import queries from "./queries/statements.json";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 
 import { transaction } from "./transaction";

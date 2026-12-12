@@ -4,7 +4,7 @@
  */
 
 import type { DatabaseSync } from "node:sqlite";
-import queries from "../../config/storage/data/queries.json";
+import queries from "./queries/statements.json";
 import { ApplicationFailure, diagnosticOf } from "../../config/shared/messages/failure";
 
 export function transaction<T>(database: DatabaseSync, execute: () => T): T {
