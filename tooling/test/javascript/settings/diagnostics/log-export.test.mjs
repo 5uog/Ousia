@@ -13,32 +13,34 @@ import { root, load } from "../../fixtures/settings/runtime.fixture.mjs";
 import { DEFAULT_APPEARANCE } from "../../fixtures/settings/appearance.fixture.mjs";
 import { assertFixedLog } from "../../fixtures/settings/diagnostics.fixture.mjs";
 import { createApplication, fixtureVersion } from "../../fixtures/settings/application.fixture.mjs";
+import { logExportCases as testData } from "../../fixtures/settings/diagnostics/log-export.fixture.mjs";
 
 test(messages.logText("test.settings.log-export"), async () => {
+  const samples = testData.settingsLogExport;
   const { exportLogs } = load(join(root, "src/app/ipc/services/dialogs/log-export.js"));
-  const directory = mkdtempSync(join(tmpdir(), "ousia-log-export-"));
+  const directory = mkdtempSync(join(tmpdir(), samples.joinSecond));
   try {
     const application = createApplication(fixtureVersion, DEFAULT_APPEARANCE);
-    application.log({ id: "log.started" });
+    application.log(samples.log());
 
     const before = application.snapshot().logs;
-    const filePath = join(directory, "logs.json");
+    const filePath = join(directory, samples.joinSecondLogsJson);
     const save = (result) => ({
       showSaveDialog: async () => result
     });
 
-    assert.equal(await exportLogs({}, application, save({ canceled: false, filePath }), () => true), true);
+    assert.equal(await exportLogs(samples.exportLogs(), application, save({ canceled: samples.canceled, filePath }), () => true), true);
     assert.deepEqual(JSON.parse(readFileSync(filePath, "utf8")), before);
-    assertFixedLog(application.snapshot().logs.at(-1).message, "log.logs.exported");
+    assertFixedLog(application.snapshot().logs.at(samples.at).message, "log.logs.exported");
 
-    assert.equal(await exportLogs({}, application, save({ canceled: true }), () => true), false);
-    assertFixedLog(application.snapshot().logs.at(-1).message, "log.logs.export_cancelled");
+    assert.equal(await exportLogs(samples.exportLogs(), application, save(samples.save()), () => true), false);
+    assertFixedLog(application.snapshot().logs.at(samples.at).message, "log.logs.export_cancelled");
 
     const settled = application.snapshot().logs;
-    assert.equal(await exportLogs({}, application, save({ canceled: true }), () => false), false);
+    assert.equal(await exportLogs(samples.exportLogs(), application, save(samples.save()), () => false), false);
     assert.deepEqual(application.snapshot().logs, settled);
 
-    await assert.rejects(() => exportLogs({}, application, save({ canceled: false, filePath: directory }), () => true));
+    await assert.rejects(() => exportLogs(samples.exportLogs(), application, save({ canceled: samples.canceled, filePath: directory }), () => true));
     assert.deepEqual(application.snapshot().logs, settled);
   } finally {
     rmSync(directory, { recursive: true, force: true });
