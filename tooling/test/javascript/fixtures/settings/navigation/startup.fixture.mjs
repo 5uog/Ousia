@@ -23,7 +23,7 @@ export const startupCases = {
     valueEnabled: true,
     pageCases: () => /** @type {const} */ (["jobs", "logs", "settings"]),
     category: /** @type {const} */ ("theme"),
-    writeSecond: () => ({ page: "obsolete", category: "theme" }),
+    obsoleteStoredPage: () => ({ page: "obsolete", category: "theme" }),
     expectedPage: /** @type {const} */ ("jobs")
   }
 };

@@ -59,7 +59,7 @@ test(messages.logText("test.settings.restore-navigation"), async () => {
       application.confirmStartupNavigation(state);
       assert.equal(preferences.snapshot().restorePage.application.effective, true);
     }
-    settings.write(NAVIGATION_STATE_STORAGE.key, samples.writeSecond());
+    settings.write(NAVIGATION_STATE_STORAGE.key, samples.obsoleteStoredPage());
     assert.equal(settings.readTyped(NAVIGATION_STATE_STORAGE), null);
     const fallback = createApplication(fixtureVersion, DEFAULT_APPEARANCE, undefined, undefined, undefined, preferences, undefined, undefined, undefined, settings.readTyped(NAVIGATION_STATE_STORAGE));
     assert.equal(fallback.snapshot().page, samples.expectedPage);
