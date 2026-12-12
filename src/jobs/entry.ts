@@ -9,7 +9,7 @@ import { JOB_RESOURCES } from "../config/jobs/resources";
 import type { JobManifest, JobOutcome, JobRecord } from "../config/jobs/schemas/contract";
 import { WORKER_VERSION } from "../constants/worker";
 import type { CalculationInput, CalculationResult } from "../config/runtime/schemas/contract";
-import { isCalculationInput } from "../config/runtime/validation";
+import { isCalculationInput } from "../config/runtime/schemas/validation";
 import { ApplicationFailure, failureDetailOf } from "../config/shared/messages/failure";
 import type { ErrorId, LogId, Message } from "../config/shared/messages/types";
 import type { Runtime } from "../runtime/entry";

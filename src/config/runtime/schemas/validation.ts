@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
  */
 
-import { exactRecord, isNonnegativeInteger } from "../shared/validation";
-import { DECIMAL_RADIX, DECIMAL_MAX_WHOLE_DIGITS } from "../../constants/decimal";
-import { DECIMAL, PROJECTION } from "./policy";
-import { ROUNDING_MODES, WORKER_FIELDS } from "../../constants/worker";
-import { scaledInteger } from "./decimal-conversion";
-import type { CalculationInput, CalculationResult, WorkerProgress } from "./schemas/contract";
+import { exactRecord, isNonnegativeInteger } from "../../shared/validation";
+import { DECIMAL_RADIX, DECIMAL_MAX_WHOLE_DIGITS } from "../../../constants/decimal";
+import { DECIMAL, PROJECTION } from "../policy";
+import { ROUNDING_MODES, WORKER_FIELDS } from "../../../constants/worker";
+import { scaledInteger } from "../decimal-conversion";
+import type { CalculationInput, CalculationResult, WorkerProgress } from "./contract";
 
 const decimalPattern = new RegExp(`^-?(?:0|[1-9][0-9]{0,${DECIMAL_MAX_WHOLE_DIGITS - 1}})(?:\\.[0-9]{1,${DECIMAL.maximumScale}})?$`, "u");
 

@@ -5,7 +5,7 @@
 
 import { exactRecord } from "../shared/validation";
 import { UUID_PATTERN, SHA256_PATTERN } from "../../constants/identity";
-import { isCalculationInput, isCalculationResult, matchesCalculationResult } from "../runtime/validation";
+import { isCalculationInput, isCalculationResult, matchesCalculationResult } from "../runtime/schemas/validation";
 import { JOB_ARTIFACT } from "../../constants/jobs";
 import { JOB_RESOURCES } from "./resources";
 import type { JobManifest, JobArtifact } from "./schemas/contract";

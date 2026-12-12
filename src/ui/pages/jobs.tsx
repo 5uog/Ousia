@@ -9,7 +9,7 @@ import { isActiveJob } from "../../config/jobs/schemas/contract";
 import { memo, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { JobRecord } from "../../config/jobs/schemas/contract";
 import type { CalculationInput, ProjectionInput } from "../../config/runtime/schemas/contract";
-import { isCalculationInput } from "../../config/runtime/validation";
+import { isCalculationInput } from "../../config/runtime/schemas/validation";
 import type { Language } from "../../config/settings/appearance/appearance";
 import type { Message } from "../../config/shared/messages/types";
 import { desktop, reportClientFailure } from "../client/state/transport";

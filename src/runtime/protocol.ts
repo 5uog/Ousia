@@ -5,7 +5,7 @@
 
 import { WORKER_VERSION, WORKER_ERRORS, WORKER_FIELDS } from "../constants/worker";
 import type { CalculationInput, CalculationResult, WorkerErrorCode, WorkerProgress } from "../config/runtime/schemas/contract";
-import { isCalculationResult, isWorkerProgress, matchesCalculationResult } from "../config/runtime/validation";
+import { isCalculationResult, isWorkerProgress, matchesCalculationResult } from "../config/runtime/schemas/validation";
 import { ApplicationFailure, diagnosticOf, safeDiagnostic } from "../config/shared/messages/failure";
 
 export type WorkerEvent = {

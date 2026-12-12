@@ -215,7 +215,7 @@ const projectionResult = testData.setup.projectionResult();
 test(messages.logText("test.calculation.projection"), () => {
   const samples = testData.calculationProjection;
   const id = randomUUID();
-  const { isCalculationInput } = load("config/runtime/validation.js");
+  const { isCalculationInput } = load("config/runtime/schemas/validation.js");
   assert.equal(isCalculationInput(projection), true);
 
   for (const invalid of [

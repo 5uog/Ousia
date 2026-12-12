@@ -33,7 +33,7 @@ import { isBinaryReference, isBinaryUpload } from "../../settings/image/binary-t
 import { DEFAULT_ICON } from "../../settings/image/application-icon";
 import { isAnimationDescriptor, isIconChoice, isPngDataUrl } from "../../settings/image/icon-validation";
 import { isJobId } from "../../jobs/validation";
-import { isCalculationInput } from "../../runtime/validation";
+import { isCalculationInput } from "../../runtime/schemas/validation";
 import { isNavigationState } from "../../ui/navigation/navigation-pages";
 import { isNavigationIntent } from "../../ui/navigation/navigation";
 

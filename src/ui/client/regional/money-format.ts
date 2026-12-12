@@ -8,7 +8,7 @@ import { DECIMAL_RADIX } from "../../../constants/decimal";
 import { MONEY_DISPLAY_UNITS, YEN_CURRENCY } from "../../../config/ui/regional/money-format";
 import type { Language } from "../../../config/settings/appearance/appearance";
 import type { RegionalValues } from "../../../config/settings/regional/preferences";
-import { isDecimal } from "../../../config/runtime/validation";
+import { isDecimal } from "../../../config/runtime/schemas/validation";
 import { formatDecimal } from "./decimal-format";
 
 export function currencyLabel(currency: string, language: Language, regional: RegionalValues): string {

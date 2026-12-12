@@ -7,7 +7,7 @@ import type { SQLOutputValue } from "node:sqlite";
 import { JOB_STATES } from "../../constants/jobs";
 import type { ArtifactReference, JobRecord } from "../../config/jobs/schemas/contract";
 import { isErrorId, isJobId, isJobManifest } from "../../config/jobs/validation";
-import { isWorkerProgress } from "../../config/runtime/validation";
+import { isWorkerProgress } from "../../config/runtime/schemas/validation";
 import { SHA256_PATTERN } from "../../constants/identity";
 import { ApplicationFailure } from "../../config/shared/messages/failure";
 
