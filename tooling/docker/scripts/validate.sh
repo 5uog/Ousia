@@ -38,12 +38,12 @@ docker buildx create --driver docker-container --use
 
 bash tooling/docker/scripts/verify-context.sh
 bash tooling/docker/scripts/verify-compose.sh
-bash tooling/test/docker/shell/queries.test.sh
-bash tooling/test/docker/shell/audit-receipt.test.sh
-bash tooling/test/docker/shell/audit.test.sh
+bash test/docker/shell/queries.test.sh
+bash test/docker/shell/audit-receipt.test.sh
+bash test/docker/shell/audit.test.sh
 node tooling/docker/scripts/javascript/verify-editor.mjs
 
-for archive_test in tooling/test/docker/oci/*.test.py; do
+for archive_test in test/docker/oci/*.test.py; do
   python3 -E -S -B "$archive_test"
 done
 

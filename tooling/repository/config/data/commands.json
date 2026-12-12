@@ -128,10 +128,10 @@
   ],
   "verify:package": [
     ["node", "tooling/quality/scripts/verify/package.mjs"],
-    ["node", "tooling/test/javascript/quality/quality-gate.test.mjs"],
-    ["node", "tooling/test/javascript/quality/cargo-execution.test.mjs"],
-    ["node", "tooling/test/javascript/quality/json-format.test.mjs"],
-    ["node", "tooling/test/javascript/quality/python-format.test.mjs"]
+    ["node", "test/javascript/quality/quality-gate.test.mjs"],
+    ["node", "test/javascript/quality/cargo-execution.test.mjs"],
+    ["node", "test/javascript/quality/json-format.test.mjs"],
+    ["node", "test/javascript/quality/python-format.test.mjs"]
   ],
   "verify:dependencies": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
@@ -139,13 +139,13 @@
   ],
   "verify:changelog": [
     ["node", "tooling/repository/scripts/changelog.mjs", "check"],
-    ["node", "tooling/test/javascript/quality/changelog.test.mjs"]
+    ["node", "test/javascript/quality/changelog.test.mjs"]
   ],
   "verify:repository": [
     ["node", "tooling/quality/scripts/verify/repository.mjs"],
-    ["node", "tooling/test/javascript/quality/layout.test.mjs"],
-    ["node", "tooling/test/javascript/terminal.test.mjs"],
-    ["node", "tooling/test/javascript/scam-guard.test.mjs"]
+    ["node", "test/javascript/quality/layout.test.mjs"],
+    ["node", "test/javascript/terminal.test.mjs"],
+    ["node", "test/javascript/scam-guard.test.mjs"]
   ],
   "verify:architecture": [
     ["node", "tooling/repository/scripts/check-dependencies.mjs"],
@@ -157,60 +157,60 @@
   ],
   "verify:cargo": [
     ["node", "tooling/quality/scripts/verify/cargo.mjs"],
-    ["node", "tooling/test/javascript/quality/rust-format.test.mjs"]
+    ["node", "test/javascript/quality/rust-format.test.mjs"]
   ],
   "verify:assets:svg": [
     ["node", "tooling/quality/scripts/verify/assets.mjs"],
-    ["node", "tooling/test/javascript/quality/assets.test.mjs"]
+    ["node", "test/javascript/quality/assets.test.mjs"]
   ],
   "verify:licenses": [
     ["node", "tooling/build/scripts/dependency-report.mjs"]
   ],
   "test:settings": [
-    ["node", "tooling/test/javascript/settings/navigation/hierarchy.test.mjs"],
-    ["node", "tooling/test/javascript/settings/appearance/projection.test.mjs"],
-    ["node", "tooling/test/javascript/settings/persistence.test.mjs"],
-    ["node", "tooling/test/javascript/settings/window/compositing.test.mjs"],
-    ["node", "tooling/test/javascript/settings/window/geometry.test.mjs"],
-    ["node", "tooling/test/javascript/settings/window/login-and-startup.test.mjs"],
-    ["node", "tooling/test/javascript/settings/window/splash-placement.test.mjs"],
-    ["node", "tooling/test/javascript/settings/window/tray-and-dimensions.test.mjs"],
-    ["node", "tooling/test/javascript/settings/diagnostics/operation-logging.test.mjs"],
-    ["node", "tooling/test/javascript/settings/diagnostics/ipc-and-job-failures.test.mjs"],
-    ["node", "tooling/test/javascript/settings/window/topmost.test.mjs"],
-    ["node", "tooling/test/javascript/settings/window/opacity-and-title-bar.test.mjs"],
-    ["node", "tooling/test/javascript/settings/window/size-lock.test.mjs"],
-    ["node", "tooling/test/javascript/settings/theme/selection.test.mjs"],
-    ["node", "tooling/test/javascript/settings/theme/colors-and-visuals.test.mjs"],
-    ["node", "tooling/test/javascript/settings/theme/presets-and-background.test.mjs"],
-    ["node", "tooling/test/javascript/settings/interface/typography.test.mjs"],
-    ["node", "tooling/test/javascript/settings/interface/sidebar.test.mjs"],
-    ["node", "tooling/test/javascript/settings/navigation/startup.test.mjs"],
-    ["node", "tooling/test/javascript/settings/interface/motion-and-geometry.test.mjs"],
-    ["node", "tooling/test/javascript/settings/appearance/splash.test.mjs"],
-    ["node", "tooling/test/javascript/settings/confirmation.test.mjs"],
-    ["node", "tooling/test/javascript/settings/licensing.test.mjs"],
-    ["node", "tooling/test/javascript/distribution/licensing.test.mjs"],
-    ["node", "tooling/test/javascript/settings/diagnostics/log-export.test.mjs"],
-    ["node", "tooling/test/javascript/settings/shortcuts.test.mjs"],
-    ["node", "tooling/test/javascript/settings/navigation/search.test.mjs"],
-    ["node", "tooling/test/javascript/settings/regional/formatting.test.mjs"],
-    ["node", "tooling/test/javascript/settings/regional/preferences.test.mjs"],
-    ["node", "tooling/test/javascript/settings/notifications/preferences.test.mjs"],
-    ["node", "tooling/test/javascript/settings/notifications/badge.test.mjs"],
-    ["node", "tooling/test/javascript/settings/notifications/delivery.test.mjs"],
-    ["node", "tooling/test/javascript/settings/notifications/sound.test.mjs"],
-    ["node", "tooling/test/javascript/settings/updates.test.mjs"],
-    ["node", "tooling/test/javascript/distribution/update-signature.test.mjs"]
+    ["node", "test/javascript/settings/navigation/hierarchy.test.mjs"],
+    ["node", "test/javascript/settings/appearance/projection.test.mjs"],
+    ["node", "test/javascript/settings/persistence.test.mjs"],
+    ["node", "test/javascript/settings/window/compositing.test.mjs"],
+    ["node", "test/javascript/settings/window/geometry.test.mjs"],
+    ["node", "test/javascript/settings/window/login-and-startup.test.mjs"],
+    ["node", "test/javascript/settings/window/splash-placement.test.mjs"],
+    ["node", "test/javascript/settings/window/tray-and-dimensions.test.mjs"],
+    ["node", "test/javascript/settings/diagnostics/operation-logging.test.mjs"],
+    ["node", "test/javascript/settings/diagnostics/ipc-and-job-failures.test.mjs"],
+    ["node", "test/javascript/settings/window/topmost.test.mjs"],
+    ["node", "test/javascript/settings/window/opacity-and-title-bar.test.mjs"],
+    ["node", "test/javascript/settings/window/size-lock.test.mjs"],
+    ["node", "test/javascript/settings/theme/selection.test.mjs"],
+    ["node", "test/javascript/settings/theme/colors-and-visuals.test.mjs"],
+    ["node", "test/javascript/settings/theme/presets-and-background.test.mjs"],
+    ["node", "test/javascript/settings/interface/typography.test.mjs"],
+    ["node", "test/javascript/settings/interface/sidebar.test.mjs"],
+    ["node", "test/javascript/settings/navigation/startup.test.mjs"],
+    ["node", "test/javascript/settings/interface/motion-and-geometry.test.mjs"],
+    ["node", "test/javascript/settings/appearance/splash.test.mjs"],
+    ["node", "test/javascript/settings/confirmation.test.mjs"],
+    ["node", "test/javascript/settings/licensing.test.mjs"],
+    ["node", "test/javascript/distribution/licensing.test.mjs"],
+    ["node", "test/javascript/settings/diagnostics/log-export.test.mjs"],
+    ["node", "test/javascript/settings/shortcuts.test.mjs"],
+    ["node", "test/javascript/settings/navigation/search.test.mjs"],
+    ["node", "test/javascript/settings/regional/formatting.test.mjs"],
+    ["node", "test/javascript/settings/regional/preferences.test.mjs"],
+    ["node", "test/javascript/settings/notifications/preferences.test.mjs"],
+    ["node", "test/javascript/settings/notifications/badge.test.mjs"],
+    ["node", "test/javascript/settings/notifications/delivery.test.mjs"],
+    ["node", "test/javascript/settings/notifications/sound.test.mjs"],
+    ["node", "test/javascript/settings/updates.test.mjs"],
+    ["node", "test/javascript/distribution/update-signature.test.mjs"]
   ],
   "test:build-info": [
-    ["node", "tooling/test/javascript/build/build-info.test.mjs"]
+    ["node", "test/javascript/build/build-info.test.mjs"]
   ],
   "test:calculation": [
-    ["node", "tooling/test/javascript/calculation.test.mjs"]
+    ["node", "test/javascript/calculation.test.mjs"]
   ],
   "test:compatibility": [
-    ["node", "tooling/test/javascript/build/compatibility.test.mjs"]
+    ["node", "test/javascript/build/compatibility.test.mjs"]
   ],
   "check": [
     ["node", "tooling/quality/scripts/run.mjs", "check"]

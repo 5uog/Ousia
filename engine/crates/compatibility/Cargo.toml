@@ -13,4 +13,4 @@ parquet = { version = "=60.2.0", default-features = false, features = ["arrow"] 
 
 [[bin]]
 name = "ousia-compatibility"
-path = "../../../tooling/test/native/compatibility.test.rs"
+path = "../../../test/native/compatibility.test.rs"

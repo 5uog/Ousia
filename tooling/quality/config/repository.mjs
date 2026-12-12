@@ -27,7 +27,7 @@ export const DIRECTORY_SOURCE_LANGUAGES = Object.freeze([/\.[cm]?js$/u, /\.(?:[c
 export const SOURCE_LOCATIONS = Object.freeze([
   {
     pattern: /\.[cm]?js$/u,
-    roots: ["tooling"],
+    roots: ["tooling", TEST_ROOT],
     files: ["eslint.config.mjs"],
     exclusive: false
   },

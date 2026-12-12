@@ -84,7 +84,7 @@ function connect(file, specifier) {
   const fromPath = relativeToProject(file);
   const toPath = relativeToProject(target);
   if (fromPath.startsWith(`${TEST_ROOT}/`)) {
-    assert.ok(/^(?:tooling|src)\//u.test(toPath), messages.errorText("tooling.architecture.import", fromPath, toPath));
+    assert.ok(toPath.startsWith(`${TEST_ROOT}/`) || /^(?:tooling|src)\//u.test(toPath), messages.errorText("tooling.architecture.import", fromPath, toPath));
   } else if (fromPath.startsWith("tooling/") && TOOLING_PRODUCT_CONTRACTS[fromPath] !== toPath) {
     assert.ok(toPath.startsWith("tooling/"), messages.errorText("tooling.architecture.import", fromPath, toPath));
 
@@ -102,7 +102,7 @@ function connect(file, specifier) {
 for (const file of paths) {
   const path = relativeToProject(file);
 
-  if (path.startsWith("src/") || path.startsWith("tooling/")) assert.ok(path.split("/").every((segment) => SOURCE_NAME_PATTERN.test(segment)), messages.errorText("tooling.architecture.source_name", path));
+  if (path.startsWith("src/") || path.startsWith("tooling/") || path.startsWith(`${TEST_ROOT}/`)) assert.ok(path.split("/").every((segment) => SOURCE_NAME_PATTERN.test(segment)), messages.errorText("tooling.architecture.source_name", path));
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
   const testSource = path.startsWith(`${TEST_ROOT}/`);
   if (path.startsWith("src/") || testSource) assert.ok(!containsEmbeddedSql(source, testSource), messages.errorText("tooling.architecture.embedded_sql", displayProjectPath(file)));
@@ -155,7 +155,7 @@ const definitions = new Map(Object.keys(CANONICAL_DEFINITIONS).map((name) => [
   []
 ]));
 
-for (const file of paths.filter((file) => relativeToProject(file).startsWith("tooling/"))) {
+for (const file of paths.filter((file) => relativeToProject(file).startsWith("tooling/") || relativeToProject(file).startsWith(`${TEST_ROOT}/`))) {
   assert.ok(reachable.has(file), messages.errorText("tooling.architecture.unreachable_tool", displayProjectPath(file)));
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
 
