@@ -21,7 +21,7 @@ test(messages.logText("test.settings.linux-login"), () => {
   const newPath = `/opt/New ${PRODUCT.name}.AppImage`;
   const directory = join(home, LOGIN_ENTRY.defaultConfigDirectory, LOGIN_ENTRY.autostartDirectory);
   const file = join(directory, LOGIN_ENTRY.file);
-  const system = join(home, samples.joinSecondSystem);
+  const system = join(home, samples.systemConfigDirectory);
 
   function verifyEntry(executable, hidden) {
     const [group, ...entries] = readFileSync(file, "utf8").trimEnd().split(samples.split());
@@ -40,7 +40,7 @@ test(messages.logText("test.settings.linux-login"), () => {
   assert.equal(relocated.reconcile(samples.reconcile), true);
   verifyEntry(newPath, samples.verifyEntrySecond);
   assert.equal(relocated.write(samples.writeDisabled), false);
-  verifyEntry(newPath, samples.verifyEntrySecondEnabled);
+  verifyEntry(newPath, samples.hiddenAutostartEntry);
   assert.equal(relocated.reconcile(samples.reconcile), false);
   const foreign = samples.foreign;
   writeFileSync(file, foreign);
@@ -88,15 +88,15 @@ test(messages.logText("test.settings.startup-state"), async () => {
   }
 
   const window = new WindowFixture();
-  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecond), samples.expectedValue);
-  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecondMinimized), samples.expectedValueMinimized);
-  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecondNormal), samples.expectedValueNormal);
-  const fullscreen = applyStartupWindowState(window, samples.applyStartupWindowStateSecondFullscreen);
+  assert.equal(await applyStartupWindowState(window, samples.maximizedStartupState), samples.expectedValue);
+  assert.equal(await applyStartupWindowState(window, samples.minimizedStartupState), samples.expectedValueMinimized);
+  assert.equal(await applyStartupWindowState(window, samples.normalStartupState), samples.expectedValueNormal);
+  const fullscreen = applyStartupWindowState(window, samples.fullscreenStartupState);
   assert.equal(window.isFullScreen(), false);
   assert.equal(await fullscreen, samples.expectedValueFullscreen);
-  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecondNormal), samples.expectedValueNormal);
+  assert.equal(await applyStartupWindowState(window, samples.normalStartupState), samples.expectedValueNormal);
   window.destroyed = true;
-  assert.equal(await applyStartupWindowState(window, samples.applyStartupWindowStateSecondFullscreen), null);
+  assert.equal(await applyStartupWindowState(window, samples.fullscreenStartupState), null);
 });
 
 test(messages.logText("test.settings.windows-login"), () => {

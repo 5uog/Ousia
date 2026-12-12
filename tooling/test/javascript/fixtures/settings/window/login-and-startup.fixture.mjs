@@ -6,7 +6,7 @@
 export const loginAndStartupCases = {
   settingsLinuxLogin: {
     joinSecond: "login-home",
-    joinSecondSystem: "system",
+    systemConfigDirectory: "system",
     split: () => /\r?\n/u,
     expectedGroup: /** @type {const} */ ("[Desktop Entry]"),
     expectedLength: /** @type {const} */ (5),
@@ -15,7 +15,7 @@ export const loginAndStartupCases = {
     verifyEntrySecond: false,
     reconcile: true,
     writeDisabled: false,
-    verifyEntrySecondEnabled: true,
+    hiddenAutostartEntry: true,
     foreign: /** @type {const} */ ("[Desktop Entry]\nType=Application\n")
   },
 
@@ -30,13 +30,13 @@ export const loginAndStartupCases = {
     emit: "enter-full-screen",
     emitLeaveFullScreen: "leave-full-screen",
 
-    applyStartupWindowStateSecond: "maximized",
+    maximizedStartupState: "maximized",
     expectedValue: /** @type {const} */ ("maximized"),
-    applyStartupWindowStateSecondMinimized: "minimized",
+    minimizedStartupState: "minimized",
     expectedValueMinimized: /** @type {const} */ ("minimized"),
-    applyStartupWindowStateSecondNormal: "normal",
+    normalStartupState: "normal",
     expectedValueNormal: /** @type {const} */ ("normal"),
-    applyStartupWindowStateSecondFullscreen: "fullscreen",
+    fullscreenStartupState: "fullscreen",
     expectedValueFullscreen: /** @type {const} */ ("fullscreen")
   },
 
