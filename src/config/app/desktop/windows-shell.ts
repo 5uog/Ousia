@@ -8,11 +8,6 @@ export const WINDOWS_POWERSHELL = Object.freeze({
   arguments: ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand"]
 });
 
-export const WINDOWS_SHELL = Object.freeze({ developmentProductName: "Electron", shortcutExtension: ".lnk", iconDirectory: "shell-icons", iconExtension: ".ico", iconIndex: 0 });
+export const WINDOWS_SHELL = Object.freeze({ developmentProductName: "Electron", iconDirectory: "shell-icons", iconIndex: 0 });
 
-export const WINDOWS_ICO = Object.freeze({
-  size: 256,
-  header: [0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  lengthOffset: 14,
-  imageOffset: 18
-});
+export const WINDOWS_ICO = Object.freeze({ size: 256, resizeQuality: "best" } as const);

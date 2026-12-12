@@ -61,7 +61,7 @@ export const UI_OWNERS = Object.freeze({
   pages: ["pages", "components", "client"],
   shell: ["shell", "pages", "components", "client"]
 });
-export const PUBLIC_ENTRY = /^src\/(?:event-stream\/stream|storage\/entry|runtime\/entry|jobs\/entry|constants\/(?:identity|units|png|gif|ipc))\.ts$/u;
+export const PUBLIC_ENTRY = /^src\/(?:event-stream\/stream|storage\/entry|runtime\/entry|jobs\/entry|constants\/(?:identity|units|png|gif|ico|ipc))\.ts$/u;
 export const SQL_LITERAL_PATTERN = /^\s*(?:SELECT\s+(?:.+\bFROM\b|\d+\b|['"*?])|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b|(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|PRAGMA\s+\w+|COPY\s*\(|BEGIN(?:\s+(?:IMMEDIATE|TRANSACTION|DEFERRED|EXCLUSIVE)\b|\s*;)|(?:COMMIT|ROLLBACK)\s*;?\s*$)/isu;
 export const SQL_TRANSACTION_COMMAND_PATTERN = /^\s*(?:BEGIN|COMMIT|ROLLBACK)\s*$/iu;
 export const SQL_EXECUTION_METHODS = Object.freeze(["exec", "prepare", "run", "runAndReadAll"]);

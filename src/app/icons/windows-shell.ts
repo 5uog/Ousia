@@ -4,6 +4,7 @@
  */
 
 import { SHA256_DIGEST } from "../../constants/identity";
+import { ICO_FORMAT, WINDOWS_SHORTCUT_EXTENSION } from "../../constants/ico";
 
 import { app, shell } from "electron";
 import type { BrowserWindow, NativeImage, ShortcutDetails } from "electron";
@@ -16,14 +17,14 @@ import { ApplicationFailure } from "../../config/shared/messages/failure";
 import { runSystemTool } from "../../runtime/entry";
 
 function windowsIcon(image: NativeImage): string {
-  const png = image.resize({ width: WINDOWS_ICO.size, height: WINDOWS_ICO.size, quality: "best" }).toPNG();
-  const header = Buffer.from(WINDOWS_ICO.header);
-  header.writeUInt32LE(png.length, WINDOWS_ICO.lengthOffset);
-  header.writeUInt32LE(header.length, WINDOWS_ICO.imageOffset);
+  const png = image.resize({ width: WINDOWS_ICO.size, height: WINDOWS_ICO.size, quality: WINDOWS_ICO.resizeQuality }).toPNG();
+  const header = Buffer.from(ICO_FORMAT.header);
+  header.writeUInt32LE(png.length, ICO_FORMAT.lengthOffset);
+  header.writeUInt32LE(header.length, ICO_FORMAT.imageOffset);
 
   const content = Buffer.concat([header, png]);
   const directory = win32.join(app.getPath("userData"), WINDOWS_SHELL.iconDirectory);
-  const path = win32.join(directory, `${createHash(SHA256_DIGEST.algorithm).update(content).digest(SHA256_DIGEST.encoding)}${WINDOWS_SHELL.iconExtension}`);
+  const path = win32.join(directory, `${createHash(SHA256_DIGEST.algorithm).update(content).digest(SHA256_DIGEST.encoding)}${ICO_FORMAT.extension}`);
 
   mkdirSync(directory, { recursive: true });
   if (!existsSync(path) || !readFileSync(path).equals(content)) writeFileSync(path, content);
@@ -52,7 +53,7 @@ export function createWindowsShellIdentity(systemRoot: string | undefined) {
       programs = directory;
     }
 
-    return win32.join(programs, `${name}${WINDOWS_SHELL.shortcutExtension}`);
+    return win32.join(programs, `${name}${WINDOWS_SHORTCUT_EXTENSION}`);
   }
 
   function owned(details: ShortcutDetails): boolean {
